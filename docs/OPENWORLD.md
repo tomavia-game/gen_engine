@@ -528,7 +528,8 @@ phase 1 W1 ─┬─ S1 ─┬─ S2 ─┬─ S3 ─┐                       A
 | Package | State |
 |---|---|
 | Contracts and fixtures | done on `openworld-arch` |
-| W1, S1 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
+| W1, S1 to S5, V1, V2, R1, R2, U1, P1, M1 | not started |
+| A1 | done on `openworld-a1`: 193 jobs, 396 assets, $9.25 (28 vehicles and mounts as directional sets plus wrecks, 42 modern characters, guns, ammo, money, tools, materials, effects, 20 block textures, street textures for four biomes, the downtown, suburbs and harbor sets, enabled, POI set pieces, stations, furniture). Every slot of both reference games resolves (`slot-coverage --fixtures`). Not made: held rocket launcher, flamethrower and taser, and gun inventory icons (declined by the image provider). |
 
 ## Risks and what to cut
 

@@ -104,19 +104,36 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
   return picks;
 }
 
+/** Hue and saturation of a #rrggbb colour. */
+function hueSat(hex: string): [number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  if (!d) return [0, 0];
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, d / max];
+}
+
+const hueGap = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+/**
+ * Hue rotation that repaints an asset's dominant hue to `target`. 0 when the asset has no
+ * strong hue, or already shows the target colour among its main colours (a mint scooter
+ * whose largest hue band is its brown seat keeps its mint paint).
+ */
+export function paintShift(a: Asset, target: number): number {
+  if (a.hueShare < 0.25) return 0;
+  if (a.colors.slice(0, 4).some((c) => { const [h, s] = hueSat(c); return s > 0.15 && hueGap(h, target) < 50; })) return 0;
+  const d = ((target - a.hue + 540) % 360) - 180;
+  return Math.abs(d) < 20 ? 0 : Math.round(d);
+}
+
 /**
  * Every slot a game needs: entity slots from the spec, open-world slots from the spec's
  * open tables (vehicles, pedestrians, blocks, points of interest, street terrain), then
  * world slots from the generated world. The first need for a key wins, so the open-world
  * needs, which know the fallbacks of street terrain, take precedence over plain world ones.
  */
-/** Hue rotation that repaints an asset's dominant hue to `target`, or 0 when it is close or the asset has no strong hue. */
-export function paintShift(a: Asset, target: number): number {
-  if (a.hueShare < 0.25) return 0;
-  const d = ((target - a.hue + 540) % 360) - 180;
-  return Math.abs(d) < 20 ? 0 : Math.round(d);
-}
-
 export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: string } {
   const world = worldSlotNeeds(spec);
   const entity = refineForOpenWorld(spec, entitySlots(spec));

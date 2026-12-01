@@ -155,6 +155,18 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
 }
 
 const GUN_WORDS = /\b(pistol|gun|rifle|shotgun|carbine|revolver|launcher|flamethrower|taser|smg|machine pistol)\b/;
+/** The gun role a weapon's words name (the held gun art carries these roles), most specific first. */
+export function gunRole(text: string): string | undefined {
+  const t = text.toLowerCase();
+  if (/machine pistol|\bsmg\b|submachine/.test(t)) return "smg";
+  if (/shotgun/.test(t)) return "shotgun";
+  if (/sniper|scope/.test(t)) return "sniper";
+  if (/rifle|carbine/.test(t)) return "rifle";
+  if (/revolver/.test(t)) return "revolver";
+  if (/pistol|handgun/.test(t)) return "pistol";
+  return undefined;
+}
+
 const GUN_KINDS = new Set(["ranged_shot", "ranged_auto", "ranged_spray", "auto_shot", "ranged_charge"]);
 
 /** Entity needs of open-world games, with preferences for the open-world art. Other games pass through unchanged. */
@@ -163,14 +175,20 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
   const city = spec.open!.family === "city" || spec.open!.family === "both";
   const weapons = new Map(spec.weapons.map((w) => [w.id, w]));
   const items = new Map(spec.items.map((i) => [i.id, i]));
+  const enemies = new Map([...spec.enemies, ...spec.bosses].map((e) => [e.id, e.look.tags]));
   return needs.map((n): SlotNeed => {
     const [head, id = ""] = n.key.split(":");
+    if (head === "proj" && enemies.has(id)) {
+      // Enemies that carry guns fire bullets.
+      return GUN_WORDS.test(enemies.get(id)!.toLowerCase()) ? { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] } : n;
+    }
     if (head === "weapon" || head === "proj") {
       const w = weapons.get(id);
       if (!w) return n;
       const gun = GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""}`.toLowerCase());
       if (!gun) return n;
-      return head === "weapon" ? { ...n, prefer: ["gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };
+      const sub = gunRole(`${w.name} ${w.look?.tags ?? ""}`);
+      return head === "weapon" ? { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };
     }
     if (head === "item") {
       const i = items.get(id);

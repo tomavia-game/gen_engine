@@ -45,7 +45,8 @@ describe("open-world slots", () => {
     for (const c of ["car", "heavy", "bike"] as const) expect(pick(city, wreckSlot(c)).asset.frames.wreck).toBeTruthy();
     expect(paintHue("small yellow hatchback car")).toBe(52);
     expect(paintHue("black sports coupe with purple trim")).toBeUndefined();
-    const red = { ...manifest.assets[0]!, hue: 0, hueShare: 0.6 };
+    const red = { ...manifest.assets[0]!, hue: 0, hueShare: 0.6, colors: ["#cc2222", "#333333"] };
+    expect(paintShift({ ...red, colors: ["#3060c0"] }, 215)).toBe(0);
     expect(paintShift(red, 215)).toBe(-145);
     expect(paintShift({ ...red, hueShare: 0.1 }, 215)).toBe(0);
   });
@@ -81,7 +82,8 @@ describe("open-world slots", () => {
   });
 
   it("guns prefer gun art and city games prefer the modern cast", () => {
-    expect(pick(city, "weapon:pistol").asset.roles).toContain("gun");
+    expect(pick(city, "weapon:pistol").asset.id).toBe("wpn_pistol");
+    expect(pick(city, "proj:watch_gunner").asset.id).toBe("prj_bullet_tracer");
     expect(pick(city, "weapon:smg").asset.roles).toContain("ranged_auto");
     expect(pick(city, "item:pistol_ammo").asset.roles).toContain("ammo");
     expect(pick(city, "item:chits").asset.roles).toContain("currency");
