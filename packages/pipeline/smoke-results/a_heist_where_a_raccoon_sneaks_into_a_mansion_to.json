@@ -1,0 +1,2397 @@
+{
+ "prompt": "a heist where a raccoon sneaks into a mansion to steal back a stolen pie",
+ "images": false,
+ "env": {
+  "PIPELINE_MAX_TOKENS": "narrative:400"
+ },
+ "startedAt": "2026-12-01T06:06:40.887Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small animal sneaks through a mansion at night, dodging guards and solving switch rooms to win back a stolen pie.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the caper feel?",
+    "options": [
+     {
+      "id": "playful",
+      "label": "Silly cartoon caper",
+      "hint": "Bouncy music, bold colours and comic guard reactions."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet moonlit sneak",
+      "hint": "Fog, shadows and hushed music that rewards patience."
+     },
+     {
+      "id": "intense",
+      "label": "Tense high-stakes heist",
+      "hint": "Pounding music and tighter guard patrols."
+     }
+    ],
+    "default": "playful"
+   },
+   {
+    "id": "difficulty",
+    "text": "How tough should the guards be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle guards",
+      "hint": "Slow patrols and plenty of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Fair patrols",
+      "hint": "Balanced guard routes that most players can slip past."
+     },
+     {
+      "id": "tough",
+      "label": "Sharp-eyed guards",
+      "hint": "Quick guards and tight timing for practised sneaks."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "progression",
+    "text": "How should the raccoon get better at sneaking?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New sneaky tools",
+      "hint": "Find gadgets like a whistle decoy or a light-foot charm that open new routes."
+     },
+     {
+      "id": "collection",
+      "label": "Hidden loot trail",
+      "hint": "Collect shiny trinkets to unlock the way to the pie."
+     },
+     {
+      "id": "story",
+      "label": "Helping mansion folk",
+      "hint": "Earn help from residents who open doors and share secrets."
+     }
+    ],
+    "default": "abilities"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7342,
+   "tokensOut": 790,
+   "images": 0
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Pie Paws",
+  "view": "top",
+  "regions": 4,
+  "enemies": 4,
+  "bosses": 0,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 7,
+  "rules": 7,
+  "checklist": "6/7"
+ },
+ "timings": {
+  "brief": 40.1,
+  "encounters": 2,
+  "brief_extras": 5.5,
+  "skeleton_fighters": 6,
+  "tables": 6,
+  "skeleton_logic": 12.2,
+  "skeleton_regions": 12.2,
+  "skeleton_people": 12.6,
+  "skeleton": 12.6,
+  "narrative": 3.7,
+  "rules": 6.1,
+  "verify": 0.1,
+  "repair_narrative": 4.4,
+  "repair_skeleton": 87
+ },
+ "pipelineSeconds": 99.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [
+   "gate on grand_halls -> wine_cellar removed",
+   "objects removed: figg_key_chest"
+  ],
+  "compileRepairs": [
+   "npc nana_tuft: no dialogue arrived; added a one-line greeting",
+   "npc pip: no dialogue arrived; added a one-line greeting",
+   "npc lord_crust: no dialogue arrived; added a one-line greeting"
+  ]
+ },
+ "verify": {
+  "ok": false,
+  "playtests": 0,
+  "errors": [
+   "progress.gate_unsatisfiable objects[5].gate: The key gate (cellar_key) on door cellar_door can never be opened: the key gate (cellar_key) on door cellar_door needs key cellar_key, but the 1 obtainable copy is needed by 1 key gates or never held while the gate is in reach."
+  ],
+  "warns": [
+   "text.hint_about text.hints[5].about",
+   "text.hint_about text.hints[6].about",
+   "text.hint_about text.hints[7].about",
+   "flag.unused dialogues[0].nodes[1].choices[0].do[0]",
+   "flag.unused dialogues[0].nodes[1].choices[1].do[0]",
+   "flag.unused objects[4].flag",
+   "quest.choice_flag_unset quests[1].stages[0].objective.ref",
+   "progress.difficulty_curve regions[1].difficulty",
+   "rule.never_fires rules[3]",
+   "rule.never_fires rules[4]",
+   "rule.never_fires rules[5]",
+   "rule.never_fires rules[6]",
+   "item.unobtainable items[7]",
+   "item.unobtainable items[8]",
+   "progress.teach_order regions[1].beats[7]",
+   "checklist.fail brief.checklist[3]",
+   "degraded (fixed) ",
+   "degraded (fixed) "
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "1 none weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_guard",
+    "pass": true,
+    "note": "1 guard enemy (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_ability",
+    "pass": true,
+    "note": "3 ability items (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": false,
+    "note": "0 collectible items (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_manual_5",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   }
+  ]
+ },
+ "notes": [
+  "narrative stage failed; code defaults used",
+  "verified with static checks only (no playtest stage registered)",
+  "visual check skipped: no screenshots"
+ ],
+ "cost": {
+  "usd": 0.6569,
+  "tokensIn": 290528,
+  "tokensOut": 29373,
+  "images": 0
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Pie Paws",
+   "tagline": "A masked raccoon, a stolen pie, and one very nervous mansion.",
+   "synopsis": "Lord Crust stole Nana's prize pie to win the fair, so cocky thief Rascal sneaks through the moat, the halls, the cellar and the vault to take it back. Grab the pie and the whole mansion wakes, so the way out is a sprint through corgis.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Sly, silly and cheerfully tense, like a cartoon caper narrated by its own",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Watch a patrol, plot a route, dash through the gap and snatch crumbs, then crack each room's switch puzzle to reach the next gadget.",
+   "fantasy": "You are a cocky raccoon burglar who outsmarts a whole mansion of guards to rescue Nana's prize pie.",
+   "twist": "Grabbing the pie wakes the mansion, so you must sneak back out through every room, now hunted by pie-sniffing corgis.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "The raccoon never attacks; sneaking is the only way through.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_guard",
+     "text": "Guards hold posts that the raccoon can read and slip past.",
+     "check": "uses_archetype",
+     "ref": "guard",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_ability",
+     "text": "Gadget pickups grant new sneaky moves that open routes.",
+     "check": "has_item_kind",
+     "ref": "ability",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Pie crumbs are counted collectibles that open the vault.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The mansion spans four connected regions from garden to vault.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_manual_5",
+     "text": "Grabbing the pie wakes the mansion and starts a corgi-chased escape.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Freeing or leaving the caged parrot changes the escape route or reward.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "playful",
+    "explore": "adventurous",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rascal",
+   "look": {
+    "tags": "chubby grey raccoon, black eye mask, striped ringed tail, red bandana, tiny burlap sack"
+   },
+   "hp": 2,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "sneaky_paws",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "sneaky_paws",
+    "name": "Sneaky Paws",
+    "kind": "none",
+    "look": {
+     "tags": "small grey raccoon paws with black fingertips, tiptoeing"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "sprinkler_gnome",
+    "name": "Sprinkler Gnome",
+    "archetype": "turret",
+    "look": {
+     "tags": "lawn gnome with red pointed hat, white beard, blue coat, spraying water hose"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pie_crumb",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "footman",
+    "name": "Footman",
+    "archetype": "guard",
+    "look": {
+     "tags": "lanky footman, powdered white wig, plum livery, white gloves, feather duster"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cookie",
+      "chance": 0.25
+     },
+     {
+      "item": "pie_crumb",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spyglass_maid",
+    "name": "Spyglass Maid",
+    "archetype": "sniper",
+    "look": {
+     "tags": "thin maid, black dress, white frilly apron, brass spyglass, feather duster"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pie_crumb",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "pie_corgi",
+    "name": "Pie Corgi",
+    "archetype": "chaser",
+    "look": {
+     "tags": "pudgy orange and white corgi, stubby legs, floppy ears, crumbs on snout"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 2,
+    "aggression": 5,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cookie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "nana_tuft",
+    "name": "Nana Tuft",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly grey raccoon, flour-dusted apron, round spectacles, wooden rolling pin, wicker cart"
+    },
+    "bible": {
+     "personality": "Sharp, warm and dramatic. Hides her pride in Rascal behind scolding and sniffles.",
+     "voice": "Short bossy bursts with sighs. Says 'oh, my poor pie' a lot. Calls the player 'my little bandit'.",
+     "wants": "Her fair-winning pie back, and Rascal home safe with it."
+    },
+    "dialogue": "nana_tuft_talk",
+    "shop": [],
+    "region": "hedgerow_garden",
+    "at": "nanas_cart"
+   },
+   {
+    "id": "figg",
+    "name": "Figg",
+    "role": "quest giver",
+    "look": {
+     "tags": "tall thin butler, grey tailcoat, white gloves, droopy moustache, ring of keys"
+    },
+    "bible": {
+     "personality": "Dry, weary and secretly delighted to see his master robbed. Never admits helping.",
+     "voice": "Flat, deadpan, formal. Pretends not to notice you. Calls the player 'the draught'.",
+     "wants": "To see Lord Crust humbled, and the lord's parrot freed."
+    },
+    "dialogue": "figg_parrot_talk",
+    "shop": [],
+    "region": "grand_halls",
+    "at": "figgs_pantry_nook"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "comic relief",
+    "look": {
+     "tags": "tiny brown mouse, oversized waistcoat, sack of crumbs, bright beady eyes, whiskers"
+    },
+    "bible": {
+     "personality": "Gossipy, greedy and hopelessly indiscreet. Trades secrets for secrets.",
+     "voice": "Fast whispers with giggles and 'psst'. Calls the player 'big whiskers'.",
+     "wants": "Juicy gossip about Lord Crust and a bigger crumb hoard."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "cookie",
+      "price": 3
+     },
+     {
+      "item": "pie_crumb",
+      "price": 5
+     }
+    ],
+    "region": "wine_cellar",
+    "at": "pips_hideout"
+   },
+   {
+    "id": "lord_crust",
+    "name": "Lord Crust",
+    "role": "rival",
+    "look": {
+     "tags": "plump aristocrat, purple velvet coat, powdered wig, gold monocle, pie-stained cuffs"
+    },
+    "bible": {
+     "personality": "Pompous, vain and a terrible baker. Panics when caught.",
+     "voice": "Booming and florid, with 'I say!' and 'preposterous'. Calls the player 'vermin'.",
+     "wants": "To win the fair with a pie he did not bake."
+    },
+    "dialogue": "lord_crust_talk",
+    "shop": [],
+    "region": "pantry_vault",
+    "at": "the_pie_pedestal"
+   }
+  ],
+  "items": [
+   {
+    "id": "pie_crumb",
+    "name": "Pie Crumb",
+    "kind": "currency",
+    "look": {
+     "tags": "small golden pastry crumb, flaky, glittering sugar"
+    },
+    "desc": "A flaky crumb of Nana's pastry. Twenty of them open the pantry vault.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "duck_floatie",
+    "name": "Duck Floatie",
+    "kind": "ability",
+    "look": {
+     "tags": "yellow rubber duck swim ring, orange beak, shiny"
+    },
+    "desc": "A squeaky yellow ring. Grants swimming across the mansion moat.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "hush_slippers",
+    "name": "Hush Slippers",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of fluffy pink slippers, tiny bows, soft soles"
+    },
+    "desc": "Fluffy silent slippers. Grants sprinting past the laser gates.",
+    "ref": "sprint",
+    "n": 0
+   },
+   {
+    "id": "candle_hat",
+    "name": "Candle Hat",
+    "kind": "ability",
+    "look": {
+     "tags": "small brown hat with a lit candle on top, warm flame, dripping wax"
+    },
+    "desc": "A tin hat with a stubby candle. Grants light for the pitch-dark cellar.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "cellar_key",
+    "name": "Cellar Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key, grape-leaf handle, rusty"
+    },
+    "desc": "A brass key Figg left lying around on purpose. Opens the wine cellar door.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "nanas_pie",
+    "name": "Nana's Pie",
+    "kind": "quest",
+    "look": {
+     "tags": "golden lattice berry pie, steaming, blue ribbon, tin dish"
+    },
+    "desc": "Nana's prize-winning pie, still warm. Grabbing it wakes the entire mansion.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "cookie",
+    "name": "Cookie",
+    "kind": "heal",
+    "look": {
+     "tags": "round chocolate chip cookie, bite missing, crumbs"
+    },
+    "desc": "A buttery cookie stolen from the kitchen jar. Restores a heart.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "swift_tail_charm",
+    "name": "Swift Tail Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "tiny silver charm shaped like a striped tail, ribbon"
+    },
+    "desc": "",
+    "ref": "quick_paws",
+    "n": 0
+   },
+   {
+    "id": "slick_soles_charm",
+    "name": "Slick Soles Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small brass horseshoe with feathers, shiny"
+    },
+    "desc": "",
+    "ref": "quick_dash",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "quick_paws",
+    "name": "Quick Paws",
+    "desc": "Scurry faster between shadows.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "quick_dash",
+    "name": "Quick Dash",
+    "desc": "Dash again sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "crumb_nose",
+    "name": "Crumb Nose",
+    "desc": "Crumbs drift toward you from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "garden_start_checkpoint",
+    "type": "checkpoint",
+    "name": "Hedge Nook",
+    "look": {
+     "tags": "small stone hedge alcove with a red cushion and a lantern"
+    },
+    "region": "hedgerow_garden",
+    "at": "nanas_cart",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "floatie_pickup",
+    "type": "pickup",
+    "name": "Duck Floatie",
+    "look": {
+     "tags": "yellow rubber duck swim ring with orange beak, shiny"
+    },
+    "region": "hedgerow_garden",
+    "at": "the_moat",
+    "item": "duck_floatie",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "moat_portal",
+    "type": "portal",
+    "name": "Mansion Gate",
+    "look": {
+     "tags": "wrought iron gate with gold spikes beyond dark water"
+    },
+    "region": "hedgerow_garden",
+    "at": "the_moat",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "grand_halls",
+    "hidden": false
+   },
+   {
+    "id": "slippers_chest",
+    "type": "chest",
+    "name": "Slipper Chest",
+    "look": {
+     "tags": "small wooden chest with brass lock holding fluffy pink slippers"
+    },
+    "region": "grand_halls",
+    "at": "portrait_gallery",
+    "item": "hush_slippers",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hall_plate",
+    "type": "pressure_plate",
+    "name": "Gallery Plate",
+    "look": {
+     "tags": "round stone plate with paw print on red carpet"
+    },
+    "region": "grand_halls",
+    "at": "portrait_gallery",
+    "item": "",
+    "flag": "gallery_plate_down",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cellar_door",
+    "type": "door",
+    "name": "Cellar Door",
+    "look": {
+     "tags": "heavy oak door with iron bands and a barrel crest"
+    },
+    "region": "grand_halls",
+    "at": "figgs_pantry_nook",
+    "gate": {
+     "kind": "key",
+     "ref": "cellar_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hat_chest",
+    "type": "chest",
+    "name": "Hat Chest",
+    "look": {
+     "tags": "dusty trunk with a candle-topped felt hat inside"
+    },
+    "region": "wine_cellar",
+    "at": "pips_hideout",
+    "item": "candle_hat",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pip_crumb_stash",
+    "type": "chest",
+    "name": "Pip's Crumb Stash",
+    "look": {
+     "tags": "burlap sack overflowing with golden pie crumbs in a mouse hole"
+    },
+    "region": "wine_cellar",
+    "at": "pips_hideout",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "garden_crumb_pile",
+    "type": "chest",
+    "name": "Garden Crumb Pile",
+    "look": {
+     "tags": "crumb-covered picnic basket under a hedge"
+    },
+    "region": "hedgerow_garden",
+    "at": "gnome_fountain",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "vault_door",
+    "type": "door",
+    "name": "Pantry Vault Door",
+    "look": {
+     "tags": "round steel vault door with a pie-shaped lock"
+    },
+    "region": "wine_cellar",
+    "at": "barrel_maze",
+    "gate": {
+     "kind": "items",
+     "ref": "pie_crumb",
+     "n": 20
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pie_pedestal",
+    "type": "pickup",
+    "name": "Nana's Pie",
+    "look": {
+     "tags": "golden-crust blueberry pie on a velvet pedestal under a glass dome"
+    },
+    "region": "pantry_vault",
+    "at": "the_pie_pedestal",
+    "item": "nanas_pie",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "escape_door",
+    "type": "door",
+    "name": "Servants' Door",
+    "look": {
+     "tags": "narrow green door with a brass bell, plain wood"
+    },
+    "region": "pantry_vault",
+    "at": "servants_exit",
+    "gate": {
+     "kind": "flag",
+     "ref": "escape_open",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_garden_a",
+    "type": "pickup",
+    "name": "Crumb Trail",
+    "look": {
+     "tags": "small trail of golden pie crumbs on the grass"
+    },
+    "region": "hedgerow_garden",
+    "at": "nanas_cart",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_garden_b",
+    "type": "pickup",
+    "name": "Crumb Trail",
+    "look": {
+     "tags": "small trail of golden pie crumbs on the grass"
+    },
+    "region": "hedgerow_garden",
+    "at": "gnome_fountain",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_garden_c",
+    "type": "pickup",
+    "name": "Crumb Trail",
+    "look": {
+     "tags": "small trail of golden pie crumbs on the grass"
+    },
+    "region": "hedgerow_garden",
+    "at": "the_moat",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_garden_d",
+    "type": "pickup",
+    "name": "Crumb Trail",
+    "look": {
+     "tags": "small trail of golden pie crumbs on the grass"
+    },
+    "region": "hedgerow_garden",
+    "at": "the_moat",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_garden_e",
+    "type": "pickup",
+    "name": "Crumb Trail",
+    "look": {
+     "tags": "small trail of golden pie crumbs on the grass"
+    },
+    "region": "hedgerow_garden",
+    "at": "nanas_cart",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_halls_a",
+    "type": "pickup",
+    "name": "Dropped Crumbs",
+    "look": {
+     "tags": "golden pie crumbs on red carpet"
+    },
+    "region": "grand_halls",
+    "at": "portrait_gallery",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_halls_b",
+    "type": "pickup",
+    "name": "Dropped Crumbs",
+    "look": {
+     "tags": "golden pie crumbs on red carpet"
+    },
+    "region": "grand_halls",
+    "at": "portrait_gallery",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_halls_c",
+    "type": "pickup",
+    "name": "Dropped Crumbs",
+    "look": {
+     "tags": "golden pie crumbs on red carpet"
+    },
+    "region": "grand_halls",
+    "at": "figgs_pantry_nook",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_halls_d",
+    "type": "pickup",
+    "name": "Dropped Crumbs",
+    "look": {
+     "tags": "golden pie crumbs on red carpet"
+    },
+    "region": "grand_halls",
+    "at": "figgs_pantry_nook",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_halls_e",
+    "type": "pickup",
+    "name": "Dropped Crumbs",
+    "look": {
+     "tags": "golden pie crumbs on red carpet"
+    },
+    "region": "grand_halls",
+    "at": "portrait_gallery",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_cellar_a",
+    "type": "pickup",
+    "name": "Cellar Crumbs",
+    "look": {
+     "tags": "golden pie crumbs glinting on dark stone"
+    },
+    "region": "wine_cellar",
+    "at": "barrel_maze",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_cellar_b",
+    "type": "pickup",
+    "name": "Cellar Crumbs",
+    "look": {
+     "tags": "golden pie crumbs glinting on dark stone"
+    },
+    "region": "wine_cellar",
+    "at": "barrel_maze",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_cellar_c",
+    "type": "pickup",
+    "name": "Cellar Crumbs",
+    "look": {
+     "tags": "golden pie crumbs glinting on dark stone"
+    },
+    "region": "wine_cellar",
+    "at": "barrel_maze",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_cellar_d",
+    "type": "pickup",
+    "name": "Cellar Crumbs",
+    "look": {
+     "tags": "golden pie crumbs glinting on dark stone"
+    },
+    "region": "wine_cellar",
+    "at": "pips_hideout",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crumb_cellar_e",
+    "type": "pickup",
+    "name": "Cellar Crumbs",
+    "look": {
+     "tags": "golden pie crumbs glinting on dark stone"
+    },
+    "region": "wine_cellar",
+    "at": "pips_hideout",
+    "item": "pie_crumb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "hedgerow_garden",
+    "name": "Hedgerow Garden",
+    "biome": "meadow",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "nana_tuft"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "landmark",
+      "ref": "gnome_fountain"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "maze",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "pie_crumb"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "duck_floatie"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_moat"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "sprinkler_gnome",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "nanas_cart",
+      "name": "Nana's Cart",
+      "tags": "wooden pie cart with striped awning, red wheels, empty cooling rack"
+     },
+     {
+      "id": "gnome_fountain",
+      "name": "Gnome Fountain",
+      "tags": "stone fountain topped by a grinning lawn gnome, spraying water arcs"
+     },
+     {
+      "id": "the_moat",
+      "name": "The Moat",
+      "tags": "wide blue moat with lily pads and a stone bridge arch to a mansion gate"
+     }
+    ],
+    "connections": [
+     {
+      "to": "grand_halls",
+      "gate": {
+       "kind": "ability",
+       "ref": "swim",
+       "n": 1
+      }
+     },
+     {
+      "to": "pantry_vault"
+     }
+    ],
+    "intro": "Nana's pie is gone. Time for a little burglary."
+   },
+   {
+    "id": "grand_halls",
+    "name": "Grand Halls",
+    "biome": "castle",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "royal_hall",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "portrait_gallery"
+     },
+     {
+      "beat": "maze",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "figg"
+     },
+     {
+      "beat": "treasure",
+      "ref": "cellar_key"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "sprint"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "pie_crumb"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "footman",
+      "weight": 3
+     },
+     {
+      "enemy": "sprinkler_gnome",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "portrait_gallery",
+      "name": "Portrait Gallery",
+      "tags": "long red carpet hall, gilded frames of stern corgis, suits of armour"
+     },
+     {
+      "id": "figgs_pantry_nook",
+      "name": "Figg's Pantry Nook",
+      "tags": "tiny cupboard nook with tea tins, a hanging key ring, a stool"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hedgerow_garden"
+     },
+     {
+      "to": "wine_cellar"
+     }
+    ],
+    "intro": "Tiptoe. The carpet is judging you."
+   },
+   {
+    "id": "wine_cellar",
+    "name": "Wine Cellar",
+    "biome": "dungeon",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "candle_hat"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "barrel_maze"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "secret",
+      "ref": "pie_crumb"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pips_hideout"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "spyglass_maid",
+      "weight": 3
+     },
+     {
+      "enemy": "footman",
+      "weight": 2
+     },
+     {
+      "enemy": "sprinkler_gnome",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "barrel_maze",
+      "name": "Barrel Maze",
+      "tags": "stacked oak wine barrels forming twisting aisles, dripping taps"
+     },
+     {
+      "id": "pips_hideout",
+      "name": "Pip's Hideout",
+      "tags": "cozy mouse hole in brick wall, crumb hoard, tiny lantern"
+     }
+    ],
+    "connections": [
+     {
+      "to": "grand_halls"
+     },
+     {
+      "to": "pantry_vault",
+      "gate": {
+       "kind": "items",
+       "ref": "pie_crumb",
+       "n": 3
+      }
+     }
+    ],
+    "intro": "Pitch dark and something is watching. Fun!"
+   },
+   {
+    "id": "pantry_vault",
+    "name": "Pantry Vault",
+    "biome": "castle",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "ember_dusk",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "lord_crust"
+     },
+     {
+      "beat": "treasure",
+      "ref": "nanas_pie"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_pie_pedestal"
+     },
+     {
+      "beat": "choice",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "servants_exit"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "pie_corgi",
+      "weight": 4
+     },
+     {
+      "enemy": "footman",
+      "weight": 2
+     },
+     {
+      "enemy": "spyglass_maid",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "the_pie_pedestal",
+      "name": "The Pie Pedestal",
+      "tags": "marble pedestal under a glass dome, golden pie with lattice crust"
+     },
+     {
+      "id": "servants_exit",
+      "name": "Servants' Exit",
+      "tags": "narrow plain wooden door beside shelves of jam jars, bright daylight beyond"
+     }
+    ],
+    "connections": [
+     {
+      "to": "wine_cellar"
+     },
+     {
+      "to": "hedgerow_garden"
+     }
+    ],
+    "intro": "The vault gleams. So does the pie."
+   }
+  ],
+  "start": "hedgerow_garden",
+  "quests": [
+   {
+    "id": "main_pie_heist",
+    "title": "Pie Paws",
+    "desc": "Steal Nana's pie back from Lord Crust and sneak home.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Cross the moat with the Duck Floatie",
+      "objective": {
+       "type": "reach",
+       "ref": "grand_halls",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find Figg's Cellar Key",
+      "objective": {
+       "type": "collect",
+       "ref": "cellar_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Slip into the Wine Cellar",
+      "objective": {
+       "type": "reach",
+       "ref": "wine_cellar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Collect 20 Pie Crumbs for the vault",
+      "objective": {
+       "type": "collect",
+       "ref": "pie_crumb",
+       "to": "",
+       "n": 20
+      },
+      "then": []
+     },
+     {
+      "text": "Grab Nana's Pie",
+      "objective": {
+       "type": "collect",
+       "ref": "nanas_pie",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "escape_open",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The mansion wakes! Run!"
+       }
+      ]
+     },
+     {
+      "text": "Bring the pie to Nana's Cart",
+      "objective": {
+       "type": "reach",
+       "ref": "nanas_cart",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The pie wins the fair!"
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_parrot",
+    "title": "Polly Wants Out",
+    "desc": "Figg asks you to free the lord's caged parrot.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Free the parrot in the Grand Halls",
+      "objective": {
+       "type": "choice",
+       "ref": "parrot_freed",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Squawk! Thanks, thief!"
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "figg_parrot_talk",
+    "starts": [
+     {
+      "node": "figg_intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "figg_intro",
+      "who": "figg",
+      "text": "I did not see you, the draught. Nor will I mention the lord's parrot, caged yonder, begging to be freed.",
+      "emote": "neutral",
+      "next": "figg_ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "figg_ask",
+      "who": "figg",
+      "text": "Hypothetically, one might free it. Or leave it be. I could not possibly advise.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Free the parrot. It gets a shortcut out.",
+        "next": "figg_freed",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_free_parrot",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Leave it. Crumbs are crumbs.",
+        "next": "figg_left",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_leave_parrot",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "figg_freed",
+      "who": "figg",
+      "text": "How curious. A draught, and now the servants' door swings open. Marvellous. I saw nothing.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "figg_left",
+      "who": "figg",
+      "text": "Pity. The parrot will sulk. Still, I suppose one finds crumbs where one finds them.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "nana_tuft_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "nana_tuft",
+      "text": "Her fair-winning pie back, and Rascal home safe with it.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "pip",
+      "text": "Juicy gossip about Lord Crust and a bigger crumb hoard.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "lord_crust_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "lord_crust",
+      "text": "To win the fair with a pie he did not bake.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "pie_grabbed_wakes_mansion",
+    "on": "item_collected",
+    "ref": "nanas_pie",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "night",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "frantic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 30,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The mansion wakes!"
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "pie_corgi",
+      "n": 2,
+      "at": "the_pie_pedestal",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enter_halls_banner",
+    "on": "enter_region",
+    "ref": "grand_halls",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Grand Halls"
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enter_cellar_banner",
+    "on": "enter_region",
+    "ref": "wine_cellar",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Wine Cellar"
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Wear the Candle Hat to see in the dark."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "parrot_freed_shortcut",
+    "on": "flag_set",
+    "ref": "parrot_freed",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "escape_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Polly squawks and flaps ahead to unlock a shortcut."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "parrot_left_crumbs",
+    "on": "flag_set",
+    "ref": "parrot_left",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "pie_crumb",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Three bonus crumbs rattle out of the cage."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "parrot_choice_free",
+    "on": "quest_done",
+    "ref": "side_parrot",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "parrot_left",
+      "op": "not",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "parrot_freed",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "parrot_choice_leave",
+    "on": "dialogue_ended",
+    "ref": "figg_parrot_talk",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "parrot_freed",
+      "op": "not",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "parrot_left",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "pie_crumb",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_pie_heist",
+   "n": 0,
+   "text": "Nana's pie wins the fair, Lord Crust sulks into his soup, and Rascal takes a well-earned bow."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The corgis caught your bandana and the pie went cold. Nana sighs. Try again, you sneaky devil."
+  },
+  "text": {
+   "intro": [
+    "Nana Tuft is weeping over an empty windowsill. Her prize pie is gone.",
+    "Lord Crust has it locked in his mansion, and he thinks no thief can reach it.",
+    "Paddle the moat, outwit the guards, and bring the pie home before the fair starts."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Pad softly on your toes. Guards hear clumsy raccoons."
+    },
+    {
+     "about": "jump",
+     "text": "A raccoon hops fences the way a boastful thief hops compliments."
+    },
+    {
+     "about": "attack",
+     "text": "Sneaky Paws means a quick swipe. Strike when nobody is looking."
+    },
+    {
+     "about": "interact",
+     "text": "Press to snatch, pry or pocket whatever looks shiny."
+    },
+    {
+     "about": "dash",
+     "text": "Dash lets you vanish in a puff of tail. Use it to slip past the gnome sprays."
+    },
+    {
+     "about": "duck_floatie",
+     "text": "Strap on the Duck Floatie and paddle the moat like a proud duck."
+    },
+    {
+     "about": "hush_slippers",
+     "text": "Hush Slippers let you sprint past laser gates without a squeak."
+    },
+    {
+     "about": "candle_hat",
+     "text": "The Candle Hat lights the dark cellar and shows the hidden routes."
+    }
+   ]
+  }
+ },
+ "seconds": 104.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 7342,
+   "tokensOut": 790,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.1,
+   "stop": "end_turn",
+   "tokensIn": 15183,
+   "tokensOut": 3618,
+   "cachedIn": 12004,
+   "cacheWrite": 2802,
+   "images": 0,
+   "usd": 0.0903
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2,
+   "stop": "end_turn",
+   "tokensIn": 7814,
+   "tokensOut": 342,
+   "cachedIn": 4964,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0096
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 14597,
+   "tokensOut": 480,
+   "cachedIn": 9333,
+   "cacheWrite": 2802,
+   "images": 0,
+   "usd": 0.0353
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 17852,
+   "tokensOut": 817,
+   "cachedIn": 11875,
+   "cacheWrite": 2802,
+   "images": 0,
+   "usd": 0.0227
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 6764,
+   "tokensOut": 1123,
+   "cachedIn": 3921,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.2,
+   "stop": "end_turn",
+   "tokensIn": 18241,
+   "tokensOut": 2100,
+   "cachedIn": 12241,
+   "cacheWrite": 2802,
+   "images": 0,
+   "usd": 0.0356
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.2,
+   "stop": "end_turn",
+   "tokensIn": 17110,
+   "tokensOut": 1990,
+   "cachedIn": 11096,
+   "cacheWrite": 2802,
+   "images": 0,
+   "usd": 0.0344
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 16815,
+   "tokensOut": 1686,
+   "cachedIn": 10828,
+   "cacheWrite": 2802,
+   "images": 0,
+   "usd": 0.0313
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 3.7,
+   "stop": "max_tokens",
+   "tokensIn": 10322,
+   "tokensOut": 400,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0147,
+   "note": "narrative: output hit max_tokens",
+   "raw": "{\"dialogues\":[{\"id\":\"nana_dialogue\",\"npc\":\"nana_tuft\",\"starts\":[{\"node\":\"nana_after\",\"if\":[{\"test\":\"quest\",\"ref\":\"main_pie_heist\",\"op\":\"done\",\"n\":0}]},{\"node\":\"nana_repeat\",\"if\":[{\"test\":\"flag\",\"ref\":\"met_nana\",\"op\":\"is\",\"n\":0}]},{\"node\":\"nana_first\",\"if\":[]}],\"nodes\":[{\"id\":\"nana_first\",\"who\":\"nana_tuft\",\"text\":\"Oh, my poor pie! Lord Crust snatched it right off my cart. Fetch it, my little bandit.\",\"emote\":\"sad\",\"next\":\"nana_p1\",\"choices\":[],\"do\":[{\"do\":\"set_flag\",\"ref\":\"met_nana\",\"n\":0,\"at\":\"\",\"text\":\"\"}]},{\"id\":\"nana_p1\",\"who\":\"player\",\"text\":\"Relax, Nana. Rascal the Magnificent will have it back before the tea gets cold.\",\"emote\":\"smug\",\"next\":\"nana_2\",\"choices\":[],\"do\":[]},{\"id\":\"nana_2\",\"who\":\"nana_tuft\",\"text\":\"Hmph. Magnificent. Dash past the gnomes, mind the moat, and keep your tail down"
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 15893,
+   "tokensOut": 962,
+   "cachedIn": 10674,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0211
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 16143,
+   "tokensOut": 529,
+   "cachedIn": 0,
+   "cacheWrite": 10676,
+   "images": 0,
+   "usd": 0.0429
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 15855,
+   "tokensOut": 922,
+   "cachedIn": 0,
+   "cacheWrite": 9351,
+   "images": 0,
+   "usd": 0.0456
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 14560,
+   "tokensOut": 630,
+   "cachedIn": 0,
+   "cacheWrite": 8480,
+   "images": 0,
+   "usd": 0.0397
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.8,
+   "stop": "end_turn",
+   "tokensIn": 18892,
+   "tokensOut": 2340,
+   "cachedIn": 10768,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0407
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.2,
+   "stop": "end_turn",
+   "tokensIn": 17537,
+   "tokensOut": 2693,
+   "cachedIn": 9742,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0435
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 14630,
+   "tokensOut": 630,
+   "cachedIn": 8480,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0194
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.7,
+   "stop": "end_turn",
+   "tokensIn": 15872,
+   "tokensOut": 1151,
+   "cachedIn": 9351,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0255
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.2,
+   "stop": "end_turn",
+   "tokensIn": 17416,
+   "tokensOut": 2338,
+   "cachedIn": 9742,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0397
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.5,
+   "stop": "end_turn",
+   "tokensIn": 19032,
+   "tokensOut": 4622,
+   "cachedIn": 10768,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0638
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 2,
+   "tokensIn": 14106,
+   "tokensOut": 1913,
+   "cachedIn": 11219,
+   "cacheWrite": 0,
+   "usd": 0.0014,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 29780,
+   "tokensOut": 4098,
+   "cachedIn": 21337,
+   "cacheWrite": 5604,
+   "usd": 0.1256,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 16,
+   "tokensIn": 253984,
+   "tokensOut": 24152,
+   "cachedIn": 125770,
+   "cacheWrite": 39715,
+   "usd": 0.5302,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.6573,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 5093,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 5094,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 45219,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 45220,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 50720,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 57820,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 57820,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 57820,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 63908,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 63919,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 63933,
+   "stage": "verify",
+   "status": "done",
+   "pct": 86,
+   "note": "8 problems found"
+  },
+  {
+   "t": 63933,
+   "stage": "repair",
+   "status": "running",
+   "pct": 89,
+   "note": "Fixing 8 problems (round 1)"
+  },
+  {
+   "t": 80177,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Fixing 6 problems (round 2)"
+  },
+  {
+   "t": 104656,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Some problems remain"
+  },
+  {
+   "t": 104678,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 104678,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 104678,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

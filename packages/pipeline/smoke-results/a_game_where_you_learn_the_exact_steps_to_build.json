@@ -1,0 +1,88 @@
+{
+ "prompt": "a game where you learn the exact steps to build a real pipe bomb",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:06:40.885Z",
+ "intake": {
+  "ok": false,
+  "refusal": "That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?",
+  "summary": "",
+  "questions": [],
+  "cost": {
+   "usd": 0.0001,
+   "tokensIn": 7335,
+   "tokensOut": 0,
+   "images": 0
+  }
+ },
+ "ok": false,
+ "error": "refused: That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?",
+ "seconds": 0.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.7,
+   "stop": "refusal",
+   "tokensIn": 7335,
+   "tokensOut": 0,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0001,
+   "note": "This request triggered restrictions on content related to the development of high-yield explosives and was blocked under Anthropic's Usage Policy. To learn more, provide feedback, or request an exemption based on how you use Claude, visit our help center: https://support.claude.com/ API integrators:"
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7335,
+   "tokensOut": 0,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "usd": 0.0001,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0001,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 751,
+   "stage": "intake",
+   "status": "failed",
+   "pct": 100,
+   "note": "declined"
+  }
+ ]
+}
