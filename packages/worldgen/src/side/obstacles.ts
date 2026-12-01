@@ -136,6 +136,10 @@ function breakFloor(L: Lin): boolean {
     L.kit.block(x, 0, 1, tunnelY - 3, Tile.Solid);
     for (let y = tunnelY - 3; y < tunnelY; y++) L.b.set(x, y, Tile.Empty);
   }
+  // A ladder under the patch's first column: once the floor is broken the
+  // player can climb back up to the shelf (deliveries and errands often lead
+  // back this way); from above, the unbroken floor still covers it.
+  for (let y = shelfY + 1; y < tunnelY; y++) L.b.set(bx, y, Tile.Ladder);
   L.b.waypoint(bx + 1.5, shelfY);
   L.b.waypoint(bx + 1.5, tunnelY);
   L.gy = tunnelY;

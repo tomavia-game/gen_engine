@@ -160,6 +160,24 @@ describe("compile repairs", () => {
     expect(out.nodes[0]!.do).toContainEqual({ do: "set_flag", ref: "met_tamsin_talk", n: 0, at: "", text: "" });
   });
 
+  it("tries conditional dialogue starts before the unconditional one", () => {
+    const a = base();
+    const d = a.narrative!.dialogues![0]!;
+    const ids = d.nodes.map((n) => n.id);
+    // A "thank you" entry with no condition written first, the quest entries after it.
+    d.starts = [
+      { node: ids[1]!, if: [] },
+      { node: ids[0]!, if: [{ test: "flag", ref: "boss_down", op: "not", n: 0 }] },
+    ];
+    const { spec, repairs } = compile(a);
+    const out = spec.dialogues[0]!;
+    expect(out.starts[0]!.if.length).toBeGreaterThan(0);
+    expect(out.starts[out.starts.length - 1]).toEqual({ node: ids[1], if: [] });
+    expect(out.starts.filter((st) => !st.if.length).length).toBe(1);
+    expect(repairs.some((r) => r.includes("conditional starts moved"))).toBe(true);
+    expect(staticCheck(spec).issues.filter((i) => i.code === "dialogue.start_shadowed")).toEqual([]);
+  });
+
   it("places enough copies of an item a quest needs several of", () => {
     const a = base();
     a.skeleton!.quests![1]!.stages[0]!.objective = { type: "collect", ref: "beacon_key", to: "", n: 3 };

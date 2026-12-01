@@ -1,0 +1,99 @@
+/**
+ * Replays verification on the specs stored in smoke results (failed runs
+ * included) or bundles, with no model calls.
+ *
+ *   tsx scripts/replay.ts <result.json | bundle.json | results dir>... [--seeds 1234,9153] [--ladder] [--budget MS]
+ *
+ * Default: full verification per seed, printing the verdict, the playtests and
+ * every blocking issue. --ladder runs the pipeline's whole repair ladder
+ * (`verifyAndRepair`) on each spec instead, with a model that always fails (so
+ * only code rungs fire) and `--budget` ms left on the deadline (default 100 s,
+ * about what a real run has left when it reaches verification), and prints
+ * the path, the steps taken, the regions kept and the time.
+ */
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { parseSpec, type GameSpec } from "@gen/spec";
+import { runVerify } from "../src/adapters/verify";
+import { blocking, verdict } from "../src/stages/fixes";
+import { verifyAndRepair } from "../src/stages/repair";
+import { decompile } from "../src/compile/decompile";
+import { CostMeter } from "../src/providers/cost";
+import { Deadline, realClock } from "../src/util/clock";
+import type { Run } from "../src/stages/context";
+import type { Models } from "../src/providers/types";
+
+const args = process.argv.slice(2);
+const opt = (name: string) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const seeds = opt("seeds")?.split(",").map(Number) ?? [];
+const ladderMode = args.includes("--ladder");
+const budget = Number(opt("budget") ?? 100_000);
+const files: string[] = [];
+for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget"].includes(args[i - 1] ?? ""))) {
+  if (!statSync(a).isDirectory()) {
+    files.push(a);
+    continue;
+  }
+  for (const f of readdirSync(a)) if (f.endsWith(".json") && !f.startsWith("_") && !f.startsWith("intake_")) files.push(path.join(a, f));
+}
+
+const noModels = {
+  json: async () => { throw new Error("no models in replay"); },
+  vision: async () => { throw new Error("no models in replay"); },
+  moderate: async () => { throw new Error("no models in replay"); },
+  image: async () => { throw new Error("no models in replay"); },
+  routing: () => ({ notes: [] }),
+} as unknown as Models;
+
+async function ladder(spec: GameSpec) {
+  const d = decompile(spec);
+  const notes: string[] = [];
+  const run = {
+    host: {} as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, budget),
+    prompt: "", gameId: "replay", seed: spec.meta.seed, axes: d.axes, preferences: [], log: () => {}, timings: {}, notes,
+    progress: async () => {},
+  } satisfies Run;
+  const t = Date.now();
+  try {
+    const r = await verifyAndRepair(run, { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables });
+    const L = r.ladder;
+    console.log(`  ladder: ${L.path} in ${((Date.now() - t) / 1000).toFixed(1)} s, ${L.fullRuns} full runs, steps [${L.steps.join(" > ")}], regions ${r.spec.regions.length}/${L.authoredRegions}, ok ${r.report.ok}`);
+    for (const line of L.runs) console.log(`    ${line.slice(0, 260)}`);
+    for (const n of notes) console.log(`    note: ${n.slice(0, 300)}`);
+    return { path: L.path, steps: L.steps, kept: r.spec.regions.length === L.authoredRegions, seconds: (Date.now() - t) / 1000 };
+  } catch (err) {
+    const det = (err as { detail?: { ladder?: { runs?: string[]; fixes?: string[] } } }).detail;
+    console.log(`  ladder: FAILED in ${((Date.now() - t) / 1000).toFixed(1)} s: ${(err as Error).message}`);
+    for (const f of det?.ladder?.fixes ?? []) console.log(`    fix: ${f.slice(0, 200)}`);
+    for (const line of det?.ladder?.runs ?? []) console.log(`    ${line.slice(0, 260)}`);
+    return { path: "failed", steps: [], kept: false, seconds: (Date.now() - t) / 1000 };
+  }
+}
+
+const summary: { file: string; path: string; steps: string[]; kept: boolean; seconds: number }[] = [];
+for (const f of files) {
+  const j = JSON.parse(readFileSync(f, "utf8"));
+  const raw = j.spec ?? j.bundle?.spec ?? j;
+  if (!raw?.meta) continue;
+  const spec: GameSpec = parseSpec(raw);
+  console.log(`\n### ${path.basename(f)} (${spec.meta.view}, ${spec.regions.map((r) => r.layout).join(" ")}, seed ${spec.meta.seed}, stored ok ${j.ok})`);
+  if (ladderMode) {
+    summary.push({ file: path.basename(f), ...(await ladder(spec)) });
+    continue;
+  }
+  for (const seed of seeds.length ? seeds : [spec.meta.seed]) {
+    const s = { ...spec, meta: { ...spec.meta, seed } };
+    const t = Date.now();
+    const v = await runVerify(s, {});
+    const vd = verdict(v.report);
+    console.log(`  seed ${seed}: ${vd.pass ? "PASS" : "FAIL"} in ${Date.now() - t} ms; playtests ${v.report.playtests.map((p) => `${p.skill}:${p.outcome}@${p.seconds}s${p.stuck ? ` stuck ${p.stuck.area}(${p.stuck.x},${p.stuck.y}) on ${p.stuck.objective}: ${p.stuck.note}` : ""}`).join(" | ")}`);
+    for (const i of blocking(v.report)) console.log(`    ${i.code} ${i.path}: ${i.message.slice(0, 400)}`);
+  }
+}
+if (summary.length) {
+  console.log("\n== summary");
+  for (const s of summary) console.log(`${s.path.padEnd(12)} ${s.seconds.toFixed(1).padStart(6)} s  kept regions ${s.kept ? "yes" : "no "}  [${s.steps.join(" > ")}]  ${s.file}`);
+}

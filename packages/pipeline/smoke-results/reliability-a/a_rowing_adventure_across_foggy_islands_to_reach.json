@@ -1,0 +1,210 @@
+{
+ "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T11:54:00.506Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small boat trip through foggy islands to reach a distant lighthouse at the end of the sea.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "top_down_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "Will your rower meet anything dangerous on the water, or just fog and quiet islands?",
+    "options": [
+     {
+      "id": "none",
+      "label": "Fog and quiet islands only",
+      "hint": "No fighting; you sneak past and solve the sea's puzzles instead."
+     },
+     {
+      "id": "close",
+      "label": "Fight off sea creatures up close",
+      "hint": "Your oar becomes a weapon against creatures in the mist."
+     },
+     {
+      "id": "ranged",
+      "label": "Fire flares at shadows",
+      "hint": "You light flares from the boat to drive off foggy creatures."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "progression",
+    "text": "How does your rowboat get better as you travel?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New boat tools unlock routes",
+      "hint": "Find a sail, a lantern or a hook that opens paths you saw earlier."
+     },
+     {
+      "id": "collection",
+      "label": "Collect lost lantern pieces",
+      "hint": "Hidden pieces open the way to the lighthouse."
+     },
+     {
+      "id": "story",
+      "label": "Help islanders along the way",
+      "hint": "Good deeds for islanders open the channels ahead."
+     }
+    ],
+    "default": "abilities"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7597,
+   "tokensOut": 814,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "close",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: The game designer ran out of time. Please try again.\n    at required (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:181:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:92:17)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:214:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:211:3)",
+ "seconds": 128.3,
+ "calls": [
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.6,
+   "stop": "end_turn",
+   "tokensIn": 7597,
+   "tokensOut": 814,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 20,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 108.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  }
+ ],
+ "byModel": {
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7597,
+   "tokensOut": 814,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "usd": 0.0005,
+   "images": 0
+  },
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0005,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 19999,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 19999,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 128265,
+   "stage": "brief",
+   "status": "failed",
+   "pct": 100,
+   "note": "Out of time"
+  }
+ ]
+}

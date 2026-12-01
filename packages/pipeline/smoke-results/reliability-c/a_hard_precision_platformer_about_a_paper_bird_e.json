@@ -1,0 +1,1485 @@
+{
+ "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T13:02:31.783Z",
+ "intake": {
+  "ok": true,
+  "summary": "A tough precision platformer where a paper bird escapes a burning library, one tricky jump at a time.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "Should the burning library feel urgent and fiery, or quieter and more wistful?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Urgent and fiery",
+      "hint": "Rising flames, pounding music and tight escape timers."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "Smoky calm between jumps and a gentle, hopeful ending."
+     },
+     {
+      "id": "mysterious",
+      "label": "Smoky and secretive",
+      "hint": "Hidden rooms and quiet ruins behind the fire."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "progression",
+    "text": "How should the paper bird grow stronger as it escapes?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "Learn new flight moves",
+      "hint": "Find feathers or wind gusts that add glide, dash or flutter."
+     },
+     {
+      "id": "collection",
+      "label": "Collect hidden pages",
+      "hint": "Hunt torn pages hidden in tricky spots to open the way."
+     },
+     {
+      "id": "story",
+      "label": "Help trapped books",
+      "hint": "Rescue books along the way, and they guide you onward."
+     }
+    ],
+    "default": "abilities"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "light"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7595,
+   "tokensOut": 642,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "precision_platformer",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "precision_platformer",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "tough"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Paper Wings Burning",
+  "view": "side",
+  "regions": 2,
+  "enemies": 4,
+  "bosses": 1,
+  "npcs": 1,
+  "quests": 1,
+  "dialogueNodes": 3,
+  "rules": 0,
+  "checklist": "4/8"
+ },
+ "timings": {
+  "brief": 38.1,
+  "brief_extras": 5.1,
+  "skeleton_fighters": 5.4,
+  "encounters": 6.4,
+  "skeleton_people": 8.3,
+  "skeleton_logic": 11.3,
+  "skeleton_regions": 12.4,
+  "skeleton": 12.4,
+  "asset_match": 3,
+  "rules": 4.4,
+  "tables": 4.5,
+  "narrative": 8.4,
+  "comprehension": 2.4,
+  "verify_static": 0.1,
+  "repair_skeleton": 4.5,
+  "verify_full": 54.8
+ },
+ "pipelineSeconds": 121.3,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 15,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "static: weapon none: melee_swing",
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "bosses:ashmaw: boss ashmaw: toughness 2, attacks one tier softer, 2 phases",
+    "simplify:map_room: region map_room: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "simplify:map_room,chimney_flue: region chimney_flue: side_linear, 0 optional beats dropped, soft gates opened; region map_room: side_linear, 0 optional beats dropped, soft gates opened",
+    "trim: side quests cut: lost_pages_quest; 2 optional beats cut",
+    "open: 6 gates opened",
+    "softer: boss ashmaw: toughness 1, attacks one tier softer, 2 phases",
+    "bare:chimney_flue: region chimney_flue: 5 beats cut",
+    "spine: spine only: reading_room -> skylight; regions cut: rolling_stacks, chimney_flue, map_room; main quest talk -> defeat"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "balance.failed",
+    "boss.too_tough",
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "inject.boss_phase",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.lost",
+    "playtest.timeout",
+    "playtest.unreachable",
+    "progress.teach_order",
+    "text.quest_giver_vague"
+   ],
+   "runs": [
+    "first: 4.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region map_room at x 112.5, y 21.0 the bot cannot reach the next goal of \"escape_the_library stage 6: Defeat Ashm | inject.boss_phase Started at phase 1, the fight with ashmaw was not won within 120s (time; boss at 20% health, phase 2) even with the player invulnerable. | inject.quest_stage From the situation where it begins, stage 6 of escape_the_library (\"Defeat Ashmaw in the Skylight\") did not complete: cannot reach map_room ",
+    "seed+1+counts+bosses:ashmaw: 7.8s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1080.7s of play, at region map_room at x 12.8, y 26.0, while working on: escape_the_library stage",
+    "simplify:map_room: 6.7s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1080s of play, at region map_room at x 4.8, y 28.0, while working on: escape_the_library stage 4:",
+    "seed+2: 10.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region chimney_flue at x 21.7, y 18.0 the bot cannot reach the next goal of \"escape_the_library stage 4: Talk to | inject.quest_stage From the situation where it begins, stage 4 of escape_the_library (\"Talk to Tock in the Map Room\") did not complete: time; the player ended ",
+    "seed+3: 3.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region chimney_flue at x 13.2, y 14.0 the bot cannot reach the next goal of \"escape_the_library stage 4: Talk to",
+    "simplify:map_room,chimney_flue: 2.8s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1080s of play, at region chimney_flue at x 9.7, y 26.7, while working on: escape_the_library sta",
+    "trim: 2.6s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1080s of play, at region rolling_stacks at x 241.4, y 24.0, while working on: escape_the_library",
+    "trim, seed 135857: 2.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region map_room at x 124.2, y 23.0 the bot cannot reach the next goal of \"escape_the_library stage 6: Defeat As | inject.quest_stage From the situation where it begins, stage 6 of escape_the_library (\"Defeat Ashmaw in the Skylight\") did not complete: cannot reach map_room ",
+    "open: 1.8s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1080s of play, at region chimney_flue at x 29.3, y 25.0, while working on: escape_the_library st | inject.boss_phase Started at phase 1, the fight with ashmaw was not won within 120s (time; boss at 18% health, phase 2) even with the player invulnerable.",
+    "open, seed 135857: 2.1s, playtests timeout, fail: playtest.timeout Playtest (seed 135857) ran out of time after 1081.2s of play, at region rolling_stacks at x 165.9, y 25.0, while working on: escape_the_libr | inject.quest_stage From the situation where it begins, stage 3 of escape_the_library (\"Find the Flutter Feather at Flue Top\") did not complete: time; the playe",
+    "softer: 1.8s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1080s of play, at region chimney_flue at x 29.3, y 25.0, while working on: escape_the_library st",
+    "softer, seed 135857: 1.9s, playtests timeout, fail: playtest.timeout Playtest (seed 135857) ran out of time after 1081.2s of play, at region rolling_stacks at x 165.9, y 25.0, while working on: escape_the_libr | inject.quest_stage From the situation where it begins, stage 3 of escape_the_library (\"Find the Flutter Feather at Flue Top\") did not complete: time; the playe",
+    "bare: 2s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1080s of play, at region chimney_flue at x 39.3, y 24.0, while working on: escape_the_library st",
+    "bare, seed 135857: 3.6s, playtests lost/lost, fail: balance.failed After auto-balance: The mid-skill bot lost (seed 135857) at region skylight (boss beat) at x 45.3, y 23.0: gave up on boss ashmaw after 2 fa",
+    "spine: 1.3s, playtests lost/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: lost_pages_quest",
+    "2 optional beats cut",
+    "6 gates opened",
+    "boss ashmaw: toughness 1, attacks one tier softer, 2 phases",
+    "region chimney_flue: 5 beats cut",
+    "spine only: reading_room -> skylight; regions cut: rolling_stacks, chimney_flue, map_room; main quest talk -> defeat"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[1]",
+   "enemy.unused enemies[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "item.unobtainable items[1]",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[4]",
+   "item.unobtainable items[5]",
+   "item.unobtainable items[6]",
+   "item.key_unused items[6]",
+   "checklist.fail brief.checklist[2]",
+   "checklist.fail brief.checklist[3]",
+   "checklist.fail brief.checklist[5]",
+   "checklist.fail brief.checklist[6]",
+   "text.quest_giver_vague dialogues[0]",
+   "playtest.lost regions[1].beats[3]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_wall_jump",
+    "pass": true,
+    "note": "wall_jump is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": false,
+    "note": "2 regions (need 5)"
+   },
+   {
+    "id": "c_uses_layout_side_vertical",
+    "pass": false,
+    "note": "0 side_vertical regions (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_ashmaw",
+    "pass": true,
+    "note": "2 phases (need 2)"
+   },
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": false,
+    "note": "0 none weapon the player can uses (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": false,
+    "note": "0 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "4/4 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: lost_pages_quest; 2 optional beats cut; 6 gates opened; boss ashmaw: toughness 1, attacks one tier softer, 2 phases; region chimney_flue: 5 beats cut; spine only: reading_room -> skylight; regions cut: rolling_stacks, chimney_flue, map_room; main quest talk -> defeat",
+  "text: 17 names of removed things (Rolling Stacks, Ladder Rails, Gust Window, Chimney Flue, Soot Ledge, Flue Top); 8 lines naming them rewritten",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Ashmaw in Skylight and escape the Burning Library",
+     "firstStep": "Find the Glide Feather in the Reading Room, past Pell's Lamp",
+     "where": "Reading Room",
+     "confusing": "Pell says to head on to the Rolling Stacks next, but the quest log and opening lines say to find the Glide Feather in the Reading Room first."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3723,
+  "tokensIn": 210054,
+  "tokensOut": 15677,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (15 full runs, seeds 9153/24991/48748/135857/135857/135857/135857, ladder trim > open > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Paper Wings Burning",
+   "tagline": "Fold, flap and wall-jump a paper bird up through a burning library to the Skylight.",
+   "synopsis": "You are Folio, a tiny paper bird racing the flames up a burning library. Wall-jump between shelves, then earn the Glide Feather, Gust Feather and Flutter Feather to fly higher. Keep moving, because the fire chases you and lingering lets sparks catch up before you reach the Skylight and Ashmaw.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Urgent and fiery: flickering orange danger, pounding drums, and a fragile",
+   "minutes": 12,
+   "difficulty": "tough"
+  },
+  "brief": {
+   "loop": "Read a short room of fire hazards, then thread it in one breathless run to the next Inkwell checkpoint before the fire catches up.",
+   "fantasy": "You are Folio, a tiny paper bird racing the flames to reach open sky.",
+   "twist": "The fire chases you: linger in any stretch and sparks spawn behind you while every hazard speeds up.",
+   "checklist": [
+    {
+     "id": "c_has_ability_wall_jump",
+     "text": "You start with wall jump and climb between shelves from the first stage.",
+     "check": "has_ability",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "You earn glide, dash and double jump from feathers across the escape.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The game has five stages, from the Reading Room to the Skylight.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "The Chimney Flue is a vertical climb up through smoke and flame jets.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_ashmaw",
+     "text": "Ashmaw chases you in two phases that you survive by moving, not fighting.",
+     "check": "boss_min_phases",
+     "ref": "ashmaw",
+     "n": 2
+    },
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "Folio has no attack; every threat is dodged.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Tock lets you choose the Swift Quill or the Wax Seal.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "tense",
+    "explore": "frantic",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Folio",
+   "look": {
+    "tags": "small origami bird, cream paper with faded ink text, singed orange wing tips, bright black dot eyes",
+    "asset": "chr_owl_scholar"
+   },
+   "hp": 1,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump"
+   ],
+   "primary": "none",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "none",
+    "name": "None",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "no weapon, bare paper wings",
+     "asset": "wpn_battle_axe"
+    },
+    "damage": 2,
+    "speed": 1,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "bare_wings",
+    "name": "Bare Wings",
+    "kind": "none",
+    "look": {
+     "tags": "no weapon, bare paper wings"
+    },
+    "damage": 1,
+    "speed": 1,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "ember_moth",
+    "name": "Ember Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small glowing moth, orange powdery wings, dark ash body, ember glow",
+     "asset": "enm_gargoyle"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "smoldering_tome",
+    "name": "Smoldering Tome",
+    "archetype": "charger",
+    "look": {
+     "tags": "burning leather book, flapping cover like jaws, orange flames on spine, charred pages",
+     "asset": "enm_living_book"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "brass_lamp",
+    "name": "Brass Lamp",
+    "archetype": "turret",
+    "look": {
+     "tags": "brass wall lamp, green glass shade, glowing orange ember mouth, bracket mount",
+     "asset": "enm_shadow_knight"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "cinder_swarm",
+    "name": "Cinder Swarm",
+    "archetype": "swarm",
+    "look": {
+     "tags": "flock of tiny orange sparks, glowing red cores, trailing black ash specks",
+     "asset": "enm_frost_wisp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "ashmaw",
+    "name": "Ashmaw",
+    "title": "Hunger of the Hearth",
+    "look": {
+     "tags": "huge beast made of roaring flame, black charred jaws, white-hot eyes, trailing embers and burning page scraps",
+     "scale": 2,
+     "asset": "bos_dragon"
+    },
+    "toughness": 1,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my charge line. Step aside or jump over me when I crouch!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Glide through the gap in my fire wall. The beam sweeps slowly, so keep moving!"
+     }
+    ],
+    "intro": "I am Ashmaw, hunger of the hearth! I charge along the floor. Jump or dash over the spikes when the ground glows.",
+    "defeat": "Ashmaw fades to ash. The Glass Hatch is open. Fly up to the open sky!",
+    "drops": [
+     {
+      "item": "lost_page",
+      "chance": 0.2
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "pell",
+    "name": "Pell",
+    "role": "mentor",
+    "look": {
+     "tags": "small dusty bookmark moth, tan paper wings, ribbon tail, soft amber glow, wide worried eyes",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Kind and jumpy. Sure the Skylight is the way out, but too scared to fly there herself.",
+     "voice": "Short, quick sentences. Says the plan first, then a worried aside. Calls the player 'little Folio'.",
+     "wants": "To see Folio reach the Skylight so someone gets out alive."
+    },
+    "dialogue": "pell_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": "pells_lamp"
+   }
+  ],
+  "items": [
+   {
+    "id": "glide_feather",
+    "name": "Glide Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "pale blue feather, soft white edge, faint glow, floating",
+     "asset": "itm_double_jump_feather",
+     "hue": -30
+    },
+    "desc": "Lets you glide over long gaps. Found in the Reading Room, over the burning rug. Hold jump in the air to glide.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "gust_feather",
+    "name": "Gust Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "silver-grey feather with swirl lines, wind streaks, faint glow",
+     "asset": "itm_double_jump_feather",
+     "hue": -30
+    },
+    "desc": "Lets you dash through hazards.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "flutter_feather",
+    "name": "Flutter Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "small yellow feather, curled tip, sparkle trail, faint glow",
+     "asset": "itm_double_jump_feather",
+     "hue": -20
+    },
+    "desc": "Lets you double jump.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "lost_page",
+    "name": "Lost Page",
+    "kind": "collectible",
+    "look": {
+     "tags": "folded cream page, faded ink lines, scorched corners",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "Find all 5 Lost Pages in secret spots to add a final line to your escape story.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "swift_quill",
+    "name": "Swift Quill",
+    "kind": "upgrade",
+    "look": {
+     "tags": "long black quill with blue tip, ink drop, thin gold band",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "Shortens your dash cooldown.",
+    "ref": "swift_quill_up",
+    "n": 0
+   },
+   {
+    "id": "wax_seal",
+    "name": "Wax Seal",
+    "kind": "upgrade",
+    "look": {
+     "tags": "round red wax seal, stamped heart, ribbon tie",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Gives you one extra heart against Ashmaw.",
+    "ref": "wax_seal_up",
+    "n": 0
+   },
+   {
+    "id": "skylight_key",
+    "name": "Skylight Key",
+    "kind": "key",
+    "look": {
+     "tags": "small brass key, round bow, star cut-out, warm shine",
+     "asset": "itm_star_key"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "swift_quill_up",
+    "name": "Swift Quill",
+    "desc": "Your dash is ready sooner.",
+    "stat": "dash_cooldown",
+    "amount": 25,
+    "maxStacks": 1
+   },
+   {
+    "id": "wax_seal_up",
+    "name": "Wax Seal",
+    "desc": "You get 1 extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "inkwell_start",
+    "type": "checkpoint",
+    "name": "Inkwell",
+    "look": {
+     "tags": "small black ink pot with a glowing orange rim, resting on a wooden desk",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "reading_room",
+    "at": "pells_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sign_reading",
+    "type": "sign",
+    "name": "Reading Room Sign",
+    "look": {
+     "tags": "scorched wooden signpost with a curled paper note, orange glow",
+     "asset": "obj_sign_wood"
+    },
+    "region": "reading_room",
+    "at": "fallen_shelf",
+    "item": "",
+    "flag": "",
+    "text": "Up: the Skylight. Wall-jump between shelves.",
+    "hidden": false
+   },
+   {
+    "id": "glide_chest",
+    "type": "chest",
+    "name": "Glide Feather Chest",
+    "look": {
+     "tags": "small brass-bound book chest, cream feather glowing on the lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "reading_room",
+    "at": "fallen_shelf",
+    "item": "glide_feather",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "reading_room",
+    "name": "Reading Room",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pell"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "fallen_shelf"
+     },
+     {
+      "beat": "treasure",
+      "ref": "glide_feather"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_page"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ember_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "cinder_swarm",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pells_lamp",
+      "name": "Pell's Lamp",
+      "tags": "brass desk lamp with a green glass shade, glowing warm, a small paper moth resting on it"
+     },
+     {
+      "id": "fallen_shelf",
+      "name": "Fallen Shelf",
+      "tags": "toppled dark oak bookshelf lying across the floor, burning books spilling out, orange flames"
+     }
+    ],
+    "connections": [
+     {
+      "to": "skylight"
+     }
+    ],
+    "intro": "Reading Room: Pell the moth waits by her lamp. Wall-jump up the shelves."
+   },
+   {
+    "id": "skylight",
+    "name": "Skylight",
+    "biome": "library",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "starfield",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "glass_hatch"
+     },
+     {
+      "beat": "boss",
+      "ref": "ashmaw"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cinder_swarm",
+      "weight": 2
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1.5
+     }
+    ],
+    "boss": "ashmaw",
+    "landmarks": [
+     {
+      "id": "glass_hatch",
+      "name": "Glass Hatch",
+      "tags": "round glass roof hatch with iron frame, open sky and pale stars beyond, orange firelight below"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reading_room"
+     }
+    ],
+    "intro": "Skylight: Ashmaw hunts you here. Outrun it and reach the open sky."
+   }
+  ],
+  "start": "reading_room",
+  "quests": [
+   {
+    "id": "escape_the_library",
+    "title": "Defeat Ashmaw",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Pell",
+      "objective": {
+       "type": "talk",
+       "ref": "pell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Ashmaw",
+      "objective": {
+       "type": "defeat",
+       "ref": "ashmaw",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "pell_talk",
+    "starts": [
+     {
+      "node": "pell_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pell_first",
+      "who": "pell",
+      "text": "Defeat Ashmaw in Skylight. Find the Glide Feather in the Reading Room first, so you can float over the burning rug.",
+      "emote": "worried",
+      "next": "pell_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_two",
+      "who": "pell",
+      "text": "Climb the shelves with wall jumps, little Folio. Keep moving, because the fire is close. I am too scared to fly, so you go.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_after",
+      "who": "pell",
+      "text": "Float over gaps with glide, and do not stop for long.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "escape_the_library",
+   "n": 0,
+   "text": "You defeated Ashmaw in the Skylight and burst into open sky. The Burning Library is behind you, and Folio is free."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Ashmaw caught you in the Skylight. Keep moving, use the jumps and glides you learned, and never stop still for long."
+  },
+  "text": {
+   "goal": "Defeat Ashmaw in Skylight and escape the Burning Library.",
+   "intro": [
+    "The Burning Library is on fire. Defeat Ashmaw in Skylight to escape.",
+    "Start in Reading Room. Find the Glide Feather in the Reading Room, past Pell's Lamp.",
+    "Stay on the move: the fire spreads faster the longer you stay in one place."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 45,
+  "generated": 0
+ },
+ "seconds": 146,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.7,
+   "stop": "end_turn",
+   "tokensIn": 7595,
+   "tokensOut": 642,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 38.1,
+   "stop": "end_turn",
+   "tokensIn": 19126,
+   "tokensOut": 3709,
+   "cachedIn": 15052,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0972
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 18442,
+   "tokensOut": 466,
+   "cachedIn": 12313,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.04
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 22413,
+   "tokensOut": 805,
+   "cachedIn": 15648,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.025
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.4,
+   "stop": "end_turn",
+   "tokensIn": 11031,
+   "tokensOut": 938,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0157
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.3,
+   "stop": "end_turn",
+   "tokensIn": 21353,
+   "tokensOut": 1023,
+   "cachedIn": 14578,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0271
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 22899,
+   "tokensOut": 1908,
+   "cachedIn": 16111,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0361
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 21679,
+   "tokensOut": 2245,
+   "cachedIn": 14877,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0394
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3,
+   "stop": "end_turn",
+   "tokensIn": 7322,
+   "tokensOut": 775,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 19300,
+   "tokensOut": 723,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0184
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 13227,
+   "tokensOut": 921,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 14155,
+   "tokensOut": 1264,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0233
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "end_turn",
+   "tokensIn": 863,
+   "tokensOut": 427,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 18244,
+   "tokensOut": 473,
+   "cachedIn": 0,
+   "cacheWrite": 13040,
+   "images": 0,
+   "usd": 0.0477
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 29007,
+   "tokensOut": 2765,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0029,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37568,
+   "tokensOut": 4175,
+   "cachedIn": 27365,
+   "cacheWrite": 7336,
+   "usd": 0.1372,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 151074,
+   "tokensOut": 9379,
+   "cachedIn": 93189,
+   "cacheWrite": 27712,
+   "usd": 0.2327,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (15 full runs, seeds 9153/24991/48748/135857/135857/135857/135857, ladder trim > open > softer > bare > spine)"
+ ],
+ "usd": 0.3727,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 24702,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 24702,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 62785,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 62786,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 67931,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 75154,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 75154,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 75154,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 83626,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 83626,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 86019,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 86043,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 90574,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 95372,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts, bosses)"
+  },
+  {
+   "t": 103227,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 109921,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 120047,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 123830,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 126627,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 131387,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 135422,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 139154,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 144743,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 146011,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 146033,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 146033,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 146033,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

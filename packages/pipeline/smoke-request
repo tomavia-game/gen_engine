@@ -1,3 +1,13 @@
-# Text run C (check): one prompt after fixing the goal template (final boss, no "the Lamp at the Lamp").
-@out text-check
+# Reliability run C: the same ten prompts after fixes for what run B found (ladder steps cleaning
+# their own static errors, spine once late, brief fallback without provider retry).
+@out reliability-c
+a metroidvania-lite in a sunken clockwork city
+a story adventure about a fox courier delivering the last letters through a haunted marsh
 a small ember spirit carries fire up a frozen mountain to relight the great beacon
+a paper boat saves the books of a library that is slowly flooding
+a rowing adventure across foggy islands to reach the last lighthouse
+a dungeon crawler where you are a goblin accountant auditing a dragon's hoard
+a boss rush against the four seasons
+a twin-stick shooter where a tiny robot defends a greenhouse from bugs
+a hard precision platformer about a paper bird escaping a burning library
+a cosy story adventure about a mole who runs a tiny post office under the hill

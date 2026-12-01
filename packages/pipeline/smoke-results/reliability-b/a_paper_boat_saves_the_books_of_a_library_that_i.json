@@ -1,0 +1,2249 @@
+{
+ "prompt": "a paper boat saves the books of a library that is slowly flooding",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:38:56.532Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small paper boat sails through a slowly flooding library, rescuing books before the water rises too high.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "How should the paper boat's rescue run feel as the water rises?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Floating rescue through rooms",
+      "hint": "Sail and hop across shelves and tables, saving books along the way."
+     },
+     {
+      "id": "collectathon",
+      "label": "Calm treasure hunt",
+      "hint": "Wander flooded rooms at your own pace, gathering every lost book."
+     },
+     {
+      "id": "stealth_puzzle",
+      "label": "Puzzle the water away",
+      "hint": "Push floating crates and open drains to steer the water out of the way."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "tone",
+    "text": "Should the library feel calm and cosy, or urgent and a little spooky?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and gentle",
+      "hint": "Soft lamplight, friendly shelves and a relaxed pace."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet and mysterious",
+      "hint": "Dim reading rooms and hidden corners full of secrets."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and rushing",
+      "hint": "Rising water, pounding music and a tight clock to beat."
+     }
+    ],
+    "default": "cozy"
+   },
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     }
+    ],
+    "default": "side"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7594,
+   "tokensOut": 796,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "collection",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Paper Boat",
+  "view": "side",
+  "regions": 4,
+  "enemies": 5,
+  "bosses": 0,
+  "npcs": 3,
+  "quests": 2,
+  "dialogueNodes": 10,
+  "rules": 6,
+  "checklist": "7/8"
+ },
+ "timings": {
+  "brief": 39,
+  "encounters": 2.6,
+  "brief_extras": 5.1,
+  "skeleton_fighters": 7.5,
+  "skeleton_people": 10.4,
+  "skeleton_regions": 11.2,
+  "skeleton_logic": 16,
+  "skeleton": 16,
+  "asset_match": 2.6,
+  "tables": 3.9,
+  "rules": 5.6,
+  "narrative": 9.5,
+  "comprehension": 13.5,
+  "verify_static": 0.1,
+  "repair_skeleton": 17.4,
+  "verify_full": 2.7
+ },
+ "pipelineSeconds": 95.3,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "first",
+   "fullRuns": 1,
+   "seeds": [],
+   "fixes": [
+    "static: weapon no_attack: melee_swing"
+   ],
+   "codes": [
+    "checklist.fail",
+    "flag.unused"
+   ],
+   "runs": [
+    "first: 2.7s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[2].nodes[1].choices[0].do[0]",
+   "flag.unused dialogues[2].nodes[1].choices[1].do[0]",
+   "checklist.fail brief.checklist[4]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_has_ability_glide",
+    "pass": true,
+    "note": "glide is available"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": false,
+    "note": "0 none weapon the player can uses (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "9/9 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Use the Great Lamp in the Lamp Loft to save the library.",
+     "firstStep": "Talk to Mrs Hollis.",
+     "where": "Front Desk",
+     "confusing": "The screens say to talk to Mrs Hollis at the Front Desk, but quest step 1 says to talk to her in the Reading Room."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.4331,
+  "tokensIn": 265735,
+  "tokensOut": 18274,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed full verification first time (1 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Paper Boat",
+   "tagline": "Float, hop and glide through a flooding library to carry its Lost Books home.",
+   "synopsis": "You are Pip, a small paper boat who refuses to let the books sink. Sail across the flood, hop from shelf to table, and dodge Ink Blots, Paper Moths and Leak Spouts to gather Lost Books. Ride the rising water to the high shelves, then use the Great Lamp in the Lamp Loft.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm and cosy, gentle and wistful, with a quiet rising urgency as the water",
+   "minutes": 12,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Float across water, hop from shelf to table, dodge drips and moths, and scoop up Lost Books hidden in every nook.",
+   "fantasy": "You are a brave little paper boat who turns a flood into a road and carries every book home.",
+   "twist": "Water is your road, not your enemy: you can only reach the high shelves by riding the flood.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "Pip can enter and float on water from the start, so the flood is a path.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Pip earns double jump from the Spring Fold to reach the Sunken Stacks.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_glide",
+     "text": "Pip earns glide from the Paper Sail to cross the Clock Stair gears.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Lost Books are a counted collectible set the player gathers across the library.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "Pip has no attack; the game is about hopping, floating and dodging.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The journey spans at least four distinct library regions.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Tock offers a choice between the Golden Bookmark and a shortcut door.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "serene",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "small white paper boat with a folded sail, ink-stamped hull, tiny lantern glow, cream and pale blue",
+    "asset": "chr_spirit_wisp"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "swim"
+   ],
+   "primary": "no_attack",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_attack",
+    "name": "No Attack",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "no weapon, empty hands, folded paper hull only",
+     "asset": "wpn_battle_axe"
+    },
+    "damage": 2,
+    "speed": 1,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "ink_blot",
+    "name": "Ink Blot",
+    "archetype": "walker",
+    "look": {
+     "tags": "slow flat puddle of black ink with two white eyes, glossy blue-black sheen",
+     "asset": "enm_shadow_knight"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dry_blotter",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "paper_moth",
+    "name": "Paper Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "dusty grey-brown moth with papery wings, soft powder trail, small dark eyes",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dry_blotter",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "leak_spout",
+    "name": "Leak Spout",
+    "archetype": "turret",
+    "look": {
+     "tags": "cracked copper pipe on a shelf wall, spraying blue water jets, green patina",
+     "asset": "enm_cannon_turret"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "silverfish_swarm",
+    "name": "Silverfish Swarm",
+    "archetype": "swarm",
+    "look": {
+     "tags": "flock of tiny shiny silver fish-shaped bugs, glinting scales, pale blue water trail",
+     "asset": "enm_frost_wisp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dry_blotter",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gutter_pipe",
+    "name": "Gutter Pipe",
+    "archetype": "lobber",
+    "look": {
+     "tags": "rusty iron drain pipe mounted on stone wall, dripping heavy water blobs, dark teal stains",
+     "asset": "enm_cloud_puff"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dry_blotter",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "mrs_hollis",
+    "name": "Mrs Hollis",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old librarian, round glasses, grey bun, cream cardigan, ink-stained fingers, holds a paper sheet",
+     "asset": "npc_librarian"
+    },
+    "bible": {
+     "personality": "Warm, calm and kind. Worried about the books but sure Pip can help. Secretly folded Pip herself.",
+     "voice": "Soft, steady sentences. Gives the task first, then one gentle kind word. Calls the player 'little one'.",
+     "wants": "Save every Lost Book from the flood and see the Great Lamp lit again."
+    },
+    "dialogue": "mrs_hollis_dialogue",
+    "shop": [],
+    "region": "reading_room",
+    "at": "front_desk"
+   },
+   {
+    "id": "inkwell",
+    "name": "Inkwell",
+    "role": "guide",
+    "look": {
+     "tags": "sleepy black library cat, white paws, green eyes, curled on a high wooden shelf",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Lazy, dry and a little vain, but secretly caring. Watches the whole library from above.",
+     "voice": "Slow, short lines with a yawn at the end. Calls the player 'boat'.",
+     "wants": "A dry, quiet shelf to nap on, and for the Leak Spouts to stop spraying."
+    },
+    "dialogue": "inkwell_dialogue",
+    "shop": [],
+    "region": "sunken_stacks",
+    "at": "cat_perch"
+   },
+   {
+    "id": "tock",
+    "name": "Tock",
+    "role": "keeper of the key",
+    "look": {
+     "tags": "tiny grey mouse, brass clock-gear necklace, big round ears, tiny blue vest",
+     "asset": "chr_mouse_knight"
+    },
+    "bible": {
+     "personality": "Nervous but brave. Loves clocks and fears the Gutter Pipes. Fair and generous once he trusts you.",
+     "voice": "Quick, clear sentences. Mentions the time often. Calls the player 'Captain Pip'.",
+     "wants": "Keep the clock ticking and stay safe from the Gutter Pipes."
+    },
+    "dialogue": "tock_dialogue",
+    "shop": [],
+    "region": "clock_stair",
+    "at": "tocks_nest"
+   }
+  ],
+  "items": [
+   {
+    "id": "lost_book",
+    "name": "Lost Book",
+    "kind": "collectible",
+    "look": {
+     "tags": "small cloth-bound book, red or teal cover, gold title, slightly damp",
+     "asset": "itm_lost_kitten"
+    },
+    "desc": "Collect them across the library. Find 12 Lost Books to open the Lamp Loft. Pip counts each one you save.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "spring_fold",
+    "name": "Spring Fold",
+    "kind": "ability",
+    "look": {
+     "tags": "folded paper spring, zigzag white paper, pale blue glow",
+     "asset": "itm_winged_boots"
+    },
+    "desc": "Gives you double jump, so you can reach high shelves. Find it on the Big Reading Table in the Reading Room.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "paper_sail",
+    "name": "Paper Sail",
+    "kind": "ability",
+    "look": {
+     "tags": "small cream paper sail on a thin stick, soft golden glow",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Gives you glide, so you can cross wide gaps in the Clock Stair. Find it in a chest in the Sunken Stacks.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "brass_key",
+    "name": "Brass Key",
+    "kind": "key",
+    "look": {
+     "tags": "small brass key, round loop head, clock-gear teeth, warm gold",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the Loft Door to the Lamp Loft. Tock keeps it at the top of the Clock Stair.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "dry_blotter",
+    "name": "Dry Blotter",
+    "kind": "heal",
+    "look": {
+     "tags": "pink rectangular blotting paper, soft edges, small ink stains",
+     "asset": "itm_bread_loaf"
+    },
+    "desc": "Dries you off and restores one heart. Find it in the Sunken Stacks.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "golden_bookmark",
+    "name": "Golden Bookmark",
+    "kind": "upgrade",
+    "look": {
+     "tags": "long gold ribbon bookmark, tassel end, shiny gold thread",
+     "asset": "itm_golden_acorn"
+    },
+    "desc": "Adds one extra heart to your health. Tock offers it on the Clock Stair.",
+    "ref": "bookmark_heart",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "bookmark_heart",
+    "name": "Golden Bookmark",
+    "desc": "Adds one extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "front_desk_sign",
+    "type": "sign",
+    "name": "Front Desk Sign",
+    "look": {
+     "tags": "small wooden sign on a brass post, cream paper note, inked arrow",
+     "asset": "obj_sign_wood"
+    },
+    "region": "reading_room",
+    "at": "front_desk",
+    "item": "",
+    "flag": "",
+    "text": "Find the Spring Fold on the Big Reading Table. It lets you double jump into the Sunken Stacks.",
+    "hidden": false
+   },
+   {
+    "id": "spring_fold_chest",
+    "type": "chest",
+    "name": "Spring Fold Chest",
+    "look": {
+     "tags": "small oak chest with brass corners, cream ribbon, pale blue glow",
+     "asset": "obj_chest_wood"
+    },
+    "region": "reading_room",
+    "at": "big_reading_table",
+    "item": "spring_fold",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reading_checkpoint",
+    "type": "checkpoint",
+    "name": "Reading Lamp",
+    "look": {
+     "tags": "green glass desk lamp, warm yellow glow, brass base",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "reading_room",
+    "at": "front_desk",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_portal",
+    "type": "portal",
+    "name": "Drain Whirl",
+    "look": {
+     "tags": "swirling blue whirlpool, paper foam, bubbles",
+     "asset": "obj_portal_wood"
+    },
+    "region": "reading_room",
+    "at": "big_reading_table",
+    "gate": {
+     "kind": "ability",
+     "ref": "double_jump",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "sunken_stacks",
+    "hidden": false
+   },
+   {
+    "id": "paper_sail_chest",
+    "type": "chest",
+    "name": "Paper Sail Chest",
+    "look": {
+     "tags": "waterlogged wooden chest, coral crust, white cloth sail tucked in",
+     "asset": "obj_chest_tech"
+    },
+    "region": "sunken_stacks",
+    "at": "cat_perch",
+    "item": "paper_sail",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_sign",
+    "type": "sign",
+    "name": "Cat Perch Sign",
+    "look": {
+     "tags": "soggy wooden sign, faded ink paw print, blue-green stain",
+     "asset": "obj_sign_tech"
+    },
+    "region": "sunken_stacks",
+    "at": "drowned_shelf",
+    "item": "",
+    "flag": "",
+    "text": "Leak Spouts spray on a beat. Wait for a gap, then jump past. The Paper Sail is at the Cat Perch.",
+    "hidden": false
+   },
+   {
+    "id": "stacks_checkpoint",
+    "type": "checkpoint",
+    "name": "Drowned Shelf Lamp",
+    "look": {
+     "tags": "small brass lantern on a floating shelf, soft gold light",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "sunken_stacks",
+    "at": "drowned_shelf",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_blotter",
+    "type": "pickup",
+    "name": "Dry Blotter",
+    "look": {
+     "tags": "pink rectangular blotting paper, folded corner, soft and dry",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "sunken_stacks",
+    "at": "drowned_shelf",
+    "item": "dry_blotter",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "clock_checkpoint",
+    "type": "checkpoint",
+    "name": "Clock Face Lamp",
+    "look": {
+     "tags": "brass gear-shaped lantern, warm amber glow, stone ledge",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "clock_stair",
+    "at": "clock_face",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tock_key_chest",
+    "type": "chest",
+    "name": "Tock's Key Box",
+    "look": {
+     "tags": "tiny brass box with a gear lock, mouse-sized, gold trim",
+     "asset": "obj_chest_wood"
+    },
+    "region": "clock_stair",
+    "at": "tocks_nest",
+    "item": "brass_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "golden_bookmark_pickup",
+    "type": "pickup",
+    "name": "Golden Bookmark",
+    "look": {
+     "tags": "gold ribbon bookmark with a tassel, shiny, red thread",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "clock_stair",
+    "at": "tocks_nest",
+    "item": "golden_bookmark",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "loft_door",
+    "type": "door",
+    "name": "Lamp Loft Door",
+    "look": {
+     "tags": "tall dark oak door, brass lock, carved lamp symbol",
+     "asset": "obj_door_wood"
+    },
+    "region": "clock_stair",
+    "at": "tocks_nest",
+    "gate": {
+     "kind": "key",
+     "ref": "brass_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "loft_portal",
+    "type": "portal",
+    "name": "Loft Stairway",
+    "look": {
+     "tags": "narrow wooden stairs rising into warm light",
+     "asset": "obj_portal_wood"
+    },
+    "region": "clock_stair",
+    "at": "tocks_nest",
+    "gate": {
+     "kind": "items",
+     "ref": "lost_book",
+     "n": 5
+    },
+    "item": "",
+    "flag": "",
+    "text": "lamp_loft",
+    "hidden": false
+   },
+   {
+    "id": "great_lamp_altar",
+    "type": "altar",
+    "name": "Great Lamp",
+    "look": {
+     "tags": "huge brass lamp on a stone base, glass dome, unlit wick",
+     "asset": "obj_altar_wood"
+    },
+    "region": "lamp_loft",
+    "at": "great_lamp",
+    "item": "",
+    "flag": "great_lamp_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "reading_room",
+    "name": "Reading Room",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mrs_hollis"
+     },
+     {
+      "beat": "landmark",
+      "ref": "front_desk"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "big_reading_table"
+     },
+     {
+      "beat": "treasure",
+      "ref": "spring_fold"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_blot",
+      "weight": 3
+     },
+     {
+      "enemy": "paper_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "front_desk",
+      "name": "Front Desk",
+      "tags": "wooden librarian desk, brass bell, stamp pads, green reading lamp, warm candle glow"
+     },
+     {
+      "id": "big_reading_table",
+      "name": "Big Reading Table",
+      "tags": "huge oak table, scattered open books, inkwells, floating paper scraps, golden lamplight"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunken_stacks",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Reading Room: Mrs Hollis waits here. Ink Blots and Paper Moths drift about."
+   },
+   {
+    "id": "sunken_stacks",
+    "name": "Sunken Stacks",
+    "biome": "underwater",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "sky_blue",
+    "lighting": "dusk",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "inkwell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "cat_perch"
+     },
+     {
+      "beat": "secret",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "drowned_shelf"
+     },
+     {
+      "beat": "treasure",
+      "ref": "paper_sail"
+     },
+     {
+      "beat": "teach",
+      "ref": "glide"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "leak_spout",
+      "weight": 3
+     },
+     {
+      "enemy": "silverfish_swarm",
+      "weight": 2
+     },
+     {
+      "enemy": "paper_moth",
+      "weight": 1.5
+     },
+     {
+      "enemy": "ink_blot",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "drowned_shelf",
+      "name": "Drowned Shelf",
+      "tags": "tall sunken bookshelf, green water, floating pages, kelp-like ribbons, teal glow"
+     },
+     {
+      "id": "cat_perch",
+      "name": "Cat Perch",
+      "tags": "high dry shelf, round cushion, sleepy grey cat, small brass lamp, warm light"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reading_room"
+     },
+     {
+      "to": "clock_stair",
+      "gate": {
+       "kind": "ability",
+       "ref": "glide",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Sunken Stacks: Leak Spouts spray jets. The Paper Sail is here."
+   },
+   {
+    "id": "clock_stair",
+    "name": "Clock Stair",
+    "biome": "castle",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "moving_platforms",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "clock_face"
+     },
+     {
+      "beat": "secret",
+      "ref": "golden_bookmark"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "tock"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tocks_nest"
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_key"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "gutter_pipe",
+      "weight": 3
+     },
+     {
+      "enemy": "paper_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "silverfish_swarm",
+      "weight": 1.5
+     },
+     {
+      "enemy": "leak_spout",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "clock_face",
+      "name": "Clock Face",
+      "tags": "giant round brass clock, roman numerals, slow turning gears, cracked glass, amber light"
+     },
+     {
+      "id": "tocks_nest",
+      "name": "Tock's Nest",
+      "tags": "tiny mouse nest in clock gears, thread and paper scraps, small candle, cosy glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunken_stacks"
+     },
+     {
+      "to": "lamp_loft",
+      "gate": {
+       "kind": "key",
+       "ref": "brass_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Clock Stair: Gutter Pipes drop water blobs. Tock holds the Brass Key."
+   },
+   {
+    "id": "lamp_loft",
+    "name": "Lamp Loft",
+    "biome": "library",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 6,
+    "palette": "golden_hour",
+    "lighting": "night",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "book_pile"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_lamp"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "gutter_pipe",
+      "weight": 2.5
+     },
+     {
+      "enemy": "paper_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "silverfish_swarm",
+      "weight": 2
+     },
+     {
+      "enemy": "leak_spout",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "great_lamp",
+      "name": "Great Lamp",
+      "tags": "huge brass lamp on a pedestal, glass shade, unlit wick, tall rafters, storm windows"
+     },
+     {
+      "id": "book_pile",
+      "name": "Book Pile",
+      "tags": "tall heap of rescued books, ribbon bookmarks, stacked leather covers, soft golden glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "clock_stair"
+     }
+    ],
+    "waves": {
+     "count": 5,
+     "seconds": 30
+    },
+    "intro": "Lamp Loft: Light the Great Lamp to save every book."
+   }
+  ],
+  "start": "reading_room",
+  "quests": [
+   {
+    "id": "save_the_library",
+    "title": "Save the Library Books",
+    "desc": "The library is flooding and the Lost Books will sink.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Mrs Hollis in the Reading Room",
+      "objective": {
+       "type": "talk",
+       "ref": "mrs_hollis",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Spring Fold on the Big Reading Table",
+      "objective": {
+       "type": "collect",
+       "ref": "spring_fold",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Double Jump. Enter the Sunken Stacks."
+       }
+      ]
+     },
+     {
+      "text": "Find the Paper Sail at the Cat Perch",
+      "objective": {
+       "type": "collect",
+       "ref": "paper_sail",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Glide. Go to the Clock Stair."
+       }
+      ]
+     },
+     {
+      "text": "Find the Brass Key in Tock's Nest",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Open the Lamp Loft Door."
+       }
+      ]
+     },
+     {
+      "text": "Light the Great Lamp in the Lamp Loft",
+      "objective": {
+       "type": "activate",
+       "ref": "great_lamp_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Lamp glows. Every book is safe and dry."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "lost_books_hunt",
+    "title": "Collect 5 Lost Books",
+    "desc": "Mrs Hollis wants the Lost Books back on the shelves.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find 5 Lost Books in the Reading Room and Sunken Stacks",
+      "objective": {
+       "type": "collect",
+       "ref": "lost_book",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mrs_hollis_dialogue",
+    "starts": [
+     {
+      "node": "after_lamp",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "great_lamp_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat_step",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "save_the_library",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mrs_hollis",
+      "text": "The library is flooding, little one. Find the Spring Fold in the Reading Room. It lets you double jump.",
+      "emote": "worried",
+      "next": "first_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "start_quest",
+        "ref": "save_the_library",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first_b",
+      "who": "mrs_hollis",
+      "text": "Then save the Lost Books. The water is your road, so float on it. I know you can do it.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "save_the_library",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat_step",
+      "who": "mrs_hollis",
+      "text": "The Spring Fold is on the Big Reading Table in the Reading Room. Grab it, then jump into the Sunken Stacks, little one.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_lamp",
+      "who": "mrs_hollis",
+      "text": "The Great Lamp is lit and the books are safe, little one. Thank you, Pip.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "inkwell_dialogue",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "inkwell_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "inkwell",
+      "text": "Head on to the Clock Stair next, boat. Get the Paper Sail first and glide there. Leak Spouts spray on a beat, so wait, then go. Yawn.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "inkwell_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "inkwell",
+      "text": "Still here, boat? Take the Paper Sail from the chest, then glide to the Clock Stair. Time your jumps between spouts. Yawn.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tock_dialogue",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "tock_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tock",
+      "text": "Captain Pip, head on to Lamp Loft next. You need the Brass Key to get through. It is time to go!",
+      "emote": "happy",
+      "next": "offer",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "tock_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "offer",
+      "who": "tock",
+      "text": "Ink Blots wait in Lamp Loft. Hop over them. I can give you a Golden Bookmark for an extra heart, or open a shortcut door. Pick one.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take the Golden Bookmark (one extra heart)",
+        "next": "gave",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_bookmark",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "golden_bookmark",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Take the shortcut door (skips half the Clock Stair)",
+        "next": "gave",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_shortcut",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "open",
+          "ref": "loft_door",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gave",
+      "who": "tock",
+      "text": "Done, Captain Pip. The Brass Key is in my chest at Tock's Nest. Take it before the water rises.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tock",
+      "text": "Captain Pip, take the Brass Key from the chest at Tock's Nest. Then go to Lamp Loft. Hop over Ink Blots there.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "flood_rises_timer",
+    "on": "timer",
+    "ref": "",
+    "n": 90,
+    "if": [
+     {
+      "test": "in_region",
+      "ref": "clock_stair",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The water is rising. Float up to reach the high shelves."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "loft_storm",
+    "on": "enter_region",
+    "ref": "lamp_loft",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "storm",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 20,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The storm is here. Light the Great Lamp at the Lamp Loft."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "bookmark_choice",
+    "on": "item_collected",
+    "ref": "golden_bookmark",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got an extra heart. Take the Brass Key to the Lamp Loft."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "shortcut_choice",
+    "on": "interact",
+    "ref": "loft_door",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "brass_key",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "open",
+      "ref": "loft_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The shortcut door is open. Go through it to the Lamp Loft."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lamp_lit_finale",
+    "on": "flag_set",
+    "ref": "great_lamp_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "interior",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Lamp is lit. The books are safe."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "tock_choice_offer",
+    "on": "item_collected",
+    "ref": "brass_key",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pick one reward. Take the Golden Bookmark for an extra heart, or use the door to the Lamp Loft as a shortcut."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_library",
+   "n": 0,
+   "text": "You used the Great Lamp in the Lamp Loft and saved the Lost Books. The library is dry and bright again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The flood washed Pip away before the Great Lamp was lit. Keep Dry Blotters ready and dodge the Gutter Pipes on the Clock Stair."
+  },
+  "text": {
+   "goal": "Use the Great Lamp in the Lamp Loft to save the library.",
+   "intro": [
+    "The library is flooding. Use the Great Lamp in the Lamp Loft to save the Lost Books.",
+    "Start in the Reading Room. Talk to Mrs Hollis at the Front Desk.",
+    "Little one, the water keeps rising, so please hurry."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 112,
+  "generated": 0
+ },
+ "seconds": 99.4,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 7594,
+   "tokensOut": 796,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 39,
+   "stop": "end_turn",
+   "tokensIn": 18990,
+   "tokensOut": 3740,
+   "cachedIn": 15052,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0971
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.6,
+   "stop": "end_turn",
+   "tokensIn": 10874,
+   "tokensOut": 440,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0104
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 18174,
+   "tokensOut": 482,
+   "cachedIn": 12313,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0391
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 22111,
+   "tokensOut": 915,
+   "cachedIn": 15648,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0254
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.4,
+   "stop": "end_turn",
+   "tokensIn": 21051,
+   "tokensOut": 1137,
+   "cachedIn": 14578,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0275
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 21377,
+   "tokensOut": 1878,
+   "cachedIn": 14877,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.035
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16,
+   "stop": "end_turn",
+   "tokensIn": 22597,
+   "tokensOut": 2624,
+   "cachedIn": 16111,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0426
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.6,
+   "stop": "end_turn",
+   "tokensIn": 7271,
+   "tokensOut": 730,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 13154,
+   "tokensOut": 856,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 19299,
+   "tokensOut": 830,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0195
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.5,
+   "stop": "end_turn",
+   "tokensIn": 14259,
+   "tokensOut": 1555,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0264
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "end_turn",
+   "tokensIn": 808,
+   "tokensOut": 504,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.9,
+   "stop": "end_turn",
+   "tokensIn": 18258,
+   "tokensOut": 124,
+   "cachedIn": 0,
+   "cacheWrite": 13040,
+   "images": 0,
+   "usd": 0.0443
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 19545,
+   "tokensOut": 950,
+   "cachedIn": 13544,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0229
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.5,
+   "stop": "end_turn",
+   "tokensIn": 18279,
+   "tokensOut": 124,
+   "cachedIn": 13040,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.013
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.3,
+   "stop": "end_turn",
+   "tokensIn": 19688,
+   "tokensOut": 1385,
+   "cachedIn": 13544,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0275
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 28827,
+   "tokensOut": 2886,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0028,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37164,
+   "tokensOut": 4222,
+   "cachedIn": 27365,
+   "cacheWrite": 7046,
+   "usd": 0.1362,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 207338,
+   "tokensOut": 11962,
+   "cachedIn": 133317,
+   "cacheWrite": 27132,
+   "usd": 0.2945,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed full verification first time (1 full runs)"
+ ],
+ "usd": 0.4336,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4094,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4094,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 43069,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 43070,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 48194,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 59061,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 59061,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 59061,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 68562,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 68562,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 82050,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 82088,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 87850,
+   "stage": "repair",
+   "status": "running",
+   "pct": 86,
+   "note": "Fixing 3 problems (round 2)"
+  },
+  {
+   "t": 96161,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 98844,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 99377,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 99377,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 99377,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

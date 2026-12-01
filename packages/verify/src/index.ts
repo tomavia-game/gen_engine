@@ -16,7 +16,7 @@ export { CODES, type IssueCode } from "./codes";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
   checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, isFiller,
-  TIC, OBJECTIVE_VERBS, PLAIN_LIMITS, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
+  TIC, OBJECTIVE_VERBS, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export { evaluateChecklist, evaluateItem, type ChecklistResult } from "./checklist";
 export { refSites, type RefSite, type RefKind } from "./refs";

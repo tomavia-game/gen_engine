@@ -28,11 +28,20 @@ export function blocking(report: VerifyReport): Issue[] {
   return report.issues.filter((i) => i.severity === "error" && !i.fixed && i.code !== "checklist.fail");
 }
 
-/** Whether a report allows shipping: no blocking errors, and the mid-skill bot won (or playtests did not run). */
+/**
+ * Whether a report allows shipping: no blocking errors, and the mid-skill bot
+ * won (or playtests did not run). One exception: a quest stage replayed from
+ * an injected snapshot of the bot's own run (inject.quest_stage) that times
+ * out does not block a game whose full playthrough the bot won, because that
+ * playthrough already completed the same stage from the same state; the
+ * replay only re-rolls the bot's route. Every other injection check (gates,
+ * boss phases) still blocks.
+ */
 export function verdict(report: VerifyReport): { pass: boolean; played: boolean } {
   const played = report.playtests.length > 0;
   const won = report.playtests.some((p) => p.outcome === "won");
-  return { pass: !blocking(report).length && (!played || won), played };
+  const errs = blocking(report).filter((i) => !(won && i.code === "inject.quest_stage"));
+  return { pass: !errs.length && (!played || won), played };
 }
 
 /** Region id an issue points at (its path, or "region <id>" in its message). */
@@ -151,7 +160,8 @@ export function regionFix(ids: string[]): Fix {
       const changes: string[] = [];
       for (const r of s.regions) {
         if (!ids.includes(r.id)) continue;
-        if (r.layout === "side_hub") r.layout = "side_linear";
+        // Hubs and climbs are the side layouts that fail most often; a stage is the reliable form.
+        if (r.layout === "side_hub" || r.layout === "side_vertical") r.layout = "side_linear";
         const before = r.beats.length;
         r.beats = r.beats.filter((b) => !OPTIONAL_BEATS.has(b.beat) || !!b.ref);
         for (const c of r.connections) if (c.gate && c.gate.kind !== "key" && c.gate.kind !== "boss") delete c.gate;
@@ -192,3 +202,186 @@ export const lastResortFix: Fix = {
     return { spec: s, changes };
   },
 };
+
+/* ------------------------------------------------ the simplification ladder */
+
+/**
+ * The player must defeat something but holds nothing that hurts: give the
+ * primary weapon a plain swing (or an automatic shot when aiming is automatic).
+ */
+export const weaponFix: Fix = {
+  name: "weapon",
+  apply(spec) {
+    const s = clone(spec);
+    const w = s.weapons.find((x) => x.id === s.player.primary);
+    const kind = s.player.aim === "auto" ? "auto_shot" : "melee_swing";
+    if (w && (w.kind === "none" || w.kind === "heal_pulse")) {
+      w.kind = kind;
+      w.damage = Math.max(2, w.damage);
+      return { spec: finish(s), changes: [`weapon ${w.id}: ${kind}`] };
+    }
+    if (!w) {
+      s.weapons.push({
+        id: "plain_strike", name: kind === "auto_shot" ? "Spark" : "Strike", kind, look: { tags: "small bright strike" }, damage: 2, speed: 3, range: 2,
+        knockback: 2, element: "none", count: 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false,
+      } as GameSpec["weapons"][number]);
+      s.player.primary = "plain_strike";
+      return { spec: finish(s), changes: [`a plain ${kind} as the primary weapon`] };
+    }
+    return { spec, changes: [] };
+  },
+};
+
+/** Step 1 of the ladder: side quests, optional beats, custom behaviours and hidden objects go; the main path stays. */
+export const trimFix: Fix = {
+  name: "trim",
+  apply(spec) {
+    const s = clone(spec);
+    const changes: string[] = [];
+    const side = s.quests.filter((q) => !q.main && s.win.ref !== q.id);
+    if (side.length) (s.quests = s.quests.filter((q) => !side.includes(q)), changes.push(`side quests cut: ${side.map((q) => q.id).join(", ")}`));
+    let beats = 0;
+    for (const r of s.regions) {
+      const n = r.beats.length;
+      r.beats = r.beats.filter((b) => !OPTIONAL_BEATS.has(b.beat) || !!b.ref);
+      beats += n - r.beats.length;
+    }
+    if (beats) changes.push(`${beats} optional beats cut`);
+    if (s.behaviors.length) (s.behaviors = [], s.enemies.forEach((e) => (e.behavior = "")), changes.push("custom behaviours cut"));
+    const hidden = s.objects.filter((o) => o.hidden);
+    if (hidden.length) (hidden.forEach((o) => (o.hidden = false)), changes.push(`${hidden.length} hidden objects shown`));
+    return { spec: changes.length ? finish(s) : spec, changes };
+  },
+};
+
+/** Step 2: every gate but a boss gate opens; key-door and puzzle beats go with them. */
+export const openFix: Fix = {
+  name: "open",
+  apply(spec) {
+    const s = clone(spec);
+    let gates = 0;
+    for (const r of s.regions) for (const c of r.connections) if (c.gate && c.gate.kind !== "boss") (delete c.gate, gates++);
+    for (const o of s.objects) if (o.gate && o.gate.kind !== "boss") (delete o.gate, gates++);
+    let beats = 0;
+    for (const r of s.regions) {
+      const n = r.beats.length;
+      r.beats = r.beats.filter((b) => b.beat !== "key_door" && b.beat !== "puzzle");
+      if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
+      beats += n - r.beats.length;
+    }
+    const changes = [...(gates ? [`${gates} gates opened`] : []), ...(beats ? [`${beats} lock and puzzle beats cut`] : [])];
+    return { spec: changes.length ? finish(s) : spec, changes };
+  },
+};
+
+/** Step 3: the simplest layout per region (side hubs and climbs become linear stages, sprawling top layouts dungeons). */
+export const layoutFix: Fix = {
+  name: "layouts",
+  apply(spec) {
+    const s = clone(spec);
+    const changes: string[] = [];
+    for (const r of s.regions) {
+      if (r.layout === "side_hub" || r.layout === "side_vertical") (changes.push(`region ${r.id}: ${r.layout} -> side_linear`), (r.layout = "side_linear"));
+      else if (r.layout === "top_chambers" || r.layout === "top_overworld") (changes.push(`region ${r.id}: ${r.layout} -> top_dungeon`), (r.layout = "top_dungeon"));
+      if (r.size === "L") (r.size = "M"), changes.push(`region ${r.id}: size M`);
+    }
+    return { spec: changes.length ? finish(s) : spec, changes };
+  },
+};
+
+/** Beats a region keeps when its optional content is dropped: what the main path, its people and its boss need. */
+const ESSENTIAL = new Set(["intro", "npc", "shop", "landmark", "treasure", "boss", "exit", "rest", "waves"]);
+
+/** Step 5: the regions where the bot got stuck keep only their essential beats. */
+export function bareRegionsFix(ids: string[]): Fix {
+  return {
+    name: `bare:${ids.join(",")}`,
+    apply(spec) {
+      const s = clone(spec);
+      const changes: string[] = [];
+      for (const r of s.regions) {
+        if (!ids.includes(r.id)) continue;
+        const n = r.beats.length;
+        const kept = r.beats.filter((b) => ESSENTIAL.has(b.beat) || (b.beat === "teach" && !!b.ref));
+        r.beats = kept.length ? kept : [{ beat: "intro", ref: "" }];
+        if (n !== r.beats.length) changes.push(`region ${r.id}: ${n - r.beats.length} beats cut`);
+      }
+      return { spec: changes.length ? finish(s) : spec, changes };
+    },
+  };
+}
+
+/** The boss the win condition finally asks for, or "". */
+export function finalBoss(spec: GameSpec): string {
+  if (spec.win.kind === "boss") return spec.win.ref;
+  const q = spec.quests.find((x) => x.id === spec.win.ref) ?? spec.quests.find((x) => x.main);
+  return [...(q?.stages ?? [])].reverse().find((st) => st.objective.type === "defeat" && spec.bosses.some((b) => b.id === st.objective.ref))?.objective.ref ?? "";
+}
+
+/**
+ * The guaranteed structure: the spine the brief promised and nothing else. The
+ * start region and the final region (with its boss, if any); one main quest
+ * (talk to the first person met, then beat the final boss or reach the final
+ * region); no gates, rules, side content or middle regions. With `single`,
+ * only the final region remains. These are the last steps of the ladder.
+ */
+export function spineFix(single: boolean): Fix {
+  return {
+    name: single ? "single" : "spine",
+    apply(spec) {
+      const s = clone(spec);
+      const winBoss = finalBoss(s);
+      const final = s.regions.find((r) => winBoss && r.boss === winBoss) ?? s.regions[s.regions.length - 1]!;
+      const start = single ? final : s.regions.find((r) => r.id === s.start) ?? s.regions[0]!;
+      const keep = new Set([start.id, final.id]);
+      const cut = s.regions.filter((r) => !keep.has(r.id)).map((r) => r.id);
+      s.regions = s.regions.filter((r) => keep.has(r.id));
+      s.start = start.id;
+      for (const r of s.regions) {
+        r.connections = start === final ? [] : r.id === start.id ? [{ to: final.id }] : [{ to: start.id }];
+        r.beats = r.beats.filter((b) => ESSENTIAL.has(b.beat));
+        if (r.id === final.id && r.boss && !r.beats.some((b) => b.beat === "boss")) r.beats.push({ beat: "boss", ref: r.boss });
+        if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
+      }
+      const boss = final.boss && s.bosses.some((b) => b.id === final.boss) ? final.boss : "";
+      s.bosses = s.bosses.filter((b) => s.regions.some((r) => r.boss === b.id));
+      s.npcs = s.npcs.filter((n) => keep.has(n.region));
+      const talks = new Set(s.npcs.map((n) => n.dialogue));
+      s.dialogues = s.dialogues.filter((d) => talks.has(d.id) && d.nodes.every((n) => n.who === "player" || n.who === "narrator" || s.npcs.some((x) => x.id === n.who)));
+      for (const n of s.npcs) if (!s.dialogues.some((d) => d.id === n.dialogue)) n.dialogue = "";
+      s.objects = s.objects.filter((o) => keep.has(o.region) && !["door", "pressure_plate", "push_block", "switch"].includes(o.type));
+      for (const o of s.objects) (delete o.gate, (o.hidden = false));
+      s.rules = [];
+      s.behaviors = [];
+      s.enemies.forEach((e) => (e.behavior = ""));
+      const giver = s.npcs.find((n) => n.region === start.id && s.dialogues.some((d) => d.id === n.dialogue));
+      const main = s.quests.find((q) => q.id === s.win.ref) ?? s.quests.find((q) => q.main);
+      const stages: GameSpec["quests"][number]["stages"] = [];
+      if (giver) stages.push({ text: `Talk to ${giver.name}`, objective: { type: "talk", ref: giver.id, to: "", n: 1 }, then: [] });
+      if (boss) stages.push({ text: `Defeat ${s.bosses.find((b) => b.id === boss)!.name}`, objective: { type: "defeat", ref: boss, to: "", n: 1 }, then: [] });
+      else if (start !== final) stages.push({ text: `Reach ${final.name}`, objective: { type: "reach", ref: final.id, to: "", n: 1 }, then: [] });
+      if (s.win.kind === "survive") s.quests = [];
+      else if (!stages.length) {
+        s.win = { ...s.win, kind: "survive", ref: "", n: Math.max(60, s.win.n || 90) };
+        s.quests = [];
+      } else {
+        const id = main?.id ?? "main_path";
+        s.quests = [{ id, title: stages[stages.length - 1]!.text, desc: "", main: true, auto: true, stages, rewards: (main?.rewards ?? []).filter((a) => a.do === "win"), next: "" }];
+        s.win = { ...s.win, kind: "quest", ref: id };
+      }
+      // Conversations may start, advance or wait on what was cut: they become plain talk.
+      const plot = new Set(["start_quest", "set_flag", "advance_quest", "give_item", "take_item", "open", "reveal"]);
+      for (const d of s.dialogues) {
+        d.starts = d.starts.slice(-1).map((st) => ({ ...st, if: [] }));
+        for (const n of d.nodes) {
+          n.do = n.do.filter((a) => !plot.has(a.do));
+          for (const c of n.choices) (c.if = []), (c.do = c.do.filter((a) => !plot.has(a.do)));
+        }
+      }
+      const changes = [`${single ? "single region" : "spine only"}: ${s.regions.map((r) => r.id).join(" -> ")}${cut.length ? `; regions cut: ${cut.join(", ")}` : ""}; main quest ${stages.map((x) => x.objective.type).join(" -> ") || "survive"}`];
+      let out = finish(s);
+      for (const f of [bossFix(), countFix]) out = f.apply(out).spec;
+      return { spec: out, changes };
+    },
+  };
+}

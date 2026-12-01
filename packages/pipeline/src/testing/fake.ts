@@ -75,6 +75,7 @@ export class FakeModels implements Models {
     const byLabel: Record<string, unknown> = {
       intake: fakeIntake(this.spec.meta.view, {}, d.axes.genre),
       brief: d.brief,
+      brief_mid: d.brief,
       brief_extras: { checklist: d.brief.checklist, designNotes: ["A note."], titleCard: "A scene." },
       skeleton_fighters: d.skeleton,
       skeleton_people: d.skeleton,
