@@ -26,7 +26,7 @@ The state of gen_engine on the `v1` branch as of 2026-12-01, written for whoever
 
 - **CI is red on `v1`.** Two tests fail:
   - `packages/design/src/onboarding.test.ts`, "implications use real vocabulary": the `tone.retro_scifi` answer still implies the `neon` treatment, which was disabled in `vocab.ts` (commit "Disable the neon treatment"). This is not only a test problem: `compile()` uses the first implied treatment as the fallback look (`packages/pipeline/src/compile/defaults.ts`), so a "Neon sci-fi" game whose tables stage writes no valid treatment still gets `neon`, and verify does not check treatments. Fix: drop `neon` from that implication in `packages/design/src/onboarding.ts`.
-  - `packages/verify/src/dynamic/acceptance.test.ts`: on seed 1, the bot softlocks in `side_emberwake`'s `frozen_stair` region. It cannot find a jump route from the ledge at y 60 up to the beacon-key chest at (15, 33) within the jump envelope. This is a worldgen geometry problem (a required climb the generator did not make reachable) or a bot navigation gap; the failure message has the coordinates.
+  - `packages/verify/src/dynamic/acceptance.test.ts`: on seed 1, the bot softlocks in `side_emberwake`'s `frozen_stair` region. It cannot find a jump route from the ledge at y 60 up to the beacon-key chest at (15, 33) within the jump envelope. Either the generator made a required climb that is not reachable, or the bot's navigation misses a route; note that `pnpm --filter @gen/worldgen preview side_emberwake 1` reports `check: ok` for this world, so the geometry checker and the bot disagree. The failure message has the coordinates.
 
 ### Measured weak spots
 
@@ -39,7 +39,7 @@ The state of gen_engine on the `v1` branch as of 2026-12-01, written for whoever
 - **Decor volume.** Generators emit about three times more decor than a scene can carry. The renderer's decor planner (`packages/runtime/src/render2d/decorPlan.ts`) thins it, but the generators should emit less.
 - **Treatments.** `neon` is disabled because edge glow on painted art stays noisy and the player gets lost; it needs art made for it.
 - **Art consistency.** Some boss `hurt` poses and a few enemy facings in the library are inconsistent with the rest of their sheet.
-- **Audio** has never been listened to by a person. The synthesis and mapping are tested in code only.
+- **Audio** has never been listened to by a person. The synthesis and event mapping are unit-tested, and `packages/runtime/dev-audio/render.mjs` renders every mood and kit offline in headless Chromium and checks for silence, clipping and loudness, but nobody has judged how it sounds.
 - **Phone performance.** Real GPU frame cost on phones is unmeasured. The renderer caps device pixel ratio at 2, and the runtime dev harness has a perf mode that counts draw calls and texture memory, but it has only run in headless Chromium with software WebGL.
 - **The visual check** has run on the live stack, but its fixes (palette, lighting, rematch) are lightly exercised.
 
