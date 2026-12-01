@@ -28,7 +28,7 @@ import { Fx } from "./fx";
 import { LightLayer } from "./lighting";
 import { Weather } from "./weather";
 import { TelegraphLayer } from "./telegraphs";
-import { BloomFilter, PostFilter, bloomFor } from "./post";
+import { BloomFilter, PostFilter, bloomFor, treatmentAccent } from "./post";
 
 interface AreaScene {
   area: Area;
@@ -228,7 +228,7 @@ export class Renderer2D implements Renderer {
     for (const c of containers) this.worldRoot.addChild(c);
     this.cur = { area, ctx, sky, terrain, decor, containers };
     this.fx.setScene(ctx.palette, ctx.look, view);
-    this.telegraphs.setAccent(hex(ctx.palette.accent));
+    this.telegraphs.setAccent(treatmentAccent(ctx.palette, this.treatment));
     // Rebuild lighting for the palette; the id may change later through ambience.
     this.scene.removeChild(this.lights.overlay);
     this.lights.glow.parent?.removeChild(this.lights.glow);
@@ -253,7 +253,8 @@ export class Renderer2D implements Renderer {
       return;
     }
     this.post.configure(ctx.palette, this.treatment);
-    const b = bloomFor(this.treatment);
+    // The painted look only wants a hint of bloom; skip its extra passes on dense displays.
+    const b = this.treatment === "painted" && this.dpr > 1.5 ? null : bloomFor(this.treatment);
     if (b && this.bloom && !this.debugOff.has("bloom")) {
       this.bloom.set(b[0], b[1], b[2]);
       this.scene.filters = [this.bloom, this.post];
@@ -409,8 +410,10 @@ export class Renderer2D implements Renderer {
   resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void {
     this.cssW = Math.max(1, Math.round(cssWidth));
     this.cssH = Math.max(1, Math.round(cssHeight));
+    const dprChanged = this.dpr !== Math.min(3, devicePixelRatio || 1);
     this.dpr = Math.min(3, devicePixelRatio || 1);
     if (!this.r) return;
+    if (dprChanged && this.cur) this.configurePost(this.cur.ctx);
     this.r.resize(this.cssW, this.cssH, this.dpr);
     this.cam.resize(this.cssW, this.cssH);
     this.lights?.resize(this.cssW, this.cssH);
@@ -451,7 +454,10 @@ export class Renderer2D implements Renderer {
   /** Override the treatment (dev harness). */
   setTreatment(id: string): void {
     this.treatment = id;
-    if (this.cur) this.configurePost(this.cur.ctx);
+    if (this.cur) {
+      this.configurePost(this.cur.ctx);
+      this.telegraphs.setAccent(treatmentAccent(this.cur.ctx.palette, id));
+    }
   }
 
   destroy(): void {

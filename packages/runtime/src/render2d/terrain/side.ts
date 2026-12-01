@@ -58,6 +58,7 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   for (let i = 0; i < area.tiles.length; i++) if (isSolid(area.tiles[i]!)) matIds.add(area.mat[i] ?? 0);
   const fillG = new Graphics();
   const shadeG = new Graphics();
+  if (!look.indoor) back.addChild(caveBackWall(ctx, shadowCol));
   for (const m of matIds) {
     const material = area.materials[m];
     const fill = surfaceFill(ctx, [material?.key, `terrain:${area.biome}:ground`], look.groundStyle, groundCol, 3, `g${m}`);
@@ -190,6 +191,50 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
       front.destroy({ children: true });
     },
   };
+}
+
+/**
+ * Air pockets cut off from the sky (they never reach the top row) are caves:
+ * they get a dim back wall instead of showing the sky through the rock.
+ * Rectangles are padded under the terrain so rounded edges leave no gaps.
+ */
+function caveBackWall(ctx: SceneCtx, shadowCol: number): Graphics {
+  const { area, look } = ctx;
+  const g = new Graphics();
+  const w = area.w, h = area.h;
+  const air = (i: number) => {
+    const t = area.tiles[i]!;
+    return t !== Tile.Solid && t !== Tile.Breakable;
+  };
+  const comp = new Int32Array(w * h).fill(-1);
+  const enclosed: boolean[] = [];
+  const stack: number[] = [];
+  for (let i = 0; i < w * h; i++) {
+    if (comp[i] !== -1 || !air(i)) continue;
+    const id = enclosed.length;
+    let open = false;
+    comp[i] = id;
+    stack.push(i);
+    while (stack.length) {
+      const c = stack.pop()!;
+      const x = c % w, y = (c - x) / w;
+      if (y === 0) open = true;
+      for (const n of [x > 0 ? c - 1 : -1, x < w - 1 ? c + 1 : -1, y > 0 ? c - w : -1, y < h - 1 ? c + w : -1]) {
+        if (n >= 0 && comp[n] === -1 && air(n)) {
+          comp[n] = id;
+          stack.push(n);
+        }
+      }
+    }
+    enclosed.push(!open);
+  }
+  if (!enclosed.some(Boolean)) return g;
+  const wall = surfaceFill(ctx, [`terrain:${area.biome}:wall`], look.groundStyle === "soil" ? "rock" : look.groundStyle, mix(look.ground, look.rock, 0.5), 4, "cave");
+  const pad = 0.45;
+  for (const r of mergeRects(w, h, (x, y) => { const c = comp[y * w + x]!; return c >= 0 && enclosed[c]!; })) {
+    g.rect((r.x - pad) * T, (r.y - pad) * T, (r.w + 2 * pad) * T, (r.h + 2 * pad) * T).fill({ texture: wall.texture, matrix: wall.matrix, textureSpace: "global", color: mix(0x5e5e68, shadowCol, 0.5) });
+  }
+  return g;
 }
 
 /**

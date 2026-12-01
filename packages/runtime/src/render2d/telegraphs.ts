@@ -30,14 +30,15 @@ export class TelegraphLayer {
     const pulse = 0.5 + 0.5 * Math.sin(this.time * (late ? 40 : 14));
     const col = late && pulse > 0.5 ? lighten(this.accent, 0.6) : this.accent;
     const dark = darken(this.accent, 0.75);
-    const fillA = 0.12 + t * 0.12;
+    // A dark base under the accent keeps warnings readable on pale ground as well as dark.
+    const fillA = 0.18 + t * 0.12;
     const edge = (w: number) => ({ width: w * T, color: col, alpha: 0.95, join: "round" as const });
-    const under = (w: number) => ({ width: w * T, color: dark, alpha: 0.45, join: "round" as const });
+    const under = (w: number) => ({ width: w * T, color: dark, alpha: 0.7, join: "round" as const });
     const x = tg.x * T, y = tg.y * T;
     switch (tg.shape) {
       case "circle": {
         const r = tg.r * T;
-        g.circle(x, y, r).fill({ color: this.accent, alpha: fillA * 0.6 });
+        g.circle(x, y, r).fill({ color: dark, alpha: fillA });
         g.circle(x, y, Math.max(1, r * t)).fill({ color: col, alpha: 0.28 + t * 0.2 });
         g.circle(x, y, r).stroke(under(0.16)).circle(x, y, r).stroke(edge(0.08));
         // Crosshair ticks.
@@ -66,7 +67,7 @@ export class TelegraphLayer {
           x + c * l1 - nx * k, y + s * l1 - ny * k,
           x + c * l0 - nx * k, y + s * l0 - ny * k,
         ];
-        g.poly(quad(0, len)).fill({ color: this.accent, alpha: fillA * 0.6 });
+        g.poly(quad(0, len)).fill({ color: dark, alpha: fillA });
         if (tg.shape === "line") g.poly(quad(0, len * t)).fill({ color: col, alpha: 0.3 + t * 0.2 });
         else g.poly(quad(0, len, t)).fill({ color: col, alpha: 0.3 + t * 0.2 });
         g.poly(quad(0, len)).stroke(under(0.16)).poly(quad(0, len)).stroke(edge(0.08));
@@ -87,7 +88,7 @@ export class TelegraphLayer {
           g.closePath();
         };
         wedge(r);
-        g.fill({ color: this.accent, alpha: fillA * 0.6 });
+        g.fill({ color: dark, alpha: fillA });
         wedge(Math.max(1, r * t));
         g.fill({ color: col, alpha: 0.22 + t * 0.18 });
         wedge(r);

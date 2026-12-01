@@ -6,7 +6,7 @@
  */
 import { BlurFilter, Filter, GlProgram, RendererType, Texture, TexturePool, defaultFilterVert, type FilterSystem, type RenderSurface } from "pixi.js";
 import type { Palette } from "@gen/design";
-import { hex, rgb } from "../assets/color";
+import { hex, rgb, toHsl } from "../assets/color";
 
 export const TREATMENT_MODES: Record<string, number> = { painted: 0, pixel: 1, silhouette: 2, noir: 3, dream: 4, neon: 5 };
 
@@ -70,7 +70,7 @@ void main() {
     vec2 cellId = floor(vTextureCoord / (px * uPixel));
     float bayer = (mod(cellId.x, 2.0) * 2.0 + mod(cellId.y, 2.0)) / 4.0 - 0.375;
     float levels = 10.0;
-    c = floor(c * levels + bayer * 0.6 + 0.5) / levels;
+    c = floor(c * levels + bayer * 0.4 + 0.5) / levels;
   } else if (mode == 2) {
     // Silhouette: crush mids to dark shapes, keep bright backdrops glowing.
     float lum = luma(c);
@@ -81,7 +81,7 @@ void main() {
     vec3 hsv = rgb2hsv(c);
     vec3 acc = rgb2hsv(uAccent);
     float d = abs(fract(hsv.x - acc.x + 0.5) - 0.5);
-    float keep = (1.0 - smoothstep(0.025, 0.06, d)) * smoothstep(0.5, 0.7, hsv.y) * smoothstep(0.35, 0.55, hsv.z);
+    float keep = (1.0 - smoothstep(0.012, 0.035, d)) * smoothstep(0.6, 0.8, hsv.y) * smoothstep(0.35, 0.55, hsv.z);
     float m = luma(c);
     m = smoothstep(0.05, 0.95, m);
     c = mix(vec3(m) * vec3(1.0, 0.98, 0.95), c * 1.15, keep);
@@ -120,6 +120,18 @@ const v3 = (c: number) => {
   const [r, g, b] = rgb(c);
   return new Float32Array([r / 255, g / 255, b / 255]);
 };
+
+/**
+ * The accent colour as it survives the treatment. Noir keeps one hue in
+ * colour; a foliage-range accent would leave whole lawns green, so it falls
+ * back to red. Telegraphs use this so warnings stay coloured.
+ */
+export function treatmentAccent(p: Palette, treatment: string): number {
+  const a = hex(p.accent);
+  if (treatment !== "noir") return a;
+  const [h] = toHsl(a);
+  return h > 40 && h < 170 ? 0xe23b4a : a;
+}
 
 export class PostFilter extends Filter {
   constructor() {
@@ -160,7 +172,7 @@ export class PostFilter extends Filter {
     u.uContrast = con;
     u.uLift = v3(hex(p.shadow));
     u.uLiftAmt = 0.25;
-    u.uAccent = v3(hex(p.accent));
+    u.uAccent = v3(treatmentAccent(p, treatment));
     u.uKey = v3(hex(p.key));
     u.uVignette = mode === 3 ? 0.75 : mode === 2 ? 0.55 : mode === 4 ? 0.35 : 0.3;
   }
