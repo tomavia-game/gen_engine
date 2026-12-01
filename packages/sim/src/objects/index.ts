@@ -528,7 +528,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const p = g.player;
       if (!playerTouches(g, e, 0)) return;
       if (g.side) {
-        if (p.vy < 0 || !(p.y <= e.y - e.h + 0.3)) return;
+        if (p.vy < 0) return;
         p.vy = -g.env.jumpSpeed * 1.45;
         p.grounded = false;
         g.d.pl.jumping = false;
