@@ -39,6 +39,8 @@ export interface ChunkEnv {
   biomeAt(x: number, y: number): string;
   /** Whether a block draws as a cube (else as a card). */
   asCube(def: Block): boolean;
+  /** Tiles of a raised bridge: open water between stone quays instead of the deck (gates.ts). */
+  gap?(i: number): boolean;
 }
 
 export interface BlockCard {
@@ -188,6 +190,26 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
       const c = cls(x, y);
       if (c === TC.Building) continue;
       const h00 = H.c(x, y), h10 = H.c(x + 1, y), h01 = H.c(x, y + 1), h11 = H.c(x + 1, y + 1);
+      if (env.gap?.(i)) {
+        // A raised bridge: the deck is up, so the gap shows water below stone quay walls.
+        const lo = Math.min(h00, h10, h01, h11) - 1.1;
+        const L = rockLayer(i, x, y);
+        const gapAt = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < W && ty < area.h && !!env.gap?.(ty * W + tx);
+        const wall = (nx: number, ny: number, ax: number, ay: number, bx: number, by: number, ta: number, tb: number) => {
+          if (gapAt(x + nx, y + ny)) return;
+          // Facing into the gap (toward this tile's centre).
+          g.quad([bx, lo, by, 0, 0], [ax, lo, ay, 1, 0], [ax, ta, ay, 1, (ta - lo) / 2], [bx, tb, by, 0, (tb - lo) / 2], L, K.Rock, 0);
+        };
+        wall(0, 1, x, y + 1, x + 1, y + 1, h01, h11);
+        wall(1, 0, x + 1, y + 1, x + 1, y, h11, h10);
+        wall(0, -1, x + 1, y, x, y, h10, h00);
+        wall(-1, 0, x, y, x, y + 1, h00, h01);
+        g.quad([x, lo - 0.4, y, 0, 0], [x, lo - 0.4, y + 1, 0, 1], [x + 1, lo - 0.4, y + 1, 1, 1], [x + 1, lo - 0.4, y, 1, 0], L, K.Rock, 0);
+        const s = lo + 0.55;
+        wat.quad([x, s, y, 0.5, 0], [x, s, y + 1, 0.5, 0], [x + 1, s, y + 1, 0.5, 0], [x + 1, s, y, 0.5, 0], 0, 0, 0);
+        span(lo - 0.4);
+        continue;
+      }
       if (c === TC.Rock) {
         // Cliff or border rock: a raised, slightly ragged box with walls where it meets lower ground.
         const L = rockLayer(i, x, y);

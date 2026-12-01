@@ -6,6 +6,7 @@ import type { BuiltWorld } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
 import { buildChunk, CUBE_KINDS, FLOOR_H, roadDecals } from "./chunk";
 import { Cutaway, focusSamples, occluders, segHitsBox, type CutBox } from "./cutaway";
+import { planGates } from "./gatePlan";
 import { OpenHeights } from "./heights";
 import { OrbitCam } from "./orbitCam";
 import { DynCards } from "./crowd";
@@ -136,5 +137,32 @@ describe("ground with no holes", () => {
     const holes: number[] = [];
     for (let i = 0; i < a.w * a.h; i++) if (!covered[i]) holes.push(i);
     expect(holes.slice(0, 5).map((i) => [i % a.w, Math.floor(i / a.w)])).toEqual([]);
+  });
+});
+
+describe("gates", () => {
+  it.each(worlds)("on %s seed %i every locked crossing is planned: a lifting bridge in the city, seal walls in the vale", (n, _seed, w) => {
+    const a = w.areas.open!;
+    const spec = OPEN_FIXTURES[n]!;
+    const defs = (w.blocks ?? []).map((id) => spec.blocks?.find((b) => b.id === id));
+    const plans = planGates(a, (b) => defs[b]);
+    const gateDoors = a.spawns.filter((s) => s.props?.gate).length;
+    expect(plans.filter((p) => p.kind !== "seal").length).toBe(gateDoors);
+    if (n === "open_saltmarrow") expect(plans.some((p) => p.kind === "bridge")).toBe(true);
+    else expect(plans.filter((p) => p.kind === "seal").length).toBeGreaterThanOrEqual(2);
+    // A closed bridge's gap is drawn as water between quays, not as the deck.
+    const br = plans.find((p) => p.kind === "bridge");
+    if (br) {
+      const h = new OpenHeights(a, (i) => !!defs[a.open!.block[i]!]?.solid);
+      const gap = new Set<number>();
+      for (let y = Math.floor(br.y); y < Math.ceil(br.y + br.h); y++) for (let x = Math.floor(br.x); x < Math.ceil(br.x + br.w); x++) gap.add(y * a.w + x);
+      const env = {
+        area: a, heights: h, layer: () => 0, tileAt: (i: number) => a.tiles[i]!, blockAt: (i: number) => a.open!.block[i]!,
+        blockDef: (b: number) => defs[b], biomeAt: () => a.biome, asCube: () => true, gap: (i: number) => gap.has(i),
+      };
+      const C = a.open!.chunk;
+      const d = buildChunk(env, Math.floor((br.x + br.w / 2) / C), Math.floor((br.y + br.h / 2) / C), [], []);
+      expect(d.water?.count ?? 0).toBeGreaterThan(0);
+    }
   });
 });
