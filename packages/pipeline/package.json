@@ -11,7 +11,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "gen": "NODE_USE_ENV_PROXY=1 tsx scripts/gen.ts"
+    "gen": "NODE_USE_ENV_PROXY=1 tsx scripts/gen.ts",
+    "skills": "tsx scripts/build-skills.ts"
   },
   "dependencies": {
     "@gen/spec": "workspace:*",
