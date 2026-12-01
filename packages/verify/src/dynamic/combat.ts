@@ -223,7 +223,7 @@ export class Combat {
       // Gap between the two bodies (side view: horizontal gap; top view: centre distance less the radius).
       const dist = side ? Math.hypot(Math.max(0, Math.abs(dx) - target.w / 2 - me.w / 2), Math.max(0, Math.abs(dy) - target.h / 2 - me.h / 2)) : Math.hypot(dx, dy) - Math.max(target.w, target.h) / 2;
       const isBoss = target.kind === "boss";
-      const wanted = isBoss || (opts.huntRefs?.includes(target.ref) ?? false);
+      const wanted = (isBoss && (!opts.boss || opts.boss === target.ref) && (opts.boss !== undefined || bot.sim.state.boss?.ref === target.ref)) || (opts.huntRefs?.includes(target.ref) ?? false);
       const engageR = wanted ? 40 : 2.2 + sk.aggression * 4;
       out.dist = dist;
       if (dist <= engageR) {

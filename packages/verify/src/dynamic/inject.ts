@@ -152,7 +152,10 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       if (!a || !b) continue;
       const crossed = (sim: Sim) => {
         const p = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
-        return vertical ? Math.sign(p.x - s.x) === Math.sign(b.x - s.x) && Math.abs(p.x - s.x) > w / 2 + 0.3 : Math.sign(p.y - s.y) === Math.sign(b.y - s.y) && Math.abs(p.y - s.y) > h / 2 + 0.3;
+        // On the far side of the doorway and still beside it (a long way round elsewhere is not a leak of this door).
+        return vertical
+          ? Math.sign(p.x - s.x) === Math.sign(b.x - s.x) && Math.abs(p.x - s.x) > w / 2 + 0.3 && Math.abs(p.x - s.x) < w / 2 + 8 && Math.abs(p.y - b.y) < h / 2 + 2
+          : Math.sign(p.y - s.y) === Math.sign(b.y - s.y) && Math.abs(p.y - s.y) > h / 2 + 0.3 && Math.abs(p.y - s.y) < h / 2 + 8 && Math.abs(p.x - b.x) < w / 2 + 2;
       };
       const label = `${gate.kind} gate (${gate.ref}) door ${s.ref} in ${areaId}`;
       const task: Task = { kind: "go", area: areaId, x: b.x, y: b.y, r: 0.4, why: `pass ${label}` };
