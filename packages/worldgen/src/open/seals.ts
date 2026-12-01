@@ -65,8 +65,12 @@ export function sealDistricts(g: OpenGen, bdist: Int16Array): void {
       for (let u = u0; u < u1; u++) {
         const [x, y] = at(v, u);
         if (!g.inner(x, y)) continue;
-        // The corridor stays on the two districts it joins: never through a third one's land.
-        if (g.owner[y * N + x] !== p.d.idx && g.owner[y * N + x] !== p.q.idx) continue;
+        // The corridor stays on the two districts it joins, and beyond the barrier band it
+        // never runs along another stretch of a sealed border (that would open it).
+        const own = g.owner[y * N + x];
+        if (own !== p.d.idx && own !== p.q.idx) continue;
+        if (own === p.d.idx && v >= 3 && bdist[y * N + x]! < 3) continue;
+        if (own === p.q.idx && p.q.locked && v <= -4 && bdist[y * N + x]! < 3) continue;
         const i = y * N + x;
         g.corridor[i] = 1;
         g.keep[i] = 1;
@@ -166,8 +170,11 @@ function chooseEdge(g: OpenGen, d: District, q: District, rng: ReturnType<OpenGe
         straight += deep * 3;
         // Well inside both districts a few tiles from the border, never in a thin tongue of land.
         for (const v of [9, -9]) {
-          const [tx, ty] = corridorTile({ nx, ny, mx, my }, v, 0);
-          if (!g.inner(tx, ty) || bdist[ty * N + tx]! < 7) straight -= 20;
+          for (const u of [-3, 0, 3]) {
+            const [tx, ty] = corridorTile({ nx, ny, mx, my }, v, u);
+            const ti = ty * N + tx;
+            if (!g.inner(tx, ty) || g.owner[ti] !== (v > 0 ? d.idx : q.idx) || bdist[ti]! < 6) straight -= 40;
+          }
         }
         // Close to the line between the two centres.
         const vx = d.cx - q.cx, vy = d.cy - q.cy, l2 = vx * vx + vy * vy || 1;

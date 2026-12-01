@@ -14,15 +14,17 @@ import type { WorldPlan } from "../plan";
 import { Rng, hashSeed } from "../rng";
 import { placeBlocks, scatterTrees, supplyOf, type Supply } from "./blocks";
 import { decorate } from "./decor";
+import { plantFields } from "./fields";
 import { districtConns, layoutDistricts, markLocked } from "./districts";
 import { assemble, materials, relaxElevation, thinDecor } from "./finish";
-import { OpenGen, S, type Site } from "./gen";
-import { buildGraph } from "./graph";
+import { OpenGen, S, ring, type Site } from "./gen";
+import { buildGraph, mainComponent } from "./graph";
 import { buildPoiInterior } from "./interior";
 import { buildLots, buildPiers } from "./lots";
 import { placeSites, specialDoors, wireSites, type SpecialDoor } from "./pois";
 import { linkPockets, reachFrom } from "./reach";
-import { arterials, connect, pathNetwork, roadOf, urbanStreets } from "./roads";
+import { arterials, connect, onNetwork, pathNetwork, roadOf, urbanStreets } from "./roads";
+import { scenicPoints } from "./scenic";
 import { sealDistricts } from "./seals";
 import { extendDangling, repairGraph } from "./stitch";
 import { placeSpawns } from "./spawns";
@@ -50,7 +52,11 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   for (const d of g.districts) if (d.urban) urbanStreets(g, d);
   extendDangling(g);
   arterials(g, districtConns(g));
+  // Join stray street pieces before buildings close the gaps between them.
+  repairGraph(g, []);
   buildPiers(g);
+  // Every pier is reached by a walk from the street, kept clear of lots and yards.
+  for (const p of g.piers) spurFrom(g, p.rx + 0.5, p.ry + 0.5, p.d);
   const lots = buildLots(g);
   const doors = specialDoors(g);
   placeSites(g, lots, doors, bdist);
@@ -60,6 +66,7 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
     const pts = [{ x: d.cx, y: d.cy }];
     for (const s of g.sites) if (s.d === d.idx) pts.push(s.door);
     for (const c of g.crossings) { if (c.d === d.idx) pts.push(c.inner); if (c.q === d.idx) pts.push(c.outer); }
+    pts.push(...scenicPoints(g, d, bdist, pts));
     pathNetwork(g, d, pts);
   }
   for (const s of g.sites) spur(g, s);
@@ -69,6 +76,7 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   // Plateaus and hollows join the land by ramps cut through the cliffs.
   linkPockets(g, sx, sy, (i) => g.surf[i] === S.Cliff && !g.gate[i], (i) => { g.setGround(i, S.Ground); g.keep[i] = 1; });
 
+  plantFields(g);
   scatterTrees(g);
   placeBlocks(g, sx, sy);
 
@@ -87,7 +95,7 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   placeSpawns(g, reach);
   decorate(g);
   thinDecor(g);
-  const roads = buildGraph(g.segs, g.sites.map((s) => s.door));
+  const roads = mainComponent(buildGraph(g.segs, g.sites.map((s) => s.door)));
   relaxElevation(g);
   materials(g);
   const open = assemble(g, roads);
@@ -96,22 +104,25 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
 
 /** A path from a place's door to the nearest road when it is not already beside one. */
 function spur(g: OpenGen, s: Site): void {
+  spurFrom(g, s.door.x, s.door.y, s.d);
+}
+
+function spurFrom(g: OpenGen, px: number, py: number, d: number): void {
   const { N } = g;
-  const fx = Math.floor(s.door.x), fy = Math.floor(s.door.y);
+  const fx = Math.floor(px), fy = Math.floor(py);
   let best: { x: number; y: number } | undefined, bd = Infinity;
   for (let r = 0; r <= 40 && !best; r++)
-    for (let dy = -r; dy <= r; dy++)
-      for (let dx = -r; dx <= r; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        const x = fx + dx, y = fy + dy;
-        if (!g.inner(x, y)) continue;
-        const su = g.surf[y * N + x]!;
-        if (su !== S.Road && su !== S.Path && su !== S.Bridge) continue;
-        if (g.tile[y * N + x] !== Tile.Empty) continue;
-        const dd = dx * dx + dy * dy;
-        if (dd < bd) { bd = dd; best = { x, y }; }
-      }
+    ring(fx, fy, r, (x, y) => {
+      if (!g.inner(x, y)) return false;
+      // A tile on a recorded road (park paths and yards do not count).
+      if (!g.net[y * N + x] || g.tile[y * N + x] !== Tile.Empty) return false;
+      const dd = (x - fx) * (x - fx) + (y - fy) * (y - fy);
+      if (dd < bd) { bd = dd; best = { x, y }; }
+      return false;
+    });
   if (!best || bd <= 4) return;
   const r = roadOf(g, "path");
-  connect(g, s.door.x, s.door.y, best.x + 0.5, best.y + 0.5, { allowed: new Set([s.d, g.owner[best.y * N + best.x]!]), ground: 3 }, r.kind, r.w, false);
+  // End exactly on the road's centreline so the spur joins the graph.
+  const end = onNetwork(g, { x: best.x + 0.5, y: best.y + 0.5 });
+  connect(g, px, py, end.x, end.y, { allowed: new Set([d, g.owner[best.y * N + best.x]!]), ground: 3 }, r.kind, r.w, false);
 }

@@ -10,7 +10,7 @@
  */
 import { AMBIENT, OPEN_FAIR, Tile, slot, type Spawn, type Vehicle } from "@gen/spec";
 import { objectProps } from "../hosts";
-import { S, dist, type District, type OpenGen, type Site } from "./gen";
+import { S, dist, ring, type District, type OpenGen, type Site } from "./gen";
 
 const HALF_PI = Math.PI / 2;
 
@@ -26,12 +26,15 @@ export function placeSpawns(g: OpenGen, reach: Uint8Array): void {
   };
   const near = (x: number, y: number, r0 = 0, pred?: (i: number) => boolean): { x: number; y: number } | undefined => {
     const fx = Math.floor(x), fy = Math.floor(y);
-    for (let r = r0; r < 24; r++)
-      for (let dy = -r; dy <= r; dy++)
-        for (let dx = -r; dx <= r; dx++) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-          if (ok(fx + dx, fy + dy, pred)) { used.add((fy + dy) * N + fx + dx); return { x: fx + dx + 0.5, y: fy + dy + 0.5 }; }
-        }
+    let found: { x: number; y: number } | undefined;
+    for (let r = r0; r < 24 && !found; r++)
+      ring(fx, fy, r, (cx, cy) => {
+        if (!ok(cx, cy, pred)) return false;
+        used.add(cy * N + cx);
+        found = { x: cx + 0.5, y: cy + 0.5 };
+        return true;
+      });
+    if (found) return found;
     return undefined;
   };
   const offRoad = (i: number) => g.surf[i] !== S.Road;

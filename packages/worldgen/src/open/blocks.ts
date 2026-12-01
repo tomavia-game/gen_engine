@@ -57,25 +57,45 @@ function lonely(g: OpenGen, i: number): boolean {
   return true;
 }
 
+/**
+ * Items ordered by descending score with a bucket sort (linear time; ties and
+ * near-ties keep their input order), for ranking thousands of candidate cells.
+ */
+export function rankDesc<T>(items: T[], score: Float64Array): T[] {
+  const n = items.length;
+  if (!n) return [];
+  let lo = Infinity, hi = -Infinity;
+  for (let k = 0; k < n; k++) { const v = score[k]!; if (v < lo) lo = v; if (v > hi) hi = v; }
+  const B = 4096;
+  const scale = hi > lo ? (B - 1) / (hi - lo) : 0;
+  const count = new Int32Array(B + 1);
+  const bucket = new Int32Array(n);
+  for (let k = 0; k < n; k++) { const b = B - 1 - Math.floor((score[k]! - lo) * scale); bucket[k] = b; count[b + 1]++; }
+  for (let b = 0; b < B; b++) count[b + 1] += count[b]!;
+  const out = new Array<T>(n);
+  for (let k = 0; k < n; k++) out[count[bucket[k]!]!++] = items[k]!;
+  return out;
+}
+
 /** Candidates ranked by a forest noise field (with jitter), for trees. */
 function forestOrder(g: OpenGen, cells: number[], seed: number, rng: ReturnType<OpenGen["rng"]["fork"]>): number[] {
   const N = g.N;
-  const score = new Map<number, number>();
-  for (const i of cells) { const x = i % N, y = (i - x) / N; score.set(i, valueNoise(x, y, 26, seed) * 0.8 + valueNoise(x, y, 7, seed + 9) * 0.2 + rng.range(0, 0.08)); }
-  return [...cells].sort((a, z) => score.get(z)! - score.get(a)! || a - z);
+  const score = new Float64Array(cells.length);
+  cells.forEach((i, k) => { const x = i % N, y = (i - x) / N; score[k] = valueNoise(x, y, 26, seed) * 0.8 + valueNoise(x, y, 7, seed + 9) * 0.2 + rng.range(0, 0.08); });
+  return rankDesc(cells, score);
 }
 
 export function scatterTrees(g: OpenGen): void {
   for (const d of g.districts) {
-    if (d.urban || hasTreeBlocks(g, d)) continue;
+    if ((d.urban && d.style !== "village") || hasTreeBlocks(g, d)) continue;
     const biome = d.region.biome;
-    if (!WOODED.has(biome) && !BARREN.has(biome) && d.style !== "wilds" && d.style !== "park" && d.style !== "highlands") continue;
+    if (!WOODED.has(biome) && !BARREN.has(biome) && d.style !== "wilds" && d.style !== "park" && d.style !== "highlands" && d.style !== "farmland" && d.style !== "village") continue;
     const rng = g.rng.fork("trees", d.id);
     const seed = rng.int(1, 1 << 30);
     const cells = freeCells(g, d);
     const density = d.region.district?.density ?? 3;
     const barren = BARREN.has(biome) || d.style === "wasteland";
-    const want = Math.round(cells.length * (TREE_SHARE[density] ?? 0.04) * (barren ? 0.4 : 1));
+    const want = Math.round(cells.length * (TREE_SHARE[density] ?? 0.04) * (barren ? 0.7 : 1));
     let n = 0;
     for (const i of forestOrder(g, cells, seed, rng)) {
       if (n >= want) break;
@@ -133,14 +153,16 @@ function scatter(g: OpenGen, d: District, def: Block, bi: number, count: number,
   if (def.kind === "rock" || def.kind === "ore") {
     // Cluster centres favour high ground and cliffs (ore strongly so).
     const ore = def.kind === "ore";
-    const ranked = cells.filter((_, k) => k % 3 === 0).map((i) => {
+    const cand = cells.filter((_, k) => k % 3 === 0);
+    const sc = new Float64Array(cand.length);
+    cand.forEach((i, k) => {
       const x = i % N, y = (i - x) / N;
       let s = g.elev[i]! * (ore ? 0.6 : 0.3) + rng.range(0, 3);
       for (let r = 2; r <= 6; r += 2) for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r]] as const) if (g.inside(x + dx, y + dy) && g.surf[(y + dy) * N + x + dx] === S.Cliff) s += ore ? 2 : 0.7;
-      return { i, s };
-    }).sort((a, z) => z.s - a.s || a.i - z.i);
+      sc[k] = s;
+    });
     const centres: number[] = [];
-    for (const { i } of ranked) {
+    for (const i of rankDesc(cand, sc)) {
       if (n >= count) break;
       const x = i % N, y = (i - x) / N;
       if (centres.some((c) => dist(c % N, Math.floor(c / N), x, y) < 7)) continue;
@@ -151,8 +173,9 @@ function scatter(g: OpenGen, d: District, def: Block, bi: number, count: number,
   }
   // Plants and the rest: scattered singles, a little clumped by noise.
   const seed = rng.int(1, 1 << 30);
-  const ranked = cells.map((i) => { const x = i % N, y = (i - x) / N; return { i, s: valueNoise(x, y, 12, seed) + rng.range(0, 0.5) }; }).sort((a, z) => z.s - a.s || a.i - z.i);
-  for (const { i } of ranked) {
+  const sc = new Float64Array(cells.length);
+  cells.forEach((i, k) => { const x = i % N, y = (i - x) / N; sc[k] = valueNoise(x, y, 12, seed) + rng.range(0, 0.5); });
+  for (const i of rankDesc(cells, sc)) {
     if (n >= count) break;
     if (def.solid && !lonely(g, i)) continue;
     if (!def.solid && g.block[i]) continue;

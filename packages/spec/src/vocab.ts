@@ -192,9 +192,9 @@ export const LAYOUTS = v({
   top_chambers: { desc: "A chain of combat chambers with a reward or choice between each. Roguelite run structure.", views: ["top"] },
   top_town: { desc: "A safe settlement: buildings, NPCs, shops. No enemies by default.", views: ["top"] },
   /** W1 world generation. Every top_open region of a game is one district of a single seamless world. */
-  top_open: { desc: "A district of the open world. All top_open regions join into one seamless map with roads or paths; landmarks become points of interest; gated connections seal the district behind water, walls or cliffs with one crossing.", views: ["top"], enabled: false },
+  top_open: { desc: "A district of the open world. All top_open regions join into one seamless map with roads or paths; landmarks become points of interest; gated connections seal the district behind water, walls or cliffs with one crossing.", views: ["top"] },
   /** W1 world generation. */
-  top_interior: { desc: "A small indoor space (house, shop, warehouse, bunker) entered through a door from a district of the open world.", views: ["top"], enabled: false },
+  top_interior: { desc: "A small indoor space (house, shop, warehouse, bunker) entered through a door from a district of the open world.", views: ["top"] },
 });
 export type LayoutId = keyof typeof LAYOUTS;
 
@@ -584,18 +584,18 @@ export type PoiKind = keyof typeof POI_KINDS;
 
 /** W1 world generation: how a top_open district is laid out. */
 export const DISTRICT_STYLES = v({
-  downtown: { desc: "Dense grid of streets and tall blocks, plazas, heavy traffic.", views: ["top"], enabled: false },
-  residential: { desc: "Curving streets of houses and yards, light traffic.", views: ["top"], enabled: false },
-  industrial: { desc: "Wide roads, warehouses, yards and fences, trucks.", views: ["top"], enabled: false },
-  harbor: { desc: "Piers, containers and open water along one edge.", views: ["top"], enabled: false },
-  oldtown: { desc: "Narrow winding lanes, small squares, markets. Also fits fantasy towns.", views: ["top"], enabled: false },
-  park: { desc: "Lawns, trees, ponds and paths inside the city.", views: ["top"], enabled: false },
-  village: { desc: "A few buildings around a green or crossroads, fields around.", views: ["top"], enabled: false },
-  farmland: { desc: "Fields and fences cut by dirt roads, scattered farms.", views: ["top"], enabled: false },
-  wilds: { desc: "Natural land: forest, grass, rocks, streams, few paths. The usual survival biome district.", views: ["top"], enabled: false },
-  highlands: { desc: "Hills and cliffs with passes between them, ore in the rock.", views: ["top"], enabled: false },
-  wasteland: { desc: "Open barren ground, scattered wrecks or bones, long sight lines.", views: ["top"], enabled: false },
-  shore: { desc: "Beach and shallows along open water, islands offshore.", views: ["top"], enabled: false },
+  downtown: { desc: "Dense grid of streets and tall blocks, plazas, heavy traffic.", views: ["top"] },
+  residential: { desc: "Curving streets of houses and yards, light traffic.", views: ["top"] },
+  industrial: { desc: "Wide roads, warehouses, yards and fences, trucks.", views: ["top"] },
+  harbor: { desc: "Piers, containers and open water along one edge.", views: ["top"] },
+  oldtown: { desc: "Narrow winding lanes, small squares, markets. Also fits fantasy towns.", views: ["top"] },
+  park: { desc: "Lawns, trees, ponds and paths inside the city.", views: ["top"] },
+  village: { desc: "A few buildings around a green or crossroads, fields around.", views: ["top"] },
+  farmland: { desc: "Fields and fences cut by dirt roads, scattered farms.", views: ["top"] },
+  wilds: { desc: "Natural land: forest, grass, rocks, streams, few paths. The usual survival biome district.", views: ["top"] },
+  highlands: { desc: "Hills and cliffs with passes between them, ore in the rock.", views: ["top"] },
+  wasteland: { desc: "Open barren ground, scattered wrecks or bones, long sight lines.", views: ["top"] },
+  shore: { desc: "Beach and shallows along open water, islands offshore.", views: ["top"] },
 });
 export type DistrictStyle = keyof typeof DISTRICT_STYLES;
 

@@ -240,7 +240,7 @@ export class OpenGen {
   /** Free natural ground: walkable, not road, path, building, yard or kept clear. */
   freeGround(i: number): boolean {
     const s = this.surf[i]!;
-    return this.tile[i] === Tile.Empty && !this.keep[i] && !this.block[i] && (s === S.Ground || s === S.Park || s === S.Forest || s === S.Field);
+    return this.tile[i] === Tile.Empty && !this.keep[i] && !this.block[i] && (s === S.Ground || s === S.Park || s === S.Forest);
   }
 
   setSolid(i: number, surf: number): void {
@@ -265,4 +265,16 @@ export const BORDER = 4;
 export const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 export const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
 
-export const dist = (ax: number, ay: number, bx: number, by: number) => Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+/**
+ * Visit the square ring at Chebyshev distance r around (x, y), row by row; stop
+ * when the visitor returns true. Spiral searches call it for r = 0, 1, 2...
+ */
+export function ring(x: number, y: number, r: number, visit: (x: number, y: number) => boolean): boolean {
+  if (r === 0) return visit(x, y);
+  for (let dx = -r; dx <= r; dx++) if (visit(x + dx, y - r)) return true;
+  for (let dy = -r + 1; dy <= r - 1; dy++) { if (visit(x - r, y + dy)) return true; if (visit(x + r, y + dy)) return true; }
+  for (let dx = -r; dx <= r; dx++) if (visit(x + dx, y + r)) return true;
+  return false;
+}
+
+export const dist =(ax: number, ay: number, bx: number, by: number) => Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));

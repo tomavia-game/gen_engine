@@ -189,3 +189,19 @@ export function components(gr: RoadGraph): number[][] {
   }
   return out.sort((a, z) => z.length - a.length);
 }
+
+/**
+ * Keep only the largest connected component: pieces the repair could not join
+ * (a street stub walled in by a seal) stay carved in the tiles but are not roads
+ * that traffic, the GPS or bots follow.
+ */
+export function mainComponent(gr: RoadGraph): RoadGraph {
+  const comps = components(gr);
+  if (comps.length <= 1) return gr;
+  const keep = new Set(comps[0]);
+  const map = new Map<number, number>();
+  const nodes: RoadNode[] = [];
+  gr.nodes.forEach((n, i) => { if (keep.has(i)) { map.set(i, nodes.length); nodes.push(n); } });
+  const edges = gr.edges.filter((e) => keep.has(e.a)).map((e) => ({ ...e, a: map.get(e.a)!, b: map.get(e.b)! }));
+  return { nodes, edges };
+}

@@ -162,6 +162,8 @@ function buildLeaf(g: OpenGen, d: District, lf: { x: number; y: number; w: numbe
       if (!g.inner(x, y) || g.owner[i] !== d.idx || g.tile[i] !== Tile.Empty || g.surf[i] !== S.Ground) continue;
       g.surf[i] = yardSurf;
     }
+  // Working yards fill with stacks: containers by the water, crates and pallets inland.
+  if (d.style === "harbor" || d.style === "industrial") stacks(g, d, lf, rng, d.style === "harbor" ? 0.7 : 0.45);
   if (st.fence) fenceYard(g, d, lf, rng);
 }
 
@@ -209,13 +211,34 @@ function containerYard(g: OpenGen, d: District, lf: { x: number; y: number; w: n
       const i = y * N + x;
       if (g.inner(x, y) && g.owner[i] === d.idx && g.tile[i] === Tile.Empty && g.surf[i] === S.Ground) g.surf[i] = S.Plaza;
     }
-  for (let y = lf.y + 3; y + 2 <= lf.y + lf.h - 3; y += 4)
-    for (let x = lf.x + 3; x + 6 <= lf.x + lf.w - 3; x += 8) {
-      if (!rng.chance(0.75)) continue;
+  stacks(g, d, lf, rng, 0.8);
+}
+
+/**
+ * Rows of container stacks (or crates and pallets inland) on the paved yard of a
+ * block, with a walkway of at least two tiles between rows and around the edge.
+ */
+function stacks(g: OpenGen, d: District, lf: { x: number; y: number; w: number; h: number }, rng: ReturnType<OpenGen["rng"]["fork"]>, chance: number): void {
+  const { N } = g;
+  const ok = (x: number, y: number, w: number, h: number) => {
+    for (let yy = y - 1; yy < y + h + 1; yy++)
+      for (let xx = x - 1; xx < x + w + 1; xx++) {
+        if (!g.inner(xx, yy)) return false;
+        const i = yy * N + xx;
+        const inside = xx >= x && yy >= y && xx < x + w && yy < y + h;
+        if (inside && (g.owner[i] !== d.idx || g.tile[i] !== Tile.Empty || g.surf[i] !== S.Plaza || g.keep[i])) return false;
+        if (!inside && (g.surf[i] === S.Building || g.tile[i] !== Tile.Empty)) return false;
+      }
+    return true;
+  };
+  for (let y = lf.y + 3; y + 2 <= lf.y + lf.h - 3; y += 5)
+    for (let x = lf.x + 3; x + 4 <= lf.x + lf.w - 3; x += 1) {
+      if (!rng.chance(chance)) { x += 3; continue; }
       const w = rng.int(4, 6);
-      if (!free(g, d, x, y, w, 2, 0)) continue;
+      if (!ok(x, y, w, 2)) continue;
       for (let yy = y; yy < y + 2; yy++) for (let xx = x; xx < x + w; xx++) g.setSolid(yy * N + xx, S.Building);
       g.buildings.push({ rect: { x, y, w, h: 2 }, floors: rng.int(1, 2), facade: slot.prop(d.region.biome, "container"), roof: slot.prop(d.region.biome, "container") });
+      x += w + 1;
     }
 }
 

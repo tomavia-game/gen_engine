@@ -211,10 +211,11 @@ function placeOne(
       const i = y * N + x;
       if (!g.inner(x, y) || g.owner[i] !== d.idx || g.tile[i] !== Tile.Empty || bdist[i]! < r + 5) continue;
       if (g.surf[i] !== S.Ground && g.surf[i] !== S.Forest && g.surf[i] !== S.Field && g.surf[i] !== S.Park) continue;
-      if (nearSurf(g, x, y, r + 1, S.Water) || nearSurf(g, x, y, r - 2, S.Building)) continue;
+      if (waterDist(g)[i]! <= r + 1) continue;
       if (g.crossings.some((c) => dist(x, y, c.mx, c.my) < 16)) continue;
       const sp = spread(x, y);
       if (sp < 18) continue;
+      if (nearSurf(g, x, y, r - 2, S.Building)) continue;
       let s = Math.min(60, sp) * 0.5 + rng.range(0, 6);
       const dc = dist(x, y, d.cx, d.cy);
       if (id === g.spec.open?.home) s = -Math.abs(dc - 12) * 2 + rng.range(0, 3);
@@ -269,6 +270,33 @@ export function clearing(g: OpenGen, cx: number, cy: number, r: number): void {
       if (s === S.Cliff || s === S.Forest) g.setGround(i, S.Ground);
       if (g.tile[i] === Tile.Empty) { g.keep[i] = 1; g.elev[i] = e0; }
     }
+}
+
+const waterCache = new WeakMap<OpenGen, Uint8Array>();
+
+/** Chebyshev distance (capped at 255) from each tile to the nearest lake, sea or river tile. */
+export function waterDist(g: OpenGen): Uint8Array {
+  let d = waterCache.get(g);
+  if (d) return d;
+  const { N } = g;
+  d = new Uint8Array(N * N).fill(255);
+  const q = new Int32Array(N * N);
+  let tail = 0;
+  for (let i = 0; i < N * N; i++) if (g.surf[i] === S.Water) { d[i] = 0; q[tail++] = i; }
+  for (let h = 0; h < tail; h++) {
+    const i = q[h]!;
+    if (d[i]! >= 254) continue;
+    const x = i % N, y = (i - x) / N;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+        const j = ny * N + nx;
+        if (d[j] === 255) { d[j] = d[i]! + 1; q[tail++] = j; }
+      }
+  }
+  waterCache.set(g, d);
+  return d;
 }
 
 function nearSurf(g: OpenGen, x: number, y: number, r: number, s: number): boolean {

@@ -61,20 +61,22 @@ export function repairGraph(g: OpenGen, force: { x: number; y: number }[]): void
     const main = comps[0]!;
     let fixed = false;
     for (const comp of comps.slice(1)) {
-      let best: [number, number] | undefined, bd = Infinity;
+      // The nearest pair in one district if there is one (a route need not leave it), else any.
+      let best: [number, number] | undefined, bd = Infinity, same = false;
+      const own = (n: { x: number; y: number }) => g.owner[Math.floor(n.y) * g.N + Math.floor(n.x)]!;
       for (const a of comp) for (const b of main) {
         const na = gr.nodes[a]!, nb = gr.nodes[b]!;
         const d = dist(na.x, na.y, nb.x, nb.y);
-        if (d < bd) { bd = d; best = [a, b]; }
+        const s = own(na) === own(nb);
+        if ((s && !same) || ((s === same) && d < bd)) { bd = d; best = [a, b]; same = s; }
       }
       if (!best) continue;
       const A = gr.nodes[best[0]]!, B = gr.nodes[best[1]]!;
-      const ia = Math.floor(A.y) * g.N + Math.floor(A.x), ib = Math.floor(B.y) * g.N + Math.floor(B.x);
-      const da = g.owner[ia]!, db = g.owner[ib]!;
       const r = g.hasVehicles ? roadOf(g, "street") : roadOf(g, "path");
-      // Close pieces get a straight link; others a route.
-      if (bd <= 6) { carveSeg(g, { ax: A.x, ay: A.y, bx: B.x, by: B.y, kind: r.kind, w: r.w }); fixed = true; }
-      else if (connect(g, A.x, A.y, B.x, B.y, { allowed: new Set([da, db]), ground: 3 }, r.kind, r.w, false, true)) fixed = true;
+      // Close pieces in one district get a straight link; others a route (seals still hold:
+      // barriers block routes, only crossings let them through).
+      if (bd <= 6 && same) { carveSeg(g, { ax: A.x, ay: A.y, bx: B.x, by: B.y, kind: r.kind, w: r.w }); fixed = true; }
+      else if (connect(g, A.x, A.y, B.x, B.y, { allowed: new Set(g.districts.map((d) => d.idx)), ground: 3 }, r.kind, r.w, false, true)) fixed = true;
     }
     if (!fixed) return;
   }
