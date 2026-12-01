@@ -1,3 +1,4 @@
 # Change this file and push to v1 to deploy the current v1 commit to AWS.
 # Each line records why a deploy was requested.
 2026-12-01 first smoke deploy to us-east-2 (fixture pipeline) to validate the stack
+2026-12-01 deploy with the real pipeline (Claude) and first library sync
