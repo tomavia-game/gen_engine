@@ -1,10 +1,12 @@
-# Open-world run D (from the integration branch after G3): the five prompts of run C plus two new
-# ones. Since run C: the bot builds unnamed blocks, counts a mission's own counter as progress,
-# allows long detours and finds hidden foes; compile turns gates nothing opens into mission rewards
-# and drops a first stage that only talks to the giver; the ladder has an open-the-way rung and a
-# sure path (districts, first mission and finale kept); the content review keeps its own time and a
-# hung narrative call is retried.
-@out open-d
+# Open-world run E (from the integration branch after G4 and G5): the seven prompts of run D, one at a
+# time, so one job's playtests cannot stall another job's model calls. Since run D: intake keeps an
+# open-world prompt an open world when its model gives no answer and is cut short enough to retry;
+# a connection that fails at once is always retried (the content review); compile repairs recipe
+# inputs nothing gives and mission stages verification would reject; the sure path strips what
+# blocks it; the survival ladder blocks only for a gate on the way to the finale; the bot was fixed
+# for the new start position and watched steal targets.
+@concurrency 1
+@out open-e
 [mature] an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor
 an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit
 an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain

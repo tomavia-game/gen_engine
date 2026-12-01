@@ -52,7 +52,8 @@ function parseRequest(text: string): Job[] {
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     // "@probe [model]" is handled by the workflow's schema-probe step.
-    if (!line || line.startsWith("#") || line.startsWith("@probe")) continue;
+    // "@concurrency N" is read by the workflow and passed as this script's third argument.
+    if (!line || line.startsWith("#") || line.startsWith("@probe") || line.startsWith("@concurrency")) continue;
     if (line.startsWith("@out ")) {
       out = line.slice(5).trim().replace(/[^a-z0-9_-]/gi, "") || undefined;
       continue;

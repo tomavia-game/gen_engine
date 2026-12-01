@@ -65,7 +65,11 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         # Results are written even when prompts fail; the script exits non-zero only on a crash.
-        run: npx tsx scripts/smoke.ts smoke-request smoke-results "${SMOKE_CONCURRENCY:-2}"
+        # A line "@concurrency N" in the request file sets how many prompts run at once (default 2). Use 1 for
+        # open worlds: their playtests hold the process for tens of seconds, which stalls the other job's model calls.
+        run: |
+          conc="$(grep -m1 '^@concurrency' smoke-request | awk '{print $2}')"
+          npx tsx scripts/smoke.ts smoke-request smoke-results "${conc:-${SMOKE_CONCURRENCY:-2}}"
 
       - name: Commit smoke results
         if: always()
