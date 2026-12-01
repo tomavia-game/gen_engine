@@ -9,8 +9,11 @@
 import { districtAt, Tile, type Area, type RoadEdge, type RoadGraph, type Vec2 } from "@gen/spec";
 import { AStar } from "../grid";
 
-/** Who travels: on foot every edge but water lanes; a car prefers streets and avenues; a boat only water. */
-export type Mover = "foot" | "car" | "boat";
+/**
+ * Who travels: on foot every edge but water lanes; a car prefers streets and avenues; a boat only water
+ * lanes; a hover vehicle anything (it crosses water and land alike).
+ */
+export type Mover = "foot" | "car" | "boat" | "hover";
 
 export interface Route {
   /** Points from the start to the goal (the start and goal themselves included). */
@@ -24,6 +27,8 @@ interface Adj {
   len: number;
   kind: RoadEdge["kind"];
   w: number;
+  /** Share of the edge's length over water or solid ground in the built map (0 for a bridge: road floor). */
+  wet: number;
 }
 
 const BUCKET = 16;
@@ -43,8 +48,9 @@ export class RoadMap {
       const b = this.nodes[e.b];
       if (!a || !b || e.a === e.b) continue;
       const len = Math.hypot(a.x - b.x, a.y - b.y);
-      this.adj[e.a]!.push({ to: e.b, len, kind: e.kind, w: e.w });
-      this.adj[e.b]!.push({ to: e.a, len, kind: e.kind, w: e.w });
+      const wet = e.kind === "water" ? 1 : this.wetShare(a, b);
+      this.adj[e.a]!.push({ to: e.b, len, kind: e.kind, w: e.w, wet });
+      this.adj[e.b]!.push({ to: e.a, len, kind: e.kind, w: e.w, wet });
     }
     this.cols = Math.ceil(area.w / BUCKET);
     this.nodes.forEach((n, i) => {
@@ -54,6 +60,25 @@ export class RoadMap {
       else this.buckets.set(k, [i]);
     });
     this.astar = new AStar(Math.max(1, this.nodes.length));
+  }
+
+  /**
+   * How much of a land edge runs over water or solid ground in the built map. Roads are drawn as floor, bridges
+   * included, so a road edge is dry; an edge the generator drew across a river without a bridge (or through a
+   * wall) is not walkable or drivable along its line, whatever its kind says.
+   */
+  private wetShare(a: Vec2, b: Vec2): number {
+    const area = this.area;
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    const n = Math.max(1, Math.ceil(d / 0.5));
+    let wet = 0;
+    for (let i = 1; i < n; i++) {
+      const x = Math.floor(a.x + ((b.x - a.x) * i) / n);
+      const y = Math.floor(a.y + ((b.y - a.y) * i) / n);
+      const t = x < 0 || y < 0 || x >= area.w || y >= area.h ? Tile.Solid : area.tiles[y * area.w + x]!;
+      if (t === Tile.Water || t === Tile.Solid || t === Tile.Pit) wet++;
+    }
+    return wet / n;
   }
 
   /** Up to `k` nodes nearest a point (straight-line), nearest first, usable by the mover. */
@@ -158,12 +183,16 @@ export class RoadMap {
   }
 }
 
-const usable = (kind: RoadEdge["kind"], mover: Mover): boolean => (mover === "boat" ? kind === "water" : kind !== "water");
+const usable = (kind: RoadEdge["kind"], mover: Mover): boolean => (mover === "hover" ? true : mover === "boat" ? kind === "water" : kind !== "water");
 
 function edgeCost(a: Adj, mover: Mover): number {
-  if (mover !== "car") return 1;
+  if (mover === "boat" || mover === "hover") return 1;
+  // A land edge that crosses water or walls along its line is no way for a walker or a car: priced so a route
+  // takes it only when nothing else connects (the graph stays one component, so routes still exist).
+  const wet = a.wet > 0.05 ? 25 : 1;
+  if (mover !== "car") return wet;
   // Cars are faster on wide roads; paths are narrow and slow.
-  return a.kind === "path" ? 2.2 : a.kind === "avenue" ? 0.9 : 1;
+  return wet * (a.kind === "path" ? 2.2 : a.kind === "avenue" ? 0.9 : 1);
 }
 
 export function polyLength(p: readonly Vec2[]): number {

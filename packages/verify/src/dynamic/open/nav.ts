@@ -5,7 +5,7 @@
  * swing at what is in the way). Works the same in interiors and special regions,
  * where the window covers the whole area and there are no roads.
  */
-import { Button, NO_INPUT, type Area, type InputFrame, type Sim } from "@gen/spec";
+import { Button, NO_INPUT, districtAt, type Area, type InputFrame, type Sim } from "@gen/spec";
 import { along, project, RoadMap, type Route } from "./roads";
 import { WIN, Window, windowPath } from "./window";
 
@@ -129,8 +129,9 @@ export class OpenNav {
       return this.doors.has(c) ? 1e6 : this.avoid.has(c) ? 30 : 0;
     };
     let res = windowPath(win, p.x, p.y, lg.x, lg.y, lg.final ? r : 2.5, extra);
-    if (!res && !lg.final) {
-      // The road stretch is blocked: aim straight at the goal instead.
+    if (!res && !lg.final && (!this.area.open || districtAt(this.area, p.x, p.y) === districtAt(this.area, x, y))) {
+      // The road stretch is blocked: aim straight at the goal instead, within one district only (across a
+      // district border the straight line leads to a river or a wall, never to the crossing).
       res = windowPath(win, p.x, p.y, x, y, r, extra);
     }
     if (lg.final && (!res || !res.complete) && this.roads && Math.hypot(p.x - x, p.y - y) > 6) {

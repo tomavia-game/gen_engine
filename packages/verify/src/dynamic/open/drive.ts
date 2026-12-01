@@ -259,7 +259,9 @@ export class Driver {
     const stale = !this.route || Math.hypot(this.routeGoal.x - x, this.routeGoal.y - y) > 3 || t - this.routeT > 300 || project(this.route.points, v.x, v.y).off > 8;
     if (stale) {
       const roads = this.roads();
-      this.route = roads ? roads.route(v.x, v.y, x, y, "car") : { points: [{ x: v.x, y: v.y }, { x, y }], length: Math.hypot(x - v.x, y - v.y) };
+      // A hover vehicle crosses water as well as land; everything else on wheels or legs keeps to dry edges.
+      const kind = this.bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind;
+      this.route = roads ? roads.route(v.x, v.y, x, y, kind === "hover" ? "hover" : "car") : { points: [{ x: v.x, y: v.y }, { x, y }], length: Math.hypot(x - v.x, y - v.y) };
       this.routeGoal = { x, y };
       this.routeT = t;
     }
