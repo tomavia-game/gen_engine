@@ -1,0 +1,68 @@
+{
+ "job": "suburbs_cap",
+ "group": "biome:suburbs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_suburbs",
+   "kind": "cap",
+   "name": "Suburbs Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "neat",
+    "trimmed",
+    "lawn",
+    "grass",
+    "fringe"
+   ],
+   "desc": "Top-edge strip for suburbs terrain: a neat trimmed lawn grass fringe, its bottom edge straight.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "cap/suburbs/cap_suburbs.webp",
+   "w": 1024,
+   "h": 69,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 69,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 76,
+   "hueShare": 0.851,
+   "colors": [
+    "#769828",
+    "#547b25",
+    "#4a3604",
+    "#a7b935",
+    "#d7d649"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_cap#0",
+    "batch": "biome:suburbs"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:52:17.017Z"
+}

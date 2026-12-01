@@ -1,0 +1,71 @@
+{
+ "job": "downtown_tex_wall",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_downtown_wall",
+   "kind": "texture",
+   "name": "Downtown Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "pale",
+    "smooth",
+    "concrete",
+    "panels",
+    "thin",
+    "side view",
+    "bustling"
+   ],
+   "desc": "Seamless wall texture for downtown: smooth pale concrete panels with thin joints.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.001,
+   "colors": [
+    "#c4b8ac",
+    "#a59d94",
+    "#dcd2c6",
+    "#8b837c",
+    "#6f6860"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_wall#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:13.926Z"
+}

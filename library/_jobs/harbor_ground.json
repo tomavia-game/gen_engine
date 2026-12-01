@@ -1,0 +1,543 @@
+{
+ "job": "harbor_ground",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_harbor_coiled_ropes",
+   "kind": "prop",
+   "name": "Coiled Ropes",
+   "tags": [
+    "coiled",
+    "ropes",
+    "harbor",
+    "bush",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "foliage",
+    "pile",
+    "ship",
+    "rope"
+   ],
+   "desc": "A big pile of coiled ship rope, a bush prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_coiled_ropes.webp",
+   "w": 313,
+   "h": 249,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 249,
+      "px": 157,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.998,
+   "colors": [
+    "#97673a",
+    "#684627",
+    "#e8b678",
+    "#cb9458",
+    "#462b15"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_fishing_nets",
+   "kind": "prop",
+   "name": "Fishing Nets",
+   "tags": [
+    "fishing",
+    "nets",
+    "harbor",
+    "bush",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "green",
+    "salty",
+    "foliage",
+    "heap"
+   ],
+   "desc": "A heap of green fishing nets with floats, a bush prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_fishing_nets.webp",
+   "w": 337,
+   "h": 260,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 337,
+      "h": 260,
+      "px": 169,
+      "py": 260
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.192,
+   "colors": [
+    "#27362a",
+    "#465a46",
+    "#677758",
+    "#979868",
+    "#974826"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_tarp_pile",
+   "kind": "prop",
+   "name": "Tarp Pile",
+   "tags": [
+    "tarp",
+    "pile",
+    "harbor",
+    "bush",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "foliage",
+    "covered",
+    "cargo"
+   ],
+   "desc": "A tarp-covered pile of cargo, a bush prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_tarp_pile.webp",
+   "w": 333,
+   "h": 258,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 258,
+      "px": 167,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.492,
+   "colors": [
+    "#596776",
+    "#788489",
+    "#996538",
+    "#a8a697",
+    "#694527"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_bollard",
+   "kind": "prop",
+   "name": "Bollard",
+   "tags": [
+    "bollard",
+    "harbor",
+    "rock",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "black",
+    "salty",
+    "obstacle",
+    "solid",
+    "iron",
+    "mooring"
+   ],
+   "desc": "A black iron mooring bollard, a rock prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_bollard.webp",
+   "w": 288,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 266,
+      "px": 144,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.688,
+   "colors": [
+    "#463c35",
+    "#665b56",
+    "#877669",
+    "#774927",
+    "#2c231c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_oil_drums",
+   "kind": "prop",
+   "name": "Oil Drums",
+   "tags": [
+    "oil",
+    "drums",
+    "harbor",
+    "rock",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "blue",
+    "salty",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "Three blue oil drums, a rock prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_oil_drums.webp",
+   "w": 308,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 274,
+      "px": 154,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 207,
+   "hueShare": 0.404,
+   "colors": [
+    "#384857",
+    "#5a7588",
+    "#574638",
+    "#362619",
+    "#a8937a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_forklift",
+   "kind": "prop",
+   "name": "Forklift",
+   "tags": [
+    "forklift",
+    "harbor",
+    "rock",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "yellow",
+    "salty",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A small yellow forklift, a rock prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_forklift.webp",
+   "w": 319,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 311,
+      "px": 160,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.726,
+   "colors": [
+    "#453c35",
+    "#2a231b",
+    "#665649",
+    "#877767",
+    "#e39926"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_gull_on_post",
+   "kind": "prop",
+   "name": "Gull On Post",
+   "tags": [
+    "gull",
+    "post",
+    "harbor",
+    "small",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "white",
+    "salty",
+    "detail",
+    "ground",
+    "standing",
+    "short"
+   ],
+   "desc": "A white gull standing on a short wooden post, a small prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_gull_on_post.webp",
+   "w": 237,
+   "h": 348,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 348,
+      "px": 119,
+      "py": 348
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.714,
+   "colors": [
+    "#f6e8d8",
+    "#785538",
+    "#382616",
+    "#a7764a",
+    "#a69b98"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_anchor",
+   "kind": "prop",
+   "name": "Anchor",
+   "tags": [
+    "anchor",
+    "harbor",
+    "small",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "detail",
+    "ground",
+    "rusty"
+   ],
+   "desc": "A small rusty anchor, a small prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_anchor.webp",
+   "w": 288,
+   "h": 356,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 356,
+      "px": 144,
+      "py": 356
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.976,
+   "colors": [
+    "#573b28",
+    "#392516",
+    "#986748",
+    "#854c27",
+    "#6a5446"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_life_ring",
+   "kind": "prop",
+   "name": "Life Ring",
+   "tags": [
+    "life",
+    "ring",
+    "harbor",
+    "small",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "orange",
+    "white",
+    "salty",
+    "detail",
+    "ground"
+   ],
+   "desc": "An orange and white life ring, a small prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_life_ring.webp",
+   "w": 333,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 320,
+      "px": 167,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.984,
+   "colors": [
+    "#e46828",
+    "#973a15",
+    "#e9cba5",
+    "#37190a",
+    "#a87747"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:52:55.552Z"
+}

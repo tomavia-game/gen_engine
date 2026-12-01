@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-01T10:49:13.940Z",
+ "generatedAt": "2026-12-01T10:54:46.786Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -56432,6 +56432,1901 @@
    }
   },
   {
+   "id": "prop_downtown_banner_flags",
+   "kind": "prop",
+   "name": "Banner Flags",
+   "tags": [
+    "banner",
+    "flags",
+    "downtown",
+    "hanging",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "ceiling",
+    "pair",
+    "blank",
+    "fabric"
+   ],
+   "desc": "A pair of hanging blank fabric street banners on a pole arm, a hanging prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_banner_flags.webp",
+   "w": 185,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 448,
+      "px": 93,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.638,
+   "colors": [
+    "#67878a",
+    "#c86a54",
+    "#776658",
+    "#392415",
+    "#486c75"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_tall#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_blank_billboard",
+   "kind": "prop",
+   "name": "Blank Billboard",
+   "tags": [
+    "blank",
+    "billboard",
+    "downtown",
+    "wall",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "wall decoration",
+    "interior",
+    "framed",
+    "panel",
+    "painted"
+   ],
+   "desc": "A framed billboard panel with a painted sunset scene and no words, a wall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_blank_billboard.webp",
+   "w": 448,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 448,
+      "px": 224,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.526,
+   "colors": [
+    "#766a69",
+    "#f69867",
+    "#474847",
+    "#d88a87",
+    "#3a2418"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_brick_walk_up",
+   "kind": "prop",
+   "name": "Brick Walk-Up",
+   "tags": [
+    "brick",
+    "walk",
+    "downtown",
+    "structure",
+    "city",
+    "urban",
+    "modern",
+    "brown",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "storey"
+   ],
+   "desc": "A four-storey brown brick walk-up with fire escapes, a structure prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_brick_walk_up.webp",
+   "w": 381,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 381,
+      "h": 640,
+      "px": 191,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.717,
+   "colors": [
+    "#a85738",
+    "#38352a",
+    "#585846",
+    "#784734",
+    "#d8a67a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_structures_a#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_bus_stop",
+   "kind": "prop",
+   "name": "Bus Stop",
+   "tags": [
+    "bus",
+    "stop",
+    "downtown",
+    "sign",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "marker",
+    "shelter",
+    "bench"
+   ],
+   "desc": "A bus stop shelter with a bench and a blank sign, a sign prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_bus_stop.webp",
+   "w": 348,
+   "h": 276,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 348,
+      "h": 276,
+      "px": 174,
+      "py": 276
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.356,
+   "colors": [
+    "#675759",
+    "#a5bab7",
+    "#f8d7a9",
+    "#859ba6",
+    "#453c45"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_cable_lights",
+   "kind": "prop",
+   "name": "Cable Lights",
+   "tags": [
+    "cable",
+    "lights",
+    "downtown",
+    "hanging",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "ceiling",
+    "string",
+    "warm"
+   ],
+   "desc": "A string of warm hanging cable lights, a hanging prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_cable_lights.webp",
+   "w": 331,
+   "h": 131,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 331,
+      "h": 131,
+      "px": 166,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.86,
+   "colors": [
+    "#fac767",
+    "#684538",
+    "#492517",
+    "#fdfdea",
+    "#c66819"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_cafe_table",
+   "kind": "prop",
+   "name": "Cafe Table",
+   "tags": [
+    "cafe",
+    "table",
+    "downtown",
+    "furniture",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "interior",
+    "round",
+    "metal"
+   ],
+   "desc": "A round cafe table with two metal chairs and an umbrella, a furniture prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_cafe_table.webp",
+   "w": 392,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 392,
+      "h": 448,
+      "px": 196,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.872,
+   "colors": [
+    "#371a0a",
+    "#f9dbb5",
+    "#86392b",
+    "#564b46",
+    "#b9845a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_cardboard_boxes",
+   "kind": "prop",
+   "name": "Cardboard Boxes",
+   "tags": [
+    "cardboard",
+    "boxes",
+    "downtown",
+    "container",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "breakable",
+    "stack",
+    "taped"
+   ],
+   "desc": "A stack of taped cardboard boxes, a container prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_cardboard_boxes.webp",
+   "w": 273,
+   "h": 243,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 273,
+      "h": 243,
+      "px": 137,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.997,
+   "colors": [
+    "#d5894a",
+    "#895538",
+    "#e9bb86",
+    "#fbd9a6",
+    "#552b15"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_city_bench",
+   "kind": "prop",
+   "name": "City Bench",
+   "tags": [
+    "city",
+    "bench",
+    "downtown",
+    "furniture",
+    "urban",
+    "modern",
+    "bustling",
+    "interior",
+    "slatted"
+   ],
+   "desc": "A modern slatted city bench, a furniture prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_city_bench.webp",
+   "w": 448,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 268,
+      "px": 224,
+      "py": 268
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.81,
+   "colors": [
+    "#975936",
+    "#c67945",
+    "#361808",
+    "#e59757",
+    "#6a6665"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_concrete_bollard",
+   "kind": "prop",
+   "name": "Concrete Bollard",
+   "tags": [
+    "concrete",
+    "bollard",
+    "downtown",
+    "rock",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "obstacle",
+    "solid",
+    "short",
+    "round"
+   ],
+   "desc": "A short round concrete bollard, a rock prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_concrete_bollard.webp",
+   "w": 148,
+   "h": 265,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 148,
+      "h": 265,
+      "px": 74,
+      "py": 265
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.756,
+   "colors": [
+    "#b49b87",
+    "#786965",
+    "#3b2616",
+    "#ead3ba",
+    "#574437"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_corner_shop",
+   "kind": "prop",
+   "name": "Corner Shop",
+   "tags": [
+    "corner",
+    "shop",
+    "downtown",
+    "structure",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "striped",
+    "awning"
+   ],
+   "desc": "A corner shop with a striped awning and big windows, a structure prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_corner_shop.webp",
+   "w": 543,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 543,
+      "h": 640,
+      "px": 272,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.638,
+   "colors": [
+    "#ebc6a5",
+    "#c9a487",
+    "#565758",
+    "#363639",
+    "#d6644b"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_structures_b#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_dumpster",
+   "kind": "prop",
+   "name": "Dumpster",
+   "tags": [
+    "dumpster",
+    "downtown",
+    "rock",
+    "city",
+    "urban",
+    "modern",
+    "green",
+    "bustling",
+    "obstacle",
+    "solid",
+    "metal",
+    "lid"
+   ],
+   "desc": "A big green metal dumpster with a lid, a rock prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_dumpster.webp",
+   "w": 366,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 366,
+      "h": 278,
+      "px": 183,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 115,
+   "hueShare": 0.396,
+   "colors": [
+    "#3a683a",
+    "#766a65",
+    "#28462a",
+    "#382814",
+    "#554b48"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_fire_hydrant",
+   "kind": "prop",
+   "name": "Fire Hydrant",
+   "tags": [
+    "fire",
+    "hydrant",
+    "downtown",
+    "rock",
+    "city",
+    "urban",
+    "modern",
+    "yellow",
+    "bustling",
+    "obstacle",
+    "solid",
+    "stubby"
+   ],
+   "desc": "A stubby yellow fire hydrant, a rock prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_fire_hydrant.webp",
+   "w": 207,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 207,
+      "h": 287,
+      "px": 104,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 37,
+   "hueShare": 0.998,
+   "colors": [
+    "#a86607",
+    "#e59a07",
+    "#472909",
+    "#f6bb26",
+    "#784709"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_flower_bed",
+   "kind": "prop",
+   "name": "Flower Bed",
+   "tags": [
+    "flower",
+    "bed",
+    "downtown",
+    "bush",
+    "city",
+    "urban",
+    "modern",
+    "red",
+    "yellow",
+    "bustling",
+    "foliage",
+    "raised"
+   ],
+   "desc": "A raised flower bed with red and yellow flowers, a bush prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_flower_bed.webp",
+   "w": 317,
+   "h": 232,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 317,
+      "h": 232,
+      "px": 159,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.603,
+   "colors": [
+    "#a58a78",
+    "#452b17",
+    "#776766",
+    "#e4c8aa",
+    "#455916"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_glass_office_block",
+   "kind": "prop",
+   "name": "Glass Office Block",
+   "tags": [
+    "glass",
+    "office",
+    "block",
+    "downtown",
+    "structure",
+    "city",
+    "urban",
+    "modern",
+    "teal",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "tall"
+   ],
+   "desc": "A tall glass office building with many teal windows, a structure prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_glass_office_block.webp",
+   "w": 392,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 392,
+      "h": 640,
+      "px": 196,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 176,
+   "hueShare": 0.346,
+   "colors": [
+    "#dbc6b5",
+    "#386769",
+    "#679787",
+    "#b6a8a5",
+    "#2a4747"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_structures_a#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_glass_tower",
+   "kind": "prop",
+   "name": "Glass Tower",
+   "tags": [
+    "glass",
+    "tower",
+    "downtown",
+    "tall",
+    "city",
+    "urban",
+    "modern",
+    "teal",
+    "bustling",
+    "scenery",
+    "slim",
+    "office"
+   ],
+   "desc": "A slim modern glass office tower with teal windows, a tall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_glass_tower.webp",
+   "w": 167,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 448,
+      "px": 84,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 175,
+   "hueShare": 0.406,
+   "colors": [
+    "#568a87",
+    "#d8c4ab",
+    "#77a698",
+    "#a8cab7",
+    "#385757"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_tall#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_hedge_planter",
+   "kind": "prop",
+   "name": "Hedge Planter",
+   "tags": [
+    "hedge",
+    "planter",
+    "downtown",
+    "bush",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "foliage",
+    "long",
+    "concrete",
+    "trimmed"
+   ],
+   "desc": "A long concrete planter with a trimmed hedge, a bush prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_hedge_planter.webp",
+   "w": 358,
+   "h": 210,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 358,
+      "h": 210,
+      "px": 179,
+      "py": 210
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 74,
+   "hueShare": 0.431,
+   "colors": [
+    "#aa9587",
+    "#294717",
+    "#486716",
+    "#688616",
+    "#b7c827"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_lit_vending_machine",
+   "kind": "prop",
+   "name": "Lit Vending Machine",
+   "tags": [
+    "lit",
+    "vending",
+    "machine",
+    "downtown",
+    "light",
+    "city",
+    "urban",
+    "modern",
+    "glowing",
+    "bustling",
+    "bright"
+   ],
+   "desc": "A bright vending machine with glowing drinks, a light prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_lit_vending_machine.webp",
+   "w": 223,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 304,
+      "px": 112,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 10,
+   "hueShare": 0.601,
+   "colors": [
+    "#e85548",
+    "#765a58",
+    "#c93b3a",
+    "#f49a34",
+    "#eac7a9"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a0e0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_neon_shop_sign",
+   "kind": "prop",
+   "name": "Neon Shop Sign",
+   "tags": [
+    "neon",
+    "shop",
+    "sign",
+    "downtown",
+    "light",
+    "city",
+    "urban",
+    "modern",
+    "pink",
+    "glowing",
+    "bustling"
+   ],
+   "desc": "A glowing pink neon sign shaped like a star on a bracket, a light prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_neon_shop_sign.webp",
+   "w": 277,
+   "h": 220,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 277,
+      "h": 220,
+      "px": 139,
+      "py": 220
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 337,
+   "hueShare": 0.789,
+   "colors": [
+    "#fefafc",
+    "#b94765",
+    "#f75599",
+    "#664557",
+    "#461916"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff70c0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_newspaper_box",
+   "kind": "prop",
+   "name": "Newspaper Box",
+   "tags": [
+    "newspaper",
+    "box",
+    "downtown",
+    "container",
+    "city",
+    "urban",
+    "modern",
+    "red",
+    "bustling",
+    "breakable",
+    "metal"
+   ],
+   "desc": "A red metal newspaper box, a container prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_newspaper_box.webp",
+   "w": 191,
+   "h": 308,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 191,
+      "h": 308,
+      "px": 96,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 3,
+   "hueShare": 0.843,
+   "colors": [
+    "#b83b38",
+    "#d8b999",
+    "#692427",
+    "#b79986",
+    "#463a39"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_newsstand_kiosk",
+   "kind": "prop",
+   "name": "Newsstand Kiosk",
+   "tags": [
+    "newsstand",
+    "kiosk",
+    "downtown",
+    "structure",
+    "city",
+    "urban",
+    "modern",
+    "green",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "magazines"
+   ],
+   "desc": "A small green newsstand kiosk with magazines, a structure prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_newsstand_kiosk.webp",
+   "w": 526,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 526,
+      "h": 640,
+      "px": 263,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.4,
+   "colors": [
+    "#566949",
+    "#382615",
+    "#3a4934",
+    "#76865a",
+    "#98a56a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_structures_b#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_parking_meter",
+   "kind": "prop",
+   "name": "Parking Meter",
+   "tags": [
+    "parking",
+    "meter",
+    "downtown",
+    "small",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "bustling",
+    "detail",
+    "ground",
+    "short"
+   ],
+   "desc": "A grey parking meter on a short post, a small prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_parking_meter.webp",
+   "w": 144,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 316,
+      "px": 72,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.261,
+   "colors": [
+    "#7b7575",
+    "#382717",
+    "#585658",
+    "#a69b94",
+    "#ead9ab"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_pigeons",
+   "kind": "prop",
+   "name": "Pigeons",
+   "tags": [
+    "pigeons",
+    "downtown",
+    "small",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "bustling",
+    "detail",
+    "ground"
+   ],
+   "desc": "Two grey city pigeons, a small prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_pigeons.webp",
+   "w": 388,
+   "h": 214,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 388,
+      "h": 214,
+      "px": 194,
+      "py": 214
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.211,
+   "colors": [
+    "#7a7576",
+    "#4a4648",
+    "#392617",
+    "#a79a96",
+    "#c7bbb3"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_planter_tree",
+   "kind": "prop",
+   "name": "Planter Tree",
+   "tags": [
+    "planter",
+    "tree",
+    "downtown",
+    "bush",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "foliage",
+    "square",
+    "concrete",
+    "round"
+   ],
+   "desc": "A square concrete planter with a small round tree, a bush prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_planter_tree.webp",
+   "w": 215,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 323,
+      "px": 108,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 73,
+   "hueShare": 0.466,
+   "colors": [
+    "#aa9589",
+    "#395607",
+    "#587607",
+    "#452b17",
+    "#b8c727"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_plaza_fountain",
+   "kind": "prop",
+   "name": "Plaza Fountain",
+   "tags": [
+    "plaza",
+    "fountain",
+    "downtown",
+    "water",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "shore",
+    "round",
+    "jet"
+   ],
+   "desc": "A small round plaza fountain with a jet of water, a water prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_plaza_fountain.webp",
+   "w": 448,
+   "h": 373,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 373,
+      "px": 224,
+      "py": 373
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.463,
+   "colors": [
+    "#766b67",
+    "#c9a586",
+    "#a78a77",
+    "#e8c8a7",
+    "#779797"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_recycling_bin",
+   "kind": "prop",
+   "name": "Recycling Bin",
+   "tags": [
+    "recycling",
+    "bin",
+    "downtown",
+    "container",
+    "city",
+    "urban",
+    "modern",
+    "blue",
+    "bustling",
+    "breakable"
+   ],
+   "desc": "A blue recycling bin, a container prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_recycling_bin.webp",
+   "w": 208,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 291,
+      "px": 104,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 218,
+   "hueShare": 0.796,
+   "colors": [
+    "#385889",
+    "#272936",
+    "#5779a7",
+    "#293b65",
+    "#ebd6b9"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_shop_window",
+   "kind": "prop",
+   "name": "Shop Window",
+   "tags": [
+    "shop",
+    "window",
+    "downtown",
+    "wall",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "wall decoration",
+    "interior",
+    "goods",
+    "display"
+   ],
+   "desc": "A shop window with goods on display and no lettering, a wall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_shop_window.webp",
+   "w": 448,
+   "h": 444,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 444,
+      "px": 224,
+      "py": 444
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.778,
+   "colors": [
+    "#c96559",
+    "#988479",
+    "#984846",
+    "#6a533b",
+    "#b79a87"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_storm_drain",
+   "kind": "prop",
+   "name": "Storm Drain",
+   "tags": [
+    "storm",
+    "drain",
+    "downtown",
+    "water",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "shore",
+    "puddle",
+    "kerbside"
+   ],
+   "desc": "A puddle by a kerbside storm drain, a water prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_storm_drain.webp",
+   "w": 448,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 274,
+      "px": 224,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.621,
+   "colors": [
+    "#887468",
+    "#d8b697",
+    "#695549",
+    "#b79b86",
+    "#687785"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_street_lamp",
+   "kind": "prop",
+   "name": "Street Lamp",
+   "tags": [
+    "street",
+    "lamp",
+    "downtown",
+    "light",
+    "city",
+    "urban",
+    "modern",
+    "glowing",
+    "bustling",
+    "tall"
+   ],
+   "desc": "A tall modern street lamp with a warm glowing head, a light prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_street_lamp.webp",
+   "w": 150,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 150,
+      "h": 324,
+      "px": 75,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.628,
+   "colors": [
+    "#675558",
+    "#482618",
+    "#4a3c45",
+    "#977866",
+    "#feea87"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe6b0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_street_sign",
+   "kind": "prop",
+   "name": "Street Sign",
+   "tags": [
+    "street",
+    "sign",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "green",
+    "bustling",
+    "marker",
+    "corner",
+    "signpost"
+   ],
+   "desc": "A green street corner signpost with blank plates, a sign prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_street_sign.webp",
+   "w": 241,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 241,
+      "h": 323,
+      "px": 121,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.339,
+   "colors": [
+    "#66765b",
+    "#46574a",
+    "#452817",
+    "#f5e7b7",
+    "#d9c8a6"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_clutter#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_street_tree",
+   "kind": "prop",
+   "name": "Street Tree",
+   "tags": [
+    "street",
+    "tree",
+    "downtown",
+    "tall",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "scenery",
+    "young",
+    "iron"
+   ],
+   "desc": "A young city tree in an iron grate, a tall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_street_tree.webp",
+   "w": 206,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 206,
+      "h": 448,
+      "px": 103,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.576,
+   "colors": [
+    "#566928",
+    "#788529",
+    "#694528",
+    "#473716",
+    "#a9a635"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_tall#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_traffic_cone",
+   "kind": "prop",
+   "name": "Traffic Cone",
+   "tags": [
+    "traffic",
+    "cone",
+    "downtown",
+    "small",
+    "city",
+    "urban",
+    "modern",
+    "orange",
+    "bustling",
+    "detail",
+    "ground"
+   ],
+   "desc": "An orange traffic cone, a small prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_traffic_cone.webp",
+   "w": 221,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 295,
+      "px": 111,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.98,
+   "colors": [
+    "#f66718",
+    "#e8c8a7",
+    "#c84817",
+    "#fa8738",
+    "#492915"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_traffic_light",
+   "kind": "prop",
+   "name": "Traffic Light",
+   "tags": [
+    "traffic",
+    "light",
+    "downtown",
+    "tall",
+    "city",
+    "urban",
+    "modern",
+    "red",
+    "green",
+    "amber",
+    "bustling",
+    "scenery",
+    "pole"
+   ],
+   "desc": "A traffic light on a tall pole with red, amber and green lamps, a tall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_traffic_light.webp",
+   "w": 84,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 448,
+      "px": 42,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.69,
+   "colors": [
+    "#776658",
+    "#3a3835",
+    "#281c14",
+    "#b79877",
+    "#f59628"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_tall#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
    "id": "prop_dungeon_bones",
    "kind": "prop",
    "name": "Bones",
@@ -63958,6 +65853,1924 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "forest_clutter#0",
     "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_harbor_anchor",
+   "kind": "prop",
+   "name": "Anchor",
+   "tags": [
+    "anchor",
+    "harbor",
+    "small",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "detail",
+    "ground",
+    "rusty"
+   ],
+   "desc": "A small rusty anchor, a small prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_anchor.webp",
+   "w": 288,
+   "h": 356,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 356,
+      "px": 144,
+      "py": 356
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.976,
+   "colors": [
+    "#573b28",
+    "#392516",
+    "#986748",
+    "#854c27",
+    "#6a5446"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_barrels",
+   "kind": "prop",
+   "name": "Barrels",
+   "tags": [
+    "barrels",
+    "harbor",
+    "container",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "breakable",
+    "wooden",
+    "sides"
+   ],
+   "desc": "Two wooden barrels on their sides, a container prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_barrels.webp",
+   "w": 336,
+   "h": 237,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 237,
+      "px": 168,
+      "py": 237
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.895,
+   "colors": [
+    "#b87746",
+    "#583926",
+    "#885636",
+    "#37190a",
+    "#d7955a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_bollard",
+   "kind": "prop",
+   "name": "Bollard",
+   "tags": [
+    "bollard",
+    "harbor",
+    "rock",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "black",
+    "salty",
+    "obstacle",
+    "solid",
+    "iron",
+    "mooring"
+   ],
+   "desc": "A black iron mooring bollard, a rock prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_bollard.webp",
+   "w": 288,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 266,
+      "px": 144,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.688,
+   "colors": [
+    "#463c35",
+    "#665b56",
+    "#877669",
+    "#774927",
+    "#2c231c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_cargo_crate",
+   "kind": "prop",
+   "name": "Cargo Crate",
+   "tags": [
+    "cargo",
+    "crate",
+    "harbor",
+    "container",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "breakable",
+    "wooden",
+    "rope"
+   ],
+   "desc": "A big wooden cargo crate with rope, a container prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_cargo_crate.webp",
+   "w": 280,
+   "h": 265,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 265,
+      "px": 140,
+      "py": 265
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.982,
+   "colors": [
+    "#c8854a",
+    "#a86938",
+    "#774929",
+    "#361909",
+    "#e6a867"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_cargo_net",
+   "kind": "prop",
+   "name": "Cargo Net",
+   "tags": [
+    "cargo",
+    "net",
+    "harbor",
+    "hanging",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "ceiling",
+    "rope"
+   ],
+   "desc": "A hanging rope cargo net, a hanging prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_cargo_net.webp",
+   "w": 173,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 448,
+      "px": 87,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.996,
+   "colors": [
+    "#986636",
+    "#593417",
+    "#b8844a",
+    "#d7a768",
+    "#3a1c0a"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_tall#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_coiled_ropes",
+   "kind": "prop",
+   "name": "Coiled Ropes",
+   "tags": [
+    "coiled",
+    "ropes",
+    "harbor",
+    "bush",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "foliage",
+    "pile",
+    "ship",
+    "rope"
+   ],
+   "desc": "A big pile of coiled ship rope, a bush prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_coiled_ropes.webp",
+   "w": 313,
+   "h": 249,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 249,
+      "px": 157,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.998,
+   "colors": [
+    "#97673a",
+    "#684627",
+    "#e8b678",
+    "#cb9458",
+    "#462b15"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_crane_hook",
+   "kind": "prop",
+   "name": "Crane Hook",
+   "tags": [
+    "crane",
+    "hook",
+    "harbor",
+    "hanging",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "ceiling",
+    "steel"
+   ],
+   "desc": "A big hanging steel crane hook on a chain, a hanging prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_crane_hook.webp",
+   "w": 136,
+   "h": 364,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 136,
+      "h": 364,
+      "px": 68,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.906,
+   "colors": [
+    "#685648",
+    "#361809",
+    "#493528",
+    "#f3a929",
+    "#976847"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_dock_bench",
+   "kind": "prop",
+   "name": "Dock Bench",
+   "tags": [
+    "dock",
+    "bench",
+    "harbor",
+    "furniture",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "interior",
+    "weathered",
+    "wooden"
+   ],
+   "desc": "A weathered wooden dock bench, a furniture prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_dock_bench.webp",
+   "w": 448,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 319,
+      "px": 224,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.883,
+   "colors": [
+    "#b68958",
+    "#887658",
+    "#341c09",
+    "#775737",
+    "#553c26"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_dock_crane",
+   "kind": "prop",
+   "name": "Dock Crane",
+   "tags": [
+    "dock",
+    "crane",
+    "harbor",
+    "tall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "yellow",
+    "salty",
+    "scenery"
+   ],
+   "desc": "A tall yellow dock crane with a hook, a tall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_dock_crane.webp",
+   "w": 202,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 448,
+      "px": 101,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.968,
+   "colors": [
+    "#f3ba36",
+    "#48260a",
+    "#774816",
+    "#a76917",
+    "#d68918"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_tall#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_dock_sign",
+   "kind": "prop",
+   "name": "Dock Sign",
+   "tags": [
+    "dock",
+    "sign",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "marker",
+    "wooden",
+    "post"
+   ],
+   "desc": "A wooden dock sign on a post with blank boards, a sign prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_dock_sign.webp",
+   "w": 268,
+   "h": 347,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 268,
+      "h": 347,
+      "px": 134,
+      "py": 347
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.986,
+   "colors": [
+    "#d7a46b",
+    "#b67b47",
+    "#371908",
+    "#684528",
+    "#f5c789"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_fish_crates",
+   "kind": "prop",
+   "name": "Fish Crates",
+   "tags": [
+    "fish",
+    "crates",
+    "harbor",
+    "container",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "breakable",
+    "stacked",
+    "wooden"
+   ],
+   "desc": "Stacked wooden fish crates, a container prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_fish_crates.webp",
+   "w": 295,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 264,
+      "px": 148,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.792,
+   "colors": [
+    "#b77a48",
+    "#795539",
+    "#472a17",
+    "#d49b65",
+    "#474946"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_fishing_nets",
+   "kind": "prop",
+   "name": "Fishing Nets",
+   "tags": [
+    "fishing",
+    "nets",
+    "harbor",
+    "bush",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "green",
+    "salty",
+    "foliage",
+    "heap"
+   ],
+   "desc": "A heap of green fishing nets with floats, a bush prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_fishing_nets.webp",
+   "w": 337,
+   "h": 260,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 337,
+      "h": 260,
+      "px": 169,
+      "py": 260
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.192,
+   "colors": [
+    "#27362a",
+    "#465a46",
+    "#677758",
+    "#979868",
+    "#974826"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_floating_buoy",
+   "kind": "prop",
+   "name": "Floating Buoy",
+   "tags": [
+    "floating",
+    "buoy",
+    "harbor",
+    "water",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "white",
+    "salty",
+    "shore"
+   ],
+   "desc": "A floating red and white buoy, a water prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_floating_buoy.webp",
+   "w": 327,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 327,
+      "h": 448,
+      "px": 164,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.889,
+   "colors": [
+    "#e8673a",
+    "#f4dbb6",
+    "#a84628",
+    "#381a07",
+    "#f78954"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_forklift",
+   "kind": "prop",
+   "name": "Forklift",
+   "tags": [
+    "forklift",
+    "harbor",
+    "rock",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "yellow",
+    "salty",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A small yellow forklift, a rock prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_forklift.webp",
+   "w": 319,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 311,
+      "px": 160,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.726,
+   "colors": [
+    "#453c35",
+    "#2a231b",
+    "#665649",
+    "#877767",
+    "#e39926"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_gull_on_post",
+   "kind": "prop",
+   "name": "Gull On Post",
+   "tags": [
+    "gull",
+    "post",
+    "harbor",
+    "small",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "white",
+    "salty",
+    "detail",
+    "ground",
+    "standing",
+    "short"
+   ],
+   "desc": "A white gull standing on a short wooden post, a small prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_gull_on_post.webp",
+   "w": 237,
+   "h": 348,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 348,
+      "px": 119,
+      "py": 348
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.714,
+   "colors": [
+    "#f6e8d8",
+    "#785538",
+    "#382616",
+    "#a7764a",
+    "#a69b98"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_harbor_lamp",
+   "kind": "prop",
+   "name": "Harbor Lamp",
+   "tags": [
+    "harbor",
+    "lamp",
+    "light",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "glowing",
+    "salty",
+    "dockside",
+    "caged",
+    "warm"
+   ],
+   "desc": "A dockside lamp with a caged warm glowing bulb, a light prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_harbor_lamp.webp",
+   "w": 233,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 233,
+      "h": 328,
+      "px": 117,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.891,
+   "colors": [
+    "#381808",
+    "#764a28",
+    "#58341a",
+    "#5a5448",
+    "#a76937"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd890"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_harbor_office",
+   "kind": "prop",
+   "name": "Harbor Office",
+   "tags": [
+    "harbor",
+    "office",
+    "structure",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "building",
+    "landmark",
+    "large",
+    "harbour",
+    "masters",
+    "hut",
+    "lookout"
+   ],
+   "desc": "A small harbour master's hut with a lookout window, a structure prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_harbor_office.webp",
+   "w": 544,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 544,
+      "h": 640,
+      "px": 272,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.728,
+   "colors": [
+    "#f3d8b8",
+    "#677779",
+    "#472916",
+    "#495658",
+    "#b87944"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_structures_b#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_lantern_hook",
+   "kind": "prop",
+   "name": "Lantern Hook",
+   "tags": [
+    "lantern",
+    "hook",
+    "harbor",
+    "light",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "glowing",
+    "iron",
+    "ship"
+   ],
+   "desc": "An iron ship lantern on a hook post, a light prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_lantern_hook.webp",
+   "w": 202,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 333,
+      "px": 101,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.899,
+   "colors": [
+    "#371809",
+    "#584639",
+    "#786657",
+    "#f8b858",
+    "#a88768"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd890"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_life_ring",
+   "kind": "prop",
+   "name": "Life Ring",
+   "tags": [
+    "life",
+    "ring",
+    "harbor",
+    "small",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "orange",
+    "white",
+    "salty",
+    "detail",
+    "ground"
+   ],
+   "desc": "An orange and white life ring, a small prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_life_ring.webp",
+   "w": 333,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 320,
+      "px": 167,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.984,
+   "colors": [
+    "#e46828",
+    "#973a15",
+    "#e9cba5",
+    "#37190a",
+    "#a87747"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_lighthouse",
+   "kind": "prop",
+   "name": "Lighthouse",
+   "tags": [
+    "lighthouse",
+    "harbor",
+    "structure",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "white",
+    "salty",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A small red and white lighthouse, a structure prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_lighthouse.webp",
+   "w": 315,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 640,
+      "px": 158,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.89,
+   "colors": [
+    "#da6546",
+    "#462917",
+    "#973829",
+    "#f8e4c8",
+    "#c9a686"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_structures_b#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_net_table",
+   "kind": "prop",
+   "name": "Net Table",
+   "tags": [
+    "net",
+    "table",
+    "harbor",
+    "furniture",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "interior",
+    "work",
+    "folded",
+    "fishing"
+   ],
+   "desc": "A work table with a folded fishing net and a tackle box, a furniture prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_net_table.webp",
+   "w": 448,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 339,
+      "px": 224,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.844,
+   "colors": [
+    "#9a744a",
+    "#775738",
+    "#d9b786",
+    "#351c09",
+    "#b99667"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_oil_drums",
+   "kind": "prop",
+   "name": "Oil Drums",
+   "tags": [
+    "oil",
+    "drums",
+    "harbor",
+    "rock",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "blue",
+    "salty",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "Three blue oil drums, a rock prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_oil_drums.webp",
+   "w": 308,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 274,
+      "px": 154,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 207,
+   "hueShare": 0.404,
+   "colors": [
+    "#384857",
+    "#5a7588",
+    "#574638",
+    "#362619",
+    "#a8937a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_pier_lamp",
+   "kind": "prop",
+   "name": "Pier Lamp",
+   "tags": [
+    "pier",
+    "lamp",
+    "harbor",
+    "tall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "scenery",
+    "iron"
+   ],
+   "desc": "A tall iron pier lamp post, a tall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_pier_lamp.webp",
+   "w": 151,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 151,
+      "h": 448,
+      "px": 76,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.537,
+   "colors": [
+    "#484648",
+    "#696766",
+    "#3b2317",
+    "#88837a",
+    "#875938"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_tall#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_pier_pilings",
+   "kind": "prop",
+   "name": "Pier Pilings",
+   "tags": [
+    "pier",
+    "pilings",
+    "harbor",
+    "water",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "shore",
+    "wooden",
+    "barnacles"
+   ],
+   "desc": "Three wooden pier pilings with barnacles, a water prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_pier_pilings.webp",
+   "w": 448,
+   "h": 438,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 438,
+      "px": 224,
+      "py": 438
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.854,
+   "colors": [
+    "#a87848",
+    "#775838",
+    "#c8955a",
+    "#494727",
+    "#38240c"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_porthole_window",
+   "kind": "prop",
+   "name": "Porthole Window",
+   "tags": [
+    "porthole",
+    "window",
+    "harbor",
+    "wall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "brass",
+    "salty",
+    "wall decoration",
+    "interior",
+    "round"
+   ],
+   "desc": "A round brass porthole window, a wall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_porthole_window.webp",
+   "w": 409,
+   "h": 410,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 409,
+      "h": 410,
+      "px": 205,
+      "py": 410
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.591,
+   "colors": [
+    "#789b93",
+    "#b98437",
+    "#95b6a9",
+    "#996628",
+    "#47270a"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_radio_mast",
+   "kind": "prop",
+   "name": "Radio Mast",
+   "tags": [
+    "radio",
+    "mast",
+    "harbor",
+    "tall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "salty",
+    "scenery",
+    "thin",
+    "steel"
+   ],
+   "desc": "A thin steel radio mast with a red light, a tall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_radio_mast.webp",
+   "w": 93,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 93,
+      "h": 448,
+      "px": 47,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.878,
+   "colors": [
+    "#462819",
+    "#594339",
+    "#776559",
+    "#998677",
+    "#c7a787"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_tall#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_rope_rack",
+   "kind": "prop",
+   "name": "Rope Rack",
+   "tags": [
+    "rope",
+    "rack",
+    "harbor",
+    "wall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "wall decoration",
+    "interior",
+    "coiled",
+    "ropes"
+   ],
+   "desc": "A wall rack with coiled ropes and a life ring, a wall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_rope_rack.webp",
+   "w": 448,
+   "h": 352,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 352,
+      "px": 224,
+      "py": 352
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.835,
+   "colors": [
+    "#a77848",
+    "#47260b",
+    "#e66837",
+    "#c79559",
+    "#865c35"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_signal_buoy",
+   "kind": "prop",
+   "name": "Signal Buoy",
+   "tags": [
+    "signal",
+    "buoy",
+    "harbor",
+    "light",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "glowing",
+    "salty"
+   ],
+   "desc": "A red signal buoy with a glowing light on top, a light prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_signal_buoy.webp",
+   "w": 218,
+   "h": 336,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 336,
+      "px": 109,
+      "py": 336
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.91,
+   "colors": [
+    "#47180a",
+    "#973926",
+    "#c7482a",
+    "#e8663a",
+    "#f5c997"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff8060"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_stacked_containers",
+   "kind": "prop",
+   "name": "Stacked Containers",
+   "tags": [
+    "stacked",
+    "containers",
+    "harbor",
+    "structure",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "green",
+    "blue",
+    "salty",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "Stacked steel shipping containers in red, blue and green, a structure prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_stacked_containers.webp",
+   "w": 559,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 559,
+      "h": 640,
+      "px": 280,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 9,
+   "hueShare": 0.312,
+   "colors": [
+    "#b74838",
+    "#768558",
+    "#384738",
+    "#682b27",
+    "#557489"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_structures_a#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_tarp_pile",
+   "kind": "prop",
+   "name": "Tarp Pile",
+   "tags": [
+    "tarp",
+    "pile",
+    "harbor",
+    "bush",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "foliage",
+    "covered",
+    "cargo"
+   ],
+   "desc": "A tarp-covered pile of cargo, a bush prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_tarp_pile.webp",
+   "w": 333,
+   "h": 258,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 258,
+      "px": 167,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.492,
+   "colors": [
+    "#596776",
+    "#788489",
+    "#996538",
+    "#a8a697",
+    "#694527"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_ground#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_warehouse",
+   "kind": "prop",
+   "name": "Warehouse",
+   "tags": [
+    "warehouse",
+    "harbor",
+    "structure",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "building",
+    "landmark",
+    "large",
+    "long",
+    "brick",
+    "corrugated",
+    "metal"
+   ],
+   "desc": "A long brick and corrugated metal warehouse, a structure prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_warehouse.webp",
+   "w": 640,
+   "h": 505,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 505,
+      "px": 320,
+      "py": 505
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.539,
+   "colors": [
+    "#7a8457",
+    "#b96539",
+    "#978a77",
+    "#575a57",
+    "#363938"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_structures_a#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_warning_sign",
+   "kind": "prop",
+   "name": "Warning Sign",
+   "tags": [
+    "warning",
+    "sign",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "yellow",
+    "salty",
+    "marker",
+    "diamond"
+   ],
+   "desc": "A yellow diamond warning sign with a wave symbol, a sign prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_warning_sign.webp",
+   "w": 258,
+   "h": 344,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 258,
+      "h": 344,
+      "px": 129,
+      "py": 344
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.751,
+   "colors": [
+    "#f8b629",
+    "#384a57",
+    "#361809",
+    "#584837",
+    "#496574"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
    }
   },
   {
@@ -84709,6 +88522,1894 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "space_station_interior#0",
     "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_suburbs_barbecue_grill",
+   "kind": "prop",
+   "name": "Barbecue Grill",
+   "tags": [
+    "barbecue",
+    "grill",
+    "suburbs",
+    "rock",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "black",
+    "sunny",
+    "obstacle",
+    "solid",
+    "round",
+    "kettle"
+   ],
+   "desc": "A round black kettle barbecue grill on legs, a rock prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_barbecue_grill.webp",
+   "w": 236,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 312,
+      "px": 118,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.404,
+   "colors": [
+    "#453b37",
+    "#675a56",
+    "#392516",
+    "#887469",
+    "#b69a87"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_basketball_hoop",
+   "kind": "prop",
+   "name": "Basketball Hoop",
+   "tags": [
+    "basketball",
+    "hoop",
+    "suburbs",
+    "structure",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "building",
+    "landmark",
+    "large",
+    "pole",
+    "driveway"
+   ],
+   "desc": "A basketball hoop on a pole over a driveway, a structure prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_basketball_hoop.webp",
+   "w": 501,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 501,
+      "h": 640,
+      "px": 251,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.575,
+   "colors": [
+    "#d8b597",
+    "#e6d7c7",
+    "#b99b89",
+    "#888728",
+    "#583717"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_structures_b#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_bird_bath",
+   "kind": "prop",
+   "name": "Bird Bath",
+   "tags": [
+    "bird",
+    "bath",
+    "suburbs",
+    "water",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "shore",
+    "stone"
+   ],
+   "desc": "A stone bird bath, a water prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_bird_bath.webp",
+   "w": 394,
+   "h": 393,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 394,
+      "h": 393,
+      "px": 197,
+      "py": 393
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.714,
+   "colors": [
+    "#887967",
+    "#ead5b9",
+    "#a99478",
+    "#d5ba98",
+    "#492b14"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_flower_pots",
+   "kind": "prop",
+   "name": "Flower Pots",
+   "tags": [
+    "flower",
+    "pots",
+    "suburbs",
+    "container",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "breakable",
+    "terracotta"
+   ],
+   "desc": "Three terracotta flower pots, a container prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_flower_pots.webp",
+   "w": 320,
+   "h": 240,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "px": 160,
+      "py": 240
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.604,
+   "colors": [
+    "#da8546",
+    "#974a25",
+    "#576828",
+    "#371809",
+    "#c4672d"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garage",
+   "kind": "prop",
+   "name": "Garage",
+   "tags": [
+    "garage",
+    "suburbs",
+    "structure",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "white",
+    "sunny",
+    "building",
+    "landmark",
+    "large",
+    "detached",
+    "door"
+   ],
+   "desc": "A detached garage with a white door, a structure prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garage.webp",
+   "w": 640,
+   "h": 559,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 559,
+      "px": 320,
+      "py": 559
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.507,
+   "colors": [
+    "#f8e4c6",
+    "#a9a573",
+    "#e6c9a8",
+    "#777957",
+    "#c8ab95"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_structures_a#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garage_door_panel",
+   "kind": "prop",
+   "name": "Garage Door Panel",
+   "tags": [
+    "garage",
+    "door",
+    "panel",
+    "suburbs",
+    "wall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "white",
+    "sunny",
+    "wall decoration",
+    "interior",
+    "panelled"
+   ],
+   "desc": "A white panelled garage door section, a wall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garage_door_panel.webp",
+   "w": 448,
+   "h": 421,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 421,
+      "px": 224,
+      "py": 421
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.389,
+   "colors": [
+    "#ecdcc7",
+    "#d8c3aa",
+    "#b8a797",
+    "#978677",
+    "#fbf3e5"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garden_boulder",
+   "kind": "prop",
+   "name": "Garden Boulder",
+   "tags": [
+    "garden",
+    "boulder",
+    "suburbs",
+    "rock",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "obstacle",
+    "solid",
+    "smooth",
+    "decorative"
+   ],
+   "desc": "A smooth decorative garden boulder, a rock prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garden_boulder.webp",
+   "w": 329,
+   "h": 203,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 329,
+      "h": 203,
+      "px": 165,
+      "py": 203
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.539,
+   "colors": [
+    "#766b66",
+    "#d7b899",
+    "#988678",
+    "#b69c87",
+    "#757b2a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garden_gnome",
+   "kind": "prop",
+   "name": "Garden Gnome",
+   "tags": [
+    "garden",
+    "gnome",
+    "suburbs",
+    "small",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "red",
+    "sunny",
+    "detail",
+    "ground",
+    "hat"
+   ],
+   "desc": "A little garden gnome with a red hat, a small prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garden_gnome.webp",
+   "w": 179,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 179,
+      "h": 335,
+      "px": 90,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.71,
+   "colors": [
+    "#fae5c9",
+    "#496687",
+    "#563b26",
+    "#db5745",
+    "#d7b699"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garden_lights",
+   "kind": "prop",
+   "name": "Garden Lights",
+   "tags": [
+    "garden",
+    "lights",
+    "suburbs",
+    "light",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "glowing",
+    "sunny",
+    "row",
+    "path"
+   ],
+   "desc": "A row of small glowing garden path lights, a light prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garden_lights.webp",
+   "w": 260,
+   "h": 155,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 260,
+      "h": 155,
+      "px": 130,
+      "py": 155
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.946,
+   "colors": [
+    "#34190b",
+    "#674937",
+    "#f6b758",
+    "#89634a",
+    "#fdd787"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe8a8"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_house_window",
+   "kind": "prop",
+   "name": "House Window",
+   "tags": [
+    "house",
+    "window",
+    "suburbs",
+    "wall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "white",
+    "sunny",
+    "wall decoration",
+    "interior",
+    "framed"
+   ],
+   "desc": "A white-framed house window with flower box, a wall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_house_window.webp",
+   "w": 402,
+   "h": 430,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 430,
+      "px": 201,
+      "py": 430
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.27,
+   "colors": [
+    "#f7ead7",
+    "#7796aa",
+    "#b7a997",
+    "#a96638",
+    "#d8c6a8"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_hydrangea_bush",
+   "kind": "prop",
+   "name": "Hydrangea Bush",
+   "tags": [
+    "hydrangea",
+    "bush",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "blue",
+    "sunny",
+    "foliage",
+    "flowers"
+   ],
+   "desc": "A bush of blue hydrangea flowers, a bush prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_hydrangea_bush.webp",
+   "w": 322,
+   "h": 281,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 322,
+      "h": 281,
+      "px": 161,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 73,
+   "hueShare": 0.406,
+   "colors": [
+    "#374926",
+    "#99a536",
+    "#566929",
+    "#78872a",
+    "#5978c5"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_kerbside_bins",
+   "kind": "prop",
+   "name": "Kerbside Bins",
+   "tags": [
+    "kerbside",
+    "bins",
+    "suburbs",
+    "rock",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "green",
+    "blue",
+    "sunny",
+    "obstacle",
+    "solid",
+    "wheelie"
+   ],
+   "desc": "Two wheelie bins, green and blue, side by side, a rock prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_kerbside_bins.webp",
+   "w": 312,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 256,
+      "px": 156,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 216,
+   "hueShare": 0.423,
+   "colors": [
+    "#456698",
+    "#597744",
+    "#3b5735",
+    "#324d78",
+    "#392615"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_lamp_post",
+   "kind": "prop",
+   "name": "Lamp Post",
+   "tags": [
+    "lamp",
+    "post",
+    "suburbs",
+    "light",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "black",
+    "glowing",
+    "sunny",
+    "iron"
+   ],
+   "desc": "A black iron lamp post with a round glowing globe, a light prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_lamp_post.webp",
+   "w": 96,
+   "h": 318,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 318,
+      "px": 48,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.699,
+   "colors": [
+    "#564b46",
+    "#fcd788",
+    "#fceab7",
+    "#76655a",
+    "#362b28"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe8a8"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_lawn_chair",
+   "kind": "prop",
+   "name": "Lawn Chair",
+   "tags": [
+    "lawn",
+    "chair",
+    "suburbs",
+    "furniture",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "interior",
+    "folding",
+    "striped"
+   ],
+   "desc": "A folding striped lawn chair, a furniture prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_lawn_chair.webp",
+   "w": 362,
+   "h": 440,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 362,
+      "h": 440,
+      "px": 181,
+      "py": 440
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.579,
+   "colors": [
+    "#f2dab8",
+    "#5885a8",
+    "#492b15",
+    "#a89887",
+    "#d97459"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_lawn_sprinkler",
+   "kind": "prop",
+   "name": "Lawn Sprinkler",
+   "tags": [
+    "lawn",
+    "sprinkler",
+    "suburbs",
+    "small",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "detail",
+    "ground",
+    "fan",
+    "water"
+   ],
+   "desc": "A lawn sprinkler with a fan of water, a small prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_lawn_sprinkler.webp",
+   "w": 339,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 339,
+      "h": 277,
+      "px": 170,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.161,
+   "colors": [
+    "#97b7cb",
+    "#476746",
+    "#c5d5dc",
+    "#3a280b",
+    "#78965a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_mailbox",
+   "kind": "prop",
+   "name": "Mailbox",
+   "tags": [
+    "mailbox",
+    "suburbs",
+    "container",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "breakable",
+    "wooden",
+    "post"
+   ],
+   "desc": "A mailbox on a wooden post, a container prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_mailbox.webp",
+   "w": 197,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 197,
+      "h": 288,
+      "px": 99,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.468,
+   "colors": [
+    "#8a8589",
+    "#c5b5a9",
+    "#36190b",
+    "#a56938",
+    "#784725"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_maple_tree",
+   "kind": "prop",
+   "name": "Maple Tree",
+   "tags": [
+    "maple",
+    "tree",
+    "suburbs",
+    "tall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "green",
+    "sunny",
+    "scenery",
+    "round"
+   ],
+   "desc": "A round maple tree with a green crown, a tall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_maple_tree.webp",
+   "w": 272,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 448,
+      "px": 136,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.52,
+   "colors": [
+    "#344a28",
+    "#778729",
+    "#556a27",
+    "#e7d648",
+    "#b8b636"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_tall#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_paddling_pool",
+   "kind": "prop",
+   "name": "Paddling Pool",
+   "tags": [
+    "paddling",
+    "pool",
+    "suburbs",
+    "water",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "blue",
+    "sunny",
+    "shore",
+    "round"
+   ],
+   "desc": "A small round blue paddling pool, a water prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_paddling_pool.webp",
+   "w": 448,
+   "h": 273,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 273,
+      "px": 224,
+      "py": 273
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 203,
+   "hueShare": 0.953,
+   "colors": [
+    "#3776a9",
+    "#58a7c9",
+    "#275889",
+    "#87c6e4",
+    "#452b17"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_palm_tree",
+   "kind": "prop",
+   "name": "Palm Tree",
+   "tags": [
+    "palm",
+    "tree",
+    "suburbs",
+    "tall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "scenery",
+    "slim"
+   ],
+   "desc": "A tall slim palm tree, a tall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_palm_tree.webp",
+   "w": 198,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 448,
+      "px": 99,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.563,
+   "colors": [
+    "#383815",
+    "#687627",
+    "#885736",
+    "#979829",
+    "#d99557"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_tall#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_picnic_table",
+   "kind": "prop",
+   "name": "Picnic Table",
+   "tags": [
+    "picnic",
+    "table",
+    "suburbs",
+    "furniture",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "interior",
+    "wooden",
+    "benches"
+   ],
+   "desc": "A wooden picnic table with benches, a furniture prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_picnic_table.webp",
+   "w": 448,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 280,
+      "px": 224,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.999,
+   "colors": [
+    "#d89966",
+    "#a76738",
+    "#784625",
+    "#4a2812",
+    "#eab886"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_porch_house",
+   "kind": "prop",
+   "name": "Porch House",
+   "tags": [
+    "porch",
+    "house",
+    "suburbs",
+    "structure",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "building",
+    "landmark",
+    "large",
+    "storey",
+    "pitched"
+   ],
+   "desc": "A two-storey house with a porch and a pitched roof, a structure prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_porch_house.webp",
+   "w": 552,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 552,
+      "h": 640,
+      "px": 276,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.624,
+   "colors": [
+    "#f7dbb5",
+    "#a78569",
+    "#666979",
+    "#462917",
+    "#d9b997"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_structures_a#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_porch_lamp",
+   "kind": "prop",
+   "name": "Porch Lamp",
+   "tags": [
+    "porch",
+    "lamp",
+    "suburbs",
+    "light",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "glowing",
+    "short",
+    "post"
+   ],
+   "desc": "A porch lamp on a short post with a warm glow, a light prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_porch_lamp.webp",
+   "w": 145,
+   "h": 298,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 145,
+      "h": 298,
+      "px": 73,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.966,
+   "colors": [
+    "#c59969",
+    "#361b0b",
+    "#966a47",
+    "#583825",
+    "#dbb483"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe8a8"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_porch_swing",
+   "kind": "prop",
+   "name": "Porch Swing",
+   "tags": [
+    "porch",
+    "swing",
+    "suburbs",
+    "hanging",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "ceiling",
+    "wooden"
+   ],
+   "desc": "A wooden porch swing hanging on chains, a hanging prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_porch_swing.webp",
+   "w": 266,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 266,
+      "h": 448,
+      "px": 133,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.996,
+   "colors": [
+    "#a76838",
+    "#ca8447",
+    "#391b08",
+    "#774828",
+    "#e9a35a"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_tall#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_rose_shrub",
+   "kind": "prop",
+   "name": "Rose Shrub",
+   "tags": [
+    "rose",
+    "shrub",
+    "suburbs",
+    "bush",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "pink",
+    "sunny",
+    "foliage",
+    "roses"
+   ],
+   "desc": "A shrub with pink roses, a bush prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_rose_shrub.webp",
+   "w": 329,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 329,
+      "h": 290,
+      "px": 165,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 65,
+   "hueShare": 0.545,
+   "colors": [
+    "#485727",
+    "#697628",
+    "#e87877",
+    "#969a34",
+    "#d65957"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_round_hedge",
+   "kind": "prop",
+   "name": "Round Hedge",
+   "tags": [
+    "round",
+    "hedge",
+    "suburbs",
+    "bush",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "green",
+    "sunny",
+    "foliage",
+    "trimmed"
+   ],
+   "desc": "A trimmed round green hedge, a bush prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_round_hedge.webp",
+   "w": 310,
+   "h": 279,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 279,
+      "px": 155,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 73,
+   "hueShare": 0.761,
+   "colors": [
+    "#778926",
+    "#556a26",
+    "#354a27",
+    "#98a52a",
+    "#c7c737"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_street_lamp_post",
+   "kind": "prop",
+   "name": "Street Lamp Post",
+   "tags": [
+    "street",
+    "lamp",
+    "post",
+    "suburbs",
+    "tall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "scenery",
+    "simple",
+    "suburban"
+   ],
+   "desc": "A simple suburban street lamp post, a tall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_street_lamp_post.webp",
+   "w": 86,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 86,
+      "h": 448,
+      "px": 43,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.95,
+   "colors": [
+    "#493a35",
+    "#876a57",
+    "#695348",
+    "#a98569",
+    "#391c0a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_tall#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_street_name_sign",
+   "kind": "prop",
+   "name": "Street Name Sign",
+   "tags": [
+    "street",
+    "name",
+    "sign",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "marker",
+    "post"
+   ],
+   "desc": "A street name sign on a post with blank plates, a sign prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_street_name_sign.webp",
+   "w": 202,
+   "h": 343,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 343,
+      "px": 101,
+      "py": 343
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 158,
+   "hueShare": 0.414,
+   "colors": [
+    "#35584b",
+    "#382517",
+    "#5a6555",
+    "#e5c69a",
+    "#85856b"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_toy_box",
+   "kind": "prop",
+   "name": "Toy Box",
+   "tags": [
+    "toy",
+    "box",
+    "suburbs",
+    "container",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "breakable",
+    "plastic",
+    "chest",
+    "ball"
+   ],
+   "desc": "A plastic toy chest with a ball on top, a container prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_toy_box.webp",
+   "w": 283,
+   "h": 252,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 283,
+      "h": 252,
+      "px": 142,
+      "py": 252
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 208,
+   "hueShare": 0.516,
+   "colors": [
+    "#4a7ba4",
+    "#f5b739",
+    "#345b86",
+    "#e3971c",
+    "#6597b8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_trampoline",
+   "kind": "prop",
+   "name": "Trampoline",
+   "tags": [
+    "trampoline",
+    "suburbs",
+    "structure",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "building",
+    "landmark",
+    "large",
+    "round",
+    "garden",
+    "safety"
+   ],
+   "desc": "A round garden trampoline with a safety net, a structure prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_trampoline.webp",
+   "w": 587,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 587,
+      "h": 640,
+      "px": 294,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 221,
+   "hueShare": 0.233,
+   "colors": [
+    "#a69a95",
+    "#655a59",
+    "#c4bbb5",
+    "#394a77",
+    "#857a7a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_structures_b#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_tulip_patch",
+   "kind": "prop",
+   "name": "Tulip Patch",
+   "tags": [
+    "tulip",
+    "patch",
+    "suburbs",
+    "small",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "red",
+    "sunny",
+    "detail",
+    "ground",
+    "tulips"
+   ],
+   "desc": "A small patch of red tulips, a small prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_tulip_patch.webp",
+   "w": 297,
+   "h": 303,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 297,
+      "h": 303,
+      "px": 149,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 8,
+   "hueShare": 0.412,
+   "colors": [
+    "#475928",
+    "#b83428",
+    "#a8a637",
+    "#697529",
+    "#e54b37"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_wind_chime",
+   "kind": "prop",
+   "name": "Wind Chime",
+   "tags": [
+    "wind",
+    "chime",
+    "suburbs",
+    "hanging",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "ceiling"
+   ],
+   "desc": "A small hanging wind chime, a hanging prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_wind_chime.webp",
+   "w": 104,
+   "h": 346,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 104,
+      "h": 346,
+      "px": 52,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.624,
+   "colors": [
+    "#37190b",
+    "#d78847",
+    "#7b7675",
+    "#b8a798",
+    "#e9dac7"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_yard_sign",
+   "kind": "prop",
+   "name": "Yard Sign",
+   "tags": [
+    "yard",
+    "sign",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "marker",
+    "blank",
+    "stake"
+   ],
+   "desc": "A small blank yard sign on a stake, a sign prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_yard_sign.webp",
+   "w": 213,
+   "h": 286,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 286,
+      "px": 107,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.985,
+   "colors": [
+    "#f5dbb6",
+    "#c74a2b",
+    "#371808",
+    "#c38b56",
+    "#996539"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
    }
   },
   {
@@ -117553,6 +123254,64 @@
    "tile": "x"
   },
   {
+   "id": "plat_downtown",
+   "kind": "texture",
+   "name": "Downtown Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "steel",
+    "girder",
+    "rivets",
+    "thin",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for downtown: a steel girder ledge with rivets and a thin concrete top.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/plat_downtown.webp",
+   "w": 1024,
+   "h": 114,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 114,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 0.801,
+   "colors": [
+    "#983a28",
+    "#58241b",
+    "#aa9478",
+    "#280c03",
+    "#f7e6c6"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_platform#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "x"
+  },
+  {
    "id": "plat_dungeon",
    "kind": "texture",
    "name": "Dungeon Platform",
@@ -117776,6 +123535,65 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "forest_platform#0",
     "batch": "biome:forest"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "plat_harbor",
+   "kind": "texture",
+   "name": "Harbor Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "wooden",
+    "dock",
+    "thick",
+    "pilings",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for harbor: a wooden dock platform with thick pilings and rope bindings.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/plat_harbor.webp",
+   "w": 1024,
+   "h": 149,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 149,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.923,
+   "colors": [
+    "#995529",
+    "#562a19",
+    "#37160a",
+    "#c98549",
+    "#e7a759"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_platform#0",
+    "batch": "biome:harbor"
    },
    "tile": "x"
   },
@@ -118404,6 +124222,65 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "space_station_platform#0",
     "batch": "biome:space_station"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "plat_suburbs",
+   "kind": "texture",
+   "name": "Suburbs Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "white",
+    "wooden",
+    "picket",
+    "fence",
+    "rail",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for suburbs: a white wooden picket fence top rail with a thick edge.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/plat_suburbs.webp",
+   "w": 1024,
+   "h": 168,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 168,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.368,
+   "colors": [
+    "#e9dac6",
+    "#542908",
+    "#fcf8e6",
+    "#a58979",
+    "#6b4429"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_platform#0",
+    "batch": "biome:suburbs"
    },
    "tile": "x"
   },
@@ -122619,6 +128496,130 @@
    "tile": "xy"
   },
   {
+   "id": "tex_downtown_floor",
+   "kind": "texture",
+   "name": "Downtown Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "pale",
+    "polished",
+    "stone",
+    "tiles",
+    "top view",
+    "bustling"
+   ],
+   "desc": "Seamless floor texture for downtown: polished pale grey stone tiles.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0,
+   "colors": [
+    "#aba8a5",
+    "#c8c3bb",
+    "#938d85",
+    "#e3ddd4",
+    "#78736d"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_floor#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_downtown_ground",
+   "kind": "texture",
+   "name": "Downtown Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "concrete",
+    "foundation",
+    "rebar",
+    "marks",
+    "side view",
+    "bustling"
+   ],
+   "desc": "Seamless ground texture for downtown: grey concrete foundation with rebar marks.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.01,
+   "colors": [
+    "#8b8884",
+    "#a8a29c",
+    "#6a6867",
+    "#c3bcb4",
+    "#564d47"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_ground#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "xy"
+  },
+  {
    "id": "tex_downtown_marking",
    "kind": "texture",
    "name": "Downtown Lane Marking",
@@ -122674,6 +128675,67 @@
     "batch": "ow_textures"
    },
    "tile": "x"
+  },
+  {
+   "id": "tex_downtown_path",
+   "kind": "texture",
+   "name": "Downtown Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "dark",
+    "smooth",
+    "asphalt",
+    "top view",
+    "bustling"
+   ],
+   "desc": "Seamless path texture for downtown: smooth dark grey asphalt.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0,
+   "colors": [
+    "#464648",
+    "#676665",
+    "#827d78",
+    "#2d2e31",
+    "#9a9792"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_path#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "xy"
   },
   {
    "id": "tex_downtown_road",
@@ -122843,6 +128905,68 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "downtown_tex_sidewalk#0",
     "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_downtown_wall",
+   "kind": "texture",
+   "name": "Downtown Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "pale",
+    "smooth",
+    "concrete",
+    "panels",
+    "thin",
+    "side view",
+    "bustling"
+   ],
+   "desc": "Seamless wall texture for downtown: smooth pale concrete panels with thin joints.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.001,
+   "colors": [
+    "#c4b8ac",
+    "#a59d94",
+    "#dcd2c6",
+    "#8b837c",
+    "#6f6860"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_wall#0",
+    "batch": "biome:downtown"
    },
    "tile": "xy"
   },
@@ -124274,6 +130398,130 @@
    "tile": "xy"
   },
   {
+   "id": "tex_harbor_floor",
+   "kind": "texture",
+   "name": "Harbor Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "grey",
+    "wooden",
+    "dock",
+    "planks",
+    "top view",
+    "salty"
+   ],
+   "desc": "Seamless floor texture for harbor: grey wooden dock planks.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.001,
+   "colors": [
+    "#8a8785",
+    "#aaa29a",
+    "#6b6966",
+    "#383836",
+    "#54524d"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_floor#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_harbor_ground",
+   "kind": "texture",
+   "name": "Harbor Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "dark",
+    "wet",
+    "harbour",
+    "concrete",
+    "algae",
+    "side view"
+   ],
+   "desc": "Seamless ground texture for harbor: dark wet harbour concrete with algae marks.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 63,
+   "hueShare": 0.687,
+   "colors": [
+    "#474938",
+    "#686854",
+    "#868569",
+    "#292c24",
+    "#64652c"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_ground#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "xy"
+  },
+  {
    "id": "tex_harbor_marking",
    "kind": "texture",
    "name": "Harbor Lane Marking",
@@ -124329,6 +130577,68 @@
     "batch": "ow_textures"
    },
    "tile": "x"
+  },
+  {
+   "id": "tex_harbor_path",
+   "kind": "texture",
+   "name": "Harbor Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "grey",
+    "weathered",
+    "concrete",
+    "quay",
+    "slabs",
+    "top view"
+   ],
+   "desc": "Seamless path texture for harbor: weathered grey concrete quay slabs.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 52,
+   "hueShare": 0.081,
+   "colors": [
+    "#9b9488",
+    "#bcb3a5",
+    "#7a7569",
+    "#595649",
+    "#959659"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_path#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "xy"
   },
   {
    "id": "tex_harbor_road",
@@ -124497,6 +130807,68 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "harbor_tex_sidewalk#0",
     "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_harbor_wall",
+   "kind": "texture",
+   "name": "Harbor Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "weathered",
+    "brick",
+    "dock",
+    "side view",
+    "salty"
+   ],
+   "desc": "Seamless wall texture for harbor: weathered red brick dock wall with iron rings.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.98,
+   "colors": [
+    "#a85739",
+    "#784936",
+    "#977757",
+    "#c77856",
+    "#b79876"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_wall#0",
+    "batch": "biome:harbor"
    },
    "tile": "xy"
   },
@@ -127504,6 +133876,129 @@
    "tile": "xy"
   },
   {
+   "id": "tex_suburbs_floor",
+   "kind": "texture",
+   "name": "Suburbs Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "green",
+    "short",
+    "bright",
+    "lawn",
+    "grass",
+    "top view",
+    "sunny"
+   ],
+   "desc": "Seamless floor texture for suburbs: short bright green lawn grass.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 76,
+   "hueShare": 1,
+   "colors": [
+    "#87a72b",
+    "#5a8726",
+    "#b6c639",
+    "#d8d754",
+    "#3c6a1b"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_floor#1",
+    "batch": "biome:suburbs"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_suburbs_ground",
+   "kind": "texture",
+   "name": "Suburbs Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "brown",
+    "garden",
+    "soil",
+    "roots",
+    "side view",
+    "sunny"
+   ],
+   "desc": "Seamless ground texture for suburbs: brown garden soil with small roots.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#784525",
+    "#965c33",
+    "#542d17",
+    "#b57848",
+    "#ca9565"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_ground#0",
+    "batch": "biome:suburbs"
+   },
+   "tile": "xy"
+  },
+  {
    "id": "tex_suburbs_marking",
    "kind": "texture",
    "name": "Suburbs Lane Marking",
@@ -127559,6 +134054,66 @@
     "batch": "ow_textures"
    },
    "tile": "x"
+  },
+  {
+   "id": "tex_suburbs_path",
+   "kind": "texture",
+   "name": "Suburbs Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "pale",
+    "concrete",
+    "garden",
+    "top view",
+    "sunny"
+   ],
+   "desc": "Seamless path texture for suburbs: a pale concrete garden path.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 42,
+   "hueShare": 0.316,
+   "colors": [
+    "#c9b9a6",
+    "#e3d2bb",
+    "#a69b89",
+    "#96985c",
+    "#c3ba7a"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_path#0",
+    "batch": "biome:suburbs"
+   },
+   "tile": "xy"
   },
   {
    "id": "tex_suburbs_road",
@@ -127726,6 +134281,68 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "suburbs_tex_sidewalk#0",
     "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_suburbs_wall",
+   "kind": "texture",
+   "name": "Suburbs Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "pale",
+    "painted",
+    "wooden",
+    "fence",
+    "boards",
+    "side view",
+    "sunny"
+   ],
+   "desc": "Seamless wall texture for suburbs: pale painted wooden fence boards.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.213,
+   "colors": [
+    "#e7dbc6",
+    "#c8b898",
+    "#696658",
+    "#a79879",
+    "#faf3e3"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_wall#0",
+    "batch": "biome:suburbs"
    },
    "tile": "xy"
   },
@@ -129516,6 +136133,65 @@
    "tile": "x"
   },
   {
+   "id": "cap_downtown",
+   "kind": "cap",
+   "name": "Downtown Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "clean",
+    "concrete",
+    "kerb",
+    "trim"
+   ],
+   "desc": "Top-edge strip for downtown terrain: a clean grey concrete kerb trim, its bottom edge straight.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "cap/downtown/cap_downtown.webp",
+   "w": 1024,
+   "h": 70,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 70,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.124,
+   "colors": [
+    "#8c8882",
+    "#5a5a5a",
+    "#d8c9b5",
+    "#331c0b",
+    "#b7a998"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_cap#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "x"
+  },
+  {
    "id": "cap_dungeon",
    "kind": "cap",
    "name": "Dungeon Cap",
@@ -129742,6 +136418,64 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "forest_cap#0",
     "batch": "biome:forest"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "cap_harbor",
+   "kind": "cap",
+   "name": "Harbor Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "rusty",
+    "steel",
+    "quay"
+   ],
+   "desc": "Top-edge strip for harbor terrain: a rusty steel quay edge strip with rivets, its bottom edge straight.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "cap/harbor/cap_harbor.webp",
+   "w": 1024,
+   "h": 70,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 70,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.692,
+   "colors": [
+    "#575a56",
+    "#774728",
+    "#351707",
+    "#582a17",
+    "#383838"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_cap#0",
+    "batch": "biome:harbor"
    },
    "tile": "x"
   },
@@ -130385,6 +137119,65 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "space_station_cap#0",
     "batch": "biome:space_station"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "cap_suburbs",
+   "kind": "cap",
+   "name": "Suburbs Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "neat",
+    "trimmed",
+    "lawn",
+    "grass",
+    "fringe"
+   ],
+   "desc": "Top-edge strip for suburbs terrain: a neat trimmed lawn grass fringe, its bottom edge straight.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "cap/suburbs/cap_suburbs.webp",
+   "w": 1024,
+   "h": 69,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 69,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 76,
+   "hueShare": 0.851,
+   "colors": [
+    "#769828",
+    "#547b25",
+    "#4a3604",
+    "#a7b935",
+    "#d7d649"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_cap#0",
+    "batch": "biome:suburbs"
    },
    "tile": "x"
   },
@@ -132437,6 +139230,189 @@
    "tile": "x"
   },
   {
+   "id": "bg_downtown_far",
+   "kind": "backdrop",
+   "name": "Downtown Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "distant",
+    "skyline",
+    "tall",
+    "glass",
+    "towers",
+    "silhouette",
+    "bustling"
+   ],
+   "desc": "Far parallax layer for downtown: a distant skyline of tall glass towers.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "backdrop/downtown/bg_downtown_far.webp",
+   "w": 1536,
+   "h": 473,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 473,
+      "px": 768,
+      "py": 473
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 181,
+   "hueShare": 0.505,
+   "colors": [
+    "#64898b",
+    "#98b7b9",
+    "#c4d5d4",
+    "#7da4a2",
+    "#e8e7d4"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_bg_far#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "bg_downtown_mid",
+   "kind": "backdrop",
+   "name": "Downtown Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "office",
+    "blocks",
+    "apartment",
+    "towers",
+    "lit",
+    "silhouette",
+    "bustling"
+   ],
+   "desc": "Mid parallax layer for downtown: office blocks and apartment towers with lit windows.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "backdrop/downtown/bg_downtown_mid.webp",
+   "w": 1536,
+   "h": 635,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 635,
+      "px": 768,
+      "py": 635
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 177,
+   "hueShare": 0.627,
+   "colors": [
+    "#466a68",
+    "#668a86",
+    "#294a4c",
+    "#c8a768",
+    "#768a59"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_bg_mid#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "bg_downtown_near",
+   "kind": "backdrop",
+   "name": "Downtown Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "street",
+    "lamps",
+    "traffic",
+    "lights",
+    "young",
+    "silhouette",
+    "bustling"
+   ],
+   "desc": "Near parallax layer for downtown: street lamps, traffic lights and young trees.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "backdrop/downtown/bg_downtown_near.webp",
+   "w": 1536,
+   "h": 1012,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1012,
+      "px": 768,
+      "py": 1012
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 64,
+   "hueShare": 0.408,
+   "colors": [
+    "#37453a",
+    "#576836",
+    "#878938",
+    "#797359",
+    "#b5a945"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_bg_near#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "x"
+  },
+  {
    "id": "bg_dungeon_far",
    "kind": "backdrop",
    "name": "Dungeon Far Layer",
@@ -133136,6 +140112,190 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "forest_bg_near#0",
     "batch": "biome:forest"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "bg_harbor_far",
+   "kind": "backdrop",
+   "name": "Harbor Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "distant",
+    "container",
+    "cranes",
+    "ships",
+    "calm",
+    "silhouette",
+    "salty"
+   ],
+   "desc": "Far parallax layer for harbor: distant container cranes and ships on a calm sea.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "backdrop/harbor/bg_harbor_far.webp",
+   "w": 1536,
+   "h": 366,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 366,
+      "px": 768,
+      "py": 366
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 191,
+   "hueShare": 0.716,
+   "colors": [
+    "#6799a4",
+    "#abc3c8",
+    "#8db0af",
+    "#d1dddd",
+    "#4a7e8e"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_bg_far#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "bg_harbor_mid",
+   "kind": "backdrop",
+   "name": "Harbor Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "warehouses",
+    "containers",
+    "crane",
+    "arms",
+    "silhouette",
+    "salty"
+   ],
+   "desc": "Mid parallax layer for harbor: warehouses, containers and crane arms.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "backdrop/harbor/bg_harbor_mid.webp",
+   "w": 1536,
+   "h": 685,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 685,
+      "px": 768,
+      "py": 685
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 172,
+   "hueShare": 0.552,
+   "colors": [
+    "#58746b",
+    "#3a5a58",
+    "#769796",
+    "#969679",
+    "#c6bb97"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_bg_mid#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "bg_harbor_near",
+   "kind": "backdrop",
+   "name": "Harbor Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "pilings",
+    "ropes",
+    "crates",
+    "bollards",
+    "silhouette",
+    "salty"
+   ],
+   "desc": "Near parallax layer for harbor: pilings, ropes, crates and bollards.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "backdrop/harbor/bg_harbor_near.webp",
+   "w": 1536,
+   "h": 1014,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1014,
+      "px": 768,
+      "py": 1014
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.425,
+   "colors": [
+    "#484a44",
+    "#232b29",
+    "#776755",
+    "#a57b57",
+    "#c89668"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_bg_near#0",
+    "batch": "biome:harbor"
    },
    "tile": "x"
   },
@@ -135075,6 +142235,187 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "space_station_bg_near#0",
     "batch": "biome:space_station"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "bg_suburbs_far",
+   "kind": "backdrop",
+   "name": "Suburbs Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "rolling",
+    "hills",
+    "dotted",
+    "distant",
+    "houses",
+    "silhouette",
+    "sunny"
+   ],
+   "desc": "Far parallax layer for suburbs: rolling hills dotted with distant houses.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "backdrop/suburbs/bg_suburbs_far.webp",
+   "w": 1536,
+   "h": 370,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 370,
+      "px": 768,
+      "py": 370
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 81,
+   "hueShare": 0.174,
+   "colors": [
+    "#a8b7a9",
+    "#647b69",
+    "#879778",
+    "#c3cdc4"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_bg_far#0",
+    "batch": "biome:suburbs"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "bg_suburbs_mid",
+   "kind": "backdrop",
+   "name": "Suburbs Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "rooftops",
+    "houses",
+    "among",
+    "round",
+    "trees",
+    "silhouette",
+    "sunny"
+   ],
+   "desc": "Mid parallax layer for suburbs: rooftops of houses among round trees.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "backdrop/suburbs/bg_suburbs_mid.webp",
+   "w": 1536,
+   "h": 556,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 556,
+      "px": 768,
+      "py": 556
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.4,
+   "colors": [
+    "#57664d",
+    "#868955",
+    "#b87657",
+    "#a48b77",
+    "#d9b586"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_bg_mid#0",
+    "batch": "biome:suburbs"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "bg_suburbs_near",
+   "kind": "backdrop",
+   "name": "Suburbs Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "picket",
+    "fences",
+    "hedges",
+    "mailboxes",
+    "silhouette",
+    "sunny"
+   ],
+   "desc": "Near parallax layer for suburbs: picket fences, hedges and mailboxes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "backdrop/suburbs/bg_suburbs_near.webp",
+   "w": 1536,
+   "h": 893,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 893,
+      "px": 768,
+      "py": 893
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 74,
+   "hueShare": 0.35,
+   "colors": [
+    "#243a2c",
+    "#455a36",
+    "#687737",
+    "#d4b88a",
+    "#988965"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_bg_near#0",
+    "batch": "biome:suburbs"
    },
    "tile": "x"
   },
