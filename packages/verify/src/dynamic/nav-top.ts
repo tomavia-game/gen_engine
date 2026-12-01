@@ -12,6 +12,8 @@ import type { Bot } from "./bot";
 export interface DoorCell {
   gate?: GateRef;
   ref: string;
+  /** The room whose seal closes this door ("" for none). */
+  room: string;
 }
 
 const BODY_HW = 0.35;
@@ -31,6 +33,7 @@ export class TopNav {
   private sig = "";
   private doorCells = new Map<number, DoorCell>();
   lastNote = "";
+  private failAt: { x: number; y: number; t: number } | null = null;
 
   constructor(readonly bot: Bot) {
     const a = bot.area;
@@ -61,7 +64,7 @@ export class TopNav {
     switch (t) {
       case Tile.Empty: case Tile.OneWay: case Tile.Ladder: return 1;
       case Tile.Hazard: return 12;
-      case Tile.Breakable: return 6;
+      case Tile.Breakable: return this.bot.canFight() ? 6 : Infinity;
       case Tile.Water: return this.bot.hasAbility("swim") ? 2 : Infinity;
       default: return Infinity;
     }
@@ -137,6 +140,10 @@ export class TopNav {
     const dist = Math.hypot(p.x - x, p.y - y);
     if (dist <= r) return { kind: "arrived" };
     const t = bot.tick;
+    // A goal that just proved unreachable is not planned again every tick (a whole-map A* twice).
+    if (this.failAt && Math.abs(this.failAt.x - x) < 0.5 && Math.abs(this.failAt.y - y) < 0.5 && t - this.failAt.t < 45) {
+      return dist < 1.6 ? this.straight(x, y) : { kind: "unreachable", note: this.lastNote };
+    }
     if (Math.abs(x - this.goal.x) > 0.5 || Math.abs(y - this.goal.y) > 0.5 || t - this.planT > 45 || this.idx >= this.path.length) {
       this.goal = { x, y, r };
       this.planT = t;
@@ -145,6 +152,7 @@ export class TopNav {
         this.path = [];
         this.lastNote = res.blockers.length ? `blocked by ${res.blockers.map((b) => `${b.kind} ${b.ref}`).join(", ")}` : `no walkable path from ${p.x.toFixed(1)},${p.y.toFixed(1)} to ${x.toFixed(1)},${y.toFixed(1)}`;
         bot.reportBlockers(res.blockers);
+        this.failAt = { x, y, t };
         // Close enough that the rest is a straight walk (for example onto an object's own cell).
         if (dist < 1.6) return this.straight(x, y);
         return { kind: "unreachable", note: this.lastNote };

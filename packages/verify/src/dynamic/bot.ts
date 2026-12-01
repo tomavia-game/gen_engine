@@ -12,6 +12,7 @@ import {
 import { createSim } from "@gen/sim";
 import { Brain, taskKey, type PlanHints } from "./brain";
 import { Combat } from "./combat";
+import { planDodge } from "./dodge";
 import type { GateRef } from "./knowledge";
 import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
@@ -35,6 +36,10 @@ export interface BotOptions {
   debug?: boolean;
   /** Failed attempts at one boss before the bot gives up (outcome "lost"). */
   maxBossAttempts?: number;
+  /** The player cannot be hurt (injection checks): fight without backing off. */
+  fearless?: boolean;
+  /** Cap on forward-model dodge plans per run (wall-clock bound); the heuristic planner takes over after. 0 disables them (invulnerable checks). */
+  maxDodges?: number;
 }
 
 export interface PlaytestRun {
@@ -44,6 +49,8 @@ export interface PlaytestRun {
   log: string[];
   /** Tested jumps (forward-model trials) used. */
   trials: number;
+  /** Forward-model dodge plans made. */
+  dodges: number;
   ms: number;
 }
 
@@ -57,6 +64,9 @@ export interface Fight {
   hpLostPct: number;
   /** Boss health left (percent) when the last lost attempt ended. */
   bossLeftPct?: number;
+  /** The first attempt's length and the boss health it left, when it was lost. */
+  firstSeconds?: number;
+  firstLeftPct?: number;
 }
 
 export class Bot {
@@ -93,6 +103,10 @@ export class Bot {
   task: Task = { kind: "stuck", why: "start", note: "" };
   taskLabel = "";
   trials = 0;
+  /** Forward-model dodge plans made. */
+  dodges = 0;
+  private nextDodge = 0;
+  private giveUpT = -1e9;
   /** Set by the navigator when the last route failed, for stuck reports. */
   navNote = "";
 
@@ -114,7 +128,7 @@ export class Bot {
   constructor(readonly sim: Sim, readonly spec: GameSpec, opts: BotOptions) {
     this.opts = {
       seed: opts.seed, skill: opts.skill ?? "mid", maxSeconds: opts.maxSeconds ?? 1800, softlockSeconds: opts.softlockSeconds ?? 90,
-      trace: opts.trace ?? false, maxTrials: opts.maxTrials ?? 6000, hints: opts.hints, debug: opts.debug ?? false, maxBossAttempts: opts.maxBossAttempts ?? 6,
+      trace: opts.trace ?? false, maxTrials: opts.maxTrials ?? 6000, hints: opts.hints, debug: opts.debug ?? false, maxBossAttempts: opts.maxBossAttempts ?? 6, maxDodges: opts.maxDodges ?? 1500, fearless: opts.fearless ?? false,
     };
     this.know = new WorldKnowledge(spec, sim.world);
     this.skill = SKILLS[this.opts.skill];
@@ -158,6 +172,15 @@ export class Bot {
     const w = this.spec.weapons.find((x) => x.id === this.sim.state.player.weapons.secondary);
     return w ? t5(RANGED_RANGE, w.range) * 0.85 : 0;
   }
+  /** Can the player hurt enemies at all (a damaging weapon equipped, stomp or ground pound)? */
+  canFight(): boolean {
+    const w = this.sim.state.player.weapons;
+    for (const id of [w.primary, w.secondary, w.special]) {
+      const def = id ? this.spec.weapons.find((x) => x.id === id) : undefined;
+      if (def && def.kind !== "none" && def.kind !== "heal_pulse") return true;
+    }
+    return this.side && (this.hasAbility("stomp") || this.hasAbility("ground_pound"));
+  }
   canPassGate(g: GateRef): boolean {
     return this.brain.gateOpen(g);
   }
@@ -180,7 +203,7 @@ export class Bot {
       for (let y = Math.floor(y0 + 0.01); y <= Math.floor(y0 + h - 0.01); y++)
         for (let x = Math.floor(s.x - w / 2 + 0.01); x <= Math.floor(s.x + w / 2 - 0.01); x++) {
           if (x < 0 || y < 0 || x >= a.w || y >= a.h) continue;
-          cells.set(y * a.w + x, { gate, ref: s.ref });
+          cells.set(y * a.w + x, { gate, ref: s.ref, room: s.room ?? "" });
           list.push(y * a.w + x);
         }
     }
@@ -243,9 +266,9 @@ export class Bot {
    * Run `fn` on the live sim as an experiment. If it returns true the result is
    * kept (its events are processed); otherwise the sim is restored exactly.
    */
-  trial(fn: () => boolean): boolean {
-    this.trials++;
-    const saved = this.sim.save();
+  trial(fn: () => boolean, count = true, savedState?: string): boolean {
+    if (count) this.trials++;
+    const saved = savedState ?? this.sim.save();
     const prevButtons = this.prevButtons;
     const rng = this.rng.state;
     this.trialDepth++;
@@ -320,7 +343,7 @@ export class Bot {
                 near = `${x.kind}:${x.ref}:${x.variant}:${x.anim}`;
               }
             }
-            this.log.push(`  hurt ${e.dmg} by ${near || "?"} tells=${this.sim.state.entities.filter((x) => x.telegraphs.length).map((x) => x.telegraphs.map((t) => `${t.shape}@${t.x.toFixed(1)},${t.y.toFixed(1)} r${t.r.toFixed(1)} w${t.w.toFixed(1)} t${t.t.toFixed(2)}`).join(";")).join("|")}`);
+            this.log.push(`  hurt ${e.dmg} at t=${this.tick} [${this.combat.note}] by ${near || "?"} tells=${this.sim.state.entities.filter((x) => x.telegraphs.length).map((x) => x.telegraphs.map((t) => `${t.shape}@${t.x.toFixed(1)},${t.y.toFixed(1)} r${t.r.toFixed(1)} w${t.w.toFixed(1)} t${t.t.toFixed(2)}`).join(";")).join("|")}`);
           }
           break;
         case "quest":
@@ -386,6 +409,10 @@ export class Bot {
         f.hpLostPct = 100;
         f.seconds = (st.tick - f.start) / 60;
         f.bossLeftPct = (100 * st.boss.hp) / Math.max(1, st.boss.maxHp);
+        if (f.attempts === 1) {
+          f.firstSeconds = f.seconds;
+          f.firstLeftPct = f.bossLeftPct;
+        }
       }
     }
     r.maxHp = Math.max(r.maxHp, st.player.maxHp);
@@ -427,8 +454,11 @@ export class Bot {
       if (done()) return { ok: true, reason: "" };
       const m = this.sim.state.mode;
       if (m === "won" || m === "lost") return { ok: done(), reason: `game ${m}` };
+      const t = this.tick;
       const why = this.decideAndStep();
-      if (why && !task) return { ok: done(), reason: why };
+      if (why) return { ok: done(), reason: why };
+      // Never spin without time passing.
+      if (this.tick === t) this.step(NO_INPUT);
     }
     return { ok: done(), reason: "time" };
   }
@@ -466,7 +496,9 @@ export class Bot {
           stuck = this.stuckInfo(`gave up on boss ${lostFight[0]} after ${lostFight[1].attempts - 1} failed attempts`);
           break;
         }
+        const before = this.tick;
         const giveUp = this.decideAndStep();
+        if (!giveUp && this.tick === before) this.step(NO_INPUT);
         if (giveUp) {
           outcome = "softlock";
           stuck = this.stuckInfo(giveUp);
@@ -496,7 +528,7 @@ export class Bot {
     };
     if (stuck && outcome !== "won") result.stuck = stuck;
     if (error) result.error = error;
-    return { result, regions: this.regions, trace: this.trace, log: this.log, trials: this.trials, ms: performance.now() - t0 };
+    return { result, regions: this.regions, trace: this.trace, log: this.log, trials: this.trials, dodges: this.dodges, ms: performance.now() - t0 };
   }
 
   private stuckInfo(note: string): NonNullable<PlaytestResult["stuck"]> {
@@ -618,12 +650,28 @@ export class Bot {
       const tg = this.combat.target;
       this.log.push(`  dbg t=${(st.tick / 60).toFixed(0)} me=${me.x.toFixed(1)},${me.y.toFixed(1)} target=${target.area}:${target.x.toFixed(1)},${target.y.toFixed(1)} r=${target.r} foe=${tg ? `${tg.ref}@${tg.x.toFixed(1)},${tg.y.toFixed(1)} hp${tg.hp}` : "-"} nav=${this.nav?.lastNote ?? ""}`);
     }
+    // Sealed into a room: the way on opens only when its enemies are dead.
+    const sealed = this.sealedIn();
+    const clearing = sealed || (this.nav instanceof SideNav && this.nav.clearFirst >= st.tick);
+    // Long without getting closer to this target: try another way to the same end.
+    if (this.tick - this.progressT > 25 * 60 && this.tick - this.giveUpT > 25 * 60) {
+      this.giveUpT = this.tick;
+      this.failed.set(taskKey(task), this.tick);
+      this.dirty = true;
+      this.say(`no headway on ${task.kind} ${task.why}; trying another way`);
+    }
     const fight = this.combat.update(target, {
       boss: task.kind === "boss" ? task.ref : undefined,
       huntRefs: task.kind === "hunt" ? task.refs : undefined,
       holdGround: false,
+      engageR: sealed ? 60 : clearing ? 7 : undefined,
     });
-    if (fight.engaged && (fight.dodging || fight.dist < 3.2)) {
+    // A noticed threat: test a few short dodges on the forward model and play the best.
+    if (fight.threat > 0 && fight.residual > 0 && this.dodges < this.opts.maxDodges && st.tick >= this.nextDodge) {
+      if (planDodge(this, fight)) return null;
+      this.nextDodge = st.tick + 8;
+    }
+    if (fight.engaged && (fight.dodging || fight.dist < (clearing ? 7 : 3.2))) {
       this.unreachableSince = -1;
       this.stepFight(fight);
       return null;
@@ -684,6 +732,18 @@ export class Bot {
         return null;
       }
     }
+  }
+
+  /** Is the player in a room whose own doors are shut by its seal? */
+  private sealedIn(): boolean {
+    const st = this.sim.state;
+    if (!st.roomId) return false;
+    for (const s of this.area.spawns) {
+      if (s.room !== st.roomId || s.kind !== "object" || this.know.typeOf(s) !== "door" || this.know.gateOf(s)) continue;
+      const e = st.entities.find((x) => x.kind === "object" && x.ref === s.ref);
+      if (e && e.anim === "closed") return st.entities.some((x) => x.kind === "enemy" && x.hp > 0 && (x.flags & Flag.Hostile));
+    }
+    return false;
   }
 
   private withPresses(input: InputFrame): InputFrame {

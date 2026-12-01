@@ -20,6 +20,8 @@ export interface DynState {
   runs: PlaytestRun[];
   injectChecks?: { kind: string; what: string; pass: boolean; note: string }[];
   balance?: import("./balance").BalanceOutcome;
+  /** Wall-clock milliseconds per dynamic stage (reports and the CLI). */
+  stageMs: Record<string, number>;
   /** Wall-clock start of the dynamic stages (ms), for the budget. */
   t0: number;
 }
@@ -29,8 +31,9 @@ const STATES = new WeakMap<StageContext, DynState>();
 export function dyn(ctx: StageContext): DynState {
   let s = STATES.get(ctx);
   if (!s) {
-    s = { hints: planHints(ctx), worlds: new Map(), runs: [], t0: performance.now() };
+    s = { hints: planHints(ctx), worlds: new Map(), runs: [], t0: performance.now(), stageMs: {} };
     STATES.set(ctx, s);
+    lastDyn = s;
   }
   return s;
 }
@@ -78,4 +81,31 @@ export function placePath(spec: GameSpec, world: BuiltWorld, areaId: string, x: 
   const bi = room ? spec.regions[ri]!.beats.findIndex((b) => b.beat === room.beat) : -1;
   const where = `region ${region}${room ? ` (${room.beat} beat)` : ""} at x ${x.toFixed(1)}, y ${y.toFixed(1)}`;
   return { path: bi >= 0 ? `regions[${ri}].beats[${bi}]` : `regions[${ri}]`, where };
+}
+
+/** The dynamic state of the last verify run (CLI and debugging). */
+export let lastDyn: DynState | undefined;
+export const dynForDebug = () => lastDyn;
+
+/** Run a stage body and record its wall-clock time. */
+export function timed(ctx: StageContext, name: string, fn: () => void): void {
+  const t = performance.now();
+  try {
+    fn();
+  } finally {
+    dyn(ctx).stageMs[name] = Math.round(performance.now() - t);
+  }
+}
+
+/**
+ * Wall-clock budget for all dynamic stages of one verify run (ms). The
+ * pipeline affords 15-20 s for verification on two cores; the main playthrough
+ * is never cut, and injection and balance share what is left.
+ */
+export const DYNAMIC_BUDGET_MS = 16_000;
+
+/** Milliseconds a stage may still spend: `share` of what is left of the budget, within [min, max]. */
+export function stageBudget(ctx: StageContext, share: number, min: number, max: number): number {
+  const left = DYNAMIC_BUDGET_MS - (performance.now() - dyn(ctx).t0);
+  return Math.max(min, Math.min(max, left * share));
 }

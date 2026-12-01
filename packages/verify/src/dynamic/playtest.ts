@@ -8,7 +8,7 @@ import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun } from "./bot";
 import type { PlanHints } from "./brain";
-import { dyn, issue, placePath, playCap, worldFor } from "./shared";
+import { dyn, issue, timed, placePath, playCap, worldFor } from "./shared";
 
 export interface PlayOptions {
   seed: number;
@@ -17,13 +17,13 @@ export interface PlayOptions {
   balance?: Record<string, number>;
   hints: PlanHints;
   trace?: boolean;
-  /** Failed attempts at a boss before giving up (default 3: auto-balance measures fights itself). */
+  /** Failed attempts at a boss before giving up (default 2: auto-balance measures fights itself). */
   maxBossAttempts?: number;
 }
 
 export function playthrough(spec: GameSpec, world: BuiltWorld, o: PlayOptions): { bot: Bot; run: PlaytestRun } {
   const sim = createSim({ spec, world, seed: o.seed, balance: o.balance });
-  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 3 });
+  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2 });
   return { bot, run: bot.run() };
 }
 
@@ -97,6 +97,7 @@ export const playtestStage: VerifyStage = {
   name: "playtest",
   kind: "dynamic",
   run(ctx) {
+    timed(ctx, "playtest", () => {
     const d = dyn(ctx);
     const spec = ctx.spec;
     const seeds = ctx.options.seeds?.length ? ctx.options.seeds : [spec.meta.seed];
@@ -109,5 +110,6 @@ export const playtestStage: VerifyStage = {
       ctx.report.issues.push(...runIssues(spec, world, run, { balanceLater: !ctx.options.noBalance }));
     }
     if (d.main?.run.result.outcome === "won") ctx.report.issues.push(...regionIssues(spec, d.main.run));
+    });
   },
 };

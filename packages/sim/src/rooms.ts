@@ -48,6 +48,8 @@ function enterRoom(g: Game, room: Room): void {
  */
 function trySeal(g: Game, room: Room): void {
   if (g.d.sealed.includes(room.id) || !(room.seal || hasRoomDoor(g, room.id)) || hostilesIn(g, room.id) === 0) return;
+  // A room that seals until its enemies die must not trap a player who cannot hurt them (a pacifist game).
+  if (!playerCanFight(g)) return;
   for (const e of g.d.state.entities as Entity[]) {
     if (e.kind === "object" && e.obj?.type === "door" && e.obj.sealRoom === room.id && outsideDoor(g, e, room)) return;
   }
@@ -192,4 +194,14 @@ export function updateCamera(g: Game): void {
   else b = { x: 0, y: 0, w: g.area.w, h: g.area.h };
   const cb = cam.bounds;
   if (!cb || cb.x !== b.x || cb.y !== b.y || cb.w !== b.w || cb.h !== b.h) cam.bounds = { x: b.x, y: b.y, w: b.w, h: b.h };
+}
+
+/** Does the player have any way to damage enemies (a damaging weapon equipped, stomp or ground pound)? */
+export function playerCanFight(g: Game): boolean {
+  const w = g.d.state.player.weapons;
+  for (const id of [w.primary, w.secondary, w.special]) {
+    const def = id ? g.spec.weapons.find((x) => x.id === id) : undefined;
+    if (def && def.kind !== "none" && def.kind !== "heal_pulse") return true;
+  }
+  return g.side && (g.has("stomp") || g.has("ground_pound"));
 }

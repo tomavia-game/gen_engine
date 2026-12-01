@@ -25,11 +25,16 @@ export interface CombatOut {
   dodging: boolean;
   /** Distance to the chosen target's body edge (Infinity when none). */
   dist: number;
+  /** Predicted hits (noticed telegraphs, shots, bodies) in the next moments if the bot stands still. */
+  threat: number;
+  /** Predicted hits left after the quick evasion this tick chose (0: the quick planner is confident). */
+  residual: number;
 }
 
 interface Noticed {
   first: number;
   dodge: boolean;
+  t0?: number;
 }
 
 interface Option {
@@ -37,9 +42,20 @@ interface Option {
   y: number;
   jump: boolean;
   dash: boolean;
+  /** Seconds before the dash fires (0: now). Dashes are invulnerable, so they are timed to the hit. */
+  delay?: number;
 }
 
-const H = 0.6;
+const H = 0.8;
+const CHARGE_SPEED = 14;
+interface Tell {
+  tg: Telegraph;
+  left: number;
+  /** The hostile the telegraph starts at (charges move it along the line). */
+  body?: EntityView;
+}
+/** A narrow, long cone is a volley of shots that flies on past the drawn radius; a wide short one is a swing. */
+const volley = (tg: Telegraph) => tg.shape === "cone" && tg.r >= 5 && tg.w < 0.9;
 const DT = 0.05;
 
 export class Combat {
@@ -50,9 +66,23 @@ export class Combat {
   private dodgeUntil = -1;
   private jumpUntil = -1;
   private dashAt = -1;
+  private backoff = -1;
+  private dashDir: { x: number; y: number } | null = null;
+  private archOf = new Map<string, string>();
+
+  private arch(ref: string): string {
+    let a = this.archOf.get(ref);
+    if (a === undefined) {
+      a = this.bot.spec.enemies.find((e) => e.id === ref)?.archetype ?? "";
+      this.archOf.set(ref, a);
+    }
+    return a;
+  }
   private strafe = new WeakMap<Telegraph, number>();
   private lastDodge: Option | null = null;
   target: EntityView | null = null;
+  /** Last evasion decision, for debugging. */
+  note = "";
 
   constructor(readonly bot: Bot) {}
 
@@ -73,7 +103,7 @@ export class Combat {
       case "cone": {
         // Cones are volleys of shots that fly on past the drawn radius.
         const d = Math.hypot(dx, dy);
-        if (d > Math.max(tg.r, 12) + pad) return false;
+        if (d > (volley(tg) ? Math.max(tg.r, 12) : tg.r) + pad) return false;
         if (d < 0.9) return true;
         let a = Math.atan2(dy, dx) - tg.dir;
         while (a > Math.PI) a -= 2 * Math.PI;
@@ -91,18 +121,30 @@ export class Combat {
     }
   }
 
+  private envKey = "";
+  private envCache: ReturnType<typeof sideEnvelope> | null = null;
+  private envelope(): ReturnType<typeof sideEnvelope> {
+    const ab = this.bot.state.player.abilities;
+    const k = ab.join(",");
+    if (k !== this.envKey || !this.envCache) {
+      this.envKey = k;
+      this.envCache = sideEnvelope(this.bot.spec.player, ab);
+    }
+    return this.envCache;
+  }
+
   private speed(): number {
     const bot = this.bot;
     return bot.side ? t5(SIDE.runSpeed, bot.spec.player.speed) : t5(TOP.moveSpeed, bot.spec.player.speed);
   }
 
   /** Predicted hits for one option. */
-  private danger(o: Option, tells: { tg: Telegraph; left: number }[], shots: EntityView[]): number {
+  private danger(o: Option, tells: Tell[], shots: EntityView[], bodies: EntityView[] = []): number {
     const bot = this.bot;
     const me = bot.me();
     const v = this.speed();
     const side = bot.side;
-    const env = side ? sideEnvelope(bot.spec.player, bot.state.player.abilities) : null;
+    const env = side ? this.envelope() : null;
     const dashV = side ? SIDE.dashSpeed : TOP.dashSpeed;
     const dashT = side ? SIDE.dashTime : TOP.dashTime;
     let x = me.x;
@@ -113,9 +155,12 @@ export class Combat {
     let hits = 0;
     const hitShot = new Set<number>();
     const hitTell = new Set<number>();
+    const hitBody = new Set<number>();
+    const d0 = o.delay ?? 0;
     for (let t = DT; t <= H + 1e-6; t += DT) {
-      const dashing = o.dash && t <= dashT;
-      const sp = dashing ? dashV : v * (o.x || o.y ? 1 : 0);
+      const dashing = o.dash && t > d0 && t <= d0 + dashT + 1e-6;
+      const moving = !o.dash || t > d0;
+      const sp = dashing ? dashV : moving ? v * (o.x || o.y ? 1 : 0) : 0;
       const nx = x + ux * sp * DT;
       const ny = side ? y : y + uy * sp * DT;
       if (!this.blockedAt(nx, ny)) {
@@ -126,6 +171,16 @@ export class Combat {
       if (side && o.jump && env) jy = Math.max(0, env.jumpSpeed * t - 0.5 * env.gravity * t * t);
       const py = y - jy;
       if (dashing) continue;
+      // Touching a hostile body hurts too (a boss walking into the player, a charger's run).
+      for (const b of bodies) {
+        if (hitBody.has(b.id)) continue;
+        const bx = b.x + b.vx * t;
+        const by = (side ? b.y - b.h / 2 : b.y) + b.vy * t;
+        if (Math.abs(bx - x) < b.w / 2 + 0.3 && Math.abs(by - py) < b.h / 2 + (side ? 0.7 : 0.25)) {
+          hitBody.add(b.id);
+          hits += 0.8;
+        }
+      }
       for (const s of shots) {
         if (hitShot.has(s.id)) continue;
         const sx = s.x + s.vx * t;
@@ -136,6 +191,18 @@ export class Combat {
         }
       }
       tells.forEach((d, i) => {
+        if (d.body && d.tg.shape === "line") {
+          // A charge: the body itself runs along the line once the tell ends.
+          if (hitTell.has(i) || t < d.left) return;
+          const run = Math.min(d.tg.r, (t - d.left) * CHARGE_SPEED);
+          const bx = d.tg.x + Math.cos(d.tg.dir) * run;
+          const by = d.tg.y + Math.sin(d.tg.dir) * run;
+          if (Math.abs(bx - x) < d.body.w / 2 + 0.35 && Math.abs(by - py) < d.body.h / 2 + (side ? 0.75 : 0.3)) {
+            hitTell.add(i);
+            hits += 1.5;
+          }
+          return;
+        }
         const at = Math.max(DT, Math.min(H, d.left));
         // Lines and rects are charges and beams: dangerous for a while after they land.
         const span = d.tg.shape === "line" || d.tg.shape === "rect" ? 0.3 : 0;
@@ -155,12 +222,12 @@ export class Combat {
     return sim.solidAt(x + 0.3, y) || sim.solidAt(x - 0.3, y) || sim.solidAt(x, y + 0.25) || sim.solidAt(x, y - 0.25);
   }
 
-  update(_routeTo: { x: number; y: number } | null, opts: { boss?: string; huntRefs?: string[]; holdGround?: boolean } = {}): CombatOut {
+  update(_routeTo: { x: number; y: number } | null, opts: { boss?: string; huntRefs?: string[]; holdGround?: boolean; engageR?: number } = {}): CombatOut {
     const bot = this.bot;
     const sk = bot.skill;
     const st = bot.sim.state;
     const me = bot.me();
-    const out: CombatOut = { move: null, buttons: 0, aim: null, jump: false, engaged: false, dodging: false, dist: Infinity };
+    const out: CombatOut = { move: null, buttons: 0, aim: null, jump: false, engaged: false, dodging: false, dist: Infinity, threat: 0, residual: 0 };
     const px = me.x;
     const py = this.bodyY(me);
     const t = bot.tick;
@@ -183,7 +250,7 @@ export class Combat {
       }
       return n.dodge && t - n.first >= sk.reaction * 60;
     };
-    const tells: { tg: Telegraph; left: number }[] = [];
+    const tells: Tell[] = [];
     const shots: EntityView[] = [];
     for (const e of st.entities) {
       if (e.kind === "projectile") {
@@ -192,21 +259,35 @@ export class Combat {
       }
       if (!e.telegraphs.length || e.kind === "player") continue;
       e.telegraphs.forEach((tg, i) => {
-        if (notice(`t${e.id}:${i}:${tg.shape}`, sk.dodge)) tells.push({ tg, left: Math.max(0, (1 - tg.t) * 0.7) });
+        const key = `t${e.id}:${i}:${tg.shape}`;
+        if (!notice(key, sk.dodge)) return;
+        // Tells fill linearly: their rate so far says how long is left.
+        const n = this.noticed.get(key)!;
+        n.t0 ??= tg.t;
+        const el = (t - n.first) / 60;
+        const rate = el > 0.05 && tg.t > n.t0 ? (tg.t - n.t0) / el : 1 / 0.7;
+        const own = (e.kind === "enemy" || e.kind === "boss") && Math.hypot(tg.x - e.x, tg.y - this.bodyY(e)) < 0.8;
+        tells.push({ tg, left: Math.max(0, (1 - tg.t) / Math.max(0.3, rate)), body: own ? e : undefined });
       });
     }
     for (const k of this.noticed.keys()) if (!live.has(k)) this.noticed.delete(k);
 
-    // Targeting.
+    // Targeting: the boss in a fight, pylons while it is shielded, healers and spawners before the rest.
     const reach = bot.meleeReach();
     const range = bot.shotRange();
+    const bossShielded = st.entities.some((e) => e.kind === "boss" && e.hp > 0 && (e.flags & Flag.Shielded));
     let target: EntityView | null = null;
     let td = Infinity;
     for (const e of st.entities) {
-      if ((e.kind !== "enemy" && e.kind !== "boss") || e.hp <= 0 || e.anim === "dead" || (e.flags & Flag.Hidden) || !(e.flags & Flag.Hostile)) continue;
+      // Shield pylons are raised by the boss (they have no spec entry); a spec's own pylon is scenery or a defend target.
+      const pylon = e.kind === "object" && e.variant === "pylon" && e.hp > 0 && bossShielded && !bot.spec.objects.some((o) => o.id === e.ref);
+      if (!pylon && ((e.kind !== "enemy" && e.kind !== "boss") || e.hp <= 0 || e.anim === "dead" || (e.flags & Flag.Hidden) || !(e.flags & Flag.Hostile))) continue;
       const d = Math.hypot(e.x - px, this.bodyY(e) - py);
       let score = d;
-      if (opts.boss && e.ref === opts.boss) score -= 3;
+      const arch = e.kind === "enemy" ? this.arch(e.ref) : "";
+      if (opts.boss && e.ref === opts.boss) score -= bossShielded ? -6 : 3;
+      if (pylon) score -= 8;
+      if (arch === "healer" || arch === "spawner") score -= 4;
       if (opts.huntRefs?.includes(e.ref)) score -= 4;
       if (score < td) {
         td = score;
@@ -220,39 +301,68 @@ export class Combat {
       const ty = this.bodyY(target);
       const dx = tx - px;
       const dy = ty - py;
-      // Gap between the two bodies (side view: horizontal gap; top view: centre distance less the radius).
-      const dist = side ? Math.hypot(Math.max(0, Math.abs(dx) - target.w / 2 - me.w / 2), Math.max(0, Math.abs(dy) - target.h / 2 - me.h / 2)) : Math.hypot(dx, dy) - Math.max(target.w, target.h) / 2;
+      // Gap between the two bodies.
+      const dist = side ? Math.hypot(Math.max(0, Math.abs(dx) - target.w / 2 - me.w / 2), Math.max(0, Math.abs(dy) - target.h / 2 - me.h / 2)) : Math.max(0, Math.hypot(dx, dy) - Math.max(target.w, target.h) / 2 - 0.3);
       const isBoss = target.kind === "boss";
-      const wanted = (isBoss && (!opts.boss || opts.boss === target.ref) && (opts.boss !== undefined || bot.sim.state.boss?.ref === target.ref)) || (opts.huntRefs?.includes(target.ref) ?? false);
-      const engageR = wanted ? 40 : 2.2 + sk.aggression * 4;
+      const pylon = target.kind === "object";
+      const fightOn = isBoss && bot.sim.state.boss?.ref === target.ref;
+      const wanted = pylon || (isBoss && (opts.boss === target.ref || fightOn)) || (opts.huntRefs?.includes(target.ref) ?? false);
+      const engageR = wanted ? 40 : Math.max(opts.engageR ?? 0, 2.2 + sk.aggression * 4);
       out.dist = dist;
-      if (dist <= engageR) {
+      // With nothing that hurts enemies (a peaceful game), the bot only gets out of their way.
+      if (dist <= engageR && bot.canFight()) {
         out.engaged = true;
         out.aim = { x: dx, y: dy };
-        const invuln = (target.flags & Flag.Invulnerable) !== 0;
+        const invuln = (target.flags & (Flag.Invulnerable | Flag.Shielded)) !== 0 && !pylon;
         const sideOk = !side || Math.abs(dy) < 1.3 + target.h / 2;
-        if (!invuln && dist <= reach + 0.1 && sideOk && t >= this.nextAttack) {
+        // A boss is open in its recovery: idle or moving with nothing telegraphed, or stunned.
+        const busy = isBoss && (target.telegraphs.length > 0 || target.anim === "dash" || target.anim === "attack" || target.anim === "cast" || target.anim === "tell");
+        // Telegraphs the bot has not noticed yet, or that would not reach it, do not keep it away.
+        const open = !invuln && (bot.opts.fearless || !busy || target.anim === "stun" || target.anim === "hurt" || !tells.some((d) => this.inside(d.tg, px, py, 1.2)));
+        // Shield-bearers: hit them from behind (or when their shield is down after a bash).
+        const arch = target.kind === "enemy" ? this.arch(target.ref) : "";
+        const behind = arch === "shielded" && Math.sign(dx) === Math.sign(target.facing) ? false : arch === "shielded" ? (side ? -dx * target.facing < 0 : Math.cos(target.dir) * -dx + Math.sin(target.dir) * -dy < 0) : true;
+        void behind;
+        if (!invuln && dist <= reach + 0.1 && sideOk && t >= this.nextAttack && (open || !isBoss)) {
           if (bot.rng.next() >= sk.fumble) out.buttons |= Button.Attack;
           this.nextAttack = t + Math.round((sk.attackGap + 0.12) * 60);
-        } else if (!invuln && dist <= range && t >= this.nextShot && bot.hasSecondary() && (dist > reach + 0.5 || !sideOk)) {
+          if (isBoss && target.anim !== "stun" && !bot.opts.fearless) this.backoff = t + Math.round(6 + 10 * (1 - sk.aggression));
+        } else if (!invuln && dist <= range && t >= this.nextShot && bot.hasSecondary() && (dist > reach + 0.5 || !sideOk || (isBoss && !open))) {
           out.buttons |= Button.Secondary;
           this.nextShot = t + Math.round((0.3 + sk.attackGap) * 60);
         }
-        const keep = invuln ? 2.6 : isBoss ? reach * 0.85 : Math.max(0.35, reach * 0.75);
-        const tooClose = isBoss ? Math.min(0.7, keep * 0.5) : keep * 0.5;
+        const keep = invuln ? 2.8 : isBoss ? (open ? reach * 0.75 : Math.max(2.4, reach + 0.8)) : Math.max(0.35, reach * 0.75);
+        const tooClose = isBoss ? (open ? 0.5 : keep - 0.6) : keep * 0.5;
         if (hpFrac < sk.healAt * 0.8 && !st.player.quickItem && !isBoss && dist < 3) want = { x: -dx, y: side ? 0 : -dy };
-        else if (dist > keep) want = { x: dx, y: side ? 0 : dy };
+        else if (isBoss && t < this.backoff) want = { x: -dx, y: side ? 0 : -dy };
+        else if (arch === "shielded" && !side && dist < 3) {
+          // Circle round to its back.
+          const fx = Math.cos(target.dir);
+          const fy = Math.sin(target.dir);
+          want = { x: tx - fx * 1.4 - px, y: ty - fy * 1.4 - py };
+        } else if (arch === "shielded" && side && dist < 1.5 && Math.sign(-dx) === Math.sign(target.facing) && me.flags & Flag.Grounded && t >= this.jumpUntil) {
+          // Facing us: jump over it.
+          this.jumpUntil = t + 24;
+          want = { x: dx, y: 0 };
+        } else if (dist > keep) want = { x: dx, y: side ? 0 : dy };
         else if (dist < tooClose) want = { x: -dx, y: side ? 0 : -dy };
         else want = { x: 0, y: 0 };
         if (opts.holdGround && !isBoss) want = { x: 0, y: 0 };
-        if (side && dy < -1.6 && Math.abs(dx) < 3 && me.flags & Flag.Grounded && t >= this.jumpUntil) this.jumpUntil = t + 20;
+        if (side && dy < -1.6 && Math.abs(dx) < 3 && me.flags & Flag.Grounded && t >= this.jumpUntil && !busy) this.jumpUntil = t + 20;
       }
+    }
+
+    const bodies = st.entities.filter((e) => (e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && (e.flags & Flag.Hostile) && !(e.flags & Flag.Hidden) && Math.abs(e.x - px) < 5 && Math.abs(e.y - me.y) < 5 && (e.kind === "boss" || e.anim === "dash"));
+    if (tells.length || shots.length || bodies.length) {
+      out.threat = Math.max(this.danger({ x: 0, y: 0, jump: false, dash: false }, tells, shots, bodies),
+        want ? this.danger({ x: want.x, y: want.y, jump: false, dash: false }, tells, shots, bodies) : 0);
+      out.residual = out.threat;
     }
 
     // A volley being aimed (cone telegraph): circle-strafe so the lock-on point is stale when it fires.
     if (!side) {
       for (const d of tells) {
-        if (d.tg.shape !== "cone" || d.tg.t > 0.97) continue;
+        if (d.tg.shape !== "cone" || !volley(d.tg) || d.tg.t > 0.97) continue;
         const rx = px - d.tg.x;
         const ry = py - d.tg.y;
         const dist0 = Math.hypot(rx, ry) || 1;
@@ -274,10 +384,30 @@ export class Combat {
       }
     }
 
+    // A dash scheduled by the planner fires now.
+    if (this.dashDir && this.dashAt >= 0 && t >= this.dashAt) {
+      const dd = this.dashDir;
+      this.dashAt = -1;
+      this.dashDir = null;
+      out.move = dd;
+      out.buttons |= Button.Dash;
+      out.engaged = true;
+      out.dodging = true;
+      this.lastDodge = { x: dd.x, y: dd.y, jump: false, dash: true };
+      this.dodgeUntil = t + 10;
+      return out;
+    }
+    if (this.dashDir && this.dashAt >= 0) {
+      out.move = { x: 0, y: 0 };
+      out.engaged = true;
+      out.dodging = true;
+      return out;
+    }
+
     // Side view: a volley about to fire at the player is dashed through (invulnerable while dashing).
     if (side && sk.dashDodge && bot.hasAbility("dash") && st.player.cooldowns.dash >= 1) {
       for (const d of tells) {
-        if (d.tg.shape !== "cone" || d.tg.t < 0.8 || !this.inside(d.tg, px, py, 0.4)) continue;
+        if (d.tg.shape !== "cone" || !volley(d.tg) || d.tg.t < 0.8 || !this.inside(d.tg, px, py, 0.4)) continue;
         // Time the dash to the volley's arrival: the rest of the tell plus the shots' flight.
         const arrive = t + Math.round(((1 - d.tg.t) * 0.85 + Math.max(0, Math.hypot(px - d.tg.x, py - d.tg.y) - 0.8) / 9.5 - 0.06) * 60);
         this.dashAt = this.dashAt > t ? Math.min(this.dashAt, arrive) : arrive;
@@ -296,28 +426,41 @@ export class Combat {
     }
 
     // Evade.
-    if (tells.length || shots.length) {
+    if (tells.length || shots.length || bodies.some((b) => Math.hypot(b.x - px, this.bodyY(b) - py) < Math.max(b.w, b.h) / 2 + 1.2)) {
       const base = want ?? { x: 0, y: 0 };
       const opts2: Option[] = [];
       const dashOk = sk.dashDodge && bot.hasAbility("dash") && st.player.cooldowns.dash >= 1;
       if (side) {
         for (const mx of [-1, 0, 1]) for (const jump of [false, true]) opts2.push({ x: mx, y: 0, jump, dash: false });
-        if (dashOk) for (const mx of [-1, 1]) opts2.push({ x: mx, y: 0, jump: false, dash: true });
+        if (dashOk) for (const mx of [-1, 1]) {
+          opts2.push({ x: mx, y: 0, jump: false, dash: true });
+          for (const d of tells) for (let k = -1; k <= 6; k++) {
+            const delay = d.left + k * 0.05;
+            if (delay > 0.05 && delay < H - 0.1) opts2.push({ x: mx, y: 0, jump: false, dash: true, delay });
+          }
+        }
       } else {
         opts2.push({ x: 0, y: 0, jump: false, dash: false });
         for (let k = 0; k < 8; k++) {
           const a = (k * Math.PI) / 4;
           opts2.push({ x: Math.cos(a), y: Math.sin(a), jump: false, dash: false });
-          if (dashOk) opts2.push({ x: Math.cos(a), y: Math.sin(a), jump: false, dash: true });
+          if (dashOk) {
+            opts2.push({ x: Math.cos(a), y: Math.sin(a), jump: false, dash: true });
+            for (const d of tells) for (let k = -1; k <= 4; k += 1) {
+              const delay = d.left + k * 0.06;
+              if (delay > 0.05 && delay < H - 0.1) opts2.push({ x: Math.cos(a), y: Math.sin(a), jump: false, dash: true, delay });
+            }
+          }
         }
       }
-      const now = this.danger({ x: base.x, y: base.y, jump: false, dash: false }, tells, shots);
+      const now = this.danger({ x: base.x, y: base.y, jump: false, dash: false }, tells, shots, bodies);
+      this.note = `t=${t} now=${now.toFixed(1)} tells=${tells.map((d) => `${d.tg.shape}:${d.tg.t.toFixed(2)}/${d.left.toFixed(2)}`).join(",")} shots=${shots.length} bodies=${bodies.length}`;
       if (now > 0) {
         let best: Option | null = null;
         let bs = Infinity;
         const bn = Math.hypot(base.x, base.y) || 1;
         for (const o of opts2) {
-          const d = this.danger(o, tells, shots);
+          const d = this.danger(o, tells, shots, bodies);
           const on = Math.hypot(o.x, o.y) || 1;
           const align = (o.x * base.x + o.y * base.y) / (on * bn);
           // Prefer keeping the previous dodge (no dithering), then following the fight.
@@ -328,7 +471,19 @@ export class Combat {
             best = o;
           }
         }
-        if (best && this.danger(best, tells, shots) < now) {
+        if (best) this.note += ` best=${best.x},${best.y}${best.jump ? "J" : ""}${best.dash ? `D${(best.delay ?? 0).toFixed(2)}` : ""}:${this.danger(best, tells, shots, bodies).toFixed(1)}`;
+        const bestD = best ? this.danger(best, tells, shots, bodies) : now;
+        out.residual = Math.min(now, bestD);
+        if (best && bestD < now) {
+          if (best.dash && (best.delay ?? 0) > 0.03) {
+            // Wait for the hit, then dash through it.
+            this.dashAt = t + Math.round((best.delay ?? 0) * 60);
+            this.dashDir = { x: best.x, y: best.y };
+            out.move = { x: 0, y: 0 };
+            out.engaged = true;
+            out.dodging = true;
+            return out;
+          }
           out.move = { x: best.x, y: best.y };
           out.engaged = true;
           out.dodging = true;

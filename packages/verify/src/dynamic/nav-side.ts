@@ -65,8 +65,15 @@ export class SideNav {
   private segAt!: Int32Array;
   private byRow = new Map<number, Seg[]>();
   private edgeCache = new Map<number, { to: number; cost: number }[]>();
-  private failedEdges = new Set<string>();
+  /** Hops no tested jump achieved, with the tick they failed; they are retried after a while. */
+  private failedEdges = new Map<string, number>();
+  private expireT = 0;
+  /** Set while a foe near the take-off point should be dealt with before testing jumps. */
+  clearFirst = 0;
+  private deferT = 0;
   private wallCol = new Map<string, number>();
+  private ladderCol = new Map<string, number>();
+  private ladders: { c: number; top: number; bottom: number }[] = [];
   private shaft = new Uint8Array(0);
   private astar!: AStar;
   private sig = "";
@@ -75,6 +82,7 @@ export class SideNav {
   private routeGoal = "";
   private routeT = -999;
   private hopFail = new Map<string, number>();
+  private fail: { goal: string; from: number; t: number } | null = null;
   private airT = 0;
   lastNote = "";
 
@@ -82,8 +90,16 @@ export class SideNav {
     this.refresh(true);
   }
 
+  private envKey = "";
+  private envCache!: ReturnType<typeof sideEnvelope>;
   private get env() {
-    return sideEnvelope(this.bot.spec.player, this.bot.state.player.abilities);
+    const ab = this.bot.state.player.abilities;
+    const k = ab.join(",");
+    if (k !== this.envKey) {
+      this.envKey = k;
+      this.envCache = sideEnvelope(this.bot.spec.player, ab);
+    }
+    return this.envCache;
   }
 
   refresh(force = false): void {
@@ -108,6 +124,8 @@ export class SideNav {
     for (const [cell, d] of bot.doorCells()) {
       if (g.t[cell] !== Tile.Solid) continue;
       if (d.gate && (gatesOpen || bot.canPassGate(d.gate)) && d.gate.kind !== "clear") g.t[cell] = Tile.Empty;
+      // A plain door opens by hand (the navigator presses interact at it).
+      if (!d.gate && !d.room) g.t[cell] = Tile.Empty;
     }
     const w = a.w;
     const h = a.h;
@@ -136,10 +154,12 @@ export class SideNav {
         this.plats.push({ id: -1, ref: s.ref, path: path.map((p) => ({ x: p.x, y: p.y })), w: pw });
       }
     }
+    // A breakable wall is a way through for a player who can hit it (the navigator swings at it).
+    const smash = bot.canFight();
     const free = (x: number, y: number) => {
       if (y < 0) return true;
       const t = g.at(x, y);
-      return t !== Tile.Solid && t !== Tile.Breakable && t !== Tile.Hazard && (t !== Tile.Water || swim);
+      return t !== Tile.Solid && (t !== Tile.Breakable || smash) && t !== Tile.Hazard && (t !== Tile.Water || swim);
     };
     this.segs = [];
     this.byRow.clear();
@@ -183,6 +203,20 @@ export class SideNav {
       }
     }
     this.wallCol.clear();
+    this.ladderCol.clear();
+    this.ladders = [];
+    for (let x = 0; x < w; x++) {
+      let y = 0;
+      while (y < h) {
+        if (g.t[y * w + x] !== Tile.Ladder) {
+          y++;
+          continue;
+        }
+        const top = y;
+        while (y < h && g.t[y * w + x] === Tile.Ladder) y++;
+        this.ladders.push({ c: x, top, bottom: y - 1 });
+      }
+    }
     this.astar = new AStar(this.segs.length + this.plats.length + 1);
     this.edgeCache.clear();
   }
@@ -260,6 +294,20 @@ export class SideNav {
     const hi = Math.max(A.x0, B.x0) - 1;
     if (lo <= hi) {
       for (let x = lo; x <= hi; x++) if (!bandFree(x, top, bottom)) return true;
+      // Between two heights the body passes some column of the gap (or the edge of the lower ledge) top to bottom.
+      const hiY = Math.min(A.y, B.y);
+      const loY = Math.max(A.y, B.y);
+      if (loY - hiY >= 1) {
+        const lower = A.y > B.y ? A : B;
+        const cols = [];
+        for (let x = lo; x <= hi; x++) cols.push(x);
+        cols.push(lower.x0, lower.x1);
+        const open = (x: number) => {
+          for (let y = hiY - 2; y < loY - 1; y++) if (this.solidCell(x, y)) return false;
+          return true;
+        };
+        if (!cols.some(open)) return true;
+      }
       return false;
     }
     // Stacked: some column in or beside the overlap must be open between the two heights.
@@ -310,6 +358,17 @@ export class SideNav {
           }
           if (this.corridorBlocked(A, B)) continue;
           add(B.id, this.hopCost(A, B, rise, gap));
+        }
+      }
+      // Ladders: every segment the ladder column touches, from the floor under it to its top.
+      for (const L of this.ladders) {
+        if (L.c < A.x0 - 1 || L.c > A.x1 + 1 || A.y < L.top || A.y > L.bottom + 1) continue;
+        for (let y = L.top; y <= L.bottom + 1; y++) {
+          if (y === A.y) continue;
+          const id2 = this.segAt[y * this.grid.w + L.c];
+          if (id2 === undefined || id2 < 0) continue;
+          this.ladderCol.set(`${A.id}>${id2}`, L.c);
+          add(id2, 2 + Math.abs(y - A.y) * 1.2);
         }
       }
       for (const P of this.plats) {
@@ -366,7 +425,9 @@ export class SideNav {
       const ex = this.bot.area.exits.find((e) => tx >= e.rect.x && tx <= e.rect.x + e.rect.w && ty >= e.rect.y && ty <= e.rect.y + e.rect.h);
       if (ex) {
         const cy = s.y - SIDE.bodyH / 2;
-        return cy >= ex.rect.y - 0.01 && cy <= ex.rect.y + ex.rect.h + 0.01 && s.x1 + 1 > ex.rect.x && s.x0 < ex.rect.x + ex.rect.w;
+        if (cy >= ex.rect.y - 0.01 && cy <= ex.rect.y + ex.rect.h + 0.01 && s.x1 + 1 > ex.rect.x && s.x0 < ex.rect.x + ex.rect.w) return true;
+        // A roof exit at the top of a ladder: the segment at the ladder's foot will do.
+        return this.exitLadder(s, ex.rect) >= 0;
       }
     }
     const nx = Math.max(s.x0 + HW, Math.min(s.x1 + 1 - HW, tx));
@@ -393,8 +454,11 @@ export class SideNav {
     const doors = [...bot.doorCells().entries()].filter(([c, d]) => d.gate && !bot.canPassGate(d.gate) && this.grid.t[c] === Tile.Solid);
     if (!doors.length) return [];
     const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
+    const old = this.node(from);
     this.build(true);
-    const path = this.plan(Math.min(from, this.segs.length - 1), tx, ty, r, exit);
+    // Segment ids change when doors open: find the start again by position.
+    const start = "path" in old ? -1 : this.segAt[old.y * this.grid.w + old.x0] ?? -1;
+    const path = start >= 0 ? this.plan(start, tx, ty, r, exit) : null;
     const out: GateRef[] = [];
     if (path) {
       for (let i = 0; i + 1 < path.length; i++) {
@@ -449,6 +513,10 @@ export class SideNav {
     const me = bot.me();
     if (!exit && Math.hypot(me.x - tx, me.y - ty) <= r && me.flags & Flag.Grounded) return { kind: "arrived" };
     const cur = this.current();
+    if (cur < 0 && me.anim === "climb") {
+      // On a ladder: keep climbing toward the target's height (an exit above, or the next floor).
+      return { kind: "move", input: { ...NO_INPUT, moveY: ty < me.y - 0.5 ? -1 : 1 } };
+    }
     if (cur < 0) {
       // Airborne or on something unmapped: let physics settle, steering gently toward the target.
       this.airT++;
@@ -459,7 +527,19 @@ export class SideNav {
       return { kind: "move", input: { ...NO_INPUT, moveX: me.flags & Flag.Grounded ? Math.sign(tx - me.x) : 0 } };
     }
     this.airT = 0;
+    // Failed hops get another chance after a while (an enemy or a timed hazard may have spoiled them).
+    if (bot.tick - this.expireT > 120) {
+      this.expireT = bot.tick;
+      let any = false;
+      for (const [k, t] of this.failedEdges) if (bot.tick - t > 15 * 60) {
+        this.failedEdges.delete(k);
+        any = true;
+      }
+      if (any) this.edgeCache.clear();
+    }
     const goalKey = `${Math.round(tx * 2)},${Math.round(ty * 2)},${r},${exit}`;
+    // A route that just failed from here is not planned again every tick.
+    if (this.fail && this.fail.goal === goalKey && this.fail.from === cur && bot.tick - this.fail.t < 45) return { kind: "unreachable", note: this.lastNote };
     if (goalKey !== this.routeGoal || bot.tick - this.routeT > 120 || this.route[0] !== cur) {
       this.routeGoal = goalKey;
       this.routeT = bot.tick;
@@ -473,14 +553,44 @@ export class SideNav {
           ? `blocked by ${gates.map((g) => `${g.kind} ${g.ref}`).join(", ")}`
           : `no jump route from ${where} to ${tx.toFixed(1)},${ty.toFixed(1)} within the jump envelope (max climb ${this.env.maxClimb.toFixed(1)}, max gap ${this.env.maxGap.toFixed(1)})${this.failedEdges.size ? `; ${this.failedEdges.size} tested hops failed` : ""}`;
         this.route = [];
+        this.fail = { goal: goalKey, from: cur, t: bot.tick };
         return { kind: "unreachable", note: this.lastNote };
       }
       this.route = path;
       bot.reportBlockers([]);
     }
-    if (this.route.length <= 1) return this.walkOn(cur, tx, exit);
+    if (this.route.length <= 1) return this.openDoors(this.walkOn(cur, tx, exit));
     const next = this.route[1]!;
-    return this.hop(cur, next, tx, ty);
+    return this.openDoors(this.hop(cur, next, tx, ty));
+  }
+
+  /** Moving into a closed plain door: press interact now and then. */
+  private openDoors(d: Drive): Drive {
+    if (d.kind !== "move" || !d.input.moveX) return d;
+    const bot = this.bot;
+    const me = bot.me();
+    const x = Math.floor(me.x + Math.sign(d.input.moveX) * (HW + 0.4));
+    const y = Math.floor(me.y - 0.5);
+    const door = bot.doorCells().get(y * this.grid.w + x);
+    if (door && !door.gate && !door.room && bot.sim.solidAt(x + 0.5, y + 0.5) && (bot.tick & 15) === 0) {
+      return { kind: "move", input: { ...d.input, buttons: d.input.buttons | Button.Interact } };
+    }
+    // A breakable wall in the way: swing at it.
+    for (const yy of [y, y - 1]) {
+      if (bot.area.tiles[yy * this.grid.w + x] === Tile.Breakable && bot.sim.solidAt(x + 0.5, yy + 0.5)) {
+        return { kind: "move", input: { ...d.input, buttons: (bot.tick & 7) === 0 ? d.input.buttons | Button.Attack : d.input.buttons } };
+      }
+    }
+    return d;
+  }
+
+  /** A ladder column inside the exit rect that rises from this segment's floor to the rect, or -1. */
+  private exitLadder(s: Seg, r: { x: number; y: number; w: number; h: number }): number {
+    for (const L of this.ladders) {
+      if (L.c < r.x || L.c >= r.x + r.w || L.c < s.x0 - 1 || L.c > s.x1 + 1) continue;
+      if (L.top <= r.y + r.h && L.bottom + 1 >= s.y - 1 && L.top < s.y) return L.c;
+    }
+    return -1;
   }
 
   /** On the goal segment: walk to the target x (or into the exit). */
@@ -488,6 +598,15 @@ export class SideNav {
     const me = this.bot.me();
     if (this.isPlat(cur)) return { kind: "move", input: NO_INPUT };
     const s = this.segs[cur]!;
+    if (exit) {
+      const ex = this.bot.area.exits.find((e) => tx >= e.rect.x && tx <= e.rect.x + e.rect.w);
+      const lc = ex ? this.exitLadder(s, ex.rect) : -1;
+      if (lc >= 0) {
+        const dx = lc + 0.5 - me.x;
+        if (Math.abs(dx) > 0.15 && me.anim !== "climb") return { kind: "move", input: { ...NO_INPUT, moveX: Math.sign(dx) * (Math.abs(dx) < 0.6 ? 0.5 : 1) } };
+        return { kind: "move", input: { ...NO_INPUT, moveY: -1 } };
+      }
+    }
     const x = exit ? tx : Math.max(s.x0 + HW + 0.05, Math.min(s.x1 + 1 - HW - 0.05, tx));
     const dx = x - me.x;
     if (!exit && Math.abs(dx) < 0.2) return { kind: "arrived" };
@@ -510,6 +629,14 @@ export class SideNav {
       const dir = Math.sign(t0 - me.x);
       return { kind: "move", input: { ...NO_INPUT, moveX: dir } };
     }
+    // A foe close to the take-off spoils every trial: deal with it first (for a while).
+    const foe = bot.state.entities.some((e) => (e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && (e.flags & Flag.Hostile) && !(e.flags & Flag.Hidden) && Math.abs(e.x - me.x) < 6 && Math.abs(e.y - me.y) < 4);
+    if (foe && this.deferT < 300) {
+      this.deferT++;
+      this.clearFirst = bot.tick + 2;
+      return { kind: "move", input: NO_INPUT };
+    }
+    if (!foe) this.deferT = 0;
     if (bot.trialsLeft <= 0) {
       this.lastNote = "out of tested-jump budget";
       return { kind: "unreachable", note: this.lastNote };
@@ -526,7 +653,7 @@ export class SideNav {
       }
     }
     // Nothing worked: drop the edge and plan again.
-    this.failedEdges.add(key);
+    this.failedEdges.set(key, bot.tick);
     this.edgeCache.delete(from);
     this.routeT = -999;
     const B = this.node(to);
@@ -602,6 +729,11 @@ export class SideNav {
       return out;
     }
     const B = this.segs[to]!;
+    const lcol = this.ladderCol.get(`${A.id}>${to}`);
+    if (lcol !== undefined) {
+      add({ ladder: lcol, takeoff: lcol + 0.5, jump: false });
+      add({ ladder: lcol, takeoff: lcol + 0.5, jump: false, wait: 20 });
+    }
     const wc = this.wallCol.get(`${A.id}>${to}`);
     if (wc !== undefined) {
       const tk = Math.max(A.x0 + 0.4, Math.min(A.x1 + 0.6, wc + 0.5));
@@ -615,7 +747,9 @@ export class SideNav {
     if (rise <= 0.01) {
       // Same height or lower: walking off or a small hop first.
       if (rise < -0.5) add({ jump: false });
-      if (A.oneway && B.x0 <= A.x1 && B.x1 >= A.x0) add({ drop: true, takeoff: Math.max(A.x0 + 0.5, Math.min(A.x1 + 0.5, gx)) });
+      // Drop through a one-way part of this floor above the target.
+      const oc = this.onewayCol(A, B, gx);
+      if (oc >= 0) add({ drop: true, takeoff: oc + 0.5 });
       add({});
       add({ hold: 10 });
       add({ hold: 4 });
@@ -652,6 +786,18 @@ export class SideNav {
     }
     for (const t of take.slice(1)) add({ takeoff: t, hold: 12 });
     return out.slice(0, 40);
+  }
+
+  /** A one-way cell of A's floor over B (nearest to x), or -1. */
+  private onewayCol(A: Seg, B: Seg, x: number): number {
+    let best = -1;
+    for (let c = Math.max(A.x0, B.x0); c <= Math.min(A.x1, B.x1); c++) {
+      if (this.grid.at(c, A.y) !== Tile.OneWay) continue;
+      // The whole body must fit over one-way cells.
+      if (this.grid.at(c - 1, A.y) !== Tile.OneWay && this.grid.at(c + 1, A.y) !== Tile.OneWay) continue;
+      if (best < 0 || Math.abs(c + 0.5 - x) < Math.abs(best + 0.5 - x)) best = c;
+    }
+    return best;
   }
 
   private ladderBetween(A: Seg, B: Seg): number {
@@ -704,9 +850,9 @@ export class SideNav {
       } else if (phase === "ladder") {
         const dx = m.ladder + 0.5 - me.x;
         const goingUp = this.nodeY(to) < this.segs[from]!.y;
+        // Hold up (or down) while stepping over: the climb catches as soon as the body is in the ladder's column.
         if (Math.abs(dx) > 0.15 && me.anim !== "climb") input.moveX = Math.sign(dx) * 0.6;
-        else input.moveY = goingUp ? -1 : 1;
-        if (me.anim !== "climb" && t > 30 && grounded && me.y !== startY) return this.landedOk(to, later);
+        input.moveY = goingUp ? -1 : 1;
         if (t > 30 && grounded && me.anim !== "climb" && Math.abs(me.y - startY) > 0.5) return this.landedOk(to, later);
         if (t > 300) return false;
       } else if (phase === "approach") {
@@ -848,7 +994,7 @@ export class SideNav {
     const n = (this.hopFail.get(key) ?? 0) + 1;
     this.hopFail.set(key, n);
     if (n > 60 * 12) {
-      this.failedEdges.add(key);
+      this.failedEdges.set(key, bot.tick);
       this.edgeCache.delete(from);
       this.hopFail.delete(key);
       this.routeT = -999;

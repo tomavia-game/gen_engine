@@ -21,12 +21,14 @@ export interface Skill {
   fumble: number;
   /** Uses dash to dodge. */
   dashDodge: boolean;
+  /** Chance a dodge the bot has worked out is fumbled anyway (it stays put): reading a telegraph is not the same as escaping it. */
+  slip: number;
 }
 
 export const SKILLS: Record<SkillLevel, Skill> = {
-  low: { level: "low", reaction: 0.45, dodge: 0.35, aggression: 0.35, healAt: 0.2, attackGap: 0.25, fumble: 0.25, dashDodge: false },
-  mid: { level: "mid", reaction: 0.25, dodge: 0.65, aggression: 0.6, healAt: 0.35, attackGap: 0.1, fumble: 0.1, dashDodge: true },
-  high: { level: "high", reaction: 0.12, dodge: 0.92, aggression: 0.85, healAt: 0.4, attackGap: 0.02, fumble: 0.02, dashDodge: true },
+  low: { level: "low", reaction: 0.45, dodge: 0.35, aggression: 0.35, healAt: 0.2, attackGap: 0.25, fumble: 0.25, dashDodge: false, slip: 0.5 },
+  mid: { level: "mid", reaction: 0.25, dodge: 0.75, aggression: 0.6, healAt: 0.35, attackGap: 0.1, fumble: 0.1, dashDodge: true, slip: 0.2 },
+  high: { level: "high", reaction: 0.12, dodge: 0.92, aggression: 0.85, healAt: 0.4, attackGap: 0.02, fumble: 0.02, dashDodge: true, slip: 0.1 },
 };
 
 /** Deterministic per-bot random numbers (mulberry32). Never Math.random. */
