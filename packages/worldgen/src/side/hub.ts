@@ -126,6 +126,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   const edges: Edge[] = treeEdges.map(([a, c]) => ({ a, b: c, kind: "open" as const }));
   const usedKeys = new Set<string>();
   const placedDoors: GateSpec[] = [];
+  const exitDoors: { gate: GateSpec; doorRef: string }[] = [];
   // Key doors gate the main edge into the cell holding the key_door beat.
   for (const c of path) for (const m of c.beats) {
     if (m.beat.beat !== "key_door" && m.beat.beat !== "puzzle") continue;
@@ -137,6 +138,12 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       const o = hostPlan.doorOfBeat.get(m.index) ?? spec.objects.find((x) => x.id === m.beat.ref && x.type === "door");
       if (o?.gate && !hostPlan.doorOfBeat.has(m.index)) { gate = { kind: o.gate.kind, ref: o.gate.ref, n: o.gate.n }; doorRef = o.id; }
       else { const dp = keyDoorPlan(ctx, kit.content, hostPlan, m.index, m.beat, usedKeys); gate = dp.gate; doorRef = dp.doorRef; nook = dp.nook; }
+    }
+    // A spec door with the same gate as a forward exit belongs in front of that exit: on the main path it
+    // would lock the player out of the way to what opens it (for example a boss door before that boss's exit).
+    if (doorRef && plan.exits.some((x) => !x.back && x.gate && sameGate(gateSpec(x.gate)!, gate))) {
+      exitDoors.push({ gate, doorRef });
+      continue;
     }
     e.kind = "door"; e.gate = gate; e.doorRef = doorRef;
     placedDoors.push(gate);
@@ -212,8 +219,11 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   forward.forEach((e, k) => {
     let rect: { x: number; y: number; w: number; h: number };
     let anchor: { x: number; y: number };
-    if (goalSide === "T") {
-      const hx = gb.x0 + 4 + k * 5;
+    // One outer doorway per goal cell: further exits leave through their own roof shafts, so no two
+    // exits share a rect (the sim takes the first exit whose rect holds the player).
+    const exitSide = goalSide !== "T" && k > 0 ? "T" : goalSide;
+    if (exitSide === "T") {
+      const hx = gb.x0 + 4 + (goalSide === "T" ? k : k - 1) * 5;
       b.fill(hx, 0, 3, gb.top, Tile.Empty, 0);
       for (let y = 0; y < gb.floor; y++) b.set(hx + 1, y, Tile.Ladder);
       rect = { x: hx, y: 0, w: 3, h: 1 };
@@ -228,9 +238,16 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       keepClear.push({ x0: goalSide === "L" ? gb.x0 - 1 : gb.x1 - 8, x1: goalSide === "L" ? gb.x0 + 8 : gb.x1 + 1, y0: gb.floor - 8, y1: gb.floor });
     }
     const g = gateSpec(e.gate);
-    if (g && !placedDoors.some((p) => sameGate(p, g))) {
-      if (g.kind === "ability" && goalSide !== "T" && raisedSill(kit, g.ref, jEnd, goalSide === "L" ? gb.x0 : gb.x1 - 1, gb.floor)) { /* sill built */ }
-      else if (goalSide !== "T") kit.door(goalSide === "L" ? gb.x0 - 0.5 : gb.x1 + 0.5, gb.floor, g);
+    // A roof exit that is not the first carries its own gate (exitGateFor), so it needs a door only for a key.
+    const needDoor = exitSide !== "T" || goalSide === "T" || g?.kind === "key";
+    const own = g ? exitDoors.find((d) => sameGate(d.gate, g)) : undefined;
+    if (g && own && !placedDoors.some((p) => sameGate(p, g))) {
+      // The spec's own door for this gate stands at this exit (at the foot of its ladder for a roof exit).
+      kit.door(exitSide === "T" ? anchor.x : goalSide === "L" ? gb.x0 - 0.5 : gb.x1 + 0.5, gb.floor, g, {}, own.doorRef);
+      placedDoors.push(g);
+    } else if (g && needDoor && !placedDoors.some((p) => sameGate(p, g))) {
+      if (g.kind === "ability" && exitSide !== "T" && raisedSill(kit, g.ref, jEnd, goalSide === "L" ? gb.x0 : gb.x1 - 1, gb.floor)) { /* sill built */ }
+      else if (exitSide !== "T") kit.door(goalSide === "L" ? gb.x0 - 0.5 : gb.x1 + 0.5, gb.floor, g);
       else kit.door(anchor.x - 2.5, gb.floor, g);
       placedDoors.push(g);
     }
