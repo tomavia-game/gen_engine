@@ -4,6 +4,7 @@ import { setAnim } from "../entity";
 import type { Game } from "../game";
 import { centerY, halt, steer, walkSide } from "../ai/helpers";
 import { bossSpeed } from "./helpers";
+import { HIT_L, HIT_R } from "../world/collide";
 
 export type BossMove = (b: Entity, g: Game) => void;
 
@@ -79,7 +80,7 @@ export const BOSS_MOVES: Record<string, BossMove> = {
       : [[a.x + a.w * 0.25, a.y + a.h * 0.3], [a.x + a.w * 0.75, a.y + a.h * 0.3], [a.x + a.w * 0.75, a.y + a.h * 0.7], [a.x + a.w * 0.25, a.y + a.h * 0.7]];
     const i = (b.ai.patI ?? 0) % pts.length;
     const [tx, ty] = pts[i]!;
-    if (Math.hypot(tx! - b.x, g.side ? 0 : ty! - centerY(g, b)) < 0.5 || (g.side && b.hits)) b.ai.patI = i + 1;
+    if (Math.hypot(tx! - b.x, g.side ? 0 : ty! - centerY(g, b)) < 0.5 || (g.side && b.hits & (HIT_L | HIT_R))) b.ai.patI = i + 1;
     goTo(b, g, tx!, ty!, bossSpeed(b) * 0.7, 0.2);
   },
 };

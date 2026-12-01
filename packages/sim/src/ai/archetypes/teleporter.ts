@@ -73,7 +73,8 @@ export const teleporter: Archetype = {
           e.y = s.y;
           e.vx = e.vy = 0;
         }
-        setHidden(e, false, e.ai.contact);
+        // Harmless to touch until its strike resolves (it pops in beside the player).
+        setHidden(e, false, e.ai.st === "out" && s ? 0 : e.ai.contact);
         g.emit({ t: "move_fx", fx: "dash", id: e.id, x: e.x, y: e.y });
         if (e.ai.st === "away" || !s) {
           e.ai.st = "idle";
@@ -93,8 +94,9 @@ export const teleporter: Archetype = {
         tg.y = centerY(g, e);
         if (!tellReady(tg)) return;
         endTell(e, tg, 0.15);
-        strike(e, g, "circle", tg.x, tg.y, tg.r, 0, 0, e.dmg);
+        strike(e, g, "circle", tg.x, tg.y, tg.r, 0, 0, e.ai.contact);
         attackEvent(e, g, "blink_strike", 0);
+        e.dmg = e.ai.contact;
         setAnim(e, "attack");
         return recover(e, g, 0.55);
       }
