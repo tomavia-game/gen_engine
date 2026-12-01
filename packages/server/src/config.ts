@@ -1,0 +1,115 @@
+import { existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+
+/**
+ * Server configuration, read once from the environment.
+ *
+ * Everything that limits abuse or cost is configurable so an operator can
+ * tighten it without a code change.
+ */
+export interface Config {
+  storage: "local" | "aws";
+  /** "real" uses @gen/pipeline, "fake" the fixture pipeline, "auto" real when it is available. */
+  pipeline: "real" | "fake" | "auto";
+
+  /** Jobs one client IP may create per UTC day. */
+  maxJobsPerIpPerDay: number;
+  /** Global spend cap per UTC day in USD; new jobs are refused once reached. */
+  dailySpendCapUsd: number;
+  /** When set, POST /api/jobs must present it (body accessCode or x-access-code header). */
+  createAccessCode?: string;
+  maxPromptChars: number;
+  /** Comma-separated origins (or "*") allowed by CORS in the handler. Empty disables handler CORS. */
+  allowedOrigins: string[];
+  /** Use the leftmost X-Forwarded-For entry as the client IP (set when behind a trusted proxy). */
+  trustForwardedFor: boolean;
+
+  /** How long requestShots waits for the client, and how often it polls storage. */
+  shotsWaitMs: number;
+  shotsPollMs: number;
+
+  /** Local adapter: where data files live and where the library folder is. */
+  dataDir: string;
+  libraryDir: string;
+  /** Local adapter: absolute origin used to build file URLs (e.g. http://localhost:3000). */
+  publicBaseUrl: string;
+
+  /** AWS adapter. */
+  region: string;
+  tableName?: string;
+  bucketName?: string;
+  /** Public CDN origin, e.g. https://d123.cloudfront.net (no trailing slash). */
+  cdnBase?: string;
+  workerFunctionName?: string;
+
+  /** Passed through to the pipeline as PipelineHost.env. */
+  env: Record<string, string | undefined>;
+}
+
+type Env = Record<string, string | undefined>;
+
+function num(env: Env, key: string, fallback: number): number {
+  const raw = env[key];
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) throw new Error(`Config ${key} must be a non-negative number, got "${raw}"`);
+  return n;
+}
+
+function bool(env: Env, key: string, fallback: boolean): boolean {
+  const raw = env[key]?.trim().toLowerCase();
+  if (!raw) return fallback;
+  return raw === "1" || raw === "true" || raw === "yes";
+}
+
+/** Walks up from `start` to the directory holding pnpm-workspace.yaml, or returns `start`. */
+export function findRepoRoot(start = process.cwd()): string {
+  let dir = resolve(start);
+  for (;;) {
+    if (existsSync(join(dir, "pnpm-workspace.yaml"))) return dir;
+    const up = dirname(dir);
+    if (up === dir) return resolve(start);
+    dir = up;
+  }
+}
+
+export function loadConfig(env: Env = process.env): Config {
+  const storage = (env.STORAGE ?? "local").trim();
+  if (storage !== "local" && storage !== "aws") throw new Error(`STORAGE must be "local" or "aws", got "${storage}"`);
+  const pipeline = (env.PIPELINE ?? "auto").trim();
+  if (pipeline !== "real" && pipeline !== "fake" && pipeline !== "auto") {
+    throw new Error(`PIPELINE must be "real", "fake" or "auto", got "${pipeline}"`);
+  }
+  const root = storage === "local" ? findRepoRoot() : process.cwd();
+  const port = env.PORT?.trim() || "3000";
+  const cfg: Config = {
+    storage,
+    pipeline,
+    maxJobsPerIpPerDay: num(env, "MAX_JOBS_PER_IP_PER_DAY", 8),
+    dailySpendCapUsd: num(env, "DAILY_SPEND_CAP_USD", 20),
+    createAccessCode: env.CREATE_ACCESS_CODE?.trim() || undefined,
+    maxPromptChars: num(env, "MAX_PROMPT_CHARS", 600),
+    allowedOrigins: (env.ALLOWED_ORIGIN ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    trustForwardedFor: bool(env, "TRUST_FORWARDED_FOR", storage === "local"),
+    shotsWaitMs: num(env, "SHOTS_WAIT_MS", 25_000),
+    shotsPollMs: num(env, "SHOTS_POLL_MS", 1_000),
+    dataDir: resolve(env.DATA_DIR?.trim() || join(root, ".data")),
+    libraryDir: resolve(env.LIBRARY_DIR?.trim() || join(root, "library")),
+    publicBaseUrl: (env.PUBLIC_BASE_URL?.trim() || `http://localhost:${port}`).replace(/\/+$/, ""),
+    region: env.AWS_REGION?.trim() || "us-east-1",
+    tableName: env.TABLE_NAME?.trim() || undefined,
+    bucketName: env.BUCKET_NAME?.trim() || undefined,
+    cdnBase: env.CDN_BASE?.trim().replace(/\/+$/, "") || undefined,
+    workerFunctionName: env.WORKER_FUNCTION_NAME?.trim() || undefined,
+    env,
+  };
+  if (storage === "aws") {
+    for (const key of ["tableName", "bucketName", "cdnBase"] as const) {
+      if (!cfg[key]) throw new Error(`STORAGE=aws needs ${key === "tableName" ? "TABLE_NAME" : key === "bucketName" ? "BUCKET_NAME" : "CDN_BASE"}`);
+    }
+  }
+  return cfg;
+}

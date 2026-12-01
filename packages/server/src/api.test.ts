@@ -1,0 +1,247 @@
+import { describe, expect, it } from "vitest";
+import type { GameBundle, GameRecord, Job } from "@gen/spec";
+import { makeTestServer, pollJob, req } from "./testing";
+import { FAILED_MESSAGE } from "./jobs/run";
+import { spentTodayUsd } from "./guards";
+
+const SHOT = "data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==";
+
+async function body<T>(res: Response): Promise<T> {
+  return (await res.json()) as T;
+}
+
+/** Strips the test origin so handler URLs can be fetched back through the handler. */
+const pathOf = (url: string) => new URL(url).pathname;
+
+describe("full flow", () => {
+  it("creates, starts, polls, takes shots, finishes, publishes and serves the game", async () => {
+    const { handler, deps } = makeTestServer();
+
+    const created = await handler(req("POST", "/api/jobs", { prompt: "a fox who delivers letters at night" }));
+    expect(created.status).toBe(201);
+    const { job: j0 } = await body<{ job: Job }>(created);
+    expect(j0.status).toBe("questions");
+    expect(j0.questions?.length).toBeGreaterThan(0);
+    expect(j0.editToken).toBeUndefined();
+    expect(j0.stages.find((s) => s.id === "intake")?.status).toBe("done");
+    expect(JSON.stringify(j0)).not.toContain("203.0.113.7");
+
+    const started = await handler(req("POST", `/api/jobs/${j0.id}/start`, { answers: { view: "top" } }));
+    expect(started.status).toBe(200);
+    const { job: j1 } = await body<{ job: Job }>(started);
+    expect(j1.status).toBe("running");
+    expect(j1.answers).toEqual({ view: "top", length: "standard" });
+    const token = j1.editToken!;
+    expect(token).toMatch(/^[A-Za-z0-9_-]{20,}$/);
+
+    const waiting = await pollJob(handler, j0.id, (j) => j.status === "needs_shots");
+    expect(waiting.draftBundleUrl).toMatch(/^http:\/\/test\.local\/api\/files\/games\/.+\/bundle\.json$/);
+    expect(waiting.reveal.title).toBe("The Last Lantern Route");
+    expect(waiting.editToken).toBeUndefined();
+
+    const draft = await handler(req("GET", pathOf(waiting.draftBundleUrl!)));
+    expect(draft.status).toBe(200);
+    expect(draft.headers.get("access-control-allow-origin")).toBe("*");
+    const bundle = await body<GameBundle>(draft);
+    expect(bundle.spec.meta.view).toBe("top");
+
+    const shots = await handler(req("POST", `/api/jobs/${j0.id}/shots`, { shots: [{ label: "start", dataUrl: SHOT }] }));
+    expect(shots.status).toBe(200);
+
+    const done = await pollJob(handler, j0.id, (j) => j.status === "done" || j.status === "failed");
+    expect(done.status).toBe("done");
+    expect(done.pct).toBe(100);
+    expect(done.gameId).toBeTruthy();
+    expect(done.draftBundleUrl).toBeUndefined();
+    expect(done.stages.find((s) => s.id === "verify")?.note).toBe("1 screenshots judged");
+    expect(done.stages.find((s) => s.id === "repair")?.status).toBe("skipped");
+    expect(done.cost!.usd).toBeCloseTo(0.001 + 0.1, 6);
+    expect(await spentTodayUsd(deps.storage)).toBeCloseTo(0.101, 6);
+
+    // Only the creator (holding the token) sees it on the job.
+    const mine = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": token })));
+    expect(mine.job.editToken).toBe(token);
+    const wrong = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}?editToken=nope`)));
+    expect(wrong.job.editToken).toBeUndefined();
+
+    const gameId = done.gameId!;
+    const g0 = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${gameId}`)));
+    expect(g0.game).toMatchObject({ id: gameId, published: false, version: 0, title: "The Last Lantern Route", view: "top" });
+    expect(g0.game.thumbUrl).toMatch(/\/api\/files\/games\/.+\/a\/[0-9a-f]{10}-titlecard\.png$/);
+    expect(Object.keys(g0.game).sort()).toEqual(
+      ["assetsUrl", "createdAt", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
+    );
+    const thumb = await handler(req("GET", pathOf(g0.game.thumbUrl)));
+    expect(thumb.headers.get("content-type")).toBe("image/png");
+
+    expect((await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games")))).games).toEqual([]);
+
+    // Publish: token required and checked.
+    expect((await handler(req("POST", `/api/games/${gameId}/publish`, {}))).status).toBe(401);
+    const forbidden = await handler(req("POST", `/api/games/${gameId}/publish`, { editToken: "wrong-token" }));
+    expect(forbidden.status).toBe(403);
+    expect(await body(forbidden)).toEqual({ error: expect.any(String), code: "forbidden" });
+
+    const pub = await body<{ game: GameRecord }>(await handler(req("POST", `/api/games/${gameId}/publish`, { editToken: token })));
+    expect(pub.game).toMatchObject({ published: true, version: 1 });
+    expect(pub.game.specUrl).toBe(`http://test.local/api/files/games/${gameId}/v1/bundle.json`);
+    const spec = await body<GameBundle>(await handler(req("GET", pathOf(pub.game.specUrl))));
+    expect(spec.spec.meta.title).toBe("The Last Lantern Route");
+    const assets = await handler(req("GET", pathOf(pub.game.assetsUrl)));
+    expect(assets.status).toBe(200);
+
+    const list = await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games?limit=5")));
+    expect(list.games.map((g) => g.id)).toEqual([gameId]);
+
+    const again = await body<{ game: GameRecord }>(
+      await handler(req("POST", `/api/games/${gameId}/publish`, {}, { "x-edit-token": token })),
+    );
+    expect(again.game.version).toBe(2);
+    // v1 stays where it was.
+    expect((await handler(req("GET", pathOf(pub.game.specUrl)))).status).toBe(200);
+  });
+
+  it("finishes without shots when the client never sends them", async () => {
+    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "50" });
+    const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "knight climbs a frozen mountain" })));
+    await handler(req("POST", `/api/jobs/${job.id}/start`, {}));
+    const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+    expect(done.status).toBe("done");
+    expect(done.reveal.title).toBe("Emberwake");
+    expect(done.stages.find((s) => s.id === "verify")?.note).toBe("Visual check skipped");
+  });
+
+  it("records intake refusals as failed jobs", async () => {
+    const { handler } = makeTestServer();
+    const res = await handler(req("POST", "/api/jobs", { prompt: "please refuse this one" }));
+    expect(res.status).toBe(201);
+    const { job } = await body<{ job: Job }>(res);
+    expect(job.status).toBe("failed");
+    expect(job.error).toMatch(/not something we can make/);
+    expect((await handler(req("POST", `/api/jobs/${job.id}/start`, {}))).status).toBe(409);
+  });
+
+  it("marks the job failed with a player-facing message when the pipeline throws", async () => {
+    const { handler } = makeTestServer();
+    const errors: unknown[] = [];
+    const orig = console.error;
+    console.error = (...a: unknown[]) => errors.push(a);
+    try {
+      const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "this game will explode" })));
+      await handler(req("POST", `/api/jobs/${job.id}/start`, {}));
+      const failed = await pollJob(handler, job.id, (j) => j.status === "failed" || j.status === "done");
+      expect(failed.status).toBe("failed");
+      expect(failed.error).toBe(FAILED_MESSAGE);
+      expect(failed.stages.find((s) => s.id === "brief")?.status).toBe("failed");
+      expect(errors.flat().map(String).join(" ")).toContain("exploded on purpose");
+    } finally {
+      console.error = orig;
+    }
+  });
+});
+
+describe("guards", () => {
+  it("limits jobs per IP per day", async () => {
+    const { handler } = makeTestServer({ MAX_JOBS_PER_IP_PER_DAY: "2" });
+    const make = (ip: string) => handler(req("POST", "/api/jobs", { prompt: "a tiny game" }, { "x-forwarded-for": ip }));
+    expect((await make("198.51.100.1")).status).toBe(201);
+    expect((await make("198.51.100.1")).status).toBe(201);
+    const third = await make("198.51.100.1");
+    expect(third.status).toBe(429);
+    expect((await body<{ code: string }>(third)).code).toBe("rate_limited");
+    expect((await make("198.51.100.2")).status).toBe(201);
+  });
+
+  it("refuses new jobs and starts once the daily spend cap is reached", async () => {
+    const { handler } = makeTestServer({ DAILY_SPEND_CAP_USD: "0.0015" });
+    const first = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "first game" })));
+    // Intake cost 0.001 so far: still under the cap.
+    const second = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "second game" })));
+    expect(second.job.status).toBe("questions");
+    // Now 0.002 spent: over the cap.
+    const third = await handler(req("POST", "/api/jobs", { prompt: "third game" }));
+    expect(third.status).toBe(503);
+    expect((await body<{ code: string }>(third)).code).toBe("budget_exhausted");
+    const start = await handler(req("POST", `/api/jobs/${first.job.id}/start`, {}));
+    expect(start.status).toBe(503);
+  });
+
+  it("requires the access code when configured", async () => {
+    const { handler } = makeTestServer({ CREATE_ACCESS_CODE: "letmein" });
+    expect((await handler(req("POST", "/api/jobs", { prompt: "a game" }))).status).toBe(401);
+    expect((await handler(req("POST", "/api/jobs", { prompt: "a game", accessCode: "nope" }))).status).toBe(401);
+    expect((await handler(req("POST", "/api/jobs", { prompt: "a game", accessCode: "letmein" }))).status).toBe(201);
+    expect((await handler(req("POST", "/api/jobs", { prompt: "a game" }, { "x-access-code": "letmein" }))).status).toBe(201);
+  });
+});
+
+describe("validation and errors", () => {
+  async function expectError(res: Response | Promise<Response>, status: number, code: string) {
+    const r = await res;
+    expect(r.status).toBe(status);
+    expect(r.headers.get("content-type")).toMatch(/application\/json/);
+    const b = await body<{ error: string; code: string }>(r);
+    expect(b.code).toBe(code);
+    expect(typeof b.error).toBe("string");
+  }
+
+  it("rejects bad input with JSON errors", async () => {
+    const { handler } = makeTestServer({ MAX_PROMPT_CHARS: "50" });
+    await expectError(handler(req("POST", "/api/jobs", "{not json")), 400, "invalid_json");
+    await expectError(handler(req("POST", "/api/jobs", "[1,2]")), 400, "invalid_json");
+    await expectError(handler(req("POST", "/api/jobs", {})), 400, "bad_request");
+    await expectError(handler(req("POST", "/api/jobs", { prompt: "  a " })), 400, "bad_request");
+    await expectError(handler(req("POST", "/api/jobs", { prompt: "x".repeat(51) })), 400, "bad_request");
+    await expectError(handler(req("POST", "/api/jobs", { prompt: "x".repeat(20_000) })), 413, "payload_too_large");
+    await expectError(handler(req("GET", "/api/jobs")), 405, "method_not_allowed");
+    await expectError(handler(req("GET", "/api/jobs/nope!")), 404, "not_found");
+    await expectError(handler(req("GET", "/api/jobs/abcdefgh12345678")), 404, "not_found");
+    await expectError(handler(req("GET", "/api/games/abcdefgh12345678")), 404, "not_found");
+    await expectError(handler(req("GET", "/api/games?limit=abc")), 400, "bad_request");
+    await expectError(handler(req("GET", "/api/games?limit=500")), 400, "bad_request");
+    await expectError(handler(req("GET", "/api/nothing")), 404, "not_found");
+    await expectError(handler(req("GET", "/api/files/../../etc/passwd")), 404, "not_found");
+    await expectError(handler(req("GET", "/api/files/%2e%2e/%2e%2e/etc/passwd")), 404, "not_found");
+
+    const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "a cave game" })));
+    await expectError(handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { colour: "red" } })), 400, "bad_request");
+    await expectError(handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { view: "diagonal" } })), 400, "bad_request");
+    await expectError(handler(req("POST", `/api/jobs/${job.id}/start`, { answers: "side" })), 400, "bad_request");
+    await expectError(handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [{ label: "x", dataUrl: SHOT }] })), 409, "conflict");
+
+    const ok = await handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { view: "side" } }));
+    expect(ok.status).toBe(200);
+    await expectError(handler(req("POST", `/api/jobs/${job.id}/start`, {})), 409, "conflict");
+
+    await pollJob(handler, job.id, (j) => j.status === "needs_shots");
+    await expectError(handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [] })), 400, "bad_request");
+    await expectError(handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [{ label: "x", dataUrl: "data:text/html;base64,AAAA" }] })), 400, "bad_request");
+    await expectError(
+      handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [{ label: "x", dataUrl: `data:image/webp;base64,${"A".repeat(400_000)}` }] })),
+      400,
+      "bad_request",
+    );
+    await expectError(
+      handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: Array.from({ length: 7 }, () => ({ label: "x", dataUrl: SHOT })) })),
+      400,
+      "bad_request",
+    );
+  });
+
+  it("answers CORS preflight and tags responses for the configured origin only", async () => {
+    const { handler } = makeTestServer({ ALLOWED_ORIGIN: "https://play.example" });
+    const pre = await handler(req("OPTIONS", "/api/jobs", undefined, { origin: "https://play.example" }));
+    expect(pre.status).toBe(204);
+    expect(pre.headers.get("access-control-allow-origin")).toBe("https://play.example");
+    expect(pre.headers.get("access-control-allow-headers")).toContain("x-edit-token");
+    const other = await handler(req("GET", "/api/games", undefined, { origin: "https://evil.example" }));
+    expect(other.headers.get("access-control-allow-origin")).toBeNull();
+    const err = await handler(req("GET", "/api/nothing", undefined, { origin: "https://play.example" }));
+    expect(err.headers.get("access-control-allow-origin")).toBe("https://play.example");
+  });
+
+  it("reports health", async () => {
+    const { handler } = makeTestServer();
+    expect(await body(await handler(req("GET", "/api/health")))).toEqual({ ok: true, storage: "local", pipeline: "fake" });
+  });
+});

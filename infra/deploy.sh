@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Deploys the gen_engine stack: build Lambda bundles, package, deploy, sync the
+# library, write non-secret outputs to infra/outputs.json.
+#
+# Required env:  ANTHROPIC_API_KEY, OPENAI_API_KEY (and AWS credentials)
+# Optional env:  STACK_NAME (gen-engine), AWS_REGION (us-east-1), ARTIFACT_BUCKET,
+#                SKIP_BUILD=1, and stack parameters by their env names:
+#                ALLOWED_ORIGIN, CREATE_ACCESS_CODE, MAX_JOBS_PER_IP_PER_DAY,
+#                DAILY_SPEND_CAP_USD, MAX_PROMPT_CHARS, MODEL_SMALL, MODEL_MID,
+#                MODEL_TOP, MODEL_IMAGE, MODEL_IMAGE_FAST, MAX_IMAGES_PER_GAME,
+#                MAX_USD_PER_GAME, PIPELINE_MODE, TRUST_FORWARDED_FOR
+# Parameters left unset keep their current stack value (or the template default).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+STACK_NAME="${STACK_NAME:-gen-engine}"
+export AWS_REGION="${AWS_REGION:-us-east-1}"
+export AWS_DEFAULT_REGION="$AWS_REGION"
+
+for var in ANTHROPIC_API_KEY OPENAI_API_KEY; do
+  if [[ -z "${!var:-}" ]]; then
+    echo "error: $var is not set" >&2
+    exit 1
+  fi
+done
+
+ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+ARTIFACT_BUCKET="${ARTIFACT_BUCKET:-gen-engine-artifacts-${ACCOUNT_ID}-${AWS_REGION}}"
+
+# 1. Artifact bucket for `cloudformation package` (private, expires old uploads).
+if ! aws s3api head-bucket --bucket "$ARTIFACT_BUCKET" 2>/dev/null; then
+  echo "Creating artifact bucket $ARTIFACT_BUCKET"
+  if [[ "$AWS_REGION" == "us-east-1" ]]; then
+    aws s3api create-bucket --bucket "$ARTIFACT_BUCKET" >/dev/null
+  else
+    aws s3api create-bucket --bucket "$ARTIFACT_BUCKET" \
+      --create-bucket-configuration "LocationConstraint=$AWS_REGION" >/dev/null
+  fi
+  aws s3api put-public-access-block --bucket "$ARTIFACT_BUCKET" --public-access-block-configuration \
+    BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+  aws s3api put-bucket-lifecycle-configuration --bucket "$ARTIFACT_BUCKET" --lifecycle-configuration \
+    '{"Rules":[{"ID":"expire-artifacts","Status":"Enabled","Filter":{"Prefix":""},"Expiration":{"Days":30}}]}'
+fi
+
+# 2. Lambda bundles (sharp for linux-x64 is installed next to them).
+if [[ "${SKIP_BUILD:-}" != "1" ]]; then
+  pnpm --filter @gen/server build:lambda
+fi
+for fn in api worker; do
+  [[ -f packages/server/dist/lambda/$fn/index.mjs ]] || { echo "error: missing bundle for $fn; run pnpm lambda:build" >&2; exit 1; }
+done
+
+# 3. Package and deploy.
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+aws cloudformation package \
+  --template-file infra/stack.yaml \
+  --s3-bucket "$ARTIFACT_BUCKET" \
+  --s3-prefix "$STACK_NAME" \
+  --output-template-file "$TMP/packaged.yaml" >/dev/null
+
+# Parameter overrides as Key=Value arguments. Unset or empty variables are skipped,
+# so the stack keeps its current value. (The CI runner is ephemeral and GitHub
+# masks secrets in logs; the CLI's JSON-file form for this flag varies by version.)
+PARAMS=()
+add_param() { # <ParameterKey> <ENV_NAME>
+  local value="${!2:-}"
+  if [[ -n "$value" ]]; then PARAMS+=("$1=$value"); fi
+}
+add_param AnthropicApiKey ANTHROPIC_API_KEY
+add_param OpenAIApiKey OPENAI_API_KEY
+add_param AllowedOrigin ALLOWED_ORIGIN
+add_param CreateAccessCode CREATE_ACCESS_CODE
+add_param MaxJobsPerIpPerDay MAX_JOBS_PER_IP_PER_DAY
+add_param DailySpendCapUsd DAILY_SPEND_CAP_USD
+add_param MaxPromptChars MAX_PROMPT_CHARS
+add_param ModelSmall MODEL_SMALL
+add_param ModelMid MODEL_MID
+add_param ModelTop MODEL_TOP
+add_param ModelImage MODEL_IMAGE
+add_param ModelImageFast MODEL_IMAGE_FAST
+add_param MaxImagesPerGame MAX_IMAGES_PER_GAME
+add_param MaxUsdPerGame MAX_USD_PER_GAME
+add_param PipelineMode PIPELINE_MODE
+add_param TrustForwardedFor TRUST_FORWARDED_FOR
+
+echo "Deploying stack $STACK_NAME in $AWS_REGION"
+aws cloudformation deploy \
+  --template-file "$TMP/packaged.yaml" \
+  --stack-name "$STACK_NAME" \
+  --capabilities CAPABILITY_IAM \
+  --no-fail-on-empty-changeset \
+  --parameter-overrides "${PARAMS[@]}" \
+  --tags project=gen-engine
+
+output() {
+  aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+    --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
+}
+BUCKET="$(output BucketName)"
+
+# 4. Library: files are immutable (new art gets new names); the manifest is short-lived.
+if [[ -d library ]]; then
+  echo "Syncing library/ to s3://$BUCKET/lib/"
+  aws s3 sync library/ "s3://$BUCKET/lib/" \
+    --exclude "_spike/*" --exclude "manifest.json" --exclude ".*" --exclude "*/.*" \
+    --cache-control "public, max-age=31536000, immutable" \
+    --only-show-errors
+  if [[ -f library/manifest.json ]]; then
+    aws s3 cp library/manifest.json "s3://$BUCKET/lib/manifest.json" \
+      --cache-control "public, max-age=60" --content-type application/json --only-show-errors
+  fi
+fi
+
+# 5. Non-secret outputs for the web app and humans.
+aws cloudformation describe-stacks --stack-name "$STACK_NAME" --output json \
+  | jq --arg region "$AWS_REGION" --arg stack "$STACK_NAME" '
+      (.Stacks[0].Outputs | map({key: .OutputKey, value: .OutputValue}) | from_entries) as $o
+      | {
+          stack: $stack,
+          region: $region,
+          apiUrl: $o.ApiUrl,
+          cdnBase: ("https://" + $o.CdnDomain),
+          cdnDomain: $o.CdnDomain,
+          distributionId: $o.DistributionId,
+          bucket: $o.BucketName,
+          table: $o.TableName,
+          apiFunction: $o.ApiFunctionName,
+          workerFunction: $o.WorkerFunctionName
+        }' > infra/outputs.json
+
+echo "Wrote infra/outputs.json:"
+cat infra/outputs.json

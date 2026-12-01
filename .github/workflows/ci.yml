@@ -1,8 +1,40 @@
 name: ci
+
 on:
-  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  noop:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - run: echo "placeholder until v1 lands"
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      # Catches bundling problems before a deploy does (sharp is installed only by the deploy build).
+      - name: Bundle Lambdas
+        run: pnpm lambda:build
+        env:
+          SKIP_SHARP: "1"

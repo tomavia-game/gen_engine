@@ -1,0 +1,518 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  gen_engine backend: API and worker Lambdas, DynamoDB single table, private S3
+  bucket served through CloudFront. Deployed by infra/deploy.sh (packaged with
+  `aws cloudformation package`, so Code paths below are local directories).
+
+Parameters:
+  AnthropicApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Anthropic API key for the pipeline (passed to both functions as an environment variable).
+  OpenAIApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: OpenAI API key for moderation, images and fallback text models.
+  ModelSmall:
+    Type: String
+    Default: anthropic:claude-haiku-5-5
+    Description: '"<provider>:<model id>" for small jobs (intake, tables, visual check).'
+  ModelMid:
+    Type: String
+    Default: anthropic:claude-sonnet-5-5
+    Description: '"<provider>:<model id>" for skeleton, fill and repair.'
+  ModelTop:
+    Type: String
+    Default: anthropic:claude-opus-5-5
+    Description: '"<provider>:<model id>" for the design brief.'
+  ModelImage:
+    Type: String
+    Default: gpt-image-2.6-sunburst
+    Description: OpenAI image model for consistent characters and title cards.
+  ModelImageFast:
+    Type: String
+    Default: gpt-image-2.6-flare
+    Description: OpenAI image model for quick images.
+  MaxImagesPerGame:
+    Type: Number
+    Default: 6
+    MinValue: 0
+  MaxUsdPerGame:
+    Type: Number
+    Default: 1
+    MinValue: 0
+  MaxJobsPerIpPerDay:
+    Type: Number
+    Default: 8
+    MinValue: 0
+  DailySpendCapUsd:
+    Type: Number
+    Default: 20
+    MinValue: 0
+  CreateAccessCode:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: When non-empty, creating a job requires this code.
+  MaxPromptChars:
+    Type: Number
+    Default: 600
+    MinValue: 20
+    MaxValue: 4000
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Origin allowed to call the function URL from a browser (for example https://gen-engine.vercel.app), or *.
+  TrustForwardedFor:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: >-
+      Use the leftmost X-Forwarded-For entry as the client IP. Needed when the web
+      app proxies /api/* (otherwise every user shares the proxy's IP); it can be
+      spoofed by direct callers, which the spend cap still bounds.
+  PipelineMode:
+    Type: String
+    Default: real
+    AllowedValues: [real, fake, auto]
+    Description: real uses @gen/pipeline, fake the fixture pipeline (smoke tests without model spend).
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 180, 365]
+
+Resources:
+  # ---------------------------------------------------------------- storage
+
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncompleteUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${Bucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt Bucket.Arn
+              - !Sub "${Bucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: gsi1pk
+          AttributeType: S
+        - AttributeName: gsi1sk
+          AttributeType: N
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        # Published games, newest first (GET /api/games).
+        - IndexName: gsi1
+          KeySchema:
+            - AttributeName: gsi1pk
+              KeyType: HASH
+            - AttributeName: gsi1sk
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  # ---------------------------------------------------------------- CDN
+
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Objects carry their own Cache-Control: versioned and content-addressed keys
+  # are uploaded with "max-age=31536000, immutable", so this policy honours the
+  # origin header and only bounds it.
+  ImmutableCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub "${AWS::StackName}-immutable"
+        Comment: Honour origin Cache-Control; one year for versioned keys.
+        MinTTL: 0
+        DefaultTTL: 86400
+        MaxTTL: 31536000
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+
+  # The library manifest is replaced in place on every library sync.
+  ManifestCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub "${AWS::StackName}-manifest"
+        Comment: Short TTL for lib/manifest.json.
+        MinTTL: 0
+        DefaultTTL: 60
+        MaxTTL: 60
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+
+  # Lets the play page (another origin) load images into WebGL/canvas and fetch JSON.
+  CorsHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-cors"
+        Comment: Cross-origin image and JSON loads.
+        CorsConfig:
+          AccessControlAllowCredentials: false
+          AccessControlAllowHeaders:
+            Items: ["*"]
+          AccessControlAllowMethods:
+            Items: [GET, HEAD, OPTIONS]
+          AccessControlAllowOrigins:
+            Items: ["*"]
+          AccessControlMaxAgeSec: 86400
+          OriginOverride: true
+        CustomHeadersConfig:
+          Items:
+            - Header: Cross-Origin-Resource-Policy
+              Value: cross-origin
+              Override: true
+        SecurityHeadersConfig:
+          ContentTypeOptions:
+            Override: true
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "${AWS::StackName} library, game bundles and assets"
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: bucket
+            DomainName: !GetAtt Bucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: bucket
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD, OPTIONS]
+          Compress: true
+          CachePolicyId: !Ref ImmutableCachePolicy
+          ResponseHeadersPolicyId: !Ref CorsHeadersPolicy
+        CacheBehaviors:
+          - PathPattern: lib/manifest.json
+            TargetOriginId: bucket
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachedMethods: [GET, HEAD, OPTIONS]
+            Compress: true
+            CachePolicyId: !Ref ManifestCachePolicy
+            ResponseHeadersPolicyId: !Ref CorsHeadersPolicy
+
+  # ---------------------------------------------------------------- functions
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/gen-engine/${AWS::StackName}/api"
+      RetentionInDays: !Ref LogRetentionDays
+
+  WorkerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/gen-engine/${AWS::StackName}/worker"
+      RetentionInDays: !Ref LogRetentionDays
+
+  ApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: api
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub "${ApiLogGroup.Arn}"
+              - Sid: Table
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:Query
+                  - dynamodb:DeleteItem
+                Resource:
+                  - !GetAtt Table.Arn
+                  - !Sub "${Table.Arn}/index/gsi1"
+              # Publish copies games/<id>/draft/... to games/<id>/v<n>/...
+              - Sid: GameObjects
+                Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource: !Sub "${Bucket.Arn}/games/*"
+              # Intake may read the library manifest.
+              - Sid: LibraryRead
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${Bucket.Arn}/lib/*"
+              # Without ListBucket a missing key reads as AccessDenied instead of NoSuchKey.
+              - Sid: List
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Bucket.Arn
+              - Sid: StartWorker
+                Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt WorkerFunction.Arn
+
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: worker
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub "${WorkerLogGroup.Arn}"
+              - Sid: Table
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:Query
+                  - dynamodb:DeleteItem
+                Resource: !GetAtt Table.Arn
+              # Drafts and per-game assets; lib/* write is for adding generated assets to the library.
+              - Sid: Objects
+                Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource:
+                  - !Sub "${Bucket.Arn}/games/*"
+                  - !Sub "${Bucket.Arn}/lib/*"
+              - Sid: List
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Bucket.Arn
+
+  WorkerFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: gen_engine pipeline worker (async invoke with { jobId }).
+      Runtime: nodejs22.x
+      Architectures: [x86_64]
+      Handler: index.handler
+      Code: ../packages/server/dist/lambda/worker
+      Role: !GetAtt WorkerRole.Arn
+      MemorySize: 3008
+      Timeout: 600
+      EphemeralStorage:
+        Size: 1024
+      LoggingConfig:
+        LogGroup: !Ref WorkerLogGroup
+        LogFormat: Text
+      Environment:
+        Variables:
+          NODE_OPTIONS: --enable-source-maps
+          STORAGE: aws
+          PIPELINE: !Ref PipelineMode
+          TABLE_NAME: !Ref Table
+          BUCKET_NAME: !Ref Bucket
+          CDN_BASE: !Sub "https://${Distribution.DomainName}"
+          ANTHROPIC_API_KEY: !Ref AnthropicApiKey
+          OPENAI_API_KEY: !Ref OpenAIApiKey
+          MODEL_SMALL: !Ref ModelSmall
+          MODEL_MID: !Ref ModelMid
+          MODEL_TOP: !Ref ModelTop
+          MODEL_IMAGE: !Ref ModelImage
+          MODEL_IMAGE_FAST: !Ref ModelImageFast
+          MAX_IMAGES_PER_GAME: !Ref MaxImagesPerGame
+          MAX_USD_PER_GAME: !Ref MaxUsdPerGame
+          DAILY_SPEND_CAP_USD: !Ref DailySpendCapUsd
+
+  # A failed run is recorded on the job; retrying would pay for a second run.
+  WorkerInvokeConfig:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties:
+      FunctionName: !Ref WorkerFunction
+      Qualifier: $LATEST
+      MaximumRetryAttempts: 0
+      MaximumEventAgeInSeconds: 300
+
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: gen_engine HTTP API (function URL).
+      Runtime: nodejs22.x
+      Architectures: [x86_64]
+      Handler: index.handler
+      Code: ../packages/server/dist/lambda/api
+      Role: !GetAtt ApiRole.Arn
+      # Intake runs inline (moderation plus one small model call).
+      MemorySize: 1024
+      Timeout: 30
+      LoggingConfig:
+        LogGroup: !Ref ApiLogGroup
+        LogFormat: Text
+      Environment:
+        Variables:
+          NODE_OPTIONS: --enable-source-maps
+          STORAGE: aws
+          PIPELINE: !Ref PipelineMode
+          TABLE_NAME: !Ref Table
+          BUCKET_NAME: !Ref Bucket
+          CDN_BASE: !Sub "https://${Distribution.DomainName}"
+          WORKER_FUNCTION_NAME: !Ref WorkerFunction
+          ANTHROPIC_API_KEY: !Ref AnthropicApiKey
+          OPENAI_API_KEY: !Ref OpenAIApiKey
+          MODEL_SMALL: !Ref ModelSmall
+          MODEL_MID: !Ref ModelMid
+          MODEL_TOP: !Ref ModelTop
+          MAX_JOBS_PER_IP_PER_DAY: !Ref MaxJobsPerIpPerDay
+          DAILY_SPEND_CAP_USD: !Ref DailySpendCapUsd
+          CREATE_ACCESS_CODE: !Ref CreateAccessCode
+          MAX_PROMPT_CHARS: !Ref MaxPromptChars
+          TRUST_FORWARDED_FOR: !Ref TrustForwardedFor
+          # CORS is answered by the function URL configuration below, so the
+          # handler's own CORS (ALLOWED_ORIGIN) stays off to avoid duplicate headers.
+
+  ApiUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt ApiFunction.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST]
+        AllowHeaders: [content-type, x-edit-token, x-access-code]
+        MaxAge: 600
+
+  # Public function URLs need both permissions (InvokeFunctionUrl, and since
+  # October 2025 InvokeFunction restricted to calls made through the URL).
+  ApiUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  ApiUrlInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  ApiUrl:
+    Description: Function URL of the API (rewrite /api/* here from the web app).
+    Value: !GetAtt ApiUrl.FunctionUrl
+  CdnDomain:
+    Description: CloudFront domain for the library, bundles and assets.
+    Value: !GetAtt Distribution.DomainName
+  DistributionId:
+    Value: !Ref Distribution
+  BucketName:
+    Value: !Ref Bucket
+  TableName:
+    Value: !Ref Table
+  ApiFunctionName:
+    Value: !Ref ApiFunction
+  WorkerFunctionName:
+    Value: !Ref WorkerFunction

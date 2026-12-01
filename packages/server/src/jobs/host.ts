@@ -1,0 +1,132 @@
+import type { GameBundle, JobCost, PipelineHost, ProgressUpdate, Shot, StageId } from "@gen/spec";
+import type { ServerDeps } from "../deps";
+import { recordSpend } from "../guards";
+import { assetKey, draftKeys } from "../keys";
+import { IMMUTABLE, type StoredJob } from "../storage/types";
+import { sleep } from "../util";
+
+export const ZERO_COST: JobCost = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
+
+export function addCost(a: JobCost | undefined, b: JobCost | undefined): JobCost {
+  const x = a ?? ZERO_COST;
+  const y = b ?? ZERO_COST;
+  return { usd: x.usd + y.usd, tokensIn: x.tokensIn + y.tokensIn, tokensOut: x.tokensOut + y.tokensOut, images: x.images + y.images };
+}
+
+/** Writes the draft bundle and its resolved assets; returns their keys. */
+export async function writeDraft(deps: ServerDeps, gameId: string, bundle: GameBundle) {
+  const bytes = new TextEncoder().encode(JSON.stringify(bundle));
+  const keys = draftKeys(gameId, bytes);
+  const json = { contentType: "application/json", cacheControl: IMMUTABLE };
+  await deps.storage.putFile(keys.bundle, bytes, json);
+  await deps.storage.putFile(keys.assets, new TextEncoder().encode(JSON.stringify(bundle.assets)), json);
+  return keys;
+}
+
+/**
+ * PipelineHost for one job. Holds the job in memory and is its only writer
+ * while the pipeline runs, so writes are plain puts serialised through a queue.
+ *
+ * Cost contract assumed here: ProgressUpdate.cost and PipelineOutput.cost are
+ * the pipeline's cumulative cost so far (intake excluded). The job's cost is
+ * intake cost plus that; the daily spend counter receives the deltas.
+ */
+export class JobHost implements PipelineHost {
+  readonly env: Record<string, string | undefined>;
+  readonly cdnBase: string;
+  private queue: Promise<unknown> = Promise.resolve();
+  private stageStart = new Map<StageId, number>();
+  private pipelineCost: JobCost = ZERO_COST;
+  private intakeCost: JobCost;
+
+  constructor(
+    private deps: ServerDeps,
+    public job: StoredJob,
+    private gameId: string,
+  ) {
+    this.env = deps.config.env;
+    this.cdnBase = deps.storage.libraryBase();
+    this.intakeCost = job.cost ?? ZERO_COST;
+  }
+
+  /** Applies a change to the in-memory job and persists it, in order. */
+  update(mutate: (job: StoredJob) => void): Promise<void> {
+    const run = async () => {
+      mutate(this.job);
+      this.job.updatedAt = Date.now();
+      await this.deps.storage.putJob(this.job);
+    };
+    const next = this.queue.then(run, run);
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  loadLibrary() {
+    return this.deps.storage.loadLibrary();
+  }
+
+  async putAsset(gameId: string, name: string, bytes: Uint8Array, contentType: string): Promise<string> {
+    const key = assetKey(gameId, name, bytes, contentType);
+    await this.deps.storage.putFile(key, bytes, { contentType, cacheControl: IMMUTABLE });
+    return this.deps.storage.publicUrl(key);
+  }
+
+  /** Records cumulative pipeline cost, charging only the increase to today's spend. */
+  async setPipelineCost(cost: JobCost): Promise<void> {
+    const delta = cost.usd - this.pipelineCost.usd;
+    this.pipelineCost = cost;
+    if (delta > 0) await recordSpend(this.deps.storage, delta);
+  }
+
+  get totalCost(): JobCost {
+    return addCost(this.intakeCost, this.pipelineCost);
+  }
+
+  async progress(u: ProgressUpdate): Promise<void> {
+    if (u.cost) await this.setPipelineCost(u.cost);
+    const now = Date.now();
+    if (u.status === "running" && !this.stageStart.has(u.stage)) this.stageStart.set(u.stage, now);
+    await this.update((job) => {
+      const stage = job.stages.find((s) => s.id === u.stage);
+      if (stage) {
+        stage.status = u.status;
+        if (u.note !== undefined) stage.note = u.note;
+        const started = this.stageStart.get(u.stage);
+        if ((u.status === "done" || u.status === "failed") && started !== undefined) stage.ms = now - started;
+      }
+      job.pct = Math.max(job.pct, Math.min(100, Math.max(0, Math.round(u.pct))));
+      if (u.reveal) job.reveal = { ...job.reveal, ...u.reveal };
+      job.cost = this.totalCost;
+    });
+  }
+
+  async requestShots(bundle: GameBundle): Promise<Shot[] | null> {
+    const { storage, config } = this.deps;
+    const keys = await writeDraft(this.deps, this.gameId, bundle);
+    await storage.deleteShots(this.job.id);
+    await this.update((job) => {
+      job.status = "needs_shots";
+      job.draftBundleUrl = storage.publicUrl(keys.bundle);
+    });
+    let shots: Shot[] | null = null;
+    const deadline = Date.now() + config.shotsWaitMs;
+    for (;;) {
+      shots = await storage.getShots(this.job.id);
+      if (shots && shots.length > 0) break;
+      const left = deadline - Date.now();
+      if (left <= 0) break;
+      await sleep(Math.min(config.shotsPollMs, left));
+    }
+    await this.update((job) => {
+      job.status = "running";
+      delete job.draftBundleUrl;
+    });
+    if (shots) await storage.deleteShots(this.job.id);
+    return shots && shots.length > 0 ? shots : null;
+  }
+
+  /** Waits for queued writes. */
+  flush(): Promise<unknown> {
+    return this.queue;
+  }
+}
