@@ -1,0 +1,5640 @@
+{
+ "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T16:27:18.979Z",
+ "intake": {
+  "ok": true,
+  "summary": "Ride a horse across an open fantasy kingdom, taking jobs from village folk, then climb the mountain to face a dragon.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic"
+   },
+   {
+    "id": "combat",
+    "text": "How should your hero fight the dragon and the bandits on the road?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close with a sword",
+      "hint": "Strike and dodge at short range."
+     },
+     {
+      "id": "ranged",
+      "label": "From afar with a bow",
+      "hint": "Keep your distance and aim your shots."
+     },
+     {
+      "id": "mixed",
+      "label": "A sword and a bow",
+      "hint": "Close strikes plus a ranged option for variety."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger on the road?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New gear and moves",
+      "hint": "Find items that unlock new paths and powers."
+     },
+     {
+      "id": "gear",
+      "label": "Coins for better gear",
+      "hint": "Earn coins from jobs and buy upgrades."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up power-ups",
+      "hint": "Pick a new power-up each time you level up."
+     }
+    ],
+    "default": "abilities"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8901,
+   "tokensOut": 729,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "open_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "open_adventure",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:432:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:133:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:226:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:223:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Ride to Greyspire",
+   "tagline": "Ride your horse between villages, do jobs for the people, then slay the dragon Scorchwing.",
+   "synopsis": "You are Sir Wren, a young knight on horseback, sent by Mayor Hilde to protect the kingdom's roads. Ride between villages, take jobs, and fight bandits and beasts with your sword and bow. Earn the Dragonscale Shield, then block Scorchwing's fire and defeat it in Dragon Roost.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Bright, brave and sunny, with wide open country and a heroic sense of adventure.",
+   "minutes": 25,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Ride to a marked village, take a job, fight bandits and beasts with sword and bow, and earn gear that opens the next road.",
+   "fantasy": "You are a young knight on horseback, the hero every village in the kingdom calls for help.",
+   "twist": "The dragon's fireballs can be thrown back at it with the Dragonscale Shield the villagers help you forge.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "The hero rides a horse between villages across at least four open districts.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The world has at least five regions, ending in the Dragon Roost.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_min_quests_5",
+     "text": "Villagers give jobs: at least five quests from the people of the kingdom.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least four villagers to meet, including a mayor, a smith, a farmer and a ranger.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You fight with a sword and a bow.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_shield_block",
+     "text": "The Dragonscale Shield grants shield block to reflect dragon fire.",
+     "check": "has_ability",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_scorchwing",
+     "text": "Scorchwing the dragon is fought in three phases on Greyspire.",
+     "check": "boss_min_phases",
+     "ref": "scorchwing",
+     "n": 3
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "serene",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Sir Wren",
+   "look": {
+    "tags": "young human knight, light blue tabard over silver mail, red cape, short sword, brown hair in a braid"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "squire_sword",
+   "secondary": "",
+   "special": "",
+   "items": [
+    {
+     "item": "apple_pie",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "squire_sword",
+    "name": "Squire Sword",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short steel sword, silver blade, brown leather grip, pale arc swing"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "hunter_bow",
+    "name": "Hunter Bow",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "curved wooden bow, green string, brown arrows with white feathers"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "arrow_bundle",
+    "mag": 2
+   }
+  ],
+  "enemies": [
+   {
+    "id": "road_bandit",
+    "name": "Road Bandit",
+    "archetype": "chaser",
+    "look": {
+     "tags": "masked human bandit, brown leather vest, grey hood, wooden club"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     }
+    ],
+    "behavior": "",
+    "faction": "thornwood_bandits"
+   },
+   {
+    "id": "bandit_archer",
+    "name": "Bandit Archer",
+    "archetype": "shooter",
+    "look": {
+     "tags": "hooded bandit archer, green cloak, short bow, crouching behind hay"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "apple_pie",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "thornwood_bandits"
+   },
+   {
+    "id": "thorn_boar",
+    "name": "Thorn Boar",
+    "archetype": "charger",
+    "look": {
+     "tags": "bristly brown boar, thorny back spikes, white tusks, stocky"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "apple_pie",
+      "chance": 0.25
+     },
+     {
+      "item": "gold_crowns",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "storm_crow",
+    "name": "Storm Crow",
+    "archetype": "flyer",
+    "look": {
+     "tags": "large black crow, wide wings, grey-blue sheen, sharp yellow beak"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 3,
+    "element": "electric",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rock_lurker",
+    "name": "Rock Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "grey lizard shaped like a boulder, rough stone skin, orange eyes"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "apple_pie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "roost_guard",
+    "name": "Roost Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "cultist in red plate armour, horned helmet, heavy broad blade, black cloak"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "apple_pie",
+      "chance": 0.3
+     },
+     {
+      "item": "gold_crowns",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ember_imp",
+    "name": "Ember Imp",
+    "archetype": "lobber",
+    "look": {
+     "tags": "small red fire imp, horns, glowing orange belly, holds burning coals"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "apple_pie",
+      "chance": 0.3
+     },
+     {
+      "item": "gold_crowns",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "scorchwing",
+    "name": "Scorchwing",
+    "title": "Terror of Greyspire",
+    "look": {
+     "tags": "huge red dragon, black horns, glowing orange chest, leathery wings, golden eyes",
+     "scale": 2
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Block my fireballs just as they hit you. They fly back at me!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 2,
+        "element": "fire",
+        "minion": "ember_imp"
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "fire",
+        "minion": "ember_imp"
+       }
+      ],
+      "bark": "My Ember Pylons keep me safe. Shoot them with your bow!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "I leap where you stand. Run when my shadow grows!"
+     }
+    ],
+    "intro": "I am Scorchwing! My fire burns the kingdom. Raise your shield when my fireballs come, and I will burn myself!",
+    "defeat": "The fire is out. Scorchwing falls, and the kingdom is safe. Ride home, Sir Wren!",
+    "drops": [
+     {
+      "item": "heart_charm",
+      "chance": 1
+     },
+     {
+      "item": "gold_crowns",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "mayor_hilde",
+    "name": "Mayor Hilde",
+    "role": "main quest giver",
+    "look": {
+     "tags": "middle-aged woman, green mayor's sash over a brown dress, grey bun, brass bell pin, kind face"
+    },
+    "bible": {
+     "personality": "Brisk, kind and organized. Secretly afraid that Scorchwing will burn Meadowbrook next.",
+     "voice": "Short, clear orders. Warm last line. Calls the player 'Sir Wren' or 'my knight'.",
+     "wants": "Stop Scorchwing before it burns Meadowbrook, and see Sir Wren prove herself."
+    },
+    "dialogue": "mayor_hilde_talk",
+    "shop": [],
+    "region": "meadowbrook",
+    "at": "town_hall",
+    "faction": "meadowbrook_folk"
+   },
+   {
+    "id": "smith_brann",
+    "name": "Smith Brann",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "broad bearded blacksmith, leather apron, soot-black arms, red beard, big hammer"
+    },
+    "bible": {
+     "personality": "Loud, proud and generous. Loves his craft and brags about it.",
+     "voice": "Booming and cheerful. Uses exclamations after giving the facts. Calls the player 'young knight'.",
+     "wants": "Forge a shield that beats dragon fire. Needs a Dragon Scale to do it."
+    },
+    "dialogue": "smith_brann_talk",
+    "shop": [
+     {
+      "item": "apple_pie",
+      "price": 20
+     },
+     {
+      "item": "heart_charm",
+      "price": 400
+     }
+    ],
+    "region": "meadowbrook",
+    "at": "branns_forge",
+    "faction": "meadowbrook_folk"
+   },
+   {
+    "id": "farmer_oswin",
+    "name": "Farmer Oswin",
+    "role": "second quest giver",
+    "look": {
+     "tags": "thin farmer, straw hat, patched green overalls, pitchfork, worried eyes"
+    },
+    "bible": {
+     "personality": "Anxious but honest. Tired of bandit raids on his fields.",
+     "voice": "Quick, worried sentences. Gives plain warnings first. Calls the player 'Sir Knight'.",
+     "wants": "Stop the bandits who raid his fields and send help to the Bandit Camp in Thornwood."
+    },
+    "dialogue": "farmer_oswin_talk",
+    "shop": [],
+    "region": "goldfield_farms",
+    "at": "oswins_barn",
+    "faction": "meadowbrook_folk"
+   },
+   {
+    "id": "ranger_lia",
+    "name": "Ranger Lia",
+    "role": "escort and guide",
+    "look": {
+     "tags": "slim woman ranger, moss-green hooded cloak, longbow on back, dark braid, leather boots"
+    },
+    "bible": {
+     "personality": "Quiet, calm and watchful. Saw Scorchwing land once and does not forget it.",
+     "voice": "Few words, steady and low. Says what she saw, not what she fears. Calls the player 'knight'.",
+     "wants": "Reach Greyspire Gate safely and show the path to the dragon."
+    },
+    "dialogue": "ranger_lia_talk",
+    "shop": [],
+    "region": "thornwood",
+    "at": "ranger_hut",
+    "faction": "meadowbrook_folk"
+   }
+  ],
+  "items": [
+   {
+    "id": "gold_crowns",
+    "name": "Gold Crowns",
+    "kind": "currency",
+    "look": {
+     "tags": "small round gold coin with a crown stamp, shiny"
+    },
+    "desc": "Currency. Spend it at Smith Brann's shop in Meadowbrook on Apple Pies, Heart Charms and faster horses.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "mayors_letter",
+    "name": "Mayor's Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream letter sealed with red wax"
+    },
+    "desc": "Quest item. Bring it to Farmer Oswin at Oswin's Barn in Goldfield Farms.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "hunter_bow",
+    "name": "Hunter Bow",
+    "kind": "weapon",
+    "look": {
+     "tags": "curved wooden bow, green string, leather grip"
+    },
+    "desc": "Ranged weapon. Shoot enemies from afar; you win it at the Bandit Camp in Thornwood.",
+    "ref": "hunter_bow",
+    "n": 0
+   },
+   {
+    "id": "dragonscale_shield",
+    "name": "Dragonscale Shield",
+    "kind": "ability",
+    "look": {
+     "tags": "round red-scaled shield, steel rim, glowing orange centre"
+    },
+    "desc": "Lets you block with your shield. A timed block throws Scorchwing's fireballs back at it.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "roost_key",
+    "name": "Roost Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy black iron key, red gem in the handle"
+    },
+    "desc": "Key. Opens the Roost Door on Greyspire Highlands so you can enter Dragon Roost.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "apple_pie",
+    "name": "Apple Pie",
+    "kind": "heal",
+    "look": {
+     "tags": "golden pie slice with red apple filling on a small plate"
+    },
+    "desc": "Restores your health. Buy it from Smith Brann in Meadowbrook.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "heart_charm",
+    "name": "Heart Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red heart-shaped charm on a gold chain"
+    },
+    "desc": "Adds one max heart to your health. Buy it from Smith Brann or find it in the Mossy Ruin chest.",
+    "ref": "heart_charm_up",
+    "n": 0
+   },
+   {
+    "id": "town_bell",
+    "name": "Town Bell",
+    "kind": "quest",
+    "look": {
+     "tags": "small brass hand bell with a wooden handle"
+    },
+    "desc": "Quest item. Bring it from the Old Mill to Mayor Hilde at the Town Hall.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "dragon_scale",
+    "name": "Dragon Scale",
+    "kind": "quest",
+    "look": {
+     "tags": "large red scale, glossy, edges glowing orange"
+    },
+    "desc": "Quest item. Bring it to Smith Brann at Brann's Forge to forge the Dragonscale Shield.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "arrow_bundle",
+    "name": "Arrow Bundle",
+    "kind": "ammo",
+    "look": {
+     "tags": "bundle of wooden arrows with white feathers tied with string"
+    },
+    "desc": "Ammo. Fills your Hunter Bow so you can shoot Bandit Archers and Ember Pylons.",
+    "ref": "hunter_bow",
+    "n": 3
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heart_charm_up",
+    "name": "Heart Charm",
+    "desc": "Adds one max heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_blade",
+    "name": "Sharp Blade",
+    "desc": "Your sword hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Meadowbrook Inn",
+    "look": {
+     "tags": "small timber inn with red tile roof, hanging lantern, wooden door, flower boxes"
+    },
+    "region": "meadowbrook",
+    "at": "town_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_bed",
+    "type": "bed",
+    "name": "Inn Bed",
+    "look": {
+     "tags": "narrow wooden bed with blue quilt and white pillow"
+    },
+    "region": "meadowbrook",
+    "at": "town_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "forge_storage",
+    "type": "storage",
+    "name": "Brann's Chest",
+    "look": {
+     "tags": "iron-banded oak chest with dark lid beside an anvil"
+    },
+    "region": "meadowbrook",
+    "at": "branns_forge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mill_sign",
+    "type": "sign",
+    "name": "Road Sign",
+    "look": {
+     "tags": "weathered wooden signpost with three arrow boards"
+    },
+    "region": "meadowbrook",
+    "at": "old_mill",
+    "item": "",
+    "flag": "",
+    "text": "East: Goldfield Farms. Ride your horse Clover to go faster.",
+    "hidden": false
+   },
+   {
+    "id": "mill_bell",
+    "type": "pickup",
+    "name": "Town Bell",
+    "look": {
+     "tags": "small brass hand bell with wooden handle, gold shine"
+    },
+    "region": "meadowbrook",
+    "at": "old_mill",
+    "item": "town_bell",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_chest",
+    "type": "chest",
+    "name": "Bandit Chest",
+    "look": {
+     "tags": "battered brown chest with rusty lock and a bow leaning on it"
+    },
+    "region": "thornwood",
+    "at": "bandit_camp",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "hunter_bow",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mossy_chest",
+    "type": "chest",
+    "name": "Ruin Chest",
+    "look": {
+     "tags": "small stone chest covered in moss and vines"
+    },
+    "region": "thornwood",
+    "at": "mossy_ruin",
+    "item": "heart_charm",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "watchtower_chest",
+    "type": "chest",
+    "name": "Watchtower Chest",
+    "look": {
+     "tags": "grey iron chest with a black key-shaped lock plate"
+    },
+    "region": "greyspire_highlands",
+    "at": "old_watchtower",
+    "item": "roost_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_gate_door",
+    "type": "door",
+    "name": "Roost Door",
+    "look": {
+     "tags": "huge basalt double door carved with a dragon head, glowing red cracks"
+    },
+    "region": "greyspire_highlands",
+    "at": "roost_door",
+    "gate": {
+     "kind": "key",
+     "ref": "roost_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_portal",
+    "type": "portal",
+    "name": "Dragon Roost Entrance",
+    "look": {
+     "tags": "dark cave mouth glowing orange with embers drifting out"
+    },
+    "region": "greyspire_highlands",
+    "at": "roost_door",
+    "gate": {
+     "kind": "key",
+     "ref": "roost_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "dragon_roost",
+    "hidden": false
+   },
+   {
+    "id": "pylon_a",
+    "type": "pylon",
+    "name": "Ember Pylon",
+    "look": {
+     "tags": "black stone pillar topped with a burning red crystal"
+    },
+    "region": "dragon_roost",
+    "at": "scorchwings_nest",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pylon_b",
+    "type": "pylon",
+    "name": "Ember Pylon",
+    "look": {
+     "tags": "black stone pillar topped with a burning red crystal"
+    },
+    "region": "dragon_roost",
+    "at": "scorchwings_nest",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_checkpoint",
+    "type": "checkpoint",
+    "name": "Ember Hall Brazier",
+    "look": {
+     "tags": "iron brazier with calm blue flame on a stone step"
+    },
+    "region": "dragon_roost",
+    "at": "ember_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bandit_crate_a",
+    "type": "breakable",
+    "name": "Bandit Crate",
+    "look": {
+     "tags": "rough wooden supply crate with black bandit mark"
+    },
+    "region": "thornwood",
+    "at": "bandit_camp",
+    "item": "apple_pie",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "meadowbrook",
+    "name": "Meadowbrook",
+    "biome": "village",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mayor_hilde"
+     },
+     {
+      "beat": "landmark",
+      "ref": "town_hall"
+     },
+     {
+      "beat": "shop",
+      "ref": "smith_brann"
+     },
+     {
+      "beat": "landmark",
+      "ref": "branns_forge"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_mill"
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "town_hall",
+      "name": "Town Hall",
+      "tags": "stone hall with red tiled roof, bell tower, blue banners, wooden doors",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "branns_forge",
+      "name": "Brann's Forge",
+      "tags": "open stone smithy, glowing orange forge, anvil, hanging tools, chimney smoke",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "id": "old_mill",
+      "name": "Old Mill",
+      "tags": "weathered wooden watermill, big turning wheel, stream, sacks of flour",
+      "poi": "landmark",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldfield_farms"
+     }
+    ],
+    "intro": "Meadowbrook: Mayor Hilde waits at the Town Hall with your first job.",
+    "district": {
+     "style": "village",
+     "density": 2,
+     "traffic": 1,
+     "peds": 2,
+     "water": "river",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "goldfield_farms",
+    "name": "Goldfield Farms",
+    "biome": "farm",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "golden_hour",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "farmer_oswin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "oswins_barn"
+     },
+     {
+      "beat": "landmark",
+      "ref": "windmill_hill"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "road_bandit",
+      "weight": 3
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "oswins_barn",
+      "name": "Oswin's Barn",
+      "tags": "big red barn, white trim, hay bales, wooden fence, scarecrow",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "windmill_hill",
+      "name": "Windmill Hill",
+      "tags": "grassy hill, tall white windmill with wooden sails, golden wheat around",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "meadowbrook"
+     },
+     {
+      "to": "thornwood"
+     }
+    ],
+    "intro": "Goldfield Farms: Road Bandits and Bandit Archers raid the fields.",
+    "district": {
+     "style": "farmland",
+     "density": 1,
+     "traffic": 1,
+     "peds": 1,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "thornwood",
+    "name": "Thornwood",
+    "biome": "forest",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "verdant_dawn",
+    "lighting": "day",
+    "weather": "leaves",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bandit_camp"
+     },
+     {
+      "beat": "npc",
+      "ref": "ranger_lia"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ranger_hut"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mossy_ruin"
+     },
+     {
+      "beat": "treasure",
+      "ref": "hunter_bow"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "thorn_boar",
+      "weight": 3
+     },
+     {
+      "enemy": "storm_crow",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "road_bandit",
+      "weight": 2
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "bandit_camp",
+      "name": "Bandit Camp",
+      "tags": "ring of ragged tents, log palisade, campfire, stolen crates, black flags",
+      "poi": "camp"
+     },
+     {
+      "id": "ranger_hut",
+      "name": "Ranger Hut",
+      "tags": "small log cabin in tall pines, green roof, hanging furs, lantern",
+      "poi": "hangout"
+     },
+     {
+      "id": "mossy_ruin",
+      "name": "Mossy Ruin",
+      "tags": "broken stone arch, moss covered pillars, vines, fallen statue",
+      "poi": "ruin"
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldfield_farms"
+     },
+     {
+      "to": "greyspire_highlands",
+      "gate": {
+       "kind": "quest",
+       "ref": "clear_bandit_camp",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Thornwood: Thorn Boars and Storm Crows roam the woods near the Bandit Camp.",
+    "district": {
+     "style": "wilds",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "greyspire_highlands",
+    "name": "Greyspire Highlands",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "autumn_rust",
+    "lighting": "day",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "greyspire_gate"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_watchtower"
+     },
+     {
+      "beat": "treasure",
+      "ref": "roost_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "roost_door"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "rock_lurker",
+      "weight": 3
+     },
+     {
+      "enemy": "storm_crow",
+      "weight": 2
+     },
+     {
+      "enemy": "thorn_boar",
+      "weight": 1.5,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "greyspire_gate",
+      "name": "Greyspire Gate",
+      "tags": "tall stone gateway between cliffs, iron bars, carved dragon heads",
+      "poi": "landmark"
+     },
+     {
+      "id": "old_watchtower",
+      "name": "Old Watchtower",
+      "tags": "crumbling round grey tower, broken top, wind flag, rocky ledge",
+      "poi": "tower",
+      "interior": true
+     },
+     {
+      "id": "roost_door",
+      "name": "Roost Door",
+      "tags": "huge black iron door in cliff face, red dragon crest, glowing seams",
+      "poi": "cave"
+     }
+    ],
+    "connections": [
+     {
+      "to": "thornwood"
+     },
+     {
+      "to": "dragon_roost",
+      "gate": {
+       "kind": "key",
+       "ref": "roost_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Greyspire Highlands: Rock Lurkers hide as boulders on the windy cliffs.",
+    "district": {
+     "style": "highlands",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "dragon_roost",
+    "name": "Dragon Roost",
+    "biome": "volcano",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "lava_core",
+    "lighting": "interior",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ember_hall"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "key_door",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "scorchwings_nest"
+     },
+     {
+      "beat": "boss",
+      "ref": "scorchwing"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "roost_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "ember_imp",
+      "weight": 2.5
+     },
+     {
+      "enemy": "rock_lurker",
+      "weight": 1
+     }
+    ],
+    "boss": "scorchwing",
+    "landmarks": [
+     {
+      "id": "ember_hall",
+      "name": "Ember Hall",
+      "tags": "black basalt hall, lava channels, red banners, burning braziers"
+     },
+     {
+      "id": "scorchwings_nest",
+      "name": "Scorchwing's Nest",
+      "tags": "wide cave arena, gold coins, scorched bones, glowing lava pools"
+     }
+    ],
+    "connections": [
+     {
+      "to": "greyspire_highlands"
+     }
+    ],
+    "intro": "Dragon Roost: Roost Guards and Ember Imps guard the way to Scorchwing."
+   }
+  ],
+  "start": "meadowbrook",
+  "quests": [
+   {
+    "id": "fetch_town_bell",
+    "title": "Fetch the Town Bell",
+    "desc": "Walk to the Old Mill in Meadowbrook and find the Town Bell, then bring it to Mayor Hilde at the Town Hall. She gives you your horse Clover.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Old Mill in Meadowbrook",
+      "objective": {
+       "type": "reach",
+       "ref": "old_mill",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Town Bell to Mayor Hilde at Town Hall",
+      "objective": {
+       "type": "talk",
+       "ref": "mayor_hilde",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_vehicle",
+      "ref": "clover",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mayor_hilde",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "meadowbrook_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "letter_to_oswin",
+    "title": "Ride the Letter to Oswin",
+    "desc": "Ride Clover to Oswin's Barn in Goldfield Farms and give the Mayor's Letter to Farmer Oswin. Fight off the Road Bandits on the way. You get gold.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Take the Mayor's Letter from Mayor Hilde",
+      "objective": {
+       "type": "collect",
+       "ref": "mayors_letter",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "mayors_letter",
+        "n": 1,
+        "at": "town_hall",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Mayor's Letter to Farmer Oswin",
+      "objective": {
+       "type": "deliver",
+       "ref": "mayors_letter",
+       "to": "farmer_oswin",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 3,
+        "at": "oswins_barn",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mayor_hilde",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_town_bell",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "meadowbrook_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "clear_bandit_camp",
+    "title": "Clear the Bandit Camp",
+    "desc": "Farmer Oswin asks you to ride to the Bandit Camp in Thornwood and beat the bandits. You win the Hunter Bow.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Bandit Camp in Thornwood",
+      "objective": {
+       "type": "reach",
+       "ref": "bandit_camp",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat 4 Road Bandits at the Bandit Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 4,
+        "at": "bandit_camp",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defeat 2 Bandit Archers at the Bandit Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "bandit_archer",
+       "to": "",
+       "n": 2
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "bandit_archer",
+        "n": 2,
+        "at": "bandit_camp",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "hunter_bow",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "farmer_oswin",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "letter_to_oswin",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "thornwood_bandits",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "slay_scorchwing",
+    "title": "Defeat Scorchwing",
+    "desc": "Go to the Roost Door, enter Dragon Roost and defeat the dragon Scorchwing at Scorchwing's Nest. Block its fireballs with the shield to throw them back.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat Scorchwing at Scorchwing's Nest",
+      "objective": {
+       "type": "defeat",
+       "ref": "scorchwing",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Scorchwing in Dragon Roost. Meadowbrook is safe, and Mayor Hilde is proud of you, Sir Wren."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "",
+     "at": "roost_door",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "clear_bandit_camp",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "meadowbrook_folk",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "meadow_pie_run",
+    "title": "Goldfield Bandit Patrol",
+    "desc": "Ride to Windmill Hill in Goldfield Farms and beat 3 Road Bandits. Pays gold every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 3 Road Bandits at Windmill Hill",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 3,
+        "at": "windmill_hill",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "windmill_hill",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_town_bell",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "ruin_crow_hunt",
+    "title": "Hunt Crows at Mossy Ruin",
+    "desc": "Beat 3 Storm Crows around the Mossy Ruin in Thornwood. Pays gold every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 3 Storm Crows at Mossy Ruin",
+      "objective": {
+       "type": "defeat",
+       "ref": "storm_crow",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "storm_crow",
+        "n": 3,
+        "at": "mossy_ruin",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "mossy_ruin",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_town_bell",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mayor_hilde_talk",
+    "starts": [
+     {
+      "node": "after_all",
+      "if": []
+     },
+     {
+      "node": "key_active",
+      "if": []
+     },
+     {
+      "node": "key_offer",
+      "if": []
+     },
+     {
+      "node": "letter_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "letter_to_oswin",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mayor_hilde",
+      "text": "Sir Wren, reach the Old Mill in Meadowbrook and bring back the Town Bell. You get Clover, your own horse. The village needs you, my knight.",
+      "emote": "happy",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "mayor_hilde",
+      "text": "I fear Scorchwing will burn us next. Prove yourself on the roads and we may stop it.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bell_active",
+      "who": "mayor_hilde",
+      "text": "Reach the Old Mill in Meadowbrook and get the Town Bell. Then come back to me.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "letter_offer",
+      "who": "mayor_hilde",
+      "text": "Find the Mayor's Letter, then ride Clover to Farmer Oswin in Goldfield Farms. You earn Gold Crowns. Ride safe, my knight.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "letter_active",
+      "who": "mayor_hilde",
+      "text": "Take the Mayor's Letter to Farmer Oswin at Oswin's Barn in Goldfield Farms. Ride Clover there.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "key_offer",
+      "who": "mayor_hilde",
+      "text": "Reach the Old Watchtower in the Greyspire Highlands and take the Roost Key. It opens the Dragon Roost. Be careful, Sir Wren.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "key_active",
+      "who": "mayor_hilde",
+      "text": "The Roost Key is in a chest in the Old Watchtower, in the Greyspire Highlands. Go and get it, my knight.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_all",
+      "who": "mayor_hilde",
+      "text": "Take the Roost Key to the Roost Door in the Greyspire Highlands and beat Scorchwing. Meadowbrook believes in you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "smith_brann_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_brann",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "smith_brann",
+      "text": "I sell Apple Pie, which heals you, and Heart Charm, which adds one max heart. Pay in Gold Crowns, young knight!",
+      "emote": "happy",
+      "next": "scale",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_brann",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "scale",
+      "who": "smith_brann",
+      "text": "Bring me a Dragon Scale and I will forge the Dragonscale Shield. It throws dragon fire back! Nobody forges better!",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "smith_brann",
+      "text": "Apple Pie heals you. Heart Charm adds a max heart. Bring a Dragon Scale and I forge the Dragonscale Shield, young knight!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "farmer_oswin_talk",
+    "starts": [
+     {
+      "node": "done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "clear_bandit_camp",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "clear_bandit_camp",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "farmer_oswin",
+      "text": "Sir Knight, reach the Bandit Camp in Thornwood and beat the bandits. You get the Hunter Bow from their chest. They raid my fields!",
+      "emote": "worried",
+      "next": "warn",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "warn",
+      "who": "farmer_oswin",
+      "text": "Watch for Bandit Archers. They shoot from behind the hay. Fight them up close.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "active",
+      "who": "farmer_oswin",
+      "text": "Reach the Bandit Camp in Thornwood and beat the Road Bandits and Bandit Archers. Archers hide in the hay, Sir Knight.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done",
+      "who": "farmer_oswin",
+      "text": "The fields are quiet now, thank you. Ranger Lia in Thornwood knows the way to Greyspire. Go and see her, Sir Knight.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ranger_lia_talk",
+    "starts": [
+     {
+      "node": "done",
+      "if": []
+     },
+     {
+      "node": "escorting",
+      "if": []
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ranger_lia",
+      "text": "Talk to Ranger Lia at the Ranger Hut to start. Then take me to the Greyspire Gate. Smith Brann will forge a shield for you.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "ranger_lia",
+      "text": "I saw Scorchwing land there. I know the path, knight.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "escorting",
+      "who": "ranger_lia",
+      "text": "Take Ranger Lia to the Greyspire Gate in the Greyspire Highlands. Stay close and keep me alive, knight.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done",
+      "who": "ranger_lia",
+      "text": "The path ends at the Greyspire Gate. Find the Roost Key in the Old Watchtower. Good luck, knight.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "roost_entry_banner",
+    "on": "enter_region",
+    "ref": "dragon_roost",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Scorchwing wakes. Block its fire to throw it back."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "scorchwing_pylon_phase",
+    "on": "boss_phase",
+    "ref": "scorchwing",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Shoot the Ember Pylons with your bow to break its shield."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "clover",
+    "name": "Clover",
+    "kind": "mount",
+    "look": {
+     "tags": "chestnut horse, white blaze on the nose, braided mane"
+    },
+    "speed": 2,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "meadowbrook"
+    ],
+    "price": 0
+   },
+   {
+    "id": "swift_courser",
+    "name": "Swift Courser",
+    "kind": "mount",
+    "look": {
+     "tags": "tall grey horse, silver mane, blue saddle blanket"
+    },
+    "speed": 4,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "meadowbrook"
+    ],
+    "price": 3
+   },
+   {
+    "id": "hay_cart",
+    "name": "Hay Cart",
+    "kind": "cart",
+    "look": {
+     "tags": "brown wooden cart, piled golden hay, big spoked wheels"
+    },
+    "speed": 1,
+    "handling": 2,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "meadowbrook",
+     "goldfield_farms"
+    ],
+    "price": 0
+   },
+   {
+    "id": "bandit_pony",
+    "name": "Bandit Pony",
+    "kind": "mount",
+    "look": {
+     "tags": "shaggy black pony, torn red saddle, patched bridle"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "goldfield_farms",
+     "thornwood"
+    ],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "thornwood_bandits",
+    "name": "Thornwood Bandits",
+    "kind": "raiders",
+    "color": "#3a6fd8",
+    "members": [
+     "road_bandit",
+     "bandit_archer"
+    ],
+    "vehicles": [
+     "bandit_pony"
+    ],
+    "turf": [
+     "goldfield_farms",
+     "thornwood"
+    ],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": [
+     "meadowbrook_folk"
+    ]
+   },
+   {
+    "id": "meadowbrook_folk",
+    "name": "Meadowbrook Folk",
+    "kind": "guild",
+    "color": "#d8a93a",
+    "members": [],
+    "vehicles": [
+     "hay_cart"
+    ],
+    "turf": [
+     "meadowbrook"
+    ],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "thornwood_bandits"
+    ]
+   }
+  ],
+  "open": {
+   "family": "core",
+   "size": "M",
+   "home": "town_hall",
+   "clock": {
+    "dayLength": 3,
+    "startHour": 8,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "clover",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "gold_crowns",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "scorchwing",
+   "n": 0,
+   "text": "You defeated Scorchwing in Dragon Roost. Meadowbrook is safe, and Mayor Hilde is proud of you, Sir Wren."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Scorchwing's fire knocked you down. Block its fireballs with the Dragonscale Shield at the right moment, then try again."
+  },
+  "text": {
+   "goal": "Defeat Scorchwing in Dragon Roost and stop the dragon from burning Meadowbrook.",
+   "intro": [
+    "Scorchwing is burning the kingdom. Defeat Scorchwing in Dragon Roost before it reaches Meadowbrook.",
+    "Start in Meadowbrook. Talk to Mayor Hilde at the Town Hall.",
+    "Mayor Hilde needs a knight she can trust, my knight."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Ride to Greyspire",
+   "tagline": "Ride your horse between villages, do jobs for the people, then slay the dragon Scorchwing.",
+   "tone": "Bright, brave and sunny, with wide open country and a heroic sense of adventure.",
+   "minutes": 25,
+   "difficulty": "standard",
+   "fantasy": "You are a young knight on horseback, the hero every village in the kingdom calls for help.",
+   "loop": "Ride to a marked village, take a job, fight bandits and beasts with sword and bow, and earn gear that opens the next road.",
+   "twist": "The dragon's fireballs can be thrown back at it with the Dragonscale Shield the villagers help you forge.",
+   "twistMechanics": "Mission four grants shield_block via the Dragonscale Shield item; Scorchwing's fan and ring attacks reflect on a timed block, and its shield_phase Ember Pylons need the bow.",
+   "player": {
+    "name": "Sir Wren",
+    "concept": "A cheerful squire, newly knighted, sent by the Mayor to prove herself on the kingdom's roads.",
+    "lookTags": "young human knight, light blue tabard over silver mail, red cape, short sword, brown hair in a braid",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "shield_block"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Squire Sword",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Hunter Bow",
+     "kind": "ranged_shot",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Gold Crowns",
+     "kind": "currency",
+     "purpose": "Buy pies, hearts and a faster horse from Smith Brann."
+    },
+    {
+     "name": "Mayor's Letter",
+     "kind": "quest",
+     "purpose": "Deliver to Farmer Oswin in Goldfield Farms."
+    },
+    {
+     "name": "Hunter Bow",
+     "kind": "weapon",
+     "purpose": "Ranged attack, won at the Bandit Camp."
+    },
+    {
+     "name": "Dragonscale Shield",
+     "kind": "ability",
+     "purpose": "Grants shield block; reflects dragon fireballs."
+    },
+    {
+     "name": "Roost Key",
+     "kind": "key",
+     "purpose": "Opens Dragon Roost on Greyspire Peak."
+    },
+    {
+     "name": "Apple Pie",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Heart Charm",
+     "kind": "upgrade",
+     "purpose": "Adds one max heart."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Mayor Hilde",
+     "role": "main quest giver",
+     "concept": "Brisk and kind, she secretly fears Scorchwing will burn Meadowbrook next and asks you to stop it.",
+     "region": "Meadowbrook"
+    },
+    {
+     "name": "Smith Brann",
+     "role": "shopkeeper",
+     "concept": "Loud, proud blacksmith who sells pies and hearts, and forges the Dragonscale Shield if you bring a scale.",
+     "region": "Meadowbrook"
+    },
+    {
+     "name": "Farmer Oswin",
+     "role": "second quest giver",
+     "concept": "Worried farmer whose fields are raided; he warns that Bandit Archers shoot from the hay.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Ranger Lia",
+     "role": "escort and guide",
+     "concept": "Quiet forest ranger who once saw Scorchwing land and knows the path to Greyspire Gate.",
+     "region": "Thornwood"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Meadowbrook",
+     "biome": "village",
+     "layout": "top_open",
+     "difficulty": 1,
+     "purpose": "Safe home village; learn to ride Clover and take your first job.",
+     "gateIn": "",
+     "landmarks": [
+      "Town Hall",
+      "Brann's Forge",
+      "Old Mill"
+     ]
+    },
+    {
+     "name": "Goldfield Farms",
+     "biome": "farm",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Open fields and roads; first bandit fights while riding between farms.",
+     "gateIn": "",
+     "landmarks": [
+      "Oswin's Barn",
+      "Windmill Hill"
+     ]
+    },
+    {
+     "name": "Thornwood",
+     "biome": "forest",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Wild forest of boars and crows; storm the Bandit Camp and win the bow.",
+     "gateIn": "",
+     "landmarks": [
+      "Bandit Camp",
+      "Ranger Hut",
+      "Mossy Ruin"
+     ]
+    },
+    {
+     "name": "Greyspire Highlands",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Windy cliffs with hidden lurkers; find the Roost Key in the Old Watchtower.",
+     "gateIn": "Flag set by escorting Ranger Lia to Greyspire Gate",
+     "landmarks": [
+      "Greyspire Gate",
+      "Old Watchtower",
+      "Roost Door"
+     ]
+    },
+    {
+     "name": "Dragon Roost",
+     "biome": "volcano",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight through guards and brutes, then beat Scorchwing by reflecting its fire.",
+     "gateIn": "Roost Key",
+     "landmarks": [
+      "Ember Hall",
+      "Scorchwing's Nest"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Road Bandit",
+     "archetype": "chaser",
+     "concept": "Masked bandit with a club who rushes you on the roads in small groups.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "concept": "Hides behind hay bales and shoots arrows after a short tell.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Thorn Boar",
+     "archetype": "charger",
+     "concept": "Bristly boar that paws the ground, then charges in a straight line.",
+     "region": "Thornwood"
+    },
+    {
+     "name": "Storm Crow",
+     "archetype": "flyer",
+     "concept": "Big black crow that circles, then swoops at you.",
+     "region": "Thornwood"
+    },
+    {
+     "name": "Rock Lurker",
+     "archetype": "ambusher",
+     "concept": "Grey lizard disguised as a boulder that lunges when you pass.",
+     "region": "Greyspire Highlands"
+    },
+    {
+     "name": "Roost Guard",
+     "archetype": "guard",
+     "concept": "Dragon cultist in red armour guarding doors with a heavy blade.",
+     "region": "Dragon Roost"
+    },
+    {
+     "name": "Ember Imp",
+     "archetype": "lobber",
+     "concept": "Small fire imp that lobs burning coals onto marked spots.",
+     "region": "Dragon Roost"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Scorchwing",
+     "title": "Terror of Greyspire",
+     "concept": "The red dragon burning the kingdom; tests blocking, the bow and dodging on foot.",
+     "phases": [
+      "Phase 1: charge, fan, sweep_melee; block the fan to reflect it.",
+      "Phase 2: shield_phase with Ember Pylons to shoot, rain, summon Ember Imps.",
+      "Phase 3: leap, ring, enrage; reflect ring fire to finish it."
+     ],
+     "region": "Dragon Roost"
+    }
+   ],
+   "progression": "Mission 1 gives horse Clover; 3 gives the Hunter Bow; 4 gives the Dragonscale Shield and opens Greyspire Highlands; 5 gives the Roost Key.",
+   "beats": [
+    "Mayor Hilde asks you to fetch the Town Bell from the Old Mill.",
+    "She gives you Clover; ride and deliver the Mayor's Letter to Farmer Oswin.",
+    "Oswin sends you to clear the Bandit Camp in Thornwood; you win the Hunter Bow.",
+    "Escort Ranger Lia to Greyspire Gate; Brann forges the Dragonscale Shield.",
+    "Find the Roost Key in the Old Watchtower in Greyspire Highlands.",
+    "Enter Dragon Roost and defeat Scorchwing at Scorchwing's Nest."
+   ],
+   "choice": "Spare Bandit Chief Rook and Thornwood roads stay calmer, or take his gold for a Heart Charm.",
+   "checklist": [
+    {
+     "text": "The hero rides a horse between villages across at least four open districts.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "The world has at least five regions, ending in the Dragon Roost.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Villagers give jobs: at least five quests from the people of the kingdom.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "At least four villagers to meet, including a mayor, a smith, a farmer and a ranger.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "You fight with a sword and a bow.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "The Dragonscale Shield grants shield block to reflect dragon fire.",
+     "check": "has_ability",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "text": "Scorchwing the dragon is fought in three phases on Greyspire.",
+     "check": "boss_min_phases",
+     "ref": "Scorchwing",
+     "n": 3
+    }
+   ],
+   "designNotes": [
+    "Block Scorchwing's fireballs at the right moment to throw them back",
+    "Clover the horse carries you from village to village",
+    "Spare the Bandit Chief or take his gold: Thornwood remembers"
+   ],
+   "titleCard": "Sir Wren on her chestnut horse rears on a sunlit grassy ridge, red cape streaming, sword raised, while a huge red dragon circles a snowy jagged peak beyond golden fields and a tiny village, painted in warm morning light with long shadows and drifting clouds."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Sir Wren",
+    "lookTags": "young human knight, light blue tabard over silver mail, red cape, short sword, brown hair in a braid",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "squire_sword",
+    "secondary": "",
+    "special": "",
+    "startItems": [
+     {
+      "item": "apple_pie",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "squire_sword",
+     "name": "Squire Sword",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short steel sword, silver blade, brown leather grip, pale arc swing"
+    },
+    {
+     "id": "hunter_bow",
+     "name": "Hunter Bow",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "arrow_bundle",
+     "mag": 2,
+     "lookTags": "curved wooden bow, green string, brown arrows with white feathers"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "road_bandit",
+     "name": "Road Bandit",
+     "archetype": "chaser",
+     "lookTags": "masked human bandit, brown leather vest, grey hood, wooden club",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "bandit_archer",
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "lookTags": "hooded bandit archer, green cloak, short bow, crouching behind hay",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "apple_pie",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "thorn_boar",
+     "name": "Thorn Boar",
+     "archetype": "charger",
+     "lookTags": "bristly brown boar, thorny back spikes, white tusks, stocky",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "apple_pie",
+       "chance": 0.25
+      },
+      {
+       "item": "gold_crowns",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "storm_crow",
+     "name": "Storm Crow",
+     "archetype": "flyer",
+     "lookTags": "large black crow, wide wings, grey-blue sheen, sharp yellow beak",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 3,
+     "element": "electric",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "rock_lurker",
+     "name": "Rock Lurker",
+     "archetype": "ambusher",
+     "lookTags": "grey lizard shaped like a boulder, rough stone skin, orange eyes",
+     "toughness": 3,
+     "speed": 4,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "apple_pie",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "roost_guard",
+     "name": "Roost Guard",
+     "archetype": "guard",
+     "lookTags": "cultist in red plate armour, horned helmet, heavy broad blade, black cloak",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "apple_pie",
+       "chance": 0.3
+      },
+      {
+       "item": "gold_crowns",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "ember_imp",
+     "name": "Ember Imp",
+     "archetype": "lobber",
+     "lookTags": "small red fire imp, horns, glowing orange belly, holds burning coals",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "apple_pie",
+       "chance": 0.3
+      },
+      {
+       "item": "gold_crowns",
+       "chance": 0.4
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "scorchwing",
+     "name": "Scorchwing",
+     "title": "Terror of Greyspire",
+     "lookTags": "huge red dragon, black horns, glowing orange chest, leathery wings, golden eyes",
+     "toughness": 1,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "mayor_hilde",
+     "name": "Mayor Hilde",
+     "role": "main quest giver",
+     "lookTags": "middle-aged woman, green mayor's sash over a brown dress, grey bun, brass bell pin, kind face",
+     "personality": "Brisk, kind and organized. Secretly afraid that Scorchwing will burn Meadowbrook next.",
+     "voice": "Short, clear orders. Warm last line. Calls the player 'Sir Wren' or 'my knight'.",
+     "wants": "Stop Scorchwing before it burns Meadowbrook, and see Sir Wren prove herself.",
+     "region": "meadowbrook",
+     "at": "town_hall",
+     "shop": []
+    },
+    {
+     "id": "smith_brann",
+     "name": "Smith Brann",
+     "role": "shopkeeper",
+     "lookTags": "broad bearded blacksmith, leather apron, soot-black arms, red beard, big hammer",
+     "personality": "Loud, proud and generous. Loves his craft and brags about it.",
+     "voice": "Booming and cheerful. Uses exclamations after giving the facts. Calls the player 'young knight'.",
+     "wants": "Forge a shield that beats dragon fire. Needs a Dragon Scale to do it.",
+     "region": "meadowbrook",
+     "at": "branns_forge",
+     "shop": [
+      {
+       "item": "apple_pie",
+       "price": 1
+      },
+      {
+       "item": "heart_charm",
+       "price": 4
+      }
+     ]
+    },
+    {
+     "id": "farmer_oswin",
+     "name": "Farmer Oswin",
+     "role": "second quest giver",
+     "lookTags": "thin farmer, straw hat, patched green overalls, pitchfork, worried eyes",
+     "personality": "Anxious but honest. Tired of bandit raids on his fields.",
+     "voice": "Quick, worried sentences. Gives plain warnings first. Calls the player 'Sir Knight'.",
+     "wants": "Stop the bandits who raid his fields and send help to the Bandit Camp in Thornwood.",
+     "region": "goldfield_farms",
+     "at": "oswins_barn",
+     "shop": []
+    },
+    {
+     "id": "ranger_lia",
+     "name": "Ranger Lia",
+     "role": "escort and guide",
+     "lookTags": "slim woman ranger, moss-green hooded cloak, longbow on back, dark braid, leather boots",
+     "personality": "Quiet, calm and watchful. Saw Scorchwing land once and does not forget it.",
+     "voice": "Few words, steady and low. Says what she saw, not what she fears. Calls the player 'knight'.",
+     "wants": "Reach Greyspire Gate safely and show the path to the dragon.",
+     "region": "thornwood",
+     "at": "ranger_hut",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "gold_crowns",
+     "name": "Gold Crowns",
+     "kind": "currency",
+     "lookTags": "small round gold coin with a crown stamp, shiny",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "mayors_letter",
+     "name": "Mayor's Letter",
+     "kind": "quest",
+     "lookTags": "folded cream letter sealed with red wax",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "hunter_bow",
+     "name": "Hunter Bow",
+     "kind": "weapon",
+     "lookTags": "curved wooden bow, green string, leather grip",
+     "ref": "hunter_bow",
+     "n": 0
+    },
+    {
+     "id": "dragonscale_shield",
+     "name": "Dragonscale Shield",
+     "kind": "ability",
+     "lookTags": "round red-scaled shield, steel rim, glowing orange centre",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "roost_key",
+     "name": "Roost Key",
+     "kind": "key",
+     "lookTags": "heavy black iron key, red gem in the handle",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "apple_pie",
+     "name": "Apple Pie",
+     "kind": "heal",
+     "lookTags": "golden pie slice with red apple filling on a small plate",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "heart_charm",
+     "name": "Heart Charm",
+     "kind": "upgrade",
+     "lookTags": "small red heart-shaped charm on a gold chain",
+     "ref": "heart_charm_up",
+     "n": 0
+    },
+    {
+     "id": "town_bell",
+     "name": "Town Bell",
+     "kind": "quest",
+     "lookTags": "small brass hand bell with a wooden handle",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "dragon_scale",
+     "name": "Dragon Scale",
+     "kind": "quest",
+     "lookTags": "large red scale, glossy, edges glowing orange",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "arrow_bundle",
+     "name": "Arrow Bundle",
+     "kind": "ammo",
+     "lookTags": "bundle of wooden arrows with white feathers tied with string",
+     "ref": "hunter_bow",
+     "n": 3
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "heart_charm_up",
+     "name": "Heart Charm",
+     "desc": "Adds one max heart.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "sharp_blade",
+     "name": "Sharp Blade",
+     "desc": "Your sword hits harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Meadowbrook Inn",
+     "lookTags": "small timber inn with red tile roof, hanging lantern, wooden door, flower boxes",
+     "region": "meadowbrook",
+     "at": "town_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_bed",
+     "type": "bed",
+     "name": "Inn Bed",
+     "lookTags": "narrow wooden bed with blue quilt and white pillow",
+     "region": "meadowbrook",
+     "at": "town_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "forge_storage",
+     "type": "storage",
+     "name": "Brann's Chest",
+     "lookTags": "iron-banded oak chest with dark lid beside an anvil",
+     "region": "meadowbrook",
+     "at": "branns_forge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "mill_sign",
+     "type": "sign",
+     "name": "Road Sign",
+     "lookTags": "weathered wooden signpost with three arrow boards",
+     "region": "meadowbrook",
+     "at": "old_mill",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Goldfield Farms. Ride your horse Clover to go faster.",
+     "hidden": false
+    },
+    {
+     "id": "mill_bell",
+     "type": "pickup",
+     "name": "Town Bell",
+     "lookTags": "small brass hand bell with wooden handle, gold shine",
+     "region": "meadowbrook",
+     "at": "old_mill",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "camp_chest",
+     "type": "chest",
+     "name": "Bandit Chest",
+     "lookTags": "battered brown chest with rusty lock and a bow leaning on it",
+     "region": "thornwood",
+     "at": "bandit_camp",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "hunter_bow",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "mossy_chest",
+     "type": "chest",
+     "name": "Ruin Chest",
+     "lookTags": "small stone chest covered in moss and vines",
+     "region": "thornwood",
+     "at": "mossy_ruin",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "heart_charm",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "watchtower_chest",
+     "type": "chest",
+     "name": "Watchtower Chest",
+     "lookTags": "grey iron chest with a black key-shaped lock plate",
+     "region": "greyspire_highlands",
+     "at": "old_watchtower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "roost_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_gate_door",
+     "type": "door",
+     "name": "Roost Door",
+     "lookTags": "huge basalt double door carved with a dragon head, glowing red cracks",
+     "region": "greyspire_highlands",
+     "at": "roost_door",
+     "gate": {
+      "kind": "key",
+      "ref": "roost_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_portal",
+     "type": "portal",
+     "name": "Dragon Roost Entrance",
+     "lookTags": "dark cave mouth glowing orange with embers drifting out",
+     "region": "greyspire_highlands",
+     "at": "roost_door",
+     "gate": {
+      "kind": "key",
+      "ref": "roost_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "dragon_roost",
+     "hidden": false
+    },
+    {
+     "id": "pylon_a",
+     "type": "pylon",
+     "name": "Ember Pylon",
+     "lookTags": "black stone pillar topped with a burning red crystal",
+     "region": "dragon_roost",
+     "at": "scorchwings_nest",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pylon_b",
+     "type": "pylon",
+     "name": "Ember Pylon",
+     "lookTags": "black stone pillar topped with a burning red crystal",
+     "region": "dragon_roost",
+     "at": "scorchwings_nest",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_checkpoint",
+     "type": "checkpoint",
+     "name": "Ember Hall Brazier",
+     "lookTags": "iron brazier with calm blue flame on a stone step",
+     "region": "dragon_roost",
+     "at": "ember_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bandit_crate_a",
+     "type": "breakable",
+     "name": "Bandit Crate",
+     "lookTags": "rough wooden supply crate with black bandit mark",
+     "region": "thornwood",
+     "at": "bandit_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "apple_pie",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "meadowbrook",
+     "name": "Meadowbrook",
+     "biome": "village",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "mayor_hilde"
+      },
+      {
+       "beat": "landmark",
+       "ref": "town_hall"
+      },
+      {
+       "beat": "shop",
+       "ref": "smith_brann"
+      },
+      {
+       "beat": "landmark",
+       "ref": "branns_forge"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_mill"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "town_hall",
+       "name": "Town Hall",
+       "tags": "stone hall with red tiled roof, bell tower, blue banners, wooden doors",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "branns_forge",
+       "name": "Brann's Forge",
+       "tags": "open stone smithy, glowing orange forge, anvil, hanging tools, chimney smoke",
+       "poi": "shop",
+       "interior": true
+      },
+      {
+       "id": "old_mill",
+       "name": "Old Mill",
+       "tags": "weathered wooden watermill, big turning wheel, stream, sacks of flour",
+       "poi": "landmark",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "goldfield_farms",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Meadowbrook: Mayor Hilde waits at the Town Hall with your first job."
+    },
+    {
+     "id": "goldfield_farms",
+     "name": "Goldfield Farms",
+     "biome": "farm",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "farmer_oswin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "oswins_barn"
+      },
+      {
+       "beat": "landmark",
+       "ref": "windmill_hill"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "oswins_barn",
+       "name": "Oswin's Barn",
+       "tags": "big red barn, white trim, hay bales, wooden fence, scarecrow",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "windmill_hill",
+       "name": "Windmill Hill",
+       "tags": "grassy hill, tall white windmill with wooden sails, golden wheat around",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "meadowbrook",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "thornwood",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Goldfield Farms: Road Bandits and Bandit Archers raid the fields."
+    },
+    {
+     "id": "thornwood",
+     "name": "Thornwood",
+     "biome": "forest",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "leaves",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bandit_camp"
+      },
+      {
+       "beat": "npc",
+       "ref": "ranger_lia"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ranger_hut"
+      },
+      {
+       "beat": "landmark",
+       "ref": "mossy_ruin"
+      },
+      {
+       "beat": "treasure",
+       "ref": "hunter_bow"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "bandit_camp",
+       "name": "Bandit Camp",
+       "tags": "ring of ragged tents, log palisade, campfire, stolen crates, black flags",
+       "poi": "camp"
+      },
+      {
+       "id": "ranger_hut",
+       "name": "Ranger Hut",
+       "tags": "small log cabin in tall pines, green roof, hanging furs, lantern",
+       "poi": "hangout",
+       "interior": false
+      },
+      {
+       "id": "mossy_ruin",
+       "name": "Mossy Ruin",
+       "tags": "broken stone arch, moss covered pillars, vines, fallen statue",
+       "poi": "ruin"
+      }
+     ],
+     "connections": [
+      {
+       "to": "goldfield_farms",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "greyspire_highlands",
+       "gate": {
+        "kind": "flag",
+        "ref": "greyspire_open",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Thornwood"
+    },
+    {
+     "id": "greyspire_highlands",
+     "name": "Greyspire Highlands",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "day",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "greyspire_gate"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_watchtower"
+      },
+      {
+       "beat": "treasure",
+       "ref": "roost_key"
+      },
+      {
+       "beat": "landmark",
+       "ref": "roost_door"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "greyspire_gate",
+       "name": "Greyspire Gate",
+       "tags": "tall stone gateway between cliffs, iron bars, carved dragon heads",
+       "poi": "landmark"
+      },
+      {
+       "id": "old_watchtower",
+       "name": "Old Watchtower",
+       "tags": "crumbling round grey tower, broken top, wind flag, rocky ledge",
+       "poi": "tower",
+       "interior": true
+      },
+      {
+       "id": "roost_door",
+       "name": "Roost Door",
+       "tags": "huge black iron door in cliff face, red dragon crest, glowing seams",
+       "poi": "cave"
+      }
+     ],
+     "connections": [
+      {
+       "to": "thornwood",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dragon_roost",
+       "gate": {
+        "kind": "key",
+        "ref": "roost_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Greyspire Highlands"
+    },
+    {
+     "id": "dragon_roost",
+     "name": "Dragon Roost",
+     "biome": "volcano",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "ember_hall"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "key_door",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "scorchwings_nest"
+      },
+      {
+       "beat": "boss",
+       "ref": "scorchwing"
+      }
+     ],
+     "boss": "scorchwing",
+     "landmarks": [
+      {
+       "id": "ember_hall",
+       "name": "Ember Hall",
+       "tags": "black basalt hall, lava channels, red banners, burning braziers"
+      },
+      {
+       "id": "scorchwings_nest",
+       "name": "Scorchwing's Nest",
+       "tags": "wide cave arena, gold coins, scorched bones, glowing lava pools"
+      }
+     ],
+     "connections": [
+      {
+       "to": "greyspire_highlands",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dragon Roost"
+    }
+   ],
+   "start": "meadowbrook",
+   "quests": [],
+   "rules": [
+    {
+     "id": "shield_forged_toast",
+     "on": "quest_done",
+     "ref": "escort_lia",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "dragonscale_shield",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "greyspire_open",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got the Dragonscale Shield. Hold block to reflect fire. Greyspire Highlands is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "spare_rook_calm",
+     "on": "flag_set",
+     "ref": "chose_spare_rook",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "thornwood_bandits",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You spared Rook. Thornwood roads are calmer now."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "take_gold_charm",
+     "on": "flag_set",
+     "ref": "chose_take_gold",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "heart_charm",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "thornwood_bandits",
+       "n": -1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You took Rook's gold and got a Heart Charm."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "roost_entry_banner",
+     "on": "enter_region",
+     "ref": "dragon_roost",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Scorchwing wakes. Block its fire to throw it back."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "scorchwing_pylon_phase",
+     "on": "boss_phase",
+     "ref": "scorchwing",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Shoot the Ember Pylons with your bow to break its shield."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "gold_crowns",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "scorchwing",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "mayor_hilde_talk",
+     "npc": "mayor_hilde",
+     "starts": [
+      {
+       "node": "after_all",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "find_roost_key",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "key_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "find_roost_key",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "key_offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_lia",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "letter_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "letter_to_oswin",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "letter_offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "fetch_town_bell",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "bell_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "fetch_town_bell",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mayor_hilde",
+       "text": "Sir Wren, reach the Old Mill in Meadowbrook and bring back the Town Bell. You get Clover, your own horse. The village needs you, my knight.",
+       "emote": "happy",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "mayor_hilde",
+       "text": "I fear Scorchwing will burn us next. Prove yourself on the roads and we may stop it.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bell_active",
+       "who": "mayor_hilde",
+       "text": "Reach the Old Mill in Meadowbrook and get the Town Bell. Then come back to me.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "letter_offer",
+       "who": "mayor_hilde",
+       "text": "Find the Mayor's Letter, then ride Clover to Farmer Oswin in Goldfield Farms. You earn Gold Crowns. Ride safe, my knight.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "letter_active",
+       "who": "mayor_hilde",
+       "text": "Take the Mayor's Letter to Farmer Oswin at Oswin's Barn in Goldfield Farms. Ride Clover there.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "key_offer",
+       "who": "mayor_hilde",
+       "text": "Reach the Old Watchtower in the Greyspire Highlands and take the Roost Key. It opens the Dragon Roost. Be careful, Sir Wren.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "key_active",
+       "who": "mayor_hilde",
+       "text": "The Roost Key is in a chest in the Old Watchtower, in the Greyspire Highlands. Go and get it, my knight.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_all",
+       "who": "mayor_hilde",
+       "text": "Take the Roost Key to the Roost Door in the Greyspire Highlands and beat Scorchwing. Meadowbrook believes in you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "smith_brann_talk",
+     "npc": "smith_brann",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_brann",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "smith_brann",
+       "text": "I sell Apple Pie, which heals you, and Heart Charm, which adds one max heart. Pay in Gold Crowns, young knight!",
+       "emote": "happy",
+       "next": "scale",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_brann",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "scale",
+       "who": "smith_brann",
+       "text": "Bring me a Dragon Scale and I will forge the Dragonscale Shield. It throws dragon fire back! Nobody forges better!",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "smith_brann",
+       "text": "Apple Pie heals you. Heart Charm adds a max heart. Bring a Dragon Scale and I forge the Dragonscale Shield, young knight!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "farmer_oswin_talk",
+     "npc": "farmer_oswin",
+     "starts": [
+      {
+       "node": "done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "clear_bandit_camp",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "clear_bandit_camp",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "farmer_oswin",
+       "text": "Sir Knight, reach the Bandit Camp in Thornwood and beat the bandits. You get the Hunter Bow from their chest. They raid my fields!",
+       "emote": "worried",
+       "next": "warn",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "warn",
+       "who": "farmer_oswin",
+       "text": "Watch for Bandit Archers. They shoot from behind the hay. Fight them up close.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "active",
+       "who": "farmer_oswin",
+       "text": "Reach the Bandit Camp in Thornwood and beat the Road Bandits and Bandit Archers. Archers hide in the hay, Sir Knight.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "done",
+       "who": "farmer_oswin",
+       "text": "The fields are quiet now, thank you. Ranger Lia in Thornwood knows the way to Greyspire. Go and see her, Sir Knight.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ranger_lia_talk",
+     "npc": "ranger_lia",
+     "starts": [
+      {
+       "node": "done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_lia",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "escorting",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_lia",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "ranger_lia",
+       "text": "Talk to Ranger Lia at the Ranger Hut to start. Then take me to the Greyspire Gate. Smith Brann will forge a shield for you.",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "ranger_lia",
+       "text": "I saw Scorchwing land there. I know the path, knight.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "escorting",
+       "who": "ranger_lia",
+       "text": "Take Ranger Lia to the Greyspire Gate in the Greyspire Highlands. Stay close and keep me alive, knight.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "done",
+       "who": "ranger_lia",
+       "text": "The path ends at the Greyspire Gate. Find the Roost Key in the Old Watchtower. Good luck, knight.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "scorchwing",
+     "intro": "I am Scorchwing! My fire burns the kingdom. Raise your shield when my fireballs come, and I will burn myself!",
+     "defeat": "The fire is out. Scorchwing falls, and the kingdom is safe. Ride home, Sir Wren!",
+     "drops": [
+      {
+       "item": "heart_charm",
+       "chance": 1
+      },
+      {
+       "item": "gold_crowns",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Block my fireballs just as they hit you. They fly back at me!",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My Ember Pylons keep me safe. Shoot them with your bow!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": "ember_imp"
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": "ember_imp"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "I leap where you stand. Run when my shadow grows!",
+       "attacks": [
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 3,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "meadowbrook",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "goldfield_farms",
+     "enemies": [
+      {
+       "enemy": "road_bandit",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "thornwood",
+     "enemies": [
+      {
+       "enemy": "thorn_boar",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "storm_crow",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "road_bandit",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "greyspire_highlands",
+     "enemies": [
+      {
+       "enemy": "rock_lurker",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "storm_crow",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "thorn_boar",
+       "weight": 1.5,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dragon_roost",
+     "enemies": [
+      {
+       "enemy": "roost_guard",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "ember_imp",
+       "weight": 2.5,
+       "when": "any"
+      },
+      {
+       "enemy": "rock_lurker",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Scorchwing in Dragon Roost and stop the dragon from burning Meadowbrook.",
+   "tagline": "Ride your horse between villages, do jobs for the people, then slay the dragon Scorchwing.",
+   "synopsis": "You are Sir Wren, a young knight on horseback, sent by Mayor Hilde to protect the kingdom's roads. Ride between villages, take jobs, and fight bandits and beasts with your sword and bow. Earn the Dragonscale Shield, then block Scorchwing's fire and defeat it in Dragon Roost.",
+   "intro": [
+    "Scorchwing is burning the kingdom. Defeat Scorchwing in Dragon Roost before it reaches Meadowbrook.",
+    "Start in Meadowbrook. Talk to Mayor Hilde at the Town Hall.",
+    "Mayor Hilde needs a knight she can trust, my knight."
+   ],
+   "items": [
+    {
+     "id": "gold_crowns",
+     "desc": "Currency. Spend it at Smith Brann's shop in Meadowbrook on Apple Pies, Heart Charms and faster horses."
+    },
+    {
+     "id": "mayors_letter",
+     "desc": "Quest item. Bring it to Farmer Oswin at Oswin's Barn in Goldfield Farms."
+    },
+    {
+     "id": "hunter_bow",
+     "desc": "Ranged weapon. Shoot enemies from afar; you win it at the Bandit Camp in Thornwood."
+    },
+    {
+     "id": "dragonscale_shield",
+     "desc": "Lets you block with your shield. A timed block throws Scorchwing's fireballs back at it."
+    },
+    {
+     "id": "roost_key",
+     "desc": "Key. Opens the Roost Door on Greyspire Highlands so you can enter Dragon Roost."
+    },
+    {
+     "id": "apple_pie",
+     "desc": "Restores your health. Buy it from Smith Brann in Meadowbrook."
+    },
+    {
+     "id": "heart_charm",
+     "desc": "Adds one max heart to your health. Buy it from Smith Brann or find it in the Mossy Ruin chest."
+    },
+    {
+     "id": "town_bell",
+     "desc": "Quest item. Bring it from the Old Mill to Mayor Hilde at the Town Hall."
+    },
+    {
+     "id": "dragon_scale",
+     "desc": "Quest item. Bring it to Smith Brann at Brann's Forge to forge the Dragonscale Shield."
+    },
+    {
+     "id": "arrow_bundle",
+     "desc": "Ammo. Fills your Hunter Bow so you can shoot Bandit Archers and Ember Pylons."
+    }
+   ],
+   "winText": "You defeated Scorchwing in Dragon Roost. Meadowbrook is safe, and Mayor Hilde is proud of you, Sir Wren.",
+   "loseText": "Scorchwing's fire knocked you down. Block its fireballs with the Dragonscale Shield at the right moment, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "serene",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "meadowbrook",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "goldfield_farms",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "thornwood",
+     "palette": "verdant_dawn"
+    },
+    {
+     "region": "greyspire_highlands",
+     "palette": "autumn_rust"
+    },
+    {
+     "region": "dragon_roost",
+     "palette": "lava_core"
+    }
+   ]
+  },
+  "open": {
+   "family": "core",
+   "briefOpen": {
+    "family": "core",
+    "size": "M",
+    "home": "town_hall",
+    "goal": "",
+    "dayLength": 3,
+    "startHour": 8,
+    "nights": 1,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "clover",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Clover",
+      "kind": "mount"
+     },
+     {
+      "name": "Swift Courser",
+      "kind": "mount"
+     },
+     {
+      "name": "Hay Cart",
+      "kind": "cart"
+     },
+     {
+      "name": "Bandit Pony",
+      "kind": "mount"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Thornwood Bandits",
+      "kind": "raiders"
+     },
+     {
+      "name": "Meadowbrook Folk",
+      "kind": "guild"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "meadowbrook",
+      "style": "village",
+      "density": 2,
+      "traffic": 1,
+      "peds": 2,
+      "water": "river",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "goldfield_farms",
+      "style": "farmland",
+      "density": 1,
+      "traffic": 1,
+      "peds": 1,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "thornwood",
+      "style": "wilds",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "greyspire_highlands",
+      "style": "highlands",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "town_hall",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "branns_forge",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "landmark": "old_mill",
+      "poi": "landmark",
+      "interior": true
+     },
+     {
+      "landmark": "oswins_barn",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "windmill_hill",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "bandit_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "ranger_hut",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "mossy_ruin",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "greyspire_gate",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "old_watchtower",
+      "poi": "tower",
+      "interior": true
+     },
+     {
+      "landmark": "roost_door",
+      "poi": "cave",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "clover",
+      "name": "Clover",
+      "kind": "mount",
+      "lookTags": "chestnut horse, white blaze on the nose, braided mane",
+      "speed": 2,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "meadowbrook"
+      ]
+     },
+     {
+      "id": "swift_courser",
+      "name": "Swift Courser",
+      "kind": "mount",
+      "lookTags": "tall grey horse, silver mane, blue saddle blanket",
+      "speed": 4,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "meadowbrook"
+      ]
+     },
+     {
+      "id": "hay_cart",
+      "name": "Hay Cart",
+      "kind": "cart",
+      "lookTags": "brown wooden cart, piled golden hay, big spoked wheels",
+      "speed": 1,
+      "handling": 2,
+      "toughness": 3,
+      "traffic": 3,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "meadowbrook",
+       "goldfield_farms"
+      ]
+     },
+     {
+      "id": "bandit_pony",
+      "name": "Bandit Pony",
+      "kind": "mount",
+      "lookTags": "shaggy black pony, torn red saddle, patched bridle",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "goldfield_farms",
+       "thornwood"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "thornwood_bandits",
+      "name": "Thornwood Bandits",
+      "kind": "raiders",
+      "attitude": "hostile",
+      "members": [
+       "road_bandit",
+       "bandit_archer"
+      ],
+      "vehicles": [
+       "bandit_pony"
+      ],
+      "turf": [
+       "goldfield_farms",
+       "thornwood"
+      ],
+      "rivals": [
+       "meadowbrook_folk"
+      ],
+      "allies": [],
+      "ranks": []
+     },
+     {
+      "id": "meadowbrook_folk",
+      "name": "Meadowbrook Folk",
+      "kind": "guild",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "hay_cart"
+      ],
+      "turf": [
+       "meadowbrook"
+      ],
+      "rivals": [
+       "thornwood_bandits"
+      ],
+      "allies": [
+       "mayor_hilde",
+       "smith_brann",
+       "farmer_oswin",
+       "ranger_lia"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [],
+    "guns": [
+     {
+      "weapon": "hunter_bow",
+      "ammo": "arrow_bundle",
+      "mag": 2
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "fetch_town_bell",
+      "title": "Fetch the Town Bell",
+      "desc": "Walk to the Old Mill in Meadowbrook and find the Town Bell, then bring it to Mayor Hilde at the Town Hall. She gives you your horse Clover.",
+      "kind": "story",
+      "giver": "mayor_hilde",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "meadowbrook_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Old Mill in Meadowbrook",
+        "type": "reach",
+        "ref": "old_mill",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Town Bell to Mayor Hilde at Town Hall",
+        "type": "talk",
+        "ref": "mayor_hilde",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_vehicle",
+        "ref": "clover",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "letter_to_oswin",
+      "title": "Ride the Letter to Oswin",
+      "desc": "Ride Clover to Oswin's Barn in Goldfield Farms and give the Mayor's Letter to Farmer Oswin. Fight off the Road Bandits on the way. You get gold.",
+      "kind": "story",
+      "giver": "mayor_hilde",
+      "at": "",
+      "requires": [
+       "fetch_town_bell"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "meadowbrook_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Take the Mayor's Letter from Mayor Hilde",
+        "type": "collect",
+        "ref": "mayors_letter",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "mayors_letter",
+         "n": 1,
+         "at": "town_hall",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Ride to Oswin's Barn in Goldfield Farms",
+        "type": "drive",
+        "ref": "mount",
+        "to": "oswins_barn",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Mayor's Letter to Farmer Oswin",
+        "type": "deliver",
+        "ref": "mayors_letter",
+        "to": "farmer_oswin",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 3,
+         "at": "oswins_barn",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "clear_bandit_camp",
+      "title": "Clear the Bandit Camp",
+      "desc": "Farmer Oswin asks you to ride to the Bandit Camp in Thornwood and beat the bandits. You win the Hunter Bow.",
+      "kind": "story",
+      "giver": "farmer_oswin",
+      "at": "",
+      "requires": [
+       "letter_to_oswin"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "thornwood_bandits",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Bandit Camp in Thornwood",
+        "type": "reach",
+        "ref": "bandit_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 4 Road Bandits at the Bandit Camp",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 4,
+         "at": "bandit_camp",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 2 Bandit Archers at the Bandit Camp",
+        "type": "defeat",
+        "ref": "bandit_archer",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "bandit_archer",
+         "n": 2,
+         "at": "bandit_camp",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "hunter_bow",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "escort_lia",
+      "title": "Escort Ranger Lia to the Gate",
+      "desc": "Take Ranger Lia from the Ranger Hut to Greyspire Gate. Smith Brann then forges the Dragonscale Shield, and Greyspire Highlands opens.",
+      "kind": "story",
+      "giver": "ranger_lia",
+      "at": "",
+      "requires": [
+       "clear_bandit_camp"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "meadowbrook_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Ranger Lia at the Ranger Hut",
+        "type": "talk",
+        "ref": "ranger_lia",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Escort Ranger Lia to Greyspire Gate",
+        "type": "escort",
+        "ref": "ranger_lia",
+        "to": "greyspire_gate",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "ranger_lia",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "thorn_boar",
+         "n": 2,
+         "at": "mossy_ruin",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "set_flag",
+          "ref": "greyspire_open",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Talk to Smith Brann at Brann's Forge",
+        "type": "talk",
+        "ref": "smith_brann",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "dragonscale_shield",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "shield_block",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "greyspire_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "find_roost_key",
+      "title": "Find the Roost Key",
+      "desc": "Search the Old Watchtower in Greyspire Highlands for the Roost Key. Beat the Rock Lurkers on the way. The key opens Dragon Roost.",
+      "kind": "story",
+      "giver": "mayor_hilde",
+      "at": "",
+      "requires": [
+       "escort_lia"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Old Watchtower in Greyspire Highlands",
+        "type": "reach",
+        "ref": "old_watchtower",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "rock_lurker",
+         "n": 3,
+         "at": "old_watchtower",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Find the Roost Key in the Old Watchtower",
+        "type": "collect",
+        "ref": "roost_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "roost_key",
+         "n": 1,
+         "at": "old_watchtower",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "roost_key",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "slay_scorchwing",
+      "title": "Defeat Scorchwing",
+      "desc": "Go to the Roost Door, enter Dragon Roost and defeat the dragon Scorchwing at Scorchwing's Nest. Block its fireballs with the shield to throw them back.",
+      "kind": "finale",
+      "giver": "",
+      "at": "roost_door",
+      "requires": [
+       "find_roost_key"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "meadowbrook_folk",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Scorchwing's Nest in Dragon Roost",
+        "type": "reach",
+        "ref": "scorchwings_nest",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Scorchwing at Scorchwing's Nest",
+        "type": "defeat",
+        "ref": "scorchwing",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "meadow_pie_run",
+      "title": "Goldfield Bandit Patrol",
+      "desc": "Ride to Windmill Hill in Goldfield Farms and beat 3 Road Bandits. Pays gold every time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "windmill_hill",
+      "requires": [
+       "fetch_town_bell"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat 3 Road Bandits at Windmill Hill",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 3,
+         "at": "windmill_hill",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "ruin_crow_hunt",
+      "title": "Hunt Crows at Mossy Ruin",
+      "desc": "Beat 3 Storm Crows around the Mossy Ruin in Thornwood. Pays gold every time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "mossy_ruin",
+      "requires": [
+       "fetch_town_bell"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat 3 Storm Crows at Mossy Ruin",
+        "type": "defeat",
+        "ref": "storm_crow",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "storm_crow",
+         "n": 3,
+         "at": "mossy_ruin",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 7,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "cut_story: mission letter_to_oswin stage 2: drive stage dropped; story mission escort_lia cut; the chain goes around it; mission slay_scorchwing stage 2: boss scorchwing softened (toughness 1, attacks one tier weaker)",
+    "simplify: mission find_roost_key stage 1: reach stage dropped",
+    "cut_story: story mission find_roost_key cut; the chain goes around it",
+    "simplify: mission slay_scorchwing stage 1: reach stage dropped",
+    "boss: mission slay_scorchwing stage 1: boss scorchwing softened (toughness 1, attacks one tier weaker)"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.unobtainable",
+    "world.check",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_lost",
+    "dialogue.start_shadowed"
+   ],
+   "runs": [
+    "first: 2.4s, playtests won/won/won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Defeat Scorchwing\" (slay_scorchwing, finale, seed 1234) is stuck at Dragon Roost (dragon_roost at x 42.4, y 17.7) on slay_scorchwin",
+    "seed: 7s, playtests won/softlock/won/softlock/won/lost, fail: playtest.open_mission_stuck Mission \"Ride the Letter to Oswin\" (letter_to_oswin, story, seed 9153) is stuck at Meadowbrook (open at x 181.5, y 88) on letter_to_oswin st | playtest.open_mission_stuck Mission \"Escort Ranger Lia to the Gate\" (escort_lia, story, seed 9153) is stuck at Meadowbrook (open at x 181.5, y 110.5) on escort_lia stag | playtest.open_mission_lost Mission \"Defeat Scorchwing\" (slay_scorchwing, finale, seed 9153): the game was lost at Dragon Roost (dragon_roost at x 61.9, y 16.3) while w",
+    "cut_story: 3s, playtests won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Find the Roost Key\" (find_roost_key, story, seed 9153) is stuck at Meadowbrook (open at x 181.7, y 101.9) on find_roost_key stage 1",
+    "simplify: 2.6s, playtests won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Find the Roost Key\" (find_roost_key, story, seed 9153) is stuck at Meadowbrook (open at x 181.5, y 101.7) on find_roost_key stage 1",
+    "cut_story: 1.3s, playtests won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Defeat Scorchwing\" (slay_scorchwing, finale, seed 9153) is stuck at Greyspire Highlands (open at x 111.5, y 17.3) on slay_scorchwin",
+    "simplify: 1.2s, playtests won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Defeat Scorchwing\" (slay_scorchwing, finale, seed 9153) is stuck at Greyspire Highlands (open at x 111.5, y 17.3) on slay_scorchwin",
+    "boss: 1.3s, playtests won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Defeat Scorchwing\" (slay_scorchwing, finale, seed 9153) is stuck at Greyspire Highlands (open at x 111.5, y 17.3) on slay_scorchwin"
+   ],
+   "steps": [
+    "seed",
+    "cut_story",
+    "simplify",
+    "cut_story",
+    "simplify",
+    "boss"
+   ],
+   "cut": [
+    "mission letter_to_oswin stage 2: drive stage dropped",
+    "story mission escort_lia cut; the chain goes around it",
+    "mission slay_scorchwing stage 2: boss scorchwing softened (toughness 1, attacks one tier weaker)",
+    "mission find_roost_key stage 1: reach stage dropped",
+    "story mission find_roost_key cut; the chain goes around it",
+    "mission slay_scorchwing stage 1: reach stage dropped",
+    "mission slay_scorchwing stage 1: boss scorchwing softened (toughness 1, attacks one tier weaker)"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "unproven mission slay_scorchwing",
+   "playtest.open_mission_stuck quests[3].stages[0]: Mission \"Defeat Scorchwing\" (slay_scorchwing, finale, seed 9153) is stuck at Greyspire Highlands (open at x 111.5, y 17.3) on slay_scorchwing stage 1 (Defeat Scorchwing at Scorchwing's Nest): guide: Use the switch in Dragon Roost. Its entrance is in the Greyspire Highlands.: no progress for 60s; last route problem: exit toward int_branns_forge: no headway for 20s at 55.9,128.3."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Scorchwing in Dragon Roost and stop the dragon from burning Meadowbrook.",
+     "firstStep": "Start in Meadowbrook and talk to Mayor Hilde at the Town Hall.",
+     "where": "Town Hall",
+     "confusing": "The title screen says to slay Scorchwing, but Mayor Hilde's quest is to fetch the Town Bell from the Old Mill, and it is unclear how that bell relates to defeating the dragon."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 129.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.5,
+   "stop": "end_turn",
+   "tokensIn": 8901,
+   "tokensOut": 729,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 38,
+   "stop": "end_turn",
+   "tokensIn": 28046,
+   "tokensOut": 4046,
+   "cachedIn": 23673,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.1071
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.2,
+   "stop": "end_turn",
+   "tokensIn": 27901,
+   "tokensOut": 530,
+   "cachedIn": 20876,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0468
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 12074,
+   "tokensOut": 1135,
+   "cachedIn": 8390,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0196
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 31227,
+   "tokensOut": 1504,
+   "cachedIn": 23212,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0354
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 12430,
+   "tokensOut": 873,
+   "cachedIn": 9504,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0311
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 29965,
+   "tokensOut": 1722,
+   "cachedIn": 21951,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0374
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 30216,
+   "tokensOut": 1663,
+   "cachedIn": 22191,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0369
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.5,
+   "stop": "end_turn",
+   "tokensIn": 30589,
+   "tokensOut": 2167,
+   "cachedIn": 22537,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.042
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 17823,
+   "tokensOut": 723,
+   "cachedIn": 0,
+   "cacheWrite": 12636,
+   "images": 0,
+   "usd": 0.0492
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.4,
+   "stop": "end_turn",
+   "tokensIn": 22994,
+   "tokensOut": 3473,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0469
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 12481,
+   "tokensOut": 1179,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 17348,
+   "tokensOut": 1149,
+   "cachedIn": 9235,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 29720,
+   "tokensOut": 751,
+   "cachedIn": 22244,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0247
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 20619,
+   "tokensOut": 2464,
+   "cachedIn": 12735,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0417
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 901,
+   "tokensOut": 167,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.1,
+   "stop": "end_turn",
+   "tokensIn": 30385,
+   "tokensOut": 2694,
+   "cachedIn": 20124,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0495
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.2,
+   "stop": "end_turn",
+   "tokensIn": 29360,
+   "tokensOut": 3815,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0631
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 25.7,
+   "stop": "end_turn",
+   "tokensIn": 31066,
+   "tokensOut": 4834,
+   "cachedIn": 0,
+   "cacheWrite": 21333,
+   "images": 0,
+   "usd": 0.1211
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 39631,
+   "tokensOut": 3224,
+   "cachedIn": 18683,
+   "cacheWrite": 0,
+   "usd": 0.004,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 68377,
+   "tokensOut": 5449,
+   "cachedIn": 54053,
+   "cacheWrite": 7878,
+   "usd": 0.185,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 12,
+   "tokensIn": 316038,
+   "tokensOut": 26945,
+   "cachedIn": 188982,
+   "cacheWrite": 49725,
+   "usd": 0.5675,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (missions not finished by the playtest: slay_scorchwing; playtest.open_mission_stuck)"
+ ],
+ "usd": 0.7562,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3475,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3475,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41517,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41518,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 47703,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 69805,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 69805,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 69805,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 83597,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 83597,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 85071,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 85128,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 5 problems (round 1)"
+  },
+  {
+   "t": 111042,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 113491,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 120499,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 123472,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 126052,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 127310,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 128521,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  }
+ ]
+}

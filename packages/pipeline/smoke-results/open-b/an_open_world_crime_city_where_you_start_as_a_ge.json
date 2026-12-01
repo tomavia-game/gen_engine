@@ -1,0 +1,6539 @@
+{
+ "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T16:25:20.805Z",
+ "intake": {
+  "ok": true,
+  "summary": "A top-down city where a getaway driver steals cars, runs jobs for a garage boss, evades police and finally takes down the harbor syndicate.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What mood should the city have?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Gritty and tense",
+      "hint": "Rainy streets, pounding music and danger at every corner."
+     },
+     {
+      "id": "playful",
+      "label": "Loud and cheeky",
+      "hint": "Bright colours, bouncy music and silly chases."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi",
+      "hint": "Glowing harbor streets and synth music."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the garage boss and the syndicate tell?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few named contacts and a clear goal to take down the syndicate."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side jobs and a choice that changes the ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the jobs",
+      "hint": "Short job briefings and straight to the driving."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How tough should the police and the syndicate be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced heat",
+      "hint": "Police escalate fairly and most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Relentless heat",
+      "hint": "Police chase hard and the syndicate fights back."
+     },
+     {
+      "id": "relaxed",
+      "label": "Light heat",
+      "hint": "Police give up quickly and lots of second chances."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0015,
+   "tokensIn": 8912,
+   "tokensOut": 824,
+   "images": 0
+  },
+  "mature": [
+   "guns",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:432:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:133:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:226:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:223:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Wet Asphalt",
+   "tagline": "Steal cars, run jobs for Sal, lose the police and take down Victor Crane in his Tide Office.",
+   "synopsis": "You are Rook Marlow, a getaway driver who owes Sal Okoro a debt and wants out of the city. Steal cars, finish jobs, and outrun City Police to keep your wanted stars low and your Cash growing. Then make your way up the Black Tide Docks and into the Tide Office to defeat Victor Crane.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Gritty and tense: rain-slick streets, sodium lamps, neon over the harbor",
+   "minutes": 25,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Take a job from Sal, steal the right car, do the work, then lose the police and cash in for better guns.",
+   "fantasy": "You are the best getaway driver in the city, and every job ends with you outrunning the sirens.",
+   "twist": "Every job ends in a getaway: heat always comes, and your driving decides whether you walk away clean.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "The city is at least four open districts joined into one map.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "You can hotwire and steal other people's cars.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_escape",
+     "text": "Jobs end in getaways where you must lose the police wanted level.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 1
+    },
+    {
+     "id": "c_has_shop_3",
+     "text": "Pike's Armory sells guns, Pipe Bombs and Armor Vests for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You fire guns: a Pistol and a Submachine Gun.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_victor_crane",
+     "text": "Victor Crane fights you in three phases in Crane's Office.",
+     "check": "boss_min_phases",
+     "ref": "victor_crane",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "You choose who gets the Black Ledger: the police or Sal.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "mysterious",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rook Marlow",
+   "look": {
+    "tags": "lean young driver, black rain jacket, red scarf, leather driving gloves, holding a pistol"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "fists",
+   "secondary": "",
+   "special": "pipe_bomb",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "fists",
+    "name": "Fists",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "gloved fists, quick short punch arc, black leather gloves"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 1,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "compact black semi-auto pistol, small yellow tracer shots"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_ammo",
+    "mag": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "short boxy submachine gun, dark steel, long magazine, orange tracers"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_rounds",
+    "mag": 4
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "taped steel pipe with short red fuse, orange blast"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true,
+    "ammo": "pipe_bomb",
+    "mag": 1
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_officer",
+    "name": "Patrol Officer",
+    "archetype": "chaser",
+    "look": {
+     "tags": "police officer, navy blue uniform, peaked cap, baton, flashlight"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "police_gunner",
+    "name": "Police Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police officer, navy uniform, dark vest, aiming a pistol, cap"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "riot cop, black armor, clear tall shield, helmet with visor, baton"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "police_marksman",
+    "name": "Police Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "rooftop police sniper, dark tactical gear, long rifle, red laser sight"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 5,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "submachine_gun",
+      "chance": 0.05
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "dock_thug",
+    "name": "Dock Thug",
+    "archetype": "charger",
+    "look": {
+     "tags": "burly dock brawler, teal work jacket, shaved head, steel pipe, cyan neon stripe"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "black_tide_syndicate"
+   },
+   {
+    "id": "syndicate_gunner",
+    "name": "Syndicate Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "gunman in black coat, cyan tie, magenta-lit face, submachine gun"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "pipe_bomb",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "black_tide_syndicate"
+   },
+   {
+    "id": "tower_guard",
+    "name": "Tower Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "office security guard, grey suit, body armor, extendable baton, earpiece"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "black_tide_syndicate"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "victor_crane",
+    "name": "Victor Crane",
+    "title": "King of the Harbor",
+    "look": {
+     "tags": "tall man in white suit, silver hair, gold ring, cyan neon cane, pistol",
+     "scale": 1.4
+    },
+    "toughness": 1,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "syndicate_gunner"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my gun hand. I fire fast bursts at you. Keep moving sideways to dodge them."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "dock_thug"
+       }
+      ],
+      "bark": "Dock Thugs, cover me! Hit the Thugs to break my shield, then hit me."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I own this city. When my red beam sweeps, run the other way and stay clear of it."
+     }
+    ],
+    "intro": "You ran my docks and bled my men, Rook. This is my office, and you don't leave it.",
+    "defeat": "My shield is gone and my men are down. The Black Tide Syndicate is finished. Walk out, Rook.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "sal_okoro",
+    "name": "Sal Okoro",
+    "role": "Garage boss and main job giver",
+    "look": {
+     "tags": "broad older man, grease-stained grey coveralls, graying beard, cigar stub, wrench in belt"
+    },
+    "bible": {
+     "personality": "Gruff and guarded. Pays fair, hates talk. Hides grief over his dead brother.",
+     "voice": "Short flat sentences. Grunts before orders. Calls the player kid. Swears once in a while.",
+     "wants": "To get the syndicate off the harbor and pay back what they took from his family."
+    },
+    "dialogue": "sal_okoro_talk",
+    "shop": [],
+    "region": "ashgrove_row",
+    "at": "sals_garage",
+    "faction": "sals_crew"
+   },
+   {
+    "id": "mina_reyes",
+    "name": "Mina Reyes",
+    "role": "Second giver, hiding bookkeeper",
+    "look": {
+     "tags": "slim woman, dark hooded coat, round glasses, ledger clutched to chest, tired eyes"
+    },
+    "bible": {
+     "personality": "Scared but sharp. Counts everything. Trusts slowly.",
+     "voice": "Quiet, fast, precise. Gives numbers and times. Calls the player driver.",
+     "wants": "To get safely out of the city and have the syndicate's hold on her broken."
+    },
+    "dialogue": "mina_reyes_talk",
+    "shop": [],
+    "region": "cedar_flats",
+    "at": "willow_diner",
+    "faction": "sals_crew"
+   },
+   {
+    "id": "pike",
+    "name": "Pike",
+    "role": "Arms dealer at the armory",
+    "look": {
+     "tags": "thin jittery man, patched green army jacket, thick glasses, gun cases stacked behind him"
+    },
+    "bible": {
+     "personality": "Nervous and polite. Asks no questions and wants none asked.",
+     "voice": "Rushed and low. Looks at the door a lot. Calls the player friend.",
+     "wants": "To keep selling quietly and stay out of the syndicate's way."
+    },
+    "dialogue": "pike_talk",
+    "shop": [
+     {
+      "item": "med_kit",
+      "price": 20
+     },
+     {
+      "item": "pipe_bomb",
+      "price": 60
+     },
+     {
+      "item": "submachine_gun",
+      "price": 150
+     },
+     {
+      "item": "armor_vest",
+      "price": 150
+     },
+     {
+      "item": "smg_rounds",
+      "price": 20
+     }
+    ],
+    "region": "ashgrove_row",
+    "at": "pikes_armory",
+    "faction": "sals_crew"
+   },
+   {
+    "id": "victor_crane",
+    "name": "Victor Crane",
+    "role": "Final boss, head of the Black Tide Syndicate",
+    "look": {
+     "tags": "tall man, white suit, slicked silver hair, black gloves, gold ring, cold smile"
+    },
+    "bible": {
+     "personality": "Calm and cruel. Sees people as assets. Never raises his voice.",
+     "voice": "Smooth and slow. Speaks in offers and threats. Calls the player the driver.",
+     "wants": "To keep the harbor and the police in his pocket."
+    },
+    "dialogue": "victor_crane_talk",
+    "shop": [],
+    "region": "tide_office",
+    "at": "cranes_office",
+    "faction": "black_tide_syndicate"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "roll of green banknotes with a rubber band"
+    },
+    "desc": "Buys guns, armor and resprays at Pike's Armory and Sal's Garage. Earned from jobs and races.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "small black semi-automatic handgun, worn grip"
+    },
+    "desc": "A ranged weapon for shooting enemies. Sal gives it to you after your first job.",
+    "ref": "pistol",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black submachine gun, long magazine, short barrel"
+    },
+    "desc": "Fires fast bursts of rounds at close range. Buy it from Pike at Pike's Armory.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "ammo",
+    "look": {
+     "tags": "short grey metal pipe, taped ends, red fuse"
+    },
+    "desc": "Throw to blow up dock targets like the fuel tanks at Crane Yard. Buy it from Pike.",
+    "ref": "pipe_bomb",
+    "n": 2
+   },
+   {
+    "id": "med_kit",
+    "name": "Med Kit",
+    "kind": "heal",
+    "look": {
+     "tags": "white box with red cross, small handle"
+    },
+    "desc": "Restores health when you pick it up. Pike sells more at Pike's Armory.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "armor_vest",
+    "name": "Armor Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark grey bulletproof vest with straps"
+    },
+    "desc": "Permanent armor that takes less damage from every attack. Sold at Pike's Armory.",
+    "ref": "armor_plating",
+    "n": 0
+   },
+   {
+    "id": "syndicate_cargo",
+    "name": "Syndicate Cargo",
+    "kind": "quest",
+    "look": {
+     "tags": "sealed wooden crate, black wave stencil, steel straps"
+    },
+    "desc": "Stolen crates for Sal. Bring them to Sal Okoro at Sal's Garage to finish the cargo job.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "black_ledger",
+    "name": "Black Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick black account book, cracked leather, red ribbon"
+    },
+    "desc": "Mina Reyes's proof against the syndicate. Give it to the police to clear your stars, or to Sal for Cash.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tower_keycard",
+    "name": "Tower Keycard",
+    "kind": "key",
+    "look": {
+     "tags": "white plastic keycard, black wave logo, magnetic stripe"
+    },
+    "desc": "Opens the front door of the Tide Office. Take it from the Black Tide Docks job.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pistol_ammo",
+    "name": "Pistol Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "small box of brass bullets"
+    },
+    "desc": "Rounds for the Pistol. Buy more from Pike at Pike's Armory.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "smg_ammo",
+    "name": "SMG Magazine",
+    "kind": "ammo",
+    "look": {
+     "tags": "steel box magazine with brass rounds"
+    },
+    "desc": "A full SMG Magazine for the Submachine Gun. Buy it from Pike at Pike's Armory.",
+    "ref": "submachine_gun",
+    "n": 3
+   },
+   {
+    "id": "smg_rounds",
+    "name": "SMG Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "smg rounds box"
+    },
+    "desc": "Loose rounds for the Submachine Gun. Buy them from Pike at Pike's Armory.",
+    "ref": "submachine_gun",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "armor_plating",
+    "name": "Armor Plating",
+    "desc": "You take less damage from every hit.",
+    "stat": "armor",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "tough_skin",
+    "name": "Tough Skin",
+    "desc": "Your maximum health goes up.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "safehouse_hideout",
+    "type": "safehouse",
+    "name": "The Hideout",
+    "look": {
+     "tags": "shuttered brick room, iron cot, red scarf on a hook, hanging sodium lamp"
+    },
+    "region": "ashgrove_row",
+    "at": "the_hideout",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bed_hideout",
+    "type": "bed",
+    "name": "Hideout Cot",
+    "look": {
+     "tags": "narrow iron cot, grey wool blanket, brick wall"
+    },
+    "region": "ashgrove_row",
+    "at": "the_hideout",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "garage_sals",
+    "type": "garage",
+    "name": "Sal's Garage",
+    "look": {
+     "tags": "corrugated steel garage, oil stains, orange sodium lamp, open roll door, tool racks"
+    },
+    "region": "ashgrove_row",
+    "at": "sals_garage",
+    "item": "",
+    "flag": "",
+    "text": "Repairs your car and clears the wanted level for a fee.",
+    "hidden": false
+   },
+   {
+    "id": "sign_ashgrove",
+    "type": "sign",
+    "name": "Ashgrove Sign",
+    "look": {
+     "tags": "rusty street sign, white painted arrow, wet brick post"
+    },
+    "region": "ashgrove_row",
+    "at": "pikes_armory",
+    "item": "",
+    "flag": "",
+    "text": "Pike's Armory sells guns, Pipe Bombs and Armor Vests. Sal's Garage clears the police for cash.",
+    "hidden": false
+   },
+   {
+    "id": "storage_hideout",
+    "type": "storage",
+    "name": "Hideout Locker",
+    "look": {
+     "tags": "dented grey steel locker, padlock, scratched paint"
+    },
+    "region": "ashgrove_row",
+    "at": "the_hideout",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "race_gate_mile",
+    "type": "race_gate",
+    "name": "Mile Race Ring",
+    "look": {
+     "tags": "glowing magenta neon ring on steel posts, wet road reflection"
+    },
+    "region": "neon_mile",
+    "at": "mirror_plaza",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_a",
+    "type": "breakable",
+    "name": "Fuel Tank A",
+    "look": {
+     "tags": "rusty cylindrical fuel tank, yellow hazard stripes, pipes, cyan neon glow"
+    },
+    "region": "black_tide_docks",
+    "at": "crane_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_b",
+    "type": "breakable",
+    "name": "Fuel Tank B",
+    "look": {
+     "tags": "rusty cylindrical fuel tank, yellow hazard stripes, pipes, magenta neon glow"
+    },
+    "region": "black_tide_docks",
+    "at": "crane_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "keycard_pickup",
+    "type": "pickup",
+    "name": "Tower Keycard",
+    "look": {
+     "tags": "white plastic keycard, magnetic strip, cyan stripe, black tide wave logo"
+    },
+    "region": "black_tide_docks",
+    "at": "syndicate_warehouse",
+    "item": "tower_keycard",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "door_tide_office",
+    "type": "door",
+    "name": "Tide Office Door",
+    "look": {
+     "tags": "heavy steel door, glass panel, card reader glowing cyan, black wave emblem"
+    },
+    "region": "black_tide_docks",
+    "at": "syndicate_warehouse",
+    "gate": {
+     "kind": "items",
+     "ref": "tower_keycard",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_c",
+    "type": "breakable",
+    "name": "Fuel Tank A",
+    "look": {
+     "tags": "rusty cylindrical fuel tank, yellow hazard stripes, pipes, cyan neon glow"
+    },
+    "region": "black_tide_docks",
+    "at": "crane_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "ashgrove_row",
+    "name": "Ashgrove Row",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "sal_okoro"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sals_garage"
+     },
+     {
+      "beat": "shop",
+      "ref": "pike"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pikes_armory"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_hideout"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sals_garage",
+      "name": "Sal's Garage",
+      "tags": "Brick garage with a roll-up steel door, oil stains, a flickering orange sign, cars on jacks",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "id": "the_hideout",
+      "name": "The Hideout",
+      "tags": "Narrow row house with a green door, barred windows, a mattress and a lamp inside",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "pikes_armory",
+      "name": "Pike's Armory",
+      "tags": "Corner shop with steel shutters, a red neon gun sign, crates stacked inside",
+      "poi": "armory",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "neon_mile"
+     },
+     {
+      "to": "cedar_flats"
+     }
+    ],
+    "intro": "Ashgrove Row: Sal Okoro waits at his garage with a first job.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "neon_mile",
+    "name": "Neon Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "central_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mirror_plaza"
+     },
+     {
+      "beat": "landmark",
+      "ref": "glass_tower"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "police_gunner",
+      "weight": 3
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 1.5,
+      "when": "night"
+     },
+     {
+      "enemy": "police_marksman",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "central_station",
+      "name": "Central Station",
+      "tags": "Blue-lit police station with a wide stairway, cruisers parked out front, a lit badge sign",
+      "poi": "station"
+     },
+     {
+      "id": "mirror_plaza",
+      "name": "Mirror Plaza",
+      "tags": "Wide plaza of glass towers, magenta and cyan billboards, wet reflective pavement",
+      "poi": "race_start"
+     },
+     {
+      "id": "glass_tower",
+      "name": "Glass Tower",
+      "tags": "Tall dark glass office tower with a glowing cyan crown and a rooftop antenna",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ashgrove_row"
+     },
+     {
+      "to": "cedar_flats"
+     },
+     {
+      "to": "black_tide_docks"
+     }
+    ],
+    "intro": "Neon Mile: Police Gunners and Riot Officers patrol the busy streets.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "cedar_flats",
+    "name": "Cedar Flats",
+    "biome": "suburbs",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mina_reyes"
+     },
+     {
+      "beat": "landmark",
+      "ref": "willow_diner"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lookout_hill"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dock_thug",
+      "weight": 2
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 1.5,
+      "when": "day"
+     },
+     {
+      "enemy": "police_gunner",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "willow_diner",
+      "name": "Willow Diner",
+      "tags": "Small chrome diner with a pink neon sign, red booths, a gravel lot and a lone car",
+      "poi": "hangout"
+     },
+     {
+      "id": "lookout_hill",
+      "name": "Lookout Hill",
+      "tags": "Grassy hill with a gravel pullout, a rusty railing and a view of the harbor lights",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ashgrove_row"
+     },
+     {
+      "to": "neon_mile"
+     }
+    ],
+    "intro": "Cedar Flats: Mina Reyes hides here. Dock Thugs are looking for her.",
+    "district": {
+     "style": "residential",
+     "density": 2,
+     "traffic": 2,
+     "peds": 2,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "black_tide_docks",
+    "name": "Black Tide Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "night",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pier_nine"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_yard"
+     },
+     {
+      "beat": "treasure",
+      "ref": "tower_keycard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "syndicate_warehouse"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "syndicate_gunner",
+      "weight": 3
+     },
+     {
+      "enemy": "dock_thug",
+      "weight": 2.5
+     },
+     {
+      "enemy": "police_marksman",
+      "weight": 0.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pier_nine",
+      "name": "Pier Nine",
+      "tags": "Long wooden pier with stacked shipping containers, wet planks, cold blue floodlights",
+      "poi": "dock"
+     },
+     {
+      "id": "crane_yard",
+      "name": "Crane Yard",
+      "tags": "Container yard under tall red cranes, orange fuel tanks, neon pink warning lights",
+      "poi": "landmark"
+     },
+     {
+      "id": "syndicate_warehouse",
+      "name": "Syndicate Warehouse",
+      "tags": "Big corrugated warehouse with a cyan neon tide-wave sign, guarded loading doors",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "neon_mile"
+     },
+     {
+      "to": "tide_office",
+      "gate": {
+       "kind": "items",
+       "ref": "tower_keycard",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Black Tide Docks",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 2,
+     "peds": 1,
+     "water": "coast",
+     "safe": false,
+     "turf": "black_tide_syndicate"
+    }
+   },
+   {
+    "id": "tide_office",
+    "name": "Tide Office",
+    "biome": "factory",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "victor_crane"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cranes_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "victor_crane"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "tower_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "syndicate_gunner",
+      "weight": 2.5
+     },
+     {
+      "enemy": "dock_thug",
+      "weight": 1.5
+     }
+    ],
+    "boss": "victor_crane",
+    "landmarks": [
+     {
+      "id": "cranes_office",
+      "name": "Crane's Office",
+      "tags": "Top-floor office with a huge desk, harbor window, cyan neon tide logo, dark wood and steel"
+     }
+    ],
+    "connections": [
+     {
+      "to": "black_tide_docks"
+     }
+    ],
+    "intro": "Tide Office: Tower Guards hold each floor. Victor Crane waits at the top."
+   }
+  ],
+  "start": "ashgrove_row",
+  "quests": [
+   {
+    "id": "wheels_of_your_own",
+    "title": "Wheels of Your Own",
+    "desc": "Steal the Black Sedan near The Hideout and drive it to Sal's Garage in Ashgrove Row. Sal pays you and gives you a Pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Sal Okoro at Sal's Garage",
+      "objective": {
+       "type": "talk",
+       "ref": "sal_okoro",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "sal_okoro",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "sals_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "cargo_and_sirens",
+    "title": "Cargo and Sirens",
+    "desc": "Take the Syndicate Cargo at Mirror Plaza in Neon Mile, lose the police, then bring it to Sal. Sal pays and Sal's Crew trusts you more.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Syndicate Cargo to Sal at Sal's Garage",
+      "objective": {
+       "type": "deliver",
+       "ref": "syndicate_cargo",
+       "to": "sal_okoro",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "sal_okoro",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "sals_crew",
+       "n": 1
+      },
+      {
+       "faction": "black_tide_syndicate",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "wreck_the_runner",
+    "title": "Wreck the Runner",
+    "desc": "A syndicate runner is fleeing in a car with Sal's money. Wreck it before it reaches Lookout Hill in Cedar Flats.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Catch the Red Viper before it reaches Lookout Hill in the Cedar Flats",
+      "objective": {
+       "type": "chase",
+       "ref": "red_viper",
+       "to": "lookout_hill",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "red_viper",
+        "n": 1,
+        "at": "central_station",
+        "text": "syndicate_gunner"
+       }
+      ],
+      "fail": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "sal_okoro",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "cargo_and_sirens",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "black_tide_syndicate",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "mina_on_foot",
+    "title": "Mina on Foot",
+    "desc": "Meet Mina Reyes at Willow Diner in Cedar Flats and walk her to The Hideout. She holds the Black Ledger, and this opens Black Tide Docks.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Mina Reyes at Willow Diner",
+      "objective": {
+       "type": "talk",
+       "ref": "mina_reyes",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "black_ledger",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Take Mina Reyes to The Hideout",
+      "objective": {
+       "type": "escort",
+       "ref": "mina_reyes",
+       "to": "the_hideout",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "dock_thug",
+        "n": 3,
+        "at": "willow_diner",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "mina_reyes",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "docks_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mina_reyes",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wreck_the_runner",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "sals_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "the_ledger_choice",
+    "title": "Decide the Ledger",
+    "desc": "Choose who gets the Black Ledger: the police clear your stars and weaken Crane, or Sal pays big Cash.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Choose who gets the Black Ledger",
+      "objective": {
+       "type": "talk",
+       "ref": "mina_reyes",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Pike's Armory in Ashgrove Row",
+      "objective": {
+       "type": "reach",
+       "ref": "pikes_armory",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "clear_wanted",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mina_reyes",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "mina_on_foot",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "burn_crane_yard",
+    "title": "Burn Crane Yard",
+    "desc": "Bomb the fuel tanks at Crane Yard in Black Tide Docks on a timer. Take the Tower Keycard, then escape the police.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Destroy 3 fuel tanks at Crane Yard",
+      "objective": {
+       "type": "destroy",
+       "ref": "fuel_tank",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "tower_keycard",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 3,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "office_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "sal_okoro",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "the_ledger_choice",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "black_tide_syndicate",
+       "n": -3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "fall_of_the_tide",
+    "title": "Fall of the Tide",
+    "desc": "Enter the Tide Office with the Tower Keycard and defeat Victor Crane in Crane's Office.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat Victor Crane in Crane's Office",
+      "objective": {
+       "type": "defeat",
+       "ref": "victor_crane",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Victor Crane in Crane's Office at Tide Office. The Black Tide Syndicate is finished and the harbor is free."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "",
+     "at": "syndicate_warehouse",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "burn_crane_yard",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "sals_crew",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "dockside_sprint",
+    "title": "Dockside Sprint",
+    "desc": "Race the Red Viper from Central Station to Mirror Plaza through 6 checkpoints. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to Mirror Plaza in Neon Mile",
+      "objective": {
+       "type": "race",
+       "ref": "central_station",
+       "to": "mirror_plaza",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "red_viper",
+        "n": 0,
+        "at": "central_station",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "central_station",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "cab_runs",
+    "title": "Night Cab Runs",
+    "desc": "Drive the City Taxi from Willow Diner to Lookout Hill before time runs out. Pays cash every run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive the City Taxi to Lookout Hill",
+      "objective": {
+       "type": "drive",
+       "ref": "car",
+       "to": "lookout_hill",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "city_taxi",
+        "n": 0,
+        "at": "willow_diner",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "willow_diner",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "pier_nine_fight",
+    "title": "Clear Pier Nine",
+    "desc": "Defeat 4 Syndicate Gunners at Pier Nine in Black Tide Docks. Sal's Crew thinks better of you.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Syndicate Gunners at Pier Nine",
+      "objective": {
+       "type": "defeat",
+       "ref": "syndicate_gunner",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "syndicate_gunner",
+        "n": 4,
+        "at": "pier_nine",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "pier_nine",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "mina_on_foot",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "sals_crew",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "sal_okoro_talk",
+    "starts": [
+     {
+      "node": "sal_burn",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "the_ledger_choice",
+        "op": "done",
+        "n": 0
+       },
+       {
+        "test": "quest",
+        "ref": "burn_crane_yard",
+        "op": "inactive",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "sal_wreck",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "cargo_and_sirens",
+        "op": "done",
+        "n": 0
+       },
+       {
+        "test": "quest",
+        "ref": "wreck_the_runner",
+        "op": "inactive",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "sal_cargo",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "wheels_of_your_own",
+        "op": "done",
+        "n": 0
+       },
+       {
+        "test": "quest",
+        "ref": "cargo_and_sirens",
+        "op": "inactive",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "sal_step2",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "wheels_of_your_own",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "sal_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "sal_first",
+      "who": "sal_okoro",
+      "text": "Talk to Sal Okoro at Sal's Garage. That's me, kid. Do my jobs and I'll give you a Pistol and cash. Don't waste my time.",
+      "emote": "neutral",
+      "next": "sal_first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_first_b",
+      "who": "sal_okoro",
+      "text": "Cops will be on you after every job. Lose them, then come back and get paid.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_step2",
+      "who": "sal_okoro",
+      "text": "Steal the Black Sedan and drive it to Sal's Garage in Ashgrove Row. It's parked near the Hideout. Hotwire it and bring it here.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_cargo",
+      "who": "sal_okoro",
+      "text": "Steal the Cargo Van and drive it to Sal's Garage in Ashgrove Row. Lose the cops, then hand over the Syndicate Cargo. You get cash.",
+      "emote": "neutral",
+      "next": "sal_cargo_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_cargo_b",
+      "who": "sal_okoro",
+      "text": "The Black Tide Syndicate owns that van. They'll want it back, kid.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_wreck",
+      "who": "sal_okoro",
+      "text": "Catch the Red Viper before it reaches Lookout Hill in the Cedar Flats. Wreck it. You get cash. That runner works for the Syndicate.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_burn",
+      "who": "sal_okoro",
+      "text": "Drive to Crane Yard at the Black Tide Docks. Blow up the fuel tanks, take the Tower Keycard, then escape. Big cash. They killed my brother.",
+      "emote": "sad",
+      "next": "sal_burn_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_burn_b",
+      "who": "sal_okoro",
+      "text": "Buy Pipe Bombs from Pike first. Tanks burn fast, and so will you if you wait.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mina_reyes_talk",
+    "starts": [
+     {
+      "node": "mina_ledger",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "mina_on_foot",
+        "op": "done",
+        "n": 0
+       },
+       {
+        "test": "quest",
+        "ref": "the_ledger_choice",
+        "op": "inactive",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mina_step2",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "mina_on_foot",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mina_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "mina_first",
+      "who": "mina_reyes",
+      "text": "Talk to Mina Reyes at the Willow Diner. That's me, driver. Get me out alive and I'll pay you and open the docks.",
+      "emote": "worried",
+      "next": "mina_first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mina_first_b",
+      "who": "mina_reyes",
+      "text": "I kept the Syndicate's books for six years. They know I'm here.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mina_step2",
+      "who": "mina_reyes",
+      "text": "Take Mina Reyes to the Hideout in Ashgrove Row. Stay close and watch for Dock Thugs. They rush in a straight line, so step aside.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mina_ledger",
+      "who": "mina_reyes",
+      "text": "Decide what to do with the Black Ledger. Give it to the police and your stars clear. Give it to Sal and you get big cash.",
+      "emote": "thinking",
+      "next": "mina_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mina_choice",
+      "who": "mina_reyes",
+      "text": "It's the proof against Crane. Who gets it, driver?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give it to the police (clears your stars, weakens Crane's shield phase)",
+        "next": "mina_police",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_ledger_to_police",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Give it to Sal (big cash, Crane stays strong)",
+        "next": "mina_sal",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_ledger_to_sal",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "mina_police",
+      "who": "mina_reyes",
+      "text": "The police get the Black Ledger. Go to Pike's Armory in Ashgrove Row next. Half of them are Crane's, so be careful.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mina_sal",
+      "who": "mina_reyes",
+      "text": "Sal gets the Black Ledger. Go to Pike's Armory in Ashgrove Row next and spend your cash.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pike_talk",
+    "starts": [
+     {
+      "node": "pike_again",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pike",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pike_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pike_first",
+      "who": "pike",
+      "text": "Friend, I sell Med Kits (heal you), Pipe Bombs (blow up targets), a Submachine Gun (new weapon), Armor Vests (make you stronger) and SMG Rounds (ammo).",
+      "emote": "worried",
+      "next": "pike_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pike",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pike_b",
+      "who": "pike",
+      "text": "Pay in Cash. I ask nothing, you tell me nothing.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pike_again",
+      "who": "pike",
+      "text": "Friend, buy a Med Kit, Pipe Bombs, the Submachine Gun, an Armor Vest or SMG Rounds with Cash. Then leave before anyone sees you.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "victor_crane_talk",
+    "starts": [
+     {
+      "node": "crane_again",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_crane",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "crane_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "crane_first",
+      "who": "victor_crane",
+      "text": "Victor Crane waits here in Tide Office, driver. Riot Officers carry shields. Flank them or wait for their swing, then hit.",
+      "emote": "smug",
+      "next": "crane_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_crane",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "crane_b",
+      "who": "victor_crane",
+      "text": "Work for me instead. I pay better than Sal. Or die for him.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "crane_again",
+      "who": "victor_crane",
+      "text": "Be ready, driver. Flank the Riot Officers, then come up to Crane's Office.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "first_crime_hint",
+    "on": "crime",
+    "ref": "vehicle",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The City Police saw you. Break line of sight and leave the search circle to lose them."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "heat_cleared_toast",
+    "on": "wanted_changed",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Heat is gone. Return to Sal's Garage to get paid."
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "ledger_to_police",
+    "on": "flag_set",
+    "ref": "chose_ledger_to_police",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "clear_wanted",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 2,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Police have the Ledger. Your stars are cleared."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ledger_to_sal",
+    "on": "flag_set",
+    "ref": "chose_ledger_to_sal",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 5,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Sal paid you big Cash. Spend it at Pike's Armory."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "crane_phase_three",
+    "on": "boss_phase",
+    "ref": "victor_crane",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Victor Crane is enraged. Dodge his laser and keep moving."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "rust_scooter",
+    "name": "Rust Scooter",
+    "kind": "bike",
+    "look": {
+     "tags": "faded orange city scooter, dented fender, cracked mirror"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "ashgrove_row",
+     "cedar_flats"
+    ],
+    "price": 1
+   },
+   {
+    "id": "black_sedan",
+    "name": "Black Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "black four-door sedan, tinted windows, chrome trim"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [],
+    "price": 2
+   },
+   {
+    "id": "city_taxi",
+    "name": "City Taxi",
+    "kind": "car",
+    "look": {
+     "tags": "yellow boxy taxi, checker stripe, lit roof sign"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [
+     "ashgrove_row",
+     "neon_mile",
+     "cedar_flats"
+    ],
+    "price": 2
+   },
+   {
+    "id": "red_viper",
+    "name": "Red Viper",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low red sports car, white racing stripe, neon underglow"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "neon_mile",
+     "black_tide_docks"
+    ],
+    "price": 4
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "blue and white patrol car, red and blue roof lights, push bar"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "cargo_van",
+    "name": "Cargo Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "gray boxy cargo van, rusted doors, black tide logo painted on side"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "ashgrove_row",
+     "neon_mile",
+     "black_tide_docks"
+    ],
+    "price": 3
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "teal motor boat, white hull, cyan deck lamp"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "black_tide_docks",
+     "cedar_flats"
+    ],
+    "price": 3
+   }
+  ],
+  "factions": [
+   {
+    "id": "city_police",
+    "name": "City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_officer",
+     "police_gunner",
+     "riot_officer",
+     "police_marksman"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_officer",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "police_gunner",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 5,
+      "enemy": "police_marksman",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "black_tide_syndicate",
+    "name": "Black Tide Syndicate",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "dock_thug",
+     "syndicate_gunner",
+     "tower_guard"
+    ],
+    "vehicles": [
+     "cargo_van",
+     "red_viper"
+    ],
+    "turf": [
+     "black_tide_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "sals_crew"
+    ]
+   },
+   {
+    "id": "sals_crew",
+    "name": "Sal's Crew",
+    "kind": "crew",
+    "color": "#8a3ad8",
+    "members": [],
+    "vehicles": [
+     "black_sedan"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "black_tide_syndicate"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "night_commuter",
+    "name": "Night Commuter",
+    "look": {
+     "tags": "gray raincoat, umbrella, hurried walk"
+    },
+    "regions": []
+   },
+   {
+    "id": "neon_clubber",
+    "name": "Neon Clubber",
+    "look": {
+     "tags": "bright jacket, glowing bracelet, loose scarf"
+    },
+    "regions": [
+     "neon_mile"
+    ]
+   },
+   {
+    "id": "dock_worker",
+    "name": "Dock Worker",
+    "look": {
+     "tags": "Dock Worker"
+    },
+    "regions": [
+     "black_tide_docks"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "the_hideout",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "city_police",
+    "max": 5,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "rust_scooter",
+   "deathCost": 2,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "victor_crane",
+   "n": 0,
+   "text": "You defeated Victor Crane in Crane's Office at Tide Office. The Black Tide Syndicate is finished and the harbor is free."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Victor Crane beat you in Crane's Office. Break line of sight with his gunners, buy an Armor Vest from Pike, and try again."
+  },
+  "text": {
+   "goal": "Defeat Victor Crane in Tide Office and break the Black Tide Syndicate's hold on the harbor.",
+   "intro": [
+    "Defeat Victor Crane in Tide Office to break the Black Tide Syndicate's hold on the harbor.",
+    "First, talk to Sal Okoro at Sal's Garage in Ashgrove Row.",
+    "Sal wants the syndicate gone, and he will pay you for every job you finish."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Wet Asphalt",
+   "tagline": "Steal cars, run jobs for Sal's Garage, shake the police and topple the Black Tide Syndicate.",
+   "tone": "Gritty and tense: rain-slick streets, sodium lamps, neon over the harbor, pounding music.",
+   "minutes": 25,
+   "difficulty": "standard",
+   "fantasy": "You are the best getaway driver in the city, and every job ends with you outrunning the sirens.",
+   "loop": "Take a job from Sal, steal the right car, do the work, then lose the police and cash in for better guns.",
+   "twist": "Every job ends in a getaway: heat always comes, and your driving decides whether you walk away clean.",
+   "twistMechanics": "Each story mission's last stage begins with add_wanted 1-3 and an escape objective; Sal's Garage object clears wanted for cash; crime trigger on vehicle theft adds a star.",
+   "player": {
+    "name": "Rook Marlow",
+    "concept": "A quiet wheelman who owes Sal a debt and wants out of the syndicate's city.",
+    "lookTags": "lean young driver, black rain jacket, red scarf, leather driving gloves, holding a pistol",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Fists",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "found later"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later"
+    },
+    {
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, armor and resprays."
+    },
+    {
+     "name": "Pistol",
+     "kind": "weapon",
+     "purpose": "Reward from Sal for the first job."
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "purpose": "Sold at Pike's Armory."
+    },
+    {
+     "name": "Pipe Bomb",
+     "kind": "ammo",
+     "purpose": "Sold at Pike's Armory; blows up dock targets."
+    },
+    {
+     "name": "Med Kit",
+     "kind": "heal",
+     "purpose": "Restores health on pickup."
+    },
+    {
+     "name": "Armor Vest",
+     "kind": "upgrade",
+     "purpose": "Permanent armor, sold at Pike's Armory."
+    },
+    {
+     "name": "Syndicate Cargo",
+     "kind": "quest",
+     "purpose": "Crates you steal and deliver to Sal."
+    },
+    {
+     "name": "Black Ledger",
+     "kind": "quest",
+     "purpose": "Mina's proof against the syndicate; drives the choice."
+    },
+    {
+     "name": "Tower Keycard",
+     "kind": "key",
+     "purpose": "Opens the Tide Office front door."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Sal Okoro",
+     "role": "main quest giver",
+     "concept": "Gruff garage boss who launders cars; secretly the syndicate killed his brother.",
+     "region": "Ashgrove Row"
+    },
+    {
+     "name": "Mina Reyes",
+     "role": "second giver",
+     "concept": "Ex-syndicate bookkeeper in hiding who holds the Black Ledger and wants her life back.",
+     "region": "Cedar Flats"
+    },
+    {
+     "name": "Pike",
+     "role": "shopkeeper",
+     "concept": "Nervous arms dealer who sells the Submachine Gun, Pipe Bombs and Armor Vests, no questions asked.",
+     "region": "Ashgrove Row"
+    },
+    {
+     "name": "Victor Crane",
+     "role": "final boss",
+     "concept": "Head of the Black Tide Syndicate who owns the docks and half the police.",
+     "region": "Tide Office"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Ashgrove Row",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home streets: teaches stealing a car, driving and losing one wanted star.",
+     "gateIn": "",
+     "landmarks": [
+      "Sal's Garage",
+      "The Hideout",
+      "Pike's Armory"
+     ]
+    },
+    {
+     "name": "Neon Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Busy downtown with heavy traffic and the police station; tests a two-star getaway.",
+     "gateIn": "",
+     "landmarks": [
+      "Central Station",
+      "Mirror Plaza",
+      "Glass Tower"
+     ]
+    },
+    {
+     "name": "Cedar Flats",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Quiet breather: a car chase ends here, then an escort on foot.",
+     "gateIn": "",
+     "landmarks": [
+      "Willow Diner",
+      "Lookout Hill"
+     ]
+    },
+    {
+     "name": "Black Tide Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Syndicate turf under neon cranes; bomb fuel tanks on a timer, then escape.",
+     "gateIn": "Flag set by finishing the escort of Mina Reyes.",
+     "landmarks": [
+      "Pier Nine",
+      "Crane Yard",
+      "Syndicate Warehouse"
+     ]
+    },
+    {
+     "name": "Tide Office",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Syndicate headquarters: fight up guarded floors to Victor Crane's office.",
+     "gateIn": "Tower Keycard from the Black Tide Docks job.",
+     "landmarks": [
+      "Crane's Office"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "concept": "Blue-coat cop who runs you down at one star; break sight to shake him.",
+     "region": "Ashgrove Row"
+    },
+    {
+     "name": "Police Gunner",
+     "archetype": "shooter",
+     "concept": "Officer firing from behind cruisers at two and three stars.",
+     "region": "Neon Mile"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Heavy shield at four stars; flank him or wait for his swing.",
+     "region": "Neon Mile"
+    },
+    {
+     "name": "Police Marksman",
+     "archetype": "sniper",
+     "concept": "Rooftop rifle with a red laser at five stars; keep moving.",
+     "region": "Neon Mile"
+    },
+    {
+     "name": "Dock Thug",
+     "archetype": "charger",
+     "concept": "Syndicate bruiser who winds up and rushes you in a straight line.",
+     "region": "Cedar Flats"
+    },
+    {
+     "name": "Syndicate Gunner",
+     "archetype": "shooter",
+     "concept": "Neon-lit gunman who holds the piers and pins you behind containers.",
+     "region": "Black Tide Docks"
+    },
+    {
+     "name": "Tower Guard",
+     "archetype": "guard",
+     "concept": "Armed post guard in the Tide Office who swings hard when you enter.",
+     "region": "Tide Office"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Victor Crane",
+     "title": "King of the Harbor",
+     "concept": "The syndicate boss makes his stand in his office, using his own men and every trick you have dodged.",
+     "phases": [
+      "Phase 1: aimed_burst, summon Syndicate Gunners, sweep_melee.",
+      "Phase 2: fan, dash_combo, shield_phase behind Dock Thugs.",
+      "Phase 3: laser_sweep, aimed_burst, enrage."
+     ],
+     "region": "Tide Office"
+    }
+   ],
+   "progression": "Story jobs give the Pistol, syndicate cargo cash, the docks flag and the Tower Keycard; Cash from jobs and races buys guns, armor and a fast car.",
+   "beats": [
+    "Steal the black sedan near the Hideout and drive it to Sal's Garage.",
+    "Grab Syndicate Cargo at Mirror Plaza, lose two police stars, deliver to Sal.",
+    "Chase the syndicate runner's car and wreck it before Lookout Hill.",
+    "Escort Mina Reyes on foot from Willow Diner to the Hideout.",
+    "Bomb the fuel tanks at Crane Yard on a timer, take the Tower Keycard, escape.",
+    "Storm the Tide Office and defeat Victor Crane in Crane's Office."
+   ],
+   "choice": "Give the Black Ledger to the police to clear your stars and weaken Crane's shield phase, or to Sal for big Cash.",
+   "checklist": [
+    {
+     "text": "The city is at least four open districts joined into one map.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "You can hotwire and steal other people's cars.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "Jobs end in getaways where you must lose the police wanted level.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 0
+    },
+    {
+     "text": "Pike's Armory sells guns, Pipe Bombs and Armor Vests for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You fire guns: a Pistol and a Submachine Gun.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "Victor Crane fights you in three phases in Crane's Office.",
+     "check": "boss_min_phases",
+     "ref": "Victor Crane",
+     "n": 3
+    },
+    {
+     "text": "You choose who gets the Black Ledger: the police or Sal.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every job ends with sirens. Lose them to get paid.",
+    "Break line of sight to shake the police, or pay Sal for a respray.",
+    "The Black Tide Syndicate owns the docks and half the cops."
+   ],
+   "titleCard": "Rook Marlow in a black rain jacket and red scarf leans on a stolen sedan on a rain-soaked pier, pistol low, magenta and cyan neon cranes towering over the black harbor, police lights flaring red and blue behind him, reflections shimmering in puddles."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Rook Marlow",
+    "lookTags": "lean young driver, black rain jacket, red scarf, leather driving gloves, holding a pistol",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "fists",
+    "secondary": "",
+    "special": "pipe_bomb",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "fists",
+     "name": "Fists",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 4,
+     "range": 1,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "gloved fists, quick short punch arc, black leather gloves"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_ammo",
+     "mag": 2,
+     "lookTags": "compact black semi-auto pistol, small yellow tracer shots"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "smg_rounds",
+     "mag": 4,
+     "lookTags": "short boxy submachine gun, dark steel, long magazine, orange tracers"
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "ammo": "pipe_bomb",
+     "mag": 1,
+     "lookTags": "taped steel pipe with short red fuse, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "patrol_officer",
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "lookTags": "police officer, navy blue uniform, peaked cap, baton, flashlight",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "police_gunner",
+     "name": "Police Gunner",
+     "archetype": "shooter",
+     "lookTags": "police officer, navy uniform, dark vest, aiming a pistol, cap",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "riot cop, black armor, clear tall shield, helmet with visor, baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "police_marksman",
+     "name": "Police Marksman",
+     "archetype": "sniper",
+     "lookTags": "rooftop police sniper, dark tactical gear, long rifle, red laser sight",
+     "toughness": 2,
+     "speed": 2,
+     "power": 5,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "submachine_gun",
+       "chance": 0.05
+      }
+     ]
+    },
+    {
+     "id": "dock_thug",
+     "name": "Dock Thug",
+     "archetype": "charger",
+     "lookTags": "burly dock brawler, teal work jacket, shaved head, steel pipe, cyan neon stripe",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "syndicate_gunner",
+     "name": "Syndicate Gunner",
+     "archetype": "shooter",
+     "lookTags": "gunman in black coat, cyan tie, magenta-lit face, submachine gun",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "pipe_bomb",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "tower_guard",
+     "name": "Tower Guard",
+     "archetype": "guard",
+     "lookTags": "office security guard, grey suit, body armor, extendable baton, earpiece",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "victor_crane",
+     "name": "Victor Crane",
+     "title": "King of the Harbor",
+     "lookTags": "tall man in white suit, silver hair, gold ring, cyan neon cane, pistol",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.4
+    }
+   ],
+   "npcs": [
+    {
+     "id": "sal_okoro",
+     "name": "Sal Okoro",
+     "role": "Garage boss and main job giver",
+     "lookTags": "broad older man, grease-stained grey coveralls, graying beard, cigar stub, wrench in belt",
+     "personality": "Gruff and guarded. Pays fair, hates talk. Hides grief over his dead brother.",
+     "voice": "Short flat sentences. Grunts before orders. Calls the player kid. Swears once in a while.",
+     "wants": "To get the syndicate off the harbor and pay back what they took from his family.",
+     "region": "ashgrove_row",
+     "at": "sals_garage",
+     "shop": []
+    },
+    {
+     "id": "mina_reyes",
+     "name": "Mina Reyes",
+     "role": "Second giver, hiding bookkeeper",
+     "lookTags": "slim woman, dark hooded coat, round glasses, ledger clutched to chest, tired eyes",
+     "personality": "Scared but sharp. Counts everything. Trusts slowly.",
+     "voice": "Quiet, fast, precise. Gives numbers and times. Calls the player driver.",
+     "wants": "To get safely out of the city and have the syndicate's hold on her broken.",
+     "region": "cedar_flats",
+     "at": "willow_diner",
+     "shop": []
+    },
+    {
+     "id": "pike",
+     "name": "Pike",
+     "role": "Arms dealer at the armory",
+     "lookTags": "thin jittery man, patched green army jacket, thick glasses, gun cases stacked behind him",
+     "personality": "Nervous and polite. Asks no questions and wants none asked.",
+     "voice": "Rushed and low. Looks at the door a lot. Calls the player friend.",
+     "wants": "To keep selling quietly and stay out of the syndicate's way.",
+     "region": "ashgrove_row",
+     "at": "pikes_armory",
+     "shop": [
+      {
+       "item": "med_kit",
+       "price": 1
+      },
+      {
+       "item": "pipe_bomb",
+       "price": 2
+      },
+      {
+       "item": "submachine_gun",
+       "price": 3
+      },
+      {
+       "item": "armor_vest",
+       "price": 3
+      },
+      {
+       "item": "smg_rounds",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "victor_crane",
+     "name": "Victor Crane",
+     "role": "Final boss, head of the Black Tide Syndicate",
+     "lookTags": "tall man, white suit, slicked silver hair, black gloves, gold ring, cold smile",
+     "personality": "Calm and cruel. Sees people as assets. Never raises his voice.",
+     "voice": "Smooth and slow. Speaks in offers and threats. Calls the player the driver.",
+     "wants": "To keep the harbor and the police in his pocket.",
+     "region": "tide_office",
+     "at": "cranes_office",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "roll of green banknotes with a rubber band",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "weapon",
+     "lookTags": "small black semi-automatic handgun, worn grip",
+     "ref": "pistol",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "compact black submachine gun, long magazine, short barrel",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "ammo",
+     "lookTags": "short grey metal pipe, taped ends, red fuse",
+     "ref": "pipe_bomb",
+     "n": 2
+    },
+    {
+     "id": "med_kit",
+     "name": "Med Kit",
+     "kind": "heal",
+     "lookTags": "white box with red cross, small handle",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "armor_vest",
+     "name": "Armor Vest",
+     "kind": "upgrade",
+     "lookTags": "dark grey bulletproof vest with straps",
+     "ref": "armor_plating",
+     "n": 0
+    },
+    {
+     "id": "syndicate_cargo",
+     "name": "Syndicate Cargo",
+     "kind": "quest",
+     "lookTags": "sealed wooden crate, black wave stencil, steel straps",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "black_ledger",
+     "name": "Black Ledger",
+     "kind": "quest",
+     "lookTags": "thick black account book, cracked leather, red ribbon",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "tower_keycard",
+     "name": "Tower Keycard",
+     "kind": "key",
+     "lookTags": "white plastic keycard, black wave logo, magnetic stripe",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pistol_ammo",
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "lookTags": "small box of brass bullets",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "smg_ammo",
+     "name": "SMG Magazine",
+     "kind": "ammo",
+     "lookTags": "steel box magazine with brass rounds",
+     "ref": "submachine_gun",
+     "n": 3
+    },
+    {
+     "id": "smg_rounds",
+     "name": "SMG Rounds",
+     "kind": "ammo",
+     "lookTags": "smg rounds box",
+     "ref": "submachine_gun",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "armor_plating",
+     "name": "Armor Plating",
+     "desc": "You take less damage from every hit.",
+     "stat": "armor",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "tough_skin",
+     "name": "Tough Skin",
+     "desc": "Your maximum health goes up.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "safehouse_hideout",
+     "type": "safehouse",
+     "name": "The Hideout",
+     "lookTags": "shuttered brick room, iron cot, red scarf on a hook, hanging sodium lamp",
+     "region": "ashgrove_row",
+     "at": "the_hideout",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bed_hideout",
+     "type": "bed",
+     "name": "Hideout Cot",
+     "lookTags": "narrow iron cot, grey wool blanket, brick wall",
+     "region": "ashgrove_row",
+     "at": "the_hideout",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "garage_sals",
+     "type": "garage",
+     "name": "Sal's Garage",
+     "lookTags": "corrugated steel garage, oil stains, orange sodium lamp, open roll door, tool racks",
+     "region": "ashgrove_row",
+     "at": "sals_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Repairs your car and clears the wanted level for a fee.",
+     "hidden": false
+    },
+    {
+     "id": "sign_ashgrove",
+     "type": "sign",
+     "name": "Ashgrove Sign",
+     "lookTags": "rusty street sign, white painted arrow, wet brick post",
+     "region": "ashgrove_row",
+     "at": "pikes_armory",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Pike's Armory sells guns, Pipe Bombs and Armor Vests. Sal's Garage clears the police for cash.",
+     "hidden": false
+    },
+    {
+     "id": "storage_hideout",
+     "type": "storage",
+     "name": "Hideout Locker",
+     "lookTags": "dented grey steel locker, padlock, scratched paint",
+     "region": "ashgrove_row",
+     "at": "the_hideout",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "race_gate_mile",
+     "type": "race_gate",
+     "name": "Mile Race Ring",
+     "lookTags": "glowing magenta neon ring on steel posts, wet road reflection",
+     "region": "neon_mile",
+     "at": "mirror_plaza",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_a",
+     "type": "breakable",
+     "name": "Fuel Tank A",
+     "lookTags": "rusty cylindrical fuel tank, yellow hazard stripes, pipes, cyan neon glow",
+     "region": "black_tide_docks",
+     "at": "crane_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_b",
+     "type": "breakable",
+     "name": "Fuel Tank B",
+     "lookTags": "rusty cylindrical fuel tank, yellow hazard stripes, pipes, magenta neon glow",
+     "region": "black_tide_docks",
+     "at": "crane_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "keycard_pickup",
+     "type": "pickup",
+     "name": "Tower Keycard",
+     "lookTags": "white plastic keycard, magnetic strip, cyan stripe, black tide wave logo",
+     "region": "black_tide_docks",
+     "at": "syndicate_warehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "tower_keycard",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "door_tide_office",
+     "type": "door",
+     "name": "Tide Office Door",
+     "lookTags": "heavy steel door, glass panel, card reader glowing cyan, black wave emblem",
+     "region": "black_tide_docks",
+     "at": "syndicate_warehouse",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_keycard",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "portal_tide_office",
+     "type": "portal",
+     "name": "Tide Office Lift",
+     "lookTags": "steel freight lift, cyan light strip, scuffed doors",
+     "region": "black_tide_docks",
+     "at": "syndicate_warehouse",
+     "gate": {
+      "kind": "flag",
+      "ref": "office_open",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "tide_office",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_c",
+     "type": "breakable",
+     "name": "Fuel Tank A",
+     "lookTags": "rusty cylindrical fuel tank, yellow hazard stripes, pipes, cyan neon glow",
+     "region": "black_tide_docks",
+     "at": "crane_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "ashgrove_row",
+     "name": "Ashgrove Row",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "sal_okoro"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sals_garage"
+      },
+      {
+       "beat": "shop",
+       "ref": "pike"
+      },
+      {
+       "beat": "landmark",
+       "ref": "pikes_armory"
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_hideout"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "sals_garage",
+       "name": "Sal's Garage",
+       "tags": "Brick garage with a roll-up steel door, oil stains, a flickering orange sign, cars on jacks",
+       "poi": "garage",
+       "interior": true
+      },
+      {
+       "id": "the_hideout",
+       "name": "The Hideout",
+       "tags": "Narrow row house with a green door, barred windows, a mattress and a lamp inside",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "pikes_armory",
+       "name": "Pike's Armory",
+       "tags": "Corner shop with steel shutters, a red neon gun sign, crates stacked inside",
+       "poi": "armory",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "neon_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cedar_flats",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Ashgrove Row: Sal Okoro waits at his garage with a first job."
+    },
+    {
+     "id": "neon_mile",
+     "name": "Neon Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "central_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "mirror_plaza"
+      },
+      {
+       "beat": "landmark",
+       "ref": "glass_tower"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "central_station",
+       "name": "Central Station",
+       "tags": "Blue-lit police station with a wide stairway, cruisers parked out front, a lit badge sign",
+       "poi": "station"
+      },
+      {
+       "id": "mirror_plaza",
+       "name": "Mirror Plaza",
+       "tags": "Wide plaza of glass towers, magenta and cyan billboards, wet reflective pavement",
+       "poi": "race_start"
+      },
+      {
+       "id": "glass_tower",
+       "name": "Glass Tower",
+       "tags": "Tall dark glass office tower with a glowing cyan crown and a rooftop antenna",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ashgrove_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cedar_flats",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "black_tide_docks",
+       "gate": {
+        "kind": "flag",
+        "ref": "docks_open",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Neon Mile: Police Gunners and Riot Officers patrol the busy streets."
+    },
+    {
+     "id": "cedar_flats",
+     "name": "Cedar Flats",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "mina_reyes"
+      },
+      {
+       "beat": "landmark",
+       "ref": "willow_diner"
+      },
+      {
+       "beat": "landmark",
+       "ref": "lookout_hill"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "willow_diner",
+       "name": "Willow Diner",
+       "tags": "Small chrome diner with a pink neon sign, red booths, a gravel lot and a lone car",
+       "poi": "hangout",
+       "interior": false
+      },
+      {
+       "id": "lookout_hill",
+       "name": "Lookout Hill",
+       "tags": "Grassy hill with a gravel pullout, a rusty railing and a view of the harbor lights",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ashgrove_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "neon_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Cedar Flats: Mina Reyes hides here. Dock Thugs are looking for her."
+    },
+    {
+     "id": "black_tide_docks",
+     "name": "Black Tide Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "night",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pier_nine"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_yard"
+      },
+      {
+       "beat": "treasure",
+       "ref": "tower_keycard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "syndicate_warehouse"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pier_nine",
+       "name": "Pier Nine",
+       "tags": "Long wooden pier with stacked shipping containers, wet planks, cold blue floodlights",
+       "poi": "dock"
+      },
+      {
+       "id": "crane_yard",
+       "name": "Crane Yard",
+       "tags": "Container yard under tall red cranes, orange fuel tanks, neon pink warning lights",
+       "poi": "landmark"
+      },
+      {
+       "id": "syndicate_warehouse",
+       "name": "Syndicate Warehouse",
+       "tags": "Big corrugated warehouse with a cyan neon tide-wave sign, guarded loading doors",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "neon_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "tide_office",
+       "gate": {
+        "kind": "key",
+        "ref": "tower_keycard",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Black Tide Docks"
+    },
+    {
+     "id": "tide_office",
+     "name": "Tide Office",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "victor_crane"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "cranes_office"
+      },
+      {
+       "beat": "boss",
+       "ref": "victor_crane"
+      }
+     ],
+     "boss": "victor_crane",
+     "landmarks": [
+      {
+       "id": "cranes_office",
+       "name": "Crane's Office",
+       "tags": "Top-floor office with a huge desk, harbor window, cyan neon tide logo, dark wood and steel"
+      }
+     ],
+     "connections": [
+      {
+       "to": "black_tide_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Tide Office: Tower Guards hold each floor. Victor Crane waits at the top."
+    }
+   ],
+   "start": "ashgrove_row",
+   "quests": [],
+   "rules": [
+    {
+     "id": "first_crime_hint",
+     "on": "crime",
+     "ref": "vehicle",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The City Police saw you. Break line of sight and leave the search circle to lose them."
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "heat_cleared_toast",
+     "on": "wanted_changed",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Heat is gone. Return to Sal's Garage to get paid."
+      },
+      {
+       "do": "set_music",
+       "ref": "adventurous",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "ledger_to_police",
+     "on": "flag_set",
+     "ref": "chose_ledger_to_police",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "clear_wanted",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "give_item",
+       "ref": "med_kit",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Police have the Ledger. Your stars are cleared."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_to_sal",
+     "on": "flag_set",
+     "ref": "chose_ledger_to_sal",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 5,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Sal paid you big Cash. Spend it at Pike's Armory."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "crane_phase_three",
+     "on": "boss_phase",
+     "ref": "victor_crane",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Victor Crane is enraged. Dodge his laser and keep moving."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "victor_crane",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "sal_okoro_talk",
+     "npc": "sal_okoro",
+     "starts": [
+      {
+       "node": "sal_burn",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "the_ledger_choice",
+         "op": "done",
+         "n": 0
+        },
+        {
+         "test": "quest",
+         "ref": "burn_crane_yard",
+         "op": "inactive",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "sal_wreck",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "cargo_and_sirens",
+         "op": "done",
+         "n": 0
+        },
+        {
+         "test": "quest",
+         "ref": "wreck_the_runner",
+         "op": "inactive",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "sal_cargo",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wheels_of_your_own",
+         "op": "done",
+         "n": 0
+        },
+        {
+         "test": "quest",
+         "ref": "cargo_and_sirens",
+         "op": "inactive",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "sal_step2",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wheels_of_your_own",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "sal_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "sal_first",
+       "who": "sal_okoro",
+       "text": "Talk to Sal Okoro at Sal's Garage. That's me, kid. Do my jobs and I'll give you a Pistol and cash. Don't waste my time.",
+       "emote": "neutral",
+       "next": "sal_first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_first_b",
+       "who": "sal_okoro",
+       "text": "Cops will be on you after every job. Lose them, then come back and get paid.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_step2",
+       "who": "sal_okoro",
+       "text": "Steal the Black Sedan and drive it to Sal's Garage in Ashgrove Row. It's parked near the Hideout. Hotwire it and bring it here.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_cargo",
+       "who": "sal_okoro",
+       "text": "Steal the Cargo Van and drive it to Sal's Garage in Ashgrove Row. Lose the cops, then hand over the Syndicate Cargo. You get cash.",
+       "emote": "neutral",
+       "next": "sal_cargo_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_cargo_b",
+       "who": "sal_okoro",
+       "text": "The Black Tide Syndicate owns that van. They'll want it back, kid.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_wreck",
+       "who": "sal_okoro",
+       "text": "Catch the Red Viper before it reaches Lookout Hill in the Cedar Flats. Wreck it. You get cash. That runner works for the Syndicate.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_burn",
+       "who": "sal_okoro",
+       "text": "Drive to Crane Yard at the Black Tide Docks. Blow up the fuel tanks, take the Tower Keycard, then escape. Big cash. They killed my brother.",
+       "emote": "sad",
+       "next": "sal_burn_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_burn_b",
+       "who": "sal_okoro",
+       "text": "Buy Pipe Bombs from Pike first. Tanks burn fast, and so will you if you wait.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mina_reyes_talk",
+     "npc": "mina_reyes",
+     "starts": [
+      {
+       "node": "mina_ledger",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "mina_on_foot",
+         "op": "done",
+         "n": 0
+        },
+        {
+         "test": "quest",
+         "ref": "the_ledger_choice",
+         "op": "inactive",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "mina_step2",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "mina_on_foot",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "mina_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "mina_first",
+       "who": "mina_reyes",
+       "text": "Talk to Mina Reyes at the Willow Diner. That's me, driver. Get me out alive and I'll pay you and open the docks.",
+       "emote": "worried",
+       "next": "mina_first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mina_first_b",
+       "who": "mina_reyes",
+       "text": "I kept the Syndicate's books for six years. They know I'm here.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mina_step2",
+       "who": "mina_reyes",
+       "text": "Take Mina Reyes to the Hideout in Ashgrove Row. Stay close and watch for Dock Thugs. They rush in a straight line, so step aside.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mina_ledger",
+       "who": "mina_reyes",
+       "text": "Decide what to do with the Black Ledger. Give it to the police and your stars clear. Give it to Sal and you get big cash.",
+       "emote": "thinking",
+       "next": "mina_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mina_choice",
+       "who": "mina_reyes",
+       "text": "It's the proof against Crane. Who gets it, driver?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give it to the police (clears your stars, weakens Crane's shield phase)",
+         "next": "mina_police",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_ledger_to_police",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Give it to Sal (big cash, Crane stays strong)",
+         "next": "mina_sal",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_ledger_to_sal",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "mina_police",
+       "who": "mina_reyes",
+       "text": "The police get the Black Ledger. Go to Pike's Armory in Ashgrove Row next. Half of them are Crane's, so be careful.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mina_sal",
+       "who": "mina_reyes",
+       "text": "Sal gets the Black Ledger. Go to Pike's Armory in Ashgrove Row next and spend your cash.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pike_talk",
+     "npc": "pike",
+     "starts": [
+      {
+       "node": "pike_again",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pike",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pike_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pike_first",
+       "who": "pike",
+       "text": "Friend, I sell Med Kits (heal you), Pipe Bombs (blow up targets), a Submachine Gun (new weapon), Armor Vests (make you stronger) and SMG Rounds (ammo).",
+       "emote": "worried",
+       "next": "pike_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pike",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pike_b",
+       "who": "pike",
+       "text": "Pay in Cash. I ask nothing, you tell me nothing.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pike_again",
+       "who": "pike",
+       "text": "Friend, buy a Med Kit, Pipe Bombs, the Submachine Gun, an Armor Vest or SMG Rounds with Cash. Then leave before anyone sees you.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "victor_crane_talk",
+     "npc": "victor_crane",
+     "starts": [
+      {
+       "node": "crane_again",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_crane",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "crane_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "crane_first",
+       "who": "victor_crane",
+       "text": "Victor Crane waits here in Tide Office, driver. Riot Officers carry shields. Flank them or wait for their swing, then hit.",
+       "emote": "smug",
+       "next": "crane_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_crane",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "crane_b",
+       "who": "victor_crane",
+       "text": "Work for me instead. I pay better than Sal. Or die for him.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "crane_again",
+       "who": "victor_crane",
+       "text": "Be ready, driver. Flank the Riot Officers, then come up to Crane's Office.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "victor_crane",
+     "intro": "You ran my docks and bled my men, Rook. This is my office, and you don't leave it.",
+     "defeat": "My shield is gone and my men are down. The Black Tide Syndicate is finished. Walk out, Rook.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my gun hand. I fire fast bursts at you. Keep moving sideways to dodge them.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "syndicate_gunner"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Dock Thugs, cover me! Hit the Thugs to break my shield, then hit me.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "dock_thug"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "I own this city. When my red beam sweeps, run the other way and stay clear of it.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "ashgrove_row",
+     "enemies": [
+      {
+       "enemy": "patrol_officer",
+       "weight": 3,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "neon_mile",
+     "enemies": [
+      {
+       "enemy": "patrol_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "police_gunner",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 1.5,
+       "when": "night"
+      },
+      {
+       "enemy": "police_marksman",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "cedar_flats",
+     "enemies": [
+      {
+       "enemy": "dock_thug",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 1.5,
+       "when": "day"
+      },
+      {
+       "enemy": "police_gunner",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "black_tide_docks",
+     "enemies": [
+      {
+       "enemy": "syndicate_gunner",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "dock_thug",
+       "weight": 2.5,
+       "when": "any"
+      },
+      {
+       "enemy": "police_marksman",
+       "weight": 0.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "tide_office",
+     "enemies": [
+      {
+       "enemy": "tower_guard",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "syndicate_gunner",
+       "weight": 2.5,
+       "when": "any"
+      },
+      {
+       "enemy": "dock_thug",
+       "weight": 1.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Victor Crane in Tide Office and break the Black Tide Syndicate's hold on the harbor.",
+   "tagline": "Steal cars, run jobs for Sal, lose the police and take down Victor Crane in his Tide Office.",
+   "synopsis": "You are Rook Marlow, a getaway driver who owes Sal Okoro a debt and wants out of the city. Steal cars, finish jobs, and outrun City Police to keep your wanted stars low and your Cash growing. Then make your way up the Black Tide Docks and into the Tide Office to defeat Victor Crane.",
+   "intro": [
+    "Defeat Victor Crane in Tide Office to break the Black Tide Syndicate's hold on the harbor.",
+    "First, talk to Sal Okoro at Sal's Garage in Ashgrove Row.",
+    "Sal wants the syndicate gone, and he will pay you for every job you finish."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, armor and resprays at Pike's Armory and Sal's Garage. Earned from jobs and races."
+    },
+    {
+     "id": "pistol",
+     "desc": "A ranged weapon for shooting enemies. Sal gives it to you after your first job."
+    },
+    {
+     "id": "submachine_gun",
+     "desc": "Fires fast bursts of rounds at close range. Buy it from Pike at Pike's Armory."
+    },
+    {
+     "id": "pipe_bomb",
+     "desc": "Throw to blow up dock targets like the fuel tanks at Crane Yard. Buy it from Pike."
+    },
+    {
+     "id": "med_kit",
+     "desc": "Restores health when you pick it up. Pike sells more at Pike's Armory."
+    },
+    {
+     "id": "armor_vest",
+     "desc": "Permanent armor that takes less damage from every attack. Sold at Pike's Armory."
+    },
+    {
+     "id": "syndicate_cargo",
+     "desc": "Stolen crates for Sal. Bring them to Sal Okoro at Sal's Garage to finish the cargo job."
+    },
+    {
+     "id": "black_ledger",
+     "desc": "Mina Reyes's proof against the syndicate. Give it to the police to clear your stars, or to Sal for Cash."
+    },
+    {
+     "id": "tower_keycard",
+     "desc": "Opens the front door of the Tide Office. Take it from the Black Tide Docks job."
+    },
+    {
+     "id": "pistol_ammo",
+     "desc": "Rounds for the Pistol. Buy more from Pike at Pike's Armory."
+    },
+    {
+     "id": "smg_ammo",
+     "desc": "A full SMG Magazine for the Submachine Gun. Buy it from Pike at Pike's Armory."
+    },
+    {
+     "id": "smg_rounds",
+     "desc": "Loose rounds for the Submachine Gun. Buy them from Pike at Pike's Armory."
+    }
+   ],
+   "winText": "You defeated Victor Crane in Crane's Office at Tide Office. The Black Tide Syndicate is finished and the harbor is free.",
+   "loseText": "Victor Crane beat you in Crane's Office. Break line of sight with his gunners, buy an Armor Vest from Pike, and try again.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "mysterious",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "ashgrove_row",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "neon_mile",
+     "palette": "neon_night"
+    },
+    {
+     "region": "cedar_flats",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "black_tide_docks",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "tide_office",
+     "palette": "rust_works"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "the_hideout",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "law": "city_police",
+    "maxStars": 5,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "rust_scooter",
+    "deathCost": 2,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Rust Scooter",
+      "kind": "bike"
+     },
+     {
+      "name": "Black Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "City Taxi",
+      "kind": "car"
+     },
+     {
+      "name": "Red Viper",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Police Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Cargo Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Harbor Launch",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Black Tide Syndicate",
+      "kind": "gang"
+     },
+     {
+      "name": "Sal's Crew",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "ashgrove_row",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 2,
+      "peds": 3,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "neon_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "cedar_flats",
+      "style": "residential",
+      "density": 2,
+      "traffic": 2,
+      "peds": 2,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "black_tide_docks",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 2,
+      "peds": 1,
+      "water": "coast",
+      "safe": false,
+      "turf": "black_tide_syndicate"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "sals_garage",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "landmark": "the_hideout",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "pikes_armory",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "landmark": "central_station",
+      "poi": "station",
+      "interior": false
+     },
+     {
+      "landmark": "mirror_plaza",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "glass_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "willow_diner",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "lookout_hill",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "pier_nine",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "crane_yard",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "syndicate_warehouse",
+      "poi": "",
+      "interior": true
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "rust_scooter",
+      "name": "Rust Scooter",
+      "kind": "bike",
+      "lookTags": "faded orange city scooter, dented fender, cracked mirror",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 2,
+      "price": 1,
+      "siren": false,
+      "regions": [
+       "ashgrove_row",
+       "cedar_flats"
+      ]
+     },
+     {
+      "id": "black_sedan",
+      "name": "Black Sedan",
+      "kind": "car",
+      "lookTags": "black four-door sedan, tinted windows, chrome trim",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 3,
+      "price": 2,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "city_taxi",
+      "name": "City Taxi",
+      "kind": "car",
+      "lookTags": "yellow boxy taxi, checker stripe, lit roof sign",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "ashgrove_row",
+       "neon_mile",
+       "cedar_flats"
+      ]
+     },
+     {
+      "id": "red_viper",
+      "name": "Red Viper",
+      "kind": "fast_car",
+      "lookTags": "low red sports car, white racing stripe, neon underglow",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "neon_mile",
+       "black_tide_docks"
+      ]
+     },
+     {
+      "id": "police_cruiser",
+      "name": "Police Cruiser",
+      "kind": "car",
+      "lookTags": "blue and white patrol car, red and blue roof lights, push bar",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "cargo_van",
+      "name": "Cargo Van",
+      "kind": "heavy",
+      "lookTags": "gray boxy cargo van, rusted doors, black tide logo painted on side",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 5,
+      "traffic": 2,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "ashgrove_row",
+       "neon_mile",
+       "black_tide_docks"
+      ]
+     },
+     {
+      "id": "harbor_launch",
+      "name": "Harbor Launch",
+      "kind": "boat",
+      "lookTags": "teal motor boat, white hull, cyan deck lamp",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "black_tide_docks",
+       "cedar_flats"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "city_police",
+      "name": "City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "patrol_officer",
+       "police_gunner",
+       "riot_officer",
+       "police_marksman"
+      ],
+      "vehicles": [
+       "police_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "patrol_officer",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "patrol_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "police_gunner",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 5,
+        "enemy": "police_marksman",
+        "vehicle": "police_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "black_tide_syndicate",
+      "name": "Black Tide Syndicate",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "dock_thug",
+       "syndicate_gunner",
+       "tower_guard"
+      ],
+      "vehicles": [
+       "cargo_van",
+       "red_viper"
+      ],
+      "turf": [
+       "black_tide_docks"
+      ],
+      "rivals": [
+       "sals_crew"
+      ],
+      "allies": [
+       "victor_crane"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "sals_crew",
+      "name": "Sal's Crew",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "black_sedan"
+      ],
+      "turf": [],
+      "rivals": [
+       "black_tide_syndicate"
+      ],
+      "allies": [
+       "sal_okoro",
+       "mina_reyes",
+       "pike"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "night_commuter",
+      "name": "Night Commuter",
+      "lookTags": "gray raincoat, umbrella, hurried walk",
+      "regions": []
+     },
+     {
+      "id": "neon_clubber",
+      "name": "Neon Clubber",
+      "lookTags": "bright jacket, glowing bracelet, loose scarf",
+      "regions": [
+       "neon_mile"
+      ]
+     },
+     {
+      "id": "dock_worker",
+      "name": "Dock Worker",
+      "lookTags": "Dock Worker",
+      "regions": [
+       "black_tide_docks"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "pistol_ammo",
+      "mag": 2
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "smg_rounds",
+      "mag": 4
+     },
+     {
+      "weapon": "pipe_bomb",
+      "ammo": "pipe_bomb",
+      "mag": 1
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "wheels_of_your_own",
+      "title": "Wheels of Your Own",
+      "desc": "Steal the Black Sedan near The Hideout and drive it to Sal's Garage in Ashgrove Row. Sal pays you and gives you a Pistol.",
+      "kind": "story",
+      "giver": "sal_okoro",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "sals_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Sal Okoro at Sal's Garage",
+        "type": "talk",
+        "ref": "sal_okoro",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Steal the Black Sedan near The Hideout",
+        "type": "steal",
+        "ref": "black_sedan",
+        "to": "sals_garage",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "black_sedan",
+         "n": 1,
+         "at": "the_hideout",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "cargo_and_sirens",
+      "title": "Cargo and Sirens",
+      "desc": "Take the Syndicate Cargo at Mirror Plaza in Neon Mile, lose the police, then bring it to Sal. Sal pays and Sal's Crew trusts you more.",
+      "kind": "story",
+      "giver": "sal_okoro",
+      "at": "",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "sals_crew",
+        "n": 1
+       },
+       {
+        "faction": "black_tide_syndicate",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Cargo Van at Mirror Plaza",
+        "type": "steal",
+        "ref": "cargo_van",
+        "to": "sals_garage",
+        "n": 1,
+        "timer": 3,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "cargo_van",
+         "n": 1,
+         "at": "mirror_plaza",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "give_item",
+          "ref": "syndicate_cargo",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Syndicate Cargo to Sal at Sal's Garage",
+        "type": "deliver",
+        "ref": "syndicate_cargo",
+        "to": "sal_okoro",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "wreck_the_runner",
+      "title": "Wreck the Runner",
+      "desc": "A syndicate runner is fleeing in a car with Sal's money. Wreck it before it reaches Lookout Hill in Cedar Flats.",
+      "kind": "story",
+      "giver": "sal_okoro",
+      "at": "",
+      "requires": [
+       "cargo_and_sirens"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "black_tide_syndicate",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Wreck the Runner's Red Viper before Lookout Hill",
+        "type": "chase",
+        "ref": "red_viper",
+        "to": "lookout_hill",
+        "n": 1,
+        "timer": 3,
+        "fail": "target_escapes",
+        "failRef": "red_viper",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "red_viper",
+         "n": 1,
+         "at": "central_station",
+         "text": "syndicate_gunner"
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "mina_on_foot",
+      "title": "Mina on Foot",
+      "desc": "Meet Mina Reyes at Willow Diner in Cedar Flats and walk her to The Hideout. She holds the Black Ledger, and this opens Black Tide Docks.",
+      "kind": "story",
+      "giver": "mina_reyes",
+      "at": "",
+      "requires": [
+       "wreck_the_runner"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "sals_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Mina Reyes at Willow Diner",
+        "type": "talk",
+        "ref": "mina_reyes",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "give_item",
+          "ref": "black_ledger",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Take Mina Reyes to The Hideout",
+        "type": "escort",
+        "ref": "mina_reyes",
+        "to": "the_hideout",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "mina_reyes",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "dock_thug",
+         "n": 3,
+         "at": "willow_diner",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "docks_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "the_ledger_choice",
+      "title": "Decide the Ledger",
+      "desc": "Choose who gets the Black Ledger: the police clear your stars and weaken Crane, or Sal pays big Cash.",
+      "kind": "story",
+      "giver": "mina_reyes",
+      "at": "",
+      "requires": [
+       "mina_on_foot"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Choose who gets the Black Ledger",
+        "type": "choice",
+        "ref": "ledger_to_police",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Reach Pike's Armory in Ashgrove Row",
+        "type": "reach",
+        "ref": "pikes_armory",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "clear_wanted",
+          "ref": "",
+          "n": 0,
+          "at": ""
+         }
+        ]
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "burn_crane_yard",
+      "title": "Burn Crane Yard",
+      "desc": "Bomb the fuel tanks at Crane Yard in Black Tide Docks on a timer. Take the Tower Keycard, then escape the police.",
+      "kind": "story",
+      "giver": "sal_okoro",
+      "at": "",
+      "requires": [
+       "the_ledger_choice"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "black_tide_syndicate",
+        "n": -3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Crane Yard in Black Tide Docks",
+        "type": "drive",
+        "ref": "",
+        "to": "crane_yard",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Destroy 3 fuel tanks at Crane Yard",
+        "type": "destroy",
+        "ref": "fuel_tank",
+        "to": "",
+        "n": 3,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "give_item",
+          "ref": "tower_keycard",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 3,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "office_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "fall_of_the_tide",
+      "title": "Fall of the Tide",
+      "desc": "Enter the Tide Office with the Tower Keycard and defeat Victor Crane in Crane's Office.",
+      "kind": "finale",
+      "giver": "",
+      "at": "syndicate_warehouse",
+      "requires": [
+       "burn_crane_yard"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "sals_crew",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Crane's Office in the Tide Office",
+        "type": "reach",
+        "ref": "cranes_office",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Victor Crane in Crane's Office",
+        "type": "defeat",
+        "ref": "victor_crane",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "dockside_sprint",
+      "title": "Dockside Sprint",
+      "desc": "Race the Red Viper from Central Station to Mirror Plaza through 6 checkpoints. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "central_station",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race to Mirror Plaza through 6 checkpoints",
+        "type": "race",
+        "ref": "central_station",
+        "to": "mirror_plaza",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "red_viper",
+         "n": 0,
+         "at": "central_station",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "cab_runs",
+      "title": "Night Cab Runs",
+      "desc": "Drive the City Taxi from Willow Diner to Lookout Hill before time runs out. Pays cash every run.",
+      "kind": "activity",
+      "giver": "",
+      "at": "willow_diner",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Drive the City Taxi to Lookout Hill",
+        "type": "drive",
+        "ref": "car",
+        "to": "lookout_hill",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "city_taxi",
+         "n": 0,
+         "at": "willow_diner",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "pier_nine_fight",
+      "title": "Clear Pier Nine",
+      "desc": "Defeat 4 Syndicate Gunners at Pier Nine in Black Tide Docks. Sal's Crew thinks better of you.",
+      "kind": "activity",
+      "giver": "",
+      "at": "pier_nine",
+      "requires": [
+       "mina_on_foot"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "sals_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Syndicate Gunners at Pier Nine",
+        "type": "defeat",
+        "ref": "syndicate_gunner",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "syndicate_gunner",
+         "n": 4,
+         "at": "pier_nine",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 6,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "static: quest the_ledger_choice: a choice nothing offers became a talk with mina_reyes",
+    "seed: another world seed (9153)",
+    "simplify: mission wheels_of_your_own stage 2: no timer and no fail conditions; mission cargo_and_sirens stage 1: no timer and no fail conditions; mission wreck_the_runner stage 1: no timer and no fail conditions; mission burn_crane_yard stage 1: no timer and no fail conditions; mission fall_of_the_tide stage 1: reach stage dropped",
+    "boss: mission wheels_of_your_own stage 2: steal became a drive to sals_garage; mission cargo_and_sirens stage 1: steal became a drive to sals_garage; mission wreck_the_runner stage 2: escape stage dropped; mission burn_crane_yard stage 1: drive stage dropped; mission fall_of_the_tide stage 1: boss victor_crane softened (toughness 1, attacks one tier weaker)",
+    "boss: mission wheels_of_your_own stage 2: drive stage dropped; mission cargo_and_sirens stage 1: drive stage dropped; mission burn_crane_yard stage 1: destroy fuel_tank 3 -> 1; mission fall_of_the_tide stage 1: boss victor_crane softened (toughness 1, attacks one tier weaker)",
+    "clean: 2 key gates no longer consume their key; gate on neon_mile -> black_tide_docks removed; objects removed: portal_tide_office"
+   ],
+   "codes": [
+    "item.unobtainable",
+    "text.no_verb",
+    "world.shop_unaffordable",
+    "playtest.open_mission_timeout",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_failed",
+    "quest.item_unobtainable",
+    "progress.region_unreachable",
+    "progress.gate_unsatisfiable",
+    "win.unreachable",
+    "rule.never_fires",
+    "flag.unused"
+   ],
+   "runs": [
+    "first: 6.8s, playtests won/timeout/softlock/won/won/softlock/timeout, fail: playtest.open_mission_timeout Mission \"Cargo and Sirens\" (cargo_and_sirens, story, seed 1234) was not finished within 240s of play; the bot was at Ashgrove Row (open at x | playtest.open_mission_stuck Mission \"Wreck the Runner\" (wreck_the_runner, story, seed 1234) is stuck at Neon Mile (open at x 155.8, y 102.9) on wreck_the_runner stage 1 | playtest.open_mission_stuck Mission \"Burn Crane Yard\" (burn_crane_yard, story, seed 1234) is stuck at Ashgrove Row (open at x 127.2, y 221.5) on burn_crane_yard stage 1",
+    "seed: 3.9s, playtests softlock/softlock/softlock/won/won/lost/timeout, fail: playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 9153) is stuck at Ashgrove Row (open at x 108.5, y 184.8) on wheels_of_your_ow | playtest.open_mission_stuck Mission \"Cargo and Sirens\" (cargo_and_sirens, story, seed 9153) is stuck at Ashgrove Row (open at x 107.4, y 185.1) on cargo_and_sirens stag | playtest.open_mission_stuck Mission \"Wreck the Runner\" (wreck_the_runner, story, seed 9153) is stuck at Neon Mile (open at x 181.9, y 88.5) on wreck_the_runner stage 1 ",
+    "simplify: 3.7s, playtests softlock/softlock/softlock/won/won/softlock/timeout, fail: playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 9153) is stuck at Ashgrove Row (open at x 85.5, y 189.5) on wheels_of_your_own | playtest.open_mission_stuck Mission \"Cargo and Sirens\" (cargo_and_sirens, story, seed 9153) is stuck at Neon Mile (open at x 120.8, y 122.5) on cargo_and_sirens stage 1 | playtest.open_mission_stuck Mission \"Wreck the Runner\" (wreck_the_runner, story, seed 9153) is stuck at Neon Mile (open at x 181.3, y 67.8) on wreck_the_runner stage 2 ",
+    "boss: 2.8s, playtests softlock/softlock/won/won/won/lost/timeout, fail: playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 9153) is stuck at Ashgrove Row (open at x 107.5, y 184.5) on wheels_of_your_ow | playtest.open_mission_stuck Mission \"Cargo and Sirens\" (cargo_and_sirens, story, seed 9153) is stuck at Ashgrove Row (open at x 107.5, y 184.5) on cargo_and_sirens stag | playtest.open_mission_failed Mission \"Burn Crane Yard\" (burn_crane_yard, story, seed 9153) failed even after a retry, at Neon Mile (open at x 122.5, y 99), while working",
+    "boss: 0.2s, playtests none, fail: quest.item_unobtainable Quest cargo_and_sirens needs 1 × syndicate_cargo, but nothing gives the player syndicate_cargo. | progress.region_unreachable Region black_tide_docks can never be entered: the flag gate (docks_open) on neon_mile → black_tide_docks needs flag docks_open ← flag docks_ | progress.region_unreachable Region tide_office can never be entered: tide_office is entered from black_tide_docks ← the flag gate (docks_open) on neon_mile → black_tide",
+    "clean: 0.2s, playtests won, fail: quest.item_unobtainable Quest cargo_and_sirens needs 1 × syndicate_cargo, but nothing gives the player syndicate_cargo."
+   ],
+   "steps": [
+    "seed",
+    "simplify",
+    "boss",
+    "boss",
+    "clean"
+   ],
+   "cut": [
+    "mission wheels_of_your_own stage 2: no timer and no fail conditions",
+    "mission cargo_and_sirens stage 1: no timer and no fail conditions",
+    "mission wreck_the_runner stage 1: no timer and no fail conditions",
+    "mission burn_crane_yard stage 1: no timer and no fail conditions",
+    "mission fall_of_the_tide stage 1: reach stage dropped",
+    "mission wheels_of_your_own stage 2: steal became a drive to sals_garage",
+    "mission cargo_and_sirens stage 1: steal became a drive to sals_garage",
+    "mission wreck_the_runner stage 2: escape stage dropped",
+    "mission burn_crane_yard stage 1: drive stage dropped",
+    "mission fall_of_the_tide stage 1: boss victor_crane softened (toughness 1, attacks one tier weaker)",
+    "mission wheels_of_your_own stage 2: drive stage dropped",
+    "mission cargo_and_sirens stage 1: drive stage dropped",
+    "mission burn_crane_yard stage 1: destroy fuel_tank 3 -> 1",
+    "mission fall_of_the_tide stage 1: boss victor_crane softened (toughness 1, attacks one tier weaker)",
+    "2 key gates no longer consume their key",
+    "gate on neon_mile -> black_tide_docks removed",
+    "objects removed: portal_tide_office"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "unproven mission cargo_and_sirens",
+   "unproven mission wreck_the_runner",
+   "unproven mission mina_on_foot",
+   "unproven mission the_ledger_choice",
+   "unproven mission burn_crane_yard",
+   "unproven mission fall_of_the_tide",
+   "quest.item_unobtainable quests[1].stages[1].objective.ref: Quest cargo_and_sirens needs 1 × syndicate_cargo, but nothing gives the player syndicate_cargo."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Victor Crane in Tide Office to break the Black Tide Syndicate's hold on the harbor.",
+     "firstStep": "Talk to Sal Okoro at Sal's Garage in Ashgrove Row.",
+     "where": "Sal's Garage",
+     "confusing": "Sal says to lose the police and then come back to get paid, but the screens do not explain how to lose the police or where the pay is collected."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 118.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 8912,
+   "tokensOut": 824,
+   "cachedIn": 0,
+   "cacheWrite": 8842,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 48.3,
+   "stop": "end_turn",
+   "tokensIn": 30551,
+   "tokensOut": 4117,
+   "cachedIn": 0,
+   "cacheWrite": 30020,
+   "images": 0,
+   "usd": 0.2346
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 30464,
+   "tokensOut": 522,
+   "cachedIn": 0,
+   "cacheWrite": 27223,
+   "images": 0,
+   "usd": 0.1595
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 14884,
+   "tokensOut": 933,
+   "cachedIn": 0,
+   "cacheWrite": 11806,
+   "images": 0,
+   "usd": 0.09
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.3,
+   "stop": "end_turn",
+   "tokensIn": 14493,
+   "tokensOut": 1186,
+   "cachedIn": 0,
+   "cacheWrite": 10692,
+   "images": 0,
+   "usd": 0.0462
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 32551,
+   "tokensOut": 1517,
+   "cachedIn": 0,
+   "cacheWrite": 28298,
+   "images": 0,
+   "usd": 0.0944
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 33813,
+   "tokensOut": 1758,
+   "cachedIn": 0,
+   "cacheWrite": 29559,
+   "images": 0,
+   "usd": 0.1
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 32802,
+   "tokensOut": 1685,
+   "cachedIn": 0,
+   "cacheWrite": 28538,
+   "images": 0,
+   "usd": 0.0967
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.4,
+   "stop": "end_turn",
+   "tokensIn": 33175,
+   "tokensOut": 2151,
+   "cachedIn": 0,
+   "cacheWrite": 28884,
+   "images": 0,
+   "usd": 0.1023
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 20465,
+   "tokensOut": 1567,
+   "cachedIn": 0,
+   "cacheWrite": 14938,
+   "images": 0,
+   "usd": 0.0641
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20,
+   "stop": "end_turn",
+   "tokensIn": 25636,
+   "tokensOut": 4000,
+   "cachedIn": 0,
+   "cacheWrite": 20101,
+   "images": 0,
+   "usd": 0.1013
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 15649,
+   "tokensOut": 1236,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0022
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 32403,
+   "tokensOut": 687,
+   "cachedIn": 0,
+   "cacheWrite": 24546,
+   "images": 0,
+   "usd": 0.0839
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.2,
+   "stop": "end_turn",
+   "tokensIn": 20096,
+   "tokensOut": 1938,
+   "cachedIn": 0,
+   "cacheWrite": 11537,
+   "images": 0,
+   "usd": 0.0033
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.3,
+   "stop": "end_turn",
+   "tokensIn": 23522,
+   "tokensOut": 2875,
+   "cachedIn": 0,
+   "cacheWrite": 15037,
+   "images": 0,
+   "usd": 0.0833
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.7,
+   "stop": "end_turn",
+   "tokensIn": 889,
+   "tokensOut": 141,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 45546,
+   "tokensOut": 4139,
+   "cachedIn": 0,
+   "cacheWrite": 20985,
+   "usd": 0.0072,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75899,
+   "tokensOut": 5572,
+   "cachedIn": 0,
+   "cacheWrite": 69049,
+   "usd": 0.4841,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 248860,
+   "tokensOut": 17426,
+   "cachedIn": 0,
+   "cacheWrite": 200593,
+   "usd": 0.7722,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (missions not finished by the playtest: cargo_and_sirens, wreck_the_runner, mina_on_foot, the_ledger_choice, burn_crane_yard, fall_of_the_tide; quest.item_unobtainable)"
+ ],
+ "usd": 1.2635,
+ "progress": [
+  {
+   "t": 3,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4086,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4087,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 52412,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 52413,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 57983,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 80121,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 80121,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 80121,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 97609,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 97609,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 99374,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 100408,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 107206,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 111101,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 114775,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 117561,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 117938,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  }
+ ]
+}

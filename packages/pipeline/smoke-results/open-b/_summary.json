@@ -1,0 +1,119 @@
+{
+ "at": "2026-12-01T16:29:28.777Z",
+ "runs": [
+  {
+   "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+   "ok": false,
+   "seconds": 118.2,
+   "usd": 1.2635,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Victor Crane in Tide Office to break the Black Tide Syndicate's hold on the harbor.",
+      "firstStep": "Talk to Sal Okoro at Sal's Garage in Ashgrove Row.",
+      "where": "Sal's Garage",
+      "confusing": "Sal says to lose the police and then come back to get paid, but the screens do not explain how to lose the police or where the pay is collected."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+   "ok": false,
+   "seconds": 122.6,
+   "usd": 1.4574,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Ashbark in the Heartwood and burn out the curse of the Hollow.",
+      "firstStep": "Talk to Old Hesper at Hesper's Fire in Hollow Clearing.",
+      "where": "Hollow Clearing (Hesper's Fire)",
+      "confusing": "Old Hesper says to take the job at the map marker for \"Chop Wood and Make a Pick\", but the opening lines say to start by talking to her at Hesper's Fire, and the quest log is empty, so it is unclear whether the marker and the talk are the same step."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+   "ok": false,
+   "seconds": 129.8,
+   "usd": 0.7562,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Scorchwing in Dragon Roost and stop the dragon from burning Meadowbrook.",
+      "firstStep": "Start in Meadowbrook and talk to Mayor Hilde at the Town Hall.",
+      "where": "Town Hall",
+      "confusing": "The title screen says to slay Scorchwing, but Mayor Hilde's quest is to fetch the Town Bell from the Old Mill, and it is unclear how that bell relates to defeating the dragon."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  }
+ ]
+}
