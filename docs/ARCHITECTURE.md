@@ -46,6 +46,7 @@ No logic beyond schema parsing and a few pure helpers. Every other package depen
 | `world.ts` | `BuiltWorld`, `Area`, tiles, spawns, decor, exits: the generator output shared by the sim and the renderer. |
 | `sim.ts` | `Sim`, `InputFrame`, `SimState`, `SimEvent`, `Injection`, `CreateSim`. |
 | `assets.ts`, `slots.ts` | The asset manifest, resolved assets and the slot-key scheme. |
+| `words.ts` | How a spec name reads in a sentence: articles for boss and place names and the preposition for being in a place (`bossInSentence`, `placeInSentence`, `inPlace`). Shared by the simulation's instructions and the pipeline's text templates. |
 | `verify.ts` | `Issue`, `PlaytestResult`, `VerifyReport`, `Verify`. |
 | `api.ts` | HTTP types: `Job`, `StageStatus`, `GameRecord`, `GameBundle`, `Shot`. |
 | `pipeline.ts` | `PipelineHost`, `RunIntake`, `RunPipeline`: the seam between the pipeline and whatever hosts it. |

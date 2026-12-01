@@ -16,6 +16,7 @@ The state of gen_engine on `main` as of 2026-12-01, written for whoever continue
 
 - **The live site.** The web app on Vercel proxies to the API on AWS (`us-east-2`). `main` is the deployed branch; a push that touches `packages/`, `infra/` or `library/` deploys automatically.
 - **The player is told what to do.** The simulation writes every quest instruction, objective target, next-step guide and control hint from the spec and the real world (`packages/sim/src/guide/`). The HUD shows them: tracker with a "Next" step and its reason, a waypoint marker or edge arrow with distance, the goal on the title screen and a briefing card, and a "What now?" panel. A bot that only follows the guide wins both reference games (`packages/verify/src/dynamic/guide.test.ts`).
+- **Names read naturally in sentences.** `packages/spec/src/words.ts` decides articles and prepositions for boss and place names ("Defeat the Crab King in the Fog Shallows", "at Beacon Summit", but "Defeat Madame Orrin"); the simulation's instructions and the pipeline's templates both use it.
 - **Model-written text is plain.** Seven writing skills in `skills/` are loaded into the stage prompts; `plainTextIssues` in `@gen/verify` checks the result; the pipeline's text pass runs a comprehension check (a small model sees only the first two minutes and must name the goal, the first step and the place), rewrites failing lines once, and rebuilds anything still failing from templates. On six test prompts the comprehension check passed 0 of 6 before this work and 6 of 6 after; text issues per game went from 12 to 19 down to 0 (see `packages/pipeline/smoke-results/text-before` and `text-after`, which hold a readable text dump of each game).
 - **Verification.** Static checks, the progression solver, the world stage (real item counts, fragile paths, shop affordability), bot playtests, state injection and auto-balance all run inside `verify()`.
 - **The simulation.** Every enabled vocabulary id is implemented, including all 20 enemy archetypes and 18 boss patterns, each with telegraphs enforced in code. Balance was re-measured against the real enemy and boss behaviours.
@@ -34,7 +35,6 @@ With full verification on, most real generations end in "We couldn't make that g
 
 - **Time and cost per game** with the text pass and full verification: 84 to 127 seconds and $0.36 to $1.05 in the last smoke runs. The target is under three minutes on the progress screen and $0.30 to $0.70 per game; cost is above target when verification repairs run.
 - **Intake runs inside the 30-second API request** (`POST /api/jobs` on a Lambda with a 30 s timeout). Its own model call is capped at 30 s, leaving little margin.
-- **Names read stiffly without articles** in engine and template text ("Defeat Crab King in Fog Shallows"). The grammar helpers in `packages/sim/src/guide/words.ts` and `packages/pipeline/src/text/templates.ts` treat boss and region names as proper names. A shared heuristic for descriptive names ("the Crab King", "the Fog Shallows") would fix both.
 - **The guide's limits** (`packages/sim/ARCHITECTURE.md`): `clear` gates are treated as open; it finds doors but does not prove side-view jumps; steps that depend on random drops and on unusual rule triggers are vaguer than the rest.
 
 ### Observed by the lead, not re-checked here
@@ -71,5 +71,5 @@ With full verification on, most real generations end in "We couldn't make that g
 4. **Operational safety before wider sharing:** an unpublish button, an alarm on failed jobs and on daily spend, and a decision on the access code. Consider moving intake out of the 30 s API request.
 5. **Level quality:** more vertical structure in side-view layouts, better `side_vertical` and `side_hub`.
 6. **Real-device checks:** listen to the audio, measure frame time on a mid-range phone, fix what the visual check flags most often.
-7. **Text polish:** articles for descriptive names; clearer guide steps for drops and rule triggers.
+7. **Text polish:** clearer guide steps for drops and rule triggers; extend the naming heuristics in `packages/spec/src/words.ts` when a generated name reads wrong.
 8. **Library touch-ups** within budget: redo inconsistent boss hurt poses and enemy facings (`--redo`), portrait art if dialogue needs it.
