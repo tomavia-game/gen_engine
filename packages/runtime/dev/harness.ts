@@ -1,0 +1,86 @@
+/**
+ * Renderer dev harness. Drives the 2D renderer with a hand-built world and the
+ * scripted sim (or, once available, the real sim) so the look can be studied
+ * in a browser and in headless screenshots.
+ *
+ * Query parameters:
+ *   scene=pinewood|summit|town|crypt   palette=<id>  lighting=<id>  weather=<id>
+ *   treatment=<id>  t=<seconds to fast-forward>  assets=spike|none  quality=high|low
+ *   freeze=1 (stop after the pre-roll, for screenshots)
+ */
+import { FIXTURES } from "@gen/spec/fixtures";
+import type { Area, GameSpec, ResolvedAssets } from "@gen/spec";
+import { Renderer2D } from "../src/render2d/Renderer2D";
+import { worldFor } from "./worlds";
+import { ScriptedSim } from "./scriptedSim";
+import { spikeAssets } from "./spikeAssets";
+
+declare global {
+  interface Window {
+    __ready?: boolean;
+    __error?: string;
+    __renderer?: Renderer2D;
+    __frames?: number;
+  }
+}
+
+const q = new URLSearchParams(location.search);
+const scene = q.get("scene") ?? "pinewood";
+
+async function main(): Promise<void> {
+  const over: Partial<Area> = {};
+  for (const k of ["palette", "lighting", "weather"] as const) {
+    const v = q.get(k);
+    if (v) over[k] = v;
+  }
+  const world = worldFor(scene, over);
+  const area = world.areas[world.startArea]!;
+  const base: GameSpec = area.view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!;
+  const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"] } };
+  const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : spikeAssets("/library/");
+  const canvas = document.getElementById("c") as HTMLCanvasElement;
+  const r = new Renderer2D();
+  window.__renderer = r;
+  await r.init({ canvas, spec, world, assets, quality: (q.get("quality") as "high" | "low") ?? "high" });
+  const sim = new ScriptedSim(area);
+  const t = Number(q.get("t") ?? "3");
+  sim.advance(Math.max(0, t - 1.5));
+  const resize = () => r.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
+  resize();
+  window.addEventListener("resize", resize);
+  // Pre-roll with rendering so camera smoothing, particles and fades settle.
+  const pre = Number(q.get("pre") ?? "40");
+  for (let i = 0; i < pre; i++) {
+    sim.step();
+    r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
+  }
+  window.__frames = pre;
+  window.__ready = true;
+  if (q.get("freeze") === "1") return;
+  let last = performance.now();
+  let acc = 0;
+  const loop = (now: number) => {
+    const dt = Math.min(0.25, (now - last) / 1000);
+    last = now;
+    acc += dt;
+    const events = [];
+    while (acc >= 1 / 60) {
+      sim.step();
+      events.push(...sim.drainEvents());
+      acc -= 1 / 60;
+    }
+    r.frame(sim.state, events, acc * 60, dt);
+    window.__frames = (window.__frames ?? 0) + 1;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+main().catch((e: unknown) => {
+  console.error(e);
+  window.__error = String((e as Error)?.stack ?? e);
+  const pre = document.createElement("pre");
+  pre.textContent = window.__error;
+  pre.style.cssText = "position:fixed;inset:0;color:#f88;background:#111;padding:16px;white-space:pre-wrap";
+  document.body.appendChild(pre);
+});
