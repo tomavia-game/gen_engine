@@ -55,6 +55,7 @@ export class InputCore {
 
   // gamepad
   private pad: PadState = EMPTY_PAD;
+  private padBits = 0;
   private padNav: string | null = null;
   private padNavNext = 0;
 
@@ -69,6 +70,8 @@ export class InputCore {
   private pauseRequested = false;
   /** Buttons held when a menu closed; ignored until released. */
   private suppressed = 0;
+  /** Buttons pressed since the last read, so a tap shorter than a tick still registers. */
+  private tapped = 0;
 
   constructor(opts: CoreOptions) {
     this.view = opts.view;
@@ -111,6 +114,7 @@ export class InputCore {
   setMode(mode: InputMode): void {
     if (mode === this._mode) return;
     this._mode = mode;
+    this.tapped = 0;
     if (mode === "game") {
       this.suppressed = this.rawButtons();
     } else {
@@ -136,7 +140,10 @@ export class InputCore {
       if (this._mode === "menu") this.nav(dir);
     }
     const bit = KEY_BUTTONS[code];
-    if (bit) this.keyBits.set(code, bit);
+    if (bit) {
+      if (!repeat && !this.keyBits.has(code)) this.tapped |= bit;
+      this.keyBits.set(code, bit);
+    }
     if (repeat) return true;
     if (this._mode === "game") {
       if (KEY_PAUSE.has(code)) this.pauseRequested = true;
@@ -165,6 +172,7 @@ export class InputCore {
     this.touchAim = { x: 0, y: 0 };
     this.touchAimActive = false;
     this.touchBits = 0;
+    this.tapped = 0;
   }
 
   /* ----------------------------------------------------------------- mouse */
@@ -188,7 +196,10 @@ export class InputCore {
     }
     if (this.mouseIsEmulated(now)) return;
     this.setKind("keyboard");
-    if (bit) this.mouseBits |= bit;
+    if (bit) {
+      this.mouseBits |= bit;
+      this.tapped |= bit;
+    }
   }
 
   /* --------------------------------------------------------------- gamepad */
@@ -204,6 +215,8 @@ export class InputCore {
   padUpdate(state: PadState, now: number): void {
     const prev = this.pad.raw;
     this.pad = state;
+    this.tapped |= state.buttons & ~this.padBits;
+    this.padBits = state.buttons;
     const pressed = (i: number) => state.raw.has(i) && !prev.has(i);
     let fresh = false;
     for (const i of state.raw) if (!prev.has(i)) fresh = true;
@@ -255,6 +268,7 @@ export class InputCore {
   touchButton(bit: number, down: boolean): void {
     if (down) {
       this.touchBits |= bit;
+      this.tapped |= bit;
       this.setKind("touch");
     } else {
       this.touchBits &= ~bit;
@@ -295,9 +309,11 @@ export class InputCore {
 
   /** Build this tick's frame. `aimFrom` is the player's position in the same CSS pixel space as the mouse. */
   read(aimFrom?: { x: number; y: number }): InputFrame {
-    const raw = this.rawButtons();
+    const held = this.rawButtons();
     // A suppressed button becomes live again once it has been released.
-    this.suppressed &= raw;
+    this.suppressed &= held;
+    const raw = held | this.tapped;
+    this.tapped = 0;
     const ui = this.ui.shift();
     if (this._mode === "menu") {
       const frame: InputFrame = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 };

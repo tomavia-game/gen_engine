@@ -54,6 +54,13 @@ describe("keyboard", () => {
     c.keyUp("Space");
     expect(c.read().buttons & Button.Jump).toBe(0);
   });
+  it("keeps a tap shorter than one tick for exactly one read", () => {
+    const c = side();
+    c.keyDown("KeyE");
+    c.keyUp("KeyE");
+    expect(c.read().buttons & Button.Interact).toBeTruthy();
+    expect(c.read().buttons & Button.Interact).toBe(0);
+  });
   it("lets the most recent of two opposite keys win", () => {
     const c = side();
     c.keyDown("KeyA");
