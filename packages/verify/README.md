@@ -40,6 +40,34 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 
 Solver assumptions are documented at the top of `open/model.ts`.
 
+## Open-world playtests (V2)
+
+`src/dynamic/open/` plays open-world games (docs/OPENWORLD.md, "Playtest bots" and "Proving completable within the time budget"). The "playtest" stage calls `openPlaytestStage` (its one open-world line in `dynamic/playtest.ts`) instead of the regional full playthrough. It sets no main playthrough, so the inject and balance stages skip open worlds.
+
+- **Per-mission runs.** For each mission on the static solver's winning path (`missionPlan`), story missions and the finale first, then side missions and activities while the budget lasts: inject the plan's start (items, tools, flags, missions done, money, hour 10; plus renewable keys, see `startInjection`), put the bot beside the giver, take the offer and play until the mission passes, within `OPEN_CAPS` simulated seconds (240, finale 360). A story mission whose predecessor passed **continues from that run's end state** (mined seals, leftovers, placed stations carry over, as for a player); after a failure the next one starts from its injection, so one failure never hides the rest.
+- **Survival ladder.** In games with blocks the chain of story missions from the first mission is the ladder run: tiers (`ladderTools`: the tool items up to the highest tool gate) are timed as they are first held; cap 1,800 s. `runLadder` plays it on its own from a fresh start (CLI).
+- **Budget.** `OPEN_BUDGET_MS` (60 s wall) for all runs of one verify call; missions not reached are reported as `playtest.open_static_only` (info).
+- **Issues** (`codes.ts`, V2 section): `playtest.open_mission_stuck`, `_timeout`, `_failed` (failed again after one retry), `_lost` (two lost boss fights: open worlds are not auto-balanced; the path is the boss), `playtest.open_ladder`, `playtest.open_bot_error`. Messages name the mission, the stage, what the bot was doing, the district and position, and a shut crossing when one is in the way. Side missions and activities report as warnings.
+
+| File | Holds |
+|---|---|
+| `open/bot.ts` | `OpenBot`: the body (the regional `Bot` for stepping, events, combat, dialogue and shop modes) driven by its own loop: offer, failed (one retry), menu, sleep modes; goals; progress and softlock detection; boss-fight forward-model dodges; seal breakthrough |
+| `open/director.ts` | `guideGoal` (follow `state.guide`: talk, board, smash, mine, hunt, go, leave) and `missionDirector` (take the offer, then the guide, the bot's own skills where the guide has no single place, shopping before a boss) |
+| `open/nav.ts`, `window.ts`, `roads.ts` | On foot: road-graph A* for the long way (district-aware ends, no doubling back), grid A* in a 96-tile window over the live collision, string-pulled steering, stuck recovery |
+| `open/drive.ts` | Boarding (owned, parked, then traffic with `hotwire`), steering along the car route, easing off for sharp turns, reversing when stuck, getting out near targets, escaping pursuit (away from the pursuers along roads, avoiding dead ends) |
+| `open/survival.ts`, `skills.ts` | Gathering (nearest minable source with a reachable face), recipe trees, stations placed at home, building on a sparse grid around home (never walls itself in), seals |
+| `open/arms.ts` | Best wheel weapon that can fire; a shopping list (gun, rounds, heals) before boss stages |
+| `open/playtest.ts`, `ladder.ts`, `stage.ts` | Orchestration, the ladder, issues, the stage entry |
+
+The bot acts only through inputs and UI commands and reads only what a player sees (state, the built world's map and blocks, the spec's names); it uses no sim internals.
+
+```bash
+pnpm --filter @gen/verify exec tsx scripts/open-playtest.ts open_saltmarrow 1 all --chain --log   # every mission, chained, with logs of failures
+pnpm --filter @gen/verify exec tsx scripts/open-playtest.ts open_sundered_vale 1 ladder            # the ladder alone from a fresh start
+pnpm --filter @gen/verify exec tsx scripts/open-verify.ts open_saltmarrow 1                         # full verify() and the bare tick cost
+GEN_OPEN_ACCEPTANCE=1 pnpm vitest run packages/verify/src/dynamic/open                              # also the long acceptance runs (seeds 1 to 3, both fixtures)
+```
+
 ## Commands
 
 ```bash

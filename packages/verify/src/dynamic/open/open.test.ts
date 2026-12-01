@@ -1,0 +1,117 @@
+/**
+ * The open-world bot's parts on real generated worlds: road routes, the local window,
+ * the ladder's tiers, start injections, issue messages, and two short missions played
+ * for real (a survival mission of gathering, crafting and building, and a city escort).
+ * The long acceptance runs are in open.acceptance.test.ts.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Tile, parseSpec, type Area, type GameSpec, type Sim } from "@gen/spec";
+import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { buildWorld } from "@gen/worldgen";
+import { enableOpenVocab } from "../../open/testkit";
+import { missionPlan } from "../../open/plan";
+import { RoadMap } from "./roads";
+import { Window, windowPath } from "./window";
+import { ladderTools } from "./ladder";
+import { missionIssues, playMission, startInjection, type MissionRun } from "./playtest";
+
+let restore: () => void;
+beforeAll(() => { restore = enableOpenVocab(); });
+afterAll(() => restore());
+
+const fixture = (n: string): GameSpec => parseSpec(OPEN_FIXTURES[n]);
+
+describe("road routes", () => {
+  it("join every pair of point-of-interest doors of the city without doubling back", () => {
+    const spec = fixture("open_saltmarrow");
+    const area = buildWorld(spec, 1).areas.open!;
+    const roads = new RoadMap(area);
+    const doors = area.open!.pois.filter((p) => p.door).map((p) => p.door!);
+    for (const a of doors) for (const b of doors) {
+      if (a === b) continue;
+      const r = roads.route(a.x, a.y, b.x, b.y, "car");
+      expect(r, `${a.x},${a.y} -> ${b.x},${b.y}`).not.toBeNull();
+      expect(r!.points[0]).toEqual({ x: a.x, y: a.y });
+      expect(r!.points[r!.points.length - 1]).toEqual({ x: b.x, y: b.y });
+      expect(r!.length).toBeGreaterThanOrEqual(Math.hypot(a.x - b.x, a.y - b.y) - 1e-6);
+    }
+  });
+});
+
+describe("window navigation", () => {
+  const area = (rows: string[]): Area => ({
+    id: "t", regionId: "t", view: "top", layout: "top_open", w: rows[0]!.length, h: rows.length,
+    tiles: rows.join("").split("").map((c) => (c === "#" ? Tile.Solid : Tile.Empty)), mat: [], materials: [], rooms: [], spawns: [], decor: [], anchors: {}, exits: [],
+    biome: "", palette: "", lighting: "", weather: "", backdrop: [], route: [],
+  });
+  const simFor = (a: Area) => ({ solidAt: (x: number, y: number) => a.tiles[Math.floor(y) * a.w + Math.floor(x)] === Tile.Solid }) as unknown as Sim;
+
+  it("goes round a wall and reports the nearest reachable cell when the goal is walled off", () => {
+    const a = area([
+      "##########",
+      "#....#...#",
+      "#....#...#",
+      "#....#...#",
+      "#........#",
+      "##########",
+    ]);
+    const win = new Window(a, simFor(a), 5, 3, 0, { swim: false, breakable: false });
+    const p = windowPath(win, 1.5, 1.5, 8.5, 1.5, 0.5)!;
+    expect(p.complete).toBe(true);
+    expect(p.points.some((q) => q.y > 4)).toBe(true);
+    const shut = area(["#######", "#..#..#", "#..#..#", "#######"]);
+    const w2 = new Window(shut, simFor(shut), 3, 2, 0, { swim: false, breakable: false });
+    const partial = windowPath(w2, 1.5, 1.5, 5.5, 1.5, 0.5)!;
+    expect(partial.complete).toBe(false);
+    expect(partial.points[partial.points.length - 1]!.x).toBe(2.5);
+  });
+});
+
+describe("plans and reports", () => {
+  it("the survival ladder is the pick tiers its tool gates need", () => {
+    expect(ladderTools(fixture("open_sundered_vale"))).toEqual(["wood_pick", "stone_pick", "iron_pick"]);
+    expect(ladderTools(fixture("open_saltmarrow"))).toEqual([]);
+  });
+
+  it("a mission start holds the keys the plan made from mined materials", () => {
+    const spec = fixture("open_sundered_vale");
+    const m = missionPlan(spec).missions.find((x) => x.quest === "q6_hollow_king")!;
+    expect(startInjection(spec, m).items?.sunkey).toBe(1);
+  });
+
+  it("issues name the mission, the stage, where and why", () => {
+    const spec = fixture("open_saltmarrow");
+    const run: MissionRun = {
+      quest: "m5_relays", kind: "story", order: 4, seed: 1, outcome: "softlock", seconds: 70, cpuMs: 1, deaths: 0, retries: 0, drove: 0, log: [],
+      stuck: { area: "open", x: 60, y: 88, district: "old_quarter", objective: "m5_relays stage 1 (Smash the three relay boxes): guide: Smash 3 Relay Boxes", note: "no progress for 60s" },
+    };
+    const [i] = missionIssues(spec, run);
+    expect(i!.code).toBe("playtest.open_mission_stuck");
+    expect(i!.severity).toBe("error");
+    expect(i!.path).toBe("quests[4].stages[0]");
+    expect(i!.message).toMatch(/Cut the Wires.*Old Quarter.*Smash the three relay boxes.*no progress/);
+    expect(missionIssues(spec, { ...run, kind: "activity" })[0]!.severity).toBe("warn");
+    expect(missionIssues(spec, { ...run, outcome: "done" })).toEqual([]);
+  });
+});
+
+describe("missions played for real", () => {
+  it("gathers, crafts and builds through the survival game's first mission", () => {
+    const spec = fixture("open_sundered_vale");
+    const m = missionPlan(spec).missions.find((x) => x.quest === "q1_first_light")!;
+    const { run } = playMission(spec, buildWorld(spec, 1), 1, m);
+    expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
+    expect(run.seconds).toBeLessThan(120);
+  }, 120_000);
+
+  it("escorts the witness across the city", () => {
+    const spec = fixture("open_saltmarrow");
+    const m = missionPlan(spec).missions.find((x) => x.quest === "m4_witness")!;
+    const a = playMission(spec, buildWorld(spec, 1), 1, m);
+    expect(a.run.outcome, JSON.stringify(a.run.stuck)).toBe("done");
+    // Deterministic: the same mission on the same world plays out the same.
+    const b = playMission(spec, buildWorld(spec, 1), 1, m);
+    expect(b.run.seconds).toBe(a.run.seconds);
+    expect(b.sim.state.tick).toBe(a.sim.state.tick);
+  }, 120_000);
+});

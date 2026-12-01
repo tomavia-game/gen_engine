@@ -171,6 +171,20 @@ export const CODES = {
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
 
+  /*
+   * Open-world playtests (V2, src/dynamic/open/). Per-mission runs from the solver's
+   * injected starts and the survival ladder; messages name the mission, the stage, what
+   * the bot was trying to reach or do and where it got stuck. Side missions and
+   * activities report as warnings, story missions and the finale as errors.
+   */
+  "playtest.open_mission_stuck": { severity: "error", desc: "A mission run from its injected start made no progress: the stage, target and place are named." },
+  "playtest.open_mission_timeout": { severity: "error", desc: "A mission run was not finished within its cap of simulated seconds." },
+  "playtest.open_mission_failed": { severity: "error", desc: "A mission stage failed (timer, wrecked vehicle, escort killed...) and failed again on the retry." },
+  "playtest.open_mission_lost": { severity: "error", desc: "The bot lost a mission's boss fight twice (open worlds are not auto-balanced), or the game reached its lose state." },
+  "playtest.open_ladder": { severity: "error", desc: "The survival ladder run from a fresh start did not craft every tool tier within its cap." },
+  "playtest.open_bot_error": { severity: "error", desc: "The open-world bot or the simulation threw during a playtest." },
+  "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
+
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
