@@ -89,7 +89,7 @@ describe("offers", () => {
     expect(mev(ev)[0]).toMatchObject({ state: "offered", quest: "job" });
     const card = g.state.open!.offer!;
     expect(card).toMatchObject({ title: "Test Job", giver: "Rook", desc: "A job for the test.", reward: ECONOMY.reward[1], currency: "chits", kind: "story" });
-    expect(card.first).toBe("Drive to Palm Gazebo in the Palm Heights. Get in a vehicle first.");
+    expect(card.first).toBe("Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.");
     const ev2 = run(g, 1, { ui: { type: "accept" } });
     expect(g.state.mode).toBe("playing");
     expect(qstate(g, "job").state).toBe("active");
@@ -457,11 +457,11 @@ describe("drive", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "left_vehicle" }] }])]);
     driving = { id: 999, ref: "scooter", kind: "bike" };
     start(g, "m");
-    expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in the Palm Heights.");
+    expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights.");
     expect(view(g, "m").fails).toEqual(["Stay in the Scooter"]);
     driving = null;
     run(g, 31);
-    expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in the Palm Heights. Get in a vehicle first.");
+    expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.");
     run(g, Math.ceil(MISSION.leaveGrace * 60) - 29);
     expect(g.state.open!.failed?.why).toBe("You left the Scooter.");
     // Back in the scooter (as retry would put the player), then to the destination.

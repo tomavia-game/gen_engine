@@ -194,18 +194,24 @@ dialogue must end first, declined givers and the places the player stands at.
   Completion pays `ECONOMY.reward[tier]` in the currency, applies `rep` through
   S3's `add_rep` when it exists, emits `mission` passed and `save`.
 - **Objectives** (`objectives.ts`, `escort.ts`, `race.ts`): progress from
-  counters in the stage record. gather counts inventory gains during the stage;
+  counters in the stage record. gather counts the survival system's gathered
+  items during the stage;
   craft counts `crafted` signals (n, or the recipe's count when 0); build counts
   `block_placed` within `BLOCKS.homeRadius` of the home or `to`; destroy counts
   broken matching objects plus `vehicle_wrecked`; race checkpoints are `race_gate`
   objects spaced along the road route; the escort follows with `steer`, waits
   beyond `MISSION.escortWait`, rides along when the player drives, and takes
   contact and shot damage (health `MISSION.escortHp` times the player's).
-- **Dependencies** (`deps.ts`): one function each for what S2 and S3 provide,
-  defaulting to contract data: `vehicle` (state.open.vehicle), `wrecked`,
-  `driveTo` (no-op until S2's pursuit driving), `wanted` (state.open.wanted),
-  `seenBy` (enemies of the faction with line of sight). `setMissionDeps`
-  replaces entries (S2 and S3 when they land, tests with fakes).
+- **Dependencies** (`deps.ts`): one function each for what S2 and S3 provide:
+  `vehicle`, `wrecked`, `driveTo` (connected to the vehicle system in
+  `connect.ts`: `playerVehicle`, `wrecking`, route orders for chase targets),
+  `wanted` (state.open.wanted until S3 lands), `seenBy` (enemies of the faction
+  with line of sight). `setMissionDeps` replaces entries (S3 when it lands, tests
+  with fakes). Survival is read directly: `gathered` from `survival/api.ts`, and
+  its `crafted` and `block_placed` signals.
+- **Mission table** (`table.ts`): every stage of every mission reached as a
+  player would, with instruction, target, fails and timer; the fixture test uses
+  it, and it works on any built world (`missionTable(spec, seed, world)`).
 - **Views** (`system.ts` sync): `QuestView.kind`, `timeLeft`, `fails` (plain
   words, the implicit ones included), `state.open.offer`, `failed`, offer and
   race markers.

@@ -170,7 +170,7 @@ describe("instructions", () => {
     gather: () => ({ g: open("open_sundered_vale", { type: "gather", ref: "oak_log", n: 3 }), text: "Chop 3 Oak Logs in Greenhollow.", label: "Greenhollow" }),
     craft: () => ({ g: open("open_sundered_vale", { type: "craft", ref: "stone_pick" }), text: "Make a Stone Pick at a Workbench. You need 3 more Stone.", label: "Fennick's Clearing" }),
     build: () => ({ g: open("open_sundered_vale", { type: "build", ref: "plank_wall", n: 10 }), text: "Place 10 Plank Walls at Fennick's Clearing.", label: "Fennick's Clearing" }),
-    drive: () => ({ g: open("open_saltmarrow", { type: "drive", to: "palm_gazebo" }), text: "Drive to Palm Gazebo in the Palm Heights. Get in a vehicle first.", label: "Palm Gazebo" }),
+    drive: () => ({ g: open("open_saltmarrow", { type: "drive", to: "palm_gazebo" }), text: "Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.", label: "Palm Gazebo" }),
   });
 
   it("covers every objective type in the vocabulary", () => {
