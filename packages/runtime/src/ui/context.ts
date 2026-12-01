@@ -1,0 +1,32 @@
+import { createContext, useContext } from "react";
+import type { GameSpec, ResolvedAssets, SimState, UiCommand, View } from "@gen/spec";
+import type { InputKind, InputSource } from "../contracts";
+import type { GameInput } from "../input/dom";
+import type { Notices } from "./notices";
+
+export interface HudCtx {
+  spec: GameSpec;
+  assets: ResolvedAssets;
+  /** Latest state; re-read on every store notification. */
+  state: SimState;
+  input: InputSource;
+  /** The same input when it supports menus and touch feeds, else null. */
+  game: GameInput | null;
+  kind: InputKind;
+  view: View;
+  notices: Notices;
+  /** Button bits this game uses right now. */
+  relevant: number;
+  paused: boolean;
+  send(cmd: UiCommand): void;
+  /** UI sound hook for the shell's audio (optional, no-op by default). */
+  sound(name: "ui_move" | "ui_select" | "ui_back"): void;
+}
+
+export const HudContext = createContext<HudCtx | null>(null);
+
+export function useHud(): HudCtx {
+  const ctx = useContext(HudContext);
+  if (!ctx) throw new Error("HUD component used outside <Hud>");
+  return ctx;
+}
