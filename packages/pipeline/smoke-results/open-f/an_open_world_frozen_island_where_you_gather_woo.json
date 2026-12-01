@@ -1,0 +1,7182 @@
+{
+ "prompt": "an open-world frozen island where you gather wood and stone, craft warm gear, build a camp, explore old research stations and defeat the ice giant at the summit",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T23:06:47.003Z",
+ "intake": {
+  "ok": true,
+  "summary": "Gather, craft and build a camp on a frozen island, explore old research stations, then defeat the ice giant on the summit.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the frozen island feel?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Quiet and mysterious",
+      "hint": "Fog, ruins and hidden secrets in the old stations."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright and brave",
+      "hint": "Sunny snow fields and a big, bold climb."
+     },
+     {
+      "id": "spooky",
+      "label": "Eerie and spooky",
+      "hint": "Creaking stations and dangerous, dark nights."
+     }
+    ],
+    "default": "mysterious"
+   },
+   {
+    "id": "difficulty",
+    "text": "How tough should the cold and the giant be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced challenge",
+      "hint": "A fair climb that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Gentle and forgiving",
+      "hint": "Kind nights and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Harsh nights and a brutal giant."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9071,
+   "tokensOut": 764,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "survival_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "survival_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Hollowfrost Island",
+  "view": "top",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 10,
+  "dialogueNodes": 17,
+  "rules": 5,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 40.1,
+  "brief_extras": 4.9,
+  "encounters": 7.3,
+  "brief_open": 7.7,
+  "skeleton_fighters": 9.6,
+  "skeleton_people": 10.6,
+  "skeleton_logic": 11.3,
+  "skeleton_regions": 11.7,
+  "skeleton": 11.7,
+  "crafting": 17.5,
+  "missions": 19.7,
+  "open_parts": 19.7,
+  "rules": 4.6,
+  "tables": 4.9,
+  "narrative": 13.7,
+  "comprehension": 1.7,
+  "asset_match": 16.2,
+  "text_repair": 2.2,
+  "verify_static": 0.5,
+  "repair_skeleton": 14.8,
+  "repair_missions": 23.1,
+  "verify_full": 31.5
+ },
+ "pipelineSeconds": 140.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "region giants_summit: no enemy mix arrived; chose hail_thrower, drift_lurker, station_sentry by tier",
+   "open world: the way back from old_station_ridge to frostpine_woods had a gate; removed",
+   "open world: the way back from whiteout_pass to old_station_ridge had a gate; removed",
+   "mission into_the_whiteout stage 2: nothing yielded glacier_ore; iron_ore now drops it",
+   "text template: quests[0].stages[1].text: stage line from its objective",
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[2].stages[2].text: stage line from its objective",
+   "text template: quests[3].stages[2].text: stage line from its objective",
+   "text template: quests[5].stages[2].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 3,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "sure: the way from frostpine_woods to old_station_ridge is open (no tool gate pick); the way from old_station_ridge to whiteout_pass is open (no tool gate pick); the way from whiteout_pass to giants_summit is open (no key gate summit_key)"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.key_unused",
+    "playtest.open_ladder",
+    "playtest.open_mission_timeout",
+    "world.check",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 10s, playtests won/won/won/won/timeout/timeout/won, fail: playtest.open_mission_timeout Mission \"Rescue Mira\" (rescue_mira, story, seed 1234) was not finished within 240s of play; the bot was at Old Station Ridge (open at x 143. | playtest.open_mission_timeout Mission \"Cross Whiteout Pass\" (into_the_whiteout, story, seed 1234) was not finished within 300s of play; the bot was at Old Station Ridge ( | playtest.open_ladder The survival ladder run (seed 1234) from a fresh start ran out of its 2s before the Wooden Pick was made; reached: Stone Pick. It was at Old",
+    "seed: 11s, playtests won/won/won/won/won/won/won, fail: playtest.open_ladder The survival ladder run (seed 9153) from a fresh start ran out of its 2s before the Wooden Pick was made; reached: Stone Pick. It was at an ",
+    "sure path: 10.5s, playtests won/won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "sure"
+   ],
+   "cut": [
+    "the way from frostpine_woods to old_station_ridge is open (no tool gate pick)",
+    "the way from old_station_ridge to whiteout_pass is open (no tool gate pick)",
+    "the way from whiteout_pass to giants_summit is open (no key gate summit_key)"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 7,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "flag.unused quests[3].rewards[1]",
+   "flag.unused rules[0].do[1]",
+   "item.key_unused items[6]",
+   "world.shop_unaffordable npcs[1].shop[0].price",
+   "world.shop_unaffordable npcs[1].shop[1].price",
+   "world.shop_unaffordable npcs[1].shop[2].price",
+   "world.shop_unaffordable npcs[1].shop[3].price"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_has_boss_1",
+    "pass": true,
+    "note": "1 placed boss (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_hollowfrost",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_item_kind_tool",
+    "pass": true,
+    "note": "3 tool items (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "changed to make every mission playable: the way from frostpine_woods to old_station_ridge is open (no tool gate pick); the way from old_station_ridge to whiteout_pass is open (no tool gate pick); the way from whiteout_pass to giants_summit is open (no key gate summit_key)",
+  "playtested: 6 story missions and the finale won by the bot",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[4].stages[2].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Hollowfrost at Giant's Summit to end the Ice Giant's reign over the island.",
+     "firstStep": "Talk to Dr. Halvard at the Home Camp.",
+     "where": "Home Camp",
+     "confusing": "The quest log is empty, and Dr. Halvard says to gather 4 Driftwoods and build a Workbench, but the screens never say how to gather or craft, or where Giant's Summit is."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.7545,
+  "tokensIn": 406231,
+  "tokensOut": 36355,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (3 full runs, steps seed > sure)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Hollowfrost Island",
+   "tagline": "Chop wood, mine stone and iron, craft warm gear and climb to beat the Ice Giant.",
+   "synopsis": "You are Rune, a stranded explorer on a frozen island. Chop driftwood, mine ore and craft picks, then fight night creatures to climb from Driftwood Cove to Giant's Summit. Use your Heat Lantern to cross dark Whiteout Pass and defeat Hollowfrost.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Quiet, lonely and icy, with a mysterious edge and a hopeful climb toward the",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Chop, mine and fight off night creatures, craft the next tool or gear at camp, then push into a colder district.",
+   "fantasy": "You are a stranded explorer who turns driftwood and stone into a warm camp and climbs a frozen island.",
+   "twist": "Each research station holds warm gear, and each piece of gear opens a colder, darker part of the island.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The island is an open world of at least four districts plus the summit arena.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_boss_1",
+     "text": "Hollowfrost the Ice Giant waits at Giant's Summit as the final boss.",
+     "check": "has_boss",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_hollowfrost",
+     "text": "Hollowfrost fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "hollowfrost",
+     "n": 3
+    },
+    {
+     "id": "c_has_item_kind_tool",
+     "text": "You gather wood and stone with picks that grow from tier to tier.",
+     "check": "has_item_kind",
+     "ref": "tool",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Heat Lantern gives you light to cross dark Whiteout Pass.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Ottilie's Trade Hut sells Hot Broth and Heat Charges for Station Scrap.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Mira's secret lets you choose to tell Halvard or stay quiet.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "serene",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rune",
+   "look": {
+    "tags": "small human explorer, red fur-lined parka, white scarf, grey mittens, frosted goggles, wooden club",
+    "asset": "chr_snow_scout"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "driftwood_club",
+   "secondary": "flare_gun",
+   "special": "heat_charge",
+   "items": [
+    {
+     "item": "hot_broth",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "driftwood_club",
+    "name": "Driftwood Club",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "gnarled grey driftwood club, frost-rimed, rope-wrapped grip",
+     "asset": "wpn_baseball_bat"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "flare_gun",
+    "name": "Flare Gun",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "stubby orange signal pistol, glowing red flare shots",
+     "asset": "wpn_pistol"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 4,
+    "knockback": 2,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "heat_charge",
+    "name": "Heat Charge",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round copper canister, glowing orange vents, steam puffs",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "snow_wisp",
+    "name": "Snow Wisp",
+    "archetype": "chaser",
+    "look": {
+     "tags": "small pale blue glowing spirit, wispy tail, white eyes",
+     "asset": "enm_m_shadow_imp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "station_scrap",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "frost_bat",
+    "name": "Frost Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "icy blue bat, frosted wings, white fur, glowing eyes",
+     "asset": "enm_snow_bat"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 2,
+    "aggression": 3,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "station_scrap",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rime_wolf",
+    "name": "Rime Wolf",
+    "archetype": "charger",
+    "look": {
+     "tags": "white wolf, frost-crusted fur, pale blue eyes, icicle fangs",
+     "asset": "enm_m_gloom_wolf"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "hot_broth",
+      "chance": 0.2
+     },
+     {
+      "item": "station_scrap",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drift_lurker",
+    "name": "Drift Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "mound of snow with dark claws and ice-blue eyes, rocky hide",
+     "asset": "enm_cave_spider"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "station_scrap",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "station_sentry",
+    "name": "Station Sentry",
+    "archetype": "guard",
+    "look": {
+     "tags": "frosted grey research robot, boxy body, rusty arms, one red lens",
+     "asset": "enm_m_security_guard"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "electric",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "station_scrap",
+      "chance": 0.6
+     },
+     {
+      "item": "hot_broth",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "hail_thrower",
+    "name": "Hail Thrower",
+    "archetype": "lobber",
+    "look": {
+     "tags": "hunched blue-grey ice troll, shaggy white fur, holds a hailstone",
+     "asset": "enm_snow_yeti"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "station_scrap",
+      "chance": 0.6
+     },
+     {
+      "item": "hot_broth",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "hollowfrost",
+    "name": "Hollowfrost",
+    "title": "The Ice Giant of the Summit",
+    "look": {
+     "tags": "towering ice giant, jagged blue crystal body, cracked chest glowing pale cyan, huge fists",
+     "scale": 2,
+     "asset": "bos_rime_warden"
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "snow_wisp"
+       }
+      ],
+      "bark": "Stay out of my sweep. Step back when my arm pulls wide!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Ice falls on marked spots. Move off the marks before it lands!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "The ground cracks before spikes burst out. Keep moving!"
+     }
+    ],
+    "intro": "I am Hollowfrost. My fist shakes the ground. Jump or dash away when I raise it!",
+    "defeat": "The cold lifts from the island. The summit is quiet, and you can go home, Rune.",
+    "drops": [
+     {
+      "item": "station_scrap",
+      "chance": 1
+     },
+     {
+      "item": "hot_broth",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "dr_halvard",
+    "name": "Dr. Halvard",
+    "role": "mentor and main quest giver",
+    "look": {
+     "tags": "old man, grey beard, thick brown coat, round glasses, wool hat, cane",
+     "asset": "npc_wizard_elder"
+    },
+    "bible": {
+     "personality": "Tired, kind and guilty. He hides that his summit drill woke the Ice Giant.",
+     "voice": "Slow, short sentences. Sighs between ideas. Calls the player 'young explorer'.",
+     "wants": "To stop the Ice Giant before it freezes the whole island."
+    },
+    "dialogue": "dr_halvard_talk",
+    "shop": [],
+    "region": "driftwood_cove",
+    "at": "home_camp"
+   },
+   {
+    "id": "ottilie",
+    "name": "Ottilie",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round woman, bright yellow hood, patched mittens, big backpack, rosy cheeks",
+     "asset": "npc_merchant"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty trader who loves a deal and keeps one secret: a hidden boat.",
+     "voice": "Quick and bubbly. Says 'friend' a lot. Always states the price and the use of each item.",
+     "wants": "Station Scrap, and a safe way off the island someday."
+    },
+    "dialogue": "ottilie_talk",
+    "shop": [
+     {
+      "item": "hot_broth",
+      "price": 20
+     },
+     {
+      "item": "heat_charge_pack",
+      "price": 60
+     },
+     {
+      "item": "flare_ammo",
+      "price": 60
+     },
+     {
+      "item": "fur_boots",
+      "price": 150
+     }
+    ],
+    "region": "driftwood_cove",
+    "at": "ottilies_trade_hut"
+   },
+   {
+    "id": "mira",
+    "name": "Mira",
+    "role": "second quest giver",
+    "look": {
+     "tags": "young woman, green insulated suit, cracked visor on forehead, short black hair, radio on belt",
+     "asset": "chr_m_clerk"
+    },
+    "bible": {
+     "personality": "Sharp, tired and honest. She knows Halvard's secret and tells it plainly.",
+     "voice": "Direct and clear. Gives orders first, thanks after. Calls the player 'Rune'.",
+     "wants": "To get out of Station Two and make Halvard face what he did."
+    },
+    "dialogue": "mira_talk",
+    "shop": [],
+    "region": "old_station_ridge",
+    "at": "station_two"
+   }
+  ],
+  "items": [
+   {
+    "id": "station_scrap",
+    "name": "Station Scrap",
+    "kind": "currency",
+    "look": {
+     "tags": "small bent grey metal plate with bolts",
+     "asset": "itm_iron_ingot"
+    },
+    "desc": "Currency. Spend it at Ottilie's Trade Hut in Driftwood Cove to buy Hot Broth and Heat Charges.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "stone_pick",
+    "name": "Stone Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "pickaxe with grey stone head, wooden handle, wrapped in cloth",
+     "asset": "itm_stone_pick"
+    },
+    "desc": "Pick tier 2. Mines Grey Stone and breaks the Ice Wall to Old Station Ridge.",
+    "ref": "pick",
+    "n": 2
+   },
+   {
+    "id": "iron_pick",
+    "name": "Iron Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "pickaxe with dark iron head, sturdy handle, frosted edge",
+     "asset": "itm_iron_pick"
+    },
+    "desc": "Pick tier 3. Mines Glacier Ore in Whiteout Pass. Craft it at the Anvil.",
+    "ref": "pick",
+    "n": 3
+   },
+   {
+    "id": "heat_lantern",
+    "name": "Heat Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "brass lantern with warm orange glow, glass panes, ring handle",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Gives you light. Lets you enter dark Whiteout Pass. Found in Station Two.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "fur_boots",
+    "name": "Fur Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "brown fur-lined boots with white fluff and leather laces",
+     "asset": "itm_iron_boots"
+    },
+    "desc": "Lets you sprint for long trips across the snow. Buy them from Ottilie.",
+    "ref": "sprint",
+    "n": 0
+   },
+   {
+    "id": "thermal_coat",
+    "name": "Thermal Coat",
+    "kind": "upgrade",
+    "look": {
+     "tags": "thick orange padded coat with fur collar and heated seams",
+     "asset": "itm_attack_speed_token"
+    },
+    "desc": "Armor upgrade. You take less damage from the cold creatures.",
+    "ref": "thermal_coat_armor",
+    "n": 0
+   },
+   {
+    "id": "summit_key",
+    "name": "Summit Key",
+    "kind": "key",
+    "look": {
+     "tags": "large blue crystal key with iron teeth, icy glow",
+     "asset": "itm_crystal_key"
+    },
+    "desc": "Opens the Giant's Summit gate. Craft it at the Anvil from Glacier Shard and Iron Ingot.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "hot_broth",
+    "name": "Hot Broth",
+    "kind": "consumable",
+    "look": {
+     "tags": "steaming tin cup of orange broth",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Restores your health when you pick it up. Buy it from Ottilie for Station Scrap.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "heat_charge_pack",
+    "name": "Heat Charge",
+    "kind": "ammo",
+    "look": {
+     "tags": "red canister bomb with short fuse and warm glow",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "",
+    "ref": "heat_charge",
+    "n": 2
+   },
+   {
+    "id": "flare_ammo",
+    "name": "Flare Shells",
+    "kind": "ammo",
+    "look": {
+     "tags": "bundle of three red flare cartridges",
+     "asset": "itm_shotgun_shells"
+    },
+    "desc": "",
+    "ref": "flare_gun",
+    "n": 3
+   },
+   {
+    "id": "glacier_ore",
+    "name": "Glacier Ore",
+    "kind": "material",
+    "look": {
+     "tags": "chunk of pale blue crystal ore in dark rock",
+     "asset": "itm_crystal_shard_2"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_ore",
+    "name": "Iron Ore",
+    "kind": "material",
+    "look": {
+     "tags": "rust-brown lump of iron ore with grey flecks",
+     "asset": "itm_iron_ore"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "driftwood",
+    "name": "Driftwood",
+    "kind": "material",
+    "look": {
+     "tags": "pale bleached wood piece",
+     "asset": "itm_log"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "frostpine_log",
+    "name": "Frostpine Log",
+    "kind": "material",
+    "look": {
+     "tags": "dark pine log with frost",
+     "asset": "itm_log"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "planks",
+    "name": "Planks",
+    "kind": "material",
+    "look": {
+     "tags": "stack of cut wooden planks",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "plant_fibre",
+    "name": "Plant Fibre",
+    "kind": "material",
+    "look": {
+     "tags": "bundle of pale plant strands",
+     "asset": "itm_fibre_bundle"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "snow_block",
+    "name": "Snow Block",
+    "kind": "material",
+    "look": {
+     "tags": "white snow chunk",
+     "asset": "itm_glass_pane"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ice_chunk",
+    "name": "Ice Chunk",
+    "kind": "material",
+    "look": {
+     "tags": "blue ice lump",
+     "asset": "itm_crystal_shard_2"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_ingot",
+    "name": "Iron Ingot",
+    "kind": "material",
+    "look": {
+     "tags": "dark grey metal bar",
+     "asset": "itm_iron_ingot"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "glacier_shard",
+    "name": "Glacier Shard",
+    "kind": "material",
+    "look": {
+     "tags": "glowing pale blue crystal shard",
+     "asset": "itm_crystal_shard_2"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "wood_pick",
+    "name": "Wooden Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "crude wooden pickaxe",
+     "asset": "itm_wooden_pick"
+    },
+    "desc": "",
+    "ref": "pick",
+    "n": 1
+   },
+   {
+    "id": "workbench_item",
+    "name": "Workbench",
+    "kind": "block",
+    "look": {
+     "tags": "rough wooden workbench with tools",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "workbench",
+    "n": 0
+   },
+   {
+    "id": "furnace_item",
+    "name": "Furnace",
+    "kind": "block",
+    "look": {
+     "tags": "stone furnace with orange glowing fire",
+     "asset": "itm_moon_stone"
+    },
+    "desc": "",
+    "ref": "furnace",
+    "n": 0
+   },
+   {
+    "id": "anvil_item",
+    "name": "Anvil",
+    "kind": "block",
+    "look": {
+     "tags": "dark iron anvil on a stump",
+     "asset": "itm_iron_ingot"
+    },
+    "desc": "",
+    "ref": "anvil",
+    "n": 0
+   },
+   {
+    "id": "torch",
+    "name": "Torch",
+    "kind": "block",
+    "look": {
+     "tags": "torch",
+     "asset": "itm_torch_stick"
+    },
+    "desc": "",
+    "ref": "torch",
+    "n": 0
+   },
+   {
+    "id": "camp_bed",
+    "name": "Camp Bed",
+    "kind": "block",
+    "look": {
+     "tags": "camp bed",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "camp_bed",
+    "n": 0
+   },
+   {
+    "id": "wooden_planks_item",
+    "name": "Wooden Planks",
+    "kind": "block",
+    "look": {
+     "tags": "stacked wooden plank wall",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "wooden_planks",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "thermal_coat_armor",
+    "name": "Thermal Coat",
+    "desc": "You take less damage from cold creatures.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_bed",
+    "type": "bed",
+    "name": "Camp Bed",
+    "look": {
+     "tags": "wooden cot with grey wool blanket, fur pillow, small frost on legs",
+     "asset": "prop_quilt_bed"
+    },
+    "region": "driftwood_cove",
+    "at": "home_camp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_storage",
+    "type": "storage",
+    "name": "Supply Crate",
+    "look": {
+     "tags": "weathered driftwood crate with rope handles, frost on the lid",
+     "asset": "prop_storage_crate"
+    },
+    "region": "driftwood_cove",
+    "at": "home_camp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_campfire",
+    "type": "campfire",
+    "name": "Camp Fire",
+    "look": {
+     "tags": "ring of grey stones with orange flames, stacked split logs",
+     "asset": "obj_campfire_wood"
+    },
+    "region": "driftwood_cove",
+    "at": "home_camp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cove_sign",
+    "type": "sign",
+    "name": "Cove Sign",
+    "look": {
+     "tags": "leaning wooden signpost, white paint, frost-covered arrow boards",
+     "asset": "obj_sign_wood"
+    },
+    "region": "driftwood_cove",
+    "at": "wreck_of_the_tern",
+    "item": "",
+    "flag": "",
+    "text": "North: Frostpine Woods. Build a Workbench at Home Camp first.",
+    "hidden": false
+   },
+   {
+    "id": "station_one_chest",
+    "type": "chest",
+    "name": "Station One Chest",
+    "look": {
+     "tags": "dented grey metal locker with frosted hinges and a faded blue stripe",
+     "asset": "obj_chest_wood"
+    },
+    "region": "frostpine_woods",
+    "at": "station_one",
+    "item": "stone_pick",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "woods_checkpoint",
+    "type": "checkpoint",
+    "name": "Pond Lantern",
+    "look": {
+     "tags": "iron post with a small glowing lantern, frost crust, blue glow",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "frostpine_woods",
+    "at": "frozen_pond",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ice_wall_door",
+    "type": "door",
+    "name": "Ice Wall",
+    "look": {
+     "tags": "thick pale blue ice wall, cracked, frozen blocks stacked high",
+     "asset": "obj_door_wood"
+    },
+    "region": "frostpine_woods",
+    "at": "frozen_pond",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "station_two_chest",
+    "type": "chest",
+    "name": "Station Two Chest",
+    "look": {
+     "tags": "heavy steel footlocker with frosted latch and a glowing orange lantern inside",
+     "asset": "obj_chest_wood"
+    },
+    "region": "old_station_ridge",
+    "at": "station_two",
+    "item": "heat_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ridge_safehouse",
+    "type": "checkpoint",
+    "name": "Tower Heater",
+    "look": {
+     "tags": "rusty space heater with orange coils beside a steel radio tower leg",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "old_station_ridge",
+    "at": "radio_tower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "summit_gate_door",
+    "type": "door",
+    "name": "Summit Gate",
+    "look": {
+     "tags": "tall iron gate with ice-coated bars and a glowing keyhole, set in grey cliff",
+     "asset": "obj_door_wood"
+    },
+    "region": "whiteout_pass",
+    "at": "summit_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pass_sign",
+    "type": "sign",
+    "name": "Pass Sign",
+    "look": {
+     "tags": "snow-buried wooden sign with a faded red arrow and icicles",
+     "asset": "obj_sign_wood"
+    },
+    "region": "whiteout_pass",
+    "at": "glacier_vein",
+    "item": "",
+    "flag": "",
+    "text": "Mine Glacier Ore at the Glacier Vein with an Iron Pick. Craft the Summit Key.",
+    "hidden": false
+   },
+   {
+    "id": "summit_portal",
+    "type": "portal",
+    "name": "Summit Path",
+    "look": {
+     "tags": "narrow icy stair rising into swirling white cloud",
+     "asset": "obj_portal_wood"
+    },
+    "region": "whiteout_pass",
+    "at": "summit_gate",
+    "item": "",
+    "flag": "",
+    "text": "giants_summit",
+    "hidden": true
+   },
+   {
+    "id": "ice_target_a",
+    "type": "breakable",
+    "name": "Frozen Crate",
+    "look": {
+     "tags": "small crate coated in ice, pale blue planks, frosted rope",
+     "asset": "obj_breakable_wood"
+    },
+    "region": "old_station_ridge",
+    "at": "iron_seam",
+    "item": "hot_broth",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "driftwood_cove",
+    "name": "Driftwood Cove",
+    "biome": "beach",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "dr_halvard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "home_camp"
+     },
+     {
+      "beat": "shop",
+      "ref": "ottilie"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ottilies_trade_hut"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wreck_of_the_tern"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "snow_wisp",
+      "weight": 2,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "home_camp",
+      "name": "Home Camp",
+      "tags": "small clearing with a bed, campfire ring and stacked driftwood on pale sand",
+      "poi": "home"
+     },
+     {
+      "id": "ottilies_trade_hut",
+      "name": "Ottilie's Trade Hut",
+      "tags": "squat plank hut with a striped awning, crates of broth pots and a hanging lantern",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "id": "wreck_of_the_tern",
+      "name": "Wreck of the Tern",
+      "tags": "broken wooden boat hull half buried in frosty sand, torn blue sail",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "frostpine_woods"
+     }
+    ],
+    "intro": "Driftwood Cove: Dr. Halvard waits at Home Camp with the first jobs.",
+    "district": {
+     "style": "shore",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "coast",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "frostpine_woods",
+    "name": "Frostpine Woods",
+    "biome": "snow",
+    "layout": "top_open",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "misty_morning",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "station_one"
+     },
+     {
+      "beat": "landmark",
+      "ref": "frozen_pond"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "rime_wolf",
+      "weight": 3
+     },
+     {
+      "enemy": "frost_bat",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "snow_wisp",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "station_one",
+      "name": "Station One",
+      "tags": "small grey concrete research hut, frosted windows, rusty antenna, snow-covered door",
+      "poi": "ruin",
+      "interior": true
+     },
+     {
+      "id": "frozen_pond",
+      "name": "Frozen Pond",
+      "tags": "round sheet of pale blue ice ringed by frosted pines and boulders",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "driftwood_cove"
+     },
+     {
+      "to": "old_station_ridge"
+     }
+    ],
+    "intro": "Frostpine Woods: Rime Wolves charge you near the stone.",
+    "district": {
+     "style": "wilds",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "lake",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "old_station_ridge",
+    "name": "Old Station Ridge",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "ashen_ruin",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "station_two"
+     },
+     {
+      "beat": "npc",
+      "ref": "mira"
+     },
+     {
+      "beat": "landmark",
+      "ref": "iron_seam"
+     },
+     {
+      "beat": "landmark",
+      "ref": "radio_tower"
+     },
+     {
+      "beat": "treasure",
+      "ref": "heat_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drift_lurker",
+      "weight": 3
+     },
+     {
+      "enemy": "station_sentry",
+      "weight": 2
+     },
+     {
+      "enemy": "rime_wolf",
+      "weight": 1.5
+     },
+     {
+      "enemy": "frost_bat",
+      "weight": 2,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "station_two",
+      "name": "Station Two",
+      "tags": "two-storey metal research building, buried in drifts, blinking dim red lamp",
+      "poi": "ruin",
+      "interior": true
+     },
+     {
+      "id": "iron_seam",
+      "name": "Iron Seam",
+      "tags": "cliff face streaked with rusty orange ore veins, mine carts and snow",
+      "poi": "cave"
+     },
+     {
+      "id": "radio_tower",
+      "name": "Radio Tower",
+      "tags": "tall steel lattice tower with ice-coated dishes, guy wires",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "frostpine_woods"
+     },
+     {
+      "to": "whiteout_pass"
+     }
+    ],
+    "intro": "Old Station Ridge: Mira is trapped in Station Two.",
+    "district": {
+     "style": "highlands",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "whiteout_pass",
+    "name": "Whiteout Pass",
+    "biome": "snow",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "glacier_vein"
+     },
+     {
+      "beat": "landmark",
+      "ref": "summit_gate"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "hail_thrower",
+      "weight": 3
+     },
+     {
+      "enemy": "frost_bat",
+      "weight": 2
+     },
+     {
+      "enemy": "drift_lurker",
+      "weight": 1.5
+     },
+     {
+      "enemy": "rime_wolf",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "glacier_vein",
+      "name": "Glacier Vein",
+      "tags": "blue-white ice wall with glowing crystal ore seams in a dark gorge",
+      "poi": "landmark"
+     },
+     {
+      "id": "summit_gate",
+      "name": "Summit Gate",
+      "tags": "massive carved ice doorway with a keyhole, flanked by frozen stone pillars",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "old_station_ridge"
+     },
+     {
+      "to": "giants_summit"
+     }
+    ],
+    "intro": "Whiteout Pass: Hail Throwers lob ice in the dark.",
+    "district": {
+     "style": "wasteland",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "giants_summit",
+    "name": "Giant's Summit",
+    "biome": "mountain",
+    "layout": "top_arena",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "storm_teal",
+    "lighting": "eerie",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_frozen_throne"
+     },
+     {
+      "beat": "boss",
+      "ref": "hollowfrost"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "hail_thrower",
+      "weight": 3
+     },
+     {
+      "enemy": "drift_lurker",
+      "weight": 1.5
+     },
+     {
+      "enemy": "station_sentry",
+      "weight": 1.5
+     }
+    ],
+    "boss": "hollowfrost",
+    "landmarks": [
+     {
+      "id": "the_frozen_throne",
+      "name": "The Frozen Throne",
+      "tags": "huge seat of jagged blue ice at the peak, ringed by broken drill parts"
+     }
+    ],
+    "connections": [
+     {
+      "to": "whiteout_pass"
+     }
+    ],
+    "intro": "Giant's Summit: Hollowfrost the Ice Giant waits on the peak."
+   }
+  ],
+  "start": "driftwood_cove",
+  "quests": [
+   {
+    "id": "first_fire",
+    "title": "Build a Workbench",
+    "desc": "Dr. Halvard asks you to chop wood at Home Camp in Driftwood Cove and build a Workbench. He gives you Station Scrap.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Gather 4 Driftwood Logs at Home Camp",
+      "objective": {
+       "type": "gather",
+       "ref": "driftwood",
+       "to": "",
+       "n": 4
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Workbench",
+      "objective": {
+       "type": "craft",
+       "ref": "workbench_item",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "station_scrap",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dr_halvard",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "camp_before_dark",
+    "title": "Build Walls and a Torch",
+    "desc": "Place Wooden Planks and a Torch at Home Camp before night. Snow Wisps keep away from torches. Dr. Halvard gives you a Hot Broth.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Build 4 Wooden Planks at Home Camp",
+      "objective": {
+       "type": "build",
+       "ref": "wooden_planks",
+       "to": "home_camp",
+       "n": 4
+      },
+      "then": []
+     },
+     {
+      "text": "Build the Torch at Home Camp in Driftwood Cove",
+      "objective": {
+       "type": "build",
+       "ref": "torch",
+       "to": "home_camp",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Station One in Frostpine Woods",
+      "objective": {
+       "type": "reach",
+       "ref": "station_one",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "hot_broth",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dr_halvard",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_fire",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "blueprint_hunt",
+    "title": "Find the Stone Pick Blueprint",
+    "desc": "Clear the Rime Wolves from Frostpine Woods to take the Stone Pick blueprint from Station One, then mine stone. You learn to craft the Stone Pick.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Clear the Rime Wolves in Frostpine Woods",
+      "objective": {
+       "type": "clear",
+       "ref": "frostpine_woods",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "unlock_recipe",
+        "ref": "make_stone_pick",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Gather 6 Grey Stone in Frostpine Woods",
+      "objective": {
+       "type": "gather",
+       "ref": "stone_pick",
+       "to": "",
+       "n": 6
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Stone Pick at the Workbench",
+      "objective": {
+       "type": "craft",
+       "ref": "stone_pick",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "unlock_recipe",
+      "ref": "make_furnace",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "stone_pick",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dr_halvard",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "camp_before_dark",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "break_the_wall",
+    "title": "Break the Ice Wall",
+    "desc": "Use the Stone Pick to break the Ice Wall and reach Iron Seam on Old Station Ridge. Mine iron and make an Iron Pick.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Iron Seam on Old Station Ridge",
+      "objective": {
+       "type": "reach",
+       "ref": "iron_seam",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Gather 5 Iron Ore at Iron Seam",
+      "objective": {
+       "type": "gather",
+       "ref": "iron_ore",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Iron Pick at the Anvil",
+      "objective": {
+       "type": "craft",
+       "ref": "iron_pick",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "iron_pick",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "ridge_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dr_halvard",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "blueprint_hunt",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "rescue_mira",
+    "title": "Rescue Mira",
+    "desc": "Defeat the Station Sentries at Station Two and talk to Mira. She gives you the Heat Lantern.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 3 Station Sentries at Station Two",
+      "objective": {
+       "type": "defeat",
+       "ref": "station_sentry",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Mira at Station Two",
+      "objective": {
+       "type": "talk",
+       "ref": "mira",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Mira at Station Two",
+      "objective": {
+       "type": "talk",
+       "ref": "mira",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "heat_lantern",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_ability",
+      "ref": "light",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "thermal_coat",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "",
+     "at": "station_two",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "break_the_wall",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "into_the_whiteout",
+    "title": "Cross Whiteout Pass",
+    "desc": "Use the Heat Lantern to cross dark Whiteout Pass, mine Glacier Ore at Glacier Vein and craft the Summit Key.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Glacier Vein in Whiteout Pass",
+      "objective": {
+       "type": "reach",
+       "ref": "glacier_vein",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Gather 4 Glacier Ore at Glacier Vein",
+      "objective": {
+       "type": "gather",
+       "ref": "glacier_ore",
+       "to": "",
+       "n": 4
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Summit Key at the Anvil",
+      "objective": {
+       "type": "craft",
+       "ref": "summit_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "summit_key",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "fur_boots",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_ability",
+      "ref": "sprint",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mira",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "rescue_mira",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "defeat_hollowfrost",
+    "title": "Defeat Hollowfrost",
+    "desc": "Open Summit Gate with the Summit Key and defeat Hollowfrost, the Ice Giant, at The Frozen Throne.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach The Frozen Throne in Giant's Summit",
+      "objective": {
+       "type": "reach",
+       "ref": "the_frozen_throne",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Hollowfrost at The Frozen Throne",
+      "objective": {
+       "type": "defeat",
+       "ref": "hollowfrost",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Hollowfrost and ended the Ice Giant's reign at Giant's Summit. The island's warmth is returning."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "",
+     "at": "summit_gate",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "into_the_whiteout",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "wisp_hunt",
+    "title": "Wisp Hunt",
+    "desc": "Defeat 4 Snow Wisps near Home Camp. Earn Station Scrap for Ottilie's Trade Hut.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Snow Wisps near Home Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "snow_wisp",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "snow_wisp",
+        "n": 4,
+        "at": "home_camp",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "home_camp",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_fire",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "berry_round",
+    "title": "Pick Snowberries",
+    "desc": "Pick 5 Snowberry Bushes at Frozen Pond in Frostpine Woods. Ottilie pays you in Station Scrap.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Gather 5 Snowberries at Frozen Pond",
+      "objective": {
+       "type": "gather",
+       "ref": "plant_fibre",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "frozen_pond",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_fire",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "tern_salvage",
+    "title": "Salvage the Wreck",
+    "desc": "Ottilie asks you to search the Wreck of the Tern for Station Scrap. She gives you a Hot Broth.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Wreck of the Tern in Driftwood Cove",
+      "objective": {
+       "type": "reach",
+       "ref": "wreck_of_the_tern",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "station_scrap",
+        "n": 5,
+        "at": "wreck_of_the_tern",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Collect 5 Station Scrap at the Wreck of the Tern",
+      "objective": {
+       "type": "collect",
+       "ref": "station_scrap",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "hot_broth",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "ottilie",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_fire",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "dr_halvard_talk",
+    "starts": [
+     {
+      "node": "after_wall",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "break_the_wall",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "wall_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "break_the_wall",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "stone_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "blueprint_hunt",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "camp_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "camp_before_dark",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "intro",
+      "who": "dr_halvard",
+      "text": "Young explorer, Gather 4 Driftwoods in Driftwood Cove. Then craft a Workbench. You get a place to craft tools. I sigh, but we must start.",
+      "emote": "worried",
+      "next": "intro2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "intro2",
+      "who": "dr_halvard",
+      "text": "Next I will ask you to build walls and a Torch at Home Camp. Night creatures come soon. Stay close to the fire.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bench_active",
+      "who": "dr_halvard",
+      "text": "Gather 4 Driftwoods in Driftwood Cove, then craft a Workbench. Chop the Driftwood Logs on the beach, young explorer.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "camp_active",
+      "who": "dr_halvard",
+      "text": "Build 4 Wooden Planks at Home Camp in Driftwood Cove, then a Torch. Snow Wisps stay away from Torches. Walls and light keep you safe.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "stone_active",
+      "who": "dr_halvard",
+      "text": "Clear the enemies in the Frostpine Woods. Then take the Stone Pick blueprint from Station One. It breaks the Ice Wall. Watch for Rime Wolves, young explorer.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wall_active",
+      "who": "dr_halvard",
+      "text": "Reach the Iron Seam on the Old Station Ridge. Mine Iron Ore there and craft an Iron Pick. Break the Ice Wall first with your Stone Pick.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_wall",
+      "who": "dr_halvard",
+      "text": "Find Mira at Station Two on the Old Station Ridge. She has the Heat Lantern. Go on, young explorer. I will wait here and sigh.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ottilie_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "tern_salvage",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "intro",
+      "who": "ottilie",
+      "text": "Friend, Reach the Wreck of the Tern in Driftwood Cove and collect Station Scrap. You keep the Scrap and spend it here!",
+      "emote": "happy",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop",
+      "who": "ottilie",
+      "text": "I sell Hot Broth to heal you, Heat Charges to throw, Flare Shells for the Flare Gun, and Fur Boots so you can sprint. Pay in Station Scrap.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "ottilie",
+      "text": "Friend, the Wreck of the Tern is in Driftwood Cove. Collect Station Scrap there. Then buy Hot Broth, Heat Charges, Flare Shells or Fur Boots here.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mira_talk",
+    "starts": [
+     {
+      "node": "after_choice",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_tell_halvard",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "after_choice",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_stay_quiet",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "into_the_whiteout",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "intro",
+      "who": "mira",
+      "text": "Talk to Mira at the Station Two: that is me, Rune. Thank you for the rescue. Take this Heat Lantern. It lights dark Whiteout Pass.",
+      "emote": "happy",
+      "next": "mission",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mission",
+      "who": "mira",
+      "text": "Reach the Glacier Vein in Whiteout Pass. Mine Glacier Ore and craft the Summit Key. It opens Giant's Summit.",
+      "emote": "neutral",
+      "next": "secret",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "secret",
+      "who": "mira",
+      "text": "Halvard's summit drill woke the Ice Giant. He hid it from you. What do you do?",
+      "emote": "angry",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Tell Halvard you know (he gives you the Thermal Coat)",
+        "next": "told",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_tell_halvard",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Stay quiet (Mira gives you 3 Hot Broth)",
+        "next": "quiet",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_stay_quiet",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "hot_broth",
+          "n": 3,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "told",
+      "who": "mira",
+      "text": "Good. Make him face it. Then go to Whiteout Pass, Rune.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "quiet",
+      "who": "mira",
+      "text": "Take the 3 Hot Broth. I do not like it, but it is your call. Now go to Whiteout Pass.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "mira",
+      "text": "Reach the Glacier Vein in Whiteout Pass. Use the Heat Lantern to see. Mine Glacier Ore for the Summit Key.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_choice",
+      "who": "mira",
+      "text": "Reach the Glacier Vein in Whiteout Pass and craft the Summit Key. Then climb to Giant's Summit. Good luck, Rune.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "lantern_found",
+    "on": "item_collected",
+    "ref": "heat_lantern",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Heat Lantern. You can now enter Whiteout Pass."
+     },
+     {
+      "do": "set_flag",
+      "ref": "has_lantern",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "whiteout_enter",
+    "on": "enter_region",
+    "ref": "whiteout_pass",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Mine Glacier Ore at the Glacier Vein with the Iron Pick. Hail Throwers mark where hail lands."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "coat_choice_tell",
+    "on": "flag_set",
+    "ref": "chose_tell_halvard",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_upgrade",
+      "ref": "thermal_coat_armor",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Halvard gave you the Thermal Coat. You take less damage."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "broth_choice_quiet",
+    "on": "flag_set",
+    "ref": "chose_stay_quiet",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "hot_broth",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got 3 Hot Broth. Use them to heal."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "boss_enrage",
+    "on": "boss_phase",
+    "ref": "hollowfrost",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Hollowfrost is enraged: it moves and attacks faster."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "blocks": [
+   {
+    "id": "frostpine",
+    "name": "Frostpine",
+    "kind": "tree",
+    "look": {
+     "tags": "snow-dusted dark green pine tree"
+    },
+    "tool": "axe",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "frostpine_log",
+      "n": 3
+     }
+    ],
+    "item": "",
+    "regions": [
+     "frostpine_woods",
+     "old_station_ridge"
+    ],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "driftwood_log",
+    "name": "Driftwood Log",
+    "kind": "tree",
+    "look": {
+     "tags": "pale bleached driftwood trunk on a frozen beach"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "driftwood",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "driftwood_cove"
+    ],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "snowberry_bush",
+    "name": "Snowberry Bush",
+    "kind": "plant",
+    "look": {
+     "tags": "small frosty bush with red berries"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "plant_fibre",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "driftwood_cove",
+     "frostpine_woods"
+    ],
+    "abundance": 4,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "grey_stone",
+    "name": "Grey Stone",
+    "kind": "rock",
+    "look": {
+     "tags": "grey boulder with frost on top"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "stone_pick",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "frostpine_woods",
+     "old_station_ridge"
+    ],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "packed_snow",
+    "name": "Packed Snow",
+    "kind": "soil",
+    "look": {
+     "tags": "white packed snow drift"
+    },
+    "tool": "shovel",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "snow_block",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "driftwood_cove",
+     "frostpine_woods",
+     "whiteout_pass"
+    ],
+    "abundance": 3,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "iron_ore",
+    "name": "Iron Ore",
+    "kind": "ore",
+    "look": {
+     "tags": "grey rock streaked with rusty orange iron"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [
+     {
+      "item": "iron_ore",
+      "n": 2
+     },
+     {
+      "item": "glacier_ore",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "old_station_ridge"
+    ],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "glacier_ore",
+    "name": "Glacier Ore",
+    "kind": "ore",
+    "look": {
+     "tags": "glowing pale blue crystal vein in dark rock"
+    },
+    "tool": "pick",
+    "tier": 3,
+    "hardness": 3,
+    "drops": [
+     {
+      "item": "glacier_shard",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "whiteout_pass"
+    ],
+    "abundance": 2,
+    "solid": true,
+    "light": true
+   },
+   {
+    "id": "ice_wall",
+    "name": "Ice Wall",
+    "kind": "seal",
+    "look": {
+     "tags": "thick blue ice wall blocking a mountain path"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [
+     {
+      "item": "ice_chunk",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "old_station_ridge"
+    ],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "wooden_planks",
+    "name": "Wooden Planks",
+    "kind": "built",
+    "look": {
+     "tags": "stacked wooden plank wall"
+    },
+    "tool": "axe",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "planks",
+      "n": 1
+     }
+    ],
+    "item": "wooden_planks_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "workbench",
+    "name": "Workbench",
+    "kind": "station",
+    "look": {
+     "tags": "rough wooden workbench with tools"
+    },
+    "tool": "axe",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "planks",
+      "n": 2
+     }
+    ],
+    "item": "workbench_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "furnace",
+    "name": "Furnace",
+    "kind": "station",
+    "look": {
+     "tags": "stone furnace with orange glowing fire"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "stone_pick",
+      "n": 4
+     }
+    ],
+    "item": "furnace_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": true
+   },
+   {
+    "id": "anvil",
+    "name": "Anvil",
+    "kind": "station",
+    "look": {
+     "tags": "dark iron anvil on a stump"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [
+     {
+      "item": "iron_ingot",
+      "n": 2
+     }
+    ],
+    "item": "anvil_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "torch",
+    "name": "Torch",
+    "kind": "light",
+    "look": {
+     "tags": "wooden torch with warm orange flame"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "torch",
+      "n": 1
+     }
+    ],
+    "item": "torch",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": true,
+    "object": "torch"
+   },
+   {
+    "id": "camp_bed",
+    "name": "Camp Bed",
+    "kind": "built",
+    "look": {
+     "tags": "fur blanket bed on a plank frame"
+    },
+    "tool": "axe",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "camp_bed",
+      "n": 1
+     }
+    ],
+    "item": "camp_bed",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": false,
+    "object": "bed"
+   }
+  ],
+  "recipes": [
+   {
+    "id": "make_planks",
+    "item": "planks",
+    "n": 4,
+    "inputs": [
+     {
+      "item": "driftwood",
+      "n": 2
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "make_planks_pine",
+    "item": "planks",
+    "n": 4,
+    "inputs": [
+     {
+      "item": "frostpine_log",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "make_workbench",
+    "item": "workbench_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "planks",
+      "n": 6
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "make_torch",
+    "item": "torch",
+    "n": 2,
+    "inputs": [
+     {
+      "item": "driftwood",
+      "n": 1
+     },
+     {
+      "item": "plant_fibre",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "make_bed",
+    "item": "camp_bed",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "planks",
+      "n": 4
+     },
+     {
+      "item": "plant_fibre",
+      "n": 4
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "make_wood_pick",
+    "item": "wood_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "planks",
+      "n": 3
+     },
+     {
+      "item": "plant_fibre",
+      "n": 2
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "make_stone_pick",
+    "item": "stone_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "planks",
+      "n": 2
+     }
+    ],
+    "station": "workbench",
+    "known": false
+   },
+   {
+    "id": "make_furnace",
+    "item": "furnace_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "stone_pick",
+      "n": 8
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "make_iron_ingot",
+    "item": "iron_ingot",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ore",
+      "n": 2
+     },
+     {
+      "item": "planks",
+      "n": 1
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "make_anvil",
+    "item": "anvil_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ingot",
+      "n": 4
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "make_iron_pick",
+    "item": "iron_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ingot",
+      "n": 3
+     },
+     {
+      "item": "planks",
+      "n": 2
+     }
+    ],
+    "station": "anvil",
+    "known": true
+   },
+   {
+    "id": "make_summit_key",
+    "item": "summit_key",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "glacier_shard",
+      "n": 4
+     },
+     {
+      "item": "iron_ingot",
+      "n": 2
+     }
+    ],
+    "station": "anvil",
+    "known": true
+   },
+   {
+    "id": "r_wooden_planks_item",
+    "item": "wooden_planks_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "planks",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   }
+  ],
+  "open": {
+   "family": "survival",
+   "size": "M",
+   "home": "home_camp",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 8,
+    "nights": 3,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "station_scrap",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "hollowfrost",
+   "n": 0,
+   "text": "You defeated Hollowfrost and ended the Ice Giant's reign at Giant's Summit. The island's warmth is returning."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Hollowfrost knocked you down on the Frozen Throne. Dodge its slams and sweeps by dashing, then strike when it stops to recover."
+  },
+  "text": {
+   "goal": "Defeat Hollowfrost at Giant's Summit to end the Ice Giant's reign over the island.",
+   "intro": [
+    "Defeat Hollowfrost at Giant's Summit to end the Ice Giant's reign over the island.",
+    "Start in Driftwood Cove. Talk to Dr. Halvard at the Home Camp.",
+    "The Ice Giant is draining the island's warmth, and night creatures get worse every hour."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Hollowfrost Island",
+   "tagline": "Gather, craft warm gear, search old research stations and beat the Ice Giant at the summit.",
+   "tone": "Quiet, lonely and icy, with a mysterious edge and a hopeful climb toward the summit.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are a stranded explorer who turns driftwood and stone into a warm camp and climbs a frozen island.",
+   "loop": "Chop, mine and fight off night creatures, craft the next tool or gear at camp, then push into a colder district.",
+   "twist": "Each research station holds warm gear, and each piece of gear opens a colder, darker part of the island.",
+   "twistMechanics": "Station chests hold a Stone Pick blueprint and the Heat Lantern (ability light); Ice Walls are seal blocks behind tool gates; Whiteout Pass uses dark lighting and a light ability gate.",
+   "player": {
+    "name": "Rune",
+    "concept": "A young explorer whose supply boat sank off the island's frozen shore.",
+    "lookTags": "small human explorer, red fur-lined parka, white scarf, grey mittens, wooden club, frosted goggles",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "light",
+     "sprint"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Driftwood Club",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Flare Gun",
+     "kind": "ranged_shot",
+     "role": "found later"
+    },
+    {
+     "name": "Heat Charge",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Station Scrap",
+     "kind": "currency",
+     "purpose": "Spent at Ottilie's Trade Hut."
+    },
+    {
+     "name": "Stone Pick",
+     "kind": "tool",
+     "purpose": "Pick tier 2: breaks the Ice Wall to Old Station Ridge."
+    },
+    {
+     "name": "Iron Pick",
+     "kind": "tool",
+     "purpose": "Pick tier 3: mines Glacier Ore in Whiteout Pass."
+    },
+    {
+     "name": "Heat Lantern",
+     "kind": "ability",
+     "purpose": "Grants light: lets you enter dark Whiteout Pass."
+    },
+    {
+     "name": "Fur Boots",
+     "kind": "ability",
+     "purpose": "Grants sprint for long trips across the snow."
+    },
+    {
+     "name": "Thermal Coat",
+     "kind": "upgrade",
+     "purpose": "Armor upgrade: you take less damage from the cold creatures."
+    },
+    {
+     "name": "Summit Key",
+     "kind": "key",
+     "purpose": "Crafted from Glacier Ore; opens the Giant's Summit gate."
+    },
+    {
+     "name": "Hot Broth",
+     "kind": "heal",
+     "purpose": "Restores health on pickup."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Dr. Halvard",
+     "role": "mentor and main quest giver",
+     "concept": "A tired old researcher who wants the giant stopped; secretly his summit drill woke it.",
+     "region": "Driftwood Cove"
+    },
+    {
+     "name": "Ottilie",
+     "role": "shopkeeper",
+     "concept": "A cheerful trader who sells Hot Broth and Heat Charges for Station Scrap; she hides a boat.",
+     "region": "Driftwood Cove"
+    },
+    {
+     "name": "Mira",
+     "role": "second quest giver",
+     "concept": "A researcher trapped in Station Two who gives you the Heat Lantern and knows Halvard's secret.",
+     "region": "Old Station Ridge"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Driftwood Cove",
+     "biome": "beach",
+     "layout": "top_open",
+     "difficulty": 1,
+     "purpose": "Teaches chopping, crafting a Workbench and building camp before the first night falls.",
+     "gateIn": "",
+     "landmarks": [
+      "Home Camp",
+      "Ottilie's Trade Hut",
+      "Wreck of the Tern"
+     ]
+    },
+    {
+     "name": "Frostpine Woods",
+     "biome": "snow",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Teaches mining stone and dodging Rime Wolves; find the Stone Pick blueprint in Station One.",
+     "gateIn": "",
+     "landmarks": [
+      "Station One",
+      "Frozen Pond"
+     ]
+    },
+    {
+     "name": "Old Station Ridge",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Mine iron near Drift Lurkers, rescue Mira and claim the Heat Lantern.",
+     "gateIn": "Stone Pick breaks the Ice Wall",
+     "landmarks": [
+      "Station Two",
+      "Iron Seam",
+      "Radio Tower"
+     ]
+    },
+    {
+     "name": "Whiteout Pass",
+     "biome": "snow",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "A dark blizzard: your Heat Lantern lights the way to the Glacier Ore.",
+     "gateIn": "Heat Lantern (light)",
+     "landmarks": [
+      "Glacier Vein",
+      "Summit Gate"
+     ]
+    },
+    {
+     "name": "Giant's Summit",
+     "biome": "mountain",
+     "layout": "top_arena",
+     "difficulty": 8,
+     "purpose": "Final fight against the Ice Giant on the windy peak.",
+     "gateIn": "Summit Key",
+     "landmarks": [
+      "The Frozen Throne"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Snow Wisp",
+     "archetype": "chaser",
+     "concept": "Pale glowing spirits that chase you at night; torches keep them away.",
+     "region": "Driftwood Cove"
+    },
+    {
+     "name": "Frost Bat",
+     "archetype": "flyer",
+     "concept": "Icy bats that swoop at you at night over the woods.",
+     "region": "Frostpine Woods"
+    },
+    {
+     "name": "Rime Wolf",
+     "archetype": "charger",
+     "concept": "White wolves that wind up and charge in a line near stone.",
+     "region": "Frostpine Woods"
+    },
+    {
+     "name": "Drift Lurker",
+     "archetype": "ambusher",
+     "concept": "Snow mounds that burst up beside the Iron Seam and lunge.",
+     "region": "Old Station Ridge"
+    },
+    {
+     "name": "Station Sentry",
+     "archetype": "guard",
+     "concept": "Old frosted research robots that swing at you near station doors.",
+     "region": "Old Station Ridge"
+    },
+    {
+     "name": "Hail Thrower",
+     "archetype": "lobber",
+     "concept": "Hunched ice trolls that lob hailstones at marked spots in the blizzard.",
+     "region": "Whiteout Pass"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Hollowfrost",
+     "title": "The Ice Giant of the Summit",
+     "concept": "A giant woken by Halvard's drill, it drains the island's warmth; tests dodging, light and every weapon.",
+     "phases": [
+      "slam, sweep_melee, summon Snow Wisps",
+      "rain, charge, ring",
+      "spikes, leap, enrage"
+     ],
+     "region": "Giant's Summit"
+    }
+   ],
+   "progression": "Wood tools, then the Stone Pick breaks the Ice Wall, the Iron Pick mines Glacier Ore, the Heat Lantern opens Whiteout Pass, and the Summit Key opens the summit.",
+   "beats": [
+    "Wake on the shore; Dr. Halvard asks you to build a Workbench and a wooden pick.",
+    "Build walls and a bed at Home Camp before the first night.",
+    "Find the Stone Pick blueprint in Station One, then craft a Furnace.",
+    "Break the Ice Wall, mine iron, craft an Anvil and the Iron Pick; save Mira.",
+    "Take the Heat Lantern into Whiteout Pass and craft the Summit Key.",
+    "Climb to Giant's Summit and defeat Hollowfrost."
+   ],
+   "choice": "Mira tells you Halvard woke the giant: tell Halvard to earn the Thermal Coat, or stay quiet for 3 Hot Broth.",
+   "checklist": [
+    {
+     "text": "The island is an open world of at least four districts plus the summit arena.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Hollowfrost the Ice Giant waits at Giant's Summit as the final boss.",
+     "check": "has_boss",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Hollowfrost fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "Hollowfrost",
+     "n": 3
+    },
+    {
+     "text": "You gather wood and stone with picks that grow from tier to tier.",
+     "check": "has_item_kind",
+     "ref": "tool",
+     "n": 0
+    },
+    {
+     "text": "The Heat Lantern gives you light to cross dark Whiteout Pass.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "Ottilie's Trade Hut sells Hot Broth and Heat Charges for Station Scrap.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Mira's secret lets you choose to tell Halvard or stay quiet.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Each research station hides warm gear for a colder climb",
+    "Light a torch at night: Snow Wisps stay away",
+    "Your Heat Lantern is the only way through the whiteout"
+   ],
+   "titleCard": "Rune in a red parka holds a glowing Heat Lantern on a foggy ridge, facing the huge shadow of the Ice Giant on the summit."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Rune",
+    "lookTags": "small human explorer, red fur-lined parka, white scarf, grey mittens, frosted goggles, wooden club",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "driftwood_club",
+    "secondary": "flare_gun",
+    "special": "heat_charge",
+    "startItems": [
+     {
+      "item": "hot_broth",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "driftwood_club",
+     "name": "Driftwood Club",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 3,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "gnarled grey driftwood club, frost-rimed, rope-wrapped grip"
+    },
+    {
+     "id": "flare_gun",
+     "name": "Flare Gun",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 4,
+     "range": 4,
+     "knockback": 2,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "stubby orange signal pistol, glowing red flare shots"
+    },
+    {
+     "id": "heat_charge",
+     "name": "Heat Charge",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "round copper canister, glowing orange vents, steam puffs"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "snow_wisp",
+     "name": "Snow Wisp",
+     "archetype": "chaser",
+     "lookTags": "small pale blue glowing spirit, wispy tail, white eyes",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "station_scrap",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "frost_bat",
+     "name": "Frost Bat",
+     "archetype": "flyer",
+     "lookTags": "icy blue bat, frosted wings, white fur, glowing eyes",
+     "toughness": 1,
+     "speed": 4,
+     "power": 2,
+     "aggression": 3,
+     "element": "ice",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "station_scrap",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "rime_wolf",
+     "name": "Rime Wolf",
+     "archetype": "charger",
+     "lookTags": "white wolf, frost-crusted fur, pale blue eyes, icicle fangs",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "hot_broth",
+       "chance": 0.2
+      },
+      {
+       "item": "station_scrap",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "drift_lurker",
+     "name": "Drift Lurker",
+     "archetype": "ambusher",
+     "lookTags": "mound of snow with dark claws and ice-blue eyes, rocky hide",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "station_scrap",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "station_sentry",
+     "name": "Station Sentry",
+     "archetype": "guard",
+     "lookTags": "frosted grey research robot, boxy body, rusty arms, one red lens",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "electric",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "station_scrap",
+       "chance": 0.6
+      },
+      {
+       "item": "hot_broth",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "hail_thrower",
+     "name": "Hail Thrower",
+     "archetype": "lobber",
+     "lookTags": "hunched blue-grey ice troll, shaggy white fur, holds a hailstone",
+     "toughness": 4,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "station_scrap",
+       "chance": 0.6
+      },
+      {
+       "item": "hot_broth",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "hollowfrost",
+     "name": "Hollowfrost",
+     "title": "The Ice Giant of the Summit",
+     "lookTags": "towering ice giant, jagged blue crystal body, cracked chest glowing pale cyan, huge fists",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "dr_halvard",
+     "name": "Dr. Halvard",
+     "role": "mentor and main quest giver",
+     "lookTags": "old man, grey beard, thick brown coat, round glasses, wool hat, cane",
+     "personality": "Tired, kind and guilty. He hides that his summit drill woke the Ice Giant.",
+     "voice": "Slow, short sentences. Sighs between ideas. Calls the player 'young explorer'.",
+     "wants": "To stop the Ice Giant before it freezes the whole island.",
+     "region": "driftwood_cove",
+     "at": "home_camp",
+     "shop": []
+    },
+    {
+     "id": "ottilie",
+     "name": "Ottilie",
+     "role": "shopkeeper",
+     "lookTags": "round woman, bright yellow hood, patched mittens, big backpack, rosy cheeks",
+     "personality": "Cheerful, chatty trader who loves a deal and keeps one secret: a hidden boat.",
+     "voice": "Quick and bubbly. Says 'friend' a lot. Always states the price and the use of each item.",
+     "wants": "Station Scrap, and a safe way off the island someday.",
+     "region": "driftwood_cove",
+     "at": "ottilies_trade_hut",
+     "shop": [
+      {
+       "item": "hot_broth",
+       "price": 1
+      },
+      {
+       "item": "heat_charge_pack",
+       "price": 2
+      },
+      {
+       "item": "flare_ammo",
+       "price": 2
+      },
+      {
+       "item": "fur_boots",
+       "price": 3
+      }
+     ]
+    },
+    {
+     "id": "mira",
+     "name": "Mira",
+     "role": "second quest giver",
+     "lookTags": "young woman, green insulated suit, cracked visor on forehead, short black hair, radio on belt",
+     "personality": "Sharp, tired and honest. She knows Halvard's secret and tells it plainly.",
+     "voice": "Direct and clear. Gives orders first, thanks after. Calls the player 'Rune'.",
+     "wants": "To get out of Station Two and make Halvard face what he did.",
+     "region": "old_station_ridge",
+     "at": "station_two",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "station_scrap",
+     "name": "Station Scrap",
+     "kind": "currency",
+     "lookTags": "small bent grey metal plate with bolts",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "stone_pick",
+     "name": "Stone Pick",
+     "kind": "tool",
+     "lookTags": "pickaxe with grey stone head, wooden handle, wrapped in cloth",
+     "ref": "pick",
+     "n": 2
+    },
+    {
+     "id": "iron_pick",
+     "name": "Iron Pick",
+     "kind": "tool",
+     "lookTags": "pickaxe with dark iron head, sturdy handle, frosted edge",
+     "ref": "pick",
+     "n": 3
+    },
+    {
+     "id": "heat_lantern",
+     "name": "Heat Lantern",
+     "kind": "ability",
+     "lookTags": "brass lantern with warm orange glow, glass panes, ring handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "fur_boots",
+     "name": "Fur Boots",
+     "kind": "ability",
+     "lookTags": "brown fur-lined boots with white fluff and leather laces",
+     "ref": "sprint",
+     "n": 0
+    },
+    {
+     "id": "thermal_coat",
+     "name": "Thermal Coat",
+     "kind": "upgrade",
+     "lookTags": "thick orange padded coat with fur collar and heated seams",
+     "ref": "thermal_coat_armor",
+     "n": 0
+    },
+    {
+     "id": "summit_key",
+     "name": "Summit Key",
+     "kind": "key",
+     "lookTags": "large blue crystal key with iron teeth, icy glow",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "hot_broth",
+     "name": "Hot Broth",
+     "kind": "consumable",
+     "lookTags": "steaming tin cup of orange broth",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "heat_charge_pack",
+     "name": "Heat Charge",
+     "kind": "ammo",
+     "lookTags": "red canister bomb with short fuse and warm glow",
+     "ref": "heat_charge",
+     "n": 2
+    },
+    {
+     "id": "flare_ammo",
+     "name": "Flare Shells",
+     "kind": "ammo",
+     "lookTags": "bundle of three red flare cartridges",
+     "ref": "flare_gun",
+     "n": 3
+    },
+    {
+     "id": "glacier_ore",
+     "name": "Glacier Ore",
+     "kind": "material",
+     "lookTags": "chunk of pale blue crystal ore in dark rock",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "iron_ore",
+     "name": "Iron Ore",
+     "kind": "material",
+     "lookTags": "rust-brown lump of iron ore with grey flecks",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "driftwood",
+     "name": "Driftwood",
+     "kind": "material",
+     "lookTags": "pale bleached wood piece",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "frostpine_log",
+     "name": "Frostpine Log",
+     "kind": "material",
+     "lookTags": "dark pine log with frost",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "planks",
+     "name": "Planks",
+     "kind": "material",
+     "lookTags": "stack of cut wooden planks",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "plant_fibre",
+     "name": "Plant Fibre",
+     "kind": "material",
+     "lookTags": "bundle of pale plant strands",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "snow_block",
+     "name": "Snow Block",
+     "kind": "material",
+     "lookTags": "white snow chunk",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ice_chunk",
+     "name": "Ice Chunk",
+     "kind": "material",
+     "lookTags": "blue ice lump",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "iron_ingot",
+     "name": "Iron Ingot",
+     "kind": "material",
+     "lookTags": "dark grey metal bar",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "glacier_shard",
+     "name": "Glacier Shard",
+     "kind": "material",
+     "lookTags": "glowing pale blue crystal shard",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "wood_pick",
+     "name": "Wooden Pick",
+     "kind": "tool",
+     "lookTags": "crude wooden pickaxe",
+     "ref": "pick",
+     "n": 1
+    },
+    {
+     "id": "workbench_item",
+     "name": "Workbench",
+     "kind": "block",
+     "lookTags": "rough wooden workbench with tools",
+     "ref": "workbench",
+     "n": 0
+    },
+    {
+     "id": "furnace_item",
+     "name": "Furnace",
+     "kind": "block",
+     "lookTags": "stone furnace with orange glowing fire",
+     "ref": "furnace",
+     "n": 0
+    },
+    {
+     "id": "anvil_item",
+     "name": "Anvil",
+     "kind": "block",
+     "lookTags": "dark iron anvil on a stump",
+     "ref": "anvil",
+     "n": 0
+    },
+    {
+     "id": "torch",
+     "name": "Torch",
+     "kind": "block",
+     "lookTags": "torch",
+     "ref": "torch",
+     "n": 0
+    },
+    {
+     "id": "camp_bed",
+     "name": "Camp Bed",
+     "kind": "block",
+     "lookTags": "camp bed",
+     "ref": "camp_bed",
+     "n": 0
+    },
+    {
+     "id": "wooden_planks_item",
+     "name": "Wooden Planks",
+     "kind": "block",
+     "lookTags": "stacked wooden plank wall",
+     "ref": "wooden_planks",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "thermal_coat_armor",
+     "name": "Thermal Coat",
+     "desc": "You take less damage from cold creatures.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 1
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_bed",
+     "type": "bed",
+     "name": "Camp Bed",
+     "lookTags": "wooden cot with grey wool blanket, fur pillow, small frost on legs",
+     "region": "driftwood_cove",
+     "at": "home_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_storage",
+     "type": "storage",
+     "name": "Supply Crate",
+     "lookTags": "weathered driftwood crate with rope handles, frost on the lid",
+     "region": "driftwood_cove",
+     "at": "home_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_campfire",
+     "type": "campfire",
+     "name": "Camp Fire",
+     "lookTags": "ring of grey stones with orange flames, stacked split logs",
+     "region": "driftwood_cove",
+     "at": "home_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cove_sign",
+     "type": "sign",
+     "name": "Cove Sign",
+     "lookTags": "leaning wooden signpost, white paint, frost-covered arrow boards",
+     "region": "driftwood_cove",
+     "at": "wreck_of_the_tern",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "North: Frostpine Woods. Build a Workbench at Home Camp first.",
+     "hidden": false
+    },
+    {
+     "id": "station_one_chest",
+     "type": "chest",
+     "name": "Station One Chest",
+     "lookTags": "dented grey metal locker with frosted hinges and a faded blue stripe",
+     "region": "frostpine_woods",
+     "at": "station_one",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "stone_pick",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "woods_checkpoint",
+     "type": "checkpoint",
+     "name": "Pond Lantern",
+     "lookTags": "iron post with a small glowing lantern, frost crust, blue glow",
+     "region": "frostpine_woods",
+     "at": "frozen_pond",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ice_wall_door",
+     "type": "door",
+     "name": "Ice Wall",
+     "lookTags": "thick pale blue ice wall, cracked, frozen blocks stacked high",
+     "region": "frostpine_woods",
+     "at": "frozen_pond",
+     "gate": {
+      "kind": "tool",
+      "ref": "pick",
+      "n": 2
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "station_two_chest",
+     "type": "chest",
+     "name": "Station Two Chest",
+     "lookTags": "heavy steel footlocker with frosted latch and a glowing orange lantern inside",
+     "region": "old_station_ridge",
+     "at": "station_two",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "heat_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ridge_safehouse",
+     "type": "checkpoint",
+     "name": "Tower Heater",
+     "lookTags": "rusty space heater with orange coils beside a steel radio tower leg",
+     "region": "old_station_ridge",
+     "at": "radio_tower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "summit_gate_door",
+     "type": "door",
+     "name": "Summit Gate",
+     "lookTags": "tall iron gate with ice-coated bars and a glowing keyhole, set in grey cliff",
+     "region": "whiteout_pass",
+     "at": "summit_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "summit_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pass_sign",
+     "type": "sign",
+     "name": "Pass Sign",
+     "lookTags": "snow-buried wooden sign with a faded red arrow and icicles",
+     "region": "whiteout_pass",
+     "at": "glacier_vein",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Mine Glacier Ore at the Glacier Vein with an Iron Pick. Craft the Summit Key.",
+     "hidden": false
+    },
+    {
+     "id": "summit_portal",
+     "type": "portal",
+     "name": "Summit Path",
+     "lookTags": "narrow icy stair rising into swirling white cloud",
+     "region": "whiteout_pass",
+     "at": "summit_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "giants_summit",
+     "hidden": true
+    },
+    {
+     "id": "ice_target_a",
+     "type": "breakable",
+     "name": "Frozen Crate",
+     "lookTags": "small crate coated in ice, pale blue planks, frosted rope",
+     "region": "old_station_ridge",
+     "at": "iron_seam",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "hot_broth",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "driftwood_cove",
+     "name": "Driftwood Cove",
+     "biome": "beach",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "day",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "dr_halvard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "home_camp"
+      },
+      {
+       "beat": "shop",
+       "ref": "ottilie"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ottilies_trade_hut"
+      },
+      {
+       "beat": "landmark",
+       "ref": "wreck_of_the_tern"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "home_camp",
+       "name": "Home Camp",
+       "tags": "small clearing with a bed, campfire ring and stacked driftwood on pale sand"
+      },
+      {
+       "id": "ottilies_trade_hut",
+       "name": "Ottilie's Trade Hut",
+       "tags": "squat plank hut with a striped awning, crates of broth pots and a hanging lantern"
+      },
+      {
+       "id": "wreck_of_the_tern",
+       "name": "Wreck of the Tern",
+       "tags": "broken wooden boat hull half buried in frosty sand, torn blue sail"
+      }
+     ],
+     "connections": [
+      {
+       "to": "frostpine_woods",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Driftwood Cove: Dr. Halvard waits at Home Camp with the first jobs."
+    },
+    {
+     "id": "frostpine_woods",
+     "name": "Frostpine Woods",
+     "biome": "snow",
+     "layout": "top_open",
+     "size": "S",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "station_one"
+      },
+      {
+       "beat": "landmark",
+       "ref": "frozen_pond"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "station_one",
+       "name": "Station One",
+       "tags": "small grey concrete research hut, frosted windows, rusty antenna, snow-covered door"
+      },
+      {
+       "id": "frozen_pond",
+       "name": "Frozen Pond",
+       "tags": "round sheet of pale blue ice ringed by frosted pines and boulders"
+      }
+     ],
+     "connections": [
+      {
+       "to": "driftwood_cove",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "old_station_ridge",
+       "gate": {
+        "kind": "tool",
+        "ref": "pick",
+        "n": 2
+       }
+      }
+     ],
+     "intro": "Frostpine Woods: Rime Wolves charge you near the stone."
+    },
+    {
+     "id": "old_station_ridge",
+     "name": "Old Station Ridge",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "station_two"
+      },
+      {
+       "beat": "npc",
+       "ref": "mira"
+      },
+      {
+       "beat": "landmark",
+       "ref": "iron_seam"
+      },
+      {
+       "beat": "landmark",
+       "ref": "radio_tower"
+      },
+      {
+       "beat": "treasure",
+       "ref": "heat_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "station_two",
+       "name": "Station Two",
+       "tags": "two-storey metal research building, buried in drifts, blinking dim red lamp"
+      },
+      {
+       "id": "iron_seam",
+       "name": "Iron Seam",
+       "tags": "cliff face streaked with rusty orange ore veins, mine carts and snow"
+      },
+      {
+       "id": "radio_tower",
+       "name": "Radio Tower",
+       "tags": "tall steel lattice tower with ice-coated dishes, guy wires"
+      }
+     ],
+     "connections": [
+      {
+       "to": "frostpine_woods",
+       "gate": {
+        "kind": "tool",
+        "ref": "pick",
+        "n": 2
+       }
+      },
+      {
+       "to": "whiteout_pass",
+       "gate": {
+        "kind": "tool",
+        "ref": "pick",
+        "n": 2
+       }
+      }
+     ],
+     "intro": "Old Station Ridge: Mira is trapped in Station Two."
+    },
+    {
+     "id": "whiteout_pass",
+     "name": "Whiteout Pass",
+     "biome": "snow",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dark",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "glacier_vein"
+      },
+      {
+       "beat": "landmark",
+       "ref": "summit_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "glacier_vein",
+       "name": "Glacier Vein",
+       "tags": "blue-white ice wall with glowing crystal ore seams in a dark gorge"
+      },
+      {
+       "id": "summit_gate",
+       "name": "Summit Gate",
+       "tags": "massive carved ice doorway with a keyhole, flanked by frozen stone pillars"
+      }
+     ],
+     "connections": [
+      {
+       "to": "old_station_ridge",
+       "gate": {
+        "kind": "tool",
+        "ref": "pick",
+        "n": 2
+       }
+      },
+      {
+       "to": "giants_summit",
+       "gate": {
+        "kind": "key",
+        "ref": "summit_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Whiteout Pass: Hail Throwers lob ice in the dark."
+    },
+    {
+     "id": "giants_summit",
+     "name": "Giant's Summit",
+     "biome": "mountain",
+     "layout": "top_arena",
+     "size": "M",
+     "difficulty": 8,
+     "lighting": "eerie",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_frozen_throne"
+      },
+      {
+       "beat": "boss",
+       "ref": "hollowfrost"
+      }
+     ],
+     "boss": "hollowfrost",
+     "landmarks": [
+      {
+       "id": "the_frozen_throne",
+       "name": "The Frozen Throne",
+       "tags": "huge seat of jagged blue ice at the peak, ringed by broken drill parts"
+      }
+     ],
+     "connections": [
+      {
+       "to": "whiteout_pass",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Giant's Summit: Hollowfrost the Ice Giant waits on the peak."
+    }
+   ],
+   "start": "driftwood_cove",
+   "quests": [],
+   "rules": [
+    {
+     "id": "lantern_found",
+     "on": "item_collected",
+     "ref": "heat_lantern",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got the Heat Lantern. You can now enter Whiteout Pass."
+      },
+      {
+       "do": "set_flag",
+       "ref": "has_lantern",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "whiteout_enter",
+     "on": "enter_region",
+     "ref": "whiteout_pass",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Mine Glacier Ore at the Glacier Vein with the Iron Pick. Hail Throwers mark where hail lands."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "coat_choice_tell",
+     "on": "flag_set",
+     "ref": "chose_tell_halvard",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "grant_upgrade",
+       "ref": "thermal_coat_armor",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Halvard gave you the Thermal Coat. You take less damage."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "broth_choice_quiet",
+     "on": "flag_set",
+     "ref": "chose_stay_quiet",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "hot_broth",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got 3 Hot Broth. Use them to heal."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "boss_enrage",
+     "on": "boss_phase",
+     "ref": "hollowfrost",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Hollowfrost is enraged: it moves and attacks faster."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "station_scrap",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "hollowfrost",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "dr_halvard_talk",
+     "npc": "dr_halvard",
+     "starts": [
+      {
+       "node": "after_wall",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "break_the_wall",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "wall_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "break_the_wall",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "stone_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "blueprint_hunt",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "camp_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "camp_before_dark",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "bench_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "first_fire",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "intro",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "intro",
+       "who": "dr_halvard",
+       "text": "Young explorer, Gather 4 Driftwoods in Driftwood Cove. Then craft a Workbench. You get a place to craft tools. I sigh, but we must start.",
+       "emote": "worried",
+       "next": "intro2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "intro2",
+       "who": "dr_halvard",
+       "text": "Next I will ask you to build walls and a Torch at Home Camp. Night creatures come soon. Stay close to the fire.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bench_active",
+       "who": "dr_halvard",
+       "text": "Gather 4 Driftwoods in Driftwood Cove, then craft a Workbench. Chop the Driftwood Logs on the beach, young explorer.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "camp_active",
+       "who": "dr_halvard",
+       "text": "Build 4 Wooden Planks at Home Camp in Driftwood Cove, then a Torch. Snow Wisps stay away from Torches. Walls and light keep you safe.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "stone_active",
+       "who": "dr_halvard",
+       "text": "Clear the enemies in the Frostpine Woods. Then take the Stone Pick blueprint from Station One. It breaks the Ice Wall. Watch for Rime Wolves, young explorer.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wall_active",
+       "who": "dr_halvard",
+       "text": "Reach the Iron Seam on the Old Station Ridge. Mine Iron Ore there and craft an Iron Pick. Break the Ice Wall first with your Stone Pick.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_wall",
+       "who": "dr_halvard",
+       "text": "Find Mira at Station Two on the Old Station Ridge. She has the Heat Lantern. Go on, young explorer. I will wait here and sigh.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ottilie_talk",
+     "npc": "ottilie",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "tern_salvage",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "intro",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "intro",
+       "who": "ottilie",
+       "text": "Friend, Reach the Wreck of the Tern in Driftwood Cove and collect Station Scrap. You keep the Scrap and spend it here!",
+       "emote": "happy",
+       "next": "shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shop",
+       "who": "ottilie",
+       "text": "I sell Hot Broth to heal you, Heat Charges to throw, Flare Shells for the Flare Gun, and Fur Boots so you can sprint. Pay in Station Scrap.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "ottilie",
+       "text": "Friend, the Wreck of the Tern is in Driftwood Cove. Collect Station Scrap there. Then buy Hot Broth, Heat Charges, Flare Shells or Fur Boots here.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mira_talk",
+     "npc": "mira",
+     "starts": [
+      {
+       "node": "after_choice",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_tell_halvard",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "after_choice",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_stay_quiet",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "into_the_whiteout",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "intro",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "intro",
+       "who": "mira",
+       "text": "Talk to Mira at the Station Two: that is me, Rune. Thank you for the rescue. Take this Heat Lantern. It lights dark Whiteout Pass.",
+       "emote": "happy",
+       "next": "mission",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mission",
+       "who": "mira",
+       "text": "Reach the Glacier Vein in Whiteout Pass. Mine Glacier Ore and craft the Summit Key. It opens Giant's Summit.",
+       "emote": "neutral",
+       "next": "secret",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "secret",
+       "who": "mira",
+       "text": "Halvard's summit drill woke the Ice Giant. He hid it from you. What do you do?",
+       "emote": "angry",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Tell Halvard you know (he gives you the Thermal Coat)",
+         "next": "told",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_tell_halvard",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Stay quiet (Mira gives you 3 Hot Broth)",
+         "next": "quiet",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_stay_quiet",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "hot_broth",
+           "n": 3,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "told",
+       "who": "mira",
+       "text": "Good. Make him face it. Then go to Whiteout Pass, Rune.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "quiet",
+       "who": "mira",
+       "text": "Take the 3 Hot Broth. I do not like it, but it is your call. Now go to Whiteout Pass.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "mira",
+       "text": "Reach the Glacier Vein in Whiteout Pass. Use the Heat Lantern to see. Mine Glacier Ore for the Summit Key.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_choice",
+       "who": "mira",
+       "text": "Reach the Glacier Vein in Whiteout Pass and craft the Summit Key. Then climb to Giant's Summit. Good luck, Rune.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "hollowfrost",
+     "intro": "I am Hollowfrost. My fist shakes the ground. Jump or dash away when I raise it!",
+     "defeat": "The cold lifts from the island. The summit is quiet, and you can go home, Rune.",
+     "drops": [
+      {
+       "item": "station_scrap",
+       "chance": 1
+      },
+      {
+       "item": "hot_broth",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Stay out of my sweep. Step back when my arm pulls wide!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 2,
+         "speed": 1,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "snow_wisp"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Ice falls on marked spots. Move off the marks before it lands!",
+       "attacks": [
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The ground cracks before spikes burst out. Keep moving!",
+       "attacks": [
+        {
+         "pattern": "spikes",
+         "power": 3,
+         "speed": 3,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "driftwood_cove",
+     "enemies": [
+      {
+       "enemy": "snow_wisp",
+       "weight": 2,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "frostpine_woods",
+     "enemies": [
+      {
+       "enemy": "rime_wolf",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "frost_bat",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "snow_wisp",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "old_station_ridge",
+     "enemies": [
+      {
+       "enemy": "drift_lurker",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "station_sentry",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "rime_wolf",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "frost_bat",
+       "weight": 2,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "whiteout_pass",
+     "enemies": [
+      {
+       "enemy": "hail_thrower",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "frost_bat",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "drift_lurker",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "rime_wolf",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Hollowfrost at Giant's Summit to end the Ice Giant's reign over the island.",
+   "tagline": "Chop wood, mine stone and iron, craft warm gear and climb to beat the Ice Giant.",
+   "synopsis": "You are Rune, a stranded explorer on a frozen island. Chop driftwood, mine ore and craft picks, then fight night creatures to climb from Driftwood Cove to Giant's Summit. Use your Heat Lantern to cross dark Whiteout Pass and defeat Hollowfrost.",
+   "intro": [
+    "Defeat Hollowfrost at Giant's Summit to end the Ice Giant's reign over the island.",
+    "Start in Driftwood Cove. Talk to Dr. Halvard at the Home Camp.",
+    "The Ice Giant is draining the island's warmth, and night creatures get worse every hour."
+   ],
+   "items": [
+    {
+     "id": "station_scrap",
+     "desc": "Currency. Spend it at Ottilie's Trade Hut in Driftwood Cove to buy Hot Broth and Heat Charges."
+    },
+    {
+     "id": "stone_pick",
+     "desc": "Pick tier 2. Mines Grey Stone and breaks the Ice Wall to Old Station Ridge."
+    },
+    {
+     "id": "iron_pick",
+     "desc": "Pick tier 3. Mines Glacier Ore in Whiteout Pass. Craft it at the Anvil."
+    },
+    {
+     "id": "heat_lantern",
+     "desc": "Gives you light. Lets you enter dark Whiteout Pass. Found in Station Two."
+    },
+    {
+     "id": "fur_boots",
+     "desc": "Lets you sprint for long trips across the snow. Buy them from Ottilie."
+    },
+    {
+     "id": "thermal_coat",
+     "desc": "Armor upgrade. You take less damage from the cold creatures."
+    },
+    {
+     "id": "summit_key",
+     "desc": "Opens the Giant's Summit gate. Craft it at the Anvil from Glacier Shard and Iron Ingot."
+    },
+    {
+     "id": "hot_broth",
+     "desc": "Restores your health when you pick it up. Buy it from Ottilie for Station Scrap."
+    }
+   ],
+   "winText": "You defeated Hollowfrost and ended the Ice Giant's reign at Giant's Summit. The island's warmth is returning.",
+   "loseText": "Hollowfrost knocked you down on the Frozen Throne. Dodge its slams and sweeps by dashing, then strike when it stops to recover.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "serene",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "driftwood_cove",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "frostpine_woods",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "old_station_ridge",
+     "palette": "ashen_ruin"
+    },
+    {
+     "region": "whiteout_pass",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "giants_summit",
+     "palette": "storm_teal"
+    }
+   ]
+  },
+  "open": {
+   "family": "survival",
+   "briefOpen": {
+    "family": "survival",
+    "size": "M",
+    "home": "home_camp",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 8,
+    "nights": 3,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [],
+    "factions": [],
+    "materials": [
+     {
+      "name": "Frostpine",
+      "kind": "tree"
+     },
+     {
+      "name": "Driftwood Log",
+      "kind": "tree"
+     },
+     {
+      "name": "Snowberry Bush",
+      "kind": "plant"
+     },
+     {
+      "name": "Grey Stone",
+      "kind": "rock"
+     },
+     {
+      "name": "Packed Snow",
+      "kind": "soil"
+     },
+     {
+      "name": "Iron Ore",
+      "kind": "ore"
+     },
+     {
+      "name": "Glacier Ore",
+      "kind": "ore"
+     },
+     {
+      "name": "Ice Wall",
+      "kind": "seal"
+     }
+    ],
+    "districts": [
+     {
+      "region": "driftwood_cove",
+      "style": "shore",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "coast",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "frostpine_woods",
+      "style": "wilds",
+      "density": 2,
+      "traffic": 0,
+      "peds": 0,
+      "water": "lake",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "old_station_ridge",
+      "style": "highlands",
+      "density": 2,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "whiteout_pass",
+      "style": "wasteland",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "home_camp",
+      "poi": "home",
+      "interior": false
+     },
+     {
+      "landmark": "ottilies_trade_hut",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "landmark": "wreck_of_the_tern",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "station_one",
+      "poi": "ruin",
+      "interior": true
+     },
+     {
+      "landmark": "frozen_pond",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "station_two",
+      "poi": "ruin",
+      "interior": true
+     },
+     {
+      "landmark": "iron_seam",
+      "poi": "cave",
+      "interior": false
+     },
+     {
+      "landmark": "radio_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "glacier_vein",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "summit_gate",
+      "poi": "landmark",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": null,
+   "crafting": {
+    "blocks": [
+     {
+      "id": "frostpine",
+      "name": "Frostpine",
+      "kind": "tree",
+      "lookTags": "snow-dusted dark green pine tree",
+      "tool": "axe",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "frostpine_log",
+      "dropN": 3,
+      "abundance": 4,
+      "regions": [
+       "frostpine_woods",
+       "old_station_ridge"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "driftwood_log",
+      "name": "Driftwood Log",
+      "kind": "tree",
+      "lookTags": "pale bleached driftwood trunk on a frozen beach",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "driftwood",
+      "dropN": 2,
+      "abundance": 4,
+      "regions": [
+       "driftwood_cove"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "snowberry_bush",
+      "name": "Snowberry Bush",
+      "kind": "plant",
+      "lookTags": "small frosty bush with red berries",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "plant_fibre",
+      "dropN": 2,
+      "abundance": 4,
+      "regions": [
+       "driftwood_cove",
+       "frostpine_woods"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "grey_stone",
+      "name": "Grey Stone",
+      "kind": "rock",
+      "lookTags": "grey boulder with frost on top",
+      "tool": "pick",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "stone_pick",
+      "dropN": 2,
+      "abundance": 4,
+      "regions": [
+       "frostpine_woods",
+       "old_station_ridge"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "packed_snow",
+      "name": "Packed Snow",
+      "kind": "soil",
+      "lookTags": "white packed snow drift",
+      "tool": "shovel",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "snow_block",
+      "dropN": 1,
+      "abundance": 3,
+      "regions": [
+       "driftwood_cove",
+       "frostpine_woods",
+       "whiteout_pass"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "iron_ore",
+      "name": "Iron Ore",
+      "kind": "ore",
+      "lookTags": "grey rock streaked with rusty orange iron",
+      "tool": "pick",
+      "tier": 2,
+      "hardness": 2,
+      "drop": "iron_ore",
+      "dropN": 2,
+      "abundance": 3,
+      "regions": [
+       "old_station_ridge"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "glacier_ore",
+      "name": "Glacier Ore",
+      "kind": "ore",
+      "lookTags": "glowing pale blue crystal vein in dark rock",
+      "tool": "pick",
+      "tier": 3,
+      "hardness": 3,
+      "drop": "glacier_shard",
+      "dropN": 2,
+      "abundance": 2,
+      "regions": [
+       "whiteout_pass"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": true,
+      "object": ""
+     },
+     {
+      "id": "ice_wall",
+      "name": "Ice Wall",
+      "kind": "seal",
+      "lookTags": "thick blue ice wall blocking a mountain path",
+      "tool": "pick",
+      "tier": 2,
+      "hardness": 2,
+      "drop": "ice_chunk",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [
+       "old_station_ridge"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "wooden_planks",
+      "name": "Wooden Planks",
+      "kind": "built",
+      "lookTags": "stacked wooden plank wall",
+      "tool": "axe",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "planks",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "workbench",
+      "name": "Workbench",
+      "kind": "station",
+      "lookTags": "rough wooden workbench with tools",
+      "tool": "axe",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "planks",
+      "dropN": 2,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "furnace",
+      "name": "Furnace",
+      "kind": "station",
+      "lookTags": "stone furnace with orange glowing fire",
+      "tool": "pick",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "stone_pick",
+      "dropN": 4,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": true,
+      "object": ""
+     },
+     {
+      "id": "anvil",
+      "name": "Anvil",
+      "kind": "station",
+      "lookTags": "dark iron anvil on a stump",
+      "tool": "pick",
+      "tier": 2,
+      "hardness": 2,
+      "drop": "iron_ingot",
+      "dropN": 2,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "torch",
+      "name": "Torch",
+      "kind": "light",
+      "lookTags": "wooden torch with warm orange flame",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "torch",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": false,
+      "light": true,
+      "object": "torch"
+     },
+     {
+      "id": "camp_bed",
+      "name": "Camp Bed",
+      "kind": "built",
+      "lookTags": "fur blanket bed on a plank frame",
+      "tool": "axe",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "camp_bed",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": false,
+      "light": false,
+      "object": "bed"
+     }
+    ],
+    "recipes": [
+     {
+      "id": "make_planks",
+      "item": "planks",
+      "n": 4,
+      "inputs": [
+       {
+        "item": "driftwood",
+        "n": 2
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "make_planks_pine",
+      "item": "planks",
+      "n": 4,
+      "inputs": [
+       {
+        "item": "frostpine_log",
+        "n": 1
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "make_workbench",
+      "item": "workbench_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "planks",
+        "n": 6
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "make_torch",
+      "item": "torch",
+      "n": 2,
+      "inputs": [
+       {
+        "item": "driftwood",
+        "n": 1
+       },
+       {
+        "item": "plant_fibre",
+        "n": 1
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "make_bed",
+      "item": "camp_bed",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "planks",
+        "n": 4
+       },
+       {
+        "item": "plant_fibre",
+        "n": 4
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "make_wood_pick",
+      "item": "wood_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "planks",
+        "n": 3
+       },
+       {
+        "item": "plant_fibre",
+        "n": 2
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "make_stone_pick",
+      "item": "stone_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "planks",
+        "n": 2
+       }
+      ],
+      "station": "workbench",
+      "known": false
+     },
+     {
+      "id": "make_furnace",
+      "item": "furnace_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "stone_pick",
+        "n": 8
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "make_iron_ingot",
+      "item": "iron_ingot",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "iron_ore",
+        "n": 2
+       },
+       {
+        "item": "planks",
+        "n": 1
+       }
+      ],
+      "station": "furnace",
+      "known": true
+     },
+     {
+      "id": "make_anvil",
+      "item": "anvil_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "iron_ingot",
+        "n": 4
+       }
+      ],
+      "station": "furnace",
+      "known": true
+     },
+     {
+      "id": "make_iron_pick",
+      "item": "iron_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "iron_ingot",
+        "n": 3
+       },
+       {
+        "item": "planks",
+        "n": 2
+       }
+      ],
+      "station": "anvil",
+      "known": true
+     },
+     {
+      "id": "make_summit_key",
+      "item": "summit_key",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "glacier_shard",
+        "n": 4
+       },
+       {
+        "item": "iron_ingot",
+        "n": 2
+       }
+      ],
+      "station": "anvil",
+      "known": true
+     },
+     {
+      "id": "r_wooden_planks_item",
+      "item": "wooden_planks_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "planks",
+        "n": 1
+       }
+      ],
+      "station": "",
+      "known": true
+     }
+    ],
+    "tools": [],
+    "materials": []
+   },
+   "missions": {
+    "missions": [
+     {
+      "id": "first_fire",
+      "title": "Build a Workbench",
+      "desc": "Dr. Halvard asks you to chop wood at Home Camp in Driftwood Cove and build a Workbench. He gives you Station Scrap.",
+      "kind": "story",
+      "giver": "dr_halvard",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Gather 4 Driftwood Logs at Home Camp",
+        "type": "gather",
+        "ref": "driftwood",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft a Workbench at Home Camp",
+        "type": "craft",
+        "ref": "workbench_item",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "station_scrap",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "camp_before_dark",
+      "title": "Build Walls and a Torch",
+      "desc": "Place Wooden Planks and a Torch at Home Camp before night. Snow Wisps keep away from torches. Dr. Halvard gives you a Hot Broth.",
+      "kind": "story",
+      "giver": "dr_halvard",
+      "at": "",
+      "requires": [
+       "first_fire"
+      ],
+      "reward": 1,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Build 4 Wooden Planks at Home Camp",
+        "type": "build",
+        "ref": "wooden_planks",
+        "to": "home_camp",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Place a Torch at Home Camp",
+        "type": "build",
+        "ref": "torch",
+        "to": "home_camp",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Reach Station One in Frostpine Woods",
+        "type": "reach",
+        "ref": "station_one",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "hot_broth",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "blueprint_hunt",
+      "title": "Find the Stone Pick Blueprint",
+      "desc": "Clear the Rime Wolves from Frostpine Woods to take the Stone Pick blueprint from Station One, then mine stone. You learn to craft the Stone Pick.",
+      "kind": "story",
+      "giver": "dr_halvard",
+      "at": "",
+      "requires": [
+       "camp_before_dark"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Clear the Rime Wolves in Frostpine Woods",
+        "type": "clear",
+        "ref": "frostpine_woods",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "unlock_recipe",
+          "ref": "make_stone_pick",
+          "n": 1,
+          "at": ""
+         },
+         {
+          "do": "toast",
+          "ref": "You found the Stone Pick blueprint",
+          "n": 0,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Gather 6 Grey Stone in Frostpine Woods",
+        "type": "gather",
+        "ref": "stone_pick",
+        "to": "",
+        "n": 6,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft a Stone Pick at your Workbench",
+        "type": "craft",
+        "ref": "stone_pick",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "unlock_recipe",
+        "ref": "make_furnace",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "stone_pick",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "break_the_wall",
+      "title": "Break the Ice Wall",
+      "desc": "Use the Stone Pick to break the Ice Wall and reach Iron Seam on Old Station Ridge. Mine iron and make an Iron Pick.",
+      "kind": "story",
+      "giver": "dr_halvard",
+      "at": "",
+      "requires": [
+       "blueprint_hunt"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Iron Seam on Old Station Ridge",
+        "type": "reach",
+        "ref": "iron_seam",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Gather 5 Iron Ore at Iron Seam",
+        "type": "gather",
+        "ref": "iron_ore",
+        "to": "",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft an Iron Pick at your Anvil",
+        "type": "craft",
+        "ref": "iron_pick",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "iron_pick",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "ridge_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "rescue_mira",
+      "title": "Rescue Mira",
+      "desc": "Defeat the Station Sentries at Station Two and talk to Mira. She gives you the Heat Lantern.",
+      "kind": "story",
+      "giver": "",
+      "at": "station_two",
+      "requires": [
+       "break_the_wall"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat 3 Station Sentries at Station Two",
+        "type": "defeat",
+        "ref": "station_sentry",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Mira at Station Two",
+        "type": "talk",
+        "ref": "mira",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Tell Halvard or stay quiet about the drill",
+        "type": "talk",
+        "ref": "mira",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "heat_lantern",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "light",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "thermal_coat",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "into_the_whiteout",
+      "title": "Cross Whiteout Pass",
+      "desc": "Use the Heat Lantern to cross dark Whiteout Pass, mine Glacier Ore at Glacier Vein and craft the Summit Key.",
+      "kind": "story",
+      "giver": "mira",
+      "at": "",
+      "requires": [
+       "rescue_mira"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Glacier Vein in Whiteout Pass",
+        "type": "reach",
+        "ref": "glacier_vein",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Gather 4 Glacier Ore at Glacier Vein",
+        "type": "gather",
+        "ref": "glacier_ore",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft the Summit Key at your Anvil",
+        "type": "craft",
+        "ref": "summit_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "summit_key",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "fur_boots",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "sprint",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "defeat_hollowfrost",
+      "title": "Defeat Hollowfrost",
+      "desc": "Open Summit Gate with the Summit Key and defeat Hollowfrost, the Ice Giant, at The Frozen Throne.",
+      "kind": "finale",
+      "giver": "",
+      "at": "summit_gate",
+      "requires": [
+       "into_the_whiteout"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach The Frozen Throne in Giant's Summit",
+        "type": "reach",
+        "ref": "the_frozen_throne",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Hollowfrost at The Frozen Throne",
+        "type": "defeat",
+        "ref": "hollowfrost",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "wisp_hunt",
+      "title": "Wisp Hunt",
+      "desc": "Defeat 4 Snow Wisps near Home Camp. Earn Station Scrap for Ottilie's Trade Hut.",
+      "kind": "activity",
+      "giver": "",
+      "at": "home_camp",
+      "requires": [
+       "first_fire"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat 4 Snow Wisps near Home Camp",
+        "type": "defeat",
+        "ref": "snow_wisp",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "snow_wisp",
+         "n": 4,
+         "at": "home_camp",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "berry_round",
+      "title": "Pick Snowberries",
+      "desc": "Pick 5 Snowberry Bushes at Frozen Pond in Frostpine Woods. Ottilie pays you in Station Scrap.",
+      "kind": "activity",
+      "giver": "",
+      "at": "frozen_pond",
+      "requires": [
+       "first_fire"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Gather 5 Snowberries at Frozen Pond",
+        "type": "gather",
+        "ref": "plant_fibre",
+        "to": "",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "tern_salvage",
+      "title": "Salvage the Wreck",
+      "desc": "Ottilie asks you to search the Wreck of the Tern for Station Scrap. She gives you a Hot Broth.",
+      "kind": "side",
+      "giver": "ottilie",
+      "at": "",
+      "requires": [
+       "first_fire"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Wreck of the Tern in Driftwood Cove",
+        "type": "reach",
+        "ref": "wreck_of_the_tern",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "station_scrap",
+         "n": 5,
+         "at": "wreck_of_the_tern",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Collect 5 Station Scrap at the Wreck of the Tern",
+        "type": "collect",
+        "ref": "station_scrap",
+        "to": "",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "hot_broth",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "textFixes": {
+   "quests{rescue_mira}.stages[2].text": "Talk to Mira at Station Two"
+  }
+ },
+ "slots": {
+  "resolved": 154,
+  "generated": 0
+ },
+ "seconds": 144.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.8,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 9071,
+   "tokensOut": 764,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.1,
+   "stop": "end_turn",
+   "tokensIn": 28603,
+   "tokensOut": 4084,
+   "cachedIn": 23673,
+   "cacheWrite": 4483,
+   "images": 0,
+   "usd": 0.1106
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 28360,
+   "tokensOut": 480,
+   "cachedIn": 20876,
+   "cacheWrite": 4483,
+   "images": 0,
+   "usd": 0.0482
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.3,
+   "stop": "end_turn",
+   "tokensIn": 11918,
+   "tokensOut": 1079,
+   "cachedIn": 8390,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0187
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 12350,
+   "tokensOut": 940,
+   "cachedIn": 9504,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0321
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.6,
+   "stop": "end_turn",
+   "tokensIn": 31632,
+   "tokensOut": 1486,
+   "cachedIn": 23212,
+   "cacheWrite": 4483,
+   "images": 0,
+   "usd": 0.0363
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 30621,
+   "tokensOut": 1526,
+   "cachedIn": 22191,
+   "cacheWrite": 4483,
+   "images": 0,
+   "usd": 0.0366
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 30370,
+   "tokensOut": 1694,
+   "cachedIn": 21951,
+   "cacheWrite": 4483,
+   "images": 0,
+   "usd": 0.0382
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 30994,
+   "tokensOut": 1945,
+   "cachedIn": 22537,
+   "cacheWrite": 4483,
+   "images": 0,
+   "usd": 0.0409
+  },
+  {
+   "label": "crafting",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.5,
+   "stop": "end_turn",
+   "tokensIn": 16406,
+   "tokensOut": 3214,
+   "cachedIn": 0,
+   "cacheWrite": 11173,
+   "images": 0,
+   "usd": 0.0705
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.7,
+   "stop": "end_turn",
+   "tokensIn": 23041,
+   "tokensOut": 4079,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0531
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 30681,
+   "tokensOut": 723,
+   "cachedIn": 22244,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0263
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 18658,
+   "tokensOut": 1012,
+   "cachedIn": 9235,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 21615,
+   "tokensOut": 2386,
+   "cachedIn": 12735,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0429
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.7,
+   "stop": "end_turn",
+   "tokensIn": 908,
+   "tokensOut": 149,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.2,
+   "stop": "end_turn",
+   "tokensIn": 18666,
+   "tokensOut": 4416,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.004
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.2,
+   "stop": "end_turn",
+   "tokensIn": 9897,
+   "tokensOut": 44,
+   "cachedIn": 0,
+   "cacheWrite": 7955,
+   "images": 0,
+   "usd": 0.0242
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.8,
+   "stop": "end_turn",
+   "tokensIn": 30945,
+   "tokensOut": 2504,
+   "cachedIn": 0,
+   "cacheWrite": 20124,
+   "images": 0,
+   "usd": 0.097
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.1,
+   "stop": "end_turn",
+   "tokensIn": 30566,
+   "tokensOut": 4594,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0733
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 47303,
+   "tokensOut": 6341,
+   "cachedIn": 18847,
+   "cacheWrite": 0,
+   "usd": 0.0062,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 69313,
+   "tokensOut": 5504,
+   "cachedIn": 54053,
+   "cacheWrite": 8966,
+   "usd": 0.1909,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 12,
+   "tokensIn": 298686,
+   "tokensOut": 25274,
+   "cachedIn": 168858,
+   "cacheWrite": 57184,
+   "usd": 0.558,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (3 full runs, steps seed > sure)"
+ ],
+ "usd": 0.755,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4245,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4245,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 44300,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 44301,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 49239,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 71756,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 71756,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 71756,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 85633,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 85633,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 89587,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 89809,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 113185,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 123157,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 134180,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  },
+  {
+   "t": 144646,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 144815,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 144815,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 144815,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

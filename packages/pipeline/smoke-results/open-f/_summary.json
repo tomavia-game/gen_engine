@@ -1,0 +1,581 @@
+{
+ "at": "2026-12-01T23:18:19.522Z",
+ "runs": [
+  {
+   "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+   "ok": true,
+   "seconds": 162.4,
+   "usd": 1.5313,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 36.5,
+    "brief_extras": 5.7,
+    "encounters": 7.8,
+    "brief_open": 7.8,
+    "skeleton_fighters": 9.7,
+    "skeleton_logic": 10.1,
+    "skeleton_regions": 12.5,
+    "skeleton_people": 14.1,
+    "skeleton": 14.1,
+    "sandbox": 10.3,
+    "missions": 21,
+    "open_parts": 21,
+    "rules": 5.2,
+    "asset_match": 13.1,
+    "tables": 14.3,
+    "narrative": 16.3,
+    "comprehension": 2,
+    "text_repair": 1.5,
+    "verify_static": 1.4,
+    "repair_skeleton": 40.1,
+    "verify_full": 45.5,
+    "content_review": 3.6
+   },
+   "headline": {
+    "title": "Getaway Hour",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 10,
+    "dialogueNodes": 21,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Marlow Kane in Kane Warehouse to break the Kane Syndicate and clear Vance's debt.",
+      "firstStep": "Start in Neon Row and talk to Vance at the Vance Motors.",
+      "where": "Vance Motors",
+      "confusing": "The quest log is empty, and Vance first asks you to steal the Cargo Van from next to The Lockup and drive it to Vance Motors, which doesn't clearly match the opening instruction to just talk to Vance, and the screens never explain how to hotwire or lose the police."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+   "ok": true,
+   "seconds": 124.2,
+   "usd": 1.2745,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 43.8,
+    "brief_extras": 5.2,
+    "encounters": 6.7,
+    "brief_open": 7.8,
+    "skeleton_fighters": 9.3,
+    "skeleton_people": 11.1,
+    "skeleton_regions": 12.9,
+    "skeleton_logic": 13.2,
+    "skeleton": 13.2,
+    "crafting": 16.7,
+    "missions": 19.6,
+    "open_parts": 19.6,
+    "rules": 4.8,
+    "tables": 7.3,
+    "narrative": 12.3,
+    "comprehension": 1.8,
+    "verify_static": 1.8,
+    "asset_match": 16.5,
+    "repair_skeleton": 3.7,
+    "verify_full": 29.1
+   },
+   "headline": {
+    "title": "Hollowmere",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 10,
+    "dialogueNodes": 14,
+    "rules": 5,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Old Mawroot in Rootdeep.",
+      "firstStep": "Talk to Wren at Wren's Camp in Hollowmere Glade.",
+      "where": "Wren's Camp",
+      "confusing": "Wren's first mission says to gather 4 Gloom Logs in Hollowmere Glade, but the opening lines say to talk to Wren first, and Wren also mentions taking the Wooden Pick to Gravestone Ridge later, which is not explained on these screens."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+   "ok": false,
+   "seconds": 108.8,
+   "usd": 0.5497,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "level_ups",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Scorchwing in Dragon's Roost.",
+      "firstStep": "Talk to Captain Rowan at the Town Well.",
+      "where": "Brightford",
+      "confusing": "The map marker says \"Fetch Old Bess\" at Captain Rowan, but Rowan says to reach Brightford Stables to fetch Old Bess, so it is unclear whether Old Bess is at the Stables or with Rowan. Also, the title mentions forging the Dragonward Shield, but the screens never say how or where to forge it."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war",
+   "ok": true,
+   "seconds": 143.8,
+   "usd": 1.36,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 37.2,
+    "brief_extras": 5.4,
+    "encounters": 8.1,
+    "brief_open": 8.7,
+    "skeleton_logic": 10,
+    "skeleton_fighters": 11.2,
+    "skeleton_people": 12.4,
+    "skeleton_regions": 12.9,
+    "skeleton": 12.9,
+    "sandbox": 10,
+    "missions": 21,
+    "open_parts": 21,
+    "asset_match": 4.7,
+    "rules": 4.9,
+    "tables": 5.6,
+    "narrative": 15.1,
+    "comprehension": 2.3,
+    "verify_static": 0.5,
+    "repair_narrative": 15.1,
+    "verify_full": 36.2,
+    "content_review": 2.7
+   },
+   "headline": {
+    "title": "Redline Courier",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 10,
+    "dialogueNodes": 21,
+    "rules": 3,
+    "checklist": "7/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Silas Crane in the Crane Tower and end the gang war.",
+      "firstStep": "Talk to Nadia at the Courier Depot.",
+      "where": "Courier Depot",
+      "confusing": "Nadia's van was stolen and you must get it back, but then she tells you to steal the Courier Van and drive it to the Courier Depot. It's unclear whether the van is hers or someone else's."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world frozen island where you gather wood and stone, craft warm gear, build a camp, explore old research stations and defeat the ice giant at the summit",
+   "ok": true,
+   "seconds": 144.8,
+   "usd": 0.755,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 40.1,
+    "brief_extras": 4.9,
+    "encounters": 7.3,
+    "brief_open": 7.7,
+    "skeleton_fighters": 9.6,
+    "skeleton_people": 10.6,
+    "skeleton_logic": 11.3,
+    "skeleton_regions": 11.7,
+    "skeleton": 11.7,
+    "crafting": 17.5,
+    "missions": 19.7,
+    "open_parts": 19.7,
+    "rules": 4.6,
+    "tables": 4.9,
+    "narrative": 13.7,
+    "comprehension": 1.7,
+    "asset_match": 16.2,
+    "text_repair": 2.2,
+    "verify_static": 0.5,
+    "repair_skeleton": 14.8,
+    "repair_missions": 23.1,
+    "verify_full": 31.5
+   },
+   "headline": {
+    "title": "Hollowfrost Island",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 10,
+    "dialogueNodes": 17,
+    "rules": 5,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Hollowfrost at Giant's Summit to end the Ice Giant's reign over the island.",
+      "firstStep": "Talk to Dr. Halvard at the Home Camp.",
+      "where": "Home Camp",
+      "confusing": "The quest log is empty, and Dr. Halvard says to gather 4 Driftwoods and build a Workbench, but the screens never say how to gather or craft, or where Giant's Summit is."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world desert border town where you are a smuggler with a pickup truck, run contraband past the sheriff's patrols, buy guns from a scrapyard dealer and finally storm the cartel boss's ranch",
+   "ok": true,
+   "seconds": 129.3,
+   "usd": 0.5415,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 42.4,
+    "brief_extras": 5.5,
+    "brief_open": 8,
+    "encounters": 8.5,
+    "skeleton_fighters": 9.9,
+    "skeleton_logic": 11.3,
+    "skeleton_people": 13,
+    "skeleton_regions": 13.4,
+    "skeleton": 13.4,
+    "sandbox": 9.2,
+    "missions": 19.9,
+    "open_parts": 19.9,
+    "rules": 5.6,
+    "tables": 12.7,
+    "asset_match": 13,
+    "narrative": 15.6,
+    "comprehension": 1.9,
+    "verify_static": 0.5,
+    "verify_full": 34.3,
+    "content_review": 2.7
+   },
+   "headline": {
+    "title": "Border Dust",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 7,
+    "dialogueNodes": 18,
+    "rules": 4,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Esteban Cruz in Cruz Ranch and end his hold on the border.",
+      "firstStep": "Talk to Rosa Vidal at Rosa's Cantina in San Polvo.",
+      "where": "Rosa's Cantina",
+      "confusing": "Rosa Vidal asks you to steal the Pickup Truck and drive it to Rosa's Cantina, yet the quest log is empty and the mission is called \"Wheels of Your Own\", so it is unclear whose truck it is and whether stealing it is the first job."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove",
+   "ok": true,
+   "seconds": 153.6,
+   "usd": 0.8569,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 34.2,
+    "brief_extras": 5.2,
+    "encounters": 6.7,
+    "brief_open": 7.7,
+    "skeleton_fighters": 9,
+    "skeleton_logic": 10.5,
+    "skeleton_regions": 12.6,
+    "skeleton_people": 13.7,
+    "skeleton": 13.8,
+    "sandbox": 6.9,
+    "missions": 20.6,
+    "open_parts": 20.6,
+    "rules": 4.9,
+    "tables": 5.9,
+    "narrative": 13,
+    "comprehension": 2.1,
+    "text_repair": 1.1,
+    "verify_static": 2.6,
+    "asset_match": 17.9,
+    "repair_skeleton": 40.2,
+    "repair_narrative": 18.8,
+    "repair_missions": 21.8,
+    "verify_full": 42
+   },
+   "headline": {
+    "title": "Brine and Glory",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 5,
+    "dialogueNodes": 19,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Kraken in Kraken Cove and win back the sea lanes from Sunport to the cove.",
+      "firstStep": "Talk to Captain Rosa at the Anchor Inn.",
+      "where": "Anchor Inn",
+      "confusing": "Captain Rosa's first conversation says to reach Sunport and board the Little Gull, yet the opening lines say to start in Sunport, and the map shows Rosa's mission marker for Fetch Your Boat, so it is unclear whether you must travel somewhere before talking to her."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "roam a whole city as a taxi driver who takes jobs from a crime boss, steals faster cars, loses the police and finally brings the boss down",
+   "ok": false,
+   "seconds": 161,
+   "usd": 0.5523,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Sal Corvo in the Corvo Tower.",
+      "firstStep": "Talk to Sal Corvo at the Velvet Lounge in Lamplight Row, then steal the Delivery Van and drive it to Dot's Garage.",
+      "where": "Velvet Lounge",
+      "confusing": "The screens say you must pay off your debt with jobs and also get Ledger Pages to open the tower, but do not explain how many jobs or pages are needed, or whether the Corvo Tower is reached by a separate route after Sal gives you a Ledger Page."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+   "ok": true,
+   "seconds": 103.8,
+   "usd": 0.6884,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "close",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "close",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 32.7,
+    "brief_extras": 5.4,
+    "encounters": 6.8,
+    "skeleton_fighters": 7.1,
+    "skeleton_people": 11,
+    "skeleton_regions": 11.1,
+    "skeleton_logic": 17.4,
+    "skeleton": 17.4,
+    "tables": 5,
+    "rules": 5.5,
+    "narrative": 12.3,
+    "asset_match": 12.6,
+    "comprehension": 3.5,
+    "verify_static": 0.3,
+    "verify_full": 33.1
+   },
+   "headline": {
+    "title": "The Last Lamp",
+    "view": "top",
+    "regions": 4,
+    "enemies": 5,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 3,
+    "dialogueNodes": 15,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Fog Warden in Lighthouse Rock, then use the Great Lamp at the Last Lighthouse.",
+      "firstStep": "Talk to Old Bram in Gull Harbor.",
+      "where": "Bram's Boathouse",
+      "confusing": "It is unclear whether Lighthouse Rock and the Last Lighthouse are the same place, and Old Bram says to get 3 Lamp Oil for the Lighthouse Rock door while the goal only mentions the Great Lamp."
+     }
+    }
+   ]
+  }
+ ]
+}

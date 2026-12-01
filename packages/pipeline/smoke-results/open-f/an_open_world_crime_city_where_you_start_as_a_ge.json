@@ -1,0 +1,6659 @@
+{
+ "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:57:47.768Z",
+ "intake": {
+  "ok": true,
+  "summary": "A getaway driver roams a crime city, steals cars and runs jobs for a garage boss while dodging police to bring down the harbor syndicate.",
+  "questions": [
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0015,
+   "tokensIn": 9076,
+   "tokensOut": 825,
+   "images": 0
+  },
+  "mature": [
+   "guns",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "guns",
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Getaway Hour",
+  "view": "top",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 10,
+  "dialogueNodes": 21,
+  "rules": 3,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 36.5,
+  "brief_extras": 5.7,
+  "encounters": 7.8,
+  "brief_open": 7.8,
+  "skeleton_fighters": 9.7,
+  "skeleton_logic": 10.1,
+  "skeleton_regions": 12.5,
+  "skeleton_people": 14.1,
+  "skeleton": 14.1,
+  "sandbox": 10.3,
+  "missions": 21,
+  "open_parts": 21,
+  "rules": 5.2,
+  "asset_match": 13.1,
+  "tables": 14.3,
+  "narrative": 16.3,
+  "comprehension": 2,
+  "text_repair": 1.5,
+  "verify_static": 1.4,
+  "repair_skeleton": 40.1,
+  "verify_full": 45.5,
+  "content_review": 3.6
+ },
+ "pipelineSeconds": 157.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [
+   "rule ledger_sold_consequence: waits on flag chose_sell_vance, which nothing sets; dropped",
+   "rule ledger_leak_consequence: waits on flag chose_give_rosa, which nothing sets; dropped",
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[2].stages[1].text: stage line from its objective",
+   "text template: quests[3].stages[1].text: stage line from its objective",
+   "text template: quests[4].stages[2].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 5,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "clean: objects removed: door_kane_gate, portal_kane_warehouse",
+    "seed: another world seed (9153)",
+    "simplify: mission get_rosa_out stage 2: escape stage dropped; mission burn_fuel_trucks stage 2: no timer and no fail conditions",
+    "simplify: mission burn_fuel_trucks stage 3: escape stage dropped"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.unobtainable",
+    "playtest.open_mission_failed",
+    "playtest.open_mission_stuck",
+    "world.count_short"
+   ],
+   "runs": [
+    "first: 12.8s, playtests won/softlock/won/softlock/lost/won/won, fail: world.count_short The door door_kane_gate in neon_row needs 1 × dock_pass; the built world places 0 and the spec gives 1 more in play, but none can be held wh | world.count_short The portal portal_kane_warehouse in neon_row needs 1 × dock_pass; the built world places 0 and the spec gives 1 more in play, but none can b | playtest.open_mission_stuck Mission \"Cargo from Mile Plaza\" (mile_plaza_cargo, story, seed 1234) is stuck at Saltgate Docks (open at x 169.1, y 52.3) on mile_plaza_carg",
+    "clean: 7.5s, playtests won/softlock/won/won/lost/won/won, fail: playtest.open_mission_stuck Mission \"Cargo from Mile Plaza\" (mile_plaza_cargo, story, seed 1234) is stuck at Saltgate Docks (open at x 212.5, y 25.8) on mile_plaza_carg | playtest.open_mission_failed Mission \"Blow Up 3 Fuel Trucks\" (burn_fuel_trucks, story, seed 1234) failed even after a retry, at Saltgate Docks (open at x 216.8, y 78.3),",
+    "seed: 8.8s, playtests won/won/won/softlock/lost/won/won, fail: playtest.open_mission_stuck Mission \"Get Rosa Quill Out Alive\" (get_rosa_out, story, seed 9153) is stuck at Glass Mile (open at x 227, y 231.4) on get_rosa_out stage 2  | playtest.open_mission_failed Mission \"Blow Up 3 Fuel Trucks\" (burn_fuel_trucks, story, seed 9153) failed even after a retry, at Saltgate Docks (open at x 68.3, y 48.3), ",
+    "simplify: 7.5s, playtests won/won/won/won/softlock/won/won, fail: playtest.open_mission_stuck Mission \"Blow Up 3 Fuel Trucks\" (burn_fuel_trucks, story, seed 9153) is stuck at Glass Mile (open at x 200.9, y 223.4) on burn_fuel_trucks s",
+    "simplify: 9s, playtests won/won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "clean",
+    "seed",
+    "simplify",
+    "simplify"
+   ],
+   "cut": [
+    "objects removed: door_kane_gate, portal_kane_warehouse",
+    "mission get_rosa_out stage 2: escape stage dropped",
+    "mission burn_fuel_trucks stage 2: no timer and no fail conditions",
+    "mission burn_fuel_trucks stage 3: escape stage dropped"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 7,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "flag.unused quests[3].rewards[1]",
+   "flag.unused quests[3].rewards[2]",
+   "flag.unused quests[5].rewards[0]",
+   "flag.unused dialogues[0].nodes[7].choices[0].do[0]",
+   "flag.unused dialogues[0].nodes[7].choices[1].do[0]",
+   "item.unobtainable items[10]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_uses_archetype_shielded",
+    "pass": true,
+    "note": "1 shielded enemy (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_marlow_kane",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_objective_escape",
+    "pass": true,
+    "note": "1 escape objective (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "changed to make every mission playable: objects removed: door_kane_gate, portal_kane_warehouse; mission get_rosa_out stage 2: escape stage dropped; mission burn_fuel_trucks stage 2: no timer and no fail conditions; mission burn_fuel_trucks stage 3: escape stage dropped",
+  "playtested: 6 story missions and the finale won by the bot",
+  "text: 1 names of removed things (Kane Warehouse Entrance); 0 lines naming them rewritten",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[5].stages[0].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Marlow Kane in Kane Warehouse to break the Kane Syndicate and clear Vance's debt.",
+     "firstStep": "Start in Neon Row and talk to Vance at the Vance Motors.",
+     "where": "Vance Motors",
+     "confusing": "The quest log is empty, and Vance first asks you to steal the Cargo Van from next to The Lockup and drive it to Vance Motors, which doesn't clearly match the opening instruction to just talk to Vance, and the screens never explain how to hotwire or lose the police."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 1.5298,
+  "tokensIn": 501762,
+  "tokensOut": 36747,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (5 full runs, steps clean > seed > simplify > simplify)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Getaway Hour",
+   "tagline": "Steal cars, run crime jobs, shake the police and take down the harbor syndicate.",
+   "synopsis": "You are Nico Reyes, a broke getaway driver who owes Vance for a car he wrecked. Steal rides, run jobs across the city, and lose police stars before the squad cars corner you. Spend Cash at Ortega Pawn on guns and a vest, then take the Kane Ledger to the final fight with Marlow Kane.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Gritty, tense and neon-lit, with short hard-edged dialogue and real stakes.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "guns",
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Steal a ride, run a job across town, then shake the rising police heat; cash buys better guns and a faster car.",
+   "fantasy": "You are the best getaway driver in the city, the one who always gets the crew home.",
+   "twist": "On key jobs your crew rides with you, and you must lose the police without letting them die.",
+   "checklist": [
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "You can steal parked and moving cars from the start.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The city has at least four districts plus the Kane Warehouse.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_archetype_shielded",
+     "text": "Police Riot Officers block shots from the front and must be flanked.",
+     "check": "uses_archetype",
+     "ref": "shielded",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_marlow_kane",
+     "text": "Marlow Kane fights in three phases at the top of Kane Warehouse.",
+     "check": "boss_min_phases",
+     "ref": "marlow_kane",
+     "n": 3
+    },
+    {
+     "id": "c_has_objective_escape",
+     "text": "Jobs make you lose the police by escaping your wanted level.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You must choose to give the Kane Ledger to Rosa or sell it to Vance.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Ortega Pawn sells guns, vests and medkits for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "mysterious",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nico Reyes",
+   "look": {
+    "tags": "lean young man, black leather jacket, red driving gloves, white sneakers, car keys on a ring",
+    "asset": "chr_m_driver"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "fists",
+   "secondary": "pistol",
+   "special": "pipe_bomb",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "fists",
+    "name": "Fists",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "bare fists in red driving gloves, quick punch arc",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 1,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "compact black semi-auto pistol, small yellow muzzle flash",
+     "asset": "wpn_pistol"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol",
+    "mag": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "short dark submachine gun, long magazine, orange tracer rounds",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 8,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_rounds",
+    "mag": 4
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "short steel pipe with taped ends and a red fuse, orange blast",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true,
+    "ammo": "pipe_bomb_pack",
+    "mag": 2
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_cop",
+    "name": "Patrol Cop",
+    "archetype": "chaser",
+    "look": {
+     "tags": "police officer on foot, navy uniform, peaked cap, baton, badge",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "saltgate_city_police"
+   },
+   {
+    "id": "squad_gunner",
+    "name": "Squad Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police officer with pistol, navy uniform, dark vest, crouched by squad car",
+     "asset": "enm_m_officer_pistol"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "medkit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "saltgate_city_police"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "police in black armour and helmet, large clear riot shield, baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "medkit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "saltgate_city_police"
+   },
+   {
+    "id": "dock_bruiser",
+    "name": "Dock Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge dockworker thug, grey hooded sweatshirt, scarred arms, chain wrapped on fist",
+     "asset": "enm_m_biker"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     }
+    ],
+    "behavior": "",
+    "faction": "kane_syndicate"
+   },
+   {
+    "id": "rooftop_marksman",
+    "name": "Rooftop Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "thin gunman in dark coat on a crane, long rifle, red laser sight",
+     "asset": "enm_m_mercenary"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "medkit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "saltgate_city_police"
+   },
+   {
+    "id": "syndicate_guard",
+    "name": "Syndicate Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "broad man in black suit and teal tie, steel crowbar, slicked hair",
+     "asset": "enm_shadow_knight"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "medkit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "kane_syndicate"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "marlow_kane",
+    "name": "Marlow Kane",
+    "title": "King of Saltgate",
+    "look": {
+     "tags": "heavy older man, white suit with gold cufflinks, silver pistol, grey beard, cigar",
+     "scale": 1.5,
+     "asset": "bos_mech_titan"
+    },
+    "toughness": 2,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "syndicate_guard"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my gun hand. Sidestep the shots, then hit back."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "syndicate_guard"
+       }
+      ],
+      "bark": "Break my pylons to hurt me. Shoot them, not the walls."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The red beam sweeps slowly. Run around it and keep shooting."
+     }
+    ],
+    "intro": "You took my docks and my books, Reyes. Now you're in my office. Dodge my shots and stay moving.",
+    "defeat": "Kane drops his gun. His crew is gone and the docks are free. Take the Cash and walk out.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "medkit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "vance",
+    "name": "Vance",
+    "role": "Garage boss and main quest giver",
+    "look": {
+     "tags": "broad middle-aged man, grease-stained grey coveralls, gold tooth, cigar, oil rag on shoulder",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Fair, tired and calculating. Pays on time. Hides a debt to Marlow Kane and wants him gone.",
+     "voice": "Short, flat sentences with a smoker's rasp. Calls the player kid. Says business first, feelings never.",
+     "wants": "Get Marlow Kane removed so his debt dies with him, using Nico as the driver."
+    },
+    "dialogue": "vance_talk",
+    "shop": [],
+    "region": "neon_row",
+    "at": "vance_motors",
+    "faction": "vance_crew"
+   },
+   {
+    "id": "rosa_quill",
+    "name": "Rosa Quill",
+    "role": "Syndicate bookkeeper and second giver",
+    "look": {
+     "tags": "slim woman, dark red trench coat, round glasses, hair in a tight bun, clutching a leather ledger bag",
+     "asset": "chr_m_businesswoman"
+    },
+    "bible": {
+     "personality": "Sharp, scared and stubborn. Stole the Kane Ledger and will not stop moving until she is safe.",
+     "voice": "Fast, clipped and quiet, like she is watching the door. Uses numbers and names. Calls the player driver.",
+     "wants": "Get out of the city alive and make the Kane Ledger hurt Marlow Kane."
+    },
+    "dialogue": "rosa_talk",
+    "shop": [],
+    "region": "palm_court",
+    "at": "rosas_house",
+    "faction": "vance_crew"
+   },
+   {
+    "id": "tiny_ortega",
+    "name": "Tiny Ortega",
+    "role": "Pawnbroker and shopkeeper",
+    "look": {
+     "tags": "huge bald man, cardigan over a tight shirt, thick forearms, reading glasses on a chain, behind a steel counter",
+     "asset": "chr_m_bartender"
+    },
+    "bible": {
+     "personality": "Calm, gentle and unshakable. Sells guns without judging. Respects anyone who pays and comes back alive.",
+     "voice": "Slow and soft, never raises his voice. Calls the player friend. Gives plain advice after each price.",
+     "wants": "Keep the Neon Row shop running and keep Riot Officers and Kane's crew away from his door."
+    },
+    "dialogue": "ortega_talk",
+    "shop": [
+     {
+      "item": "medkit",
+      "price": 20
+     },
+     {
+      "item": "pistol_ammo",
+      "price": 20
+     },
+     {
+      "item": "submachine_gun",
+      "price": 150
+     },
+     {
+      "item": "smg_ammo",
+      "price": 60
+     },
+     {
+      "item": "kevlar_vest",
+      "price": 150
+     },
+     {
+      "item": "pipe_bomb_pack",
+      "price": 60
+     },
+     {
+      "item": "smg_rounds",
+      "price": 20
+     }
+    ],
+    "region": "neon_row",
+    "at": "ortega_pawn",
+    "faction": "vance_crew"
+   },
+   {
+    "id": "marlow_kane",
+    "name": "Marlow Kane",
+    "role": "Harbor syndicate head and final boss",
+    "look": {
+     "tags": "tall man in a pale suit, silver hair, gold rings, long dark coat, cane with a steel tip",
+     "asset": "chr_m_office_worker"
+    },
+    "bible": {
+     "personality": "Smooth, cold and proud. Believes he owns the harbor and the police. Never hurries.",
+     "voice": "Slow, polite menace. Speaks in full sentences and calls the player the driver.",
+     "wants": "Keep his docks and his books safe, and make an example of anyone who touches them."
+    },
+    "dialogue": "kane_talk",
+    "shop": [],
+    "region": "kane_warehouse",
+    "at": "kane_office",
+    "faction": "kane_syndicate"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "small roll of green bills tied with a red rubber band",
+     "asset": "itm_banknote_roll"
+    },
+    "desc": "Buys guns, medkits and vests at Ortega Pawn. Earn more from every job.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ammo",
+    "look": {
+     "tags": "compact black semi-automatic pistol, matte finish",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Reward for the first job from Vance. Shoots police and rivals from range.",
+    "ref": "pistol",
+    "n": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "short black submachine gun with a long magazine and folding stock",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Fires fast bursts at close range. Sold at Ortega Pawn for Cash.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "medkit",
+    "name": "Medkit",
+    "kind": "consumable",
+    "look": {
+     "tags": "white box with a red cross and a small black handle",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores health right away. Buy at Ortega Pawn when you are hurt.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "kevlar_vest",
+    "name": "Kevlar Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark grey body armour vest with straps and pouches",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Armor upgrade that soaks up hits. Sold at Ortega Pawn for Cash.",
+    "ref": "vest_armor",
+    "n": 0
+   },
+   {
+    "id": "kane_ledger",
+    "name": "Kane Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick black leather ledger with a brass clasp and red edge pages",
+     "asset": "itm_magic_tome"
+    },
+    "desc": "The syndicate's books. Give it to Rosa to leak, or sell it to Vance for big Cash.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "dock_pass",
+    "name": "Dock Pass",
+    "kind": "quest",
+    "look": {
+     "tags": "laminated white card on a lanyard with a blue anchor stamp",
+     "asset": "itm_keycard"
+    },
+    "desc": "Opens the gate to Kane Warehouse at Kane Gate in Saltgate Docks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pistol_ammo",
+    "name": "Pistol Ammo",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass pistol rounds",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Refills your Pistol. Buy at Ortega Pawn.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "smg_ammo",
+    "name": "SMG Ammo",
+    "kind": "ammo",
+    "look": {
+     "tags": "long steel magazine packed with brass rounds",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Refills your Submachine Gun. Buy at Ortega Pawn.",
+    "ref": "submachine_gun",
+    "n": 3
+   },
+   {
+    "id": "pipe_bomb_pack",
+    "name": "Pipe Bombs",
+    "kind": "ammo",
+    "look": {
+     "tags": "bundle of two taped grey pipes with short red fuses",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Pipe Bombs you throw at enemies and vehicles. Buy at Ortega Pawn.",
+    "ref": "pipe_bomb",
+    "n": 2
+   },
+   {
+    "id": "cargo_crate",
+    "name": "Cargo Crate",
+    "kind": "quest",
+    "look": {
+     "tags": "small sealed wooden crate with black stencil marks and rope handles",
+     "asset": "itm_mysterious_box"
+    },
+    "desc": "Cargo from Mile Plaza. Deliver it to Vance Motors in Neon Row.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "smg_rounds",
+    "name": "Smg Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "smg rounds box",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Submachine Gun rounds. Buy at Ortega Pawn.",
+    "ref": "submachine_gun",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "vest_armor",
+    "name": "Kevlar Vest",
+    "desc": "You take less damage from every hit.",
+    "stat": "armor",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "toughness",
+    "name": "Street Toughness",
+    "desc": "Your maximum health goes up.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "safehouse_lockup",
+    "type": "safehouse",
+    "name": "The Lockup Safehouse",
+    "look": {
+     "tags": "steel roller door, cot, flickering red neon sign, stacked tires, concrete walls",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "neon_row",
+    "at": "the_lockup",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "garage_vance",
+    "type": "garage",
+    "name": "Vance Motors Garage",
+    "look": {
+     "tags": "open service bay, hydraulic lift, oil stains, orange sodium lamp, tool wall",
+     "asset": "prop_tool_wall"
+    },
+    "region": "neon_row",
+    "at": "vance_motors",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sign_neon_row",
+    "type": "sign",
+    "name": "Neon Row Sign",
+    "look": {
+     "tags": "wooden post, painted arrows, peeling paint, magenta neon edge",
+     "asset": "obj_sign_tech"
+    },
+    "region": "neon_row",
+    "at": "ortega_pawn",
+    "item": "",
+    "flag": "",
+    "text": "Vance Motors: take jobs here. Ortega Pawn: buy guns and medkits. Garage: pay cash to clear police stars.",
+    "hidden": false
+   },
+   {
+    "id": "storage_lockup",
+    "type": "storage",
+    "name": "Lockup Stash Box",
+    "look": {
+     "tags": "dented steel footlocker, padlock, faded stencil, green paint",
+     "asset": "prop_storage_crate"
+    },
+    "region": "neon_row",
+    "at": "the_lockup",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "safehouse_palm",
+    "type": "safehouse",
+    "name": "Rosa's Back Room",
+    "look": {
+     "tags": "small bedroom, drawn blinds, desk lamp, suitcase, floral wallpaper",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "palm_court",
+    "at": "rosas_house",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_truck_a",
+    "type": "breakable",
+    "name": "Fuel Truck A",
+    "look": {
+     "tags": "red tanker truck, hazard stripes, round steel tank, dented cab",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltgate_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_truck_b",
+    "type": "breakable",
+    "name": "Fuel Truck B",
+    "look": {
+     "tags": "red tanker truck, hazard stripes, round steel tank, dented cab",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltgate_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_truck_c",
+    "type": "breakable",
+    "name": "Fuel Truck C",
+    "look": {
+     "tags": "red tanker truck, hazard stripes, round steel tank, dented cab",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltgate_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_loading",
+    "type": "checkpoint",
+    "name": "Loading Floor Cot",
+    "look": {
+     "tags": "army cot, medkit crate, hanging work lamp, steel pallets",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "kane_warehouse",
+    "at": "loading_floor",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "neon_row",
+    "name": "Neon Row",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "neon_night",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_lockup"
+     },
+     {
+      "beat": "npc",
+      "ref": "vance"
+     },
+     {
+      "beat": "landmark",
+      "ref": "vance_motors"
+     },
+     {
+      "beat": "shop",
+      "ref": "tiny_ortega"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ortega_pawn"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_cop",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "the_lockup",
+      "name": "The Lockup",
+      "tags": "fenced car lot, parked vans, sodium lamps, chain-link gate, red neon sign",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "vance_motors",
+      "name": "Vance Motors",
+      "tags": "brick garage, roll-up doors, oil stains, cyan neon sign, tool racks",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "id": "ortega_pawn",
+      "name": "Ortega Pawn",
+      "tags": "narrow pawn shop, barred window, magenta neon sign, guns on wall",
+      "poi": "armory",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     },
+     {
+      "to": "palm_court"
+     }
+    ],
+    "intro": "Neon Row: Vance wants his money back. Steal the van near The Lockup.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 3,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "glass_mile",
+    "name": "Glass Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "moonlit_town",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "central_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mile_plaza"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_cop",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "central_station",
+      "name": "Central Station",
+      "tags": "concrete police station, blue lights, squad cars out front, steel doors",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "id": "mile_plaza",
+      "name": "Mile Plaza",
+      "tags": "wide wet plaza, glass towers, billboards, magenta and cyan reflections",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "neon_row"
+     },
+     {
+      "to": "palm_court"
+     }
+    ],
+    "intro": "Glass Mile: Squad Gunners patrol here. Pick up the cargo at Mile Plaza.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "palm_court",
+    "name": "Palm Court",
+    "biome": "suburbs",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "rosa_quill"
+     },
+     {
+      "beat": "landmark",
+      "ref": "rosas_house"
+     },
+     {
+      "beat": "landmark",
+      "ref": "palm_court_park"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_cop",
+      "weight": 1.5
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 2.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "rosas_house",
+      "name": "Rosa's House",
+      "tags": "small stucco house, drawn blinds, picket fence, dim porch light, parked sedan",
+      "poi": "hangout"
+     },
+     {
+      "id": "palm_court_park",
+      "name": "Palm Court Park",
+      "tags": "small park, tall palms, benches, lamp posts, pond, mailboxes nearby",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "neon_row"
+     },
+     {
+      "to": "glass_mile"
+     },
+     {
+      "to": "saltgate_docks"
+     }
+    ],
+    "intro": "Palm Court: Riot Officers guard these streets. Rosa Quill needs a ride.",
+    "district": {
+     "style": "residential",
+     "density": 2,
+     "traffic": 2,
+     "peds": 2,
+     "water": "lake",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "saltgate_docks",
+    "name": "Saltgate Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "night",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pier_nine"
+     },
+     {
+      "beat": "landmark",
+      "ref": "fuel_yard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "kane_gate"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dock_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "rooftop_marksman",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 1
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pier_nine",
+      "name": "Pier Nine",
+      "tags": "long wooden pier, rusted cranes, stacked containers, orange lamps",
+      "poi": "dock"
+     },
+     {
+      "id": "fuel_yard",
+      "name": "Fuel Yard",
+      "tags": "fenced yard, tanker trucks, fuel drums, red warning lights"
+     },
+     {
+      "id": "kane_gate",
+      "name": "Kane Gate",
+      "tags": "tall steel gate, guard booth, barbed wire, searchlights, warehouse behind",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "palm_court"
+     },
+     {
+      "to": "kane_warehouse"
+     }
+    ],
+    "intro": "Saltgate Docks: Dock Bruisers and Rooftop Marksmen hold the docks.",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 2,
+     "peds": 1,
+     "water": "coast",
+     "safe": false,
+     "turf": "kane_syndicate"
+    }
+   },
+   {
+    "id": "kane_warehouse",
+    "name": "Kane Warehouse",
+    "biome": "factory",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "marlow_kane"
+     },
+     {
+      "beat": "landmark",
+      "ref": "loading_floor"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "kane_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "marlow_kane"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "syndicate_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "dock_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "rooftop_marksman",
+      "weight": 1
+     }
+    ],
+    "boss": "marlow_kane",
+    "landmarks": [
+     {
+      "id": "loading_floor",
+      "name": "Loading Floor",
+      "tags": "concrete floor, forklifts, crate stacks, hanging work lamps, conveyor belts"
+     },
+     {
+      "id": "kane_office",
+      "name": "Kane Office",
+      "tags": "glass office, leather chair, wide desk, dark wood panels, harbor window"
+     }
+    ],
+    "connections": [
+     {
+      "to": "saltgate_docks"
+     }
+    ],
+    "intro": "Kane Warehouse: Marlow Kane waits upstairs with his guards."
+   }
+  ],
+  "start": "neon_row",
+  "quests": [
+   {
+    "id": "wheels_for_vance",
+    "title": "Steal the Van for Vance",
+    "desc": "Steal the Cargo Van parked next to The Lockup and drive it to Vance Motors. Vance pays you and gives you a Pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Cargo Van near The Lockup",
+      "objective": {
+       "type": "steal",
+       "ref": "cargo_van",
+       "to": "vance_motors",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "cargo_van",
+        "n": 1,
+        "at": "the_lockup",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Talk to Vance at Vance Motors",
+      "objective": {
+       "type": "talk",
+       "ref": "vance",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "vance",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "mile_plaza_cargo",
+    "title": "Cargo from Mile Plaza",
+    "desc": "Pick up cargo at Mile Plaza in Glass Mile, lose the police, and bring it to Vance Motors. Vance pays you and the Vance Crew trusts you more.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Mile Plaza in Glass Mile",
+      "objective": {
+       "type": "reach",
+       "ref": "mile_plaza",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Escape the Saltgate City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Drive to Vance Motors in Neon Row",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "vance_motors",
+       "n": 1
+      },
+      "then": [],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_for_vance",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 1
+      },
+      {
+       "faction": "saltgate_city_police",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "courier_chase",
+    "title": "Wreck the Courier Coupe",
+    "desc": "Chase the syndicate courier's Courier Coupe in Palm Court and wreck it. Vance pays you and you earn the Vance Crew's respect.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Palm Court Park",
+      "objective": {
+       "type": "reach",
+       "ref": "palm_court",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Catch the Courier Coupe before it reaches Rosa's House in Palm Court",
+      "objective": {
+       "type": "chase",
+       "ref": "courier_coupe",
+       "to": "rosas_house",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "courier_coupe",
+        "n": 1,
+        "at": "palm_court_park",
+        "text": "syndicate_guard"
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "target_escapes",
+        "ref": "courier_coupe",
+        "n": 0
+       },
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "mile_plaza_cargo",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "kane_syndicate",
+       "n": -2
+      },
+      {
+       "faction": "vance_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "get_rosa_out",
+    "title": "Get Rosa Quill Out Alive",
+    "desc": "Rosa Quill took the Kane Ledger and the syndicate wants her dead. Take her from Rosa's House to Vance Motors alive. This opens Saltgate Docks.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Take Rosa Quill to Vance Motors",
+      "objective": {
+       "type": "escort",
+       "ref": "rosa_quill",
+       "to": "vance_motors",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "rosa_quill",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "kane_ledger",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "docks_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "rosa_escort_done",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_quill",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "courier_chase",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "burn_fuel_trucks",
+    "title": "Blow Up 3 Fuel Trucks",
+    "desc": "Destroy 3 Fuel Trucks at Fuel Yard in Saltgate Docks before time runs out, then lose the police. Vance pays you and gives you the Dock Pass.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Fuel Yard in Saltgate Docks",
+      "objective": {
+       "type": "reach",
+       "ref": "fuel_yard",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Destroy 3 Fuel Trucks at Fuel Yard",
+      "objective": {
+       "type": "destroy",
+       "ref": "fuel_truck",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "fuel_truck",
+        "n": 3,
+        "at": "fuel_yard",
+        "text": ""
+       }
+      ],
+      "fail": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "dock_pass",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "get_rosa_out",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "kane_syndicate",
+       "n": -3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "ledger_choice",
+    "title": "Decide Who Gets the Ledger",
+    "desc": "Talk to Vance at Vance Motors about the Kane Ledger. Choose to give it to Rosa to leak or sell it to Vance for big cash.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Vance at Vance Motors about the Kane Ledger",
+      "objective": {
+       "type": "talk",
+       "ref": "vance",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "ledger_resolved",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "burn_fuel_trucks",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "kane_finale",
+    "title": "Take Down Marlow Kane",
+    "desc": "Use the Dock Pass at Kane Gate, fight through Kane Warehouse and defeat Marlow Kane in the Kane Office.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Kane Gate in Saltgate Docks",
+      "objective": {
+       "type": "reach",
+       "ref": "kane_gate",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Marlow Kane in Kane Office",
+      "objective": {
+       "type": "defeat",
+       "ref": "marlow_kane",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Marlow Kane in Kane Warehouse and broke the Kane Syndicate. Vance's debt is gone, and Nico drives out of Saltgate alive."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "ledger_choice",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "kane_syndicate",
+       "n": -3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "mile_sprint",
+    "title": "Mile Plaza Sprint",
+    "desc": "Race the Neon Streaker from Mile Plaza through 6 checkpoints to Central Station before time runs out. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to the Central Station in the Glass Mile",
+      "objective": {
+       "type": "race",
+       "ref": "mile_plaza",
+       "to": "central_station",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "neon_streaker",
+        "n": 1,
+        "at": "mile_plaza",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "mile_plaza",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_for_vance",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "pier_run",
+    "title": "Pier Nine Delivery",
+    "desc": "Drive a Cargo Van from Vance Motors to Pier Nine in Saltgate Docks before time runs out. Pays cash every run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive the Cargo Van to Pier Nine",
+      "objective": {
+       "type": "drive",
+       "ref": "heavy",
+       "to": "pier_nine",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "cargo_van",
+        "n": 1,
+        "at": "vance_motors",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "get_rosa_out",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "row_cleanup",
+    "title": "Clear Patrol Cops from Neon Row",
+    "desc": "Defeat 4 Patrol Cops who are leaning on Vance's block in Neon Row. Pays a little cash.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Patrol Cops in Neon Row",
+      "objective": {
+       "type": "defeat",
+       "ref": "patrol_cop",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "patrol_cop",
+        "n": 4,
+        "at": "ortega_pawn",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "tiny_ortega",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_for_vance",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "saltgate_city_police",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "vance_talk",
+    "starts": [
+     {
+      "node": "v_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "kane_finale",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "v_finale",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "ledger_choice",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "v_ledger",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "burn_fuel_trucks",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "v_fuel",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "get_rosa_out",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "v_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "v_first",
+      "who": "vance",
+      "text": "Steal the Cargo Van and drive it to the Vance Motors in Neon Row. Do it and I wipe your debt a little and give you a Pistol. Don't wreck it, kid.",
+      "emote": "neutral",
+      "next": "v_first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_first2",
+      "who": "vance",
+      "text": "The van is parked next to The Lockup. Hotwire it. Cops will notice, so lose them.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_cargo",
+      "who": "vance",
+      "text": "Reach the Mile Plaza in the Glass Mile. Grab the cargo, lose the 2 police stars, then bring it here. You get Cash. Business only.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_courier",
+      "who": "vance",
+      "text": "Reach Palm Court. Chase the syndicate courier's Courier Coupe and wreck it. You get Cash. It is a fast car, kid, so keep close.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_fuel",
+      "who": "vance",
+      "text": "Reach the Fuel Yard at the Saltgate Docks. Blow up 3 fuel trucks before time runs out, then lose the heat. You get Cash. Kane's men guard it.",
+      "emote": "worried",
+      "next": "v_fuel2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_fuel2",
+      "who": "vance",
+      "text": "I also have a Pier Nine Delivery: Drive to Pier Nine at the Saltgate Docks in a heavy truck. It pays Cash.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_ledger",
+      "who": "vance",
+      "text": "Talk to Vance at the Vance Motors about the Kane Ledger. Pick who gets it. Sell it to me for big Cash, or give it to Rosa.",
+      "emote": "thinking",
+      "next": "v_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_choice",
+      "who": "vance",
+      "text": "Your call, kid.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Sell the Ledger to Vance (big Cash, snipers stay at the finale)",
+        "next": "v_sold",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_sell_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Give it to Rosa to leak (no snipers at the finale, less Cash)",
+        "next": "v_leak",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_leak_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "v_sold",
+      "who": "vance",
+      "text": "Good. The Cash is yours. Next, reach the Kane Gate at the Saltgate Docks.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_leak",
+      "who": "vance",
+      "text": "Rosa gets it. Her leak will pull the snipers off Kane's roof. Next, reach the Kane Gate at the Saltgate Docks.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_finale",
+      "who": "vance",
+      "text": "Reach the Kane Gate at the Saltgate Docks. Use the Dock Pass and take down Marlow Kane. Then you are free and clear. Come back alive.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "v_done",
+      "who": "vance",
+      "text": "Kane is dead and my debt died with him. Drive for me any time, kid. The Cash is on me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "rosa_talk",
+    "starts": [
+     {
+      "node": "r_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "get_rosa_out",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "r_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "r_first",
+      "who": "rosa_quill",
+      "text": "Take Rosa Quill to the Vance Motors in Neon Row. Kane's men are hunting me. Get me there alive and you get Cash.",
+      "emote": "worried",
+      "next": "r_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_two",
+      "who": "rosa_quill",
+      "text": "I stole the Kane Ledger. Lose the police on the way. If I die, so does the proof.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_done",
+      "who": "rosa_quill",
+      "text": "I'm safe, driver. Decide what happens to the Kane Ledger with Vance at the Vance Motors.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ortega_talk",
+    "starts": [
+     {
+      "node": "o_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "row_cleanup",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "o_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "o_first",
+      "who": "tiny_ortega",
+      "text": "Defeat 4 Patrol Cops in Neon Row, friend. They scare off my customers. I pay you in Cash.",
+      "emote": "neutral",
+      "next": "o_shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "o_shop",
+      "who": "tiny_ortega",
+      "text": "I sell Medkits to heal you, Pistol Ammo, SMG Ammo and Smg Rounds for your guns, a Submachine Gun, a Kevlar Vest for armor, and Pipe Bombs. Pay in Cash.",
+      "emote": "neutral",
+      "next": "o_tip",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "o_tip",
+      "who": "tiny_ortega",
+      "text": "Riot Officers block shots from the front. Flank them, friend.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "o_repeat",
+      "who": "tiny_ortega",
+      "text": "Defeat 4 Patrol Cops in Neon Row. Buy a Medkit first if you are hurt, friend.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "kane_talk",
+    "starts": [
+     {
+      "node": "k_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "k_first",
+      "who": "marlow_kane",
+      "text": "Marlow Kane waits here in Kane Warehouse. Be ready, driver. My Syndicate Guards swing crowbars up close.",
+      "emote": "smug",
+      "next": "k_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "k_two",
+      "who": "marlow_kane",
+      "text": "The Riot Officers I own block shots from the front. Go around them, driver. Come to my office when you are done.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "law_first_heat",
+    "on": "wanted_changed",
+    "ref": "",
+    "n": 1,
+    "if": [
+     {
+      "test": "quest",
+      "ref": "mile_plaza_cargo",
+      "op": "inactive",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The police are after you. Break line of sight and leave the search circle, or pay Vance Motors to clear your heat."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "crew_aboard_warning",
+    "on": "quest_started",
+    "ref": "get_rosa_out",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Rosa rides with you. If she dies, the job fails."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "kane_enraged",
+    "on": "boss_phase",
+    "ref": "marlow_kane",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Kane is enraged. Dodge his beam and keep moving."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "rust_scooter",
+    "name": "Rust Scooter",
+    "kind": "bike",
+    "look": {
+     "tags": "rust-orange city scooter, dented fender, cracked headlight"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "neon_row",
+     "glass_mile",
+     "palm_court"
+    ],
+    "price": 1
+   },
+   {
+    "id": "city_sedan",
+    "name": "City Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "faded blue four-door sedan, dull paint, one mismatched door"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [],
+    "price": 2
+   },
+   {
+    "id": "neon_streaker",
+    "name": "Neon Streaker",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low black sports car with a magenta neon underglow"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "glass_mile",
+     "neon_row"
+    ],
+    "price": 4
+   },
+   {
+    "id": "cargo_van",
+    "name": "Cargo Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "boxy white delivery van, scratched side, rear door chained shut"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 4,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "neon_row",
+     "glass_mile",
+     "palm_court",
+     "saltgate_docks"
+    ],
+    "price": 3
+   },
+   {
+    "id": "squad_car",
+    "name": "Squad Car",
+    "kind": "car",
+    "look": {
+     "tags": "black and white patrol sedan, red and blue roof lights, push bar"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "courier_coupe",
+    "name": "Courier Coupe",
+    "kind": "fast_car",
+    "look": {
+     "tags": "dark green two-door coupe, tinted windows, gold trim"
+    },
+    "speed": 4,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "palm_court"
+    ],
+    "price": 0
+   },
+   {
+    "id": "fuel_truck",
+    "name": "Fuel Truck",
+    "kind": "heavy",
+    "look": {
+     "tags": "yellow tanker truck, round steel tank, red warning stripe"
+    },
+    "speed": 2,
+    "handling": 1,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "saltgate_docks"
+    ],
+    "price": 0
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "grey motor boat, open deck, bow spotlight"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "saltgate_docks",
+     "palm_court"
+    ],
+    "price": 3
+   }
+  ],
+  "factions": [
+   {
+    "id": "saltgate_city_police",
+    "name": "Saltgate City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_cop",
+     "squad_gunner",
+     "riot_officer",
+     "rooftop_marksman"
+    ],
+    "vehicles": [
+     "squad_car"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_cop",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_cop",
+      "vehicle": "squad_car"
+     },
+     {
+      "stars": 3,
+      "enemy": "squad_gunner",
+      "vehicle": "squad_car"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "squad_car"
+     },
+     {
+      "stars": 5,
+      "enemy": "rooftop_marksman",
+      "vehicle": "squad_car"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "kane_syndicate",
+    "name": "Kane Syndicate",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "syndicate_guard",
+     "dock_bruiser",
+     "rooftop_marksman"
+    ],
+    "vehicles": [
+     "courier_coupe",
+     "fuel_truck",
+     "cargo_van"
+    ],
+    "turf": [
+     "saltgate_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "vance_crew"
+    ]
+   },
+   {
+    "id": "vance_crew",
+    "name": "Vance Crew",
+    "kind": "crew",
+    "color": "#8a3ad8",
+    "members": [],
+    "vehicles": [
+     "city_sedan",
+     "neon_streaker"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "kane_syndicate"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "night_commuter",
+    "name": "Night Commuter",
+    "look": {
+     "tags": "grey coat, brief case, hurried walk"
+    },
+    "regions": []
+   },
+   {
+    "id": "neon_clubber",
+    "name": "Neon Clubber",
+    "look": {
+     "tags": "bright jacket, glowing bracelets, loose hair"
+    },
+    "regions": [
+     "neon_row",
+     "glass_mile"
+    ]
+   },
+   {
+    "id": "dock_worker",
+    "name": "Dock Worker",
+    "look": {
+     "tags": "orange vest, hard hat, heavy boots"
+    },
+    "regions": [
+     "saltgate_docks"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "the_lockup",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "saltgate_city_police",
+    "max": 5,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "rust_scooter",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "marlow_kane",
+   "n": 0,
+   "text": "You defeated Marlow Kane in Kane Warehouse and broke the Kane Syndicate. Vance's debt is gone, and Nico drives out of Saltgate alive."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Kane's gunmen cornered you in Kane Warehouse. Buy Medkits at Ortega Pawn, and keep moving between his shots instead of standing still."
+  },
+  "text": {
+   "goal": "Defeat Marlow Kane in Kane Warehouse to break the Kane Syndicate and clear Vance's debt.",
+   "intro": [
+    "Marlow Kane runs the harbor and half the police. Defeat him in Kane Warehouse to end his syndicate.",
+    "Start in Neon Row: talk to Vance at the Vance Motors.",
+    "Vance wants Kane gone, and he needs a driver who never gets caught."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Getaway Hour",
+   "tagline": "Drive getaways, steal cars for a garage boss, shake the police and topple the harbor syndicate.",
+   "tone": "Gritty, tense and neon-lit, with short hard-edged dialogue and real stakes.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are the best getaway driver in the city, the one who always gets the crew home.",
+   "loop": "Steal a ride, run a job across town, then shake the rising police heat; cash buys better guns and a faster car.",
+   "twist": "On key jobs your crew rides with you, and you must lose the police without letting them die.",
+   "twistMechanics": "Missions pair an escort stage with add_wanted begin actions and an escape stage, failing on npc_dies; the garage clears heat for cash.",
+   "player": {
+    "name": "Nico Reyes",
+    "concept": "A broke getaway driver who owes Vance for the last car he wrecked.",
+    "lookTags": "lean young man, black leather jacket, red driving gloves, white sneakers, car keys on a ring",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Fists",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later"
+    },
+    {
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, medkits and the fast car."
+    },
+    {
+     "name": "Pistol",
+     "kind": "weapon",
+     "purpose": "Reward for the first job from Vance."
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "purpose": "Sold at Ortega Pawn."
+    },
+    {
+     "name": "Medkit",
+     "kind": "heal",
+     "purpose": "Restores health right away."
+    },
+    {
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "purpose": "Armor upgrade sold at Ortega Pawn."
+    },
+    {
+     "name": "Kane Ledger",
+     "kind": "quest",
+     "purpose": "The syndicate's books; drives the choice."
+    },
+    {
+     "name": "Dock Pass",
+     "kind": "key",
+     "purpose": "Opens the gate to Kane Warehouse."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Vance",
+     "role": "main quest giver",
+     "concept": "Garage boss who pays fair, but secretly owes Marlow Kane and wants him gone.",
+     "region": "Neon Row"
+    },
+    {
+     "name": "Rosa Quill",
+     "role": "second giver",
+     "concept": "Syndicate bookkeeper who stole the Kane Ledger and needs a ride out alive.",
+     "region": "Palm Court"
+    },
+    {
+     "name": "Tiny Ortega",
+     "role": "shopkeeper",
+     "concept": "Huge, calm pawnbroker selling guns, vests and medkits, and warning about Riot Officers.",
+     "region": "Neon Row"
+    },
+    {
+     "name": "Marlow Kane",
+     "role": "final boss",
+     "concept": "Harbor syndicate head who owns half the cops and all the docks.",
+     "region": "Kane Warehouse"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Neon Row",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Teaches stealing cars, driving and losing one police star; home and shops.",
+     "gateIn": "",
+     "landmarks": [
+      "The Lockup",
+      "Vance Motors",
+      "Ortega Pawn"
+     ]
+    },
+    {
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Tests escaping two stars through busy traffic; race start at the plaza.",
+     "gateIn": "",
+     "landmarks": [
+      "Central Station",
+      "Mile Plaza"
+     ]
+    },
+    {
+     "name": "Palm Court",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Quiet streets for a car chase and Rosa's tense escort under fire.",
+     "gateIn": "",
+     "landmarks": [
+      "Rosa's House",
+      "Palm Court Park"
+     ]
+    },
+    {
+     "name": "Saltgate Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Syndicate turf: blow up fuel trucks under a timer, then escape.",
+     "gateIn": "Flag set by the escort job with Rosa.",
+     "landmarks": [
+      "Pier Nine",
+      "Fuel Yard",
+      "Kane Gate"
+     ]
+    },
+    {
+     "name": "Kane Warehouse",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight floor by floor through guards to Marlow Kane's office.",
+     "gateIn": "Dock Pass",
+     "landmarks": [
+      "Loading Floor",
+      "Kane Office"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Patrol Cop",
+     "archetype": "chaser",
+     "concept": "Blue-uniformed officer on foot who runs you down at one star.",
+     "region": "Neon Row"
+    },
+    {
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "concept": "Officer firing from cover beside a squad car at two stars.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Riot shield blocks your shots from the front; flank him.",
+     "region": "Palm Court"
+    },
+    {
+     "name": "Dock Bruiser",
+     "archetype": "charger",
+     "concept": "Syndicate heavy who shoulder-charges in a line after a clear windup.",
+     "region": "Saltgate Docks"
+    },
+    {
+     "name": "Rooftop Marksman",
+     "archetype": "sniper",
+     "concept": "Laser sight from a crane, then one hard rifle shot; keep moving.",
+     "region": "Saltgate Docks"
+    },
+    {
+     "name": "Syndicate Guard",
+     "archetype": "guard",
+     "concept": "Holds a post in the warehouse and swings a crowbar when you near.",
+     "region": "Kane Warehouse"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Marlow Kane",
+     "title": "King of Saltgate",
+     "concept": "The syndicate head defends his office with his own crew, testing guns, dodging and flanking.",
+     "phases": [
+      "aimed_burst, summon Syndicate Guards, sweep_melee",
+      "fan, dash_combo, shield_phase behind bodyguard pylons",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Kane Warehouse"
+    }
+   ],
+   "progression": "Job 1 gives the Pistol, job 4 sets the flag opening Saltgate Docks, job 5 gives the Dock Pass; cash buys gear.",
+   "beats": [
+    "Steal the parked van next to The Lockup and bring it to Vance.",
+    "Grab cargo at Mile Plaza, lose two police stars, deliver to Vance.",
+    "Chase the syndicate courier's car in Palm Court and wreck it.",
+    "Escort Rosa Quill from Rosa's House to Vance Motors alive.",
+    "Blow up 3 fuel trucks at Fuel Yard before time runs out, then escape.",
+    "Use the Dock Pass at Kane Gate and defeat Marlow Kane."
+   ],
+   "choice": "Give the Kane Ledger to Rosa to leak, removing finale snipers, or sell it to Vance for big cash.",
+   "checklist": [
+    {
+     "text": "You can steal parked and moving cars from the start.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "The city has at least four districts plus the Kane Warehouse.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Police Riot Officers block shots from the front and must be flanked.",
+     "check": "uses_archetype",
+     "ref": "shielded",
+     "n": 0
+    },
+    {
+     "text": "Marlow Kane fights in three phases at the top of Kane Warehouse.",
+     "check": "boss_min_phases",
+     "ref": "Marlow Kane",
+     "n": 3
+    },
+    {
+     "text": "Jobs make you lose the police by escaping your wanted level.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 0
+    },
+    {
+     "text": "You must choose to give the Kane Ledger to Rosa or sell it to Vance.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Ortega Pawn sells guns, vests and medkits for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Your crew rides with you. Lose the cops without losing them.",
+    "Vance Motors wipes your heat clean, for a price.",
+    "Riot Officers block from the front. Drive around them."
+   ],
+   "titleCard": "Nico in a red-gloved crouch beside a stolen car at night on Saltgate Docks, police lights flaring blue and red behind him, harbor cranes and Kane Warehouse glowing in neon fog."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Nico Reyes",
+    "lookTags": "lean young man, black leather jacket, red driving gloves, white sneakers, car keys on a ring",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "fists",
+    "secondary": "pistol",
+    "special": "pipe_bomb",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "fists",
+     "name": "Fists",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 4,
+     "range": 1,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "bare fists in red driving gloves, quick punch arc"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 3,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol",
+     "mag": 2,
+     "lookTags": "compact black semi-auto pistol, small yellow muzzle flash"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 8,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "smg_rounds",
+     "mag": 4,
+     "lookTags": "short dark submachine gun, long magazine, orange tracer rounds"
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "ammo": "pipe_bomb_pack",
+     "mag": 2,
+     "lookTags": "short steel pipe with taped ends and a red fuse, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "patrol_cop",
+     "name": "Patrol Cop",
+     "archetype": "chaser",
+     "lookTags": "police officer on foot, navy uniform, peaked cap, baton, badge",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "squad_gunner",
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "lookTags": "police officer with pistol, navy uniform, dark vest, crouched by squad car",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      },
+      {
+       "item": "medkit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "police in black armour and helmet, large clear riot shield, baton",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "medkit",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "dock_bruiser",
+     "name": "Dock Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge dockworker thug, grey hooded sweatshirt, scarred arms, chain wrapped on fist",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "rooftop_marksman",
+     "name": "Rooftop Marksman",
+     "archetype": "sniper",
+     "lookTags": "thin gunman in dark coat on a crane, long rifle, red laser sight",
+     "toughness": 2,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "medkit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "syndicate_guard",
+     "name": "Syndicate Guard",
+     "archetype": "guard",
+     "lookTags": "broad man in black suit and teal tie, steel crowbar, slicked hair",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "medkit",
+       "chance": 0.2
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "marlow_kane",
+     "name": "Marlow Kane",
+     "title": "King of Saltgate",
+     "lookTags": "heavy older man, white suit with gold cufflinks, silver pistol, grey beard, cigar",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "vance",
+     "name": "Vance",
+     "role": "Garage boss and main quest giver",
+     "lookTags": "broad middle-aged man, grease-stained grey coveralls, gold tooth, cigar, oil rag on shoulder",
+     "personality": "Fair, tired and calculating. Pays on time. Hides a debt to Marlow Kane and wants him gone.",
+     "voice": "Short, flat sentences with a smoker's rasp. Calls the player kid. Says business first, feelings never.",
+     "wants": "Get Marlow Kane removed so his debt dies with him, using Nico as the driver.",
+     "region": "neon_row",
+     "at": "vance_motors",
+     "shop": []
+    },
+    {
+     "id": "rosa_quill",
+     "name": "Rosa Quill",
+     "role": "Syndicate bookkeeper and second giver",
+     "lookTags": "slim woman, dark red trench coat, round glasses, hair in a tight bun, clutching a leather ledger bag",
+     "personality": "Sharp, scared and stubborn. Stole the Kane Ledger and will not stop moving until she is safe.",
+     "voice": "Fast, clipped and quiet, like she is watching the door. Uses numbers and names. Calls the player driver.",
+     "wants": "Get out of the city alive and make the Kane Ledger hurt Marlow Kane.",
+     "region": "palm_court",
+     "at": "rosas_house",
+     "shop": []
+    },
+    {
+     "id": "tiny_ortega",
+     "name": "Tiny Ortega",
+     "role": "Pawnbroker and shopkeeper",
+     "lookTags": "huge bald man, cardigan over a tight shirt, thick forearms, reading glasses on a chain, behind a steel counter",
+     "personality": "Calm, gentle and unshakable. Sells guns without judging. Respects anyone who pays and comes back alive.",
+     "voice": "Slow and soft, never raises his voice. Calls the player friend. Gives plain advice after each price.",
+     "wants": "Keep the Neon Row shop running and keep Riot Officers and Kane's crew away from his door.",
+     "region": "neon_row",
+     "at": "ortega_pawn",
+     "shop": [
+      {
+       "item": "medkit",
+       "price": 1
+      },
+      {
+       "item": "pistol_ammo",
+       "price": 1
+      },
+      {
+       "item": "submachine_gun",
+       "price": 3
+      },
+      {
+       "item": "smg_ammo",
+       "price": 2
+      },
+      {
+       "item": "kevlar_vest",
+       "price": 3
+      },
+      {
+       "item": "pipe_bomb_pack",
+       "price": 2
+      },
+      {
+       "item": "smg_rounds",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "marlow_kane",
+     "name": "Marlow Kane",
+     "role": "Harbor syndicate head and final boss",
+     "lookTags": "tall man in a pale suit, silver hair, gold rings, long dark coat, cane with a steel tip",
+     "personality": "Smooth, cold and proud. Believes he owns the harbor and the police. Never hurries.",
+     "voice": "Slow, polite menace. Speaks in full sentences and calls the player the driver.",
+     "wants": "Keep his docks and his books safe, and make an example of anyone who touches them.",
+     "region": "kane_warehouse",
+     "at": "kane_office",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "small roll of green bills tied with a red rubber band",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ammo",
+     "lookTags": "compact black semi-automatic pistol, matte finish",
+     "ref": "pistol",
+     "n": 2
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "short black submachine gun with a long magazine and folding stock",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "medkit",
+     "name": "Medkit",
+     "kind": "consumable",
+     "lookTags": "white box with a red cross and a small black handle",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "kevlar_vest",
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "lookTags": "dark grey body armour vest with straps and pouches",
+     "ref": "vest_armor",
+     "n": 0
+    },
+    {
+     "id": "kane_ledger",
+     "name": "Kane Ledger",
+     "kind": "quest",
+     "lookTags": "thick black leather ledger with a brass clasp and red edge pages",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "dock_pass",
+     "name": "Dock Pass",
+     "kind": "quest",
+     "lookTags": "laminated white card on a lanyard with a blue anchor stamp",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pistol_ammo",
+     "name": "Pistol Ammo",
+     "kind": "ammo",
+     "lookTags": "small cardboard box of brass pistol rounds",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "smg_ammo",
+     "name": "SMG Ammo",
+     "kind": "ammo",
+     "lookTags": "long steel magazine packed with brass rounds",
+     "ref": "submachine_gun",
+     "n": 3
+    },
+    {
+     "id": "pipe_bomb_pack",
+     "name": "Pipe Bombs",
+     "kind": "ammo",
+     "lookTags": "bundle of two taped grey pipes with short red fuses",
+     "ref": "pipe_bomb",
+     "n": 2
+    },
+    {
+     "id": "cargo_crate",
+     "name": "Cargo Crate",
+     "kind": "quest",
+     "lookTags": "small sealed wooden crate with black stencil marks and rope handles",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "smg_rounds",
+     "name": "Smg Rounds",
+     "kind": "ammo",
+     "lookTags": "smg rounds box",
+     "ref": "submachine_gun",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "vest_armor",
+     "name": "Kevlar Vest",
+     "desc": "You take less damage from every hit.",
+     "stat": "armor",
+     "amount": 15,
+     "maxStacks": 2
+    },
+    {
+     "id": "toughness",
+     "name": "Street Toughness",
+     "desc": "Your maximum health goes up.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "safehouse_lockup",
+     "type": "safehouse",
+     "name": "The Lockup Safehouse",
+     "lookTags": "steel roller door, cot, flickering red neon sign, stacked tires, concrete walls",
+     "region": "neon_row",
+     "at": "the_lockup",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "garage_vance",
+     "type": "garage",
+     "name": "Vance Motors Garage",
+     "lookTags": "open service bay, hydraulic lift, oil stains, orange sodium lamp, tool wall",
+     "region": "neon_row",
+     "at": "vance_motors",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sign_neon_row",
+     "type": "sign",
+     "name": "Neon Row Sign",
+     "lookTags": "wooden post, painted arrows, peeling paint, magenta neon edge",
+     "region": "neon_row",
+     "at": "ortega_pawn",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Vance Motors: take jobs here. Ortega Pawn: buy guns and medkits. Garage: pay cash to clear police stars.",
+     "hidden": false
+    },
+    {
+     "id": "storage_lockup",
+     "type": "storage",
+     "name": "Lockup Stash Box",
+     "lookTags": "dented steel footlocker, padlock, faded stencil, green paint",
+     "region": "neon_row",
+     "at": "the_lockup",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "safehouse_palm",
+     "type": "safehouse",
+     "name": "Rosa's Back Room",
+     "lookTags": "small bedroom, drawn blinds, desk lamp, suitcase, floral wallpaper",
+     "region": "palm_court",
+     "at": "rosas_house",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_truck_a",
+     "type": "breakable",
+     "name": "Fuel Truck A",
+     "lookTags": "red tanker truck, hazard stripes, round steel tank, dented cab",
+     "region": "saltgate_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_truck_b",
+     "type": "breakable",
+     "name": "Fuel Truck B",
+     "lookTags": "red tanker truck, hazard stripes, round steel tank, dented cab",
+     "region": "saltgate_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_truck_c",
+     "type": "breakable",
+     "name": "Fuel Truck C",
+     "lookTags": "red tanker truck, hazard stripes, round steel tank, dented cab",
+     "region": "saltgate_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "door_kane_gate",
+     "type": "door",
+     "name": "Kane Gate",
+     "lookTags": "tall steel gate, barbed wire top, yellow warning light, syndicate crest",
+     "region": "saltgate_docks",
+     "at": "kane_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "dock_pass",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "portal_kane_warehouse",
+     "type": "portal",
+     "name": "Kane Warehouse Entrance",
+     "lookTags": "steel side door, caged lamp, wet concrete step, red light",
+     "region": "saltgate_docks",
+     "at": "kane_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "dock_pass",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "kane_warehouse",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_loading",
+     "type": "checkpoint",
+     "name": "Loading Floor Cot",
+     "lookTags": "army cot, medkit crate, hanging work lamp, steel pallets",
+     "region": "kane_warehouse",
+     "at": "loading_floor",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "neon_row",
+     "name": "Neon Row",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_lockup"
+      },
+      {
+       "beat": "npc",
+       "ref": "vance"
+      },
+      {
+       "beat": "landmark",
+       "ref": "vance_motors"
+      },
+      {
+       "beat": "shop",
+       "ref": "tiny_ortega"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ortega_pawn"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "the_lockup",
+       "name": "The Lockup",
+       "tags": "fenced car lot, parked vans, sodium lamps, chain-link gate, red neon sign"
+      },
+      {
+       "id": "vance_motors",
+       "name": "Vance Motors",
+       "tags": "brick garage, roll-up doors, oil stains, cyan neon sign, tool racks"
+      },
+      {
+       "id": "ortega_pawn",
+       "name": "Ortega Pawn",
+       "tags": "narrow pawn shop, barred window, magenta neon sign, guns on wall"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "palm_court",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Vance wants his money back. Steal the van near The Lockup."
+    },
+    {
+     "id": "glass_mile",
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 3,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "central_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "mile_plaza"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "central_station",
+       "name": "Central Station",
+       "tags": "concrete police station, blue lights, squad cars out front, steel doors"
+      },
+      {
+       "id": "mile_plaza",
+       "name": "Mile Plaza",
+       "tags": "wide wet plaza, glass towers, billboards, magenta and cyan reflections"
+      }
+     ],
+     "connections": [
+      {
+       "to": "neon_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "palm_court",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Squad Gunners patrol here. Pick up the cargo at Mile Plaza."
+    },
+    {
+     "id": "palm_court",
+     "name": "Palm Court",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "rosa_quill"
+      },
+      {
+       "beat": "landmark",
+       "ref": "rosas_house"
+      },
+      {
+       "beat": "landmark",
+       "ref": "palm_court_park"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "rosas_house",
+       "name": "Rosa's House",
+       "tags": "small stucco house, drawn blinds, picket fence, dim porch light, parked sedan"
+      },
+      {
+       "id": "palm_court_park",
+       "name": "Palm Court Park",
+       "tags": "small park, tall palms, benches, lamp posts, pond, mailboxes nearby"
+      }
+     ],
+     "connections": [
+      {
+       "to": "neon_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "saltgate_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Riot Officers guard these streets. Rosa Quill needs a ride."
+    },
+    {
+     "id": "saltgate_docks",
+     "name": "Saltgate Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "night",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pier_nine"
+      },
+      {
+       "beat": "landmark",
+       "ref": "fuel_yard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "kane_gate"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pier_nine",
+       "name": "Pier Nine",
+       "tags": "long wooden pier, rusted cranes, stacked containers, orange lamps"
+      },
+      {
+       "id": "fuel_yard",
+       "name": "Fuel Yard",
+       "tags": "fenced yard, tanker trucks, fuel drums, red warning lights"
+      },
+      {
+       "id": "kane_gate",
+       "name": "Kane Gate",
+       "tags": "tall steel gate, guard booth, barbed wire, searchlights, warehouse behind"
+      }
+     ],
+     "connections": [
+      {
+       "to": "palm_court",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "kane_warehouse",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dock Bruisers and Rooftop Marksmen hold the docks."
+    },
+    {
+     "id": "kane_warehouse",
+     "name": "Kane Warehouse",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "marlow_kane"
+      },
+      {
+       "beat": "landmark",
+       "ref": "loading_floor"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "kane_office"
+      },
+      {
+       "beat": "boss",
+       "ref": "marlow_kane"
+      }
+     ],
+     "boss": "marlow_kane",
+     "landmarks": [
+      {
+       "id": "loading_floor",
+       "name": "Loading Floor",
+       "tags": "concrete floor, forklifts, crate stacks, hanging work lamps, conveyor belts"
+      },
+      {
+       "id": "kane_office",
+       "name": "Kane Office",
+       "tags": "glass office, leather chair, wide desk, dark wood panels, harbor window"
+      }
+     ],
+     "connections": [
+      {
+       "to": "saltgate_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Marlow Kane waits upstairs with his guards."
+    }
+   ],
+   "start": "neon_row",
+   "quests": [],
+   "rules": [
+    {
+     "id": "law_first_heat",
+     "on": "wanted_changed",
+     "ref": "",
+     "n": 1,
+     "if": [
+      {
+       "test": "quest",
+       "ref": "mile_plaza_cargo",
+       "op": "inactive",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The police are after you. Break line of sight and leave the search circle, or pay Vance Motors to clear your heat."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "crew_aboard_warning",
+     "on": "quest_started",
+     "ref": "get_rosa_out",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Rosa rides with you. If she dies, the job fails."
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_leak_consequence",
+     "on": "flag_set",
+     "ref": "chose_give_rosa",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "vance_crew",
+       "n": -1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Rosa leaks the Kane Ledger. Kane's snipers are gone from the finale."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_sold_consequence",
+     "on": "flag_set",
+     "ref": "chose_sell_vance",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 5,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Vance pays big cash for the Kane Ledger. Kane's snipers still watch the finale."
+      },
+      {
+       "do": "spawn_enemy",
+       "ref": "rooftop_marksman",
+       "n": 2,
+       "at": "kane_gate",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "kane_enraged",
+     "on": "boss_phase",
+     "ref": "marlow_kane",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Kane is enraged. Dodge his beam and keep moving."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "marlow_kane",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "vance_talk",
+     "npc": "vance",
+     "starts": [
+      {
+       "node": "v_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "kane_finale",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "v_finale",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "ledger_choice",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "v_ledger",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "burn_fuel_trucks",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "v_fuel",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "get_rosa_out",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "v_courier",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "mile_plaza_cargo",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "v_cargo",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wheels_for_vance",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "v_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "v_first",
+       "who": "vance",
+       "text": "Steal the Cargo Van and drive it to the Vance Motors in Neon Row. Do it and I wipe your debt a little and give you a Pistol. Don't wreck it, kid.",
+       "emote": "neutral",
+       "next": "v_first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_first2",
+       "who": "vance",
+       "text": "The van is parked next to The Lockup. Hotwire it. Cops will notice, so lose them.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_cargo",
+       "who": "vance",
+       "text": "Reach the Mile Plaza in the Glass Mile. Grab the cargo, lose the 2 police stars, then bring it here. You get Cash. Business only.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_courier",
+       "who": "vance",
+       "text": "Reach Palm Court. Chase the syndicate courier's Courier Coupe and wreck it. You get Cash. It is a fast car, kid, so keep close.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_fuel",
+       "who": "vance",
+       "text": "Reach the Fuel Yard at the Saltgate Docks. Blow up 3 fuel trucks before time runs out, then lose the heat. You get Cash. Kane's men guard it.",
+       "emote": "worried",
+       "next": "v_fuel2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_fuel2",
+       "who": "vance",
+       "text": "I also have a Pier Nine Delivery: Drive to Pier Nine at the Saltgate Docks in a heavy truck. It pays Cash.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_ledger",
+       "who": "vance",
+       "text": "Talk to Vance at the Vance Motors about the Kane Ledger. Pick who gets it. Sell it to me for big Cash, or give it to Rosa.",
+       "emote": "thinking",
+       "next": "v_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_choice",
+       "who": "vance",
+       "text": "Your call, kid.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Sell the Ledger to Vance (big Cash, snipers stay at the finale)",
+         "next": "v_sold",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_sell_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Give it to Rosa to leak (no snipers at the finale, less Cash)",
+         "next": "v_leak",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_leak_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "v_sold",
+       "who": "vance",
+       "text": "Good. The Cash is yours. Next, reach the Kane Gate at the Saltgate Docks.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_leak",
+       "who": "vance",
+       "text": "Rosa gets it. Her leak will pull the snipers off Kane's roof. Next, reach the Kane Gate at the Saltgate Docks.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_finale",
+       "who": "vance",
+       "text": "Reach the Kane Gate at the Saltgate Docks. Use the Dock Pass and take down Marlow Kane. Then you are free and clear. Come back alive.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "v_done",
+       "who": "vance",
+       "text": "Kane is dead and my debt died with him. Drive for me any time, kid. The Cash is on me.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "rosa_talk",
+     "npc": "rosa_quill",
+     "starts": [
+      {
+       "node": "r_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "get_rosa_out",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "r_first",
+       "who": "rosa_quill",
+       "text": "Take Rosa Quill to the Vance Motors in Neon Row. Kane's men are hunting me. Get me there alive and you get Cash.",
+       "emote": "worried",
+       "next": "r_two",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_two",
+       "who": "rosa_quill",
+       "text": "I stole the Kane Ledger. Lose the police on the way. If I die, so does the proof.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_done",
+       "who": "rosa_quill",
+       "text": "I'm safe, driver. Decide what happens to the Kane Ledger with Vance at the Vance Motors.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ortega_talk",
+     "npc": "tiny_ortega",
+     "starts": [
+      {
+       "node": "o_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "row_cleanup",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "o_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "o_first",
+       "who": "tiny_ortega",
+       "text": "Defeat 4 Patrol Cops in Neon Row, friend. They scare off my customers. I pay you in Cash.",
+       "emote": "neutral",
+       "next": "o_shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "o_shop",
+       "who": "tiny_ortega",
+       "text": "I sell Medkits to heal you, Pistol Ammo, SMG Ammo and Smg Rounds for your guns, a Submachine Gun, a Kevlar Vest for armor, and Pipe Bombs. Pay in Cash.",
+       "emote": "neutral",
+       "next": "o_tip",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "o_tip",
+       "who": "tiny_ortega",
+       "text": "Riot Officers block shots from the front. Flank them, friend.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "o_repeat",
+       "who": "tiny_ortega",
+       "text": "Defeat 4 Patrol Cops in Neon Row. Buy a Medkit first if you are hurt, friend.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "kane_talk",
+     "npc": "marlow_kane",
+     "starts": [
+      {
+       "node": "k_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "k_first",
+       "who": "marlow_kane",
+       "text": "Marlow Kane waits here in Kane Warehouse. Be ready, driver. My Syndicate Guards swing crowbars up close.",
+       "emote": "smug",
+       "next": "k_two",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "k_two",
+       "who": "marlow_kane",
+       "text": "The Riot Officers I own block shots from the front. Go around them, driver. Come to my office when you are done.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "marlow_kane",
+     "intro": "You took my docks and my books, Reyes. Now you're in my office. Dodge my shots and stay moving.",
+     "defeat": "Kane drops his gun. His crew is gone and the docks are free. Take the Cash and walk out.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "medkit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my gun hand. Sidestep the shots, then hit back.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "syndicate_guard"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Break my pylons to hurt me. Shoot them, not the walls.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "syndicate_guard"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The red beam sweeps slowly. Run around it and keep shooting.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "neon_row",
+     "enemies": [
+      {
+       "enemy": "patrol_cop",
+       "weight": 3,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glass_mile",
+     "enemies": [
+      {
+       "enemy": "patrol_cop",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 3,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "palm_court",
+     "enemies": [
+      {
+       "enemy": "patrol_cop",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 2.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "saltgate_docks",
+     "enemies": [
+      {
+       "enemy": "dock_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "rooftop_marksman",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 1,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "kane_warehouse",
+     "enemies": [
+      {
+       "enemy": "syndicate_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "dock_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "rooftop_marksman",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Marlow Kane in Kane Warehouse to break the Kane Syndicate and clear Vance's debt.",
+   "tagline": "Steal cars, run crime jobs, shake the police and take down the harbor syndicate.",
+   "synopsis": "You are Nico Reyes, a broke getaway driver who owes Vance for a car he wrecked. Steal rides, run jobs across the city, and lose police stars before the squad cars corner you. Spend Cash at Ortega Pawn on guns and a vest, then take the Kane Ledger to the final fight with Marlow Kane.",
+   "intro": [
+    "Marlow Kane runs the harbor and half the police. Defeat him in Kane Warehouse to end his syndicate.",
+    "Start in Neon Row: talk to Vance at the Vance Motors.",
+    "Vance wants Kane gone, and he needs a driver who never gets caught."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, medkits and vests at Ortega Pawn. Earn more from every job."
+    },
+    {
+     "id": "pistol",
+     "desc": "Reward for the first job from Vance. Shoots police and rivals from range."
+    },
+    {
+     "id": "submachine_gun",
+     "desc": "Fires fast bursts at close range. Sold at Ortega Pawn for Cash."
+    },
+    {
+     "id": "medkit",
+     "desc": "Restores health right away. Buy at Ortega Pawn when you are hurt."
+    },
+    {
+     "id": "kevlar_vest",
+     "desc": "Armor upgrade that soaks up hits. Sold at Ortega Pawn for Cash."
+    },
+    {
+     "id": "kane_ledger",
+     "desc": "The syndicate's books. Give it to Rosa to leak, or sell it to Vance for big Cash."
+    },
+    {
+     "id": "dock_pass",
+     "desc": "Opens the gate to Kane Warehouse at Kane Gate in Saltgate Docks."
+    },
+    {
+     "id": "pistol_ammo",
+     "desc": "Refills your Pistol. Buy at Ortega Pawn."
+    },
+    {
+     "id": "smg_ammo",
+     "desc": "Refills your Submachine Gun. Buy at Ortega Pawn."
+    },
+    {
+     "id": "pipe_bomb_pack",
+     "desc": "Pipe Bombs you throw at enemies and vehicles. Buy at Ortega Pawn."
+    },
+    {
+     "id": "cargo_crate",
+     "desc": "Cargo from Mile Plaza. Deliver it to Vance Motors in Neon Row."
+    },
+    {
+     "id": "smg_rounds",
+     "desc": "Submachine Gun rounds. Buy at Ortega Pawn."
+    }
+   ],
+   "winText": "You defeated Marlow Kane in Kane Warehouse and broke the Kane Syndicate. Vance's debt is gone, and Nico drives out of Saltgate alive.",
+   "loseText": "Kane's gunmen cornered you in Kane Warehouse. Buy Medkits at Ortega Pawn, and keep moving between his shots instead of standing still.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "mysterious",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "neon_row",
+     "palette": "neon_night"
+    },
+    {
+     "region": "glass_mile",
+     "palette": "moonlit_town"
+    },
+    {
+     "region": "palm_court",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "saltgate_docks",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "kane_warehouse",
+     "palette": "rust_works"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "the_lockup",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "law": "saltgate_city_police",
+    "maxStars": 5,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "rust_scooter",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Rust Scooter",
+      "kind": "bike"
+     },
+     {
+      "name": "City Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Neon Streaker",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Cargo Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Squad Car",
+      "kind": "car"
+     },
+     {
+      "name": "Courier Coupe",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Fuel Truck",
+      "kind": "heavy"
+     },
+     {
+      "name": "Harbor Launch",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Saltgate City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Kane Syndicate",
+      "kind": "gang"
+     },
+     {
+      "name": "Vance Crew",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "neon_row",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 3,
+      "peds": 3,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "glass_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "palm_court",
+      "style": "residential",
+      "density": 2,
+      "traffic": 2,
+      "peds": 2,
+      "water": "lake",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "saltgate_docks",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 2,
+      "peds": 1,
+      "water": "coast",
+      "safe": false,
+      "turf": "kane_syndicate"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "the_lockup",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "vance_motors",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "landmark": "ortega_pawn",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "landmark": "central_station",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "landmark": "mile_plaza",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "rosas_house",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "palm_court_park",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "pier_nine",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "fuel_yard",
+      "poi": "",
+      "interior": false
+     },
+     {
+      "landmark": "kane_gate",
+      "poi": "landmark",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "rust_scooter",
+      "name": "Rust Scooter",
+      "kind": "bike",
+      "lookTags": "rust-orange city scooter, dented fender, cracked headlight",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 2,
+      "price": 1,
+      "siren": false,
+      "regions": [
+       "neon_row",
+       "glass_mile",
+       "palm_court"
+      ]
+     },
+     {
+      "id": "city_sedan",
+      "name": "City Sedan",
+      "kind": "car",
+      "lookTags": "faded blue four-door sedan, dull paint, one mismatched door",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "neon_streaker",
+      "name": "Neon Streaker",
+      "kind": "fast_car",
+      "lookTags": "low black sports car with a magenta neon underglow",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "glass_mile",
+       "neon_row"
+      ]
+     },
+     {
+      "id": "cargo_van",
+      "name": "Cargo Van",
+      "kind": "heavy",
+      "lookTags": "boxy white delivery van, scratched side, rear door chained shut",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 4,
+      "traffic": 3,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "neon_row",
+       "glass_mile",
+       "palm_court",
+       "saltgate_docks"
+      ]
+     },
+     {
+      "id": "squad_car",
+      "name": "Squad Car",
+      "kind": "car",
+      "lookTags": "black and white patrol sedan, red and blue roof lights, push bar",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "courier_coupe",
+      "name": "Courier Coupe",
+      "kind": "fast_car",
+      "lookTags": "dark green two-door coupe, tinted windows, gold trim",
+      "speed": 4,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "palm_court"
+      ]
+     },
+     {
+      "id": "fuel_truck",
+      "name": "Fuel Truck",
+      "kind": "heavy",
+      "lookTags": "yellow tanker truck, round steel tank, red warning stripe",
+      "speed": 2,
+      "handling": 1,
+      "toughness": 5,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "saltgate_docks"
+      ]
+     },
+     {
+      "id": "harbor_launch",
+      "name": "Harbor Launch",
+      "kind": "boat",
+      "lookTags": "grey motor boat, open deck, bow spotlight",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "saltgate_docks",
+       "palm_court"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "saltgate_city_police",
+      "name": "Saltgate City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "patrol_cop",
+       "squad_gunner",
+       "riot_officer",
+       "rooftop_marksman"
+      ],
+      "vehicles": [
+       "squad_car"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "patrol_cop",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "patrol_cop",
+        "vehicle": "squad_car"
+       },
+       {
+        "stars": 3,
+        "enemy": "squad_gunner",
+        "vehicle": "squad_car"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_officer",
+        "vehicle": "squad_car"
+       },
+       {
+        "stars": 5,
+        "enemy": "rooftop_marksman",
+        "vehicle": "squad_car"
+       }
+      ]
+     },
+     {
+      "id": "kane_syndicate",
+      "name": "Kane Syndicate",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "syndicate_guard",
+       "dock_bruiser",
+       "rooftop_marksman"
+      ],
+      "vehicles": [
+       "courier_coupe",
+       "fuel_truck",
+       "cargo_van"
+      ],
+      "turf": [
+       "saltgate_docks"
+      ],
+      "rivals": [
+       "vance_crew"
+      ],
+      "allies": [
+       "marlow_kane"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "vance_crew",
+      "name": "Vance Crew",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "city_sedan",
+       "neon_streaker"
+      ],
+      "turf": [],
+      "rivals": [
+       "kane_syndicate"
+      ],
+      "allies": [
+       "vance",
+       "rosa_quill",
+       "tiny_ortega"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "night_commuter",
+      "name": "Night Commuter",
+      "lookTags": "grey coat, brief case, hurried walk",
+      "regions": []
+     },
+     {
+      "id": "neon_clubber",
+      "name": "Neon Clubber",
+      "lookTags": "bright jacket, glowing bracelets, loose hair",
+      "regions": [
+       "neon_row",
+       "glass_mile"
+      ]
+     },
+     {
+      "id": "dock_worker",
+      "name": "Dock Worker",
+      "lookTags": "orange vest, hard hat, heavy boots",
+      "regions": [
+       "saltgate_docks"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "pistol",
+      "mag": 2
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "smg_rounds",
+      "mag": 4
+     },
+     {
+      "weapon": "pipe_bomb",
+      "ammo": "pipe_bomb_pack",
+      "mag": 2
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "wheels_for_vance",
+      "title": "Steal the Van for Vance",
+      "desc": "Steal the Cargo Van parked next to The Lockup and drive it to Vance Motors. Vance pays you and gives you a Pistol.",
+      "kind": "story",
+      "giver": "vance",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Cargo Van near The Lockup",
+        "type": "steal",
+        "ref": "cargo_van",
+        "to": "vance_motors",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "cargo_van",
+         "n": 1,
+         "at": "the_lockup",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Vance at Vance Motors",
+        "type": "talk",
+        "ref": "vance",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "mile_plaza_cargo",
+      "title": "Cargo from Mile Plaza",
+      "desc": "Pick up cargo at Mile Plaza in Glass Mile, lose the police, and bring it to Vance Motors. Vance pays you and the Vance Crew trusts you more.",
+      "kind": "story",
+      "giver": "vance",
+      "at": "",
+      "requires": [
+       "wheels_for_vance"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 1
+       },
+       {
+        "faction": "saltgate_city_police",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Mile Plaza in Glass Mile",
+        "type": "reach",
+        "ref": "mile_plaza",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Saltgate City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Drive to Vance Motors in Neon Row",
+        "type": "drive",
+        "ref": "",
+        "to": "vance_motors",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "courier_chase",
+      "title": "Wreck the Courier Coupe",
+      "desc": "Chase the syndicate courier's Courier Coupe in Palm Court and wreck it. Vance pays you and you earn the Vance Crew's respect.",
+      "kind": "story",
+      "giver": "vance",
+      "at": "",
+      "requires": [
+       "mile_plaza_cargo"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "kane_syndicate",
+        "n": -2
+       },
+       {
+        "faction": "vance_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Palm Court Park",
+        "type": "reach",
+        "ref": "palm_court",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Wreck the Courier Coupe before Rosa's House",
+        "type": "chase",
+        "ref": "courier_coupe",
+        "to": "rosas_house",
+        "n": 1,
+        "timer": 3,
+        "fail": "target_escapes",
+        "failRef": "courier_coupe",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "courier_coupe",
+         "n": 1,
+         "at": "palm_court_park",
+         "text": "syndicate_guard"
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "get_rosa_out",
+      "title": "Get Rosa Quill Out Alive",
+      "desc": "Rosa Quill took the Kane Ledger and the syndicate wants her dead. Take her from Rosa's House to Vance Motors alive. This opens Saltgate Docks.",
+      "kind": "story",
+      "giver": "rosa_quill",
+      "at": "",
+      "requires": [
+       "courier_chase"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Take Rosa Quill to Vance Motors",
+        "type": "escort",
+        "ref": "rosa_quill",
+        "to": "vance_motors",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "rosa_quill",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Saltgate City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "kane_ledger",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "docks_open",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "rosa_escort_done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "burn_fuel_trucks",
+      "title": "Blow Up 3 Fuel Trucks",
+      "desc": "Destroy 3 Fuel Trucks at Fuel Yard in Saltgate Docks before time runs out, then lose the police. Vance pays you and gives you the Dock Pass.",
+      "kind": "story",
+      "giver": "vance",
+      "at": "",
+      "requires": [
+       "get_rosa_out"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "kane_syndicate",
+        "n": -3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Fuel Yard in Saltgate Docks",
+        "type": "reach",
+        "ref": "fuel_yard",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Destroy 3 Fuel Trucks at Fuel Yard",
+        "type": "destroy",
+        "ref": "fuel_truck",
+        "to": "",
+        "n": 3,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "fuel_truck",
+         "n": 3,
+         "at": "fuel_yard",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Saltgate City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 3,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "dock_pass",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "ledger_choice",
+      "title": "Decide Who Gets the Ledger",
+      "desc": "Talk to Vance at Vance Motors about the Kane Ledger. Choose to give it to Rosa to leak or sell it to Vance for big cash.",
+      "kind": "story",
+      "giver": "vance",
+      "at": "",
+      "requires": [
+       "burn_fuel_trucks"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Choose what to do with the Kane Ledger",
+        "type": "talk",
+        "ref": "vance",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "ledger_resolved",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "kane_finale",
+      "title": "Take Down Marlow Kane",
+      "desc": "Use the Dock Pass at Kane Gate, fight through Kane Warehouse and defeat Marlow Kane in the Kane Office.",
+      "kind": "finale",
+      "giver": "vance",
+      "at": "",
+      "requires": [
+       "ledger_choice"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "kane_syndicate",
+        "n": -3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Kane Gate in Saltgate Docks",
+        "type": "reach",
+        "ref": "kane_gate",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Marlow Kane in Kane Office",
+        "type": "defeat",
+        "ref": "marlow_kane",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "mile_sprint",
+      "title": "Mile Plaza Sprint",
+      "desc": "Race the Neon Streaker from Mile Plaza through 6 checkpoints to Central Station before time runs out. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "mile_plaza",
+      "requires": [
+       "wheels_for_vance"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race from Mile Plaza to Central Station",
+        "type": "race",
+        "ref": "mile_plaza",
+        "to": "central_station",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "neon_streaker",
+         "n": 1,
+         "at": "mile_plaza",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "pier_run",
+      "title": "Pier Nine Delivery",
+      "desc": "Drive a Cargo Van from Vance Motors to Pier Nine in Saltgate Docks before time runs out. Pays cash every run.",
+      "kind": "activity",
+      "giver": "vance",
+      "at": "",
+      "requires": [
+       "get_rosa_out"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Drive the Cargo Van to Pier Nine",
+        "type": "drive",
+        "ref": "heavy",
+        "to": "pier_nine",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "cargo_van",
+         "n": 1,
+         "at": "vance_motors",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "row_cleanup",
+      "title": "Clear Patrol Cops from Neon Row",
+      "desc": "Defeat 4 Patrol Cops who are leaning on Vance's block in Neon Row. Pays a little cash.",
+      "kind": "side",
+      "giver": "tiny_ortega",
+      "at": "",
+      "requires": [
+       "wheels_for_vance"
+      ],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "saltgate_city_police",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Patrol Cops in Neon Row",
+        "type": "defeat",
+        "ref": "patrol_cop",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "patrol_cop",
+         "n": 4,
+         "at": "ortega_pawn",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "textFixes": {
+   "quests{ledger_choice}.stages[0].text": "Talk to Vance at Vance Motors about the Kane Ledger"
+  }
+ },
+ "slots": {
+  "resolved": 167,
+  "generated": 0
+ },
+ "seconds": 162.4,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 9076,
+   "tokensOut": 825,
+   "cachedIn": 0,
+   "cacheWrite": 9006,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.5,
+   "stop": "end_turn",
+   "tokensIn": 30490,
+   "tokensOut": 3626,
+   "cachedIn": 0,
+   "cacheWrite": 30020,
+   "images": 0,
+   "usd": 0.2245
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 30122,
+   "tokensOut": 490,
+   "cachedIn": 0,
+   "cacheWrite": 27223,
+   "images": 0,
+   "usd": 0.1575
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.8,
+   "stop": "end_turn",
+   "tokensIn": 14141,
+   "tokensOut": 1141,
+   "cachedIn": 0,
+   "cacheWrite": 10692,
+   "images": 0,
+   "usd": 0.045
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.8,
+   "stop": "end_turn",
+   "tokensIn": 14601,
+   "tokensOut": 947,
+   "cachedIn": 0,
+   "cacheWrite": 11806,
+   "images": 0,
+   "usd": 0.0891
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 33459,
+   "tokensOut": 1586,
+   "cachedIn": 0,
+   "cacheWrite": 29559,
+   "images": 0,
+   "usd": 0.0976
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.1,
+   "stop": "end_turn",
+   "tokensIn": 32197,
+   "tokensOut": 1490,
+   "cachedIn": 0,
+   "cacheWrite": 28298,
+   "images": 0,
+   "usd": 0.0934
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.5,
+   "stop": "end_turn",
+   "tokensIn": 32821,
+   "tokensOut": 2116,
+   "cachedIn": 0,
+   "cacheWrite": 28884,
+   "images": 0,
+   "usd": 0.1012
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 32448,
+   "tokensOut": 1868,
+   "cachedIn": 0,
+   "cacheWrite": 28538,
+   "images": 0,
+   "usd": 0.0978
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.3,
+   "stop": "end_turn",
+   "tokensIn": 20133,
+   "tokensOut": 1662,
+   "cachedIn": 0,
+   "cacheWrite": 14938,
+   "images": 0,
+   "usd": 0.0644
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21,
+   "stop": "end_turn",
+   "tokensIn": 25304,
+   "tokensOut": 4056,
+   "cachedIn": 0,
+   "cacheWrite": 20101,
+   "images": 0,
+   "usd": 0.1012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 32089,
+   "tokensOut": 765,
+   "cachedIn": 0,
+   "cacheWrite": 24546,
+   "images": 0,
+   "usd": 0.0841
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.1,
+   "stop": "end_turn",
+   "tokensIn": 14858,
+   "tokensOut": 3470,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0032
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.3,
+   "stop": "end_turn",
+   "tokensIn": 19757,
+   "tokensOut": 3284,
+   "cachedIn": 0,
+   "cacheWrite": 11537,
+   "images": 0,
+   "usd": 0.0039
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.3,
+   "stop": "end_turn",
+   "tokensIn": 23307,
+   "tokensOut": 2642,
+   "cachedIn": 0,
+   "cacheWrite": 15037,
+   "images": 0,
+   "usd": 0.0806
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2,
+   "stop": "end_turn",
+   "tokensIn": 874,
+   "tokensOut": 189,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.5,
+   "stop": "end_turn",
+   "tokensIn": 12168,
+   "tokensOut": 55,
+   "cachedIn": 0,
+   "cacheWrite": 10257,
+   "images": 0,
+   "usd": 0.03
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.9,
+   "stop": "end_turn",
+   "tokensIn": 29518,
+   "tokensOut": 1244,
+   "cachedIn": 0,
+   "cacheWrite": 21071,
+   "images": 0,
+   "usd": 0.082
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 32329,
+   "tokensOut": 2114,
+   "cachedIn": 0,
+   "cacheWrite": 22426,
+   "images": 0,
+   "usd": 0.097
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 29508,
+   "tokensOut": 1377,
+   "cachedIn": 21071,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0328
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.1,
+   "stop": "end_turn",
+   "tokensIn": 32189,
+   "tokensOut": 2114,
+   "cachedIn": 22426,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0429
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 9449,
+   "tokensOut": 511,
+   "cachedIn": 0,
+   "cacheWrite": 825,
+   "images": 0,
+   "usd": 0.0012
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 54014,
+   "tokensOut": 8279,
+   "cachedIn": 0,
+   "cacheWrite": 21974,
+   "usd": 0.01,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75213,
+   "tokensOut": 5063,
+   "cachedIn": 0,
+   "cacheWrite": 69049,
+   "usd": 0.4712,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 14,
+   "tokensIn": 381611,
+   "tokensOut": 24230,
+   "cachedIn": 43497,
+   "cacheWrite": 254347,
+   "usd": 1.05,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (5 full runs, steps clean > seed > simplify > simplify)"
+ ],
+ "usd": 1.5313,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4863,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4865,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41328,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41330,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 47077,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 70157,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 70158,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 70158,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 86633,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 86633,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 90258,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 90946,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 102618,
+   "stage": "repair",
+   "status": "running",
+   "pct": 86,
+   "note": "Fixing 1 problems (round 2)"
+  },
+  {
+   "t": 112880,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 125914,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 133384,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 142150,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 149661,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 158621,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 162362,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 162362,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 162362,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

@@ -1,0 +1,6424 @@
+{
+ "prompt": "an open-world desert border town where you are a smuggler with a pickup truck, run contraband past the sheriff's patrols, buy guns from a scrapyard dealer and finally storm the cartel boss's ranch",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T23:09:11.823Z",
+ "intake": {
+  "ok": true,
+  "summary": "A smuggler in a pickup truck runs contraband through a desert border town, dodging sheriff patrols, buys weapons from a scrapyard dealer, and finally assaults the cartel boss's ranch.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "Should the desert run feel tense and gritty, or dusty and wry?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Tense and gritty",
+      "hint": "Pounding music, hard danger and a harsh border mood."
+     },
+     {
+      "id": "playful",
+      "label": "Dusty and wry",
+      "hint": "Bouncy music and bold colours with a wink at the crime."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet and shadowy",
+      "hint": "Fog-like dusk, hidden routes and secrets in the town."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "difficulty",
+    "text": "How hard should the sheriff's patrols hit you?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle patrols",
+      "hint": "Patrols lose interest fast and you get many second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Fair chase",
+      "hint": "A balanced wanted level that most players can handle."
+     },
+     {
+      "id": "tough",
+      "label": "Relentless patrols",
+      "hint": "Patrols chase hard and the ranch assault is a brutal fight."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9090,
+   "tokensOut": 747,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "guns",
+   "crime",
+   "police",
+   "drugs"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "violence",
+   "guns",
+   "crime",
+   "police",
+   "drugs"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Border Dust",
+  "view": "top",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 7,
+  "dialogueNodes": 18,
+  "rules": 4,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 42.4,
+  "brief_extras": 5.5,
+  "brief_open": 8,
+  "encounters": 8.5,
+  "skeleton_fighters": 9.9,
+  "skeleton_logic": 11.3,
+  "skeleton_people": 13,
+  "skeleton_regions": 13.4,
+  "skeleton": 13.4,
+  "sandbox": 9.2,
+  "missions": 19.9,
+  "open_parts": 19.9,
+  "rules": 5.6,
+  "tables": 12.7,
+  "asset_match": 13,
+  "narrative": 15.6,
+  "comprehension": 1.9,
+  "verify_static": 0.5,
+  "verify_full": 34.3,
+  "content_review": 2.7
+ },
+ "pipelineSeconds": 125.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [
+   "rule sold_stash_heat: waits on flag chose_sell_to_junk, which nothing sets; dropped",
+   "text template: quests[0].stages[0].text: stage line from its objective",
+   "text template: quests[4].stages[2].text: stage line from its objective",
+   "text template: quests[8].stages[0].text: stage line from its objective",
+   "text template: quests[1].stages[2].text: stage line from its objective",
+   "text template: quests[2].stages[1].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 6,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "open: the way from sierra_hills to cruz_ranch is open (no key gate ranch_key)",
+    "cut_story: mission catch_the_courier stage 2: no timer and no fail conditions; mission get_lalo_out stage 2: no timer and no fail conditions; story mission burn_the_stash cut; the chain goes around it",
+    "simplify: mission catch_the_courier stage 2: chase became a drive to lalos_shack; mission get_lalo_out stage 2: escort became a drive to water_tower",
+    "cut_story: story mission get_lalo_out cut; the chain goes around it"
+   ],
+   "codes": [
+    "dialogue.start_shadowed",
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.open_mission_failed",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_timeout",
+    "rule.never_fires",
+    "text.wordy"
+   ],
+   "runs": [
+    "first: 6.8s, playtests won/won/lost/softlock/won/won/softlock, fail: playtest.open_mission_failed Mission \"Catch the Courier\" (catch_the_courier, story, seed 1234) failed even after a retry, at San Polvo (open at x 82.5, y 63.5), while wo | playtest.open_mission_stuck Mission \"Get Lalo to the Water Tower\" (get_lalo_out, story, seed 1234) is stuck at Sierra Hills (open at x 162.6, y 93.8) on get_lalo_out st | playtest.open_mission_stuck Mission \"Storm the Cruz Ranch\" (storm_the_ranch, finale, seed 1234) is stuck at Rail Yard (open at x 196.4, y 149.7) on storm_the_ranch stag",
+    "seed: 5s, playtests won/won/won/softlock/softlock/won/softlock, fail: playtest.open_mission_stuck Mission \"Get Lalo to the Water Tower\" (get_lalo_out, story, seed 9153) is stuck at Rail Yard (open at x 102.3, y 125.8) on get_lalo_out stag | playtest.open_mission_stuck Mission \"Burn the Cartel Stash\" (burn_the_stash, story, seed 9153) is stuck at Sierra Hills (open at x 111.7, y 51.1) on burn_the_stash stag | playtest.open_mission_stuck Mission \"Storm the Cruz Ranch\" (storm_the_ranch, finale, seed 9153) is stuck at Sierra Hills (open at x 98.7, y 88.5) on storm_the_ranch sta",
+    "open: 7s, playtests won/won/lost/timeout/softlock/won/won, fail: playtest.open_mission_failed Mission \"Catch the Courier\" (catch_the_courier, story, seed 9153) failed even after a retry, at Coyote Flats (open at x 212.5, y 99.7), whil | playtest.open_mission_timeout Mission \"Get Lalo to the Water Tower\" (get_lalo_out, story, seed 9153) was not finished within 240s of play; the bot was at Rail Yard (open  | playtest.open_mission_stuck Mission \"Burn the Cartel Stash\" (burn_the_stash, story, seed 9153) is stuck at Sierra Hills (open at x 111.7, y 51.1) on burn_the_stash stag",
+    "cut_story: 5s, playtests won/won/softlock/timeout/won/won, fail: playtest.open_mission_stuck Mission \"Catch the Courier\" (catch_the_courier, story, seed 9153) is stuck at Coyote Flats (open at x 213.1, y 100.5) on catch_the_courier s | playtest.open_mission_timeout Mission \"Get Lalo to the Water Tower\" (get_lalo_out, story, seed 9153) was not finished within 240s of play; the bot was at Rail Yard (open ",
+    "simplify: 4.4s, playtests won/won/won/softlock/won/won, fail: playtest.open_mission_stuck Mission \"Get Lalo to the Water Tower\" (get_lalo_out, story, seed 9153) is stuck at Cruz Ranch (cruz_ranch at x 8.4, y 8.3) on get_lalo_out s",
+    "cut_story: 6s, playtests won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "open",
+    "cut_story",
+    "simplify",
+    "cut_story"
+   ],
+   "cut": [
+    "the way from sierra_hills to cruz_ranch is open (no key gate ranch_key)",
+    "mission catch_the_courier stage 2: no timer and no fail conditions",
+    "mission get_lalo_out stage 2: no timer and no fail conditions",
+    "story mission burn_the_stash cut; the chain goes around it",
+    "mission catch_the_courier stage 2: chase became a drive to lalos_shack",
+    "mission get_lalo_out stage 2: escort became a drive to water_tower",
+    "story mission get_lalo_out cut; the chain goes around it"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 5,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[1]",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.start_shadowed dialogues[3].starts[1]",
+   "flag.unused quests[1].rewards[0]",
+   "flag.unused dialogues[3].nodes[3].choices[0].do[0]",
+   "flag.unused dialogues[3].nodes[3].choices[1].do[0]",
+   "rule.never_fires rules[0]",
+   "rule.never_fires rules[1]",
+   "item.unobtainable items[5]",
+   "item.key_unused items[2]",
+   "text.wordy quests[2].stages[1].text"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_boss_min_phases_esteban_cruz",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_2",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_vehicle",
+    "pass": true,
+    "note": "1 vehicle item (need 1)"
+   },
+   {
+    "id": "c_min_quests_6",
+    "pass": true,
+    "note": "7 quests (need 6)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 3 problems before, 0 lines rewritten by the model, 1 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "changed to make every mission playable: the way from sierra_hills to cruz_ranch is open (no key gate ranch_key); mission catch_the_courier stage 2: no timer and no fail conditions; mission get_lalo_out stage 2: no timer and no fail conditions; story mission burn_the_stash cut; the chain goes around it; mission catch_the_courier stage 2: chase became a drive to lalos_shack; mission get_lalo_out stage 2: escort became a drive to water_tower; story mission get_lalo_out cut; the chain goes around it",
+  "playtested: 4 story missions and the finale won by the bot",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].stages[0].text",
+   "text.no_verb quests[4].stages[2].text",
+   "text.no_verb quests[8].stages[0].text"
+  ],
+  "issuesAfter": [
+   "text.wordy quests[2].stages[1].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Esteban Cruz in Cruz Ranch and end his hold on the border.",
+     "firstStep": "Talk to Rosa Vidal at Rosa's Cantina in San Polvo.",
+     "where": "Rosa's Cantina",
+     "confusing": "Rosa Vidal asks you to steal the Pickup Truck and drive it to Rosa's Cantina, yet the quest log is empty and the mission is called \"Wheels of Your Own\", so it is unclear whose truck it is and whether stealing it is the first job."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "cost": {
+  "usd": 0.541,
+  "tokensIn": 372079,
+  "tokensOut": 29891,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (6 full runs, steps seed > open > cut_story > simplify > cut_story)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Border Dust",
+   "tagline": "Run contraband past sheriff checkpoints, buy guns, then storm the Cruz Ranch.",
+   "synopsis": "You are Cole Ramos, a broke smuggler who knows every back road on the border. Haul loads through San Polvo, Coyote Flats and the Rail Yard, dodging the County Sheriff, then spend your Cash on bigger guns at Junk's Scrapyard. Burn the cartel stash in the Sierra Hills and storm Cruz Ranch to face Esteban Cruz.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Tense, gritty and dusty, with a lonely border edge and hard danger.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "police",
+    "drugs"
+   ]
+  },
+  "brief": {
+   "loop": "Drive loads across the desert, dodge or outrun sheriff patrols, and spend each payday at the Scrapyard on bigger guns.",
+   "fantasy": "You are a desert smuggler who knows every back road and owes nobody.",
+   "twist": "Carrying Contraband turns the highway hot: every Sheriff Checkpoint adds a star, so you choose the open road or the dangerous back wash.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The world is a desert border town with at least four open districts plus the ranch.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_boss_min_phases_esteban_cruz",
+     "text": "You fight Esteban Cruz at the Cruz Ranch in three phases.",
+     "check": "boss_min_phases",
+     "ref": "esteban_cruz",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_2",
+     "text": "Junk's Scrapyard sells guns, ammo and Body Armor for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You can shoot guns, including the Revolver.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_vehicle",
+     "text": "You drive your own Pickup Truck, taken back from the Impound Lot.",
+     "check": "has_item_kind",
+     "ref": "vehicle",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "Five story missions plus a finale lead from San Polvo to the ranch.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "At Stash Camp you choose to burn the stash or sell it to Junk.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "tense",
+    "explore": "tense",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Cole Ramos",
+   "look": {
+    "tags": "lean man, sun-faded denim jacket, dusty cowboy hat, red bandana, revolver on hip",
+    "asset": "chr_m_driver"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "fists",
+   "secondary": "revolver",
+   "special": "dynamite",
+   "items": [
+    {
+     "item": "cash",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "fists",
+    "name": "Fists",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "bare scarred knuckles, quick punch arc, dust puff",
+     "asset": "wpn_baseball_bat"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 1,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "revolver",
+    "name": "Revolver",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "six-shot steel revolver, wood grip, small yellow bullet tracer",
+     "asset": "wpn_revolver"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "revolver_ammo",
+    "mag": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "compact black submachine gun, long magazine, bright muzzle flash",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_magazines",
+    "mag": 4
+   },
+   {
+    "id": "dynamite",
+    "name": "Dynamite",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "red dynamite bundle, twine wrap, short sparking fuse",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 5,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "deputy",
+    "name": "Deputy",
+    "archetype": "chaser",
+    "look": {
+     "tags": "officer in tan shirt, brown hat, badge, baton, dusty boots",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "bandages",
+      "chance": 0.15
+     },
+     {
+      "item": "cash",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "county_sheriff"
+   },
+   {
+    "id": "cartel_gunman",
+    "name": "Cartel Gunman",
+    "archetype": "shooter",
+    "look": {
+     "tags": "gunman in white truck cap, black vest, pistol, stubble",
+     "asset": "enm_m_gang_shooter"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "bandages",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "cruz_cartel"
+   },
+   {
+    "id": "riot_deputy",
+    "name": "Riot Deputy",
+    "archetype": "shielded",
+    "look": {
+     "tags": "deputy in dark armor, clear riot shield, helmet, short baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "bandages",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "county_sheriff"
+   },
+   {
+    "id": "cartel_bruiser",
+    "name": "Cartel Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge bald brawler, sleeveless red shirt, gold chain, tattooed arms",
+     "asset": "enm_m_biker"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "bandages",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "cruz_cartel"
+   },
+   {
+    "id": "hill_sniper",
+    "name": "Hill Sniper",
+    "archetype": "sniper",
+    "look": {
+     "tags": "rifleman in tan poncho, wide hat, long rifle, red laser sight",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     }
+    ],
+    "behavior": "",
+    "faction": "county_sheriff"
+   },
+   {
+    "id": "ranch_guard",
+    "name": "Ranch Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "guard in black shirt, leather vest, machete, dark sunglasses",
+     "asset": "enm_desert_bandit"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "bandages",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "cruz_cartel"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "esteban_cruz",
+    "name": "Esteban Cruz",
+    "title": "King of the Border",
+    "look": {
+     "tags": "broad man, white suit stained with dust, gold teeth, black hat, machete",
+     "scale": 1.5,
+     "asset": "bos_scarab_king"
+    },
+    "toughness": 3,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "cartel_gunman"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My men shoot where you stand. Keep moving sideways to dodge the volley!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": "cartel_gunman"
+       }
+      ],
+      "bark": "I hide behind my pylons. Shoot all 3 pylons to break my shield!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I am done playing. Stay clear of the red beam, then hit me while I reload!"
+     }
+    ],
+    "intro": "You ran my border, Cole Ramos. Now you die in my Courtyard. Watch my machete: step back when I swing it wide.",
+    "defeat": "Cruz falls and his men drop their guns. The border is free. Go home, Cole.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "bandages",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "rosa_vidal",
+    "name": "Rosa Vidal",
+    "role": "Main quest giver. Runs the cantina and sends you on loads.",
+    "look": {
+     "tags": "woman in her forties, black braid, white apron over red blouse, silver cross necklace, tired eyes",
+     "asset": "npc_innkeeper"
+    },
+    "bible": {
+     "personality": "Hard and practical. Pays on time. Hides a grudge against Cruz for her dead brother.",
+     "voice": "Short flat sentences. Calls the player 'Ramos'. Gives the job first, then one dry comment.",
+     "wants": "Cruz dead and her debt to him paid off, without her name on it."
+    },
+    "dialogue": "rosa_vidal_talk",
+    "shop": [],
+    "region": "san_polvo",
+    "at": "rosas_cantina",
+    "faction": "rosas_runners"
+   },
+   {
+    "id": "junk_mendez",
+    "name": "Junk Mendez",
+    "role": "Scrapyard dealer. Sells guns, ammo, dynamite and armor.",
+    "look": {
+     "tags": "heavy man, greasy overalls, welding goggles on forehead, gold tooth, wrench in belt",
+     "asset": "npc_mechanic"
+    },
+    "bible": {
+     "personality": "Cheerful, greedy, sells to anyone. Knows which enemies hit hard.",
+     "voice": "Talks fast with a laugh. Calls the player 'amigo'. States the price and the use of each item.",
+     "wants": "Cash, and a steady stream of customers who survive to come back."
+    },
+    "dialogue": "junk_mendez_talk",
+    "shop": [
+     {
+      "item": "revolver_ammo",
+      "price": 20
+     },
+     {
+      "item": "bandages",
+      "price": 20
+     },
+     {
+      "item": "submachine_gun",
+      "price": 150
+     },
+     {
+      "item": "smg_ammo",
+      "price": 60
+     },
+     {
+      "item": "dynamite_crate",
+      "price": 60
+     },
+     {
+      "item": "body_armor",
+      "price": 150
+     },
+     {
+      "item": "smg_magazines",
+      "price": 20
+     }
+    ],
+    "region": "san_polvo",
+    "at": "junks_scrapyard",
+    "faction": "rosas_runners"
+   },
+   {
+    "id": "sheriff_hale",
+    "name": "Sheriff Hale",
+    "role": "Rival lawman. Runs the Sheriff Station and takes cartel",
+    "look": {
+     "tags": "gaunt man in his fifties, tan uniform, silver star badge, gray mustache, mirrored sunglasses",
+     "asset": "chr_m_arms_dealer"
+    },
+    "bible": {
+     "personality": "Tired and bitter. Takes cartel money and hates being reminded of it.",
+     "voice": "Slow and dry. Calls the player 'smuggler'. Warns before he threatens.",
+     "wants": "Quiet streets and his cartel payments, with no trouble at the Rail Yard."
+    },
+    "dialogue": "sheriff_hale_talk",
+    "shop": [],
+    "region": "rail_yard",
+    "at": "sheriff_station",
+    "faction": "county_sheriff"
+   },
+   {
+    "id": "lalo",
+    "name": "Lalo",
+    "role": "Second giver. Cartel bookkeeper who knows the way into the",
+    "look": {
+     "tags": "thin man, rumpled white shirt, thick glasses, ledger under arm, sweat-stained collar",
+     "asset": "chr_m_clerk"
+    },
+    "bible": {
+     "personality": "Scared and honest. Will do what it takes to live.",
+     "voice": "Quick, nervous, full sentences. Calls the player 'señor Ramos'. Says what he needs and why.",
+     "wants": "To get out of the cartel alive. He trades the ranch route for safe escort."
+    },
+    "dialogue": "lalo_talk",
+    "shop": [],
+    "region": "coyote_flats",
+    "at": "lalos_shack",
+    "faction": "cruz_cartel"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "folded green bills with a rubber band, worn and dusty",
+     "asset": "itm_banknote_stack"
+    },
+    "desc": "Buys guns, ammo and Body Armor from Junk Mendez at Junk's Scrapyard in San Polvo.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "contraband",
+    "name": "Contraband",
+    "kind": "quest",
+    "look": {
+     "tags": "taped brown duffel bag, heavy, stamped with a faded red cross",
+     "asset": "itm_cash_satchel"
+    },
+    "desc": "Cargo to deliver to the Buyer's Warehouse. Each Sheriff Checkpoint you pass with it adds a wanted star.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ranch_key",
+    "name": "Ranch Key",
+    "kind": "key",
+    "look": {
+     "tags": "large iron key with a bull skull tag, rusted brass bow",
+     "asset": "itm_boss_key"
+    },
+    "desc": "Opens the gate of Cruz Ranch. Pick it up in the Sierra Hills at the stash.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "body_armor",
+    "name": "Body Armor",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark canvas vest with steel plates, worn straps",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Permanent armor upgrade. Buy it from Junk Mendez at Junk's Scrapyard for Cash.",
+    "ref": "armor_plate",
+    "n": 0
+   },
+   {
+    "id": "bandages",
+    "name": "Bandages",
+    "kind": "consumable",
+    "look": {
+     "tags": "roll of white gauze with a red tin box",
+     "asset": "itm_bandage_roll"
+    },
+    "desc": "Restores health when you pick it up. Found in the wash cache in Coyote Flats.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "pickup_truck",
+    "name": "Pickup Truck",
+    "kind": "vehicle",
+    "look": {
+     "tags": "dented rust-red pickup truck, cracked windshield, dusty tires, flatbed",
+     "asset": "itm_car_keys_red"
+    },
+    "desc": "Your own truck, taken back from the Impound Lot. Hotwire it to drive.",
+    "ref": "pickup_truck",
+    "n": 0
+   },
+   {
+    "id": "revolver",
+    "name": "Revolver",
+    "kind": "weapon",
+    "look": {
+     "tags": "six-shot revolver, worn wooden grip, blued steel barrel",
+     "asset": "itm_wooden_sword_2"
+    },
+    "desc": "Your first gun. Shoot enemies from range. Rosa gives it to you.",
+    "ref": "revolver",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black submachine gun, long magazine, scuffed steel",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Fires fast bursts at range. Buy it from Junk Mendez at Junk's Scrapyard.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "revolver_ammo",
+    "name": "Revolver Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass revolver cartridges",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Revolver Rounds. Refill your Revolver. Buy them from Junk Mendez at Junk's Scrapyard.",
+    "ref": "revolver",
+    "n": 3
+   },
+   {
+    "id": "smg_ammo",
+    "name": "SMG Magazine",
+    "kind": "ammo",
+    "look": {
+     "tags": "steel box magazine packed with brass rounds",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "SMG Magazine. Refills your Submachine Gun. Buy it from Junk Mendez at Junk's Scrapyard.",
+    "ref": "submachine_gun",
+    "n": 3
+   },
+   {
+    "id": "dynamite_crate",
+    "name": "Dynamite",
+    "kind": "consumable",
+    "look": {
+     "tags": "bundle of three red sticks tied with twine and a short fuse",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Dynamite. Throw it to blast a group of enemies. Buy it from Junk Mendez at Junk's Scrapyard.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "smg_magazines",
+    "name": "SMG Magazines",
+    "kind": "ammo",
+    "look": {
+     "tags": "smg magazines box",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "SMG Magazines. Refill your Submachine Gun. Buy them from Junk Mendez at Junk's Scrapyard.",
+    "ref": "submachine_gun",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "armor_plate",
+    "name": "Body Armor",
+    "desc": "You take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "safehouse_main",
+    "type": "safehouse",
+    "name": "Your Safehouse",
+    "look": {
+     "tags": "small adobe shack, flat roof, faded blue door, mattress on a rusty cot",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "san_polvo",
+    "at": "your_safehouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_bed",
+    "type": "bed",
+    "name": "Cot",
+    "look": {
+     "tags": "narrow iron cot, grey wool blanket, dusty floor",
+     "asset": "prop_hospital_bed"
+    },
+    "region": "san_polvo",
+    "at": "your_safehouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_storage",
+    "type": "storage",
+    "name": "Stash Crate",
+    "look": {
+     "tags": "battered wooden crate, rope handles, stenciled black letters",
+     "asset": "prop_storage_crate"
+    },
+    "region": "san_polvo",
+    "at": "your_safehouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "scrapyard_garage",
+    "type": "garage",
+    "name": "Junk's Garage",
+    "look": {
+     "tags": "corrugated tin shed, stacked tires, hanging chains, oil-stained sand",
+     "asset": "prop_garage"
+    },
+    "region": "san_polvo",
+    "at": "junks_scrapyard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cantina_sign",
+    "type": "sign",
+    "name": "Cantina Sign",
+    "look": {
+     "tags": "hand-painted wooden board, red letters, bullet holes, hanging from iron hooks",
+     "asset": "prop_village_notice_board"
+    },
+    "region": "san_polvo",
+    "at": "rosas_cantina",
+    "item": "",
+    "flag": "",
+    "text": "Rosa's Cantina. Talk to Rosa Vidal for work. Junk's Scrapyard sells guns and armor.",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_sign",
+    "type": "sign",
+    "name": "Checkpoint Sign",
+    "look": {
+     "tags": "white metal sign, red STOP letters, bent post, striped barrier arm",
+     "asset": "obj_sign_wood"
+    },
+    "region": "coyote_flats",
+    "at": "sheriff_checkpoint",
+    "item": "",
+    "flag": "",
+    "text": "Sheriff Checkpoint. Carrying Contraband adds a star here. The Dry Wash skips it but has cartel gunmen.",
+    "hidden": false
+   },
+   {
+    "id": "wash_cache",
+    "type": "chest",
+    "name": "Wash Cache",
+    "look": {
+     "tags": "dented green ammo box, half buried in sand, rusted latch",
+     "asset": "obj_chest_wood"
+    },
+    "region": "coyote_flats",
+    "at": "dry_wash",
+    "item": "bandages",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "relay_box_a",
+    "type": "breakable",
+    "name": "Stash Barrel A",
+    "look": {
+     "tags": "rusty oil drum, yellow paint stripe, tarp-wrapped bundles on top",
+     "asset": "obj_breakable_wood"
+    },
+    "region": "sierra_hills",
+    "at": "stash_camp",
+    "item": "cash",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "relay_box_b",
+    "type": "breakable",
+    "name": "Stash Barrel B",
+    "look": {
+     "tags": "rusty oil drum, yellow paint stripe, tarp-wrapped bundles on top",
+     "asset": "obj_breakable_wood"
+    },
+    "region": "sierra_hills",
+    "at": "stash_camp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stash_key_pickup",
+    "type": "pickup",
+    "name": "Ranch Key",
+    "look": {
+     "tags": "heavy brass key, red cord, tagged with a bull skull",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "sierra_hills",
+    "at": "stash_camp",
+    "item": "ranch_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ranch_gate_door",
+    "type": "door",
+    "name": "Ranch Gate",
+    "look": {
+     "tags": "tall iron gate, black bars, bull skull emblem, heavy padlock",
+     "asset": "obj_door_wood"
+    },
+    "region": "sierra_hills",
+    "at": "ranch_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ranch_portal",
+    "type": "portal",
+    "name": "Ranch Entrance",
+    "look": {
+     "tags": "adobe archway, iron gate swung open, torches either side",
+     "asset": "obj_portal_wood"
+    },
+    "region": "sierra_hills",
+    "at": "ranch_gate",
+    "item": "",
+    "flag": "",
+    "text": "cruz_ranch",
+    "hidden": false
+   },
+   {
+    "id": "ranch_rest",
+    "type": "checkpoint",
+    "name": "Bunkhouse Cot",
+    "look": {
+     "tags": "army cot, lantern on a crate, stacked ammo boxes",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "cruz_ranch",
+    "at": "bunkhouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "san_polvo",
+    "name": "San Polvo",
+    "biome": "village",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "your_safehouse"
+     },
+     {
+      "beat": "npc",
+      "ref": "rosa_vidal"
+     },
+     {
+      "beat": "landmark",
+      "ref": "rosas_cantina"
+     },
+     {
+      "beat": "shop",
+      "ref": "junk_mendez"
+     },
+     {
+      "beat": "landmark",
+      "ref": "junks_scrapyard"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "deputy",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "your_safehouse",
+      "name": "Your Safehouse",
+      "tags": "small adobe shack, faded blue door, tin roof, old mattress, pickup parked outside",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "rosas_cantina",
+      "name": "Rosa's Cantina",
+      "tags": "low adobe bar, red neon sign, wooden porch, hanging lanterns, dusty barstools",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "junks_scrapyard",
+      "name": "Junk's Scrapyard",
+      "tags": "fenced yard, stacked car wrecks, rusty gun rack, corrugated shed, tire piles",
+      "poi": "armory"
+     }
+    ],
+    "connections": [
+     {
+      "to": "coyote_flats"
+     }
+    ],
+    "intro": "San Polvo: Rosa Vidal at the Cantina has a job for you.",
+    "district": {
+     "style": "village",
+     "density": 2,
+     "traffic": 2,
+     "peds": 2,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "coyote_flats",
+    "name": "Coyote Flats",
+    "biome": "desert",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "desert_gold",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sheriff_checkpoint"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dry_wash"
+     },
+     {
+      "beat": "npc",
+      "ref": "lalo"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lalos_shack"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "deputy",
+      "weight": 2,
+      "when": "day"
+     },
+     {
+      "enemy": "cartel_gunman",
+      "weight": 3
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sheriff_checkpoint",
+      "name": "Sheriff Checkpoint",
+      "tags": "striped barrier, two patrol cars, sandbags, watch booth, flashing red lights",
+      "poi": "landmark"
+     },
+     {
+      "id": "dry_wash",
+      "name": "Dry Wash",
+      "tags": "dry riverbed, cracked sand, boulders, dead brush, narrow rocky banks",
+      "poi": "race_start"
+     },
+     {
+      "id": "lalos_shack",
+      "name": "Lalo's Shack",
+      "tags": "leaning plank shack, rusted water tank, dim lamp, stacked paper boxes",
+      "poi": "hangout"
+     }
+    ],
+    "connections": [
+     {
+      "to": "san_polvo"
+     },
+     {
+      "to": "rail_yard"
+     }
+    ],
+    "intro": "Coyote Flats: Cartel Gunmen ambush drivers in the Dry Wash.",
+    "district": {
+     "style": "wasteland",
+     "density": 1,
+     "traffic": 2,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "rail_yard",
+    "name": "Rail Yard",
+    "biome": "factory",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "rust_works",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "sheriff_hale"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sheriff_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "water_tower"
+     },
+     {
+      "beat": "landmark",
+      "ref": "buyers_warehouse"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "deputy",
+      "weight": 2
+     },
+     {
+      "enemy": "riot_deputy",
+      "weight": 2.5
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "cartel_gunman",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sheriff_station",
+      "name": "Sheriff Station",
+      "tags": "squat brick station, barred windows, patrol cars, star sign, flag pole",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "id": "water_tower",
+      "name": "Water Tower",
+      "tags": "tall rusted tank on steel legs, ladder, painted peeling letters",
+      "poi": "tower"
+     },
+     {
+      "id": "buyers_warehouse",
+      "name": "Buyer's Warehouse",
+      "tags": "long metal warehouse, loading dock, boxcars, sodium lamps, steel shutters",
+      "poi": "garage",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "coyote_flats"
+     },
+     {
+      "to": "sierra_hills"
+     }
+    ],
+    "intro": "Rail Yard: Riot Deputies and Cartel Bruisers patrol the depot.",
+    "district": {
+     "style": "industrial",
+     "density": 3,
+     "traffic": 3,
+     "peds": 2,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "sierra_hills",
+    "name": "Sierra Hills",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "frost_moon",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "stash_camp"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lookout_rock"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ranch_gate"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "hill_sniper",
+      "weight": 2.5
+     },
+     {
+      "enemy": "cartel_gunman",
+      "weight": 3
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "riot_deputy",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "stash_camp",
+      "name": "Stash Camp",
+      "tags": "canvas tents, crates of packed bundles, campfire ring, parked white trucks",
+      "poi": "camp"
+     },
+     {
+      "id": "lookout_rock",
+      "name": "Lookout Rock",
+      "tags": "tall red rock spire, sniper nest of sandbags, wooden ladder",
+      "poi": "tower"
+     },
+     {
+      "id": "ranch_gate",
+      "name": "Ranch Gate",
+      "tags": "iron gate, stone pillars, barbed wire fence, floodlights, guard shack",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rail_yard"
+     },
+     {
+      "to": "cruz_ranch"
+     }
+    ],
+    "waves": {
+     "count": 4,
+     "seconds": 30
+    },
+    "intro": "Sierra Hills: Hill Snipers watch the trails. Burn the stash at Stash Camp.",
+    "district": {
+     "style": "highlands",
+     "density": 1,
+     "traffic": 1,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": "cruz_cartel"
+    }
+   },
+   {
+    "id": "cruz_ranch",
+    "name": "Cruz Ranch",
+    "biome": "desert",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bunkhouse"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "courtyard"
+     },
+     {
+      "beat": "boss",
+      "ref": "esteban_cruz"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ranch_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "cartel_gunman",
+      "weight": 2
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 1.5
+     }
+    ],
+    "boss": "esteban_cruz",
+    "landmarks": [
+     {
+      "id": "bunkhouse",
+      "name": "Bunkhouse",
+      "tags": "long adobe barracks, rows of bunks, gun racks, hanging bulbs"
+     },
+     {
+      "id": "courtyard",
+      "name": "Courtyard",
+      "tags": "walled dirt yard, dry fountain, tiled arches, torches, three stone pylons"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sierra_hills"
+     }
+    ],
+    "intro": "Cruz Ranch: Ranch Guards hold the doors. Esteban Cruz waits in the Courtyard."
+   }
+  ],
+  "start": "san_polvo",
+  "quests": [
+   {
+    "id": "wheels_of_your_own",
+    "title": "Wheels of Your Own",
+    "desc": "Hotwire your Pickup Truck and drive it to Rosa's Cantina in San Polvo. Rosa pays you and gives you a Revolver.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Pickup Truck and drive it to Rosa's Cantina in San Polvo",
+      "objective": {
+       "type": "steal",
+       "ref": "pickup_truck",
+       "to": "rosas_cantina",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "pickup_truck",
+        "n": 1,
+        "at": "your_safehouse",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Talk to Rosa Vidal at Rosa's Cantina",
+      "objective": {
+       "type": "talk",
+       "ref": "rosa_vidal",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "revolver",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_vehicle",
+      "ref": "pickup_truck",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_vidal",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "rosas_runners",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "run_the_checkpoint",
+    "title": "Run the Checkpoint",
+    "desc": "Take Contraband from San Polvo to the Buyer's Warehouse in Rail Yard. The Sheriff Checkpoint adds a star, so lose the law after. Rosa pays you.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Take the Contraband from Rosa's Cantina",
+      "objective": {
+       "type": "collect",
+       "ref": "contraband",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "contraband",
+        "n": 1,
+        "at": "rosas_cantina",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Drive to the Buyer's Warehouse in Rail Yard",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "buyers_warehouse",
+       "n": 1
+      },
+      "then": [],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the County Sheriff",
+      "objective": {
+       "type": "escape",
+       "ref": "county_sheriff",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "rail_yard_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_vidal",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "county_sheriff",
+       "n": -1
+      },
+      {
+       "faction": "rosas_runners",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "catch_the_courier",
+    "title": "Catch the Courier",
+    "desc": "A courier stole Rosa's money. Chase his Dusty Sedan across Coyote Flats and wreck it before it reaches Lalo's Shack. Rosa lets you keep the cash.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Coyote Flats Sheriff Checkpoint",
+      "objective": {
+       "type": "reach",
+       "ref": "sheriff_checkpoint",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Drive to Lalo's Shack in the Coyote Flats",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "lalos_shack",
+       "n": 1
+      },
+      "then": [],
+      "begin": [],
+      "fail": []
+     },
+     {
+      "text": "Talk to Lalo at Lalo's Shack",
+      "objective": {
+       "type": "talk",
+       "ref": "lalo",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "bandages",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_vidal",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "run_the_checkpoint",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "rosas_runners",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "gear_up_for_the_ranch",
+    "title": "Gear Up at the Scrapyard",
+    "desc": "Shoot your way to Junk's Scrapyard with the Hill Snipers behind you gone. Pick up supplies from Junk Mendez before the Ranch.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to Junk's Scrapyard in San Polvo",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "junks_scrapyard",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Junk Mendez at Junk's Scrapyard",
+      "objective": {
+       "type": "talk",
+       "ref": "junk_mendez",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "dynamite_crate",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "junk_mendez",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "catch_the_courier",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "storm_the_ranch",
+    "title": "Storm the Cruz Ranch",
+    "desc": "Open the Ranch Gate with the Ranch Key and defeat Esteban Cruz in the Courtyard.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Courtyard at Cruz Ranch",
+      "objective": {
+       "type": "reach",
+       "ref": "courtyard",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Esteban Cruz in the Courtyard",
+      "objective": {
+       "type": "defeat",
+       "ref": "esteban_cruz",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "rosa_vidal",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "gear_up_for_the_ranch",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "rosas_runners",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "dry_wash_run",
+    "title": "Dry Wash Run",
+    "desc": "Drive from Rosa's Cantina to Lalo's Shack before time runs out. Pays cash every run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to Lalo's Shack in Coyote Flats",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "lalos_shack",
+       "n": 1
+      },
+      "then": [],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "rosas_cantina",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "rosas_runners",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "deputy_brawl",
+    "title": "Deputy Brawl",
+    "desc": "Defeat 4 Deputies near the Sheriff Station in Rail Yard. Pays cash, but the sheriff remembers.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Deputys in San Polvo",
+      "objective": {
+       "type": "defeat",
+       "ref": "deputy",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "deputy",
+        "n": 4,
+        "at": "sheriff_station",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "sheriff_station",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "county_sheriff",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "rosa_vidal_talk",
+    "starts": [
+     {
+      "node": "r_storm",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "gear_up_for_the_ranch",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "r_courier_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "catch_the_courier",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "r_courier",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "run_the_checkpoint",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "r_run_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "run_the_checkpoint",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "r_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "r_first",
+      "who": "rosa_vidal",
+      "text": "Ramos, steal the Pickup Truck and drive it to Rosa's Cantina in San Polvo. You get your truck back and a Revolver. Cruz owns half this town.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_run",
+      "who": "rosa_vidal",
+      "text": "Ramos, find the Contraband and run it to the Buyer's Warehouse. You get Cash. Every Sheriff Checkpoint adds a star. The Dry Wash skips them.",
+      "emote": "neutral",
+      "next": "r_run2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_run2",
+      "who": "rosa_vidal",
+      "text": "The Dry Wash has Cartel Gunmen. Pick your poison.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_run_active",
+      "who": "rosa_vidal",
+      "text": "Find the Contraband, then get it to the Buyer's Warehouse in the Rail Yard. Lose the sheriff after.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_courier",
+      "who": "rosa_vidal",
+      "text": "Ramos, reach the Sheriff Checkpoint in the Coyote Flats. A courier stole my money. Chase him down and you get Cash. Don't let him reach Lalo's Shack.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_courier_active",
+      "who": "rosa_vidal",
+      "text": "Reach the Sheriff Checkpoint in the Coyote Flats, then chase the courier in the Dusty Sedan. Get my money back.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_storm",
+      "who": "rosa_vidal",
+      "text": "Ramos, reach the Courtyard in Cruz Ranch. Use the Ranch Key on the gate in Sierra Hills and kill Esteban Cruz. Leave my name out of it.",
+      "emote": "angry",
+      "next": "r_storm2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_storm2",
+      "who": "rosa_vidal",
+      "text": "He killed my brother. Make it count.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "junk_mendez_talk",
+    "starts": [
+     {
+      "node": "j_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "gear_up_for_the_ranch",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "j_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "j_first",
+      "who": "junk_mendez",
+      "text": "Amigo, drive to Junk's Scrapyard in San Polvo and gear up for the ranch. I give you a fair price on anything. I sell to everyone.",
+      "emote": "happy",
+      "next": "j_shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "j_shop",
+      "who": "junk_mendez",
+      "text": "Revolver Rounds and SMG Magazines feed your guns. Bandages heal you. Dynamite blasts crowds. Body Armor makes you tougher. The Submachine Gun fires fast.",
+      "emote": "happy",
+      "next": "j_warn",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "j_warn",
+      "who": "junk_mendez",
+      "text": "Cartel Bruisers hit hardest. Dodge their rush and they hit a wall. Come back alive, amigo.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "j_repeat",
+      "who": "junk_mendez",
+      "text": "Amigo, drive to Junk's Scrapyard and buy what you need. Dynamite and Body Armor help most against Cruz.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "sheriff_hale_talk",
+    "starts": [
+     {
+      "node": "h_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_hale",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "h_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "h_first",
+      "who": "sheriff_hale",
+      "text": "Head on to the Sierra Hills next, smuggler. Keep trouble out of my Rail Yard. Don't ask where my money comes from.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_hale",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "h_repeat",
+      "who": "sheriff_hale",
+      "text": "Head on to the Sierra Hills, smuggler. I won't say it twice. Leave the Rail Yard quiet.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "lalo_talk",
+    "starts": [
+     {
+      "node": "l_stash",
+      "if": []
+     },
+     {
+      "node": "l_escort_active",
+      "if": []
+     },
+     {
+      "node": "l_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "l_first",
+      "who": "lalo",
+      "text": "Señor Ramos, defeat 3 Cartel Gunmen near my shack. Then take me to the Water Tower in the Rail Yard. I'll show you the way into the ranch.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_escort_active",
+      "who": "lalo",
+      "text": "Señor Ramos, defeat 3 Cartel Gunmen, then walk me to the Water Tower. Please keep me alive.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_stash",
+      "who": "lalo",
+      "text": "Señor Ramos, reach the Stash Camp in the Sierra Hills and burn the stash. You get the Ranch Key. Watch for Hill Snipers; a red laser warns you.",
+      "emote": "worried",
+      "next": "l_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_choice",
+      "who": "lalo",
+      "text": "At the camp you can burn the stash or sell it. What do you tell me?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Burn it for Rosa (the cartel loses its stash)",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_burn_stash",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Sell it to Junk (big Cash, but Sheriff Hale adds two stars)",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_sell_stash",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "checkpoint_hot_load",
+    "on": "enter_landmark",
+    "ref": "sheriff_checkpoint",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "contraband",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "add_wanted",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Sheriff Checkpoint found your Contraband. Lose the deputies."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "dry_wash_ambush",
+    "on": "enter_landmark",
+    "ref": "dry_wash",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "contraband",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "spawn_enemy",
+      "ref": "cartel_gunman",
+      "n": 2,
+      "at": "dry_wash",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "No checkpoint here, but Cartel Gunmen are waiting. Take cover."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "cruz_shield_phase",
+    "on": "boss_phase",
+    "ref": "esteban_cruz",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Cruz is shielded. Shoot his 3 pylons to break it."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "cruz_enrage_phase",
+    "on": "boss_phase",
+    "ref": "esteban_cruz",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Cruz is enraged. His shots come faster. Keep moving."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "pickup_truck",
+    "name": "Pickup Truck",
+    "kind": "car",
+    "look": {
+     "tags": "dusty faded-blue pickup, dented tailgate, rusty bull bar"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "san_polvo"
+    ],
+    "price": 0
+   },
+   {
+    "id": "dusty_sedan",
+    "name": "Dusty Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "tan four-door sedan, sun-cracked paint, cloudy rear window"
+    },
+    "speed": 2,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [
+     "san_polvo",
+     "coyote_flats",
+     "rail_yard"
+    ],
+    "price": 2
+   },
+   {
+    "id": "dirt_bike",
+    "name": "Dirt Bike",
+    "kind": "bike",
+    "look": {
+     "tags": "mud-brown dirt bike, knobby tyres, bent handlebar"
+    },
+    "speed": 3,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "san_polvo",
+     "coyote_flats"
+    ],
+    "price": 2
+   },
+   {
+    "id": "desert_racer",
+    "name": "Desert Racer",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low orange sand buggy, open roll cage, white number on the door"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "coyote_flats",
+     "rail_yard"
+    ],
+    "price": 4
+   },
+   {
+    "id": "cartel_hauler",
+    "name": "Cartel Hauler",
+    "kind": "heavy",
+    "look": {
+     "tags": "white box truck, black steel grille, bullet-scarred side"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "coyote_flats",
+     "rail_yard",
+     "sierra_hills"
+    ],
+    "price": 0
+   },
+   {
+    "id": "sheriff_cruiser",
+    "name": "Sheriff Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "tan and white cruiser, red and blue roof lights, star on the door"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "county_sheriff",
+    "name": "County Sheriff",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "deputy",
+     "riot_deputy",
+     "hill_sniper"
+    ],
+    "vehicles": [
+     "sheriff_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "deputy",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "deputy",
+      "vehicle": "sheriff_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "riot_deputy",
+      "vehicle": "sheriff_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "hill_sniper",
+      "vehicle": "sheriff_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "cruz_cartel",
+    "name": "Cruz Cartel",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "cartel_gunman",
+     "cartel_bruiser",
+     "hill_sniper",
+     "ranch_guard"
+    ],
+    "vehicles": [
+     "cartel_hauler"
+    ],
+    "turf": [
+     "sierra_hills"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "rosas_runners"
+    ]
+   },
+   {
+    "id": "rosas_runners",
+    "name": "Rosa's Runners",
+    "kind": "crew",
+    "color": "#8a3ad8",
+    "members": [],
+    "vehicles": [
+     "pickup_truck",
+     "dirt_bike"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "cruz_cartel"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "ped_farmhand",
+    "name": "Farmhand",
+    "look": {
+     "tags": "straw hat, faded work shirt, dusty boots"
+    },
+    "regions": [
+     "san_polvo"
+    ]
+   },
+   {
+    "id": "ped_trader",
+    "name": "Trader",
+    "look": {
+     "tags": "wide brown hat, canvas apron, carrying a crate"
+    },
+    "regions": []
+   },
+   {
+    "id": "ped_railman",
+    "name": "Rail Worker",
+    "look": {
+     "tags": "orange vest, grey overalls, hard hat"
+    },
+    "regions": [
+     "rail_yard"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "your_safehouse",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 17,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "county_sheriff",
+    "max": 4,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "esteban_cruz",
+   "n": 0,
+   "text": "You defeated Esteban Cruz in Cruz Ranch. The border trade is yours, and you owe nobody."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Esteban Cruz cut you down with his gunfire and machete. Dodge his aimed bursts and hit his 3 pylons when his shield drops, then try again."
+  },
+  "text": {
+   "goal": "Defeat Esteban Cruz in Cruz Ranch and end his hold on the border.",
+   "intro": [
+    "Esteban Cruz owns the sheriff and the border trade. Defeat Esteban Cruz in Cruz Ranch to end him.",
+    "Start in San Polvo. Talk to Rosa Vidal at Rosa's Cantina. She has your first job.",
+    "Your debt to Cruz is due, and the road is watched."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Border Dust",
+   "tagline": "Run contraband past sheriff checkpoints in your pickup, buy guns, then storm the Cruz Ranch.",
+   "tone": "Tense, gritty and dusty, with a lonely border edge and hard danger.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are a desert smuggler who knows every back road and owes nobody.",
+   "loop": "Drive loads across the desert, dodge or outrun sheriff patrols, and spend each payday at the Scrapyard on bigger guns.",
+   "twist": "Carrying Contraband turns the highway hot: every Sheriff Checkpoint adds a star, so you choose the open road or the dangerous back wash.",
+   "twistMechanics": "Rule enter_landmark sheriff_checkpoint with has_item contraband ge 1 adds_wanted 1; the Dry Wash route skips checkpoints but spawns cartel_gunman ambushes.",
+   "player": {
+    "name": "Cole Ramos",
+    "concept": "A broke smuggler who needs one last big run to clear an old debt.",
+    "lookTags": "lean man, sun-faded denim jacket, dusty cowboy hat, red bandana, revolver on hip",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Fists",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Revolver",
+     "kind": "ranged_shot",
+     "role": "secondary, from the first mission"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later, bought at the Scrapyard"
+    },
+    {
+     "name": "Dynamite",
+     "kind": "thrown_bomb",
+     "role": "special, bought at the Scrapyard"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, ammo and armor from Junk."
+    },
+    {
+     "name": "Contraband",
+     "kind": "quest",
+     "purpose": "Cargo to deliver; makes checkpoints add a star."
+    },
+    {
+     "name": "Ranch Key",
+     "kind": "key",
+     "purpose": "Opens the gate of the Cruz Ranch."
+    },
+    {
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "purpose": "Permanent armor upgrade sold at the Scrapyard."
+    },
+    {
+     "name": "Bandages",
+     "kind": "heal",
+     "purpose": "Restores health on pickup."
+    },
+    {
+     "name": "Pickup Truck",
+     "kind": "vehicle",
+     "purpose": "Your own truck, taken back from the Impound Lot."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Rosa Vidal",
+     "role": "main quest giver",
+     "concept": "Cantina owner who runs loads to pay off Cruz; secretly wants him dead for her brother.",
+     "region": "San Polvo"
+    },
+    {
+     "name": "Junk Mendez",
+     "role": "shopkeeper",
+     "concept": "Scrapyard gun dealer who sells to anyone and warns you which enemies hit hardest.",
+     "region": "San Polvo"
+    },
+    {
+     "name": "Sheriff Hale",
+     "role": "rival",
+     "concept": "Tired lawman at the Sheriff Station who takes cartel money but hates being told so.",
+     "region": "Rail Yard"
+    },
+    {
+     "name": "Lalo",
+     "role": "second giver",
+     "concept": "Scared cartel bookkeeper who knows the way into the Cruz Ranch and wants out alive.",
+     "region": "Coyote Flats"
+    }
+   ],
+   "regions": [
+    {
+     "name": "San Polvo",
+     "biome": "village",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Safe home town: take a mission, hotwire your truck back, feel one wanted star.",
+     "gateIn": "",
+     "landmarks": [
+      "Your Safehouse",
+      "Rosa's Cantina",
+      "Junk's Scrapyard"
+     ]
+    },
+    {
+     "name": "Coyote Flats",
+     "biome": "desert",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Open desert highway: checkpoint or back road, the twist's first real choice.",
+     "gateIn": "",
+     "landmarks": [
+      "Sheriff Checkpoint",
+      "Dry Wash",
+      "Lalo's Shack"
+     ]
+    },
+    {
+     "name": "Rail Yard",
+     "biome": "factory",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Busy depot and law base: chases through trains and warehouses, heavy deputy pressure.",
+     "gateIn": "",
+     "landmarks": [
+      "Sheriff Station",
+      "Water Tower",
+      "Buyer's Warehouse"
+     ]
+    },
+    {
+     "name": "Sierra Hills",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Cartel country: burn stashes on a timer under sniper fire.",
+     "gateIn": "flag lalo_safe from the escort mission",
+     "landmarks": [
+      "Stash Camp",
+      "Lookout Rock",
+      "Ranch Gate"
+     ]
+    },
+    {
+     "name": "Cruz Ranch",
+     "biome": "desert",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Storm the ranch room by room, then face Cruz in his courtyard.",
+     "gateIn": "key Ranch Key",
+     "landmarks": [
+      "Bunkhouse",
+      "Courtyard"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Deputy",
+     "archetype": "chaser",
+     "concept": "Tan-shirted officer who sprints at you with a baton once you have a star.",
+     "region": "San Polvo"
+    },
+    {
+     "name": "Cartel Gunman",
+     "archetype": "shooter",
+     "concept": "Gunman in a white truck cap who hangs back and fires aimed pistol shots.",
+     "region": "Coyote Flats"
+    },
+    {
+     "name": "Riot Deputy",
+     "archetype": "shielded",
+     "concept": "Deputy with a riot shield at three stars; flank him or hit after his swing.",
+     "region": "Rail Yard"
+    },
+    {
+     "name": "Cartel Bruiser",
+     "archetype": "charger",
+     "concept": "Big brawler who winds up and rushes; dodge so he hits a wall.",
+     "region": "Rail Yard"
+    },
+    {
+     "name": "Hill Sniper",
+     "archetype": "sniper",
+     "concept": "Rifleman on high rocks; a red laser warns before his shot.",
+     "region": "Sierra Hills"
+    },
+    {
+     "name": "Ranch Guard",
+     "archetype": "guard",
+     "concept": "Armed guard holding a door post inside the ranch.",
+     "region": "Cruz Ranch"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Esteban Cruz",
+     "title": "King of the Border",
+     "concept": "The cartel boss who owns the sheriff; fight tests dodging gunfire, crowds and shields.",
+     "phases": [
+      "aimed_burst, summon Cartel Gunmen, sweep_melee with his machete",
+      "fan, dash_combo, shield_phase until you shoot his 3 pylons",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Cruz Ranch"
+    }
+   ],
+   "progression": "Missions give the Revolver, your truck and flags that open Sierra Hills and the Ranch; Cash buys guns and Body Armor.",
+   "beats": [
+    "Hotwire your Pickup Truck out of the Impound Lot; Rosa gives you a Revolver.",
+    "Run Contraband to the Buyer's Warehouse past the Sheriff Checkpoint.",
+    "Chase down the courier who stole Rosa's money across Coyote Flats.",
+    "Escort Lalo on foot to the Water Tower; he opens the road to Sierra Hills.",
+    "Burn the cartel stash at Stash Camp and take the Ranch Key.",
+    "Storm the Cruz Ranch and kill Esteban Cruz in the Courtyard."
+   ],
+   "choice": "At Stash Camp, burn the stash for Rosa or sell it to Junk: big Cash, but Sheriff Hale adds two stars.",
+   "checklist": [
+    {
+     "text": "The world is a desert border town with at least four open districts plus the ranch.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "You fight Esteban Cruz at the Cruz Ranch in three phases.",
+     "check": "boss_min_phases",
+     "ref": "Esteban Cruz",
+     "n": 3
+    },
+    {
+     "text": "Junk's Scrapyard sells guns, ammo and Body Armor for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You can shoot guns, including the Revolver.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "You drive your own Pickup Truck, taken back from the Impound Lot.",
+     "check": "has_item_kind",
+     "ref": "vehicle",
+     "n": 0
+    },
+    {
+     "text": "Five story missions plus a finale lead from San Polvo to the ranch.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "At Stash Camp you choose to burn the stash or sell it to Junk.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Carry Contraband through a checkpoint and the sheriff comes for you",
+    "The Dry Wash skips the law, but the cartel waits there",
+    "Every payday at the Scrapyard buys a bigger gun"
+   ],
+   "titleCard": "A lone smuggler in a dusty hat leans on his battered pickup at dusk, the Cruz Ranch burning gold on the ridge, sheriff lights flashing red far down the empty highway."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Cole Ramos",
+    "lookTags": "lean man, sun-faded denim jacket, dusty cowboy hat, red bandana, revolver on hip",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "fists",
+    "secondary": "revolver",
+    "special": "dynamite",
+    "startItems": [
+     {
+      "item": "cash",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "fists",
+     "name": "Fists",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 4,
+     "range": 1,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "bare scarred knuckles, quick punch arc, dust puff"
+    },
+    {
+     "id": "revolver",
+     "name": "Revolver",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 3,
+     "range": 4,
+     "knockback": 2,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "revolver_ammo",
+     "mag": 2,
+     "lookTags": "six-shot steel revolver, wood grip, small yellow bullet tracer"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "smg_magazines",
+     "mag": 4,
+     "lookTags": "compact black submachine gun, long magazine, bright muzzle flash"
+    },
+    {
+     "id": "dynamite",
+     "name": "Dynamite",
+     "kind": "thrown_bomb",
+     "damage": 5,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "red dynamite bundle, twine wrap, short sparking fuse"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "deputy",
+     "name": "Deputy",
+     "archetype": "chaser",
+     "lookTags": "officer in tan shirt, brown hat, badge, baton, dusty boots",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "bandages",
+       "chance": 0.15
+      },
+      {
+       "item": "cash",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "cartel_gunman",
+     "name": "Cartel Gunman",
+     "archetype": "shooter",
+     "lookTags": "gunman in white truck cap, black vest, pistol, stubble",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "bandages",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "riot_deputy",
+     "name": "Riot Deputy",
+     "archetype": "shielded",
+     "lookTags": "deputy in dark armor, clear riot shield, helmet, short baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "bandages",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "cartel_bruiser",
+     "name": "Cartel Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge bald brawler, sleeveless red shirt, gold chain, tattooed arms",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "bandages",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "hill_sniper",
+     "name": "Hill Sniper",
+     "archetype": "sniper",
+     "lookTags": "rifleman in tan poncho, wide hat, long rifle, red laser sight",
+     "toughness": 3,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "ranch_guard",
+     "name": "Ranch Guard",
+     "archetype": "guard",
+     "lookTags": "guard in black shirt, leather vest, machete, dark sunglasses",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "bandages",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "esteban_cruz",
+     "name": "Esteban Cruz",
+     "title": "King of the Border",
+     "lookTags": "broad man, white suit stained with dust, gold teeth, black hat, machete",
+     "toughness": 3,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "rosa_vidal",
+     "name": "Rosa Vidal",
+     "role": "Main quest giver. Runs the cantina and sends you on loads.",
+     "lookTags": "woman in her forties, black braid, white apron over red blouse, silver cross necklace, tired eyes",
+     "personality": "Hard and practical. Pays on time. Hides a grudge against Cruz for her dead brother.",
+     "voice": "Short flat sentences. Calls the player 'Ramos'. Gives the job first, then one dry comment.",
+     "wants": "Cruz dead and her debt to him paid off, without her name on it.",
+     "region": "san_polvo",
+     "at": "rosas_cantina",
+     "shop": []
+    },
+    {
+     "id": "junk_mendez",
+     "name": "Junk Mendez",
+     "role": "Scrapyard dealer. Sells guns, ammo, dynamite and armor.",
+     "lookTags": "heavy man, greasy overalls, welding goggles on forehead, gold tooth, wrench in belt",
+     "personality": "Cheerful, greedy, sells to anyone. Knows which enemies hit hard.",
+     "voice": "Talks fast with a laugh. Calls the player 'amigo'. States the price and the use of each item.",
+     "wants": "Cash, and a steady stream of customers who survive to come back.",
+     "region": "san_polvo",
+     "at": "junks_scrapyard",
+     "shop": [
+      {
+       "item": "revolver_ammo",
+       "price": 1
+      },
+      {
+       "item": "bandages",
+       "price": 1
+      },
+      {
+       "item": "submachine_gun",
+       "price": 3
+      },
+      {
+       "item": "smg_ammo",
+       "price": 2
+      },
+      {
+       "item": "dynamite_crate",
+       "price": 2
+      },
+      {
+       "item": "body_armor",
+       "price": 3
+      },
+      {
+       "item": "smg_magazines",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "sheriff_hale",
+     "name": "Sheriff Hale",
+     "role": "Rival lawman. Runs the Sheriff Station and takes cartel",
+     "lookTags": "gaunt man in his fifties, tan uniform, silver star badge, gray mustache, mirrored sunglasses",
+     "personality": "Tired and bitter. Takes cartel money and hates being reminded of it.",
+     "voice": "Slow and dry. Calls the player 'smuggler'. Warns before he threatens.",
+     "wants": "Quiet streets and his cartel payments, with no trouble at the Rail Yard.",
+     "region": "rail_yard",
+     "at": "sheriff_station",
+     "shop": []
+    },
+    {
+     "id": "lalo",
+     "name": "Lalo",
+     "role": "Second giver. Cartel bookkeeper who knows the way into the",
+     "lookTags": "thin man, rumpled white shirt, thick glasses, ledger under arm, sweat-stained collar",
+     "personality": "Scared and honest. Will do what it takes to live.",
+     "voice": "Quick, nervous, full sentences. Calls the player 'señor Ramos'. Says what he needs and why.",
+     "wants": "To get out of the cartel alive. He trades the ranch route for safe escort.",
+     "region": "coyote_flats",
+     "at": "lalos_shack",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "folded green bills with a rubber band, worn and dusty",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "contraband",
+     "name": "Contraband",
+     "kind": "quest",
+     "lookTags": "taped brown duffel bag, heavy, stamped with a faded red cross",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ranch_key",
+     "name": "Ranch Key",
+     "kind": "key",
+     "lookTags": "large iron key with a bull skull tag, rusted brass bow",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "body_armor",
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "lookTags": "dark canvas vest with steel plates, worn straps",
+     "ref": "armor_plate",
+     "n": 0
+    },
+    {
+     "id": "bandages",
+     "name": "Bandages",
+     "kind": "consumable",
+     "lookTags": "roll of white gauze with a red tin box",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "pickup_truck",
+     "name": "Pickup Truck",
+     "kind": "vehicle",
+     "lookTags": "dented rust-red pickup truck, cracked windshield, dusty tires, flatbed",
+     "ref": "pickup_truck",
+     "n": 0
+    },
+    {
+     "id": "revolver",
+     "name": "Revolver",
+     "kind": "weapon",
+     "lookTags": "six-shot revolver, worn wooden grip, blued steel barrel",
+     "ref": "revolver",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "compact black submachine gun, long magazine, scuffed steel",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "revolver_ammo",
+     "name": "Revolver Rounds",
+     "kind": "ammo",
+     "lookTags": "small cardboard box of brass revolver cartridges",
+     "ref": "revolver",
+     "n": 3
+    },
+    {
+     "id": "smg_ammo",
+     "name": "SMG Magazine",
+     "kind": "ammo",
+     "lookTags": "steel box magazine packed with brass rounds",
+     "ref": "submachine_gun",
+     "n": 3
+    },
+    {
+     "id": "dynamite_crate",
+     "name": "Dynamite",
+     "kind": "consumable",
+     "lookTags": "bundle of three red sticks tied with twine and a short fuse",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "smg_magazines",
+     "name": "SMG Magazines",
+     "kind": "ammo",
+     "lookTags": "smg magazines box",
+     "ref": "submachine_gun",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "armor_plate",
+     "name": "Body Armor",
+     "desc": "You take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "safehouse_main",
+     "type": "safehouse",
+     "name": "Your Safehouse",
+     "lookTags": "small adobe shack, flat roof, faded blue door, mattress on a rusty cot",
+     "region": "san_polvo",
+     "at": "your_safehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_bed",
+     "type": "bed",
+     "name": "Cot",
+     "lookTags": "narrow iron cot, grey wool blanket, dusty floor",
+     "region": "san_polvo",
+     "at": "your_safehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_storage",
+     "type": "storage",
+     "name": "Stash Crate",
+     "lookTags": "battered wooden crate, rope handles, stenciled black letters",
+     "region": "san_polvo",
+     "at": "your_safehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "scrapyard_garage",
+     "type": "garage",
+     "name": "Junk's Garage",
+     "lookTags": "corrugated tin shed, stacked tires, hanging chains, oil-stained sand",
+     "region": "san_polvo",
+     "at": "junks_scrapyard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cantina_sign",
+     "type": "sign",
+     "name": "Cantina Sign",
+     "lookTags": "hand-painted wooden board, red letters, bullet holes, hanging from iron hooks",
+     "region": "san_polvo",
+     "at": "rosas_cantina",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Rosa's Cantina. Talk to Rosa Vidal for work. Junk's Scrapyard sells guns and armor.",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_sign",
+     "type": "sign",
+     "name": "Checkpoint Sign",
+     "lookTags": "white metal sign, red STOP letters, bent post, striped barrier arm",
+     "region": "coyote_flats",
+     "at": "sheriff_checkpoint",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Sheriff Checkpoint. Carrying Contraband adds a star here. The Dry Wash skips it but has cartel gunmen.",
+     "hidden": false
+    },
+    {
+     "id": "wash_cache",
+     "type": "chest",
+     "name": "Wash Cache",
+     "lookTags": "dented green ammo box, half buried in sand, rusted latch",
+     "region": "coyote_flats",
+     "at": "dry_wash",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "bandages",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "relay_box_a",
+     "type": "breakable",
+     "name": "Stash Barrel A",
+     "lookTags": "rusty oil drum, yellow paint stripe, tarp-wrapped bundles on top",
+     "region": "sierra_hills",
+     "at": "stash_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "cash",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "relay_box_b",
+     "type": "breakable",
+     "name": "Stash Barrel B",
+     "lookTags": "rusty oil drum, yellow paint stripe, tarp-wrapped bundles on top",
+     "region": "sierra_hills",
+     "at": "stash_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stash_key_pickup",
+     "type": "pickup",
+     "name": "Ranch Key",
+     "lookTags": "heavy brass key, red cord, tagged with a bull skull",
+     "region": "sierra_hills",
+     "at": "stash_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "ranch_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ranch_gate_door",
+     "type": "door",
+     "name": "Ranch Gate",
+     "lookTags": "tall iron gate, black bars, bull skull emblem, heavy padlock",
+     "region": "sierra_hills",
+     "at": "ranch_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "ranch_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ranch_portal",
+     "type": "portal",
+     "name": "Ranch Entrance",
+     "lookTags": "adobe archway, iron gate swung open, torches either side",
+     "region": "sierra_hills",
+     "at": "ranch_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "ranch_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "cruz_ranch",
+     "hidden": false
+    },
+    {
+     "id": "ranch_rest",
+     "type": "checkpoint",
+     "name": "Bunkhouse Cot",
+     "lookTags": "army cot, lantern on a crate, stacked ammo boxes",
+     "region": "cruz_ranch",
+     "at": "bunkhouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "san_polvo",
+     "name": "San Polvo",
+     "biome": "village",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "your_safehouse"
+      },
+      {
+       "beat": "npc",
+       "ref": "rosa_vidal"
+      },
+      {
+       "beat": "landmark",
+       "ref": "rosas_cantina"
+      },
+      {
+       "beat": "shop",
+       "ref": "junk_mendez"
+      },
+      {
+       "beat": "landmark",
+       "ref": "junks_scrapyard"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "your_safehouse",
+       "name": "Your Safehouse",
+       "tags": "small adobe shack, faded blue door, tin roof, old mattress, pickup parked outside",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "rosas_cantina",
+       "name": "Rosa's Cantina",
+       "tags": "low adobe bar, red neon sign, wooden porch, hanging lanterns, dusty barstools",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "junks_scrapyard",
+       "name": "Junk's Scrapyard",
+       "tags": "fenced yard, stacked car wrecks, rusty gun rack, corrugated shed, tire piles",
+       "poi": "armory"
+      }
+     ],
+     "connections": [
+      {
+       "to": "coyote_flats",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "San Polvo: Rosa Vidal at the Cantina has a job for you."
+    },
+    {
+     "id": "coyote_flats",
+     "name": "Coyote Flats",
+     "biome": "desert",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "sheriff_checkpoint"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dry_wash"
+      },
+      {
+       "beat": "npc",
+       "ref": "lalo"
+      },
+      {
+       "beat": "landmark",
+       "ref": "lalos_shack"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "sheriff_checkpoint",
+       "name": "Sheriff Checkpoint",
+       "tags": "striped barrier, two patrol cars, sandbags, watch booth, flashing red lights",
+       "poi": "landmark"
+      },
+      {
+       "id": "dry_wash",
+       "name": "Dry Wash",
+       "tags": "dry riverbed, cracked sand, boulders, dead brush, narrow rocky banks",
+       "poi": "race_start"
+      },
+      {
+       "id": "lalos_shack",
+       "name": "Lalo's Shack",
+       "tags": "leaning plank shack, rusted water tank, dim lamp, stacked paper boxes",
+       "poi": "hangout",
+       "interior": false
+      }
+     ],
+     "connections": [
+      {
+       "to": "san_polvo",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "rail_yard",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Coyote Flats: Cartel Gunmen ambush drivers in the Dry Wash."
+    },
+    {
+     "id": "rail_yard",
+     "name": "Rail Yard",
+     "biome": "factory",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "sheriff_hale"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sheriff_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "water_tower"
+      },
+      {
+       "beat": "landmark",
+       "ref": "buyers_warehouse"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "sheriff_station",
+       "name": "Sheriff Station",
+       "tags": "squat brick station, barred windows, patrol cars, star sign, flag pole",
+       "poi": "station",
+       "interior": true
+      },
+      {
+       "id": "water_tower",
+       "name": "Water Tower",
+       "tags": "tall rusted tank on steel legs, ladder, painted peeling letters",
+       "poi": "tower"
+      },
+      {
+       "id": "buyers_warehouse",
+       "name": "Buyer's Warehouse",
+       "tags": "long metal warehouse, loading dock, boxcars, sodium lamps, steel shutters",
+       "poi": "garage",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "coyote_flats",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "sierra_hills",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Rail Yard: Riot Deputies and Cartel Bruisers patrol the depot."
+    },
+    {
+     "id": "sierra_hills",
+     "name": "Sierra Hills",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "stash_camp"
+      },
+      {
+       "beat": "landmark",
+       "ref": "lookout_rock"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ranch_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "stash_camp",
+       "name": "Stash Camp",
+       "tags": "canvas tents, crates of packed bundles, campfire ring, parked white trucks",
+       "poi": "camp"
+      },
+      {
+       "id": "lookout_rock",
+       "name": "Lookout Rock",
+       "tags": "tall red rock spire, sniper nest of sandbags, wooden ladder",
+       "poi": "tower"
+      },
+      {
+       "id": "ranch_gate",
+       "name": "Ranch Gate",
+       "tags": "iron gate, stone pillars, barbed wire fence, floodlights, guard shack",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "rail_yard",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cruz_ranch",
+       "gate": {
+        "kind": "key",
+        "ref": "ranch_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Sierra Hills: Hill Snipers watch the trails. Burn the stash at Stash Camp."
+    },
+    {
+     "id": "cruz_ranch",
+     "name": "Cruz Ranch",
+     "biome": "desert",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bunkhouse"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "courtyard"
+      },
+      {
+       "beat": "boss",
+       "ref": "esteban_cruz"
+      }
+     ],
+     "boss": "esteban_cruz",
+     "landmarks": [
+      {
+       "id": "bunkhouse",
+       "name": "Bunkhouse",
+       "tags": "long adobe barracks, rows of bunks, gun racks, hanging bulbs"
+      },
+      {
+       "id": "courtyard",
+       "name": "Courtyard",
+       "tags": "walled dirt yard, dry fountain, tiled arches, torches, three stone pylons"
+      }
+     ],
+     "connections": [
+      {
+       "to": "sierra_hills",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Cruz Ranch: Ranch Guards hold the doors. Esteban Cruz waits in the Courtyard."
+    }
+   ],
+   "start": "san_polvo",
+   "quests": [],
+   "rules": [
+    {
+     "id": "checkpoint_hot_load",
+     "on": "enter_landmark",
+     "ref": "sheriff_checkpoint",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "contraband",
+       "op": "ge",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "add_wanted",
+       "ref": "",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Sheriff Checkpoint found your Contraband. Lose the deputies."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "dry_wash_ambush",
+     "on": "enter_landmark",
+     "ref": "dry_wash",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "contraband",
+       "op": "ge",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "spawn_enemy",
+       "ref": "cartel_gunman",
+       "n": 2,
+       "at": "dry_wash",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "No checkpoint here, but Cartel Gunmen are waiting. Take cover."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "sold_stash_heat",
+     "on": "flag_set",
+     "ref": "chose_sell_to_junk",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 4,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_wanted",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You sold the stash. Sheriff Hale adds 2 stars. Run."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "cruz_shield_phase",
+     "on": "boss_phase",
+     "ref": "esteban_cruz",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Cruz is shielded. Shoot his 3 pylons to break it."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "cruz_enrage_phase",
+     "on": "boss_phase",
+     "ref": "esteban_cruz",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Cruz is enraged. His shots come faster. Keep moving."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "esteban_cruz",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "rosa_vidal_talk",
+     "npc": "rosa_vidal",
+     "starts": [
+      {
+       "node": "r_storm",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "gear_up_for_the_ranch",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_courier_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "catch_the_courier",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_courier",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "run_the_checkpoint",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_run_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "run_the_checkpoint",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_run",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wheels_of_your_own",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "r_first",
+       "who": "rosa_vidal",
+       "text": "Ramos, steal the Pickup Truck and drive it to Rosa's Cantina in San Polvo. You get your truck back and a Revolver. Cruz owns half this town.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_run",
+       "who": "rosa_vidal",
+       "text": "Ramos, find the Contraband and run it to the Buyer's Warehouse. You get Cash. Every Sheriff Checkpoint adds a star. The Dry Wash skips them.",
+       "emote": "neutral",
+       "next": "r_run2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_run2",
+       "who": "rosa_vidal",
+       "text": "The Dry Wash has Cartel Gunmen. Pick your poison.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_run_active",
+       "who": "rosa_vidal",
+       "text": "Find the Contraband, then get it to the Buyer's Warehouse in the Rail Yard. Lose the sheriff after.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_courier",
+       "who": "rosa_vidal",
+       "text": "Ramos, reach the Sheriff Checkpoint in the Coyote Flats. A courier stole my money. Chase him down and you get Cash. Don't let him reach Lalo's Shack.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_courier_active",
+       "who": "rosa_vidal",
+       "text": "Reach the Sheriff Checkpoint in the Coyote Flats, then chase the courier in the Dusty Sedan. Get my money back.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_storm",
+       "who": "rosa_vidal",
+       "text": "Ramos, reach the Courtyard in Cruz Ranch. Use the Ranch Key on the gate in Sierra Hills and kill Esteban Cruz. Leave my name out of it.",
+       "emote": "angry",
+       "next": "r_storm2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_storm2",
+       "who": "rosa_vidal",
+       "text": "He killed my brother. Make it count.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "junk_mendez_talk",
+     "npc": "junk_mendez",
+     "starts": [
+      {
+       "node": "j_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "gear_up_for_the_ranch",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "j_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "j_first",
+       "who": "junk_mendez",
+       "text": "Amigo, drive to Junk's Scrapyard in San Polvo and gear up for the ranch. I give you a fair price on anything. I sell to everyone.",
+       "emote": "happy",
+       "next": "j_shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "j_shop",
+       "who": "junk_mendez",
+       "text": "Revolver Rounds and SMG Magazines feed your guns. Bandages heal you. Dynamite blasts crowds. Body Armor makes you tougher. The Submachine Gun fires fast.",
+       "emote": "happy",
+       "next": "j_warn",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "j_warn",
+       "who": "junk_mendez",
+       "text": "Cartel Bruisers hit hardest. Dodge their rush and they hit a wall. Come back alive, amigo.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "j_repeat",
+       "who": "junk_mendez",
+       "text": "Amigo, drive to Junk's Scrapyard and buy what you need. Dynamite and Body Armor help most against Cruz.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "sheriff_hale_talk",
+     "npc": "sheriff_hale",
+     "starts": [
+      {
+       "node": "h_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_hale",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "h_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "h_first",
+       "who": "sheriff_hale",
+       "text": "Head on to the Sierra Hills next, smuggler. Keep trouble out of my Rail Yard. Don't ask where my money comes from.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_hale",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "h_repeat",
+       "who": "sheriff_hale",
+       "text": "Head on to the Sierra Hills, smuggler. I won't say it twice. Leave the Rail Yard quiet.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "lalo_talk",
+     "npc": "lalo",
+     "starts": [
+      {
+       "node": "l_stash_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "burn_the_stash",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "l_stash",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "get_lalo_out",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "l_escort_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "get_lalo_out",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "l_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "l_first",
+       "who": "lalo",
+       "text": "Señor Ramos, defeat 3 Cartel Gunmen near my shack. Then take me to the Water Tower in the Rail Yard. I'll show you the way into the ranch.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_escort_active",
+       "who": "lalo",
+       "text": "Señor Ramos, defeat 3 Cartel Gunmen, then walk me to the Water Tower. Please keep me alive.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_stash",
+       "who": "lalo",
+       "text": "Señor Ramos, reach the Stash Camp in the Sierra Hills and burn the stash. You get the Ranch Key. Watch for Hill Snipers; a red laser warns you.",
+       "emote": "worried",
+       "next": "l_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_choice",
+       "who": "lalo",
+       "text": "At the camp you can burn the stash or sell it. What do you tell me?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Burn it for Rosa (the cartel loses its stash)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_burn_stash",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Sell it to Junk (big Cash, but Sheriff Hale adds two stars)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_sell_stash",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "esteban_cruz",
+     "intro": "You ran my border, Cole Ramos. Now you die in my Courtyard. Watch my machete: step back when I swing it wide.",
+     "defeat": "Cruz falls and his men drop their guns. The border is free. Go home, Cole.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "bandages",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My men shoot where you stand. Keep moving sideways to dodge the volley!",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "cartel_gunman"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "I hide behind my pylons. Shoot all 3 pylons to break my shield!",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": "cartel_gunman"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "I am done playing. Stay clear of the red beam, then hit me while I reload!",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "san_polvo",
+     "enemies": [
+      {
+       "enemy": "deputy",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "coyote_flats",
+     "enemies": [
+      {
+       "enemy": "deputy",
+       "weight": 2,
+       "when": "day"
+      },
+      {
+       "enemy": "cartel_gunman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "rail_yard",
+     "enemies": [
+      {
+       "enemy": "deputy",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_deputy",
+       "weight": 2.5,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_gunman",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "sierra_hills",
+     "enemies": [
+      {
+       "enemy": "hill_sniper",
+       "weight": 2.5,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_gunman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_deputy",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 4,
+     "waveSeconds": 30
+    },
+    {
+     "region": "cruz_ranch",
+     "enemies": [
+      {
+       "enemy": "ranch_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_gunman",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 1.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Esteban Cruz in Cruz Ranch and end his hold on the border.",
+   "tagline": "Run contraband past sheriff checkpoints, buy guns, then storm the Cruz Ranch.",
+   "synopsis": "You are Cole Ramos, a broke smuggler who knows every back road on the border. Haul loads through San Polvo, Coyote Flats and the Rail Yard, dodging the County Sheriff, then spend your Cash on bigger guns at Junk's Scrapyard. Burn the cartel stash in the Sierra Hills and storm Cruz Ranch to face Esteban Cruz.",
+   "intro": [
+    "Esteban Cruz owns the sheriff and the border trade. Defeat Esteban Cruz in Cruz Ranch to end him.",
+    "Start in San Polvo. Talk to Rosa Vidal at Rosa's Cantina. She has your first job.",
+    "Your debt to Cruz is due, and the road is watched."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, ammo and Body Armor from Junk Mendez at Junk's Scrapyard in San Polvo."
+    },
+    {
+     "id": "contraband",
+     "desc": "Cargo to deliver to the Buyer's Warehouse. Each Sheriff Checkpoint you pass with it adds a wanted star."
+    },
+    {
+     "id": "ranch_key",
+     "desc": "Opens the gate of Cruz Ranch. Pick it up in the Sierra Hills at the stash."
+    },
+    {
+     "id": "body_armor",
+     "desc": "Permanent armor upgrade. Buy it from Junk Mendez at Junk's Scrapyard for Cash."
+    },
+    {
+     "id": "bandages",
+     "desc": "Restores health when you pick it up. Found in the wash cache in Coyote Flats."
+    },
+    {
+     "id": "pickup_truck",
+     "desc": "Your own truck, taken back from the Impound Lot. Hotwire it to drive."
+    },
+    {
+     "id": "revolver",
+     "desc": "Your first gun. Shoot enemies from range. Rosa gives it to you."
+    },
+    {
+     "id": "submachine_gun",
+     "desc": "Fires fast bursts at range. Buy it from Junk Mendez at Junk's Scrapyard."
+    },
+    {
+     "id": "revolver_ammo",
+     "desc": "Revolver Rounds. Refill your Revolver. Buy them from Junk Mendez at Junk's Scrapyard."
+    },
+    {
+     "id": "smg_ammo",
+     "desc": "SMG Magazine. Refills your Submachine Gun. Buy it from Junk Mendez at Junk's Scrapyard."
+    },
+    {
+     "id": "dynamite_crate",
+     "desc": "Dynamite. Throw it to blast a group of enemies. Buy it from Junk Mendez at Junk's Scrapyard."
+    },
+    {
+     "id": "smg_magazines",
+     "desc": "SMG Magazines. Refill your Submachine Gun. Buy them from Junk Mendez at Junk's Scrapyard."
+    }
+   ],
+   "winText": "You defeated Esteban Cruz in Cruz Ranch. The border trade is yours, and you owe nobody.",
+   "loseText": "Esteban Cruz cut you down with his gunfire and machete. Dodge his aimed bursts and hit his 3 pylons when his shield drops, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "tense",
+     "explore": "tense",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "san_polvo",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "coyote_flats",
+     "palette": "desert_gold"
+    },
+    {
+     "region": "rail_yard",
+     "palette": "rust_works"
+    },
+    {
+     "region": "sierra_hills",
+     "palette": "frost_moon"
+    },
+    {
+     "region": "cruz_ranch",
+     "palette": "ember_dusk"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "your_safehouse",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 17,
+    "nights": 1,
+    "law": "county_sheriff",
+    "maxStars": 4,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Pickup Truck",
+      "kind": "car"
+     },
+     {
+      "name": "Dusty Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Dirt Bike",
+      "kind": "bike"
+     },
+     {
+      "name": "Desert Racer",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Cartel Hauler",
+      "kind": "heavy"
+     },
+     {
+      "name": "Sheriff Cruiser",
+      "kind": "car"
+     }
+    ],
+    "factions": [
+     {
+      "name": "County Sheriff",
+      "kind": "law"
+     },
+     {
+      "name": "Cruz Cartel",
+      "kind": "gang"
+     },
+     {
+      "name": "Rosa's Runners",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "san_polvo",
+      "style": "village",
+      "density": 2,
+      "traffic": 2,
+      "peds": 2,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "coyote_flats",
+      "style": "wasteland",
+      "density": 1,
+      "traffic": 2,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "rail_yard",
+      "style": "industrial",
+      "density": 3,
+      "traffic": 3,
+      "peds": 2,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "sierra_hills",
+      "style": "highlands",
+      "density": 1,
+      "traffic": 1,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": "cruz_cartel"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "your_safehouse",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "rosas_cantina",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "junks_scrapyard",
+      "poi": "armory",
+      "interior": false
+     },
+     {
+      "landmark": "sheriff_checkpoint",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "dry_wash",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "lalos_shack",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "sheriff_station",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "landmark": "water_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "buyers_warehouse",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "landmark": "stash_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "lookout_rock",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "ranch_gate",
+      "poi": "landmark",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "pickup_truck",
+      "name": "Pickup Truck",
+      "kind": "car",
+      "lookTags": "dusty faded-blue pickup, dented tailgate, rusty bull bar",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "san_polvo"
+      ]
+     },
+     {
+      "id": "dusty_sedan",
+      "name": "Dusty Sedan",
+      "kind": "car",
+      "lookTags": "tan four-door sedan, sun-cracked paint, cloudy rear window",
+      "speed": 2,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "san_polvo",
+       "coyote_flats",
+       "rail_yard"
+      ]
+     },
+     {
+      "id": "dirt_bike",
+      "name": "Dirt Bike",
+      "kind": "bike",
+      "lookTags": "mud-brown dirt bike, knobby tyres, bent handlebar",
+      "speed": 3,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 2,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "san_polvo",
+       "coyote_flats"
+      ]
+     },
+     {
+      "id": "desert_racer",
+      "name": "Desert Racer",
+      "kind": "fast_car",
+      "lookTags": "low orange sand buggy, open roll cage, white number on the door",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "coyote_flats",
+       "rail_yard"
+      ]
+     },
+     {
+      "id": "cartel_hauler",
+      "name": "Cartel Hauler",
+      "kind": "heavy",
+      "lookTags": "white box truck, black steel grille, bullet-scarred side",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 5,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "coyote_flats",
+       "rail_yard",
+       "sierra_hills"
+      ]
+     },
+     {
+      "id": "sheriff_cruiser",
+      "name": "Sheriff Cruiser",
+      "kind": "car",
+      "lookTags": "tan and white cruiser, red and blue roof lights, star on the door",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     }
+    ],
+    "factions": [
+     {
+      "id": "county_sheriff",
+      "name": "County Sheriff",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "deputy",
+       "riot_deputy",
+       "hill_sniper"
+      ],
+      "vehicles": [
+       "sheriff_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "sheriff_hale"
+      ],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "deputy",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "deputy",
+        "vehicle": "sheriff_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "riot_deputy",
+        "vehicle": "sheriff_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "hill_sniper",
+        "vehicle": "sheriff_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "cruz_cartel",
+      "name": "Cruz Cartel",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "cartel_gunman",
+       "cartel_bruiser",
+       "hill_sniper",
+       "ranch_guard"
+      ],
+      "vehicles": [
+       "cartel_hauler"
+      ],
+      "turf": [
+       "sierra_hills"
+      ],
+      "rivals": [
+       "rosas_runners"
+      ],
+      "allies": [
+       "lalo"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "rosas_runners",
+      "name": "Rosa's Runners",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "pickup_truck",
+       "dirt_bike"
+      ],
+      "turf": [],
+      "rivals": [
+       "cruz_cartel"
+      ],
+      "allies": [
+       "rosa_vidal",
+       "junk_mendez"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "ped_farmhand",
+      "name": "Farmhand",
+      "lookTags": "straw hat, faded work shirt, dusty boots",
+      "regions": [
+       "san_polvo"
+      ]
+     },
+     {
+      "id": "ped_trader",
+      "name": "Trader",
+      "lookTags": "wide brown hat, canvas apron, carrying a crate",
+      "regions": []
+     },
+     {
+      "id": "ped_railman",
+      "name": "Rail Worker",
+      "lookTags": "orange vest, grey overalls, hard hat",
+      "regions": [
+       "rail_yard"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "revolver",
+      "ammo": "revolver_ammo",
+      "mag": 2
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "smg_magazines",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "wheels_of_your_own",
+      "title": "Wheels of Your Own",
+      "desc": "Hotwire your Pickup Truck and drive it to Rosa's Cantina in San Polvo. Rosa pays you and gives you a Revolver.",
+      "kind": "story",
+      "giver": "rosa_vidal",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "rosas_runners",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Hotwire the Pickup Truck at Your Safehouse",
+        "type": "steal",
+        "ref": "pickup_truck",
+        "to": "rosas_cantina",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "pickup_truck",
+         "n": 1,
+         "at": "your_safehouse",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Rosa Vidal at Rosa's Cantina",
+        "type": "talk",
+        "ref": "rosa_vidal",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "revolver",
+        "n": 1
+       },
+       {
+        "do": "give_vehicle",
+        "ref": "pickup_truck",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "run_the_checkpoint",
+      "title": "Run the Checkpoint",
+      "desc": "Take Contraband from San Polvo to the Buyer's Warehouse in Rail Yard. The Sheriff Checkpoint adds a star, so lose the law after. Rosa pays you.",
+      "kind": "story",
+      "giver": "rosa_vidal",
+      "at": "",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "county_sheriff",
+        "n": -1
+       },
+       {
+        "faction": "rosas_runners",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Take the Contraband from Rosa's Cantina",
+        "type": "collect",
+        "ref": "contraband",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "contraband",
+         "n": 1,
+         "at": "rosas_cantina",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Drive to the Buyer's Warehouse in Rail Yard",
+        "type": "drive",
+        "ref": "",
+        "to": "buyers_warehouse",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Deputies near the Buyer's Warehouse",
+        "type": "escape",
+        "ref": "county_sheriff",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "rail_yard_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "catch_the_courier",
+      "title": "Catch the Courier",
+      "desc": "A courier stole Rosa's money. Chase his Dusty Sedan across Coyote Flats and wreck it before it reaches Lalo's Shack. Rosa lets you keep the cash.",
+      "kind": "story",
+      "giver": "rosa_vidal",
+      "at": "",
+      "requires": [
+       "run_the_checkpoint"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "rosas_runners",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Coyote Flats Sheriff Checkpoint",
+        "type": "reach",
+        "ref": "sheriff_checkpoint",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Wreck the Courier's Dusty Sedan",
+        "type": "chase",
+        "ref": "dusty_sedan",
+        "to": "lalos_shack",
+        "n": 1,
+        "timer": 3,
+        "fail": "target_escapes",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "dusty_sedan",
+         "n": 1,
+         "at": "sheriff_checkpoint",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Lalo at Lalo's Shack",
+        "type": "talk",
+        "ref": "lalo",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "bandages",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "get_lalo_out",
+      "title": "Get Lalo to the Water Tower",
+      "desc": "Walk Lalo from Lalo's Shack to the Water Tower in Rail Yard. Cartel Gunmen will come for him. He then opens the road to Sierra Hills.",
+      "kind": "story",
+      "giver": "lalo",
+      "at": "",
+      "requires": [
+       "catch_the_courier"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "cruz_cartel",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 3 Cartel Gunmen at Lalo's Shack",
+        "type": "defeat",
+        "ref": "cartel_gunman",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "cartel_gunman",
+         "n": 3,
+         "at": "lalos_shack",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Escort Lalo to the Water Tower in Rail Yard",
+        "type": "escort",
+        "ref": "lalo",
+        "to": "water_tower",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "lalo",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "lalo_safe",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "submachine_gun",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "burn_the_stash",
+      "title": "Burn the Cartel Stash",
+      "desc": "Go to Stash Camp in Sierra Hills and clear the Hill Snipers. Then choose to burn the stash for Rosa or sell it to Junk. You get the Ranch Key.",
+      "kind": "story",
+      "giver": "lalo",
+      "at": "",
+      "requires": [
+       "get_lalo_out"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "cruz_cartel",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Stash Camp in Sierra Hills",
+        "type": "reach",
+        "ref": "stash_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 2 Hill Snipers at Stash Camp",
+        "type": "defeat",
+        "ref": "hill_sniper",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "hill_sniper",
+         "n": 2,
+         "at": "stash_camp",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Choose: burn the stash or sell it to Junk",
+        "type": "talk",
+        "ref": "lalo",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "ranch_key",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "ranch_gate_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "gear_up_for_the_ranch",
+      "title": "Gear Up at the Scrapyard",
+      "desc": "Shoot your way to Junk's Scrapyard with the Hill Snipers behind you gone. Pick up supplies from Junk Mendez before the Ranch.",
+      "kind": "story",
+      "giver": "junk_mendez",
+      "at": "",
+      "requires": [
+       "burn_the_stash"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Drive to Junk's Scrapyard in San Polvo",
+        "type": "drive",
+        "ref": "",
+        "to": "junks_scrapyard",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Junk Mendez at Junk's Scrapyard",
+        "type": "talk",
+        "ref": "junk_mendez",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "dynamite_crate",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "storm_the_ranch",
+      "title": "Storm the Cruz Ranch",
+      "desc": "Open the Ranch Gate with the Ranch Key and defeat Esteban Cruz in the Courtyard.",
+      "kind": "finale",
+      "giver": "rosa_vidal",
+      "at": "",
+      "requires": [
+       "gear_up_for_the_ranch"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "rosas_runners",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Courtyard at Cruz Ranch",
+        "type": "reach",
+        "ref": "courtyard",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Esteban Cruz in the Courtyard",
+        "type": "defeat",
+        "ref": "esteban_cruz",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "dry_wash_run",
+      "title": "Dry Wash Run",
+      "desc": "Drive from Rosa's Cantina to Lalo's Shack before time runs out. Pays cash every run.",
+      "kind": "activity",
+      "giver": "",
+      "at": "rosas_cantina",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "rosas_runners",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Drive to Lalo's Shack in Coyote Flats",
+        "type": "drive",
+        "ref": "",
+        "to": "lalos_shack",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "deputy_brawl",
+      "title": "Deputy Brawl",
+      "desc": "Defeat 4 Deputies near the Sheriff Station in Rail Yard. Pays cash, but the sheriff remembers.",
+      "kind": "activity",
+      "giver": "",
+      "at": "sheriff_station",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "county_sheriff",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Deputies at the Sheriff Station",
+        "type": "defeat",
+        "ref": "deputy",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "deputy",
+         "n": 4,
+         "at": "sheriff_station",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 163,
+  "generated": 0
+ },
+ "seconds": 129.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 9090,
+   "tokensOut": 747,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 42.4,
+   "stop": "end_turn",
+   "tokensIn": 31230,
+   "tokensOut": 4310,
+   "cachedIn": 25975,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.1171
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 31003,
+   "tokensOut": 513,
+   "cachedIn": 23178,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0509
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "end_turn",
+   "tokensIn": 14773,
+   "tokensOut": 969,
+   "cachedIn": 11806,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0336
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.5,
+   "stop": "end_turn",
+   "tokensIn": 14372,
+   "tokensOut": 1209,
+   "cachedIn": 10692,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0205
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 34353,
+   "tokensOut": 1593,
+   "cachedIn": 25514,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0385
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 33091,
+   "tokensOut": 1747,
+   "cachedIn": 24253,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0399
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 33342,
+   "tokensOut": 1799,
+   "cachedIn": 24493,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0405
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.4,
+   "stop": "end_turn",
+   "tokensIn": 33715,
+   "tokensOut": 2238,
+   "cachedIn": 24839,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.045
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.2,
+   "stop": "end_turn",
+   "tokensIn": 20326,
+   "tokensOut": 1447,
+   "cachedIn": 14938,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0267
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.9,
+   "stop": "end_turn",
+   "tokensIn": 25497,
+   "tokensOut": 3877,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0516
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 32303,
+   "tokensOut": 785,
+   "cachedIn": 24546,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0258
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.7,
+   "stop": "end_turn",
+   "tokensIn": 20028,
+   "tokensOut": 3033,
+   "cachedIn": 11537,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0025
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 14415,
+   "tokensOut": 3270,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.003
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.6,
+   "stop": "end_turn",
+   "tokensIn": 23348,
+   "tokensOut": 2608,
+   "cachedIn": 15037,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0442
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.9,
+   "stop": "end_turn",
+   "tokensIn": 861,
+   "tokensOut": 186,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.7,
+   "stop": "end_turn",
+   "tokensIn": 9422,
+   "tokensOut": 307,
+   "cachedIn": 825,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 53816,
+   "tokensOut": 7543,
+   "cachedIn": 21974,
+   "cacheWrite": 0,
+   "usd": 0.0072,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 77006,
+   "tokensOut": 5792,
+   "cachedIn": 60959,
+   "cacheWrite": 9374,
+   "usd": 0.2016,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 250347,
+   "tokensOut": 17303,
+   "cachedIn": 184413,
+   "cacheWrite": 18748,
+   "usd": 0.3327,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (6 full runs, steps seed > open > cut_story > simplify > cut_story)"
+ ],
+ "usd": 0.5415,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3742,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3743,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 46188,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 46190,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 51705,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 74108,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 74108,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 74108,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 89811,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 89811,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 91771,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 92261,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 99017,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 104041,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 111047,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 116096,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 120529,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 126552,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 129344,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 129344,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 129344,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
