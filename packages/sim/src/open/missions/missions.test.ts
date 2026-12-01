@@ -1,0 +1,534 @@
+/**
+ * Missions end to end on the hand-built open world: offers and givers, every new
+ * objective completing and failing, retry restoring the stage, abandon, rewards, timers,
+ * dying in a timed stage, saves mid-stage, and markers. Vehicles (S2) and the wanted
+ * level (S3) are faked through `setMissionDeps` and two stand-in actions.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Button, ECONOMY, MISSION, type Action, type GameSpec, type SimEvent } from "@gen/spec";
+import type { Entity } from "../../entity";
+import type { Game } from "../../game";
+import { ACTION_IMPLS } from "../../logic";
+import { spawnEnemy } from "../../spawn";
+import { run, stateHash } from "../../testing";
+import { core } from "../core";
+import { live, openGame, openSpec, place, quest, rule } from "../core/test-helpers";
+import { missions } from "./data";
+import { setMissionDeps } from "./deps";
+import { landmarkPoint } from "./places";
+
+/* ------------------------------------------------------------- fakes */
+
+let driving: { id: number; ref: string; kind: string } | null = null;
+let wanted = 0;
+let seen = false;
+let restore: (() => void) | null = null;
+const saved: Record<string, ((g: Game, a: Action) => void) | undefined> = {};
+
+beforeEach(() => {
+  driving = null;
+  wanted = 0;
+  seen = false;
+  restore = setMissionDeps({ vehicle: () => driving, wanted: () => wanted, seenBy: () => seen });
+  for (const k of ["spawn_vehicle", "add_wanted"]) saved[k] = ACTION_IMPLS[k];
+  // Stand-ins for S2 and S3: a parked vehicle entity at the landmark, a wanted level.
+  ACTION_IMPLS.spawn_vehicle = (g, a) => {
+    const at = landmarkPoint(g, a.at);
+    if (!at || at.area !== g.area.id) return;
+    const e = g.newEntity("vehicle", a.ref, at.x + 2, at.y, 1.9, 1);
+    e.hp = e.maxHp = 100;
+  };
+  ACTION_IMPLS.add_wanted = (_g, a) => void (wanted += a.n);
+});
+
+afterEach(() => {
+  restore?.();
+  for (const k in saved) {
+    if (saved[k]) ACTION_IMPLS[k] = saved[k]!;
+    else delete ACTION_IMPLS[k];
+  }
+});
+
+/* ----------------------------------------------------------- helpers */
+
+const CITY = "open_saltmarrow";
+const VALE = "open_sundered_vale";
+
+function game(id: string, quests: Record<string, unknown>[], mut?: (s: GameSpec) => void): Game {
+  const spec = openSpec(id, true, (s) => {
+    s.quests = quests.map((q) => quest(q));
+    mut?.(s);
+  });
+  return openGame(spec);
+}
+
+const mission = (id: string, stages: Record<string, unknown>[], extra: Record<string, unknown> = {}) => ({
+  id, title: "Test Job", desc: "A job for the test.", main: true, stages, mission: { kind: "story", giver: "rook_tamsin", reward: 1, ...extra },
+});
+
+/** Start a mission at its first stage, standing at a point. */
+function start(g: Game, id: string, at?: { x: number; y: number }): void {
+  if (at) place(g, at.x, at.y);
+  g.inject({ quests: { [id]: 0 } });
+  run(g, 1);
+}
+
+const view = (g: Game, id: string) => g.state.quests.find((q) => q.id === id)!;
+const qstate = (g: Game, id: string) => g.d.quests.find((q) => q.id === id)!;
+const lm = (g: Game, id: string) => landmarkPoint(g, id)!;
+const mev = (ev: SimEvent[]) => ev.filter((e): e is Extract<SimEvent, { t: "mission" }> => e.t === "mission");
+const vehicles = (g: Game, ref: string) => live(g).filter((e) => e.kind === "vehicle" && e.ref === ref && !e.gone);
+
+/* -------------------------------------------------------------- offers */
+
+describe("offers", () => {
+  it("a giver shows a marker; talking opens the card with what, where and the reward; accept starts it", () => {
+    const g = game(CITY, [mission("job", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }])]);
+    expect(g.state.open!.markers.find((m) => m.id === "mission:job")).toMatchObject({ icon: "story", label: "Rook: Test Job" });
+    const rook = g.area.spawns.find((s) => s.kind === "npc" && s.ref === "rook_tamsin")!;
+    place(g, rook.x + 0.8, rook.y);
+    run(g, 20);
+    const ev = run(g, 1, { buttons: Button.Interact });
+    expect(g.state.mode).toBe("offer");
+    expect(mev(ev)[0]).toMatchObject({ state: "offered", quest: "job" });
+    const card = g.state.open!.offer!;
+    expect(card).toMatchObject({ title: "Test Job", giver: "Rook", desc: "A job for the test.", reward: ECONOMY.reward[1], currency: "chits", kind: "story" });
+    expect(card.first).toBe("Drive to Palm Gazebo in the Palm Heights. Get in a vehicle first.");
+    const ev2 = run(g, 1, { ui: { type: "accept" } });
+    expect(g.state.mode).toBe("playing");
+    expect(qstate(g, "job").state).toBe("active");
+    expect(mev(ev2)[0]).toMatchObject({ state: "started", text: card.first });
+    // One mission at a time: no markers while it runs.
+    expect(g.state.open!.markers.some((m) => m.id.startsWith("mission:"))).toBe(false);
+  });
+
+  it("decline closes the card; the giver offers again after the player walks away", () => {
+    const g = game(CITY, [mission("job", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }])]);
+    const rook = g.area.spawns.find((s) => s.kind === "npc" && s.ref === "rook_tamsin")!;
+    place(g, rook.x + 0.8, rook.y);
+    run(g, 20);
+    run(g, 1, { buttons: Button.Interact });
+    run(g, 1, { ui: { type: "decline" } });
+    expect(g.state.mode).toBe("playing");
+    // Declined: the giver behaves as usual (Rook runs a shop) until the player walks away.
+    run(g, 1);
+    run(g, 1, { buttons: Button.Interact });
+    expect(g.state.mode).toBe("shop");
+    run(g, 1, { ui: { type: "close" } });
+    place(g, rook.x + 30, rook.y);
+    run(g, 2);
+    place(g, rook.x + 0.8, rook.y);
+    run(g, 2);
+    run(g, 1, { buttons: Button.Interact });
+    expect(g.state.mode).toBe("offer");
+  });
+
+  it("a mission with a place and no giver opens when the player walks onto it, once per visit", () => {
+    const g = game(CITY, [mission("spot", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }], { giver: "", at: "race_line", kind: "activity" })]);
+    const at = lm(g, "race_line");
+    expect(g.state.open!.markers.find((m) => m.id === "mission:spot")).toMatchObject({ icon: "activity", label: "Test Job" });
+    place(g, at.x, at.y);
+    run(g, 1);
+    expect(g.state.mode).toBe("offer");
+    run(g, 1, { ui: { type: "close" } });
+    run(g, 5);
+    expect(g.state.mode).toBe("playing");
+  });
+
+  it("requirements hold back a mission until they are met", () => {
+    const g = game(CITY, [mission("a", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }]), mission("b", [{ text: "x", objective: { type: "drive", to: "glass_plaza" } }], { requires: [{ kind: "quest", ref: "a" }] })]);
+    expect(g.state.open!.markers.map((m) => m.id).filter((x) => x.startsWith("mission:"))).toEqual(["mission:a"]);
+    // The guide works back to the giver of the first mission.
+    expect(g.state.guide).toMatchObject({ instruction: "Talk to Rook at Rook's Garage in the Old Quarter.", reason: "Rook offers Test Job." });
+  });
+});
+
+/* ------------------------------------------------- objectives: complete and fail */
+
+describe("steal", () => {
+  const steal = () => mission("m", [{ text: "x", objective: { type: "steal", ref: "courier_van", to: "rooks_garage" }, begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "pier_four" }], fail: [{ kind: "vehicle_wrecked", ref: "courier_van" }] }]);
+
+  it("take the vehicle, drive it to the destination, get paid and a save point", () => {
+    const g = game(CITY, [steal()]);
+    start(g, "m");
+    const van = vehicles(g, "courier_van")[0]!;
+    expect(view(g, "m").instruction).toBe("Steal the Courier Van at Pier Four in Harbor Row.");
+    expect(view(g, "m").target).toMatchObject({ entity: van.id, label: "the Courier Van" });
+    expect(view(g, "m").fails).toEqual(["Do not wreck the Courier Van"]);
+    driving = { id: van.id, ref: "courier_van", kind: "heavy" };
+    place(g, van.x, van.y);
+    run(g, 2);
+    expect(view(g, "m").instruction).toBe("Drive the Courier Van to Rook's Garage in the Old Quarter.");
+    expect(view(g, "m").target?.label).toBe("Rook's Garage");
+    const money = g.state.player.inventory.chits ?? 0;
+    const garage = lm(g, "rooks_garage");
+    place(g, garage.x, garage.y);
+    const ev = run(g, 3);
+    expect(qstate(g, "m").state).toBe("done");
+    expect(mev(ev).find((e) => e.state === "passed")).toMatchObject({ reward: ECONOMY.reward[1], text: `Mission passed. You earned ${ECONOMY.reward[1]} Chits.` });
+    expect(g.state.player.inventory.chits).toBe(money + ECONOMY.reward[1]!);
+    expect(ev.some((e) => e.t === "save")).toBe(true);
+  });
+
+  it("wrecking it fails the stage; retry puts everything back where the stage began", () => {
+    const g = game(CITY, [steal()]);
+    const home = { x: g.player.x, y: g.player.y };
+    start(g, "m");
+    const van = vehicles(g, "courier_van")[0]!;
+    place(g, van.x, van.y);
+    van.alive = false;
+    const ev = run(g, 1);
+    expect(g.state.mode).toBe("failed");
+    expect(g.state.open!.failed).toMatchObject({ quest: "m", why: "The Courier Van was wrecked.", canRetry: true });
+    expect(mev(ev)[0]).toMatchObject({ state: "failed", text: "Mission failed: The Courier Van was wrecked." });
+    run(g, 30);
+    expect(g.state.mode).toBe("failed");
+    const ev2 = run(g, 1, { ui: { type: "retry" } });
+    expect(mev(ev2)[0]?.state).toBe("retry");
+    expect(g.state.mode).toBe("playing");
+    expect(g.player.x).toBeCloseTo(home.x);
+    expect(g.player.y).toBeCloseTo(home.y);
+    expect(vehicles(g, "courier_van")).toHaveLength(1);
+    expect(vehicles(g, "courier_van")[0]!.id).not.toBe(van.id);
+    expect(view(g, "m").instruction).toBe("Steal the Courier Van at Pier Four in Harbor Row.");
+  });
+});
+
+describe("escape", () => {
+  it("lose the pursuit; reaching too many stars fails it", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "escape", n: 1 }, begin: [{ do: "add_wanted", n: 2 }], fail: [{ kind: "wanted", n: 4 }] }])]);
+    start(g, "m");
+    expect(wanted).toBe(2);
+    expect(view(g, "m").instruction).toBe("Lose the Harbor Watch: get out of sight and leave the search circle.");
+    expect(view(g, "m").target).toBeNull();
+    expect(view(g, "m").fails).toEqual(["Keep your wanted level under 4 stars"]);
+    wanted = 4;
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("You reached 4 wanted stars.");
+    wanted = 0;
+    run(g, 1, { ui: { type: "retry" } });
+    expect(wanted).toBe(2);
+    run(g, 3);
+    expect(qstate(g, "m").state).toBe("active");
+    wanted = 0;
+    run(g, 2);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+
+  it("out of sight of a faction; being seen fails a stealth stage", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "escape", ref: "nightjar" } }, { text: "y", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "spotted", ref: "nightjar" }] }])]);
+    seen = true;
+    start(g, "m");
+    expect(view(g, "m").instruction).toBe("Get out of sight of the Nightjar Syndicate.");
+    run(g, 5);
+    expect(qstate(g, "m").stage).toBe(0);
+    seen = false;
+    run(g, 2);
+    expect(qstate(g, "m").stage).toBe(1);
+    expect(view(g, "m").fails).toEqual(["Do not let the Nightjar Syndicate see you"]);
+    seen = true;
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("The Nightjar Syndicate saw you.");
+  });
+});
+
+describe("chase", () => {
+  const chase = () => mission("m", [{ text: "x", objective: { type: "chase", ref: "syndicate_driver", to: "lighthouse_point" }, begin: [{ do: "spawn_enemy", ref: "syndicate_driver", n: 1, at: "glass_plaza" }], fail: [{ kind: "target_escapes", ref: "syndicate_driver" }] }]);
+
+  it("catch the target", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x + 6, y: plaza.y });
+    const e = live(g).find((x) => x.ref === "syndicate_driver" && x.ai.owMission === "m")!;
+    expect(view(g, "m").instruction).toBe("Catch the Syndicate Driver before they reach Lighthouse Point in Harbor Row.");
+    expect(view(g, "m").target?.entity).toBe(e.id);
+    e.alive = false;
+    e.hp = 0;
+    run(g, 2);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+
+  it("fails when the target gets away", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x + 6, y: plaza.y });
+    place(g, plaza.x - MISSION.chaseEscape - 20, plaza.y);
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("The Syndicate Driver got away.");
+  });
+});
+
+describe("race", () => {
+  const race = () => mission("m", [{ text: "x", objective: { type: "race", ref: "race_line", to: "lighthouse_point", n: 3 }, timer: 3, fail: [{ kind: "time_out" }] }], { giver: "", at: "race_line", kind: "activity", repeat: true });
+
+  it("checkpoints in order along the roads, the last at the finish", () => {
+    const g = game(CITY, [race()]);
+    // Taken from a little way off, so the first checkpoint is not under the player.
+    const startAt = lm(g, "race_line");
+    start(g, "m", { x: startAt.x, y: startAt.y + 12 });
+    const s = missions(g).stages.m!;
+    expect(s.gates).toHaveLength(3);
+    const finish = lm(g, "lighthouse_point");
+    expect(s.gates[2]!.x).toBeCloseTo(finish.x, 0);
+    expect(view(g, "m").instruction).toBe("Race to checkpoint 1 of 3.");
+    expect(view(g, "m").timeLeft).toBeGreaterThan(0);
+    expect(g.state.open!.markers.filter((m) => m.icon === "race")).toHaveLength(3);
+    const races: SimEvent[] = [];
+    for (let i = 0; i < 3; i++) {
+      if (i === 2) expect(view(g, "m").instruction).toBe("Race to the finish at Lighthouse Point.");
+      place(g, s.gates[i]!.x, s.gates[i]!.y);
+      races.push(...run(g, 1).filter((e) => e.t === "race"));
+    }
+    expect(races.map((e) => (e as Extract<SimEvent, { t: "race" }>).i)).toEqual([1, 2, 3]);
+    run(g, 1);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+
+  it("time runs out; retry restarts the clock from the start line", () => {
+    const g = game(CITY, [race()]);
+    const startAt = { x: lm(g, "race_line").x, y: lm(g, "race_line").y + 12 };
+    start(g, "m", startAt);
+    const limit = missions(g).stages.m!.limit;
+    expect(view(g, "m").fails).toEqual(["Finish before the time runs out", "Do not get knocked out"]);
+    run(g, Math.ceil(limit * 60) + 2);
+    expect(g.state.open!.failed?.why).toBe("Time ran out.");
+    run(g, 1, { ui: { type: "retry" } });
+    expect(missions(g).stages.m!.t).toBeLessThan(0.1);
+    expect(g.player.x).toBeCloseTo(startAt.x);
+    expect(view(g, "m").instruction).toBe("Race to checkpoint 1 of 3.");
+  });
+
+  it("dying during a timed stage fails it", () => {
+    const g = game(CITY, [race()]);
+    start(g, "m", lm(g, "race_line"));
+    core(g).respawns++;
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("You were knocked out.");
+  });
+});
+
+describe("escort", () => {
+  const escort = () => mission("m", [{ text: "x", objective: { type: "escort", ref: "ines_larkspur", to: "gull_hall" }, fail: [{ kind: "npc_dies", ref: "ines_larkspur" }] }]);
+  const ines = (g: Game) => live(g).find((e) => e.kind === "npc" && e.ref === "ines_larkspur")!;
+
+  it("the escort follows, waits when left behind, and arriving completes it", () => {
+    const g = game(CITY, [escort()]);
+    const house = lm(g, "larkspur_house");
+    start(g, "m", { x: house.x + 2, y: house.y + 1 });
+    expect(view(g, "m").instruction).toBe("Take Ines Larkspur to Gull Hall in Harbor Row.");
+    expect(view(g, "m").fails).toEqual(["Keep Ines Larkspur alive", "Do not get knocked out"]);
+    const e = ines(g);
+    place(g, e.x + 6, e.y);
+    const before = Math.hypot(g.player.x - e.x, g.player.y - e.y);
+    run(g, 60);
+    expect(Math.hypot(g.player.x - e.x, g.player.y - e.y)).toBeLessThan(before);
+    place(g, e.x + MISSION.escortWait + 10, e.y);
+    run(g, 31);
+    expect(view(g, "m").instruction).toBe("Go back for Ines Larkspur.");
+    expect(view(g, "m").target?.entity).toBe(e.id);
+    // Riding along in the player's vehicle, then arriving.
+    place(g, e.x + 2, e.y);
+    driving = { id: 999, ref: "scooter", kind: "bike" };
+    run(g, 1);
+    const hall = lm(g, "gull_hall");
+    place(g, hall.x, hall.y);
+    run(g, 3);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+
+  it("fails when the escort is killed; retry brings them back where the stage began", () => {
+    const g = game(CITY, [escort()]);
+    const house = lm(g, "larkspur_house");
+    start(g, "m", { x: house.x + 2, y: house.y + 1 });
+    const e = ines(g);
+    const at = { x: e.x, y: e.y };
+    // A hostile body touching her hurts her until she falls.
+    const foe = spawnEnemy(g, "nightjar_thug", e.x, e.y, true)!;
+    for (let i = 0; i < 1200 && g.state.mode === "playing"; i++) {
+      foe.x = e.x;
+      foe.y = e.y;
+      foe.spawnT = 0;
+      run(g, 1);
+    }
+    expect(g.state.open!.failed?.why).toBe("Ines Larkspur was killed.");
+    g.remove(foe);
+    run(g, 1, { ui: { type: "retry" } });
+    const back = ines(g);
+    expect(back.alive).toBe(true);
+    expect(back.x).toBeCloseTo(at.x);
+    expect(back.y).toBeCloseTo(at.y);
+  });
+});
+
+describe("destroy", () => {
+  const destroy = () => mission("m", [{ text: "x", objective: { type: "destroy", ref: "relay_box", n: 3 }, timer: 2 }]);
+
+  it("counts the matching objects as they break", () => {
+    const g = game(CITY, [destroy()]);
+    const yard = lm(g, "relay_yard");
+    start(g, "m", { x: yard.x + 3, y: yard.y });
+    run(g, 20);
+    expect(view(g, "m").instruction).toBe("Smash 3 Relay Boxes at Relay Yard in the Cinder Yards (0 of 3).");
+    const boxes = live(g).filter((e) => e.ref.startsWith("relay_box_"));
+    expect(boxes).toHaveLength(3);
+    expect(boxes.map((b) => b.id)).toContain(view(g, "m").target?.entity);
+    for (const [i, b] of boxes.entries()) {
+      b.hp = 0;
+      g.d.areas[g.area.id]!.gone.push(b.uid);
+      g.remove(b);
+      run(g, 1);
+      if (i < 2) expect(view(g, "m").instruction).toMatch(new RegExp(`\\(${i + 1} of 3\\)\\.$`));
+    }
+    expect(qstate(g, "m").state).toBe("done");
+  });
+
+  it("fails on time", () => {
+    const g = game(CITY, [destroy()]);
+    start(g, "m", lm(g, "relay_yard"));
+    run(g, Math.ceil(missions(g).stages.m!.limit * 60) + 2);
+    expect(g.state.open!.failed?.why).toBe("Time ran out.");
+  });
+});
+
+describe("gather, craft, build", () => {
+  it("gather counts what is gathered during the stage, not what is held; leaving the area fails it", () => {
+    const g = game(VALE, [mission("m", [{ text: "x", objective: { type: "gather", ref: "stone", n: 4 }, fail: [{ kind: "left_area", ref: "greenhollow" }] }], { giver: "bramble" })]);
+    g.inject({ items: { stone: 5 } });
+    start(g, "m");
+    expect(view(g, "m").instruction).toBe("Mine 4 Stone in Greenhollow.");
+    expect(view(g, "m").fails).toEqual(["Stay in Greenhollow"]);
+    g.inject({ items: { stone: 7 } });
+    run(g, 1);
+    g.inject({ items: { stone: 1 } });
+    run(g, 1);
+    expect(qstate(g, "m").progress).toBe(2);
+    expect(view(g, "m").instruction).toBe("Mine 4 Stone in Greenhollow (2 so far).");
+    const other = g.area.open!.districts.find((d) => d.regionId === "stonebarrow")!;
+    place(g, other.center.x, other.center.y);
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("You left Greenhollow.");
+    place(g, 30, 30);
+    run(g, 1, { ui: { type: "retry" } });
+    expect(qstate(g, "m").progress).toBe(0);
+    g.inject({ items: { stone: 5 } });
+    run(g, 2);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+
+  it("craft counts crafted signals; a rule can fail the stage with fail_quest", () => {
+    const g = game(VALE, [mission("m", [{ text: "x", objective: { type: "craft", ref: "plank", n: 8 } }], { giver: "bramble" })], (s) => {
+      s.rules = [rule({ id: "boom", on: "flag_set", ref: "boom", do: [{ do: "fail_quest", ref: "m", text: "The workshop burned down" }] })];
+    });
+    start(g, "m");
+    expect(view(g, "m").instruction).toBe("Make 8 Planks. You need 2 more Oak Logs.");
+    g.signal("crafted", "plank", 4);
+    run(g, 1);
+    expect(view(g, "m").instruction).toBe("Make 8 Planks (4 so far). You need 1 more Oak Log.");
+    g.inject({ flags: { boom: true } });
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("The workshop burned down.");
+    run(g, 1, { ui: { type: "retry" } });
+    g.signal("crafted", "plank", 0);
+    g.signal("crafted", "plank", 4);
+    run(g, 1);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+
+  it("build counts placements of the block near the home only", () => {
+    const g = game(VALE, [mission("m", [{ text: "x", objective: { type: "build", ref: "plank_wall", n: 2 } }], { giver: "bramble" })]);
+    start(g, "m");
+    expect(view(g, "m").instruction).toBe("Place 2 Plank Walls at Fennick's Clearing.");
+    expect(view(g, "m").target?.label).toBe("Fennick's Clearing");
+    const home = lm(g, "fennicks_clearing");
+    place(g, home.x + 60, home.y + 60);
+    g.signal("block_placed", "plank_wall", 0);
+    place(g, home.x + 2, home.y);
+    g.signal("block_placed", "torch", 0);
+    g.signal("block_placed", "plank_wall", 0);
+    run(g, 1);
+    expect(view(g, "m").instruction).toBe("Place 2 Plank Walls at Fennick's Clearing (1 so far).");
+    g.signal("block_placed", "plank_wall", 0);
+    run(g, 1);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+});
+
+describe("drive", () => {
+  it("needs a vehicle; getting out for too long fails it", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "left_vehicle" }] }])]);
+    driving = { id: 999, ref: "scooter", kind: "bike" };
+    start(g, "m");
+    expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in the Palm Heights.");
+    expect(view(g, "m").fails).toEqual(["Stay in the Scooter"]);
+    driving = null;
+    run(g, 31);
+    expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in the Palm Heights. Get in a vehicle first.");
+    run(g, Math.ceil(MISSION.leaveGrace * 60) - 29);
+    expect(g.state.open!.failed?.why).toBe("You left the Scooter.");
+    run(g, 1, { ui: { type: "retry" } });
+    driving = { id: 999, ref: "scooter", kind: "bike" };
+    const gz = lm(g, "palm_gazebo");
+    place(g, gz.x, gz.y);
+    run(g, 3);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+});
+
+describe("abandon, saves, determinism", () => {
+  it("abandon puts the mission back on the map from its first stage", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }, { text: "y", objective: { type: "drive", to: "glass_plaza" }, timer: 1 }])]);
+    start(g, "m");
+    driving = { id: 999, ref: "scooter", kind: "bike" };
+    const gz = lm(g, "palm_gazebo");
+    place(g, gz.x, gz.y);
+    run(g, 3);
+    expect(qstate(g, "m").stage).toBe(1);
+    run(g, Math.ceil(missions(g).stages.m!.limit * 60) + 2);
+    expect(g.state.mode).toBe("failed");
+    const ev = run(g, 1, { ui: { type: "abandon" } });
+    expect(mev(ev)[0]?.state).toBe("abandoned");
+    expect(g.state.mode).toBe("playing");
+    expect(qstate(g, "m")).toMatchObject({ state: "inactive", stage: 0 });
+    expect(g.state.open!.markers.some((m) => m.id === "mission:m")).toBe(true);
+  });
+
+  it("a game saved mid-stage continues identically, timer included", () => {
+    const make = () => {
+      const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "race", ref: "race_line", to: "lighthouse_point", n: 4 }, timer: 4 }], { giver: "", at: "race_line", kind: "activity" })]);
+      start(g, "m", lm(g, "race_line"));
+      return g;
+    };
+    const a = make();
+    run(a, 120, { moveX: 1 });
+    const c = make();
+    c.load(a.save());
+    for (let i = 0; i < 240; i++) {
+      const inp = { moveX: i % 90 < 60 ? 1 : -1, moveY: i % 50 < 20 ? 0.6 : 0 };
+      run(a, 1, inp);
+      run(c, 1, inp);
+    }
+    expect(stateHash(c)).toBe(stateHash(a));
+    expect(view(c, "m").timeLeft).toBe(view(a, "m").timeLeft);
+  });
+});
+
+describe("returning from an interior", () => {
+  it("fires enter_region for the district at the door, never the area's start district", () => {
+    const g = game(CITY, [], (s) => {
+      s.rules = [rule({ id: "oq", on: "enter_region", ref: "old_quarter", do: [{ do: "add_var", ref: "oq", n: 1 }] })];
+    });
+    const n0 = g.d.state.vars.oq ?? 0;
+    const door = g.area.anchors["door:nightjar_tower"]!;
+    g.inject({ area: "nightjar_tower" });
+    run(g, 2);
+    // Walk out through the tower's exit.
+    const ex = g.area.exits[0]!;
+    place(g, ex.rect.x + ex.rect.w / 2, ex.rect.y + ex.rect.h / 2);
+    run(g, 60);
+    expect(g.area.open).toBeDefined();
+    expect(Math.hypot(g.player.x - door.x, g.player.y - door.y)).toBeLessThan(4);
+    expect(g.d.state.vars.oq ?? 0).toBe(n0);
+  });
+});
+
+export type { Entity };

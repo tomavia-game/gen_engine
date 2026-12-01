@@ -388,6 +388,8 @@ export const MISSION = {
   /** Escorts follow at this distance and wait when the player is further than `escortWait`. */
   escortFollow: 2.5,
   escortWait: 18,
+  /** An escort's health as a multiple of the player's maximum health. */
+  escortHp: 2,
 } as const;
 
 /** Fairness floors the open-world systems enforce in code, on top of FAIR. */

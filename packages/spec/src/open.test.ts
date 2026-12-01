@@ -142,7 +142,8 @@ describe("open-world contract additions are invisible to existing games", () => 
 
   it("new vocabulary starts disabled", () => {
     expect(available(LAYOUTS, "top")).not.toContain("top_open");
-    expect(available(OBJECTIVES)).not.toContain("steal");
+    // S5 enabled the mission objectives (steal, escape, ...); they apply only with spec.open.
+    expect(available(ITEM_KINDS)).not.toContain("vehicle");
     expect(available(ITEM_KINDS)).not.toContain("tool");
   });
 });
