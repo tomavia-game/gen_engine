@@ -457,6 +457,8 @@ export const MISSION = {
   raceSpacing: [18, 40],
   /** A chased target escapes beyond this distance. */
   chaseEscape: 70,
+  /** A chased target waits where it was spawned until the player comes this close, then runs (below chaseEscape, so the chase starts in reach). */
+  chaseStart: 40,
   /** Seconds out of the mission vehicle before left_vehicle fails. */
   leaveGrace: 8,
   /** Escorts follow at this distance and wait when the player is further than `escortWait`. */
