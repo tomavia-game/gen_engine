@@ -22,9 +22,11 @@ import { along, project, RoadMap, type Route } from "./roads";
 const SHARP = (50 * Math.PI) / 180;
 /** Walking distance a bot will go to fetch a vehicle. */
 const FETCH = 14;
+/** Get out and walk the last stretch inside this distance (targets are often off the road). */
+export const DISMOUNT = 14;
 
 export class Driver {
-  private route: Route | null = null;
+  route: Route | null = null;
   private routeGoal = { x: NaN, y: NaN };
   private routeT = -999;
   private lastPos = { x: 0, y: 0, t: 0 };
@@ -91,7 +93,7 @@ export class Driver {
     if (bot.tick < this.noDriveUntil) return false;
     const p = bot.me();
     const straight = Math.hypot(p.x - x, p.y - y);
-    if (bot.driving()) return straight > Math.max(6, r + 2);
+    if (bot.driving()) return straight > Math.max(DISMOUNT, r + 2);
     if (straight < bot.opts.driveOver * 0.6) return false;
     const roads = this.roads();
     const dist = roads ? roads.distance(p.x, p.y, x, y, "car") : straight;

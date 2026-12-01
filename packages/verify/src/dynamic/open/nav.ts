@@ -86,8 +86,8 @@ export class OpenNav {
   }
 
   /** Where the window planner aims: the goal itself when it is near, else a point some way along the road route. */
-  private localGoal(x: number, y: number, win: Window): { x: number; y: number; final: boolean } {
-    if (win.inside(x, y, 2)) return { x, y, final: true };
+  private localGoal(x: number, y: number, win: Window, byRoad = false): { x: number; y: number; final: boolean } {
+    if (!byRoad && win.inside(x, y, 2)) return { x, y, final: true };
     const p = this.host.me();
     const route = this.routeTo(x, y);
     if (!route) return { x, y, final: false };
@@ -113,6 +113,20 @@ export class OpenNav {
     if (!res && !lg.final) {
       // The road stretch is blocked: aim straight at the goal instead.
       res = windowPath(win, p.x, p.y, x, y, r, extra);
+    }
+    if (lg.final && (!res || !res.complete) && this.roads && Math.hypot(p.x - x, p.y - y) > 6) {
+      // The goal is near as the crow flies but not this way (a river, a sealed border): follow the roads round.
+      const rg = this.localGoal(x, y, win, true);
+      const alt = windowPath(win, p.x, p.y, rg.x, rg.y, 2.5, extra);
+      if (alt && (alt.complete || !res)) {
+        this.sub = { x: rg.x, y: rg.y };
+        res = alt;
+        this.planT = t;
+        this.path = res.points;
+        this.idx = 0;
+        this.complete = false;
+        return "";
+      }
     }
     this.planT = t;
     if (!res) {

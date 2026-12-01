@@ -53,6 +53,9 @@ export function guideGoal(bot: OpenBot): Goal | null {
   return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 1.5, why };
 }
 
+/** Objective types whose progress needs the vehicle to arrive, not the player on foot. */
+const VEHICLE_OBJECTIVES = new Set(["steal", "drive", "race", "escort"]);
+
 /** Follow the guide, and stand still (defending) when it has nothing to say. */
 export const guideDirector: Director = (bot) => {
   const goal = guideGoal(bot) ?? { kind: "hold", area: bot.state.areaId, x: bot.me().x, y: bot.me().y, why: "the guide is silent" };
@@ -110,6 +113,8 @@ export function missionDirector(quest: string): Director {
     const own = so ? skillGoal(bot, quest, so.o) : null;
     if (own) return { goal: own, label };
     const g = guideGoal(bot);
+    // Objectives where the vehicle itself must arrive: stay at the wheel.
+    if (g && g.kind === "go" && bot.driving() && so && VEHICLE_OBJECTIVES.has(so.o.type)) g.drive = true;
     if (g) return { goal: g, label };
     const qv = st.quests.find((x) => x.id === quest);
     if (qv?.target) {

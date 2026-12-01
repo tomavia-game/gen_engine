@@ -78,6 +78,8 @@ export class OpenBot {
   private craftTries = 0;
   private override: Goal | null = null;
   private inTrial = false;
+  /** Boss fights lost: deaths and the lowest boss health reached (percent). */
+  readonly bossFights: Record<string, { deaths: number; bestLeft: number }> = {};
   private dodgePlans = 0;
   private nextDodge = 0;
   /** The last reason travel failed (for stuck reports). */
@@ -195,7 +197,16 @@ export class OpenBot {
         if (e.state === "break" || e.state === "open" || e.state === "use") this.progress();
         break;
       case "death":
-        if (e.kind === "player") this.say("player died");
+        if (e.kind === "player") {
+          const b = this.real.state.boss;
+          if (b) {
+            const left = Math.round((100 * b.hp) / Math.max(1, b.maxHp));
+            const f = (this.bossFights[b.ref] ??= { deaths: 0, bestLeft: 100 });
+            f.deaths++;
+            f.bestLeft = Math.min(f.bestLeft, left);
+            this.say(`player died fighting ${b.ref} (boss at ${left}%, phase ${b.phase})`);
+          } else this.say("player died");
+        }
         else this.dirty = true;
         break;
       case "boss":
@@ -289,6 +300,7 @@ export class OpenBot {
       const why = crossingNote(this.spec, a, this.state, p.x, p.y, g.x, g.y);
       if (why) extra += `; ${why}`;
     }
+    for (const [ref, f] of Object.entries(this.bossFights)) extra += `; lost to boss ${ref} ${f.deaths} time${f.deaths === 1 ? "" : "s"}, at best leaving it at ${f.bestLeft}% health`;
     return { area: a.id, x: round1(p.x), y: round1(p.y), district: districtAt(a, p.x, p.y), objective: `${this.label}: ${what}`, note: note + extra };
   }
 
@@ -639,11 +651,19 @@ export class OpenBot {
   travel(x: number, y: number, r: number, why: string, feet: boolean, fight?: CombatOut): string | null {
     const p = this.me();
     this.track(Math.hypot(p.x - x, p.y - y));
-    if (!feet && this.driver.wantsToDrive(x, y, r)) {
+    const g = this.goal;
+    const keep = g.kind === "go" && !!g.drive && this.driving();
+    if (keep) {
+      if (Math.hypot(p.x - x, p.y - y) <= r) {
+        this.step(NO_INPUT);
+        return null;
+      }
+      if (this.driver.driveTo(x, y, r) === null) return null;
+    } else if (!feet && this.driver.wantsToDrive(x, y, r)) {
       const res = this.driver.driveTo(x, y, r);
       if (res === null) return null;
       // The driver could not help: walk.
-    } else if (this.driving() && (feet || Math.hypot(p.x - x, p.y - y) < 6)) {
+    } else if (this.driving()) {
       this.driver.getOut();
       return null;
     }

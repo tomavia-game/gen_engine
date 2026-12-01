@@ -6,7 +6,7 @@
  * nearest the goal. Routes are only a guide for where to head; the local navigator
  * proves every step with the live collision.
  */
-import type { Area, RoadEdge, RoadGraph, Vec2 } from "@gen/spec";
+import { districtAt, type Area, type RoadEdge, type RoadGraph, type Vec2 } from "@gen/spec";
 import { AStar } from "../grid";
 
 /** Who travels: on foot every edge but water lanes; a car prefers streets and avenues; a boat only water. */
@@ -90,8 +90,15 @@ export class RoadMap {
    */
   route(ax: number, ay: number, bx: number, by: number, mover: Mover = "foot"): Route | null {
     const direct = Math.hypot(bx - ax, by - ay);
-    const starts = this.nearest(ax, ay, 4, mover);
-    const goals = this.nearest(bx, by, 4, mover);
+    // Nodes on the far side of a district border (a wall, a river) are near but useless: keep the same district when possible.
+    const sameDistrict = (x: number, y: number, list: number[]) => {
+      if (!this.area.open) return list.slice(0, 4);
+      const d = districtAt(this.area, x, y);
+      const same = list.filter((i) => districtAt(this.area, this.nodes[i]!.x, this.nodes[i]!.y) === d);
+      return (same.length ? same : list).slice(0, 4);
+    };
+    const starts = sameDistrict(ax, ay, this.nearest(ax, ay, 10, mover));
+    const goals = sameDistrict(bx, by, this.nearest(bx, by, 10, mover));
     if (!starts.length || !goals.length) return null;
     const offRoad = mover === "foot" ? 1.3 : 2.5;
     const goalCost = new Map<number, number>();
@@ -114,10 +121,10 @@ export class RoadMap {
       if (!best || cost < best.cost) best = { path, cost };
     }
     if (!best) return null;
-    // Walking straight is better than a detour by road when the goal is close.
-    if (direct * offRoad <= best.cost * 0.8 && direct < 40) return { points: [{ x: ax, y: ay }, { x: bx, y: by }], length: direct };
+    void direct;
     const points: Vec2[] = [{ x: ax, y: ay }, ...best.path.map((i) => ({ ...this.nodes[i]! })), { x: bx, y: by }];
-    return { points: simplify(points), length: polyLength(points) };
+    const pts = unbacktrack(simplify(points));
+    return { points: pts, length: polyLength(pts) };
   }
 
   /** Road distance between two points (tiles), Infinity when no route exists. */
@@ -138,6 +145,22 @@ export function polyLength(p: readonly Vec2[]): number {
   let s = 0;
   for (let i = 1; i < p.length; i++) s += Math.hypot(p[i]!.x - p[i - 1]!.x, p[i]!.y - p[i - 1]!.y);
   return s;
+}
+
+/**
+ * Drop a short first or last leg that doubles back (a dead-end node just behind the
+ * start, such as the tip of a pier): turning round there is what gets vehicles stuck.
+ */
+function unbacktrack(p: Vec2[]): Vec2[] {
+  const back = (a: Vec2, b: Vec2, c: Vec2) => {
+    const l1 = Math.hypot(b.x - a.x, b.y - a.y);
+    const l2 = Math.hypot(c.x - b.x, c.y - b.y);
+    if (l1 > 8 || l1 < 1e-6 || l2 < 1e-6) return false;
+    return ((b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y)) / (l1 * l2) < -0.5;
+  };
+  while (p.length > 3 && back(p[0]!, p[1]!, p[2]!)) p.splice(1, 1);
+  while (p.length > 3 && back(p[p.length - 1]!, p[p.length - 2]!, p[p.length - 3]!)) p.splice(p.length - 2, 1);
+  return p;
 }
 
 /** Drop repeated points. */

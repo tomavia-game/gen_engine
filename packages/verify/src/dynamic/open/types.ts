@@ -5,7 +5,8 @@
  * way there (exits, roads, the local window) and does the obvious thing on arrival.
  */
 export type Goal =
-  | { kind: "go"; area: string; x: number; y: number; r: number; why: string; exit?: boolean; feet?: boolean }
+  /** `drive`: the vehicle itself must arrive (deliver it, race, drive to): stay in it until within r. */
+  | { kind: "go"; area: string; x: number; y: number; r: number; why: string; exit?: boolean; feet?: boolean; drive?: boolean }
   /** Interact with an NPC (talk, take a mission, hand something over). */
   | { kind: "talk"; area: string; npc: string; x: number; y: number; why: string }
   /** Interact with an object (a switch, a chest, a station). */
