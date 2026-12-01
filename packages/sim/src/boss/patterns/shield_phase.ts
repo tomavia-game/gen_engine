@@ -14,7 +14,7 @@ import { setFlag, Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { BossPatternModule } from "../registry";
 import { halt, strike, tellReady } from "../../ai/helpers";
-import { liveIds, mainTell } from "../../ai/kit";
+import { liveIds, mainTell, spotFree } from "../../ai/kit";
 import { spawnObject, OBJECT_IMPLS } from "../../objects";
 import { atkDamage, minionCount, spawnMinion } from "../helpers";
 import { arenaFloor, arenaOf, bcy, endAll, tellMany } from "../kit";
@@ -56,6 +56,42 @@ export function shieldTick(b: Entity, g: Game): void {
   setFlag(b, Flag.Shielded, true);
 }
 
+/**
+ * Top view: the nearest cell centre at most 4 tiles from (x, y), inside the arena, that is free
+ * and in a clear line of fire from the player (rings outward, so deterministic). A pylon inside a
+ * pillar or behind one cannot be shot and would hold the shield for its whole time.
+ */
+function freeNear(g: Game, a: { x: number; y: number; w: number; h: number }, x: number, y: number): [number, number] {
+  const p = g.player;
+  const ok = (px: number, py: number, sight: boolean) => spotFree(g, px, py, 0.9, 0.9, 0) && (!sight || g.grid.los(p.x, p.y, px, py, 1 | 2 | 4));
+  for (const sight of [true, false]) {
+    if (ok(x, y, sight)) return [x, y];
+    const cx = Math.floor(x);
+    const cy = Math.floor(y);
+    for (let r = 1; r <= 4; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const px = cx + dx + 0.5;
+          const py = cy + dy + 0.5;
+          if (px < a.x + 1 || px > a.x + a.w - 1 || py < a.y + 1 || py > a.y + a.h - 1) continue;
+          if (ok(px, py, sight)) return [px, py];
+        }
+  }
+  return [x, y];
+}
+
+/** Side view: x nudged sideways (half tiles, nearest first) until a pylon standing on the floor there fits. */
+function sideSpot(b: Entity, g: Game, a: { x: number; w: number }, x: number): [number, number] {
+  for (let k = 0; k <= 16; k++) {
+    const nx = x + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5;
+    if (nx < a.x + 1 || nx > a.x + a.w - 1) continue;
+    const ny = arenaFloor(b, g, nx);
+    if (spotFree(g, nx, ny, 0.9, 0.9, 0)) return [nx, ny];
+  }
+  return [x, arenaFloor(b, g, x)];
+}
+
 function placePylons(b: Entity, g: Game, n: number, hp: number): number[] {
   const a = arenaOf(b, g);
   const ids: number[] = [];
@@ -66,12 +102,15 @@ function placePylons(b: Entity, g: Game, n: number, hp: number): number[] {
       // Spread across the arena floor, away from the boss's own spot.
       x = a.x + (a.w * (k + 1)) / (n + 1);
       if (Math.abs(x - b.x) < b.w) x += x < a.x + a.w / 2 ? b.w * 1.2 : -b.w * 1.2;
-      y = arenaFloor(b, g, x);
+      [x, y] = sideSpot(b, g, a, x);
     } else {
       const ang = (k / n) * Math.PI * 2 + Math.PI / 4;
       const r = Math.min(a.w, a.h) * 0.35;
       x = a.x + a.w / 2 + Math.cos(ang) * r;
       y = a.y + a.h / 2 + Math.sin(ang) * r;
+      // A pylon inside a pillar cannot be shot (walls stop shots) and would keep the shield up
+      // for its whole time: step to the nearest free cell in the arena.
+      [x, y] = freeNear(g, a, x, y);
     }
     const e = spawnObject(g, { uid: "", kind: "object", ref: "pylon", objectType: "pylon", x, y });
     if (!e || !e.obj) continue;

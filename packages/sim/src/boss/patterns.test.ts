@@ -180,6 +180,35 @@ describe("shield_phase", () => {
       expect(hit(g, boss)).toBe(true);
     });
 
+    it(`${view}: pylons never stand inside a wall, and the player can shoot every one`, () => {
+      const { g, boss } = bossFight(view, one("shield_phase"));
+      const a = boss.boss!.arena ?? { x: 0, y: 0, w: g.area.w, h: g.area.h };
+      // Pillars (2 x 2) over every spot of the pylon ring, so the plain ring would bury them.
+      for (let k = 0; k < 3; k++) {
+        let x: number;
+        let y: number;
+        if (view === "side") {
+          x = a.x + (a.w * (k + 1)) / 3;
+          y = a.y + a.h - 2;
+        } else {
+          const ang = (k / 2) * Math.PI * 2 + Math.PI / 4;
+          const r = Math.min(a.w, a.h) * 0.35;
+          x = a.x + a.w / 2 + Math.cos(ang) * r;
+          y = a.y + a.h / 2 + Math.sin(ang) * r;
+        }
+        for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1], [1, -1], [-1, 1]]) g.grid.set(Math.floor(x) + dx!, Math.floor(y) + dy!, 1);
+      }
+      for (let i = 0; i < 400 && !boss.boss!.shield; i++) run(g, 1);
+      expect(boss.boss!.shield).toBeTruthy();
+      const pylons = (g.state.entities as Entity[]).filter((e) => e.kind === "object" && e.variant === "pylon" && e.alive);
+      expect(pylons.length).toBeGreaterThanOrEqual(2);
+      for (const p of pylons) {
+        const cy = view === "side" ? p.y - 0.5 : p.y;
+        expect(g.grid.at(Math.floor(p.x), Math.floor(cy)), `pylon at ${p.x},${p.y}`).not.toBe(1);
+        if (view === "top") expect(g.grid.los(g.player.x, g.player.y, p.x, p.y, 1 | 2 | 4), `pylon at ${p.x},${p.y} in sight`).toBe(true);
+      }
+    });
+
     it(`${view}: a fight reset (player died) drops the shield and its pylons`, () => {
       const { g, boss } = bossFight(view, one("shield_phase"));
       for (let i = 0; i < 400 && !boss.boss!.shield; i++) run(g, 1);
