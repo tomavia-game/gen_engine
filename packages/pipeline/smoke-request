@@ -1,7 +1,6 @@
-# Text run A (before): six varied prompts with the old prompts. The text pass only measures
-# (plain-text checks and the comprehension check are recorded; no text is changed).
-@out text-before
-@env PIPELINE_TEXT_PASS=measure
+# Text run B (after): the same six prompts with the skills in the prompts, the text checks,
+# the comprehension check, one text repair and the templates.
+@out text-after
 a story adventure about a fox courier delivering the last letters through a haunted marsh
 a metroidvania-lite in a sunken clockwork city
 a small ember spirit carries fire up a frozen mountain to relight the great beacon

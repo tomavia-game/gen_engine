@@ -1,0 +1,129 @@
+Prompt: a metroidvania-lite in a sunken clockwork city
+Verified: no (failed verification; text shown anyway)
+Comprehension first: FAIL; answered goal="Wind the drowned city's heart, the Stilled Clock, by returning its keys; there are two keys, one in the Gearworks and one down in the deep.", first step="Speak with Orla by the Stilled Clock (quest log step 1), then climb the Gearworks and find the first winding key (step 2).", where="The Gearworks", confusing="Each key you return relights the city but wakes the sleeping guardians, and the screens do not say what the guardians are or what waking them means for you."
+Text issues: 12 before, 12 after
+
+# The Stilled Hour
+Tagline: Wind the drowned city's heart, and wake everything that sleeps inside it.
+Synopsis: Wick, a tiny clockwork apprentice, wakes in fog beneath a silent clock. Restart the drowned city one gear at a time, climb its shafts, swim its archives and break into the Mainspring Heart. Every key you return wakes something heavier.
+Goal: (none)
+
+## Intro
+- Fog lies thick over the drowned square, and the great clock has stopped.
+- Orla the lamplighter asks Wick to wind it again before the sea takes the rest.
+- Each key you return relights the city, but the sleeping guardians wake with it.
+
+## Quests
+* The Stilled Hour (main) (starts by itself): Return winding keys to the Stilled Clock and wake the city's heart.
+    1. Speak with Orla by the Stilled Clock    [talk orla]
+    2. Climb the Gearworks and find the first winding key    [collect winding_key]
+    3. Give Orla the key to start the clock    [deliver winding_key -> orla]
+    4. Swim the Sunken Archive for the second key    [collect winding_key]
+    5. Wind the Stilled Clock again    [deliver winding_key -> stilled_clock_altar]
+    6. Defeat the Regulator    [defeat the_regulator]
+
+## Regions
+* Banner: Drowned Square: Fog hangs over a silent clock.
+* Banner: Gearworks: Steam hisses. Climb toward the foreman.
+* Banner: Sunken Archive: Cold water. Something watches from the shelves.
+* Banner: Mainspring Heart: The great clock holds its breath.
+
+## Conversations
+### Orla (mentor, Drowned Square)
+  entry [quest wind_the_city done] -> after_boss
+  entry [flag met_orla is] -> mid
+  entry [default] -> first
+  first: Orla: Oh... you're awake. Little spark... the water must have found your spring. Stay a moment. Listen to the quiet.
+  ask: Orla: The clock above us... it wants winding. Two keys, little spark. One in the Gearworks, one down in the deep. I'd... go myself, but...
+  reply: Wick: I'll wind it.
+  thanks: Orla: Gentle with it, little spark. Some things sleep for a reason... Go on. Mind the dark.
+      {advance_quest wind_the_city}
+  mid: Orla: The light is coming back... I can see the old bricks. Keep going, little spark. Though... the heavy ones are waking. I did say... never mind.
+  choose: Orla: Before the Heart... I have one last coil, little spark. Shall it light the fight... or be wound into you?
+      > "Light the Heart with it." {set_flag choice_light}
+      > "Wind it into me." {set_flag choice_health, grant_upgrade coil_vitality}
+      > "Not yet."
+  lit: Orla: Then the Heart will shine for you... Go gently.
+  wound: Orla: Then you carry the light inside... Stay close to it, little spark.
+  after_boss: Orla: It is done, little spark. The hour moves... and the sea will do what it will. I'm sorry. And thank you.
+### Pell (shopkeeper, Drowned Square) sells: Oil Flask 8, Ballast Valve 0, Mainspring Coil 40
+  entry [flag met_pell is] -> again
+  entry [default] -> first
+  first: Pell: Glug! A tiny customer! Pell's the name, leaks are the game. Valves, oil, coils, all for shards. Got gossip from the deep halls?
+  p: Pell: Bring me brass teeth, five of them, and I'll sharpen your gear for free. Well, nearly free. Glug.
+  again: Pell: Back already, tiny customer? Shards for oil, a valve to swim, or a coil for toughness. Don't haggle too hard, my suit is leaking enough.
+### The Archivist (mystery, Sunken Archive)
+  entry [flag met_archivist is] -> after
+  entry [default] -> first
+  first: The Archivist: Entry one: unfiled one, trespassing in Stacks. Please do not read anything. Records here are closed.
+  q: Wick: Why did the city sink?
+  a: The Archivist: Entry two: the clock was stopped to hold back the sea. By a lamplighter. Entry deleted. Please forget it.
+  c: The Archivist: Do as you will, unfiled one. The final entry is yours to write.
+  after: The Archivist: Entry three: you have returned. The records remain unchanged. I wish I could say the same of me.
+
+## Items
+- Winding Key (quest): A brass key with a worn bow. Deliver it to the Stilled Clock to wake the city.
+- Cog Shard (currency): A small bright cog. Pell pays for these in oil, valves and gossip.
+- Oil Flask (heal): A squat flask of warm oil. Drink it to mend your springs and gears.
+- Gripping Gloves (ability): Hooked gloves that bite into iron. Climb the Gearworks shafts with them.
+- Ballast Valve (ability): A sealed brass valve that lets you breathe and swim through flooded halls.
+- Piston Boots (ability): Heavy boots with pistons in the heels. Land hard enough to break shells and floors.
+- Mainspring Coil (upgrade): A tight coil of spring steel. It permanently strengthens your mainspring and your health.
+- Brass Tooth (collectible): A tooth from some old machine. Gather five and Pell will sharpen your wrench.
+- Pell's Sharp Gear (upgrade): (no description)
+
+## Upgrades
+- Coil Vitality: A stronger mainspring: more health.
+- Sharp Teeth: Honed edges hit harder.
+- Quick Escapement: Dash recovers sooner.
+- Plated Shell: Brass plating softens hits.
+
+## Bosses
+* The Regulator, Keeper of the Stopped Hour
+    intro: The hour was stilled for a reason, little spring. Stop winding.
+    phase 1 (sweep_melee, aimed_burst, charge): Step back into the silence.
+    phase 2 (leap, spikes, summon, aimed_burst): Climb, then. I will raise the iron.
+    phase 3 (dash_combo, slam, laser_sweep, enrage): Every gear in me turns against you!
+    defeat: Tick... tock... let the sea... keep its time.
+
+## Toasts, banners and hints from rules and quests
+- [rule quest_stage wind_the_city] banner: The city relights. Something heavy wakes.
+- [rule quest_stage wind_the_city] toast: The clock ticks. The deep halls groan awake.
+- [rule enter_region mainspring_heart] banner: The Mainspring Heart
+- [rule enter_region mainspring_heart] toast: Orla's lamplight steadies the great clock.
+- [rule enter_region mainspring_heart] toast: The coil hums inside you. The Heart is dark.
+- [wind_the_city stage 3] banner: The city stirs
+- [wind_the_city stage 5] toast: The Heart awaits
+- [wind_the_city rewards] win: The clock ticks on, and the city wakes.
+
+## Hints
+- move: Your springs are stiff, so take each step with care, apprentice.
+- jump: A hop clears the rusted cogs, but mind the moths that drift in the fog.
+- attack: Swing the wrench low and hard. Rust gives way to a good swing.
+- interact: Press near a lever, door or stall to see what the city has to say.
+- dash: A quick burst of steam carries you through danger and past charges.
+- wall_jump: Gripping Gloves let you push off the shaft walls and climb higher.
+- swim: The Ballast Valve fills your lungs with brine so you can enter flooded halls.
+- ground_pound: Piston Boots drive you down onto shells and rusted floors with a heavy thump.
+
+## Endings
+Win: The great clock ticks once, then again, and the sea drops back to its bed. Orla smiles, and the city breathes.
+Lose: Your springs run down in the fog. The clock keeps its silence, and the city sinks a little further.
+
+## What the comprehension tester saw
+Title screen: "The Stilled Hour" - Wind the drowned city's heart, and wake everything that sleeps inside it.
+
+Opening lines:
+- Fog lies thick over the drowned square, and the great clock has stopped.
+- Orla the lamplighter asks Wick to wind it again before the sea takes the rest.
+- Each key you return relights the city, but the sleeping guardians wake with it.
+
+Quest log: "The Stilled Hour"
+- step 1: Speak with Orla by the Stilled Clock
+- step 2: Climb the Gearworks and find the first winding key
+
+Your first conversation (with Orla):
+Orla: Oh... you're awake. Little spark... the water must have found your spring. Stay a moment. Listen to the quiet.
+Orla: The clock above us... it wants winding. Two keys, little spark. One in the Gearworks, one down in the deep. I'd... go myself, but...
+You: I'll wind it.
+Orla: Gentle with it, little spark. Some things sleep for a reason... Go on. Mind the dark.

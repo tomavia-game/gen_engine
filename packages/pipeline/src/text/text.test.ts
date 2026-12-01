@@ -6,6 +6,7 @@ import { applyTextFixes, getText, keyForPath, pathForKey } from "./keys";
 import { cleanTics, enforcePlainText, goalTemplate, shopLine, stepPhrase, trimToSentences } from "./templates";
 import { firstLook, judge, renderFirstLook, truthOf } from "./comprehension";
 import { regionBanner } from "../compile/compile";
+import { characterBriefing, openingFacts } from "./briefing";
 
 const copy = (name: string): GameSpec => structuredClone(FIXTURES[name]!);
 
@@ -73,6 +74,18 @@ describe("templates", () => {
     expect(regionBanner("Cold Caves", "")).toBe("Cold Caves");
     expect(regionBanner("Cold Caves", "Cold Caves: watch for bats.")).toBe("Cold Caves: watch for bats.");
     expect(regionBanner("Cold Caves", "x".repeat(90))).toBe("Cold Caves");
+  });
+});
+
+describe("writer briefings", () => {
+  it("tell each character what to say and the tables stage what the opening needs", () => {
+    const s = copy("top_lanternfox");
+    const b = characterBriefing(s);
+    expect(b).toMatch(/Postmaster Ode \(postmaster_ode\): when quest the_route reaches .+ say the next step: "Bring .+ to Fen/);
+    expect(b).toMatch(/sells .+: name them and say what each does/);
+    const o = openingFacts(s);
+    expect(o).toMatch(/Winning requires: Defeat the Unread/);
+    expect(o).toMatch(/The first step: Talk to Postmaster Ode/);
   });
 });
 
