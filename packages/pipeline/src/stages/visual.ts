@@ -1,0 +1,78 @@
+/**
+ * Stage 7: visual check. The host asks the client to render the draft bundle
+ * and return screenshots; the small vision model judges them against a short
+ * rubric, and simple fixes (palette, lighting, rematch) are applied in code.
+ * One round at most; skipped when the host returns null or time is short.
+ */
+import { LIGHTING, type GameBundle } from "@gen/spec";
+import { PALETTE_IDS } from "@gen/design";
+import { visualSchema, type VisualOut } from "../authoring/schemas";
+import { VISUAL_SYSTEM } from "../prompts/stages";
+import { AssetJob } from "../assets/resolve";
+import type { ImageInput } from "../providers/types";
+import { isIn } from "../compile/view";
+import { timed, type Run } from "./context";
+import { withTimeout } from "../util/retry";
+
+export interface VisualResult {
+  verdict?: VisualOut;
+  applied: string[];
+  skipped?: string;
+}
+
+export function parseDataUrl(dataUrl: string): ImageInput | null {
+  const m = /^data:(image\/[a-z+]+);base64,(.+)$/i.exec(dataUrl);
+  return m ? { mediaType: m[1]!.toLowerCase(), base64: m[2]! } : null;
+}
+
+export async function visualCheck(run: Run, bundle: GameBundle): Promise<VisualResult> {
+  if (!run.deadline.has(25_000)) return { applied: [], skipped: "behind schedule" };
+  let shots;
+  try {
+    shots = await withTimeout(run.host.requestShots(bundle), Math.max(5_000, Math.min(45_000, run.deadline.remaining() - 15_000)), "requestShots");
+  } catch {
+    return { applied: [], skipped: "client did not answer in time" };
+  }
+  if (!shots?.length) return { applied: [], skipped: "no screenshots" };
+  const images = shots.slice(0, 3).map((s) => parseDataUrl(s.dataUrl)).filter((x): x is ImageInput => !!x);
+  if (!images.length) return { applied: [], skipped: "screenshots unreadable" };
+  const spec = bundle.spec;
+  const user = [
+    `Game: ${spec.meta.title}. Treatment ${spec.look.treatment}.`,
+    `Shots: ${shots.slice(0, 3).map((s) => s.label).join(", ")}.`,
+    `Regions: ${spec.regions.map((r) => `${r.id} (palette ${r.palette}, lighting ${r.lighting})`).join("; ")}.`,
+    `Palettes you may use: ${PALETTE_IDS.join(", ")}.`,
+    `Slot keys with alternates: ${Object.entries(bundle.assets.slots).filter(([, s]) => s.alts?.length).map(([k]) => k).slice(0, 40).join(", ") || "none"}.`,
+  ].join("\n");
+  let verdict: VisualOut;
+  try {
+    verdict = await timed(run, "visual", () =>
+      run.models.vision<VisualOut>({
+        role: "small", label: "visual", system: VISUAL_SYSTEM, user, images, schema: visualSchema().json, schemaName: "visual",
+        effort: "low", maxTokens: 3000, timeoutMs: run.deadline.callTimeout(30_000),
+      }),
+    );
+  } catch (err) {
+    return { applied: [], skipped: `vision model failed: ${String((err as Error).message).slice(0, 120)}` };
+  }
+  return { verdict, applied: applyVisualFixes(bundle, verdict) };
+}
+
+/** Apply up to three fixes in place on the bundle. */
+export function applyVisualFixes(bundle: GameBundle, v: VisualOut): string[] {
+  const applied: string[] = [];
+  for (const f of (v.fixes ?? []).slice(0, 3)) {
+    const region = bundle.spec.regions.find((r) => r.id === f.target);
+    if (f.kind === "palette" && region && PALETTE_IDS.includes(f.value) && region.palette !== f.value) {
+      region.palette = f.value;
+      applied.push(`palette of ${region.id} -> ${f.value}`);
+    } else if (f.kind === "lighting" && region && isIn(LIGHTING, f.value) && region.lighting !== f.value) {
+      region.lighting = f.value as typeof region.lighting;
+      applied.push(`lighting of ${region.id} -> ${f.value}`);
+    } else if (f.kind === "rematch" && AssetJob.rematch(bundle.assets, f.target)) {
+      applied.push(`rematched ${f.target}`);
+    }
+  }
+  return applied;
+}
+

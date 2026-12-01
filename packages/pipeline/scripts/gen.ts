@@ -1,0 +1,117 @@
+/**
+ * Run the whole pipeline for one prompt with a local host.
+ *
+ *   NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline gen "a game about being a lighthouse keeper's cat"
+ *     [--no-images] [--out DIR] [--seed N] [--answer question=option ...] [--deadline MS]
+ *
+ * Writes intake.json, bundle.json, report.json, debug.json (timings, cost per
+ * call, authoring sections) and generated images to the output folder
+ * (default packages/pipeline/out/<slug>). Uses OpenAI stand-ins unless
+ * ANTHROPIC_API_KEY is set.
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { AssetManifest, PipelineHost } from "@gen/spec";
+import { runIntake, runPipelineDetailed } from "../src/index";
+import { slug } from "../src/util/text";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, "../../..");
+
+function parseArgs(argv: string[]) {
+  const out = { prompt: "", noImages: false, outDir: "", seed: 0, answers: {} as Record<string, string>, deadline: 0 };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (a === "--no-images") out.noImages = true;
+    else if (a === "--out") out.outDir = argv[++i]!;
+    else if (a === "--seed") out.seed = Number(argv[++i]);
+    else if (a === "--deadline") out.deadline = Number(argv[++i]);
+    else if (a === "--answer") {
+      const [q, o] = argv[++i]!.split("=");
+      out.answers[q!] = o!;
+    } else out.prompt = out.prompt ? `${out.prompt} ${a}` : a;
+  }
+  return out;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (!args.prompt) {
+    console.error('usage: gen.ts "<prompt>" [--no-images] [--out DIR] [--seed N] [--answer q=opt]');
+    process.exit(2);
+  }
+  const outDir = path.resolve(args.outDir || path.join(repo, "packages/pipeline/out", slug(args.prompt).slice(0, 40)));
+  await mkdir(path.join(outDir, "assets"), { recursive: true });
+  const t0 = Date.now();
+  const stamp = () => `${((Date.now() - t0) / 1000).toFixed(1).padStart(6)}s`;
+  const env: Record<string, string | undefined> = { ...process.env };
+  if (args.noImages) env.PIPELINE_NO_IMAGES = "1";
+  if (args.deadline) env.PIPELINE_DEADLINE_MS = String(args.deadline);
+
+  const host: PipelineHost = {
+    env,
+    cdnBase: `file://${path.join(repo, "library")}`,
+    async loadLibrary(): Promise<AssetManifest> {
+      const p = path.join(repo, "library/manifest.json");
+      if (!existsSync(p)) return { version: 1, style: "", generatedAt: "", assets: [] };
+      return JSON.parse(await readFile(p, "utf8")) as AssetManifest;
+    },
+    async putAsset(_gameId, name, bytes) {
+      await writeFile(path.join(outDir, "assets", name), bytes);
+      return `assets/${name}`;
+    },
+    async progress(u) {
+      const bits = [`${stamp()} ${String(u.pct).padStart(3)}% ${u.stage.padEnd(8)} ${u.status}`];
+      if (u.note) bits.push(`- ${u.note}`);
+      if (u.reveal) bits.push(`reveal ${JSON.stringify(u.reveal)}`);
+      if (u.cost) bits.push(`$${u.cost.usd.toFixed(4)}`);
+      console.log(bits.join(" "));
+    },
+    async requestShots() {
+      return null;
+    },
+  };
+
+  const intake = await runIntake(args.prompt, host);
+  await writeFile(path.join(outDir, "intake.json"), JSON.stringify(intake, null, 2));
+  if (!intake.ok) {
+    console.log(`refused: ${intake.refusal}`);
+    return;
+  }
+  console.log(`${stamp()} intake: ${intake.summary}`);
+  for (const q of intake.questions) console.log(`  ? ${q.text} [${q.options.map((o) => (o.id === q.default ? `*${o.label}*` : o.label)).join(" | ")}]`);
+
+  const { output, debug } = await runPipelineDetailed(
+    { jobId: `job_${Date.now()}`, gameId: slug(args.prompt).slice(0, 24), prompt: args.prompt, answers: args.answers, intake: intake.state, seed: args.seed || Math.floor(Math.random() * 1e6) },
+    host,
+    { log: (l) => console.log(`${stamp()} ${l}`) },
+  );
+  const total = Date.now() - t0;
+  await writeFile(path.join(outDir, "bundle.json"), JSON.stringify(output.bundle, null, 2));
+  await writeFile(path.join(outDir, "report.json"), JSON.stringify(output.report, null, 2));
+  await writeFile(path.join(outDir, "debug.json"), JSON.stringify({ ...debug, intakeCost: intake.cost, cost: output.cost, totalMsWithIntake: total }, null, 2));
+  const s = output.bundle.spec;
+  const errors = output.report.issues.filter((i) => i.severity === "error");
+  const warns = output.report.issues.filter((i) => i.severity === "warn");
+  const summary = [
+    `${s.meta.title} — ${s.meta.tagline}`,
+    `${s.meta.view} | ${s.regions.length} regions | ${s.enemies.length} enemies | ${s.bosses.length} bosses | ${s.npcs.length} npcs | ${s.quests.length} quests | ${s.dialogues.reduce((n, d) => n + d.nodes.length, 0)} dialogue nodes | ${s.rules.length} rules`,
+    `verify ok=${output.report.ok} errors=${errors.length} warns=${warns.length} repairRounds=${debug.repair.rounds} compileRepairs=${debug.repair.compileRepairs.length}`,
+    `checklist ${output.report.checklist.filter((c) => c.pass).length}/${output.report.checklist.length}`,
+    `time ${(total / 1000).toFixed(1)}s (pipeline ${(debug.totalMs / 1000).toFixed(1)}s) | cost $${(output.cost.usd + intake.cost.usd).toFixed(4)} | images ${output.cost.images}`,
+    `timings ${Object.entries(debug.timings).map(([k, v]) => `${k}=${(v / 1000).toFixed(1)}s`).join(" ")}`,
+    `routing ${[debug.routing.small, debug.routing.mid, debug.routing.top].map((m) => m.model).join(" / ")}`,
+    ...errors.map((e) => `ERROR ${e.code} ${e.path}: ${e.message}`),
+    ...warns.map((e) => `warn ${e.code} ${e.path}: ${e.message}`),
+    ...debug.notes.map((n) => `note ${n}`),
+  ].join("\n");
+  await writeFile(path.join(outDir, "summary.txt"), summary + "\n");
+  console.log(`\n${summary}\n\nwrote ${outDir}`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

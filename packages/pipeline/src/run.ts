@@ -1,0 +1,176 @@
+/**
+ * runPipeline: brief -> skeleton -> parallel fill (+ assets in the background)
+ * -> compile -> verify/repair -> asset resolution -> visual check -> bundle.
+ *
+ * Overall deadline about 170 s. When behind, optional work is skipped (second
+ * repair round, custom sprites, visual check) instead of overrunning; the fill
+ * stages and repairs degrade to code defaults on failure. Only the brief and
+ * skeleton are required.
+ */
+import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal } from "@gen/spec";
+import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
+import type { BriefOut, SkeletonOut } from "./authoring/schemas";
+import { AssetJob } from "./assets/resolve";
+import { compile } from "./compile/compile";
+import { decompile } from "./compile/decompile";
+import { CostMeter } from "./providers/cost";
+import { createModels } from "./providers/router";
+import type { Models } from "./providers/types";
+import { stageBrief, stageSkeleton } from "./stages/design";
+import { stageFill } from "./stages/fill";
+import { intake } from "./stages/intake";
+import { verifyAndRepair, type RepairResult } from "./stages/repair";
+import { visualCheck, type VisualResult } from "./stages/visual";
+import type { Run, Sections } from "./stages/context";
+import { Deadline, realClock, type Clock } from "./util/clock";
+import { RefusalError } from "./util/retry";
+import { clip } from "./util/text";
+
+export const DEFAULT_DEADLINE_MS = 170_000;
+
+export interface RunDeps {
+  models?: Models;
+  clock?: Clock;
+  meter?: CostMeter;
+  log?: (line: string) => void;
+  deadlineMs?: number;
+}
+
+export interface PipelineDebug {
+  timings: Record<string, number>;
+  notes: string[];
+  sections: Sections;
+  routing: ReturnType<Models["routing"]>;
+  breakdown: ReturnType<CostMeter["breakdown"]>;
+  repair: Pick<RepairResult, "rounds" | "degraded" | "compileRepairs">;
+  visual: VisualResult;
+  worldSlots: string;
+  totalMs: number;
+}
+
+/** Player-facing failure (refusals, and the rare case where no design could be produced). */
+export class PipelineError extends Error {
+  constructor(message: string, readonly playerFacing = true) {
+    super(message);
+    this.name = "PipelineError";
+  }
+}
+
+export async function runPipelineDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
+  const clock = deps.clock ?? realClock;
+  const meter = deps.meter ?? new CostMeter();
+  const deadline = new Deadline(clock, deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || DEFAULT_DEADLINE_MS));
+  const log = deps.log ?? (() => {});
+  const models = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
+
+  let state: IntakeState;
+  if (isIntakeState(input.intake)) state = input.intake;
+  else {
+    const i = await intake(input.prompt, host, { models, meter, clock });
+    if (!i.ok) throw new PipelineError(i.refusal ?? "This idea can't be made into a game.");
+    state = i.state as IntakeState;
+  }
+  const { axes, preferences } = applyAnswers(state, input.answers ?? {});
+
+  let lastPct = 0;
+  const run: Run = {
+    host, models, meter, clock, deadline, log, axes, preferences,
+    prompt: input.prompt, gameId: input.gameId, seed: input.seed,
+    timings: {}, notes: [],
+    async progress(stage, status, pct, extra = {}) {
+      // Background work (title card, sprites) reports out of band; overall progress never goes backwards.
+      pct = lastPct = Math.max(lastPct, Math.min(100, pct));
+      try {
+        await host.progress({ stage, status, pct, ...(extra.note ? { note: extra.note } : {}), ...(extra.reveal ? { reveal: extra.reveal } : {}), cost: meter.total() });
+      } catch (err) {
+        log(`[progress] host.progress threw: ${String((err as Error).message).slice(0, 120)}`);
+      }
+    },
+  };
+
+  /* -------------------------------------------------------------- brief */
+  await run.progress("brief", "running", 8, { note: "Designing the game" });
+  const brief = await required(run, "brief", () => stageBrief(run));
+  const reveal: Partial<Reveal> = {
+    title: clip(brief.title, 60),
+    tagline: clip(brief.tagline, 120),
+    cast: [brief.player?.name, ...(brief.cast ?? []).map((c) => c.name)].filter(Boolean).slice(0, 6) as string[],
+    regions: (brief.regions ?? []).map((r) => r.name).slice(0, 8),
+    notes: (brief.designNotes ?? []).map((n) => clip(n, 90)).slice(0, 4),
+  };
+  await run.progress("brief", "done", 20, { reveal });
+
+  const assets = new AssetJob(run);
+  void assets.loadLibrary();
+  assets.startTitleCard(brief);
+
+  /* ----------------------------------------------------------- skeleton */
+  await run.progress("skeleton", "running", 22, { note: "Building the world" });
+  const rawSkeleton = await required(run, "skeleton", () => stageSkeleton(run, brief));
+  // Canonicalise: compile once, then decompile, so every later stage sees final ids.
+  const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton });
+  const skeleton: SkeletonOut = decompile(preview.spec).skeleton;
+  await run.progress("skeleton", "done", 45, {
+    reveal: { cast: [preview.spec.player.name, ...preview.spec.npcs.map((n) => n.name)].slice(0, 6), regions: preview.spec.regions.map((r) => r.name) },
+  });
+
+  /* --------------------------------------------- fill (+ assets in parallel) */
+  await run.progress("assets", "running", 46, { note: "Finding art" });
+  assets.startEarly(preview.spec);
+  await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
+  const fill = await stageFill(run, brief, preview.spec);
+  await run.progress("fill", "done", 72);
+
+  /* ----------------------------------------------------- verify / repair */
+  const sections: Sections = { brief, skeleton, ...fill };
+  const rr = await verifyAndRepair(run, sections);
+
+  /* ------------------------------------------------------------ assets */
+  const fin = await assets.finish(rr.spec);
+  const thumbUrl = await assets.titleCard;
+  await run.progress("assets", "done", 95, thumbUrl ? { reveal: { titleCardUrl: thumbUrl } } : {});
+
+  /* ------------------------------------------------------ visual check */
+  await run.progress("publish", "running", 96, { note: "Final look" });
+  const bundle: GameBundle = { spec: fin.spec, assets: fin.resolved, balance: rr.report.balance ?? {} };
+  const visual = await visualCheck(run, bundle);
+  if (visual.applied.length) bundle.spec = parseSpec(bundle.spec);
+  if (visual.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
+  for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
+  const cost = meter.total();
+  await run.progress("publish", "done", 100, { note: "Ready" });
+
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}) };
+  return {
+    output,
+    debug: {
+      timings: run.timings, notes: run.notes, sections: rr.sections, routing: models.routing(), breakdown: meter.breakdown(),
+      repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs }, visual, worldSlots: fin.worldSource,
+      totalMs: deadline.elapsed(),
+    },
+  };
+}
+
+/** A required stage gets one more attempt (after the provider-level retry) if time allows. */
+async function required<T extends BriefOut | SkeletonOut>(run: Run, label: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof RefusalError) throw new PipelineError("This idea can't be made into a game here. Try a different one?");
+    run.log(`[${label}] failed: ${String((err as Error).message).slice(0, 200)}`);
+    if (!run.deadline.has(label === "brief" ? 120_000 : 80_000)) {
+      await run.progress(label as "brief" | "skeleton", "failed", 100, { note: "Out of time" });
+      throw new PipelineError("The game designer ran out of time. Please try again.");
+    }
+    try {
+      return await fn();
+    } catch (err2) {
+      await run.progress(label as "brief" | "skeleton", "failed", 100);
+      throw new PipelineError(`Something went wrong while designing the game. Please try again.`, false);
+    }
+  }
+}
+
+export async function runPipeline(input: PipelineInput, host: PipelineHost): Promise<PipelineOutput> {
+  return (await runPipelineDetailed(input, host)).output;
+}

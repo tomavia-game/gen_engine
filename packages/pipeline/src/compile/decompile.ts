@@ -18,7 +18,9 @@ export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skelet
   const brief: BriefOut = {
     title: spec.meta.title, tagline: spec.meta.tagline, tone: spec.meta.tone, minutes: spec.meta.minutes, difficulty: spec.meta.difficulty,
     fantasy: spec.brief.fantasy, loop: spec.brief.loop, twist: spec.brief.twist, twistMechanics: "",
-    player: { name: spec.player.name, concept: "", lookTags: spec.player.look.tags, startAbilities: spec.player.abilities, laterAbilities: [], weapons: "" },
+    player: { name: spec.player.name, concept: "", lookTags: spec.player.look.tags, startAbilities: spec.player.abilities, laterAbilities: [] },
+    weapons: spec.weapons.map((w) => ({ name: w.name, kind: w.kind, role: w.id === spec.player.primary ? "primary" : "secondary" })),
+    items: spec.items.map((i) => ({ name: i.name, kind: i.kind, purpose: i.desc })),
     cast: spec.npcs.map((n) => ({ name: n.name, role: n.role, concept: n.bible.personality, region: n.region })),
     regions: spec.regions.map((r) => ({ name: r.name, biome: r.biome, layout: r.layout, difficulty: r.difficulty, purpose: "", gateIn: "" })),
     enemies: spec.enemies.map((e) => ({ name: e.name, archetype: e.archetype, concept: e.look.tags, region: "" })),

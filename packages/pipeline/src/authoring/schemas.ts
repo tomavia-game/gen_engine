@@ -92,8 +92,17 @@ export const briefSchema = (view: View) =>
       lookTags: S.str("Visual description for art search: species/build, outfit, colours, held item. Under 140 chars."),
       startAbilities: S.arr(S.en(available(ABILITIES, view))),
       laterAbilities: S.arr(S.en(available(ABILITIES, view)), "Abilities earned during play, in the order they are earned. They gate progress."),
-      weapons: S.str("Primary and optional secondary attack ideas in terms of weapon kinds."),
     }),
+    weapons: S.arr(S.obj({
+      name: S.str(),
+      kind: S.en(available(WEAPON_KINDS_LIST, view)),
+      role: S.str("primary, secondary, special, or found later"),
+    }), "The player's attacks. Empty only for a game without combat."),
+    items: S.arr(S.obj({
+      name: S.str(),
+      kind: S.en(available(ITEM_KINDS)),
+      purpose: S.str("What it opens, grants or means, in a few words."),
+    }), "Items that matter to progression or the story: keys, ability items, quest items, the currency, healing. 3-10."),
     cast: S.arr(S.obj({
       name: S.str(),
       role: S.str("Their function: mentor, shopkeeper, rival, quest giver, comic relief, mystery..."),
@@ -249,6 +258,10 @@ export const skeletonSchema = (view: View) =>
     lose: S.obj({ death: S.en(["respawn", "permadeath"]), timeLimit: S.int("seconds, 0 = none") }),
   });
 export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>>;
+
+/** The skeleton is written by two parallel calls that follow the brief's id plan. */
+export const SKELETON_CAST_KEYS = ["player", "weapons", "enemies", "bosses", "npcs"] as const;
+export const SKELETON_WORLD_KEYS = ["items", "upgrades", "objects", "regions", "start", "quests", "rules", "progression", "win", "lose"] as const;
 export type ActionOut = Infer<ReturnType<typeof action>>;
 export type CondOut = Infer<ReturnType<typeof cond>>;
 export type GateOut = Infer<ReturnType<typeof gate>>;
