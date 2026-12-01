@@ -1,24 +1,24 @@
 # Working in this repo
 
-gen_engine turns a prompt into a playable browser game. Models write a compact game spec in a fixed vocabulary; hand-built engine code validates it, generates its levels, playtests it with bots and plays it. Before changing anything structural, read `docs/ARCHITECTURE.md` (the system as built) and `docs/STATUS.md` (what is solid and what is not). `docs/PLAN.md` is the original plan and is kept only as history.
+gen_engine turns a prompt into a playable browser game. Models write a compact game spec in a fixed vocabulary; hand-built engine code validates it, generates its levels, playtests it with bots and plays it. Before changing anything structural, read `docs/ARCHITECTURE.md` (the system as built) and `docs/STATUS.md` (what is solid and what is not). Open worlds (one seamless world with missions, vehicles, a wanted level, crafting and building) are described in `docs/OPENWORLD.md`. `docs/PLAN.md` is the original plan and is kept only as history.
 
 ## Layout and boundaries
 
 | Package | Owns | Imports from `@gen/*` |
 |---|---|---|
-| `packages/spec` | Contracts: vocabulary, `GameSpec`, `BuiltWorld`, `Sim` API, asset manifest, slot keys, tuning tables, verify report, HTTP API types, pipeline host seam, two fixture games | none (zod only) |
+| `packages/spec` | Contracts: vocabulary, `GameSpec`, `BuiltWorld`, `Sim` API, asset manifest, slot keys, tuning tables, verify report, HTTP API types, pipeline host seam, the content limits, four fixture games (two regional, two open-world) | none (zod only) |
 | `packages/design` | Palettes, genre recipes, onboarding axes, pattern cards, protected names | spec |
-| `packages/sim` | Deterministic simulation implementing `Sim` | spec |
-| `packages/worldgen` | `buildWorld(spec, seed)` for nine layouts, geometry checker, previews | spec |
-| `packages/verify` | Static checks, progression solver, playtest bots, state injection, auto-balance | spec, sim, worldgen |
-| `packages/runtime` | Browser player: PixiJS renderer, React HUD, input, synthesised audio | spec, design, sim, worldgen (the dev harness also uses pipeline) |
+| `packages/sim` | Deterministic simulation implementing `Sim`; the open-world systems in `src/open/` | spec |
+| `packages/worldgen` | `buildWorld(spec, seed)` for nine regional layouts and the seamless open world (`src/open/`), geometry and world checkers, previews | spec |
+| `packages/verify` | Static checks, progression solver, playtest bots, state injection, auto-balance; per-mission open-world playtests (`src/dynamic/open/`) | spec, sim, worldgen |
+| `packages/runtime` | Browser player: PixiJS renderer, three.js renderers (diorama and open world), React HUD, input, synthesised audio, browser saves | spec, design, sim, worldgen (the dev harness also uses pipeline) |
 | `packages/assets` | Art library tooling: image generation, slicing, checks, manifest | spec |
 | `packages/pipeline` | Model stages, prompts, authoring schemas, compile, repair, asset resolution | spec, design, verify, worldgen, assets |
 | `packages/server` | HTTP API, job runner, storage adapters, Lambda entry points | spec, pipeline |
 | `apps/web` | Next.js app on Vercel | spec, runtime, server |
 | `infra/` | CloudFormation stack, deploy script, deploy request file, outputs | |
 | `library/` | Generated art, `manifest.json`, `ledger.jsonl` | |
-| `skills/` | Agent skills (`<name>/SKILL.md`): the writing rules for game text, loaded by pipeline stages and, through `.claude/skills`, by coding agents | |
+| `skills/` | Agent skills (`<name>/SKILL.md`): seven on writing game text, nine on open-world design (layout, missions, sandbox systems, survival, vehicles, onboarding, side activities, mature themes), loaded by pipeline stages and, through `.claude/skills`, by coding agents | |
 
 Boundaries that matter:
 
@@ -38,6 +38,18 @@ Boundaries that matter:
 - **Game text is plain and tells the player what to do.** A player must always be able to read the goal, the next step and where it is. The simulation writes every quest instruction, objective target, next-step guide and control hint itself from the spec's names and the real world (`packages/sim/src/guide/`); the HUD shows those, not model prose. Model-written text (goal, intro, dialogue, titles, banners, item text) follows the writing skills in `skills/`, is checked by `plainTextIssues` in `@gen/verify`, and is repaired or rebuilt from templates by the pipeline's text pass (`packages/pipeline/src/text/`). Never add mood-only or cryptic lines where the player needs an instruction.
 - **No existing intellectual property in game text.** Game text never contains names of existing games, characters or franchises. Prompts tell models this, `renameProtected` and the verify text check enforce it against `packages/design/src/names.ts`. Pattern cards may cite reference games only in their internal `learnedFrom` field.
 - **No secrets in the repo.** Keys reach code through the environment only.
+
+## Open worlds
+
+A game with `spec.open` is one seamless world: every `top_open` region is a district of a single area (id `"open"`), with roads, points of interest, interiors, missions from givers and a final goal. Two sandbox families sit on one shared core: city (vehicles, traffic, police and a wanted level, factions, guns, money) and survival (gathering, crafting, building, day and night). `docs/OPENWORLD.md` is the design and the contract list; the two reference games are `open_saltmarrow` (city) and `open_sundered_vale` (survival) in `packages/spec/src/fixtures/`.
+
+- **Everything open-world is behind `spec.open`.** A game without it parses, builds, plays and verifies exactly as before. Open-world code lives in `open/` folders: `packages/sim/src/open/` (systems registered in `register.ts`; folders `core`, `vehicles`, `crime`, `survival`, `missions`), `packages/worldgen/src/open/`, `packages/verify/src/dynamic/open/`, `packages/pipeline/src/compile/open/` and `stages/open*.ts`, `packages/runtime/src/render3d/open/`, `render2d/open/` and `ui/open/`.
+- **The open-world generator is exact across browsers.** `packages/worldgen/src/open/` uses integer hashing, `+ - * /`, `Math.sqrt` and `Math.floor` only; `hygiene.test.ts` fails on `Math.sin`, `pow`, `**` and the like. Golden hashes of both reference worlds make any change deliberate.
+- **Open-world fairness floors** are in `OPEN_FAIR` (`packages/spec/src/tuning.ts`): nothing hostile appears inside what the player can see or near a safehouse, a vehicle ram is announced, a respawn gives a grace period. They sit on top of `FAIR`.
+- **Missions are quests with `mission` metadata**, and the engine writes their instructions like any other objective. A new mission objective, fail condition or gate kind needs its instruction and target in `packages/sim/src/guide/` and a bot skill in `packages/verify/src/dynamic/open/`, or the pipeline cannot prove games that use it.
+- **A generated open world ships only when the bots proved it.** Each story mission and the finale are played by the bot; the open-world repair ladder (`packages/pipeline/src/stages/open-ladder.ts`) simplifies or cuts failing missions, keeps the districts and the story chain, and fails the job honestly when it cannot. `PIPELINE_OPEN_WORLD=0` switches open worlds off.
+- **Mature themes and the four limits.** Violence, guns, crime, police, drugs, gore and strong language are written plainly once the creator confirms they are 18 or older (`job.mature.confirmed`); without it they are toned down. Four limits hold for every game and are stated once in `packages/spec/src/content.ts` (`CONTENT_LIMITS`): no sexual content, nothing that sexualises minors, no targeting of real people, no real-world harm instructions. Never weaken them, and never add code that rephrases, splits or retries a request to get past a model provider's refusal.
+- **Proof for the reference games:** `GEN_OPEN_ACCEPTANCE=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts` plays every story mission and the finale of both on seeds 1 to 3 (about two minutes). It is off in the normal suite; run it after changing the open-world sim, generator or bot.
 
 ## Commands
 
@@ -126,6 +138,7 @@ The deploy workflow and the pipeline smoke workflow write their results as annot
 - [ ] New behaviour has a test or is exercised by a playtest.
 - [ ] Any change to `@gen/spec` is additive and called out in your report.
 - [ ] Every enabled vocabulary id is still implemented (`packages/sim/src/coverage.test.ts`).
+- [ ] A change to the open-world sim, generator or bot still passes the open-world acceptance run (see Open worlds), and a game without `spec.open` behaves as before.
 - [ ] No raw numbers in prompts or schemas, no `Math.random` or clock reads in sim or worldgen, no existing game names in text.
 - [ ] New player-facing text is plain and actionable; a new objective type, gate or item source has its instruction and target in `packages/sim/src/guide/`.
 - [ ] No secrets, account ids or personal details in code, docs or commit messages.

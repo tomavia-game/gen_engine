@@ -483,6 +483,12 @@ export const OPEN_FAIR = {
    * to each side when driving fast. Nothing appears inside it. While driving, every spawn
    * ring and streaming radius grows by (drive - foot), so what was off screen on foot stays
    * off screen at speed.
+   *
+   * Measured later on generated worlds (docs/OPENWORLD.md, R1 status): 27 tiles on foot at
+   * 16:9, 31 on a phone held sideways, 28 upright; driving fast 68, 76 and 63. So on a wide
+   * phone the far screen edge reaches a few tiles past these values. Widening them means
+   * moving AMBIENT.ringMin/ringMax/despawn and WANTED.spawnMin/spawnMax out with them and
+   * re-checking sim/src/open/core/view.test.ts and life.test.ts (docs/STATUS.md).
    */
   view: { foot: 28, drive: 66 },
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */

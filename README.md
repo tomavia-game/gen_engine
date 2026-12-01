@@ -1,6 +1,6 @@
 # gen_engine
 
-gen_engine turns a one- or two-sentence idea into a small game that plays in the browser. A person types a prompt, answers two or three quick questions, waits about two and a half minutes, and gets a side-view or top-down action game with a title card, characters, regions, quests, dialogue and a boss. Language models never write game code. They write a compact JSON game spec in a fixed vocabulary; engine code in this repository validates the spec, generates its levels, plays it with bots to prove it can be finished, and runs it in the browser with a library of 1,875 hand-painted sprites.
+gen_engine turns a one- or two-sentence idea into a small game that plays in the browser. A person types a prompt, answers two or three quick questions, waits about two and a half minutes, and gets a side-view or top-down action game with a title card, characters, regions, quests, dialogue and a boss, or an open world: one seamless 3D map with districts, missions from givers, vehicles or crafting, and a final goal. Language models never write game code. They write a compact JSON game spec in a fixed vocabulary; engine code in this repository validates the spec, generates its levels, plays it with bots to prove it can be finished, and runs it in the browser with a library of 1,875 hand-painted sprites.
 
 The project is a pnpm monorepo of TypeScript packages consumed as source. The web app runs on Vercel; the API, the generation worker, storage and the CDN run on AWS.
 
@@ -30,12 +30,26 @@ prompt
 GameBundle { spec, assets, balance }
                                 │
 browser: worldgen(spec, seed) -> BuiltWorld -> sim (60 Hz, deterministic)
-         -> 2D renderer (PixiJS) or 3D diorama (three.js) + HUD (React) + input + synthesised audio
+         -> 2D renderer (PixiJS) or 3D (three.js: diorama, open world) + HUD (React) + input + synthesised audio
 ```
 
 The player is always told what to do: the simulation writes each objective's instruction, a next-step guide and a target from the real world, and the HUD shows them with a waypoint, a goal briefing and a "What now?" panel. Model-written text follows the writing skills in [`skills/`](skills/).
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PIPELINE.md](docs/PIPELINE.md).
+
+### Open worlds
+
+A prompt that asks for an open world (or for a city to roam, a world to survive in) gets a game with `spec.open`: every region becomes a district of one seamless map with roads, points of interest, building interiors and a border, generated from `(spec, seed)`. Two sandbox families share one core:
+
+- **City sandbox:** vehicles to drive and steal, traffic and pedestrians, police with a five-rank wanted level, factions, guns with ammo, money and shops.
+- **Survival sandbox:** trees, rock and ore to gather, recipes and stations, blocks to build with, tool tiers that open sealed districts, day and night.
+- **Core with any theme:** districts, missions, mounts or vehicles, day and night and saving, for a fantasy kingdom, an archipelago or a colony.
+
+Missions are offered by givers, state what to do, where and for what reward before the player accepts, and can be retried or abandoned; a story chain leads to a finale. The player sees a minimap with a route, a map screen, mission cards, and in a city a wanted meter and weapon wheel, in a survival world an inventory, crafting and a build bar. Open worlds render in 3D with an orbit camera (2D top-down when WebGL2 is missing or the device is slow) and save to the browser. The pipeline plays every story mission with a bot before a game ships.
+
+Themes such as violence, guns, crime, police, drugs, gore and strong language are written plainly once the creator ticks "I am 18 or older"; four limits always hold (no sexual content, nothing that sexualises minors, no targeting of real people, no real-world harm instructions). Games are original: the structure of well-known genres, never the names, characters, maps or missions of an existing game.
+
+The design, the contracts and the state of each part: [docs/OPENWORLD.md](docs/OPENWORLD.md).
 
 ## Quickstart
 
@@ -49,7 +63,7 @@ pnpm typecheck            # tsc per package, two at a time
 
 ### Run the web app locally with the fixture pipeline
 
-No keys needed. The API runs inside Next.js, data is written to `.data/` at the repo root, and the fixture pipeline returns one of the two hand-written reference games (side or top view, from the first onboarding answer) with simulated progress.
+No keys needed. The API runs inside Next.js, data is written to `.data/` at the repo root, and the fixture pipeline returns one of the two hand-written regional reference games (side or top view, from the first onboarding answer) with simulated progress.
 
 ```bash
 PIPELINE=fake pnpm dev    # http://localhost:3000
@@ -88,17 +102,17 @@ curl -s localhost:8787/api/jobs -H 'content-type: application/json' -d '{"prompt
 ```
 packages/spec      contracts: vocabulary, GameSpec, BuiltWorld, Sim API, asset manifest, tuning, HTTP API, pipeline host, fixtures
 packages/design    palettes, genre recipes, onboarding axes, pattern cards from reference games, protected names
-packages/sim       deterministic simulation (no DOM, no Date, no Math.random)
-packages/worldgen  seeded level generators for nine layouts, plus a geometry checker
-packages/verify    static checks, progression solver, playtest bots, state injection, auto-balance
-packages/runtime   browser player: PixiJS renderer, React HUD, input, synthesised audio
+packages/sim       deterministic simulation (no DOM, no Date, no Math.random); open-world systems in src/open
+packages/worldgen  seeded level generators for nine layouts and the seamless open world, plus geometry and world checkers
+packages/verify    static checks, progression solver, playtest bots, state injection, auto-balance, per-mission open-world playtests
+packages/runtime   browser player: PixiJS renderer, three.js renderers, React HUD, input, synthesised audio, browser saves
 packages/assets    art library tooling: generation, slicing, quality checks, manifest
 packages/pipeline  model stages, prompts, authoring schemas, compile, repair, asset resolution
 packages/server    HTTP API handler, job runner, storage adapters (local, AWS), Lambda entry points
 apps/web           Next.js app (Vercel): create, progress, play, publish, gallery
 infra/             CloudFormation stack, deploy script, deploy request file, stack outputs
 library/           the generated art (WebP) plus manifest.json and the spend ledger
-skills/            agent skills (SKILL.md): the writing rules for game text, loaded by pipeline stages and by coding agents
+skills/            agent skills (SKILL.md): writing rules for game text and open-world design rules, loaded by pipeline stages and by coding agents
 scripts/           deploy-vercel.sh, heavy.sh (machine-wide gate for tests when several agents work at once)
 docs/              architecture, spec guide, pipeline, assets, operations, status
 ```
@@ -122,6 +136,7 @@ How to deploy, check health, read logs and roll back: [docs/OPERATIONS.md](docs/
 | [docs/PIPELINE.md](docs/PIPELINE.md) | Model stages, routing, compile and repair, deadline, cost, smoke runs. |
 | [docs/ASSETS.md](docs/ASSETS.md) | The art library, slot resolution and how to generate more art. |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Deploying and operating the AWS stack and the web app. |
+| [docs/OPENWORLD.md](docs/OPENWORLD.md) | Open worlds: the design, the contracts in `@gen/spec`, each system and its status. Art in [docs/OPENWORLD-ASSETS.md](docs/OPENWORLD-ASSETS.md). |
 | [docs/STATUS.md](docs/STATUS.md) | What works, what is weak, and what to do next. |
 | [docs/PLAN.md](docs/PLAN.md) | The original build plan, kept as a historical record. |
 | [docs/design/reference-games.md](docs/design/reference-games.md) | Where the design pattern cards come from. |
