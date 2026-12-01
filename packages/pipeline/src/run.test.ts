@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { runPipelineDetailed } from "./run";
@@ -19,6 +19,9 @@ async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<t
 }
 
 describe("runPipeline with a fake model layer", () => {
+  // Verification now plays each candidate game with real bots, several times across repair rounds.
+  vi.setConfig({ testTimeout: 180_000 });
+
   it("produces a valid bundle, title card and sprites when on schedule", async () => {
     const { output, models, h, intake: i } = await runWith(FIXTURES.side_emberwake!, {});
     expect(i.ok).toBe(true);
