@@ -150,7 +150,7 @@ function intake(prompt: string): MockJob {
     id: `job_${rid()}`,
     prompt,
     fixture,
-    art: arts[prompt.length % arts.length],
+    art: `${arts[hash(prompt) % arts.length]}-${(hash(prompt) % 97) + 1}`,
     editToken: rid(24),
     createdAt: Date.now(),
     summary: `${kind}: ${lower.length > 150 ? lower.slice(0, 147) + "…" : lower}.`,
@@ -163,6 +163,12 @@ function intake(prompt: string): MockJob {
       "We can't make this one. Games here stay clear of graphic real-world harm, but the heart of your idea might work with a different angle.";
   }
   return job;
+}
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
 }
 
 function questionsFor(view: "side" | "top"): OnboardingQuestion[] {
@@ -229,7 +235,7 @@ function span(t: number, a: number, b: number): { status: StageStatus["status"];
 
 function revealFor(m: MockJob, t: number): Reveal {
   const spec = FIXTURES[m.fixture];
-  const seedGame = SEED_GAMES.find((s) => s.art === m.art && s.title);
+  const seedGame = SEED_GAMES.find((s) => s.art === m.art.split("-")[0] && s.title);
   const r: Reveal = {};
   if (t >= T.reveals.title) {
     r.title = seedGame?.title || spec.meta.title;
@@ -396,8 +402,8 @@ export async function handleMockApi(req: Request): Promise<Response> {
       return new Response(JSON.stringify(bundleFor(key)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
     }
     if (parts[1] === "art" && parts[2]) {
-      const key = parts[2].replace(/\.svg$/, "");
-      return new Response(titleCardSvg(key), { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" } });
+      const [key, seed] = parts[2].replace(/\.svg$/, "").split("-");
+      return new Response(titleCardSvg(key, Number(seed) || 7), { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" } });
     }
     return notFound("file");
   }
