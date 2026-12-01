@@ -1,2 +1,5 @@
-# Smoke run 3b: probe which schemas Claude strict decoding accepts (no games).
-@probe claude-sonnet-5-5
+# Smoke run 4: skeleton in four strict parts (each under Claude's grammar limit), rules alongside the narrative.
+a dungeon crawler where you are a goblin accountant auditing a dragon's hoard
+a metroidvania-lite in a sunken clockwork city
+a game about being a lighthouse keeper's cat
+[images] a boss rush against the four seasons

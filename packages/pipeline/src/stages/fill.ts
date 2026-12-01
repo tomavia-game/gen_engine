@@ -7,7 +7,9 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { encountersSchema, narrativeSchema, tablesSchema, type BriefOut, type EncountersOut, type NarrativeOut, type TablesOut } from "../authoring/schemas";
-import { encountersSystem, encountersUser, narrativeSystem, narrativeUser, tablesSystem, tablesUser } from "../prompts/stages";
+import { encountersSystem, encountersUser, narrativeSystem, narrativeUser, rulesUser, skeletonSystem, tablesSystem, tablesUser } from "../prompts/stages";
+import { skeletonSchema, type SkeletonOut } from "../authoring/schemas";
+import { pick } from "../schema/builder";
 import { digest, timed, type Run } from "./context";
 import { playtestsAvailable } from "../adapters/verify";
 
@@ -63,4 +65,19 @@ export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpe
       schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: fillTimeout(run),
     }),
   );
+}
+
+/**
+ * Rules, written once every id exists (alongside the narrative). Shares the
+ * skeleton's cached system prompt. Null on failure: the game ships without
+ * custom rules rather than failing.
+ */
+export async function stageRules(run: Run, brief: BriefOut, preview: GameSpec): Promise<SkeletonOut["rules"] | null> {
+  const out = await optional(run, "rules", () =>
+    run.models.json<Pick<SkeletonOut, "rules">>({
+      role: "mid", label: "rules", system: skeletonSystem(run.axes.view), user: rulesUser(JSON.stringify(brief), digest(preview)),
+      schema: pick(skeletonSchema(run.axes.view).json, ["rules"]), schemaName: "rules", effort: "low", maxTokens: 10000, timeoutMs: fillTimeout(run),
+    }),
+  );
+  return out?.rules ?? null;
 }

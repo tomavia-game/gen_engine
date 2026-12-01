@@ -84,7 +84,7 @@ async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart
 export async function stageSkeleton(run: Run, brief: BriefOut): Promise<SkeletonOut> {
   const plan = idPlan(brief);
   const t0 = run.clock.now();
-  const parts = ["cast", "regions", "logic"] as const;
+  const parts = ["fighters", "people", "regions", "logic"] as const;
   const settled = await Promise.allSettled(parts.map((p) => part(run, brief, plan, p)));
   run.timings.skeleton = run.clock.now() - t0;
   if (settled.every((r) => r.status === "rejected")) throw (settled[0] as PromiseRejectedResult).reason;

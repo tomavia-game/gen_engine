@@ -125,7 +125,10 @@ export function createModels(opts: RouterOptions): Models {
       } catch (err) {
         if (!(err instanceof SchemaRejectedError)) throw err;
         log(`[models] ${req.label}: strict schema rejected by ${refString(ref)} at level ${level}: ${String((err as Error).message).slice(0, 120)}`);
-        schemaLevel.set(key, level + 1);
+        // A grammar that is too large stays too large with enums as strings (measured): go straight to instructed JSON.
+        const tooLarge = /too large|too complex/i.test(String((err as Error).message));
+        schemaLevel.set(key, tooLarge ? LOOSEN_STEPS.length : level + 1);
+        if (tooLarge) break;
       }
     }
     meter.note(`strict schema "${req.schemaName}" rejected by ${refString(ref)} at every level; instructed JSON used`);

@@ -240,10 +240,17 @@ export const skeletonSchema = (view: View) =>
 export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>>;
 
 /** The skeleton is written by two parallel calls that follow the brief's id plan. */
+/**
+ * The skeleton is written by parallel calls, each schema small enough for
+ * Claude's strict decoding (measured: about 60 schema nodes compile, 70 do
+ * not; see scripts/schema-probe.ts). Rules are written after the skeleton,
+ * alongside the narrative, when every id they may reference exists.
+ */
 export const SKELETON_PARTS = {
-  cast: ["player", "weapons", "enemies", "bosses", "npcs", "items", "upgrades", "progression"],
+  fighters: ["player", "weapons", "enemies", "bosses"],
+  people: ["npcs", "items", "upgrades", "progression"],
   regions: ["regions", "start"],
-  logic: ["objects", "quests", "rules", "win", "lose"],
+  logic: ["objects", "quests", "win", "lose"],
 } as const;
 export type ActionOut = Infer<ReturnType<typeof action>>;
 export type CondOut = Infer<ReturnType<typeof cond>>;

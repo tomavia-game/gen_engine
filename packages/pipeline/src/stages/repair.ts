@@ -12,7 +12,7 @@
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { CODES, type IssueCode } from "@gen/verify";
-import { encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
+import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
 import { pruneDangling } from "../compile/prune";
 import { pick, type JsonSchema } from "../schema/builder";
@@ -187,10 +187,24 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
   const dg = digest(spec);
   const next: Sections = { ...sections };
   const timeout = run.deadline.callTimeout(45_000);
+  // One request per stage, and per skeleton part, so each schema stays small enough for strict decoding.
+  const jobs: { stage: Stage; keys: string[]; issues: Issue[] }[] = [];
+  for (const [stage, g] of byStage) {
+    if (stage !== "skeleton") {
+      jobs.push({ stage, keys: [...g.keys], issues: g.issues });
+      continue;
+    }
+    const groups: string[][] = [...Object.values(SKELETON_PARTS).map((p) => [...p] as string[]), ["rules"]];
+    for (const grp of groups) {
+      const keys = grp.filter((k) => g.keys.has(k));
+      if (keys.length) jobs.push({ stage, keys, issues: g.issues.filter((i) => targetsFor(i, spec).some((t) => t.stage === "skeleton" && keys.includes(t.key))) });
+    }
+  }
   await Promise.all(
-    [...byStage.entries()].map(async ([stage, g]) => {
+    jobs.map(async ({ stage, keys: wanted, issues: jobIssues }) => {
+      const g = { issues: jobIssues };
       const full = STAGE_SCHEMA[stage](run);
-      const keys = stage === "tables" ? Object.keys(full.properties ?? {}) : [...g.keys];
+      const keys = stage === "tables" ? Object.keys(full.properties ?? {}) : wanted;
       const schema = pick(full, keys);
       const current = (sections[stage] ?? {}) as Record<string, unknown>;
       const cur = Object.fromEntries(keys.map((k) => [k, current[k] ?? (schema.properties![k]!.type === "array" ? [] : {})]));
@@ -202,7 +216,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
             schema, schemaName: `repair_${stage}`, effort: "low", maxTokens: 24000, timeoutMs: timeout,
           }),
         );
-        (next as unknown as Record<string, unknown>)[stage] = { ...(current as object), ...out };
+        (next as unknown as Record<string, unknown>)[stage] = { ...((next as unknown as Record<string, object>)[stage] ?? current), ...out };
       } catch (err) {
         run.log(`[repair_${stage}] failed: ${String((err as Error).message).slice(0, 200)}`);
       }
