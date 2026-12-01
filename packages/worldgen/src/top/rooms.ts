@@ -82,6 +82,95 @@ export function furnishRoom(kit: TopKit, r: Rect, style: Interior): void {
   });
 }
 
+export type Purpose = "combat" | "boss" | "treasure" | "calm" | "hazard" | "plain";
+
+/**
+ * Interiors with a purpose. All patterns keep the centre cross (and so every
+ * mid-edge door) clear and are mirror-symmetric where a fight happens, so
+ * there are lanes to kite through and cover on both sides.
+ */
+export function furnishPurpose(kit: TopKit, r: Rect, purpose: Purpose): void {
+  const b = kit.b;
+  const rng = kit.rng;
+  const cx = Math.floor(r.x + r.w / 2), cy = Math.floor(r.y + r.h / 2);
+  const inner = (x: number, y: number) => x > r.x && y > r.y && x < r.x + r.w - 1 && y < r.y + r.h - 1;
+  const onCross = (x: number, y: number) => Math.abs(x - cx) <= 1 || Math.abs(y - cy) <= 1;
+  const put = (x: number, y: number, t: number) => {
+    if (!inner(x, y) || onCross(x, y) || kit.keep.has(y * kit.w + x) || !kit.isFloor(x, y)) return;
+    b.set(x, y, t);
+  };
+  /** Place in all four mirrored quadrants. */
+  const mirror = (dx: number, dy: number, t: number) => { for (const sx of [-1, 1]) for (const sy of [-1, 1]) put(cx + sx * dx - (sx < 0 ? 1 : 0), cy + sy * dy - (sy < 0 ? 1 : 0), t); };
+  const hw = Math.floor(r.w / 2) - 1, hh = Math.floor(r.h / 2) - 1;
+  if (purpose === "combat") {
+    // Big halls layer two patterns; small rooms take one.
+    const first = rng.int(0, 3);
+    const layers = r.w * r.h >= 150 ? [first, (first + rng.int(1, 3)) % 4] : [first];
+    for (const pattern of layers) {
+    if (pattern === 0) {
+      // Four 2x2 pillars at the thirds: cover with lanes all round.
+      const px = Math.max(2, Math.floor(hw * 0.55)), py = Math.max(2, Math.floor(hh * 0.55));
+      for (const [a, c] of [[0, 0], [1, 0], [0, 1], [1, 1]]) mirror(px + a!, py + c!, Tile.Solid);
+    } else if (pattern === 1) {
+      // Low walls flanking the centre: shoot over, walk round.
+      for (let k = 0; k < Math.min(4, hh - 1); k++) mirror(Math.max(2, Math.floor(hw * 0.6)), 2 + k, Tile.Low);
+      for (let k = 0; k < Math.min(3, hw - 2); k++) mirror(3 + k, Math.max(2, hh - 1), Tile.Low);
+    } else if (pattern === 2) {
+      // A colonnade down each long side.
+      for (let k = 2; k <= hw - 1; k += 2) mirror(k, Math.max(2, hh - 1), Tile.Solid);
+    } else {
+      // Pits in the corners and a pillar pair: watch your footing.
+      for (let a = 0; a < 2; a++) for (let c = 0; c < 2; c++) mirror(hw - 1 - a, hh - 1 - c, Tile.Pit);
+      mirror(Math.max(2, Math.floor(hw / 2)), 2, Tile.Solid);
+    }
+    }
+  } else if (purpose === "boss") {
+    // A ring of 2x2 pillars around an open floor, braziers in the corners, a dais at the back.
+    const n = 12;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + Math.PI / n;
+      const x = Math.round(cx + Math.cos(a) * hw * 0.7), y = Math.round(cy + Math.sin(a) * hh * 0.68);
+      put(x, y, Tile.Solid);
+      if (r.w >= 20) { put(x + 1, y, Tile.Solid); put(x, y + 1, Tile.Solid); put(x + 1, y + 1, Tile.Solid); }
+    }
+    b.deco("structure", cx + 0.5, r.y + 1.4, "back", { scale: 1.3 });
+    for (const [x, y] of [[r.x + 1.5, r.y + 1.5], [r.x + r.w - 1.5, r.y + 1.5], [r.x + 1.5, r.y + r.h - 1.5], [r.x + r.w - 1.5, r.y + r.h - 1.5]])
+      b.deco("light", x!, y!, "mid", { light: { r: 5, color: "#ff9a4a" }, scale: 1.1 });
+  } else if (purpose === "treasure") {
+    // Two pillars frame the reward at the back of the room; lights either side.
+    put(cx - 3, r.y + 2, Tile.Solid);
+    put(cx + 2, r.y + 2, Tile.Solid);
+    b.deco("light", cx - 2.5, r.y + 1.6, "mid", { light: { r: 3.5, color: "#ffe08a" } });
+    b.deco("light", cx + 3.5, r.y + 1.6, "mid", { light: { r: 3.5, color: "#ffe08a" } });
+    b.deco("structure", cx + 0.5, r.y + 1.2, "back", { scale: 0.8 });
+  } else if (purpose === "hazard") {
+    for (let y = r.y + 2; y < r.y + r.h - 2; y += 2) for (let x = r.x + 2; x < r.x + r.w - 2; x++) if ((x + y) % 4 !== 0) put(x, y, Tile.Hazard);
+  } else if (purpose === "calm") {
+    b.deco("furniture", r.x + 2, r.y + 1.6, "mid");
+    b.deco("furniture", r.x + r.w - 2, r.y + 1.6, "mid", { flip: true });
+    b.deco("light", cx + 0.5, r.y + 1.2, "back", { light: { r: 5, color: "#ffc874" } });
+  } else {
+    furnishRoom(kit, r, rng.pick(["pillars", "low", "rubble", "water", "none"] as Interior[]));
+  }
+}
+
+/** Shallow alcoves cut into the long walls, away from the mid-edge doors. */
+export function alcoves(kit: TopKit, r: Rect): void {
+  const rng = kit.rng;
+  for (const side of [-1, 1]) {
+    if (!rng.chance(0.6)) continue;
+    const y = side < 0 ? r.y - 1 : r.y + r.h;
+    for (const fx of [0.22, 0.78]) {
+      const x = Math.floor(r.x + r.w * fx);
+      if (!kit.isFloor(x, side < 0 ? r.y : r.y + r.h - 1) || !kit.isFloor(x + 1, side < 0 ? r.y : r.y + r.h - 1)) continue;
+      if (kit.b.get(x, y + side) !== Tile.Solid || kit.b.get(x + 1, y + side) !== Tile.Solid) continue;
+      kit.carve(x, y);
+      kit.carve(x + 1, y);
+      kit.b.deco(rng.chance(0.5) ? "container" : "light", x + 1, y + 0.5, "mid", rng.chance(0.5) ? {} : { light: { r: 3, color: "#ffb35c" } });
+    }
+  }
+}
+
 /** Fill floor cells that cannot be reached from (sx, sy) inside a rect, so nothing spawns in a sealed pocket. */
 export function fillPockets(kit: TopKit, r: Rect, sx: number, sy: number): void {
   const b = kit.b;
