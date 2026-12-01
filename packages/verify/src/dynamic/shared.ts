@@ -96,3 +96,16 @@ export function timed(ctx: StageContext, name: string, fn: () => void): void {
     dyn(ctx).stageMs[name] = Math.round(performance.now() - t);
   }
 }
+
+/**
+ * Wall-clock budget for all dynamic stages of one verify run (ms). The
+ * pipeline affords 15-20 s for verification on two cores; the main playthrough
+ * is never cut, and injection and balance share what is left.
+ */
+export const DYNAMIC_BUDGET_MS = 16_000;
+
+/** Milliseconds a stage may still spend: `share` of what is left of the budget, within [min, max]. */
+export function stageBudget(ctx: StageContext, share: number, min: number, max: number): number {
+  const left = DYNAMIC_BUDGET_MS - (performance.now() - dyn(ctx).t0);
+  return Math.max(min, Math.min(max, left * share));
+}

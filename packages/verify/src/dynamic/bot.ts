@@ -454,8 +454,11 @@ export class Bot {
       if (done()) return { ok: true, reason: "" };
       const m = this.sim.state.mode;
       if (m === "won" || m === "lost") return { ok: done(), reason: `game ${m}` };
+      const t = this.tick;
       const why = this.decideAndStep();
-      if (why && !task) return { ok: done(), reason: why };
+      if (why) return { ok: done(), reason: why };
+      // Never spin without time passing.
+      if (this.tick === t) this.step(NO_INPUT);
     }
     return { ok: done(), reason: "time" };
   }
@@ -493,7 +496,9 @@ export class Bot {
           stuck = this.stuckInfo(`gave up on boss ${lostFight[0]} after ${lostFight[1].attempts - 1} failed attempts`);
           break;
         }
+        const before = this.tick;
         const giveUp = this.decideAndStep();
+        if (!giveUp && this.tick === before) this.step(NO_INPUT);
         if (giveUp) {
           outcome = "softlock";
           stuck = this.stuckInfo(giveUp);

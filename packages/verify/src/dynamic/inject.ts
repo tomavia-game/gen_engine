@@ -16,7 +16,7 @@ import type { VerifyStage } from "../pipeline";
 import { Bot } from "./bot";
 import type { PlanHints } from "./brain";
 import { WorldKnowledge, type GateRef } from "./knowledge";
-import { dyn, issue, timed, placePath, worldFor } from "./shared";
+import { dyn, issue, stageBudget, timed, placePath, worldFor } from "./shared";
 import type { Task } from "./types";
 
 export interface InjectLimits {
@@ -249,7 +249,7 @@ export const injectStage: VerifyStage = {
     if (!main) return;
     const spec = ctx.spec;
     const world = worldFor(ctx, main.seed);
-    const end = performance.now() + INJECT_LIMITS.budgetMs;
+    const end = performance.now() + stageBudget(ctx, 0.3, 800, INJECT_LIMITS.budgetMs);
     const parts = [
       checkBossPhases(spec, world, main.seed, d.hints, main.bot.bossStarts, INJECT_LIMITS, end),
       checkGates(spec, world, main.seed, d.hints, INJECT_LIMITS, end),

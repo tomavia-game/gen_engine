@@ -13,7 +13,7 @@ import { Bot, type PlaytestRun } from "./bot";
 import type { PlanHints } from "./brain";
 import { WorldKnowledge } from "./knowledge";
 import { playthrough, runIssues } from "./playtest";
-import { dyn, issue, timed, worldFor } from "./shared";
+import { dyn, issue, stageBudget, timed, worldFor } from "./shared";
 
 export interface BalanceTargets {
   /** Seconds a boss fight should take a mid-skill player. */
@@ -163,7 +163,7 @@ export interface BalanceOutcome {
   issues: Issue[];
 }
 
-export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, main: { bot: Bot; run: PlaytestRun }, t = TARGETS, maxSeconds?: number): BalanceOutcome {
+export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, main: { bot: Bot; run: PlaytestRun }, t = TARGETS, maxSeconds?: number, budgetMs = t.budgetMs): BalanceOutcome {
   const issues: Issue[] = [];
   const t0 = performance.now();
   const balance: Record<string, number> = { ...balanceRegions(spec, main.run, t) };
@@ -180,7 +180,7 @@ export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hin
       ? { won: f.won && f.attempts === 1, seconds: f.firstSeconds ?? f.seconds, hpLostPct: f.won && f.attempts === 1 ? f.hpLostPct : 100, bossLeftPct: f.won && f.attempts === 1 ? 0 : f.firstLeftPct ?? f.bossLeftPct ?? 50 }
       : undefined;
     const left = spec.bosses.length - bosses.length;
-    const res = balanceBoss(spec, world, b.id, start, balance, seed, hints, t, first, performance.now() + Math.max(500, (t0 + t.budgetMs - performance.now()) / Math.max(1, left)));
+    const res = balanceBoss(spec, world, b.id, start, balance, seed, hints, t, first, performance.now() + Math.max(500, (t0 + budgetMs - performance.now()) / Math.max(1, left)));
     bosses.push(res);
     if (res.hp !== 1) balance[`${b.id}.hp`] = res.hp;
     if (res.damage !== 1) balance[`${b.id}.damage`] = res.damage;
@@ -221,7 +221,11 @@ export const balanceStage: VerifyStage = {
     const main = d.main;
     if (!main) return;
     const world = worldFor(ctx, main.seed);
-    const out = autoBalance(ctx.spec, world, main.seed, d.hints, main, TARGETS, ctx.options.maxSeconds);
+    // Leave room for the re-check replay, which costs about what the main run spent from the first boss on.
+    const first = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds)[0];
+    const replay = first ? main.run.ms * Math.max(0.2, 1 - first.seconds / Math.max(1, main.run.result.seconds)) : main.run.ms;
+    const budget = Math.max(1500, Math.min(TARGETS.budgetMs, stageBudget(ctx, 1, 0, Infinity) - replay));
+    const out = autoBalance(ctx.spec, world, main.seed, d.hints, main, TARGETS, ctx.options.maxSeconds, budget);
     ctx.report.balance = out.balance;
     ctx.report.issues.push(...out.issues);
     if (out.recheck) ctx.report.playtests.push(out.recheck.result);
