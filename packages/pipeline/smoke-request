@@ -1,4 +1,4 @@
-# Smoke run 6: genre and combat inference on neutral prompts, before changing defaults (intake only).
+# Smoke run 7: engaging defaults (intake only, same eight neutral prompts), two full games, three examples with images.
 [intake] a fox courier delivers the last letters through a haunted marsh at night
 [intake] a game about a robot gardener on the moon
 [intake] a knight who is afraid of the dark
@@ -7,3 +7,8 @@
 [intake] a witch's apprentice running a potion shop
 [intake] a deep sea diver searching for a sunken bell
 [intake] a game about being a lighthouse keeper's cat
+a fox courier delivers the last letters through a haunted marsh at night
+a heist where a raccoon sneaks into a mansion to steal back a stolen pie
+[example] boss_rush_four_seasons: a boss rush against the four seasons
+[example] cozy_mole_post_office: a cosy story adventure about a mole who runs a tiny underground post office
+[example] metroidvania_clockwork_city: a metroidvania-lite in a sunken clockwork city

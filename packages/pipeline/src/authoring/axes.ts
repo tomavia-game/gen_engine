@@ -75,6 +75,23 @@ function recipeView(genre: GenreId): View | undefined {
   return v === "side" || v === "top" ? v : undefined;
 }
 
+/** Words that clearly ask for a game without fighting. Atmosphere words (haunted, quiet, night) do not. */
+export const PEACEFUL_WORDS = /\b(cosy|cozy|peaceful|relax(ing|ed)?|calm|chill|gentle|wholesome|soothing|meditative|non[- ]?violent|no (combat|fighting|violence|enemies|monsters)|without (combat|fighting|violence)|for (a|my) (child|kid|toddler|little one))\b/i;
+
+/**
+ * Engaging defaults: unless the request asks for a peaceful game, a guessed
+ * (not stated) "no fighting" becomes close combat and a guessed cosy-wander
+ * genre becomes a story adventure, so the default game has something to play.
+ * Peaceful games stay one onboarding answer away.
+ */
+export function engagingDefaults(choice: AxisChoice, known: Partial<AxisChoice>, prompt: string): AxisChoice {
+  if (PEACEFUL_WORDS.test(prompt)) return choice;
+  const out = { ...choice };
+  if (!known.combat && out.combat === "none") out.combat = "close";
+  if (!known.genre && out.genre === "cozy_exploration") out.genre = "story_adventure";
+  return out;
+}
+
 export function axesFromChoice(choice: AxisChoice, o: Partial<IntakeOut>): Axes {
   const implies = impliedBy(choice);
   const genre = isGenreId(choice.genre) ? choice.genre : "action_platformer";

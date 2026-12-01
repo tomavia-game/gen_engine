@@ -773,6 +773,15 @@ export function compile(a: Authoring): CompileResult {
     checklist.push({ ...item, id });
   }
 
+  // Engagement floor for games with fighting: enemies to face, and a boss where the genre's climax is one.
+  if (combatOn) {
+    const has = (check: string) => checklist.some((c) => c.check === check);
+    if (!has("min_enemies")) checklist.push({ id: "c_engaging_enemies", text: "Enemies to fight or dodge across the game.", check: "min_enemies", ref: "", n: 3 });
+    const bosslessGenres = ["precision_platformer", "stealth_puzzle", "collectathon", "cozy_exploration", "survivor_arena"];
+    if (!has("has_boss") && !has("boss_min_phases") && !bosslessGenres.includes(a.axes.genre)) checklist.push({ id: "c_engaging_boss", text: "A boss fight as the climax.", check: "has_boss", ref: "", n: 0 });
+    checklist.splice(16);
+  }
+
   /* --------------------------------------------------------------- text */
 
   for (const d of list(tab.items)) {

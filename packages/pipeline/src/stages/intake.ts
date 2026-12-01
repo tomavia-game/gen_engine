@@ -4,7 +4,7 @@
  * three onboarding questions tailored to the prompt.
  */
 import type { IntakeOutput, PipelineHost } from "@gen/spec";
-import { axesFromChoice, choiceFromIntake, questionsFromIntake, type IntakeState } from "../authoring/axes";
+import { axesFromChoice, choiceFromIntake, engagingDefaults, questionsFromIntake, type IntakeState } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/schemas";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
@@ -52,7 +52,9 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     await host.progress({ stage: "intake", status: "failed", pct: 100, note: "declined", cost }).catch(() => {});
     return { ok: false, refusal: clip(out.refusal || REFUSAL, 300), summary: "", questions: [], state: null, cost };
   }
-  const { known, choice } = choiceFromIntake(out);
+  const read = choiceFromIntake(out);
+  const known = read.known;
+  const choice = engagingDefaults(read.choice, known, prompt);
   const axes = axesFromChoice(choice, out);
   const { questions, questionAxis } = questionsFromIntake(out, known, choice);
   // Questions and the summary are shown to the player: no protected names there either.

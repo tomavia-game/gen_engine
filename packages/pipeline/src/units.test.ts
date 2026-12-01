@@ -167,3 +167,15 @@ describe("schema builder and helpers", () => {
   });
 });
 
+
+describe("engaging defaults", () => {
+  it("turns guessed peace into play unless the prompt asks for peace", async () => {
+    const { engagingDefaults } = await import("./authoring/axes");
+    const choice = { view: "top", genre: "cozy_exploration", combat: "none", structure: "stages", progression: "story", narrative: "some", tone: "cozy", length: "standard", difficulty: "relaxed" } as const;
+    const marsh = engagingDefaults({ ...choice }, {}, "a fox courier delivers the last letters through a haunted marsh at night");
+    expect(marsh.combat).toBe("close");
+    expect(marsh.genre).toBe("story_adventure");
+    expect(engagingDefaults({ ...choice }, {}, "a cozy game about tending a garden").combat).toBe("none");
+    expect(engagingDefaults({ ...choice }, { combat: "none" }, "a fox courier").combat).toBe("none");
+  });
+});
