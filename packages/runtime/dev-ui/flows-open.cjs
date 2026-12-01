@@ -217,21 +217,60 @@ const done = async (p, label) => {
     await done(q, "new game");
   }
 
-  // Gamepad: the right stick click opens the map, B closes it.
+  // Gamepad: Back opens the map and closes it again (the input layer's binding).
   {
     const p = await open(browser, "state=ow_city", { pad: true });
     await p.evaluate(() => window.dispatchEvent(new Event("gamepadconnected")));
-    await p.evaluate(() => window.__pad.press(11, true));
-    await sleep(p, 120);
-    await p.evaluate(() => window.__pad.press(11, false));
-    await sleep(p, 300);
-    check("pad: RS opens the map", (await mode(p)) === "menu", await mode(p));
-    await p.evaluate(() => window.__pad.press(1, true));
-    await sleep(p, 120);
-    await p.evaluate(() => window.__pad.press(1, false));
-    await sleep(p, 300);
-    check("pad: B closes the map", (await mode(p)) === "playing", await mode(p));
+    const tap = async (b) => {
+      await p.evaluate((i) => window.__pad.press(i, true), b);
+      await sleep(p, 120);
+      await p.evaluate((i) => window.__pad.press(i, false), b);
+      await sleep(p, 300);
+    };
+    await tap(8);
+    check("pad: Back opens the map", (await mode(p)) === "menu", await mode(p));
+    check("pad: glyphs follow the pad", /Back/.test(await text(p, ".gx-ow-close")), await text(p, ".gx-ow-close"));
+    await tap(8);
+    check("pad: Back closes the map", (await mode(p)) === "playing", await mode(p));
+    // Holding RB opens the weapon wheel.
+    await p.evaluate(() => window.__pad.press(5, true));
+    await sleep(p, 600);
+    await p.evaluate(() => window.__pad.press(5, false));
+    await sleep(p, 200);
+    check("pad: holding RB opens the weapon wheel", (await log(p)).includes('{"type":"menu","menu":"weapons"}'), (await log(p)).join());
     await done(p, "pad");
+  }
+
+  // Keyboard: hold V for the wheel; hint tokens and What now? show the open-world keys.
+  {
+    const p = await open(browser, "state=ow_city");
+    check("tokens: {map} drawn as the M key", (await p.locator(".gx-hint .gx-key").allTextContents()).includes("M"));
+    await p.keyboard.down("KeyV");
+    await sleep(p, 600);
+    await p.keyboard.up("KeyV");
+    await sleep(p, 200);
+    check("keys: holding V opens the weapon wheel", (await mode(p)) === "menu" && (await p.isVisible(".gx-ow-wheel")), await mode(p));
+    await p.keyboard.press("Escape");
+    await sleep(p, 300);
+    await p.keyboard.press("KeyH");
+    await sleep(p, 300);
+    const ctl = await text(p, ".gx-controls");
+    check("help: open-world controls by situation", /On foot/.test(ctl) && /Driving/.test(ctl) && /Menus/.test(ctl) && /Reload/.test(ctl), ctl.slice(0, 200));
+    await done(p, "keys");
+  }
+
+  // Touch layouts from the input layer: driving and building.
+  {
+    const p = await open(browser, "state=ow_drive&kind=touch", { touch: true });
+    for (const b of ["Brake", "Drift", "Get out", "Horn"]) check(`touch drive: ${b} button`, await p.isVisible(`.gx-tbtn[aria-label='${b}']`));
+    await done(p, "touch drive");
+    const q = await open(browser, "state=ow_build&game=survival&kind=touch", { touch: true });
+    for (const b of ["Place", "Mine", "Done"]) check(`touch build: ${b} button`, await q.isVisible(`.gx-tbtn[aria-label='${b}']`));
+    await q.touchscreen.tap(560, 140);
+    await sleep(q, 150);
+    const t = await q.evaluate(() => window.__dev.input.touchTarget);
+    check("touch build: a tap on the world picks the cell", !!t && Math.abs(t.x - 560) < 2, JSON.stringify(t));
+    await done(q, "touch build");
   }
 
   // Touch: the Map button opens the map, a tap sets a waypoint, Close closes.

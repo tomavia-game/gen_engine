@@ -158,7 +158,7 @@ export function openScenario(name: OpenScenario, game: string | null): OpenSetup
 
   switch (name) {
     case "ow_city":
-      events.push({ t: "hint", about: "interact", text: "Press {interact} near a car to get in, or near a marker to take a job." });
+      events.push({ t: "hint", about: "interact", text: "Press {interact} near a marker to take a job. {map} shows every job." });
       break;
     case "ow_offer":
       s.mode = "offer";

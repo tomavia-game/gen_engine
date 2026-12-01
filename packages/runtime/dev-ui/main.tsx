@@ -17,6 +17,7 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import { UI_THEMES, type GameSpec } from "@gen/spec";
 import { Hud } from "../src/ui";
 import { createDomInput, type GameInput } from "../src/input/dom";
+import { readFrame } from "../src/input/camera";
 import type { InputKind } from "../src/contracts";
 import { MockSim, PLAYER_AT, SCENARIOS, mockAssets, scenario, type Scenario, type ScenarioSetup } from "./mocks";
 import { OPEN_SCENARIOS, openScenario, openUi, type OpenScenario, type OpenSetup } from "./openMocks";
@@ -97,7 +98,8 @@ function App(): ReactElement {
     gameRef.current!.focus();
     const id = setInterval(() => {
       if (i.consumePause()) setPaused((p) => !p);
-      if (!pausedRef.current) sim.step(i.read({ x: 400, y: 300 }));
+      // Open worlds read through the input layer's frame builder, as the shell does: menu keys become UI commands.
+      if (!pausedRef.current) sim.step(openName ? readFrame(i, { renderer: null, state: sim.state, spec, aimFrom: { x: 400, y: 300 } }) : i.read({ x: 400, y: 300 }));
     }, 1000 / 60);
     (window as unknown as { __dev: unknown }).__dev = {
       sim, input: i, setPaused,
