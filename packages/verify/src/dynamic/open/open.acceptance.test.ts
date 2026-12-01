@@ -7,8 +7,7 @@
  * minutes of CPU, outside the request path and the default suite.
  *
  * Every story mission and the finale must pass (finales after open-world auto-balance).
- * As of openworld-g1 the survival game passes on seeds 1 to 3; the city does not yet
- * (see docs/OPENWORLD.md, Status, G1): this test states the target, it is not loosened.
+ * As of openworld-g2 both reference games pass on seeds 1 to 3 (docs/OPENWORLD.md, Status, G2).
  */
 import { execFile } from "node:child_process";
 import { dirname, join } from "node:path";

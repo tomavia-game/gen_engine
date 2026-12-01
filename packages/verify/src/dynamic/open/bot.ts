@@ -601,7 +601,9 @@ export class OpenBot {
         const x = e?.x ?? g.x;
         const y = e?.y ?? g.y;
         const d = Math.hypot(p.x - x, p.y - y) - (e ? Math.max(e.w, e.h) / 2 : 0.5);
-        const reach = Math.max(1, this.body.meleeReach() * 0.85);
+        // A gun reaches far, but not through a fence or a wall: without a clear line, close in as for a swing.
+        let reach = Math.max(1, this.body.meleeReach() * 0.85);
+        if (reach > 2 && !this.lineClear(p.x, p.y, x, y)) reach = 1.2;
         this.track(Math.hypot(p.x - x, p.y - y));
         if (d < reach) {
           if (this.driving()) {
@@ -995,6 +997,14 @@ export class OpenBot {
     }
     input = Combat.merge(input, f, false);
     this.step(input);
+  }
+
+  /** Is the straight line between two points free of solid tiles (a shot along it reaches the end)? */
+  private lineClear(ax: number, ay: number, bx: number, by: number): boolean {
+    const d = Math.hypot(bx - ax, by - ay);
+    const n = Math.ceil(d / 0.25);
+    for (let i = 1; i < n - 1; i++) if (this.real.solidAt(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n)) return false;
+    return true;
   }
 
   /** Walk straight (used by skills for the last step onto something). */
