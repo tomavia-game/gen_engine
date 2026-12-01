@@ -1,13 +1,14 @@
 /**
- * Open-world acceptance (docs/OPENWORLD.md, V2): on generated worlds for seeds 1 to 3
+ * Open-world acceptance (docs/OPENWORLD.md, V2): on generated worlds for seeds 1 to 5
  * the bot passes every story mission of both reference games (chained, each from the
  * end of the one before) and climbs the survival ladder from the first mission to the
  * iron pick within its cap, within a CPU budget. Runs in plain Node child processes
- * (scripts/open-acceptance.ts) and only with GEN_OPEN_ACCEPTANCE=1: about three
- * minutes of CPU, outside the request path and the default suite.
+ * (scripts/open-acceptance.ts) and only with GEN_OPEN_ACCEPTANCE=1: about two
+ * and a half minutes of CPU (under a minute of wall time), outside the request path and the default suite.
  *
  * Every story mission and the finale must pass (finales after open-world auto-balance).
- * As of openworld-g2 both reference games pass on seeds 1 to 3 (docs/OPENWORLD.md, Status, G2).
+ * As of openworld-g2 (G5) both reference games pass on seeds 1 to 5 (docs/OPENWORLD.md, Status). Five seeds,
+ * not three, so that a small change to the world generator does not slip through on lucky layouts.
  */
 import { execFile } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -32,8 +33,8 @@ async function accept(fixture: string, seeds: number[]): Promise<Row[]> {
 }
 
 describe.runIf(process.env.GEN_OPEN_ACCEPTANCE === "1")("open-world acceptance", () => {
-  it("passes every story mission and the finale of both fixtures and the survival ladder on seeds 1 to 3", async () => {
-    const [city, vale] = await Promise.all([accept("open_saltmarrow", [1, 2, 3]), accept("open_sundered_vale", [1, 2, 3])]);
+  it("passes every story mission and the finale of both fixtures and the survival ladder on seeds 1 to 5", async () => {
+    const [city, vale] = await Promise.all([accept("open_saltmarrow", [1, 2, 3, 4, 5]), accept("open_sundered_vale", [1, 2, 3, 4, 5])]);
     for (const r of [...city!, ...vale!]) {
       for (const m of r.runs) {
         if (m.kind !== "story" && m.kind !== "finale") continue;
@@ -46,5 +47,5 @@ describe.runIf(process.env.GEN_OPEN_ACCEPTANCE === "1")("open-world acceptance",
       expect(r.ladder?.outcome, `seed ${r.seed}`).toBe("done");
       expect(Math.max(...Object.values(r.ladder!.at))).toBeLessThan(1800);
     }
-  }, 900_000);
+  }, 1_500_000);
 });
