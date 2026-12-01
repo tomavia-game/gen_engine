@@ -11,8 +11,6 @@
  */
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
-import { openLadderSteps, type LadderStep } from "./open-ladder";
-import { UNPROVEN_NOTE, fullVerifyOptions, holdOpenWorldPlaytests } from "./open-verify";
 import { PipelineError } from "../errors";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, regionFix, regionOf, seedFix, spineFix, trimFix, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
@@ -134,9 +132,7 @@ export const FULL_VERIFY_MS = 20_000;
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string) {
   log.fullRuns++;
   const t0 = run.clock.now();
-  const r = await timed(run, "verify_full", () => runVerify(spec, fullVerifyOptions(spec)));
-  // Open worlds: playtest findings wait for the open-world bots (open-verify.ts, one switch).
-  if (holdOpenWorldPlaytests(r.spec, r.report) && !run.notes.includes(UNPROVEN_NOTE)) run.notes.push(UNPROVEN_NOTE);
+  const r = await timed(run, "verify_full", () => runVerify(spec, {}));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);
@@ -153,7 +149,7 @@ export interface Ladder {
   codes: Set<string>;
   /** One line per full run: what it followed and what it found. */
   runs: string[];
-  /** Simplification steps taken, in order (trim, open, layouts, softer, bare, spine, single; open worlds: trim, open, softer, sure). */
+  /** Simplification steps taken, in order (trim, open, layouts, softer, bare, spine, single). */
   steps: string[];
   /** What the simplification ladder cut, for the job notes. */
   cut: string[];
@@ -253,7 +249,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   }
   await run.progress("verify", "running", 86, { note: "Playing the game" });
   v = await verifyFull(run, spec, ladder, "first");
-  if (!v.report.playtests.length && !spec.open) run.notes.push("no playtest stage ran in @gen/verify; static checks decided");
+  if (!v.report.playtests.length) run.notes.push("no playtest stage ran in @gen/verify; static checks decided");
   const applied: Fix[] = [];
   const failingRegions = new Map<string, number>();
 
@@ -325,8 +321,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   // Rung 3: the simplification ladder, played even when late (the guarantee outranks the deadline, within a grace period).
   if (!verdict(v.report).pass) {
     const stuck = [...new Set(blocking(v.report).map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
-    // Open worlds keep every district, the home and the mission chain: their own steps (open-ladder.ts).
-    const steps: LadderStep[] = spec.open ? openLadderSteps() : [
+    const steps: { fix: Fix; seeds: number; note: string }[] = [
       { fix: trimFix, seeds: 2, note: "Leaving out optional extras" },
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
       { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
@@ -339,7 +334,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     let done = false;
     for (const step of steps) {
       if (done) break;
-      const final = step.final || step.fix.name === "spine" || step.fix.name === "single";
+      const final = step.fix.name === "spine" || step.fix.name === "single";
       // Past the deadline, the cheaper steps are skipped: the spine is the quickest sure way to a playable game.
       if (!final && !run.deadline.has(1)) continue;
       const r = step.fix.apply(cur);
@@ -351,7 +346,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       ladder.steps.push(step.fix.name.split(":")[0]!);
       ladder.cut.push(...r.changes);
       ladder.fixes.push(`${step.fix.name}: ${r.changes.join("; ")}`);
-      ladder.path = final ? "last_resort" : "simplified";
+      ladder.path = step.fix.name.startsWith("spine") || step.fix.name === "single" ? "last_resort" : "simplified";
       await run.progress("repair", "running", 92, { note: step.note });
       for (let k = 0; k < step.seeds; k++) {
         if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS && k > 0) break;
