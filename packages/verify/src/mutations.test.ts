@@ -346,6 +346,30 @@ const cases: Case[] = [
     want: [{ code: "progress.teach_order", path: "regions[0].beats[6]" }, { code: "progress.difficulty_curve", path: "regions[2].difficulty" }],
   },
   {
+    name: "items gate needing more copies than the spec provides", fixture: E,
+    mutate: (s) => {
+      s.items[1]!.kind = "quest";
+      s.regions[1]!.connections[0]!.gate = { kind: "items", ref: "beacon_key", n: 3 };
+      s.objects[0]!.gate = { kind: "items", ref: "beacon_key", n: 3 };
+    },
+    want: [{ code: "item.count_short", severity: "error", path: "regions[1].connections[0].gate.n" }],
+    after: (_, issues) => expect(issues.some((i) => i.code === "progress.gate_unsatisfiable" && i.path === "regions[1].connections[0].gate")).toBe(false),
+  },
+  {
+    name: "two key gates for one copy of a key", fixture: E,
+    mutate: (s) => { s.objects[1]!.gate = { kind: "key", ref: "beacon_key", n: 1 }; },
+    want: [{ code: "item.count_short", severity: "error", path: "items[1]" }],
+  },
+  {
+    name: "a scattered collectible is left to the world stage", fixture: E,
+    mutate: (s) => { s.regions[1]!.connections[0]!.gate = { kind: "items", ref: "ember_shard", n: 4 }; s.objects[0]!.gate = { kind: "items", ref: "ember_shard", n: 4 }; },
+    want: [],
+    after: (_, issues) => {
+      expect(issues.some((i) => i.code === "item.count_short")).toBe(false);
+      expect(issues.filter((i) => i.severity === "error" && !i.fixed)).toEqual([]);
+    },
+  },
+  {
     name: "key that opens nothing", fixture: E,
     mutate: (s) => { s.items.push({ ...s.items[1]!, id: "spare_key", name: "Spare Key" }); s.regions[0]!.beats.splice(4, 0, { beat: "treasure", ref: "spare_key" }); },
     want: [{ code: "item.key_unused", path: "items[5]" }],
@@ -472,12 +496,13 @@ const cases: Case[] = [
   {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
-      s.items.push({ ...s.items[3]!, id: "lost_relic", name: "Lost Relic" });
+      // A quest item: the generator never scatters those, so the spec's count is exact.
+      s.items.push({ ...s.items[3]!, id: "lost_relic", name: "Lost Relic", kind: "quest" });
       s.objects[1]!.gate = { kind: "items", ref: "lost_relic", n: 1 };
     },
     want: [
       { code: "quest.stage_unreachable", severity: "error", path: "quests[0].stages[3].objective" },
-      { code: "progress.gate_unsatisfiable", path: "objects[1].gate" },
+      { code: "item.count_short", path: "objects[1].gate.n" },
       { code: "item.unobtainable", path: "items[5]" },
     ],
   },
@@ -657,7 +682,9 @@ describe("mutation suite", () => {
 
   it("exercises every issue code except those that need engine-side changes", () => {
     // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
-    const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name"]);
+    // World-stage codes are exercised in dynamic/world.test.ts.
+    const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
+      ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
     const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));
