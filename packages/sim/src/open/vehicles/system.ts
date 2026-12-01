@@ -76,6 +76,18 @@ export const vehicleSystem: OpenSystem = {
     return playerVehicleTick(g);
   },
 
+  /** Vehicles and pedestrians stay live out to the ambient despawn ring (pinned and driven ones anywhere). */
+  active(g, e) {
+    if (e.kind !== "vehicle" && e.kind !== "ped") return false;
+    if (e.ai.owPin || e.ai.drv === "player" || (e.ai.wreckT ?? -1) >= 0) return true;
+    // AI drivers with somewhere to go (pursuers, routes, flight) drive whatever the distance.
+    const m = e.ai.c?.m;
+    if (e.ai.drv === "ai" && m && m !== "park" && m !== "traffic") return true;
+    const p = g.player;
+    const R = AMBIENT.despawn;
+    return (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= R * R;
+  },
+
   entity(g, e) {
     if (e.kind === "vehicle") {
       if (e.id !== vdata(g).drive) updateAiVehicle(g, e);

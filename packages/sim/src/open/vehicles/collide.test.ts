@@ -18,7 +18,7 @@ describe("crashes, wrecks and explosions", () => {
     const v = rideAt(g, "sedan", 66, ROAD_Y - 1, -Math.PI / 2);
     const hp0 = v.hp;
     g.drainEvents();
-    hold(g, 2, 0, -1);
+    hold(g, 3, 0, -1);
     const crash = g.drainEvents().find((e) => e.t === "crash") as Extract<SimEvent, { t: "crash" }> | undefined;
     expect(crash).toBeDefined();
     expect(crash!.speed).toBeGreaterThan(VEHICLE.crashSpeed);
@@ -59,6 +59,8 @@ describe("crashes, wrecks and explosions", () => {
   it("the player's shots damage vehicles and not the one they sit in", () => {
     const g = vehicleGame(cityVehicleSpec());
     const v = spawnVehicle(g, "sedan", 70, ROAD_Y + 1, { dir: 0 })!;
+    g.player.x = 62;
+    g.player.y = ROAD_Y - 3;
     const hp0 = v.hp;
     spawnShot(g, { owner: g.player.id, team: Team.Player, x: 66, y: ROAD_Y + 1, dir: 0, speed: 14, range: 10, dmg: 20, element: "none", kb: 1, variant: "t" });
     hold(g, 0.5, 0, 0);
@@ -95,15 +97,16 @@ describe("ramming fairness", () => {
 
   it("traffic never hurts the player on foot: it stops in front of them and honks", () => {
     const g = vehicleGame(cityVehicleSpec(), { god: false });
-    const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1, { dir: 0, crew: ["ped:office_worker"] })!;
+    // Past the crossing at x = 66 so it does not turn off before reaching the player.
+    const v = spawnVehicle(g, "sedan", 70, ROAD_Y + 1, { dir: 0, crew: ["ped:office_worker"] })!;
     joinTraffic(g, v);
-    g.player.x = 75;
+    g.player.x = 85;
     g.player.y = ROAD_Y + 1;
     const ev: SimEvent[] = [];
     hold(g, 6, 0, 0, 0, () => ev.push(...g.drainEvents()));
     expect(ev.some((e) => e.t === "player_hurt")).toBe(false);
     expect(ev.some((e) => e.t === "vehicle" && e.state === "horn" && e.id === v.id)).toBe(true);
-    expect(v.x).toBeLessThan(75 - 1);
+    expect(v.x).toBeLessThan(85 - 1);
     expect(Math.abs(forwardSpeed(v))).toBeLessThan(0.5);
   });
 
@@ -126,14 +129,14 @@ describe("ramming fairness", () => {
     ped.ai.wt = 99;
     ped.ai.wx = ped.ai.wy = 0;
     rideAt(g, "hatchback", 60, ROAD_Y + 1, 0);
-    hold(g, 2.5, 0.6, 0);
+    hold(g, 4.5, 0.6, 0);
     expect(ped.hp).toBe(ped.maxHp);
     expect(Math.abs(ped.y - (ROAD_Y + 1))).toBeGreaterThan(0.5);
   });
 
   it("a bike rider is thrown off in a hard crash", () => {
     const g = vehicleGame(cityVehicleSpec(), { god: false });
-    for (let x = 64; x < 68; x++) g.grid.set(x, 70, 1);
+    for (let x = 64; x < 68; x++) g.grid.set(x, 84, 1);
     const v = rideAt(g, "scooter", 66, ROAD_Y - 1, -Math.PI / 2);
     // Scooters top out below throwSpeed: make this one fast for the test.
     statsOf(g, v);
