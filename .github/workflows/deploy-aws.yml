@@ -11,6 +11,8 @@ on:
       - "library/**"
       - ".github/workflows/deploy-aws.yml"
   workflow_dispatch:
+  # Called by deploy-branch.yml for on-demand deploys from the `deploy` branch.
+  workflow_call:
 
 permissions:
   contents: write # commits infra/outputs.json back to the branch
@@ -75,7 +77,9 @@ jobs:
           ALLOWED_ORIGIN: ${{ vars.ALLOWED_ORIGIN }}
           DAILY_SPEND_CAP_USD: ${{ vars.DAILY_SPEND_CAP_USD }}
           MAX_JOBS_PER_IP_PER_DAY: ${{ vars.MAX_JOBS_PER_IP_PER_DAY }}
-          PIPELINE_MODE: ${{ vars.PIPELINE_MODE }}
+          # main must run the real pipeline. Other branches use "auto", which falls back to the
+          # fixture pipeline while @gen/pipeline is not merged yet (infrastructure smoke tests).
+          PIPELINE_MODE: ${{ vars.PIPELINE_MODE || (github.ref_name == 'main' && 'real' || 'auto') }}
         run: infra/deploy.sh
 
       - name: Show outputs

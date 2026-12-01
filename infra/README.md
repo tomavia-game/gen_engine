@@ -30,7 +30,7 @@ Optional repository *variables* (not secrets) override stack parameters on the n
 
 ### 2. Deploy user
 
-Create an IAM user (or better, a role for GitHub OIDC) with this policy. It is scoped to the stack's resources by name where CloudFormation allows; CloudFront and the IAM roles it creates have generated names, so those statements are broader.
+Create an IAM user (or better, a role for GitHub OIDC) with this policy (also saved as `infra/deploy-policy.json`, ready to paste into the IAM console). It is scoped to the stack's resources by name where CloudFormation allows; CloudFront and the IAM roles it creates have generated names, so those statements are broader.
 
 ```json
 {

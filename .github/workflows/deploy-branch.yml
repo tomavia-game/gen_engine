@@ -1,0 +1,17 @@
+name: deploy-branch
+
+# On-demand deploy: push any commit to the `deploy` branch to deploy it to AWS.
+#   git push origin v1:deploy
+# Used to exercise the stack before a change reaches main. The deploy job itself
+# lives in deploy-aws.yml.
+on:
+  push:
+    branches: [deploy]
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy-aws.yml
+    secrets: inherit
