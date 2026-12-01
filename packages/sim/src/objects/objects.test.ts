@@ -217,6 +217,28 @@ describe("object types", () => {
     expect(maxY).toBeGreaterThan(5);
   });
 
+  it("a crusher placed where it lands with props.h travel rests above and slams down to its spot (side)", () => {
+    const g = game(bareSpec("side"), world({
+      map: `
+        ##############################
+        #............................#
+        #............................#
+        #............................#
+        #............................#
+        #.P..........................#
+        ##############################`,
+      spawns: [obj("c", "crusher", 8.5, 6, { period: 2, w: 2, h: 4 })],
+    }));
+    const c = find(g, "crusher");
+    expect(c.y).toBeCloseTo(2, 5);
+    let maxY = 0;
+    for (let i = 0; i < 240; i++) {
+      run(g, 1);
+      maxY = Math.max(maxY, c.y);
+    }
+    expect(maxY).toBeCloseTo(6, 5);
+  });
+
   it("laser gate hurts while on and switches off when its flag is set", () => {
     const g = topWith([obj("l", "laser_gate", 8.5, 3.5, { flag: "power_off" })]);
     const ev = run(g, 90, { moveX: 1 });

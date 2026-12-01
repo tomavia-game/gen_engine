@@ -447,8 +447,16 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const o = e.obj!;
       e.team = Team.Hostile;
       o.period ||= 3;
-      o.topY = e.y;
-      o.drop = g.grid.castDist(e.x, e.y + 0.05, Math.PI / 2, 12, 0);
+      if (o.travel > 0 && g.side) {
+        // World convention: a crusher is placed where it lands, and props.h is how far it travels.
+        e.h = 1;
+        o.drop = o.travel;
+        o.topY = e.y - o.travel;
+        e.y = o.topY;
+      } else {
+        o.topY = e.y;
+        o.drop = g.grid.castDist(e.x, e.y + 0.05, Math.PI / 2, 12, 0);
+      }
     },
     update(g, e) {
       const o = e.obj!;
@@ -722,6 +730,7 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
     flag: props.flag ?? def?.flag ?? "", text: props.text ?? def?.text ?? "", name: def?.name ?? "",
     toArea: props.toArea ?? "", toAnchor: props.toAnchor ?? "", path: props.path ? props.path.map((p) => ({ x: p.x, y: p.y })) : null,
     period: props.period ?? 0, dir: props.dir, offset: (sp.x * 0.37 + sp.y * 0.11) % 3, secret: false,
+    travel: type === "crusher" ? props.h ?? 0 : 0,
   };
   if (type === "chest" && g.area.rooms.find((r) => r.id === sp.room)?.beat === "secret") e.obj.secret = true;
   if (props.dir !== undefined) e.dir = props.dir;
