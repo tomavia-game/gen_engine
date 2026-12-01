@@ -27,6 +27,7 @@ import type { Game } from "../../game";
 import { angDiff, clamp } from "../../math";
 import { endTell, startTell, tellReady } from "../../ai/helpers";
 import { onScreen } from "../core";
+import { MASK } from "../../world/grid";
 import { boxBlocked, steer, integrate, NO_DRIVE, type DriveInput } from "./drive";
 import { forwardSpeed, statsOf } from "./entity";
 import { horn } from "./events";
@@ -201,7 +202,7 @@ function trafficInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>):
     c.next = chooseNext(g, net, e, otherEnd(e, c.from), kinds);
   }
   const spd = Math.abs(forwardSpeed(v));
-  const look = 2.5 + spd * 0.3;
+  const look = c.pass > 0 ? 1.8 + spd * 0.3 : 2.5 + spd * 0.3;
   const side = c.pass > 0 ? -laneOffset(e) : laneOffset(e);
   if (c.pass > 0) c.pass -= g.dt;
   let aim: Pt;
@@ -220,11 +221,17 @@ function trafficInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>):
   if (turn < 0.7 && cur.len - t < 9) mag *= 0.55;
   // Obstacles ahead.
   const ob = obstacleAhead(g, v, AMBIENT.ray);
-  let brake = false;
-  if (ob) {
-    const gap = Math.max(0, ob.d - 0.8);
+  let stop = false;
+  if (ob && c.pass > 0 && ob.still && !ob.walker) {
+    // Going round a parked car: crawl past it in the other lane, slowly enough that a scrape is only a nudge.
+    mag = Math.min(mag, VEHICLE.trafficSpeed * 0.35);
+  } else if (ob) {
+    // Keep well back from still vehicles (room to pull out round them), closer to people and moving traffic.
+    const keep = ob.still && !ob.walker ? 2.4 : 1.2;
+    const gap = Math.max(0, ob.d - keep);
     mag = Math.min(mag, (gap / AMBIENT.ray) * VEHICLE.trafficSpeed);
-    if (ob.d < 1.6) (mag = 0), (brake = spd > 0.5);
+    stop = true;
+    if (ob.d < keep + 0.4) mag = 0;
     if (spd < 0.6) {
       v.ai.blockT = (v.ai.blockT ?? 0) + g.dt;
       if (v.ai.blockT >= AMBIENT.honkAfter && (v.ai.hornT ?? 0) <= 0) {
@@ -232,12 +239,12 @@ function trafficInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>):
         v.ai.hornT = 3;
       }
       // A still obstacle that is not a person: go round it in the other lane when it is clear.
-      if (v.ai.blockT >= AMBIENT.passAfter && ob.still && !ob.walker && c.pass <= 0 && laneClear(g, v, cur, c.from, t)) c.pass = 3;
+      if (v.ai.blockT >= AMBIENT.passAfter && ob.still && !ob.walker && c.pass <= 0 && laneClear(g, v, cur, c.from, t)) c.pass = 4;
     }
   } else v.ai.blockT = 0;
   if ((v.ai.hornT ?? 0) > 0) v.ai.hornT -= g.dt;
   void st;
-  return { x: aim.x - v.x, y: aim.y - v.y, mag, brake };
+  return { x: aim.x - v.x, y: aim.y - v.y, mag, brake: false, stop };
 }
 
 function chooseNext(g: Game, net: RoadNet, e: NetEdge, node: number, kinds: readonly string[]): number {
@@ -273,8 +280,12 @@ function laneClear(g: Game, v: Entity, e: NetEdge, from: number, t: number): boo
   for (let s = 1; s <= 10; s += 1.5) {
     const p = lanePoint(net, e, from, t + s, -laneOffset(e));
     if (boxBlocked(g, st, p.x, p.y)) return false;
-    const near = g.spatial.query(p.x - 1.5, p.y - 1.5, p.x + 1.5, p.y + 1.5, g.q3);
-    for (const o of near) if (o !== v && o.alive && !o.gone && (o.kind === "vehicle" || o.kind === "player" || o.kind === "ped")) return false;
+    const r = st.size / 2 + 0.2;
+    const near = g.spatial.query(p.x - r - 2, p.y - r - 2, p.x + r + 2, p.y + r + 2, g.q3);
+    for (const o of near) {
+      if (o === v || !o.alive || o.gone || (o.kind !== "vehicle" && o.kind !== "player" && o.kind !== "ped" && o.kind !== "npc" && o.kind !== "enemy")) continue;
+      if (Math.abs(o.x - p.x) < r + o.w / 2 && Math.abs(o.y - p.y) < r + o.h / 2) return false;
+    }
   }
   return true;
 }
@@ -340,7 +351,7 @@ function pursueInput(g: Game, v: Entity, c: Extract<Orders, { m: "pursue" }>): D
   const dx = tgt.x - v.x;
   const dy = tgt.y - v.y;
   const d = Math.sqrt(dx * dx + dy * dy);
-  const see = d < 26 && g.grid.los(v.x, v.y, tgt.x, tgt.y, 0);
+  const see = d < 26 && g.grid.los(v.x, v.y, tgt.x, tgt.y, MASK.projectile);
   const ang = Math.atan2(dy, dx);
   const facing = Math.abs(angDiff(ang, v.dir));
   const spd = forwardSpeed(v);
@@ -390,10 +401,8 @@ function pursueInput(g: Game, v: Entity, c: Extract<Orders, { m: "pursue" }>): D
     const ay = dy + tgt.vy * lead;
     const gap = VEHICLE.pursueGap + st.size / 2;
     let mag = 1;
-    let brake = false;
     if (d < gap * 2) mag = clamp((d - gap) / gap, 0, 1) * 0.9 + Math.min(1, Math.sqrt(tgt.vx * tgt.vx + tgt.vy * tgt.vy) / st.top) * 0.6;
-    if (d < gap && spd > 2) brake = true;
-    return { x: ax, y: ay, mag: clamp(mag, 0, 1), brake };
+    return { x: ax, y: ay, mag: clamp(mag, 0, 1), brake: false, stop: d < gap * 2 };
   }
   // Out of sight or far: along the roads, re-planned every second.
   c.replan -= g.dt;

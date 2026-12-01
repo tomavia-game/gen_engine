@@ -154,6 +154,132 @@ Tests use `openTestWorld(spec, seed, opts)` (`src/open/core/testworld.ts`), a
 hand-built world with the shape the sim needs, until the real generator (W1)
 lands. `src/open/core/perf-open.ts` measures the tick cost in plain Node.
 
+## Vehicles and ambient life (S2, `src/open/vehicles/`)
+
+The system with id `"vehicles"` and order 10. Saved data is `g.d.ow.vehicles`
+(`VehData` in `data.ts`: who the player drives, the enter or exit lock, the
+dynamic vehicle records, pass timers). Everything a vehicle, a car in traffic or a
+pedestrian knows is on its entity (`e.ai`, saved with the entity list); the road
+net and vehicle stats are caches. Other systems import from
+`src/open/vehicles/index.ts` only.
+
+**Entities.** `kind: "vehicle"`, `ref` the spec vehicle id, `dir` the heading
+(radians, x right, y down), `vx, vy` world velocity, `w = h` a square collider
+(`VehStats.size`, between the drawn width and length; the drawn size is
+`VEHICLE.kind[kind].w x h`). `e.ai`: `vk` kind, `drv` ("" / "player" / "ai"),
+`crew` ("ped:<id>" and "enemy:<id>" entries; not live until they get out), `c` AI
+orders, `amb` ("traffic" for ambient), `dv` dynamic record id, `spd` signed forward
+speed, `slip` sideways speed, `wreckT` burn seconds left (-1 none). Flags:
+`Driving` (someone at the wheel; on the player: in a vehicle), `Owned`, `Siren`,
+`Wrecking`, `Hostile` (an enemy crew). Pedestrians are `kind: "ped"` (ref = spec
+ped id, `e.ai.amb = "ped"`).
+
+**Driving model** (`drive.ts`, shared by the player, AI drivers and bots). Input is
+a world direction, a magnitude and a handbrake (`DriveInput`). In a vehicle the
+sim reads `InputFrame.moveX/moveY` as "where I want to go" (the input layer has
+already rotated them by the camera yaw), so keyboard, stick and touch all drive with
+no separate throttle; Dash is the handbrake (a gallop on mounts), Jump the horn
+(toggles the siren on vehicles with one), Interact gets out. `steer(g, v, input)`
+turns the heading toward the direction at `turnRateAt(stats, speedShare)` (a pivot
+share at a standstill, peaking at low speed, about 0.75 at top speed, so the turning
+radius grows with speed), accelerates toward `top * magnitude`, slows by itself for
+stick angles past 20 degrees (up to `VEHICLE.cornerSlow`), brakes and then reverses
+(`VEHICLE.reverse` of top) when the stick is more than `VEHICLE.reverseAngle`
+behind, and removes `grip` (handling tier times the kind's `slide`) of the sideways
+velocity per second, a quarter of it with the handbrake. `integrate(g, v)` sweeps
+the collider against the tiles the kind may not enter (`kinds.ts`: wheels stop at
+water, Low tiles, pits and hazards; mounts hop Low; boats need water; hover crosses
+water) and returns the wall impact speed.
+
+Per kind (sedan-like tiers 3/3/3 unless noted; numbers from `VEHICLE`):
+
+| Kind | Feel |
+|---|---|
+| car | steady: 2.2 s to top, grip 6/s, mild understeer at speed |
+| fast_car | 1.25x speed, 1.8 s to top, grip x0.7: it slides, the handbrake drifts |
+| heavy | 0.75x speed, 3.4 s to top, turn x0.75, mass 2.6: ploughs, shoves cars aside |
+| bike | 1.1x speed, 1.6 s, turn x1.15, grip x1.35, light: nimble; a crash over `throwSpeed` throws the rider |
+| mount | 0.7x speed, 1.2 s, turns on the spot, stops fast, Dash gallops x1.3, hops Low, never hurts anyone |
+| cart | 0.5x speed, slow and steady |
+| boat | water only, glides (coast x0.35), slides (grip x0.45) |
+| hover | land and water, light and slidey |
+
+**Getting in and out** (`player.ts`). Interact within `VEHICLE.enterRange` of a
+vehicle's collider edge, moving slower than `enterMaxSpeed`, when no NPC or object
+nearer is offered (`Flag.Interactable` is set on the vehicle as the prompt): a
+`VEHICLE.enterTime` lock, then driving. Vehicles the player does not own need the
+`hotwire` ability; a crew is thrown out (`unloadCrew`) and listeners hear `theft`.
+Getting out picks the left door, the right, behind, ahead, then the nearest
+standable tile (`exitSpot`), so nobody is trapped; a boat far from shore refuses
+unless it burns (then the rider lands on the nearest shore). Death, an area change,
+an explosion or a position injection gets the player out at once.
+
+**Contacts** (`collide.ts`, in the `world` hook after everyone moved). Vehicle pairs
+separate and exchange momentum by mass; each takes `crashDamage` per tile/s of
+closing speed over `crashSpeed`, scaled by the other's mass. Walkers are shoved out
+(a wedged walker stops the vehicle instead); above `ramSpeed` they take `ramDamage`
+per tile/s. Fairness in code: an AI vehicle hurts the player (on foot or the
+vehicle they drive) only inside the `e.armedT` window that a completed ram telegraph
+opens; mounts never hurt; NPCs are only shoved. Player shots hit vehicles (not their
+own) and pedestrians. At 0 hp a vehicle burns for `wreckDelay` with a circle
+telegraph of the blast, its crew bails out, then it explodes (`explodeDamagePct` of
+the player's health within `explodeRadius`, `explodeDamage` to others, chain
+reactions) and is gone for good (a world spawn's uid joins `gone`).
+
+**AI drivers** (`ai.ts`; orders in `e.ai.c`). `park(v)`, `joinTraffic(g, v)`,
+`pursue(v, targetId, ram)`, `driveTo(g, v, x, y, share)` (then `arrived(v)`),
+`flee(v, fromId)`. Pursuit drives straight at the target when it is within 20 tiles
+and in sight, otherwise along a road route re-planned every second, and holds
+`pursueGap` behind. With `ram`, a hostile pursuer lined up within `ramRange` starts
+a "line" telegraph of at least `OPEN_FAIR.ramTell` (and honks) during which it does
+not speed up, then has `ramWindow` seconds to hit, then `ramCooldown`. Stuck drivers
+reverse after `stuckReverse` seconds and are reset to the nearest road node after
+`stuckReset` (off screen; twice that on screen).
+
+**Traffic and pedestrians** (`ambient.ts`, `peds.ts`). Every `AMBIENT.every` ticks,
+ambient entities beyond `AMBIENT.despawn` and off screen go; then up to
+`AMBIENT.tries` cars and pedestrians are added in the ring `ringMin..ringMax`, off
+screen (`spawnOk`), within `room(g)`, up to `AMBIENT.cars[tier]` and
+`AMBIENT.peds[tier]` of the district the player is in (the spawn point's district
+must have some too). Cars follow the right-hand lane (`laneOffset`) at
+`VEHICLE.trafficSpeed`, choose turns by `g.rand()`, slow for corners, stop for
+anything in a ray `AMBIENT.ray` ahead, honk after `honkAfter` seconds, and overtake a
+still non-walker (a parked car) after `passAfter` when the other lane is clear.
+Pedestrians walk sidewalks (`sidewalkOffset`), run from shots, hits, deaths,
+explosions and crashes within `fleeRadius`, and sidestep a vehicle that would reach
+them within `dodgeWarn` seconds.
+
+**Dynamic vehicles** (`dyn.ts`). Vehicles that must persist out of sight: a world
+spawn the player drives (its uid joins `gone`), traffic the player takes, owned,
+given and mission vehicles. Records stream like spawns (live within
+`OPEN.activeRadius`, stored beyond `OPEN.despawnRadius`, always live when pinned)
+and keep position, damage, flags and orders.
+
+How other systems use it:
+
+| Need | Use |
+|---|---|
+| A vehicle with a driver (S3 pursuers, S5 chases) | `roadSpawnPoint(g, min, max, ["street", "avenue"], size)` for an off-screen lane point, then `spawnVehicle(g, ref, x, y, { dir, crew: ["enemy:<id>"], keep?, pin? })`; an enemy crew makes it hostile. `spawnAt(g, ref, landmark, n, enemyId)` is the `spawn_vehicle` action (kept, pinned, pursuing with rams). |
+| Orders | `pursue(v, g.player.id, ram)`, `driveTo(g, v, x, y)` / `arrived(v)`, `flee(v, id)`, `joinTraffic`, `park`; `setFlag(v, Flag.Siren / Flag.Pursuing, on)` is S3's to set. |
+| Crew out | `unloadCrew(g, v)` (enemies spawn district-scaled beside it; returns them). |
+| Who drives what | `playerVehicle(g)`, `isDriving(g)`, `inVehicle(g, idOrKind)`, `ownsVehicle(g, idOrKind)`, `v.ai.drv`, `v.ai.crew`. |
+| Give or take | `giveVehicle(g, ref, landmarkOrPoint?, key)` (owned, parked at a kerb; same key replaces), `enterVehicle(g, v, instant)`, `exitVehicle(g, force)`, `removeVehicle(g, v)`, `pinDyn(g, v.ai.dv, owner)`; `vdata(g).lastSpawned` lists the entity ids the last give or spawn action made. |
+| Damage | `damageVehicle(g, v, amount, sourceId)`, `wreck(g, v, sourceId)`; `hurtPed(g, ped, amount, sourceId, dirX, dirY)`. |
+| Witnesses | `pedsNear(g, x, y, r)`; `panicAround(g, x, y)`. |
+| Reacting | `addVehicleListener({ theft, ran, damaged, wrecked, pedKilled, driver })`: S3 turns thefts, run-over pedestrians and wrecked law cars into crimes. |
+| Bots | `forwardSpeed(v)` / `playerSpeed(g)`, `v.dir`, `statsOf(g, v)` (top, acc, turn, grip, size), `turnRateAt`, `obstacleAhead(g, v, len)`; road graph: `roadNet(g)`, `nearestEdge`, `nearestNode`, `nodePath`, `routePoints`, `lanePoint`. The driving model is deterministic and identical for bots and players. |
+
+Activity: entities beyond `FEEL.activeRange` are normally frozen and left out of the
+spatial hash. The seam hook `active(g, e)` (`open/systems.ts`, called from
+`updateRooms`) keeps vehicles and pedestrians active out to `AMBIENT.despawn`, and
+pinned, burning, player-driven and ordered AI vehicles (pursuers, routes, flight) at
+any distance. A world spawn whose collider touches what its kind cannot sit on (a
+boat moored by a pier) is moved to the nearest free spot within 4 tiles.
+
+Tests use `vehicleWorld` / `vehicleGame` (`testkit.ts`): the core's test world
+plus a lake with water lanes, a hedge of Low tiles, optional parked spawns, and
+ambient life off unless asked for.
+
 ## Missions (S5, `src/open/missions/`)
 
 The system with id `"missions"` (order 40). Saved data is `g.d.ow.missions`

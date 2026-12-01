@@ -35,12 +35,14 @@ import { Telegraphs3 } from "./telegraphs";
 import { buildTerrain, type TerrainBuild } from "./terrain";
 import { TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
 import { Weather3 } from "./weather";
+import { OpenWorld3D } from "./open/OpenWorld3D";
 
 interface AreaScene {
   area: Area;
   ctx: Ctx3;
-  terrain: TerrainBuild;
-  sky: Sky3;
+  /** Null for an open-world area: OpenWorld3D streams its terrain and draws its sky. */
+  terrain: TerrainBuild | null;
+  sky: Sky3 | null;
   batches: THREE.Object3D[];
   staticBlobs: BlobLayer;
   lights: StaticLight[];
@@ -58,7 +60,9 @@ export class Renderer3D implements Renderer {
   private tex!: TexBridge;
   private shared: SharedUniforms = makeShared();
   private scene = new THREE.Scene();
-  private cam = new Cam3();
+  private cam: Cam3 = new Cam3();
+  /** The open-world scene while the current area has `open` (docs/OPENWORLD.md, R1). */
+  open: OpenWorld3D | null = null;
   private post!: Post3;
   private lighting!: Lighting;
   private particles!: Particles;
@@ -90,7 +94,7 @@ export class Renderer3D implements Renderer {
   private ray = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /** Measured each frame: draw calls and triangles from the last render (harness reads this). */
-  info = { calls: 0, triangles: 0, textures: 0, geometries: 0 };
+  info = { calls: 0, triangles: 0, textures: 0, geometries: 0, texMB: 0 };
 
   async init(init: RendererInit): Promise<void> {
     this.canvas = init.canvas;
@@ -149,7 +153,7 @@ export class Renderer3D implements Renderer {
     this.blobs = new BlobLayer(this.blobTex, 512, new THREE.Color(hex(palette.shadow)).multiplyScalar(0.3), 0.02);
     this.entities = new Entities3(this.entEnv(start));
     this.fx.bodyH = (id) => this.entities.height(id) * 0.55;
-    this.fx.onBreak = (x, y) => this.cur?.terrain.breakAt(x, y);
+    this.fx.onBreak = (x, y) => this.cur?.terrain?.breakAt(x, y);
     this.numbers = new Numbers3(this.shared);
     this.fx.number = (x, y, z, v, c, big) => this.numbers.add(x, y, z, v, c, big);
     this.scene.add(this.numbers.mesh);
@@ -190,6 +194,7 @@ export class Renderer3D implements Renderer {
     this.teardownArea();
     this.tex.gen++;
     const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, area);
+    if (area.open) return this.buildOpen(area, ctx);
     const cards = new CardCollector();
     const glows = new CardCollector();
     const staticBlobs = new BlobLayer(this.blobTex, Math.max(16, area.decor.length + 8), new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
@@ -224,7 +229,52 @@ export class Renderer3D implements Renderer {
     this.needSnap = true;
   }
 
+  /** An open-world area: streamed chunks, orbit camera, day and night (render3d/open). */
+  private buildOpen(area: Area, ctx: Ctx3): void {
+    const open = new OpenWorld3D({
+      spec: this.spec, world: this.world, area, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality,
+      lighting: this.lighting, blobs: this.blobs, fx: this.fx, glowTex: this.glowTex, anisotropy: Math.min(8, this.r.capabilities.getMaxAnisotropy()),
+    });
+    this.open = open;
+    const ground = (x: number, y: number) => open.ground(x, y);
+    this.blobs.ground = ground;
+    this.particles.ground = ground;
+    this.weatherPs.ground = ground;
+    this.cam = open.cam;
+    this.cam.resize(this.cssW, this.cssH);
+    const staticBlobs = new BlobLayer(this.blobTex, 16, new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
+    this.scene.add(open.group);
+    this.cur = { area, ctx, terrain: null, sky: null, batches: [], staticBlobs, lights: [] };
+    this.lightingId = area.lighting;
+    this.lighting.set(ctx.palette, "day");
+    this.scene.fog = open.fogObj;
+    this.scene.background = open.fogObj.color;
+    this.fx.setScene(ctx.palette, ctx.look);
+    this.fx.number = (x, y, z, v, c, big) => this.numbers.add(x, y, z + open.ground(x, y), v, c, big);
+    this.weather.set(area.weather, ctx.palette, ctx.look);
+    this.weatherId = area.weather;
+    this.telegraphs.setAccent(hex(ctx.palette.accent));
+    (this.blobs.mat.uniforms.uColor!.value as THREE.Color).set(hex(ctx.palette.shadow)).multiplyScalar(0.3);
+    this.entities.setEnv({ ...this.entEnv(area), ground, darkness: 0 });
+    this.particles.clear();
+    this.fx.clear();
+    this.numbers.clear();
+    const u = this.post.mat.uniforms;
+    u.uSat!.value = ctx.palette.saturation * 1.02;
+    u.uCon!.value = ctx.palette.contrast * 1.02;
+    (u.uShadow!.value as THREE.Color).set(hex(ctx.palette.shadow));
+    u.uVignette!.value = 0.22;
+    const st = area.anchors.start ?? { x: area.w / 2, y: area.h / 2 };
+    open.flush(st.x, st.y);
+    this.needSnap = true;
+  }
+
   private applyAtmosphere(ctx: Ctx3): void {
+    if (this.open) {
+      this.scene.fog = this.open.fogObj;
+      this.scene.background = this.open.fogObj.color;
+      return;
+    }
     const p = this.lighting.preset;
     // Fog distances are measured from the focus (the camera sits `dist` away), so the player is never in the haze.
     this.scene.fog = new THREE.Fog(this.lighting.fogColor, this.cam.dist + p.fogNear, this.cam.dist + p.fogFar);
@@ -236,8 +286,17 @@ export class Renderer3D implements Renderer {
     if (!this.cur) return;
     this.entities.clear();
     const c = this.cur;
-    c.terrain.dispose();
-    c.sky.dispose();
+    c.terrain?.dispose();
+    c.sky?.dispose();
+    if (this.open) {
+      this.open.dispose();
+      this.open = null;
+      this.blobs.ground = this.particles.ground = this.weatherPs.ground = null;
+      this.fx.number = (x, y, z, v, col, big) => this.numbers.add(x, y, z, v, col, big);
+      this.cam = new Cam3();
+      this.cam.resize(this.cssW, this.cssH);
+      this.ground.constant = 0;
+    }
     c.staticBlobs.dispose();
     for (const b of c.batches) {
       b.removeFromParent();
@@ -303,16 +362,22 @@ export class Renderer3D implements Renderer {
       this.weatherId = state.weather;
       this.weather.set(state.weather);
     }
+    const open = this.open;
+    if (open) open.prepare(state, events, alpha, dt);
 
     this.lighting.begin(dt);
     this.telegraphs.begin(dt);
     this.blobs.begin();
     this.shared.uTime.value = this.time;
-    if (state.areaId === area.id || !state.areaId) this.entities.sync(state.entities, state.tick, alpha, animDt, playerId);
+    if (state.areaId === area.id || !state.areaId) this.entities.sync(open ? open.filterEntities(state.entities, playerId) : state.entities, state.tick, alpha, animDt, playerId);
 
     // Camera.
     const pe = state.entities.find((e) => e.id === playerId);
-    const pp = this.entities.pos(playerId, alpha) ?? { x: state.camera.x, y: state.camera.y, z: 0 };
+    let pp = this.entities.pos(playerId, alpha) ?? { x: state.camera.x, y: state.camera.y, z: 0 };
+    // Driving: the camera follows the vehicle as drawn this frame.
+    const drive = open ? open.vehicles.pose(open.playerVehicle(state)) : null;
+    if (drive) pp = { x: drive.x, y: drive.y, z: 0 };
+    const gz = open ? open.stand(pp.x, pp.y) : 0;
     // Clamp hard only inside locked rooms (dungeon rooms, arenas, boss fights); elsewhere the area edge is soft.
     const room = state.roomId ? area.rooms.find((r) => r.id === state.roomId) : undefined;
     const locked = !!room?.lock && !!state.camera.bounds;
@@ -324,6 +389,10 @@ export class Renderer3D implements Renderer {
     this.cam.trauma = Math.max(this.cam.trauma, this.fx.trauma);
     this.fx.trauma = 0;
     this.cam.update(dt, pp.x, pp.y, pe?.vx ?? 0, pe?.vy ?? 0, bounds, locked);
+    if (open) {
+      open.finish(state, dt);
+      this.scene.background = open.fogObj.color;
+    }
     const c = this.cam.cam;
     // Card orientation: the camera's horizontal right, its up, and the direction back toward it.
     const e = c.matrixWorld.elements;
@@ -332,26 +401,26 @@ export class Renderer3D implements Renderer {
     this.shared.uCamBack.value.set(e[8]!, 0, e[10]!).normalize();
     // See-through hole around the player for anything nearer the camera.
     if (pe) {
-      this.tmpV.set(pp.x, pp.z + 0.8, pp.y).project(c);
+      this.tmpV.set(pp.x, pp.z + gz + 0.8, pp.y).project(c);
       const bw = this.r.domElement.width, bh = this.r.domElement.height;
-      const depth = this.tmpV.clone().set(pp.x, pp.z + 0.8, pp.y).applyMatrix4(c.matrixWorldInverse).z;
+      const depth = this.tmpV.clone().set(pp.x, pp.z + gz + 0.8, pp.y).applyMatrix4(c.matrixWorldInverse).z;
       this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.17);
       this.post.mat.uniforms.uFocusY!.value = this.tmpV.y * 0.5 + 0.5;
     } else this.shared.uSeeThru.value.w = 0;
 
     // Lights: the player's lantern first, then props, terrain glow and flashes.
     const preset = this.lighting.preset;
-    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: pp.z + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
+    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: pp.z + gz + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
     for (const l of this.cur.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h, r: l.r, color: l.color, i: preset.props, prio: 1, flicker: 1 });
-    for (const l of this.fx.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h, r: l.r, color: l.color, i: 2.5 * (1 - l.life / l.max), prio: 5 });
+    for (const l of this.fx.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h + (open ? open.ground(l.x, l.y) : 0), r: l.r, color: l.color, i: 2.5 * (1 - l.life / l.max), prio: 5 });
     this.lighting.end(this.cam.fx, this.cam.fy);
 
     this.fx.update(dt);
     this.numbers.update(dt);
     this.particles.update(animDt);
     this.weather.update(dt, this.cam.fx, this.cam.fy);
-    this.cur.terrain.update(this.time);
-    this.cur.sky.update(c.position);
+    this.cur.terrain?.update(this.time);
+    this.cur.sky?.update(c.position);
     this.blobs.end();
     this.telegraphs.end();
 
@@ -370,7 +439,10 @@ export class Renderer3D implements Renderer {
     this.r.info.reset();
     this.post.render(this.scene, this.cam.cam);
     const i = this.r.info;
-    this.info = { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries };
+    this.info = {
+      calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries,
+      texMB: +(((this.tex?.bytes ?? 0) + (this.open?.stats.texBytes ?? 0)) / 1048576).toFixed(1),
+    };
   }
 
   resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void {
@@ -388,12 +460,13 @@ export class Renderer3D implements Renderer {
   screenToWorld(sx: number, sy: number): { x: number; y: number } {
     const ndc = new THREE.Vector2((sx / this.cssW) * 2 - 1, -(sy / this.cssH) * 2 + 1);
     this.ray.setFromCamera(ndc, this.cam.cam);
+    if (this.open) this.ground.constant = -this.open.ground(this.cam.fx, this.cam.fy);
     const hit = this.ray.ray.intersectPlane(this.ground, new THREE.Vector3());
     return hit ? { x: hit.x, y: hit.z } : { x: this.cam.fx, y: this.cam.fy };
   }
 
   worldToScreen(wx: number, wy: number): { x: number; y: number } {
-    const v = new THREE.Vector3(wx, 0, wy).project(this.cam.cam);
+    const v = new THREE.Vector3(wx, this.open ? this.open.stand(wx, wy) : 0, wy).project(this.cam.cam);
     return { x: (v.x * 0.5 + 0.5) * this.cssW, y: (-v.y * 0.5 + 0.5) * this.cssH };
   }
 
@@ -409,6 +482,16 @@ export class Renderer3D implements Renderer {
     g.imageSmoothingQuality = "high";
     g.drawImage(src, 0, 0, out.width, out.height);
     return new Promise((resolve, reject) => out.toBlob((b) => (b ? resolve(b) : reject(new Error("capture failed"))), "image/png"));
+  }
+
+  /** Open world: the orbit camera's heading (docs/OPENWORLD.md); 0 for the fixed diorama camera. */
+  view(): { yaw: number } {
+    return { yaw: this.open ? this.open.cam.yaw : 0 };
+  }
+
+  /** Open world: turn the orbit camera (keys, mouse drag or a right stick route here). */
+  turnCamera(radians: number): void {
+    this.open?.cam.turn(radians);
   }
 
   /** Debug and test helpers. */

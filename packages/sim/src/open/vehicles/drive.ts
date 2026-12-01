@@ -28,6 +28,8 @@ export interface DriveInput {
   mag: number;
   /** Handbrake (cars) or gallop (mounts): the Dash button. */
   brake: boolean;
+  /** AI drivers: slow down to the wanted speed with the footbrake rather than by coasting. */
+  stop?: boolean;
 }
 
 export const NO_DRIVE: DriveInput = { x: 0, y: 0, mag: 0, brake: false };
@@ -90,6 +92,7 @@ export function steer(g: Game, v: Entity, inp: DriveInput, topMul = 1): void {
       turnTo = want;
     }
   }
+  if (inp.stop && f0 > target) rate = Math.max(rate, st.acc * VEHICLE.brake);
   if (handbrake) {
     target = 0;
     rate = Math.max(rate, st.acc * VEHICLE.handbrake);
