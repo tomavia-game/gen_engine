@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { missionFaults, openStep, openVerdict } from "./open-ladder";
+import { choiceFix } from "./repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 const row = (quest: string, outcome: PlaytestResult["outcome"] = "won"): PlaytestResult => ({
@@ -72,5 +73,17 @@ describe("open-world ladder steps", () => {
     const r = openStep(s, report([], [issue]), new Map([["m6_finale", 1]]));
     expect(r.kind).toBe("boss");
     expect(r.spec.bosses[bi]!.toughness).toBe(s.bosses[bi]!.toughness - 1);
+  });
+});
+
+describe("static code fixes", () => {
+  it("a choice stage nothing offers becomes a talk with the mission's giver", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m4_witness");
+    s.quests[qi]!.stages.push({ text: "Choose", objective: { type: "choice", ref: "nobody_sets_this", to: "", n: 1 }, then: [] } as never);
+    const k = s.quests[qi]!.stages.length - 1;
+    const r = choiceFix([`quests[${qi}].stages[${k}].objective.ref`]).apply(s);
+    expect(r.spec.quests[qi]!.stages[k]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
+    expect(r.changes).toHaveLength(1);
   });
 });

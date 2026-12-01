@@ -110,6 +110,8 @@ export class OpenBot {
   private bossDmg0 = 0;
   private dodgePlans = 0;
   private nextDodge = 0;
+  /** The seal tile the guide last pointed at (see play()). */
+  private lastSeal: { area: string; x: number; y: number } | null = null;
   /** The last reason travel failed (for stuck reports). */
   failNote = "";
 
@@ -434,6 +436,7 @@ export class OpenBot {
       const k = goalKey(this.goal);
       if (k !== prev) {
         this.say(`goal ${this.goal.kind}: ${this.goal.why}${this.goal.kind === "stuck" ? ` (${this.goal.note})` : ""}`);
+        if (this.opts.debug && st.guide) this.say(`  guide reason: ${st.guide.reason}; target ${JSON.stringify(st.guide.target)}`);
         this.best = { key: "", d: Infinity, t: 0 };
         this.unreachableSince = -1;
       }
@@ -455,7 +458,8 @@ export class OpenBot {
       if ("x" in g0 && g0.area === st.areaId) {
         const p0 = this.me();
         if (Math.hypot(p0.x - g0.x, p0.y - g0.y) > 4) {
-          const seal = this.survival.sealNear(g0.x, g0.y);
+          const ls = this.lastSeal;
+          const seal = this.survival.sealNear(g0.x, g0.y) ?? (ls && ls.area === st.areaId ? this.survival.sealNear(g0.x, g0.y, ls) : null);
           if (seal) {
             this.override = { kind: "mine", area: st.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
             this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
@@ -465,6 +469,9 @@ export class OpenBot {
       }
     }
     const g = this.goal;
+    // The seal the guide last sent the bot to break: the district map is coarse, so once the bot stands on
+    // the first mined cells the guide may count it as across and point beyond the wall that still stands.
+    if (g.kind === "mine" && this.survival && /^guide: Break /.test(g.why)) this.lastSeal = { area: g.area, x: g.x, y: g.y };
     if (g.kind === "stuck") {
       if (this.stuckSince < 0) this.stuckSince = st.tick;
       if (st.tick - this.stuckSince > 8 * 60) return g.note || g.why;
@@ -808,7 +815,8 @@ export class OpenBot {
     const g = this.goal;
     // A seal block in the way (a tool crossing several blocks thick): break through it.
     if (this.survival && "x" in g && g.area === this.state.areaId && !this.override) {
-      const seal = this.survival.sealNear(g.x, g.y);
+      const ls = this.lastSeal;
+      const seal = this.survival.sealNear(g.x, g.y) ?? (ls && ls.area === this.state.areaId ? this.survival.sealNear(g.x, g.y, ls) : null);
       if (seal && !(g.kind === "mine" && Math.floor(g.x) === Math.floor(seal.x) && Math.floor(g.y) === Math.floor(seal.y))) {
         this.override = { kind: "mine", area: this.state.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
         this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);

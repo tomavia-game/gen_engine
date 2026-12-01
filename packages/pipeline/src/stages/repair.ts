@@ -477,7 +477,38 @@ function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; chang
     const r = weaponFix.apply(spec);
     if (r.changes.length) return { ...r, fix: weaponFix };
   }
+  const choices = errors.filter((i) => i.code === "quest.choice_flag_unset").map((i) => i.path);
+  if (choices.length) {
+    const f = choiceFix(choices);
+    const r = f.apply(spec);
+    if (r.changes.length) return { ...r, fix: f };
+  }
   return null;
+}
+
+/**
+ * A choice stage whose flag no dialogue choice sets can never finish: it becomes a talk
+ * with the person the quest is about (its giver, else the first person of its stages).
+ */
+export function choiceFix(paths: string[]): Fix {
+  return {
+    name: "choices",
+    apply(spec) {
+      const s: GameSpec = JSON.parse(JSON.stringify(spec));
+      const changes: string[] = [];
+      for (const p of paths) {
+        const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(p);
+        const q = m ? s.quests[Number(m[1])] : undefined;
+        const st = q?.stages[Number(m![2])];
+        if (!q || !st || st.objective.type !== "choice") continue;
+        const npc = q.mission?.giver || q.stages.map((x) => x.objective).find((o) => (o.type === "talk" || o.type === "escort") && s.npcs.some((n) => n.id === o.ref))?.ref || "";
+        if (!npc) continue;
+        st.objective = { type: "talk", ref: npc, to: "", n: 1 };
+        changes.push(`quest ${q.id}: a choice nothing offers became a talk with ${npc}`);
+      }
+      return { spec: parseSpec(s), changes };
+    },
+  };
 }
 
 function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sections: Sections, rounds: number, degraded: string[], built: Built, ladder: Ladder, authored: GameSpec): RepairResult {

@@ -165,8 +165,11 @@ function sealThrough(g: Game, id: string): boolean {
     x0 = Math.max(0, x0 - 3), y0 = Math.max(0, y0 - 3), x1 = Math.min(a.w - 1, x1 + 3), y1 = Math.min(a.h - 1, y1 + 3);
     const inWin = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
     const wallSet = new Set(wall);
-    const before = (c: number) => !wallSet.has(c) && layer[c] === 0 && a.tiles[c] === 0;
-    const after = (c: number) => now(c) === 0 && (a.tiles[c] === 0 || layer[c] !== 0);
+    // Ground is open tiles and tiles of other blocks (trees, rock and plants can be cleared): only the
+    // wall's own cells change between the untouched world and now, so the test is about the wall.
+    const ground = (c: number) => a.tiles[c] === 0 || (layer[c] !== 0 && layer[c] !== idx);
+    const before = (c: number) => !wallSet.has(c) && ground(c);
+    const after = (c: number) => (wallSet.has(c) ? now(c) !== idx : ground(c));
     const label = (walk: (c: number) => boolean): Map<number, number> => {
       const out = new Map<number, number>();
       let n = 0;

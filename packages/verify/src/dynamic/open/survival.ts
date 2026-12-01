@@ -122,8 +122,8 @@ export class Survival {
   }
 
   /** A minable seal block within 12 tiles of the bot, the one nearest (gx, gy). */
-  sealNear(gx: number, gy: number): { x: number; y: number; block: string } | null {
-    const p = this.bot.me();
+  sealNear(gx: number, gy: number, around?: { x: number; y: number }): { x: number; y: number; block: string } | null {
+    const p = around ?? this.bot.me();
     const ok = this.bot.nav().reachable();
     let best: { x: number; y: number; block: string } | null = null;
     let bd = Infinity;
