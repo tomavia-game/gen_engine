@@ -1,0 +1,46 @@
+/**
+ * The "!" bubble over what the player can use: over characters and the world's objects,
+ * never over a bed (or any block object) the player placed themselves. Played on the
+ * survival reference game's generated world, with a real placed bed.
+ */
+import { describe, expect, it, vi } from "vitest";
+import { Flag, NO_INPUT, type EntityView } from "@gen/spec";
+import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { buildWorld } from "@gen/worldgen";
+import { Game } from "@gen/sim";
+import { placeBlock } from "@gen/sim/open/survival/build";
+import { interactBubble, interactTarget } from "./labels";
+
+describe("interactBubble", () => {
+  it("floats over the giver, not over the bed the player just placed beside them", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const spec = structuredClone(OPEN_FIXTURES.open_sundered_vale!);
+    const g = new Game({ spec, world: buildWorld(spec, 1), seed: 1, autostart: true });
+    g.step({ ...NO_INPUT, ui: { type: "start" } });
+    for (let i = 0; i < 3; i++) g.step(NO_INPUT);
+    while (g.state.mode !== "playing") g.step({ ...NO_INPUT, ui: { type: "start" } });
+    g.inject({ items: { bed_item: 1 } });
+    const p = g.player;
+    // Two tiles off the player on the first free side.
+    let placed = false;
+    for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]] as const) {
+      if (placeBlock(g, "bed_item", Math.floor(p.x) + dx, Math.floor(p.y) + dy).ok) { placed = true; break; }
+    }
+    expect(placed).toBe(true);
+    g.step(NO_INPUT);
+    const bed = g.state.entities.find((e) => e.kind === "object" && e.ref === "bed") as EntityView;
+    expect(bed).toBeTruthy();
+    // Walk onto the bed so it is the nearest usable thing: the prompt names it, the bubble stays off.
+    g.inject({ pos: { x: bed.x + 0.6, y: bed.y } });
+    for (let i = 0; i < 3; i++) g.step(NO_INPUT);
+    expect(bed.flags & Flag.Interactable).toBeTruthy();
+    expect(interactTarget(g.state, spec)?.phrase).toMatch(/bed/i);
+    expect(interactBubble(bed, spec)).toBe(false);
+    // A character the player can talk to keeps the bubble.
+    const giver = g.state.entities.find((e) => e.kind === "npc") as EntityView;
+    expect(interactBubble({ ...giver, flags: giver.flags | Flag.Interactable }, spec)).toBe(true);
+    // Nothing usable: no bubble.
+    expect(interactBubble({ ...giver, flags: giver.flags & ~Flag.Interactable }, spec)).toBe(false);
+    warn.mockRestore();
+  });
+});

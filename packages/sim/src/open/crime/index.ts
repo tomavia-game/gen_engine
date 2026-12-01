@@ -4,7 +4,7 @@
  */
 export { crime, type CrimeData } from "./data";
 export {
-  addWanted, clearWanted, setStars, stars, maxStars, hasWanted, reportCrime, lawSeesPlayer, lawMembers, sees, wantedView, inGrace,
+  addWanted, clearWanted, setStars, stars, maxStars, hasWanted, reportCrime, reportKnownCrime, lawSeesPlayer, lawMembers, sees, wantedView, inGrace,
   type CrimeKind,
 } from "./wanted";
 export { addRep, changeRep, setRep, repOf, attitudeOf, factionHostile, lawFaction, factionOf, provoke, type Attitude } from "./factions";

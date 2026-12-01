@@ -79,10 +79,16 @@ function liveSpot(p: Planner, e: Entity, label: string): Spot {
   return { area: p.g.area.id, x: e.x, y: e.y, entity: e.id, label };
 }
 
-/** The live entity a stage tracks for a ref: its own spawn first, else the nearest of that ref. */
+/**
+ * The live entity a stage tracks for a ref: its own spawn first, else the nearest of that
+ * ref. When the stage's begin actions spawn that ref, only that spawn counts: before it
+ * exists (the offer card, a begin waiting for its area) a parked world vehicle of the same
+ * kind elsewhere is not the target, and the caller names the place the begin puts it.
+ */
 function trackedEntity(p: Planner, q: QuestData | null, ref: string, kinds: string[]): Entity | undefined {
   const g = p.g;
   if (q) for (const e of tagged(g, q.id)) if (e.ref === ref && e.alive && kinds.includes(e.kind)) return e;
+  if (q && beginOf(p.k.quests.get(q.id)?.stages[q.stage]?.begin, ref)?.at) return undefined;
   let best: Entity | undefined;
   let bd = Infinity;
   for (const e of g.d.state.entities as Entity[]) {

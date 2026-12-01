@@ -50,7 +50,9 @@ export function buildPoiInterior(o: PoiInteriorOpts): Area {
   b.exits[0]!.toAnchor = `door:${o.poi.id}`;
   b.anchor("from:open", mx, H - 2.5);
   b.anchor("to:open", mx, H - 1.5);
-  b.decoKey(slot.objectType("door", biome), mx, H - 0.5, "mid");
+  // No door card in the gap: renderers cut the bottom wall away to show the room, so a
+  // standing door there stood in the room's middle, in the player's way. The gap and its
+  // exit are the door.
 
   const keep = new Set<number>();
   for (let y = H - 4; y < H; y++) for (let x = mx - 2; x <= mx + 1; x++) keep.add(y * W + x);

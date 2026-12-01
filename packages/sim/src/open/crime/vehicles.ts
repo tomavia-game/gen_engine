@@ -24,7 +24,7 @@ import {
 import { crime } from "./data";
 import { classify, factionOf, lawFaction } from "./factions";
 import { pursuitSpawnOk, registerPursuitCars } from "./pursuit";
-import { reportCrime } from "./wanted";
+import { reportCrime, reportKnownCrime } from "./wanted";
 import { registerGarageVehicles, useGarage } from "./economy";
 
 /** A crew gets out when its car is this close to the player and this slow. */
@@ -114,7 +114,19 @@ export function drivingPrimary(g: Game, current: string, isMelee: (id: string) =
 /** Driving into a garage (within this many tiles of the garage object) uses it once per visit. */
 const GARAGE_REACH = 3;
 
-/** A car driven into a garage: repair it and lose the wanted level, once per visit. */
+/**
+ * Seconds after a mission delivery (`ai.owDelivered`, set by the missions system when a
+ * mission passes with the player in a vehicle) during which driving into a garage is the
+ * delivery's arrival, not a service visit.
+ */
+const DELIVERY_GRACE = 10;
+
+/**
+ * A car driven into a garage: repair it and lose the wanted level, once per visit. A car
+ * that has just finished a mission (a steal or drive objective whose destination is the
+ * garage) rolls in without being serviced or charged: the player came to hand it over,
+ * and finishing the mission must not cost money. The visit counts as used until they leave.
+ */
 export function tickGarageDriveIn(g: Game): void {
   const v = isDriving(g) ? playerVehicle(g) : null;
   const c = crime(g);
@@ -123,6 +135,16 @@ export function tickGarageDriveIn(g: Game): void {
     for (const e of g.d.state.entities as Entity[]) {
       if (e.kind === "object" && e.variant === "garage" && e.alive && (e.x - v.x) ** 2 + (e.y - v.y) ** 2 <= GARAGE_REACH * GARAGE_REACH) at = e;
     }
+  }
+  const delivered = v?.ai.owDelivered as number | undefined;
+  if (v && delivered !== undefined) {
+    if (at) {
+      // -1: this visit is the delivery's.
+      v.ai.owDelivered = -1;
+      c.inGarage = true;
+      return;
+    }
+    if (delivered < 0 || g.d.playTime - delivered > DELIVERY_GRACE) delete v.ai.owDelivered;
   }
   if (!at) {
     c.inGarage = false;
@@ -156,7 +178,10 @@ export function wireVehicles(): void {
   addVehicleListener({
     theft(g, v, driven) {
       if (!g.spec.open) return;
-      reportCrime(g, "theft", v.x, v.y);
+      if (v.ai.owAlarm) {
+        // A vehicle the law watches (a mission's steal target whose text names the law): known at once, one star at least.
+        if (reportKnownCrime(g, "theft", v.x, v.y, 1)) delete v.ai.owAlarm;
+      } else reportCrime(g, "theft", v.x, v.y);
       if (driven) reportCrime(g, "assault", v.x, v.y);
     },
   });

@@ -337,11 +337,13 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
  * Wolf): the enemy whose name shares a word with the item drops it, always. With no such enemy the input
  * is taken out of the recipe; when it is the recipe's only input, the first natural material stands in.
  */
-export function settleRecipeInputs(s: SourceSpec & { recipes: GameSpec["recipes"]; blocks: GameSpec["blocks"] }, fix: (m: string) => void): void {
+export function settleRecipeInputs(s: SourceSpec, fix: (m: string) => void): void {
+  const recipes = s.recipes ?? [];
+  const blocks = s.blocks ?? [];
   const src = itemSources(s);
   const words = (id: string) => id.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
-  const natural = () => s.blocks.find((b) => b.abundance > 0 && b.drops.length)?.drops[0]!.item ?? "";
-  const missing = new Set(s.recipes.flatMap((r) => r.inputs.map((x) => x.item)).filter((item) => item && !src.has(item)));
+  const natural = () => blocks.find((b) => b.abundance > 0 && b.drops.length)?.drops[0]!.item ?? "";
+  const missing = new Set(recipes.flatMap((r) => r.inputs.map((x) => x.item)).filter((item) => item && !src.has(item)));
   for (const item of missing) {
     const w = new Set(words(item));
     const from = s.enemies.find((e) => [...words(e.id), ...words(e.name)].some((x) => w.has(x)));
@@ -351,7 +353,7 @@ export function settleRecipeInputs(s: SourceSpec & { recipes: GameSpec["recipes"
       fix(`recipes: nothing gave ${item}; ${from.id} drops it`);
       continue;
     }
-    for (const r of s.recipes) {
+    for (const r of recipes) {
       if (!r.inputs.some((x) => x.item === item)) continue;
       const rest = r.inputs.filter((x) => x.item !== item);
       const stand = natural();

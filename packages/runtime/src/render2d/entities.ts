@@ -9,6 +9,7 @@ import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
+import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholders";
 import { makeCanvas, poolCanvas } from "../assets/procedural";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
@@ -676,7 +677,7 @@ export class EntityLayer {
   }
 
   private drawMarker(g: EntityGfx, e: EntityView, x: number, y: number, hTiles: number): void {
-    const on = (e.flags & Flag.Interactable) !== 0;
+    const on = interactBubble(e, this.env.spec);
     if (!on) {
       if (g.marker) g.marker.visible = false;
       return;

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BLOCK_KINDS, Tile, blockHits, type SimEvent } from "@gen/spec";
 import { run } from "../../testing";
 import { gathered, minedCount } from "./api";
+import { Button } from "@gen/spec";
 import { arenaGame, mineOut, swing } from "./test-helpers";
 
 const hits = (ev: SimEvent[]) => ev.filter((e) => e.t === "block" && e.state === "hit");
@@ -111,5 +112,26 @@ describe("mining", () => {
     expect(before.hit.n).toBe(2);
     swing(g, cx - 1, cy);
     expect((g.d.ow!.survival as { hit: { n: number } }).hit.n).toBe(1);
+  });
+
+  it("holding Attack keeps swinging at the weapon's own rate and fells a tree, as tapping does", () => {
+    const tapped = arenaGame([["oak_tree", 1, 0]]);
+    const taps = mineOut(tapped.g, tapped.cx + 1, tapped.cy);
+    const { g, cx, cy } = arenaGame([["oak_tree", 1, 0]]);
+    g.player.dir = 0;
+    const ev: SimEvent[] = [];
+    const swingTicks: number[] = [];
+    for (let t = 0; t < 60 * 10 && g.blockAt(cx + 1, cy) !== ""; t++) {
+      const step = run(g, 1, { buttons: Button.Attack });
+      if (step.some((e) => e.t === "attack")) swingTicks.push(t);
+      ev.push(...step);
+    }
+    expect(g.blockAt(cx + 1, cy)).toBe("");
+    expect(swingTicks.length).toBe(taps);
+    // Every swing landed: a hit each, the last one fells it.
+    expect(hits(ev).length).toBe(taps - 1);
+    expect(ev.filter((e) => e.t === "block" && e.state === "mined")).toHaveLength(1);
+    // Paced by the weapon's cooldown, never one swing per tick.
+    for (let i = 1; i < swingTicks.length; i++) expect(swingTicks[i]! - swingTicks[i - 1]!).toBeGreaterThan(5);
   });
 });

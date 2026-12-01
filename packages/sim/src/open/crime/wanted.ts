@@ -3,7 +3,10 @@
  *
  * A crime adds heat WANTED.heat[crime] * WANTED.heatMul[heat tier] when a law member
  * sees it (within WANTED.sight, line of sight), or WANTED.reportDelay seconds later when
- * a pedestrian within WANTED.witnessRadius saw it and still sees the player. One star
+ * a pedestrian within WANTED.witnessRadius saw it and still sees the player (a car theft
+ * is reported whatever the witness sees by then: they saw the car go, and nobody can
+ * drive out of sight before WANTED.reportDelay). A theft of a vehicle the law already
+ * watches (`reportKnownCrime`, a mission's marked steal target) is known at once. One star
  * per 1.0 heat, up to open.wanted.max. While a law member sees the player the search
  * centre follows them and the escape timer resets; out of sight and outside the search
  * circle (WANTED.searchRadius[stars] around where they were last seen) it counts to
@@ -163,7 +166,23 @@ export function reportCrime(g: Game, kind: CrimeKind, x: number, y: number): voi
   }
 }
 
-/** Pedestrian reports: a witness who is still alive and still sees the player when the delay ends tells the law. */
+/**
+ * A crime the law knows about without a witness (a mission's steal target the law watches):
+ * heat at once, and at least `minStars` stars whatever the heat tier. Respects the respawn
+ * grace and the mode like every report.
+ */
+export function reportKnownCrime(g: Game, kind: CrimeKind, x: number, y: number, minStars = 0): boolean {
+  if (!hasWanted(g) || inGrace(g) || g.d.state.mode !== "playing") return false;
+  addHeat(g, kind, x, y);
+  const c = crime(g);
+  if (c.stars < minStars) setStars(g, minStars, c.heat - minStars);
+  return true;
+}
+
+/** Crimes a witness reports even when the player is out of their sight by then: a stolen car is described, not watched. */
+const REPORTED_UNSEEN: ReadonlySet<string> = new Set(["theft"]);
+
+/** Pedestrian reports: a witness who is still alive and still sees the player when the delay ends tells the law (thefts: alive is enough). */
 function tickWitnesses(g: Game, c: CrimeData): void {
   if (!c.witnesses.length) return;
   const p = g.player;
@@ -173,7 +192,8 @@ function tickWitnesses(g: Game, c: CrimeData): void {
     if (w.t > 0) continue;
     c.witnesses.splice(i, 1);
     const e = g.get(w.id);
-    if (e && e.alive && sees(g, e, p.x, p.y, WANTED.witnessRadius) && !inGrace(g)) addHeat(g, w.crime as CrimeKind, p.x, p.y);
+    if (!e || !e.alive || e.gone || inGrace(g)) continue;
+    if (REPORTED_UNSEEN.has(w.crime) || sees(g, e, p.x, p.y, WANTED.witnessRadius)) addHeat(g, w.crime as CrimeKind, p.x, p.y);
   }
 }
 

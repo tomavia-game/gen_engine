@@ -270,9 +270,9 @@ describe("open-world compile fills what the design says code owns", () => {
     const fixes: string[] = [];
     settleRecipeInputs(s, (m) => fixes.push(m));
     expect(s.enemies[0]!.drops).toContainEqual({ item: "wolf_fur", chance: 1 });
-    expect(s.recipes[0]!.inputs.map((x) => x.item)).toEqual(["wolf_fur", "pine_log"]);
-    expect(s.recipes[1]!.inputs.map((x) => x.item)).toEqual(["pine_log"]);
-    expect(s.recipes[2]!.inputs).toEqual([{ item: "pine_log", n: 2 }]);
+    expect(s.recipes![0]!.inputs.map((x) => x.item)).toEqual(["wolf_fur", "pine_log"]);
+    expect(s.recipes![1]!.inputs.map((x) => x.item)).toEqual(["pine_log"]);
+    expect(s.recipes![2]!.inputs).toEqual([{ item: "pine_log", n: 2 }]);
     expect(fixes).toHaveLength(3);
     // Nothing to do when every input has a source.
     settleRecipeInputs(s, (m) => fixes.push(m));

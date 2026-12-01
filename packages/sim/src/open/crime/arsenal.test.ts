@@ -122,8 +122,9 @@ describe("ammo", () => {
     expect(attacks(ev, "pistol")).toBe(total);
     expect(weaponEv(ev, "empty").length).toBeGreaterThan(0);
     expect(g.state.player.weapons.primary).toBe("fists");
-    // Melee wants presses (combos), so the fallback answers the next press, not the held trigger.
-    run(g, 2);
+    // In an open world held melee repeats too, so the fists already answer the held trigger; after it, a tap swings once.
+    expect(attacks(ev, "fists")).toBeGreaterThan(0);
+    run(g, 60);
     expect(attacks(tap(g, Button.Attack, AIM), "fists")).toBe(1);
     expect(g.state.open!.arsenal!.weapons[g.state.open!.arsenal!.current]).toBe("pistol");
   });

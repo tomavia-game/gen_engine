@@ -51,6 +51,12 @@ describe("weapon kinds", () => {
     expect(g.player.x).toBeGreaterThan(x0);
   });
 
+  it("regional melee stays tap-only: holding Attack swings once (combos are timed presses)", () => {
+    const { g } = setup("top", weapon("melee_swing", { count: 3 }), [[1.3, 0]]);
+    const ev = run(g, 120, { buttons: Button.Attack });
+    expect(ev.filter((e) => e.t === "attack")).toHaveLength(1);
+  });
+
   it("melee_swing in top view uses a wide arc (hits a target 50 degrees off-axis)", () => {
     const { g, d } = setup("top", weapon("melee_swing"), [[1.1, 1.3]]);
     g.player.dir = 0;

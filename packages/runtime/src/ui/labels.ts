@@ -56,6 +56,18 @@ export function interactTarget(state: SimState, spec: GameSpec): InteractLabel |
   return { verb, name, phrase: prep ? `${verb} ${prep} ${obj?.name ? noun : `the ${noun}`}` : `${verb} ${noun}` };
 }
 
+/**
+ * Does the "!" bubble float over this entity? Over whatever the player can use now
+ * (Flag.Interactable), except things the player built themselves (a placed bed, storage
+ * box, torch or station: objects whose ref is a block id). Over those a "!" reads as a
+ * new job or a warning; the HUD's interact prompt ("Use bed") already says what the key does.
+ */
+export function interactBubble(e: Pick<EntityView, "flags" | "kind" | "ref">, spec: Pick<GameSpec, "blocks">): boolean {
+  if ((e.flags & Flag.Interactable) === 0 || e.kind === "player") return false;
+  if (e.kind === "object" && !!spec.blocks?.some((b) => b.id === e.ref)) return false;
+  return true;
+}
+
 /** What an action does in this game, named after the weapon or ability behind it. */
 export function actionName(action: Action | "move" | "aim", spec: GameSpec, player: PlayerView): string {
   const weapon = (id: string) => spec.weapons.find((w) => w.id === id)?.name ?? (id ? humanize(id) : "");

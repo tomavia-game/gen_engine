@@ -26,6 +26,7 @@ import { checkFails, deathFails, missionVehicle } from "./fails";
 import { initCounters, respawnedSince, tickObjective } from "./objectives";
 import { beginOf, destroyObjects, destination, landmarkPoint, tagged } from "./places";
 import { beginRace } from "./race";
+import { markWatched } from "./alarm";
 import { pathLength, roadDistance } from "./roads";
 
 const PIN = "missions";
@@ -87,6 +88,7 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
     if (e.id < first || e.gone || e.kind === "player" || e.kind === "npc") continue;
     e.ai.owMission = s.quest;
     e.ai.owStage = s.stage;
+    markWatched(g, e, o, s.quest, s.stage);
     pin(e, PIN);
     live++;
   }
@@ -286,6 +288,10 @@ function passMission(g: Game, quest: string): void {
   }
   const last = qd.stages[qd.stages.length - 1];
   if (last?.objective.type === "escort") endEscort(g, last.objective);
+  // The vehicle the player finished in: arriving at a garage with it is the hand-over, not a paid service (crime/vehicles.ts).
+  const pv = missionDeps().vehicle(g);
+  const ve = pv ? g.get(pv.id) : undefined;
+  if (ve && ve.kind === "vehicle") ve.ai.owDelivered = g.d.playTime;
   delete m.stages[quest];
   m.passed[quest] = (m.passed[quest] ?? 0) + 1;
   const curName = g.spec.items.find((i) => i.id === cur)?.name ?? "";
