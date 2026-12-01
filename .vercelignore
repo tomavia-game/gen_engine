@@ -1,0 +1,11 @@
+# The web app loads art from the CDN; none of this is needed to build or run it.
+library
+.claude
+.data
+docs
+**/dist
+packages/pipeline/smoke-results
+packages/pipeline/examples
+packages/runtime/dev
+packages/runtime/dev-ui
+packages/runtime/dev-audio
