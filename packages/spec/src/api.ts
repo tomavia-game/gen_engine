@@ -60,6 +60,8 @@ export interface MatureInfo {
   themes: import("./vocab").MatureTheme[];
   /** The creator ticked the 18+ confirmation when starting the job. */
   confirmed: boolean;
+  /** When the creator confirmed (ms since the epoch). Set together with `confirmed: true`. */
+  confirmedAt?: number;
 }
 
 /** Body of POST /api/jobs. */
