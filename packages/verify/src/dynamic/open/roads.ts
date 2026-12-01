@@ -38,14 +38,10 @@ export class RoadMap {
   constructor(readonly area: Area, graph: RoadGraph = area.open!.roads) {
     this.nodes = graph.nodes.map((n) => ({ x: n.x, y: n.y }));
     this.adj = this.nodes.map(() => []);
-    // Objects on the map (a lifting bridge, a door) may make a crossing that the pristine tiles do not show.
-    const objs = area.spawns.filter((sp) => sp.kind === "object");
     for (const e of graph.edges) {
       const a = this.nodes[e.a];
       const b = this.nodes[e.b];
       if (!a || !b || e.a === e.b) continue;
-      // A land edge through water or walls with no crossing object on it leads nowhere a walker or a car can go.
-      if (e.kind !== "water" && crossesBlocked(area, a, b) && !objs.some((o) => distToSegment(o.x, o.y, a, b) < 3)) continue;
       const len = Math.hypot(a.x - b.x, a.y - b.y);
       this.adj[e.a]!.push({ to: e.b, len, kind: e.kind, w: e.w });
       this.adj[e.b]!.push({ to: e.a, len, kind: e.kind, w: e.w });
@@ -146,17 +142,14 @@ export class RoadMap {
     const d = Math.hypot(bx - ax, by - ay);
     const n = Math.ceil(d / 0.5);
     let blocked = 0;
-    let water = 0;
     for (let i = 1; i < n; i++) {
       const x = Math.floor(ax + ((bx - ax) * i) / n);
       const y = Math.floor(ay + ((by - ay) * i) / n);
       const t = x < 0 || y < 0 || x >= a.w || y >= a.h ? Tile.Solid : a.tiles[y * a.w + x]!;
       if (t === Tile.Solid || t === Tile.Water || t === Tile.Low || t === Tile.Pit) blocked++;
-      if (t === Tile.Water) water++;
     }
-    // A few blocked cells are usually the target's own tile or a lamp post. A river between a node and the
-    // point (a node on the far bank of a district border) is no access at all unless nothing else is near.
-    return water > 2 ? 40 : blocked > 2 ? 4 : 1;
+    // A few blocked cells are usually the target's own tile or a lamp post.
+    return blocked > 2 ? 4 : 1;
   }
 
   /** Road distance between two points (tiles), Infinity when no route exists. */
@@ -235,31 +228,4 @@ export function project(p: readonly Vec2[], x: number, y: number): { at: number;
     acc += Math.sqrt(l2);
   }
   return best;
-}
-
-/** Does the straight segment cross more than two water or solid tiles of the pristine area? */
-function crossesBlocked(area: Area, a: Vec2, b: Vec2): boolean {
-  const d = Math.hypot(b.x - a.x, b.y - a.y);
-  const n = Math.max(1, Math.ceil(d / 0.5));
-  let hits = 0;
-  let last = -1;
-  for (let i = 1; i < n; i++) {
-    const x = Math.floor(a.x + ((b.x - a.x) * i) / n);
-    const y = Math.floor(a.y + ((b.y - a.y) * i) / n);
-    if (x < 0 || y < 0 || x >= area.w || y >= area.h) continue;
-    const c = y * area.w + x;
-    if (c === last) continue;
-    last = c;
-    const t = area.tiles[c]!;
-    if (t === Tile.Water || t === Tile.Solid) hits++;
-  }
-  return hits > 2;
-}
-
-function distToSegment(px: number, py: number, a: Vec2, b: Vec2): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const L = dx * dx + dy * dy || 1;
-  const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / L));
-  return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
 }

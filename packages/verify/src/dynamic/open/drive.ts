@@ -235,6 +235,18 @@ export class Driver {
     const p = bot.me();
     const d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y) - Math.max(c.w, c.h) / 2);
     if (d < 1.4) {
+      // A person or object at least as near takes the Interact press (the prompt shows on it): step round
+      // to the vehicle's far side from it first.
+      const other = bot.state.entities.find((e) => e.id !== c.id && e.kind !== "vehicle" && (e.flags & Flag.Interactable) && Math.hypot(e.x - p.x, e.y - p.y) - Math.max(e.w, e.h) / 2 <= d + 0.3);
+      if (other) {
+        const ax = c.x - other.x;
+        const ay = c.y - other.y;
+        const al = Math.hypot(ax, ay) || 1;
+        const r = Math.max(c.w, c.h) / 2 + 0.9;
+        const res = bot.nav().drive(c.x + (ax / al) * r, c.y + (ay / al) * r, 0.4);
+        bot.step(res.kind === "move" ? res.input : NO_INPUT);
+        return null;
+      }
       if (bot.tick - this.boardT > 40) {
         this.boardT = bot.tick;
         bot.say(`board ${c.ref}`);

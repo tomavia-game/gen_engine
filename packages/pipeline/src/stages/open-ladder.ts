@@ -159,11 +159,22 @@ function simplify(spec: GameSpec, q: Quest, k: number): string | null {
   }
   // Nothing simpler of the same kind: a stage whose result nothing later needs is dropped (the mission keeps
   // its other stages). Collect, deliver and talk stay: later stages and the story hang on them.
-  if (q.stages.length > 1 && DROPPABLE.has(o.type)) {
+  if (q.stages.length > 1 && DROPPABLE.has(o.type) && !(PRODUCES.has(o.type) && usedLater(spec, o.ref))) {
     q.stages.splice(k, 1);
     return `${o.type} stage dropped`;
   }
   return null;
+}
+
+/** Objectives whose result is an item the player keeps: dropped only when nothing else asks for that item. */
+const PRODUCES = new Set(["gather", "craft"]);
+
+/** Is an item asked for by a gate, a door, a recipe or any stage? */
+function usedLater(spec: GameSpec, item: string): boolean {
+  const gates = [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)];
+  if (gates.some((g) => g && g.ref === item)) return true;
+  if ((spec.recipes ?? []).some((r) => r.inputs.some((i) => i.item === item))) return true;
+  return spec.quests.some((q) => q.stages.some((st) => st.objective.type !== "gather" && st.objective.type !== "craft" && st.objective.ref === item));
 }
 
 const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal"]);
