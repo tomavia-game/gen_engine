@@ -139,8 +139,9 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     async createJob(prompt: string): Promise<Job> {
       return (await request<{ job: Job }>(path("/jobs"), json("POST", { prompt }), "unprocessed-only")).job;
     },
-    async startJob(id: string, answers: Record<string, string>): Promise<Job> {
-      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/start`), json("POST", { answers }), "unprocessed-only")).job;
+    /** `mature: true` is the creator's 18+ confirmation; the server honours it only when intake found mature themes. */
+    async startJob(id: string, answers: Record<string, string>, mature = false): Promise<Job> {
+      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/start`), json("POST", mature ? { answers, mature: true } : { answers }), "unprocessed-only")).job;
     },
     async getJob(id: string, init?: { signal?: AbortSignal }): Promise<Job> {
       return (await request<{ job: Job }>(path(`/jobs/${enc(id)}`), { ...json("GET"), signal: init?.signal }, "idempotent")).job;

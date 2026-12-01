@@ -12,7 +12,7 @@ import {
   type AxisId, type GenreId, type Implies, type OnboardingAxis,
 } from "@gen/design";
 import type { OnboardingQuestion, View } from "@gen/spec";
-import type { IntakeOut } from "./schemas";
+import type { IntakeOut } from "./intake";
 import { clip, slug, str } from "../util/text";
 
 /** Chosen option id per onboarding axis ("tone" is the mood option; the free-text tone is `tone`). */

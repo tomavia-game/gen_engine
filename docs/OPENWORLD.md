@@ -528,7 +528,8 @@ phase 1 W1 ─┬─ S1 ─┬─ S2 ─┬─ S3 ─┐                       A
 | Package | State |
 |---|---|
 | Contracts and fixtures | done on `openworld-arch` |
-| W1, S1 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
+| W1, S1 to S5, V1, V2, R1, R2, U1, P1, A1 | not started |
+| M1 | done on `openworld-m1`: intake detection and refusals, the prompt hook and `mature-themes` skill, the content review, job confirmation and record fields, the checkbox, content notice and gallery tag. Image refusals fall back to the library (no softer retry; see docs/PIPELINE.md "Mature content"). Spec: `MatureInfo.confirmedAt` |
 
 ## Risks and what to cut
 

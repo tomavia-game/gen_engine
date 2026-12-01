@@ -48,11 +48,11 @@ export function JobFlow({ id }: { id: string }) {
     }
   }, [status, gameId, id, router, job?.editToken]);
 
-  async function start(answers: Record<string, string>, mode: "generate" | "surprise") {
+  async function start(answers: Record<string, string>, mode: "generate" | "surprise", mature: boolean) {
     setStarting(mode);
     setStartError(undefined);
     try {
-      const next = await api.startJob(id, answers);
+      const next = await api.startJob(id, answers, mature);
       setEntry(saveJobEntry({ id, startedAt: Date.now(), answers }));
       setJob(next);
     } catch (err) {
@@ -71,7 +71,8 @@ export function JobFlow({ id }: { id: string }) {
       saveJobEntry({ id: fresh.id, prompt: job.prompt, editToken: fresh.editToken, createdAt: Date.now() });
       if (fresh.status === "questions") {
         const answers = job.answers ?? entry?.answers ?? {};
-        await api.startJob(fresh.id, answers);
+        // A retry of the same idea keeps the creator's earlier 18+ confirmation (the server checks the new job's themes).
+        await api.startJob(fresh.id, answers, job.mature?.confirmed === true);
         saveJobEntry({ id: fresh.id, startedAt: Date.now(), answers });
       }
       setActiveJob(fresh.id);

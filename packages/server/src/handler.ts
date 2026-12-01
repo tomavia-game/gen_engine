@@ -9,7 +9,8 @@ import { mimeForKey, versionKeys } from "./keys";
 import { LocalStorage } from "./storage/local";
 import { IMMUTABLE, type StoredGame, type StoredJob } from "./storage/types";
 import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
-import { parseAnswers, parseLimit, parsePrompt, parseShots } from "./validate";
+import { confirmMature, matureFromIntake } from "./mature";
+import { parseAnswers, parseLimit, parseMature, parsePrompt, parseShots } from "./validate";
 
 /** A running job that has not been updated for this long is treated as dead (worker timeout is 10 min). */
 const STALE_JOB_MS = 12 * 60_000;
@@ -36,6 +37,8 @@ function publicGame(g: StoredGame): GameRecord {
     thumbUrl: g.thumbUrl,
     published: g.published,
     createdAt: g.createdAt,
+    ...(g.mature ? { mature: true, themes: g.themes ?? [] } : {}),
+    ...(g.open ? { open: true } : {}),
   };
 }
 
@@ -88,6 +91,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       reveal: {},
       error: intake.ok ? undefined : intake.refusal || "We can't make that game. Try a different idea.",
       cost: intake.cost,
+      ...(intake.ok ? matureFromIntake(intake.mature) : {}),
       createdAt: now,
       updatedAt: now,
       ip,
@@ -102,18 +106,22 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     const job = await loadJob(id);
     if (job.status !== "questions") throw conflict("This job has already started.");
     const answers = parseAnswers(body.answers, job.questions ?? []);
+    const wantsMature = parseMature(body.mature);
     await assertBudget(storage, config);
 
     const editToken = newEditToken();
+    const now = Date.now();
     const next: StoredJob = {
       ...job,
       status: "running",
       answers,
+      // The 18+ confirmation counts only when intake found mature themes for this job.
+      ...(job.mature ? { mature: confirmMature(job.mature, wantsMature, now) } : {}),
       gameId: newId(),
       seed: Math.floor(Math.random() * 2 ** 31),
       editTokenHash: hashToken(editToken),
       pct: Math.max(job.pct, 5),
-      updatedAt: Date.now(),
+      updatedAt: now,
     };
     // Conditional write: only one caller can move the job out of "questions" and receive the token.
     if (!(await storage.putJob(next, { ifStatus: "questions" }))) throw conflict("This job has already started.");

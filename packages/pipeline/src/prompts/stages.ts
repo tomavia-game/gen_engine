@@ -8,6 +8,7 @@ import { ONBOARDING_AXES, QUESTION_GUIDANCE, axisById, cardsForPrompt, recipeFor
 import type { Axes } from "../authoring/axes";
 import { vocabText } from "./vocab";
 import { stageSkills } from "./skills";
+import { INTAKE_SAFETY } from "./mature";
 
 const HOUSE = `You are the design team of a game studio that turns a one-line idea into a complete, small, polished 2D game.
 The engine is fixed and already built: it plays any game described in its vocabulary. You choose and combine vocabulary; you never invent mechanics, stats or code.
@@ -65,7 +66,7 @@ export const INTAKE_SYSTEM = `${HOUSE}
 
 # Your job: intake
 Read the player's request and decide:
-1. Safety. Refuse only for sexual content, hateful or harassing content, content targeting real people, gore as the point, or promotion of self-harm or crime. Fantasy violence, monsters, horror and dark themes are fine. A refusal is one kind sentence that suggests a different direction.
+1. ${INTAKE_SAFETY /* mature content (M1): prompts/mature.ts */}
 2. References. If the request names or evokes an existing game or work, list it and describe what to borrow in generic mechanical terms (e.g. "tight jump with wall slides and dash", "dense interconnected map with ability gates"). The game will never use its names or content.
 3. The design axes below. For each axis, "known" is the option the request clearly settles, or "" when it does not; "guess" is your best reading for every axis (it becomes the preselected answer). Guesses must agree with each other and with the genre's nature.
    Default to a game with real play in it. Most people who type a theme ("a fox courier in a haunted marsh", "a robot gardener on the moon") expect things to dodge, fight or outwit, a climax, and something to get better at. Guess combat "none" and a gentle genre only when the request clearly asks for it (peaceful, relaxing, cosy, no fighting, for a small child). Atmosphere words (haunted, lonely, quiet, at night) are tone, not a request for no combat.
