@@ -357,7 +357,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     },
     // An altar takes its own item once; it also receives whatever an active
     // quest asks to be delivered to it, as often as the delivery needs.
-    canUse: (g, e) => (!e.obj!.used && altarReady(g, e)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)),
+    canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)),
     use(g, e) {
       const o = e.obj!;
       if (deliveryWanted(g, e.ref)) {
@@ -365,7 +365,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         evt(g, e, "use");
         g.signal("interact", e.ref, 0);
         // The altar's own use (its item, its flag) follows once nothing more is owed to it.
-        if (o.used || deliveryWanted(g, e.ref) || !altarReady(g, e)) return;
+        if (o.used || deliveryWanted(g, e.ref, false) || !altarReady(g, e)) return;
       }
       gateConsume(g, o.gate);
       if (o.item) {

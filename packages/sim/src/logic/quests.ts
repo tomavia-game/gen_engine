@@ -186,15 +186,15 @@ export function questSignal(g: Game, _type: string, _ref: string, _n: number): v
   updateQuests(g);
 }
 
-/** Does an active quest want an item delivered to `to` that the player holds now? */
-export function deliveryWanted(g: Game, to: string): boolean {
+/** Does an active quest want an item delivered to `to` (that the player holds now, unless `held` is false)? */
+export function deliveryWanted(g: Game, to: string, held = true): boolean {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
     const qd = def(g, q.id)!;
     for (let i = q.stage; i < qd.stages.length; i++) {
       const o = qd.stages[i]!.objective;
       if (o.type !== "deliver" || o.to !== to) continue;
-      if ((g.d.delivered[`${o.ref}>${to}`] ?? 0) < o.n && (g.d.state.player.inventory[o.ref] ?? 0) > 0) return true;
+      if ((g.d.delivered[`${o.ref}>${to}`] ?? 0) < o.n && (!held || (g.d.state.player.inventory[o.ref] ?? 0) > 0)) return true;
     }
   }
   return false;
