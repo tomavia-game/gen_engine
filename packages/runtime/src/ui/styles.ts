@@ -24,7 +24,7 @@ const core = css`
 :where(.gx-ui) p{margin:0}
 .gx-display{font-family:${DISPLAY};text-transform:var(--gx-t-display-case);letter-spacing:var(--gx-t-display-track);font-weight:var(--gx-t-display-weight)}
 .gx-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.gx-icon{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:none}
+.gx-icon{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:none;max-width:none;max-height:none}
 .gx-img{background-repeat:no-repeat;image-rendering:var(--gx-image-rendering);flex:none;width:100%;height:100%}
 .gx-panel{background:var(--gx-panel-bg);border:var(--gx-panel-border);border-radius:var(--gx-radius);
   box-shadow:var(--gx-panel-outline),var(--gx-panel-shadow);-webkit-backdrop-filter:var(--gx-panel-filter);backdrop-filter:var(--gx-panel-filter);color:var(--gx-ink)}
@@ -111,7 +111,7 @@ const play = css`
 .gx-toast b{color:var(--gx-accent);font-weight:800}
 .gx-toast.is-out{opacity:0;transition:opacity .3s ease}
 
-.gx-pausebtn{width:2.5em;height:2.5em;display:flex!important;align-items:center;justify-content:center;border-radius:50%!important;flex:none}
+.gx-pausebtn{width:2.5em;height:2.5em;padding:0!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%!important;flex:none}
 .gx-pausebtn .gx-icon{width:1.1em;height:1.1em}
 .gx-quests{display:flex;flex-direction:column;gap:.35em;align-items:stretch;min-width:12em;max-width:19em}
 .gx-quest{padding:.45em .75em .5em;transition:box-shadow .3s ease}
