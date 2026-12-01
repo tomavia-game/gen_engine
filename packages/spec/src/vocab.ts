@@ -346,7 +346,7 @@ export const TRIGGERS = v({
   /** S1 */ time_of_day: { desc: "The clock reaches hour n (0-23). Fires every day.", views: ["top"] },
   /** S1 */ night_began: { desc: "Night falls (n = day number, 0 = any).", views: ["top"] },
   /** S1 */ day_began: { desc: "Morning comes (n = day number, 0 = any).", views: ["top"] },
-  /** S4 */ crafted: { desc: "The player crafts item ref (empty = anything).", views: ["top"], enabled: false },
+  /** S4 */ crafted: { desc: "The player crafts item ref (empty = anything).", views: ["top"] },
   /** S4 */ block_mined: { desc: "The player mines or harvests block ref (empty = any).", views: ["top"], enabled: false },
   /** S4 */ block_placed: { desc: "The player places block ref (empty = any).", views: ["top"], enabled: false },
   /** S5 */ mission_failed: { desc: "A quest's stage fails. ref = quest id (empty = any).", views: ["top"], enabled: false },
@@ -601,24 +601,24 @@ export type DistrictStyle = keyof typeof DISTRICT_STYLES;
 
 /** S4 survival: what a block is and how the renderers draw it. */
 export const BLOCK_KINDS = v({
-  tree: { desc: "A tree or giant stalk: chopped with an axe, drops wood. Drawn as an upright sprite.", views: ["top"], enabled: false },
-  plant: { desc: "A bush, crop or flower: harvested by hand, drops fibre, food or seeds. Not solid.", views: ["top"], enabled: false },
-  rock: { desc: "Stone and boulders: mined with a pick.", views: ["top"], enabled: false },
-  ore: { desc: "Rock with ore or gems in it: mined with a pick of at least the block's tier.", views: ["top"], enabled: false },
-  soil: { desc: "Dirt, sand, snow or clay: dug with a shovel or by hand. Not solid when natural ground; solid when piled.", views: ["top"], enabled: false },
-  built: { desc: "A building block the player crafts and places: planks, bricks, glass, fences, doors.", views: ["top"], enabled: false },
-  station: { desc: "A crafting station block (workbench, furnace, anvil). Recipes name the station they need.", views: ["top"], enabled: false },
-  light: { desc: "A placeable light: torch, lamp, brazier. Keeps night creatures from spawning nearby.", views: ["top"], enabled: false },
-  seal: { desc: "Ancient or reinforced wall that guards a place; only a tool of the block's tier breaks it.", views: ["top"], enabled: false },
+  tree: { desc: "A tree or giant stalk: chopped with an axe, drops wood. Drawn as an upright sprite.", views: ["top"] },
+  plant: { desc: "A bush, crop or flower: harvested by hand, drops fibre, food or seeds. Not solid.", views: ["top"] },
+  rock: { desc: "Stone and boulders: mined with a pick.", views: ["top"] },
+  ore: { desc: "Rock with ore or gems in it: mined with a pick of at least the block's tier.", views: ["top"] },
+  soil: { desc: "Dirt, sand, snow or clay: dug with a shovel or by hand. Not solid when natural ground; solid when piled.", views: ["top"] },
+  built: { desc: "A building block the player crafts and places: planks, bricks, glass, fences, doors.", views: ["top"] },
+  station: { desc: "A crafting station block (workbench, furnace, anvil). Recipes name the station they need.", views: ["top"] },
+  light: { desc: "A placeable light: torch, lamp, brazier. Keeps night creatures from spawning nearby.", views: ["top"] },
+  seal: { desc: "Ancient or reinforced wall that guards a place; only a tool of the block's tier breaks it.", views: ["top"] },
 });
 export type BlockKind = keyof typeof BLOCK_KINDS;
 
 /** S4 survival. */
 export const TOOL_KINDS = v({
-  hand: { desc: "Bare hands: plants, soil and tier 0 blocks only.", views: ["top"], enabled: false },
-  axe: { desc: "Chops trees and wooden built blocks.", views: ["top"], enabled: false },
-  pick: { desc: "Mines rock, ore, seals, stone and metal built blocks.", views: ["top"], enabled: false },
-  shovel: { desc: "Digs soil quickly.", views: ["top"], enabled: false },
+  hand: { desc: "Bare hands: plants, soil and tier 0 blocks only.", views: ["top"] },
+  axe: { desc: "Chops trees and wooden built blocks.", views: ["top"] },
+  pick: { desc: "Mines rock, ore, seals, stone and metal built blocks.", views: ["top"] },
+  shovel: { desc: "Digs soil quickly.", views: ["top"] },
 });
 export type ToolKind = keyof typeof TOOL_KINDS;
 
