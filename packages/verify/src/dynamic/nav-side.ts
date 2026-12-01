@@ -66,6 +66,8 @@ export class SideNav {
   private byRow = new Map<number, Seg[]>();
   private edgeCache = new Map<number, { to: number; cost: number }[]>();
   private failedEdges = new Set<string>();
+  private wallCol = new Map<string, number>();
+  private shaft = new Uint8Array(0);
   private astar!: AStar;
   private sig = "";
   private abil = "";
@@ -165,6 +167,22 @@ export class SideNav {
       }
     }
     this.plats.forEach((p, i) => (p.id = this.segs.length + i));
+    // Narrow shafts (at most five cells between walls) can be climbed by wall jumps.
+    this.shaft = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      let x = 0;
+      while (x < w) {
+        if (!free(x, y)) {
+          x++;
+          continue;
+        }
+        let e = x;
+        while (e < w && free(e, y)) e++;
+        if (e - x <= 5 && x > 0 && e < w) for (let k = x; k < e; k++) this.shaft[y * w + k] = 1;
+        x = e;
+      }
+    }
+    this.wallCol.clear();
     this.astar = new AStar(this.segs.length + this.plats.length + 1);
     this.edgeCache.clear();
   }
@@ -179,11 +197,89 @@ export class SideNav {
   /** Rough reachability from the jump envelope; trials prove or refute it. */
   private canHop(rise: number, gap: number): boolean {
     const env = this.env;
-    const wall = this.bot.hasAbility("wall_jump");
-    const maxRise = env.maxClimb + 0.4 + (wall ? 8 : 0);
+    const maxRise = env.maxClimb + 0.4;
     if (rise > maxRise) return false;
     const reach = rise <= 0 ? env.maxGap + 1.2 + Math.sqrt(-rise) * 1.5 : env.maxGap * Math.max(0.35, 1 - 0.45 * (rise / Math.max(1, env.maxClimb))) + 1.2;
     return gap <= reach;
+  }
+
+  /** Hops near the edge of the envelope cost much more, so easy chains are preferred over heroic jumps. */
+  private hopCost(A: Seg, B: Seg, rise: number, gap: number): number {
+    const env = this.env;
+    const easyRise = env.jumpHeight * 0.8;
+    const easyGap = env.jumpDistance * 0.75;
+    let c = gap + Math.abs(rise) * 1.5 + (rise > 0 ? 3 : 1.5) + Math.abs((B.x0 + B.x1) / 2 - (A.x0 + A.x1) / 2) * 0.2;
+    if (rise > easyRise) c += (rise - easyRise) * 12;
+    if (gap > easyGap) c += (gap - easyGap) * 8;
+    return c;
+  }
+
+  /**
+   * A column to wall-jump up from A to B: every row above plain jump height is
+   * free and either in a narrow shaft or beside a wall. -1 when none.
+   */
+  private wallColumn(A: Seg, B: Seg): number {
+    const env = this.env;
+    const plain = A.y - 1 - Math.floor(env.jumpHeight * 0.7);
+    const x0 = Math.max(0, Math.max(A.x0, B.x0 - 3) - 2);
+    const x1 = Math.min(this.grid.w - 1, Math.min(A.x1, B.x1 + 3) + 2);
+    for (let c = x0; c <= x1; c++) {
+      let ok = true;
+      for (let y = B.y - 2; y <= A.y - 1 && ok; y++) {
+        if (this.solidCell(c, y)) ok = false;
+        else if (y <= plain && y >= B.y && !this.shaft[y * this.grid.w + c] && !this.solidCell(c - 1, y) && !this.solidCell(c + 1, y)) ok = false;
+      }
+      if (ok) return c;
+    }
+    return -1;
+  }
+
+  private solidCell(x: number, y: number): boolean {
+    const t = this.grid.at(x, y);
+    return t === Tile.Solid || t === Tile.Breakable;
+  }
+
+  /**
+   * A cheap proof that no jump connects A and B: a wall column across the gap
+   * with no two free rows in the band a jump could use, or (stacked segments)
+   * no column to rise or drop through.
+   */
+  private corridorBlocked(A: Seg, B: Seg): boolean {
+    const env = this.env;
+    const top = Math.min(A.y, B.y) - Math.ceil(env.maxClimb) - 3;
+    const bottom = Math.max(A.y, B.y) - 1;
+    const bandFree = (x: number, y0: number, y1: number) => {
+      let run = 0;
+      for (let y = y0; y <= y1; y++) {
+        if (this.solidCell(x, y)) run = 0;
+        else if (++run >= 2) return true;
+      }
+      return false;
+    };
+    const lo = Math.min(A.x1, B.x1) + 1;
+    const hi = Math.max(A.x0, B.x0) - 1;
+    if (lo <= hi) {
+      for (let x = lo; x <= hi; x++) if (!bandFree(x, top, bottom)) return true;
+      return false;
+    }
+    // Stacked: some column in or beside the overlap must be open between the two heights.
+    const x0 = Math.max(A.x0, B.x0) - 1;
+    const x1 = Math.min(A.x1, B.x1) + 1;
+    const ya = Math.min(A.y, B.y);
+    const yb = Math.max(A.y, B.y);
+    const upper = A.y < B.y ? A : B;
+    for (let x = x0; x <= x1; x++) {
+      let open = true;
+      for (let y = ya - 2; y < yb; y++) {
+        if (y === upper.y && x >= upper.x0 && x <= upper.x1 && !this.solidCell(x, y)) continue;
+        if (this.solidCell(x, y)) {
+          open = false;
+          break;
+        }
+      }
+      if (open) return false;
+    }
+    return true;
   }
 
   private edges(id: number): { to: number; cost: number }[] {
@@ -196,14 +292,24 @@ export class SideNav {
     const env = this.env;
     if (!this.isPlat(id)) {
       const A = this.segs[id]!;
-      for (let y = A.y - 14; y <= A.y + 16; y++) {
+      const wall = this.bot.hasAbility("wall_jump");
+      for (let y = A.y - (wall ? 40 : 14); y <= A.y + 16; y++) {
         for (const B of this.byRow.get(y) ?? []) {
           if (B.id === A.id) continue;
           const gap = Math.max(0, B.x0 - (A.x1 + 1), A.x0 - (B.x1 + 1));
           const rise = A.y - B.y;
           if (gap > 16) continue;
-          if (!this.canHop(rise, gap)) continue;
-          add(B.id, gap + Math.abs(rise) * 1.5 + (rise > 0 ? 3 : 1.5) + Math.abs((B.x0 + B.x1) / 2 - (A.x0 + A.x1) / 2) * 0.2);
+          if (!this.canHop(rise, gap)) {
+            // Too high for a jump: a wall or a narrow shaft to wall-jump up.
+            if (!wall || rise <= 0 || gap > 4) continue;
+            const c = this.wallColumn(A, B);
+            if (c < 0) continue;
+            this.wallCol.set(`${A.id}>${B.id}`, c);
+            add(B.id, 6 + rise * 3 + gap);
+            continue;
+          }
+          if (this.corridorBlocked(A, B)) continue;
+          add(B.id, this.hopCost(A, B, rise, gap));
         }
       }
       for (const P of this.plats) {
@@ -495,6 +601,16 @@ export class SideNav {
       return out;
     }
     const B = this.segs[to]!;
+    const wc = this.wallCol.get(`${A.id}>${to}`);
+    if (wc !== undefined) {
+      const tk = Math.max(A.x0 + 0.4, Math.min(A.x1 + 0.6, wc + 0.5));
+      add({ wall: true, takeoff: tk });
+      add({ wall: true, takeoff: tk, dir: -dir });
+      add({ wall: true });
+      if (has("double_jump")) add({ wall: true, takeoff: tk, doubleAt: 22 });
+      add({ wall: true, takeoff: tk, wait: 20 });
+      return out;
+    }
     if (rise <= 0.01) {
       // Same height or lower: walking off or a small hop first.
       if (rise < -0.5) add({ jump: false });
@@ -668,8 +784,11 @@ export class SideNav {
               held = 1;
             }
           } else if (side === 0 && airT > 4) {
-            // Drift back toward the wall we left, or toward the goal.
-            input.moveX = this.lastWall !== 0 && Math.abs(gx - me.x) > 1.5 ? this.lastWall : Math.sign(gx - me.x);
+            // Zig-zag up a shaft: head for the opposite wall when it is close, else back to the one we left.
+            // Near the target height, steer for the landing instead.
+            const nearTop = me.y - this.nodeY(to) < 2.2;
+            if (nearTop || this.lastWall === 0) input.moveX = Math.sign(gx - me.x);
+            else input.moveX = this.wallWithin(me, -this.lastWall, 5) ? -this.lastWall : this.lastWall;
           }
         }
         if (grounded && airT > 2) {
@@ -700,6 +819,12 @@ export class SideNav {
   private nodeY(id: number): number {
     const s = this.node(id);
     return "path" in s ? s.path[0]!.y : s.y;
+  }
+
+  private wallWithin(me: EntityView, dir: number, n: number): boolean {
+    const y = Math.floor(me.y - SIDE.bodyH / 2);
+    for (let k = 1; k <= n; k++) if (this.solidCell(Math.floor(me.x + dir * k), y)) return true;
+    return false;
   }
 
   private wallSide(me: EntityView): number {
