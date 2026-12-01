@@ -97,7 +97,7 @@ export interface OpenStep {
   spec: GameSpec;
   changes: string[];
   /** The step's kind, for the ladder's record. */
-  kind: "soften" | "simplify" | "boss" | "cut_side" | "cut_story" | "none";
+  kind: "soften" | "simplify" | "boss" | "cut_side" | "cut_story" | "open" | "sure" | "none";
 }
 
 const finish = (s: GameSpec): GameSpec => {
@@ -294,4 +294,100 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
 /** Issues saying a playtest got stuck on the world's shape (a seed may help). */
 export function stuckOnWorld(report: VerifyReport): boolean {
   return blocking(report).some((i: Issue) => /^playtest\.open_mission_(stuck|timeout)$/.test(i.code));
+}
+
+/* ------------------------------------------------- gated ways and the sure path */
+
+/** The region a mission fault points at: its stage's objective place, else its giver's district. */
+function faultRegion(spec: GameSpec, f: MissionFault): string {
+  const q = spec.quests.find((x) => x.id === f.quest);
+  if (!q) return "";
+  const regionOf = (id: string): string => {
+    if (!id) return "";
+    if (spec.regions.some((r) => r.id === id)) return id;
+    const lm = spec.regions.find((r) => r.landmarks.some((l) => l.id === id));
+    if (lm) return lm.id;
+    const npc = spec.npcs.find((n) => n.id === id);
+    if (npc) return npc.region;
+    const boss = spec.regions.find((r) => r.boss === id);
+    if (boss) return boss.id;
+    const en = spec.regions.find((r) => r.enemies.some((e) => e.enemy === id));
+    if (en) return en.id;
+    return spec.objects.find((o) => o.id === id)?.region ?? "";
+  };
+  const st = f.stage >= 0 ? q.stages[f.stage] : undefined;
+  if (st) return regionOf(st.objective.to) || regionOf(st.objective.ref);
+  const giver = spec.npcs.find((n) => n.id === q.mission?.giver);
+  return giver?.region ?? regionOf(q.mission?.at ?? "");
+}
+
+/** Connections on the shortest region path from the start to `target`, gates ignored. */
+function wayTo(spec: GameSpec, target: string): { from: string; to: string }[] {
+  const prev = new Map<string, string>([[spec.start, ""]]);
+  const queue = [spec.start];
+  while (queue.length) {
+    const r = queue.shift()!;
+    if (r === target) break;
+    for (const c of spec.regions.find((x) => x.id === r)?.connections ?? []) if (!prev.has(c.to)) prev.set(c.to, r), queue.push(c.to);
+  }
+  if (!prev.has(target)) return [];
+  const out: { from: string; to: string }[] = [];
+  for (let r = target; prev.get(r); r = prev.get(r)!) out.push({ from: prev.get(r)!, to: r });
+  return out.reverse();
+}
+
+/** Drop the gates on these connections (both directions) and the door objects carrying the same gate; the changes made. */
+function openWays(s: GameSpec, ways: { from: string; to: string }[]): string[] {
+  const changes: string[] = [];
+  for (const w of ways) {
+    for (const [a, b] of [[w.from, w.to], [w.to, w.from]] as const) {
+      const c = s.regions.find((r) => r.id === a)?.connections.find((x) => x.to === b);
+      if (!c?.gate) continue;
+      const g = c.gate;
+      delete c.gate;
+      // Door objects in either region holding the same gate would still bar the way.
+      for (const o of s.objects) if (o.gate && o.gate.kind === g.kind && o.gate.ref === g.ref && (o.region === a || o.region === b)) delete o.gate;
+      changes.push(`the way from ${a} to ${b} is open (no ${g.kind} gate ${g.ref})`);
+    }
+  }
+  return changes;
+}
+
+/**
+ * The open-world counterpart of the regional `open` step: missions stuck on the way to a district behind a
+ * gated connection (a navigation fault another seed did not cure) get every gate on the way there opened. No
+ * mission is cut and no boss softened; the districts stay (an opened gate builds no seal).
+ */
+export function openWayStep(spec: GameSpec, report: VerifyReport): OpenStep {
+  const s = clone(spec);
+  const changes: string[] = [];
+  for (const f of missionFaults(s, report)) {
+    if (!f.route) continue;
+    const target = faultRegion(s, f);
+    if (target) changes.push(...openWays(s, wayTo(s, target)));
+  }
+  if (!changes.length) return { spec, changes, kind: "none" };
+  return { spec: finish(s), changes: [...new Set(changes)], kind: "open" };
+}
+
+/**
+ * The sure path, when the steps have run out: keep every district, the home, the first story mission and the
+ * finale; open every gate on the way to the finale; cut every story mission in between that is still unproven,
+ * the chain reconnected around it. The job fails only when this fails too.
+ */
+export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
+  const s = clone(spec);
+  const changes: string[] = [];
+  const finale = s.quests.find((q) => q.mission?.kind === "finale");
+  if (!finale) return { spec, changes, kind: "none" };
+  const fin = faultRegion(s, { quest: finale.id, stage: Math.max(0, finale.stages.length - 1), boss: "", code: "", route: false });
+  changes.push(...openWays(s, wayTo(s, fin || s.start)));
+  const proven = provenMissions(report.playtests);
+  const story = s.quests.filter((q) => q.mission?.kind === "story");
+  for (const q of story.slice(1)) {
+    if (proven.has(q.id)) continue;
+    if (cutStory(s, q)) changes.push(`story mission ${q.id} cut; the chain goes around it`);
+  }
+  if (!changes.length) return { spec, changes, kind: "none" };
+  return { spec: finish(s), changes, kind: "sure" };
 }

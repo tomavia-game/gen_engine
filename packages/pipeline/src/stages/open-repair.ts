@@ -60,7 +60,7 @@ export const CODE_TARGETS: [RegExp, OpenTarget[]][] = [
   // skeleton's regions part. text.limit belongs to the content review (M1).
   [/^open\.(mission_place|mission_cycle|finale|mission_locked|giver_unreachable|stage_invalid|timer_not_route|fail_invalid)$/, [{ stage: "missions", key: "missions" }]],
   [/^open\.(recipe_input|station_invalid|tool_uncraftable|supply_short)$/, [{ stage: "crafting", key: "blocks" }, { stage: "crafting", key: "recipes" }, { stage: "crafting", key: "tools" }]],
-  [/^open\.unaffordable$/, [{ stage: "missions", key: "missions" }]],
+  [/^open\.(unaffordable|plan_unsourced)$/, [{ stage: "missions", key: "missions" }]],
   [/^open\.wanted_ranks$/, [{ stage: "sandbox", key: "factions" }, { stage: "briefOpen", key: "law" }, { stage: "briefOpen", key: "maxStars" }]],
   // Missions are the open world's quests.
   [/^(quest|win)\./, [{ stage: "missions", key: "missions" }]],
