@@ -24,6 +24,7 @@ import { crossingNote } from "./explain";
 import { Survival } from "./survival";
 import { planDodge } from "../dodge";
 import { bestWeapon, type Purchase } from "./arms";
+import { Chaser } from "./chase";
 
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
 const MAX_DODGES = 250;
@@ -51,6 +52,7 @@ export class OpenBot {
   readonly opts: Required<OpenBotOptions>;
   readonly log: string[] = [];
   readonly driver: Driver;
+  readonly chaser: Chaser;
   /** Gathering, crafting and building knowledge (games with blocks). */
   readonly survival: Survival | null;
   /** Events of the last committed step. */
@@ -122,6 +124,7 @@ export class OpenBot {
     };
     this.body = new Bot(this.sim, spec, { seed: opts.seed, skill: "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9 });
     this.driver = new Driver(this);
+    this.chaser = new Chaser(this);
     this.survival = (spec.blocks?.length ?? 0) > 0 ? new Survival(this) : null;
   }
 
@@ -399,8 +402,8 @@ export class OpenBot {
       }
     }
     if (this.driving()) this.drove += 1 / 60;
-    // Hold the strongest weapon that can fire.
-    if (!this.driving() && st.open?.arsenal && st.tick - this.armT > 30) {
+    // Hold the strongest weapon that can fire (also at the wheel in a chase: guns fire from vehicles).
+    if ((!this.driving() || this.goal.kind === "chase") && st.open?.arsenal && st.tick - this.armT > 30) {
       this.armT = st.tick;
       const w = bestWeapon(this.spec, st);
       if (w) {
@@ -447,6 +450,7 @@ export class OpenBot {
       return null;
     }
     if (g.kind === "craft") return this.doCraft(g);
+    if (g.kind === "chase" && g.area === st.areaId) return this.chaser.step(g.entity, g.why);
     // Not in the goal's area: the next exit of the route there.
     if (g.area !== st.areaId) {
       const ex = this.exitToward(g.area);
@@ -474,6 +478,18 @@ export class OpenBot {
           if (this.driving() && g.kind !== "board") {
             this.driver.getOut();
             return null;
+          }
+          // Interact goes to whatever is nearest: a parked vehicle closer than the person or thing would be
+          // boarded instead. Step to the far side of the target from it first, as a person would.
+          if (g.kind !== "board") {
+            const veh = this.closerVehicle(e, d);
+            if (veh) {
+              const ax = e.x - veh.x;
+              const ay = e.y - veh.y;
+              const al = Math.hypot(ax, ay) || 1;
+              this.walkTo(e.x + (ax / al) * 1.1, e.y + (ay / al) * 1.1);
+              return null;
+            }
           }
           const k = `${goalKey(g)}`;
           const t0 = this.pressT.get(k) ?? -999;
@@ -671,6 +687,11 @@ export class OpenBot {
     return null;
   }
 
+  /** Watch distance to the goal for progress (skills that steer themselves call it). */
+  trackDistance(d: number): void {
+    this.track(d);
+  }
+
   /** Watch distance to the goal for progress. */
   private track(d: number): void {
     const k = goalKey(this.goal);
@@ -773,6 +794,20 @@ export class OpenBot {
     const route = this.body.know.route(this.state.areaId, area, (e) => !e.gate || this.body.brain.gateOpen({ kind: e.gate.kind, ref: e.gate.ref, n: e.gate.n }));
     const ex = route?.[0];
     return ex ? { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 } : null;
+  }
+
+  /** A vehicle whose edge is nearer the player than this target's edge (Interact would board it). */
+  private closerVehicle(t: EntityView, d: number): EntityView | null {
+    const p = this.me();
+    const dt = d - Math.max(t.w, t.h) / 2;
+    for (const v of this.state.entities) {
+      if (v.kind !== "vehicle" || v.hp <= 0) continue;
+      const dx = Math.max(0, Math.abs(p.x - v.x) - v.w / 2);
+      const dy = Math.max(0, Math.abs(p.y - v.y) - v.h / 2);
+      const dv = Math.hypot(dx, dy);
+      if (dv < 2 && dv <= dt + 0.05) return v;
+    }
+    return null;
   }
 
   private interactTarget(g: Extract<Goal, { kind: "talk" | "use" | "board" }>): EntityView | undefined {

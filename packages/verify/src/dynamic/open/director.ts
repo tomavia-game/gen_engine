@@ -43,7 +43,9 @@ export function guideGoal(bot: OpenBot): Goal | null {
       default: break;
     }
   }
-  if (t.label.startsWith("the way to ") || /^Leave /.test(g.instruction)) return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why, exit: true };
+  // The way out of this area: walk onto the exit itself (the guide also appends "Leave <place>." to an instruction about somewhere outside).
+  const onExit = bot.area().exits.some((ex) => t.x >= ex.rect.x - 0.5 && t.x <= ex.rect.x + ex.rect.w + 0.5 && t.y >= ex.rect.y - 0.5 && t.y <= ex.rect.y + ex.rect.h + 0.5);
+  if (t.label.startsWith("the way to ") || /^Leave /.test(g.instruction) || (onExit && /\bLeave /.test(g.instruction))) return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why, exit: true };
   // A block on the target tile (a tree to chop, a seal to break): mine it.
   const s = bot.survival;
   const blk = s?.blockAt(t.x, t.y) ?? "";
@@ -111,8 +113,8 @@ export function missionDirector(quest: string): Director {
     }
     const so = stageObjective(bot.spec, st, quest);
     const label = `${quest} stage ${(so?.stage ?? 0) + 1} (${so?.text ?? ""})`;
-    // Before a boss: spend the money on a better gun, rounds and heals, as a person would.
-    const bossNext = bot.spec.quests.find((x) => x.id === quest)?.stages.slice(so?.stage ?? 0).some((s) => s.objective.type === "defeat" && bot.spec.bosses.some((b) => b.id === s.objective.ref));
+    // Before a boss or a chase: spend the money on a better gun, rounds and heals, as a person would.
+    const bossNext = bot.spec.quests.find((x) => x.id === quest)?.stages.slice(so?.stage ?? 0).some((s) => (s.objective.type === "defeat" && bot.spec.bosses.some((b) => b.id === s.objective.ref)) || s.objective.type === "chase");
     if (bossNext && !bot.prepped.has(quest) && !st.boss) {
       if (!bot.shopping.length) {
         // One shopping trip per mission: a list that ran out means the trip is over.

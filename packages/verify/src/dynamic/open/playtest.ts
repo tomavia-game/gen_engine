@@ -68,23 +68,9 @@ export function startPlacement(spec: GameSpec, world: BuiltWorld, start: Mission
   return null;
 }
 
-/**
- * The plan's injection, plus one of every renewable key: `missionPlan` injects
- * renewable items only when they are tools, stations or vehicles, so a key crafted
- * from mined materials (the survival fixture's Sunkey) would be missing from the
- * finale's start although the plan holds it.
- */
-export function startInjection(spec: GameSpec, start: MissionStart): Injection {
-  const inj: Injection = { ...start.injection, items: { ...(start.injection.items ?? {}) } };
-  const gated = new Set<string>();
-  for (const r of spec.regions) for (const c of r.connections) if (c.gate && (c.gate.kind === "key" || c.gate.kind === "items")) gated.add(c.gate.ref ?? "");
-  for (const o of spec.objects) if (o.gate && (o.gate.kind === "key" || o.gate.kind === "items")) gated.add(o.gate.ref ?? "");
-  for (const id of start.renewable) {
-    const it = spec.items.find((i) => i.id === id);
-    if (!it || inj.items![id]) continue;
-    if (it.kind === "key" || gated.has(id)) inj.items![id] = 1;
-  }
-  return inj;
+/** The plan's injection for a mission start (a copy: the run adds where to stand). */
+export function startInjection(_spec: GameSpec, start: MissionStart): Injection {
+  return { ...start.injection, items: { ...(start.injection.items ?? {}) } };
 }
 
 export interface MissionRunOptions extends Partial<OpenBotOptions> {

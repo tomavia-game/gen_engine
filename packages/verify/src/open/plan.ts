@@ -10,15 +10,28 @@
  * back to the ordinary search's trace. For every mission accepted on the path, the
  * state just before "accept mission" is that mission's start: what the player holds, their tools and tiers, flags, quests
  * done, money, reputation and where the mission is offered. Natural and crafted items
- * the search treats as renewable have no count; they are listed in `renewable`, and the
- * injection gives one of each tool, station item and vehicle item among them.
+ * the search treats as renewable have no count; they are listed in `renewable`.
+ *
+ * The injection carries what a real playthrough would hold at that point, so a mission
+ * can be proven on its own (V2 also chains runs, but a failure must not hide the rest):
+ * - one of each renewable tool, station item, vehicle item and key (a key crafted from
+ *   mined materials, such as a sunkey, or any item a gate or door asks for);
+ * - renewable items the path was handed (start items, rewards and stage hand-outs of the
+ *   missions done), at the count handed over: ammo bought or dropped is renewable to the
+ *   search, but the rounds a mission paid are in the player's pocket;
+ * - ammo as rounds where the game has an arsenal: start items count rounds, every other
+ *   ammo item handed over is ARSENAL.pickup[n] rounds, as in the sim;
+ * - the seals of tool-gated crossings into districts already reached, broken
+ *   (`Injection.seals`).
+ * Leftover mined materials and stations already placed are not predicted: the bot mines
+ * and places what the mission needs, which costs simulated time, not correctness.
  *
  * Money is story money: start money plus the reward of every mission done and any
  * currency their actions give. Farming and repeatable activities are left out on
  * purpose: the economy check (economy.ts) asks whether the story alone pays for the
  * main chain.
  */
-import type { GameSpec, Injection } from "@gen/spec";
+import { ARSENAL, t5, type GameSpec, type Injection } from "@gen/spec";
 import { buildModel, INF, type Model } from "../solver/model";
 import { search, trace, type SearchResult } from "../solver/search";
 import type { S } from "../solver/state";
@@ -51,6 +64,8 @@ export interface MissionStart {
   /** Unknown recipes learned so far. */
   recipes: string[];
   rep: Record<string, number>;
+  /** Seal blocks of tool-gated crossings into districts already reached (broken by the path). */
+  seals: string[];
   /** Ready to pass to Sim.inject: hour 10, the state above; position is V2's to choose (at the giver). */
   injection: Injection;
 }
@@ -88,6 +103,54 @@ export function storyMoney(m: Model, s: S): number {
   return Math.floor(money / o.currencyValue);
 }
 
+/** Items whose gate or door asks for them (keys and item gates on connections and objects). */
+function gateItems(spec: GameSpec): Set<string> {
+  const out = new Set<string>();
+  const add = (g: { kind: string; ref?: string } | undefined) => {
+    if (g && (g.kind === "key" || g.kind === "items") && g.ref) out.add(g.ref);
+  };
+  for (const r of spec.regions) for (const c of r.connections) add(c.gate);
+  for (const ob of spec.objects) add(ob.gate);
+  return out;
+}
+
+/**
+ * Items the path handed over by the time of state s: start items, and the rewards and
+ * stage hand-outs (`give_item` in `then` and `begin`) of every quest done. `start` and
+ * `given` are kept apart because start ammo counts rounds and handed-over ammo counts pickups.
+ */
+function handedOver(m: Model, s: S): Map<string, { start: number; given: number }> {
+  const out = new Map<string, { start: number; given: number }>();
+  const at = (id: string) => {
+    let e = out.get(id);
+    if (!e) out.set(id, (e = { start: 0, given: 0 }));
+    return e;
+  };
+  for (const it of m.spec.player.items) at(it.item).start += it.n;
+  for (const [id, k] of s.quests) {
+    const q = m.ix.quests.get(id);
+    if (!q || k < q.stages.length) continue;
+    for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) {
+      if (a.do === "give_item" && a.ref) at(a.ref).given += Math.max(1, a.n);
+    }
+  }
+  return out;
+}
+
+/** Seal blocks of tool-gated crossings into districts the path has reached. */
+function sealsBroken(spec: GameSpec, s: S): string[] {
+  const out = new Set<string>();
+  for (const r of spec.regions) {
+    for (const c of r.connections) {
+      if (c.gate?.kind !== "tool" || !s.regions.has(c.to) || !s.regions.has(r.id)) continue;
+      const seals = (spec.blocks ?? []).filter((b) => b.kind === "seal" && b.tool === c.gate!.ref);
+      const b = seals.find((x) => x.tier === c.gate!.n) ?? seals.find((x) => x.tier >= c.gate!.n);
+      if (b) out.add(b.id);
+    }
+  }
+  return [...out].sort();
+}
+
 function startOf(m: Model, s: S, quest: string, order: number): MissionStart {
   const o = m.open!;
   const info = o.missions.get(quest)!;
@@ -95,14 +158,28 @@ function startOf(m: Model, s: S, quest: string, order: number): MissionStart {
   const renewable: string[] = [];
   const inject: Record<string, number> = {};
   const stationItems = new Set([...o.blocks.values()].filter((b) => b.kind === "station" && b.item).map((b) => b.item));
+  const gated = gateItems(m.spec);
+  const handed = handedOver(m, s);
+  const arsenal = !!m.spec.open?.arsenal;
+  const def = (id: string) => m.ix.items.get(id);
+  // Ammo in rounds (the arsenal's unit): start items count rounds, handed-over items ARSENAL.pickup[n] each.
+  const rounds = (id: string, n: number) => {
+    const it = def(id);
+    if (!arsenal || it?.kind !== "ammo") return n;
+    const h = handed.get(id) ?? { start: 0, given: 0 };
+    return h.start + Math.max(0, n - h.start) * t5(ARSENAL.pickup, it.n || 1);
+  };
   for (const [id, n] of s.items) {
     if (n <= 0 || id === o.currency) continue;
     if (n >= INF / 2) {
       renewable.push(id);
-      if (o.tools.has(id) || stationItems.has(id) || o.vehicleItems.has(id)) inject[id] = 1;
+      const it = def(id);
+      const h = handed.get(id);
+      if (o.tools.has(id) || stationItems.has(id) || o.vehicleItems.has(id) || it?.kind === "key" || gated.has(id)) inject[id] = 1;
+      if (h && h.start + h.given > 0) inject[id] = Math.max(inject[id] ?? 0, rounds(id, h.start + h.given));
     } else {
       items[id] = n;
-      inject[id] = n;
+      inject[id] = rounds(id, n);
     }
   }
   const money = storyMoney(m, s);
@@ -121,11 +198,13 @@ function startOf(m: Model, s: S, quest: string, order: number): MissionStart {
   };
   if (s.rep.size) injection.rep = rep;
   if (s.recipes.size) injection.recipes = [...s.recipes].sort();
+  const seals = sealsBroken(m.spec, s);
+  if (seals.length) injection.seals = seals;
   return {
     quest, kind: info.mission.kind, order, giver: info.mission.giver, at: info.mission.at, district: info.region,
     items, renewable: renewable.sort(), tools, abilities: [...s.abilities].sort(), flags, questsDone: questsDone.sort(),
     bosses: [...s.bosses].sort(), regions: [...s.regions].sort(), money, vehicles: [...s.vehicles].sort(),
-    recipes: [...s.recipes].sort(), rep, injection,
+    recipes: [...s.recipes].sort(), rep, seals, injection,
   };
 }
 

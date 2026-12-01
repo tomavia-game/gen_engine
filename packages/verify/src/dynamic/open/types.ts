@@ -20,6 +20,8 @@ export type Goal =
   | { kind: "board"; area: string; entity: number; x: number; y: number; why: string }
   /** Stand still and defend (a target that moves to the bot, a timer that runs out). */
   | { kind: "hold"; area: string; x: number; y: number; why: string }
+  /** Chase a moving target (a vehicle or a runner): drive after it, ram it, shoot it. */
+  | { kind: "chase"; area: string; entity: number; x: number; y: number; why: string }
   /** Lose the pursuit: get out of sight and out of the search circle. */
   | { kind: "escape"; why: string }
   /** Mine the block on this tile (stand next to it and swing). */
@@ -38,7 +40,7 @@ export const goalKey = (g: Goal): string => {
   switch (g.kind) {
     case "talk": return `talk:${g.area}:${g.npc}`;
     case "use": return `use:${g.area}:${g.ref}`;
-    case "smash": case "board": return `${g.kind}:${g.entity}`;
+    case "smash": case "board": case "chase": return `${g.kind}:${g.entity}`;
     case "hunt": return `hunt:${g.area}:${g.refs.join(",")}`;
     case "boss": return `boss:${g.ref}`;
     case "escape": return "escape";

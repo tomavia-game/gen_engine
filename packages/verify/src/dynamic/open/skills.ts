@@ -4,6 +4,7 @@
  * guide (director.ts).
  *
  * - escape: lose the wanted level (drive.ts).
+ * - chase: drive after the target, ram it and shoot it (chase.ts).
  * - gather: mine the nearest block that drops the item (a better tool first if needed).
  * - craft: plan the recipe tree and craft the remaining count.
  * - build: get the block items, then place them on the sparse grid around home (or the
@@ -23,6 +24,21 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
     case "escape":
       if ((st.open?.wanted?.level ?? 0) > 0) return { kind: "escape", why: "lose the wanted level" };
       return null;
+    case "chase": {
+      // The target the quest marks (its live entity), else the nearest one of that kind in sight.
+      const t = qv?.target?.entity;
+      const me = bot.me();
+      let e = t !== undefined ? st.entities.find((x) => x.id === t) : undefined;
+      if (!e) {
+        let bd = Infinity;
+        for (const x of st.entities) {
+          if (x.ref !== o.ref || x.hp <= 0) continue;
+          const d = Math.hypot(x.x - me.x, x.y - me.y);
+          if (d < bd) (bd = d), (e = x);
+        }
+      }
+      return e ? { kind: "chase", area: st.areaId, entity: e.id, x: e.x, y: e.y, why: `chase ${o.ref}` } : null;
+    }
     case "gather": {
       if (!s) return null;
       return s.mineFor(o.ref, `gather ${o.ref} (${left} more)`, 0, new Set()) ?? null;
