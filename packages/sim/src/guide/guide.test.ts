@@ -4,7 +4,10 @@
  * and item source, engine-written hints, and determinism.
  */
 import { describe, expect, it } from "vitest";
-import { Button, OBJECTIVES, type GameSpec, type Objective, type SimEvent, type Spawn } from "@gen/spec";
+import { Button, OBJECTIVES, Quest, type GameSpec, type Objective, type SimEvent, type Spawn } from "@gen/spec";
+import { openSpec } from "../open/core/test-helpers";
+import { openTestWorld } from "../open/core/testworld";
+import { setMissionDeps } from "../open/missions/deps";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Entity } from "../entity";
 import { Game } from "../game";
@@ -133,6 +136,43 @@ describe("instructions", () => {
     }),
   };
 
+  // Open-world objectives, on the hand-built open world of a reference game.
+  const open = (fixture: string, objective: Partial<Objective> & { type: Objective["type"] }, extra: Record<string, unknown> = {}, at?: string, dy = 1) => {
+    const spec = openSpec(fixture, true, (s) => {
+      s.quests = [Quest.parse({ id: "main", title: "The Job", main: true, auto: true, stages: [{ text: "Model text", objective, ...extra }] })];
+    });
+    const world = openTestWorld(spec, 1);
+    if (at) {
+      const a = world.areas.open!;
+      const p = a.anchors[at]!;
+      a.anchors.start = { x: p.x + 2, y: p.y + dy };
+    }
+    // Stand-ins for S3: a wanted level to lose.
+    const restore = setMissionDeps({ wanted: () => 2 });
+    const g = new Game({ spec, world, seed: 1, autostart: true });
+    run(g, 1);
+    restore();
+    return g;
+  };
+  Object.assign(cases, {
+    escape: () => ({ g: open("open_saltmarrow", { type: "escape", n: 1 }), text: "Lose the Harbor Watch: get out of sight and leave the search circle." }),
+    chase: () => ({
+      g: open("open_saltmarrow", { type: "chase", ref: "syndicate_driver", to: "lighthouse_point" }, { begin: [{ do: "spawn_enemy", ref: "syndicate_driver", n: 1, at: "glass_plaza" }] }, "glass_plaza"),
+      text: "Catch the Syndicate Driver before they reach Lighthouse Point in Harbor Row.", label: "the Syndicate Driver",
+    }),
+    race: () => ({ g: open("open_saltmarrow", { type: "race", ref: "race_line", to: "lighthouse_point", n: 3 }, {}, "race_line", 12), text: "Race to checkpoint 1 of 3.", label: "checkpoint 1" }),
+    escort: () => ({ g: open("open_saltmarrow", { type: "escort", ref: "ines_larkspur", to: "gull_hall" }, {}, "larkspur_house"), text: "Take Ines Larkspur to Gull Hall in Harbor Row.", label: "Gull Hall" }),
+    steal: () => ({
+      g: open("open_saltmarrow", { type: "steal", ref: "courier_van", to: "rooks_garage" }, { begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "pier_four" }] }),
+      text: "Steal the Courier Van at Pier Four in Harbor Row.", label: "the Courier Van",
+    }),
+    destroy: () => ({ g: open("open_saltmarrow", { type: "destroy", ref: "relay_box", n: 3 }, {}, "relay_yard"), text: "Smash 3 Relay Boxes at Relay Yard in the Cinder Yards (0 of 3).", label: "the Relay Box" }),
+    gather: () => ({ g: open("open_sundered_vale", { type: "gather", ref: "oak_log", n: 3 }), text: "Chop 3 Oak Logs in Greenhollow.", label: "Greenhollow" }),
+    craft: () => ({ g: open("open_sundered_vale", { type: "craft", ref: "stone_pick" }), text: "Make a Stone Pick at a Workbench. You need 3 more Stone.", label: "Fennick's Clearing" }),
+    build: () => ({ g: open("open_sundered_vale", { type: "build", ref: "plank_wall", n: 10 }), text: "Place 10 Plank Walls at Fennick's Clearing.", label: "Fennick's Clearing" }),
+    drive: () => ({ g: open("open_saltmarrow", { type: "drive", to: "palm_gazebo" }), text: "Drive to Palm Gazebo in the Palm Heights. Get in a vehicle first.", label: "Palm Gazebo" }),
+  });
+
   it("covers every objective type in the vocabulary", () => {
     for (const id of Object.keys(OBJECTIVES)) expect(cases[id], id).toBeDefined();
   });
@@ -230,6 +270,36 @@ describe("guide", () => {
       expect(quest(g).instruction).toBe("Talk to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");
     });
   }
+
+  it("works back through a tool gate on an open world's district crossing", () => {
+    const spec = openSpec("open_sundered_vale", true, (s) => {
+      s.quests = [Quest.parse({ id: "main", title: "Down", main: true, auto: true, stages: [{ text: "Model text", objective: { type: "reach", ref: "deepdelve" } }] })];
+    });
+    const make = (items: Record<string, number>) => {
+      const g = new Game({ spec, world: openTestWorld(spec, 1), seed: 1, autostart: true });
+      g.inject({ items });
+      return g;
+    };
+    const has = make({ stone_pick: 1 });
+    expect(quest(has).instruction).toBe("Reach the Deepdelve.");
+    expect(guide(has)).toMatchObject({ instruction: "Break the Ironroot Seal at Delve Mouth with a Stone Pick.", reason: "The way to the Deepdelve is through the Ironroot Seal at Delve Mouth." });
+    const lacks = make({ stone: 3, plank: 2, workbench_item: 1 });
+    expect(guide(lacks)).toMatchObject({ instruction: "Place the Workbench at Fennick's Clearing.", reason: "Making a Stone Pick needs a Workbench." });
+    const bare = make({});
+    expect(guide(bare).instruction).not.toBe("");
+    expect(guide(bare).instruction).not.toMatch(/_/);
+    // Once the district has been reached the crossing counts as open.
+    has.d.regionsSeen.push("deepdelve");
+    has.inject({});
+    expect(guide(has).instruction).toBe("Reach the Deepdelve.");
+  });
+
+  it("works back through an open world's mission chain to the next giver", () => {
+    const g = new Game({ spec: openSpec("open_saltmarrow"), world: openTestWorld(openSpec("open_saltmarrow"), 1), seed: 1, autostart: true });
+    run(g, 1);
+    expect(guide(g)).toMatchObject({ instruction: "Talk to Rook at Rook's Garage in the Old Quarter.", reason: "Rook offers Wheels of Your Own." });
+    expect(guide(g).target?.label).toBe("Rook");
+  });
 
   it("is the stage itself, with no reason, when nothing is in the way", () => {
     const g = setup({ objective: talkThere, there: [SEDGE] });
