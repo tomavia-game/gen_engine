@@ -1,0 +1,350 @@
+{
+ "job": "swamp_interior",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_swamp_hanging_charms",
+   "kind": "prop",
+   "name": "Hanging Charms",
+   "tags": [
+    "hanging",
+    "charms",
+    "swamp",
+    "wall",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "wall decoration",
+    "interior",
+    "bone",
+    "feather"
+   ],
+   "desc": "Hanging bone and feather charms, a wall prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_hanging_charms.webp",
+   "w": 457,
+   "h": 480,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 457,
+      "h": 480,
+      "px": 229,
+      "py": 480
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.949,
+   "colors": [
+    "#583617",
+    "#976838",
+    "#78661b",
+    "#696757",
+    "#a98657"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_interior#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_dried_fish_rack",
+   "kind": "prop",
+   "name": "Dried Fish Rack",
+   "tags": [
+    "dried",
+    "fish",
+    "rack",
+    "swamp",
+    "wall",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "wall decoration",
+    "interior"
+   ],
+   "desc": "A rack of dried fish, a wall prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_dried_fish_rack.webp",
+   "w": 512,
+   "h": 454,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 454,
+      "px": 256,
+      "py": 454
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.998,
+   "colors": [
+    "#573717",
+    "#785628",
+    "#997746",
+    "#b99558",
+    "#d7b778"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_interior#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_witch_cauldron",
+   "kind": "prop",
+   "name": "Witch Cauldron",
+   "tags": [
+    "witch",
+    "cauldron",
+    "swamp",
+    "furniture",
+    "murky",
+    "bog",
+    "green",
+    "black",
+    "gloomy",
+    "interior",
+    "bubbling"
+   ],
+   "desc": "A bubbling black cauldron, a furniture prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_witch_cauldron.webp",
+   "w": 412,
+   "h": 480,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 412,
+      "h": 480,
+      "px": 206,
+      "py": 480
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.811,
+   "colors": [
+    "#473826",
+    "#b8b589",
+    "#765838",
+    "#898636",
+    "#291d12"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_interior#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_rickety_stool",
+   "kind": "prop",
+   "name": "Rickety Stool",
+   "tags": [
+    "rickety",
+    "stool",
+    "swamp",
+    "furniture",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "interior",
+    "wooden"
+   ],
+   "desc": "A rickety wooden stool, a furniture prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_rickety_stool.webp",
+   "w": 389,
+   "h": 409,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 389,
+      "h": 409,
+      "px": 195,
+      "py": 409
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.999,
+   "colors": [
+    "#674927",
+    "#472c13",
+    "#886638",
+    "#aa8448",
+    "#c49b65"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_interior#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_cattails",
+   "kind": "prop",
+   "name": "Cattails",
+   "tags": [
+    "cattails",
+    "swamp",
+    "water",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "shore",
+    "tall"
+   ],
+   "desc": "Tall swamp cattails, a water prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_cattails.webp",
+   "w": 462,
+   "h": 493,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 462,
+      "h": 493,
+      "px": 231,
+      "py": 493
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 48,
+   "hueShare": 0.896,
+   "colors": [
+    "#675918",
+    "#49370c",
+    "#887724",
+    "#a99535",
+    "#b36c29"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_interior#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_lily_pads",
+   "kind": "prop",
+   "name": "Lily Pads",
+   "tags": [
+    "lily",
+    "pads",
+    "swamp",
+    "water",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "shore",
+    "frog"
+   ],
+   "desc": "Lily pads with a frog, a water prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_lily_pads.webp",
+   "w": 485,
+   "h": 355,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 485,
+      "h": 355,
+      "px": 243,
+      "py": 355
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.95,
+   "colors": [
+    "#888736",
+    "#563a13",
+    "#686928",
+    "#e6ca97",
+    "#c7a669"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_interior#0",
+    "batch": "biome:swamp"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:01.256Z"
+}

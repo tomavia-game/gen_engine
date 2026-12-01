@@ -1,0 +1,548 @@
+{
+ "job": "meadow_ground",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_meadow_hedge",
+   "kind": "prop",
+   "name": "Hedge",
+   "tags": [
+    "hedge",
+    "meadow",
+    "bush",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "foliage",
+    "neat",
+    "rounded"
+   ],
+   "desc": "A neat rounded green hedge block, a bush prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_hedge.webp",
+   "w": 318,
+   "h": 212,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 212,
+      "px": 159,
+      "py": 212
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 74,
+   "hueShare": 0.92,
+   "colors": [
+    "#677828",
+    "#455b27",
+    "#a6ab36",
+    "#2a3a15",
+    "#c9c645"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_rose_bush",
+   "kind": "prop",
+   "name": "Rose Bush",
+   "tags": [
+    "rose",
+    "bush",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "pink",
+    "cheerful",
+    "foliage",
+    "covered",
+    "roses"
+   ],
+   "desc": "A bush covered in pink roses, a bush prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_rose_bush.webp",
+   "w": 314,
+   "h": 251,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 251,
+      "px": 157,
+      "py": 251
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.658,
+   "colors": [
+    "#394718",
+    "#687728",
+    "#97982a",
+    "#e87678",
+    "#d75759"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_lavender_bush",
+   "kind": "prop",
+   "name": "Lavender Bush",
+   "tags": [
+    "lavender",
+    "bush",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "purple",
+    "cheerful",
+    "foliage",
+    "soft"
+   ],
+   "desc": "A soft purple lavender bush, a bush prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_lavender_bush.webp",
+   "w": 312,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 256,
+      "px": 156,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.39,
+   "colors": [
+    "#5a6538",
+    "#795686",
+    "#969859",
+    "#674757",
+    "#a876a6"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_field_stone",
+   "kind": "prop",
+   "name": "Field Stone",
+   "tags": [
+    "field",
+    "stone",
+    "meadow",
+    "rock",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "grey",
+    "pale",
+    "cheerful",
+    "obstacle",
+    "solid",
+    "smooth"
+   ],
+   "desc": "A smooth pale grey field stone, a rock prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_field_stone.webp",
+   "w": 315,
+   "h": 191,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 191,
+      "px": 158,
+      "py": 191
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.874,
+   "colors": [
+    "#b9a489",
+    "#877558",
+    "#e8caa5",
+    "#6a6627",
+    "#fbe7c6"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_hay_bale",
+   "kind": "prop",
+   "name": "Hay Bale",
+   "tags": [
+    "hay",
+    "bale",
+    "meadow",
+    "rock",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "gold",
+    "cheerful",
+    "obstacle",
+    "solid",
+    "round",
+    "golden"
+   ],
+   "desc": "A round golden hay bale, a rock prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_hay_bale.webp",
+   "w": 302,
+   "h": 270,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 270,
+      "px": 151,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 1,
+   "colors": [
+    "#d79936",
+    "#b77926",
+    "#895618",
+    "#f7c559",
+    "#663a09"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_low_stone_wall",
+   "kind": "prop",
+   "name": "Low Stone Wall",
+   "tags": [
+    "low",
+    "stone",
+    "wall",
+    "meadow",
+    "rock",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "obstacle",
+    "solid",
+    "short",
+    "section",
+    "dry"
+   ],
+   "desc": "A short section of dry stone wall, a rock prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_low_stone_wall.webp",
+   "w": 352,
+   "h": 177,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 177,
+      "px": 176,
+      "py": 177
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.903,
+   "colors": [
+    "#b69b76",
+    "#957b56",
+    "#78653a",
+    "#d7b788",
+    "#483817"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_daisies",
+   "kind": "prop",
+   "name": "Daisies",
+   "tags": [
+    "daisies",
+    "meadow",
+    "small",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "white",
+    "cheerful",
+    "detail",
+    "ground",
+    "tuft",
+    "grass"
+   ],
+   "desc": "A tuft of grass with white daisies, a small prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_daisies.webp",
+   "w": 301,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 274,
+      "px": 151,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.787,
+   "colors": [
+    "#59661a",
+    "#a7a837",
+    "#798528",
+    "#f7e6c8",
+    "#e5cca7"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_poppies",
+   "kind": "prop",
+   "name": "Poppies",
+   "tags": [
+    "poppies",
+    "meadow",
+    "small",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "red",
+    "cheerful",
+    "detail",
+    "ground",
+    "thin",
+    "stems"
+   ],
+   "desc": "A few red poppies on thin stems, a small prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_poppies.webp",
+   "w": 269,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 289,
+      "px": 135,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.548,
+   "colors": [
+    "#e74a25",
+    "#878926",
+    "#57480a",
+    "#b72b18",
+    "#87260b"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_clover_patch",
+   "kind": "prop",
+   "name": "Clover Patch",
+   "tags": [
+    "clover",
+    "patch",
+    "meadow",
+    "small",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "detail",
+    "ground",
+    "tiny",
+    "ladybug"
+   ],
+   "desc": "A clover patch with a tiny ladybug, a small prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_clover_patch.webp",
+   "w": 341,
+   "h": 247,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 341,
+      "h": 247,
+      "px": 171,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 74,
+   "hueShare": 0.86,
+   "colors": [
+    "#698527",
+    "#89a436",
+    "#455a17",
+    "#b6ba48",
+    "#2b3908"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_ground#0",
+    "batch": "biome:meadow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:47:56.048Z"
+}

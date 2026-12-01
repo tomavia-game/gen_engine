@@ -1,0 +1,67 @@
+{
+ "job": "jungle_cap",
+ "group": "biome:jungle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_jungle",
+   "kind": "cap",
+   "name": "Jungle Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "jungle",
+    "tropical",
+    "lush",
+    "green",
+    "dense",
+    "grass",
+    "leaves",
+    "fringe"
+   ],
+   "desc": "Top-edge strip for jungle terrain: dense jungle grass and small leaves fringe, its bottom edge straight.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "cap/jungle/cap_jungle.webp",
+   "w": 1024,
+   "h": 93,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 93,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 76,
+   "hueShare": 0.82,
+   "colors": [
+    "#385728",
+    "#688627",
+    "#97a72a",
+    "#283809",
+    "#c7c946"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_cap#0",
+    "batch": "biome:jungle"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:48:55.889Z"
+}

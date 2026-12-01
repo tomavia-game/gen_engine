@@ -1,0 +1,68 @@
+{
+ "job": "volcano_tex_path",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_volcano_path",
+   "kind": "texture",
+   "name": "Volcano Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "dark",
+    "cobble",
+    "top view",
+    "dangerous"
+   ],
+   "desc": "Seamless path texture for volcano: dark cobble path.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "texture/volcano/tex_volcano_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 60,
+   "hueShare": 0.031,
+   "colors": [
+    "#575657",
+    "#393938",
+    "#7a726a",
+    "#726e3f",
+    "#56562e"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "volcano_tex_path#0",
+    "batch": "biome:volcano"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:15.453Z"
+}

@@ -1,0 +1,71 @@
+{
+ "job": "autumn_woods_tex_floor",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_autumn_woods_floor",
+   "kind": "texture",
+   "name": "Autumn Woods Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "autumn woods",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "gold",
+    "forest",
+    "carpeted",
+    "top view",
+    "wistful"
+   ],
+   "desc": "Seamless floor texture for autumn woods: forest floor carpeted in red, orange and gold leaves.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "texture/autumn_woods/tex_autumn_woods_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.991,
+   "colors": [
+    "#88471b",
+    "#b7481a",
+    "#d86825",
+    "#eb9428",
+    "#a87727"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "autumn_woods_tex_floor#0",
+    "batch": "biome:autumn_woods"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:48:05.705Z"
+}

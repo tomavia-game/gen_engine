@@ -1,0 +1,71 @@
+{
+ "job": "meadow_bg_mid",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_meadow_mid",
+   "kind": "backdrop",
+   "name": "Meadow Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "hedgerows",
+    "round",
+    "trees",
+    "low",
+    "hills",
+    "silhouette",
+    "cheerful"
+   ],
+   "desc": "Mid parallax layer for meadow: hedgerows and round trees on low hills.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "backdrop/meadow/bg_meadow_mid.webp",
+   "w": 1536,
+   "h": 585,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 585,
+      "px": 768,
+      "py": 585
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 73,
+   "hueShare": 0.988,
+   "colors": [
+    "#4a5434",
+    "#69754a",
+    "#969955",
+    "#b9b35a",
+    "#d5cc71"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_bg_mid#0",
+    "batch": "biome:meadow"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:47:57.061Z"
+}

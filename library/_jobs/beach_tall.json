@@ -1,0 +1,246 @@
+{
+ "job": "beach_tall",
+ "group": "biome:beach",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_beach_coconut_palm",
+   "kind": "prop",
+   "name": "Coconut Palm",
+   "tags": [
+    "coconut",
+    "palm",
+    "beach",
+    "tall",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "scenery",
+    "leaning",
+    "coconuts"
+   ],
+   "desc": "A leaning coconut palm with coconuts, a tall prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_coconut_palm.webp",
+   "w": 248,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 248,
+      "h": 512,
+      "px": 124,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.522,
+   "colors": [
+    "#d79856",
+    "#868929",
+    "#59360a",
+    "#c7ba36",
+    "#b87945"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_tall#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_lighthouse_lamp_pole",
+   "kind": "prop",
+   "name": "Lighthouse Lamp Pole",
+   "tags": [
+    "lighthouse",
+    "lamp",
+    "pole",
+    "beach",
+    "tall",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "scenery",
+    "striped"
+   ],
+   "desc": "A tall striped pole, a tall prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_lighthouse_lamp_pole.webp",
+   "w": 156,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 512,
+      "px": 78,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.856,
+   "colors": [
+    "#f9e7c6",
+    "#e8653b",
+    "#592706",
+    "#a7452c",
+    "#e9c599"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_tall#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_tall_palm_pair",
+   "kind": "prop",
+   "name": "Tall Palm Pair",
+   "tags": [
+    "tall",
+    "palm",
+    "pair",
+    "beach",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "scenery",
+    "palms"
+   ],
+   "desc": "Two tall palms, a tall prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_tall_palm_pair.webp",
+   "w": 268,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 268,
+      "h": 512,
+      "px": 134,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.714,
+   "colors": [
+    "#778735",
+    "#a8a833",
+    "#d89955",
+    "#593709",
+    "#986539"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_tall#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_fishing_net",
+   "kind": "prop",
+   "name": "Fishing Net",
+   "tags": [
+    "fishing",
+    "net",
+    "beach",
+    "hanging",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "ceiling",
+    "floats"
+   ],
+   "desc": "A hanging fishing net with floats, a hanging prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_fishing_net.webp",
+   "w": 208,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 512,
+      "px": 104,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.929,
+   "colors": [
+    "#895527",
+    "#582908",
+    "#a97646",
+    "#ca9359",
+    "#e9b578"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_tall#0",
+    "batch": "biome:beach"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:59.444Z"
+}

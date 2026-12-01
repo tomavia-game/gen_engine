@@ -1,0 +1,135 @@
+{
+ "job": "swamp_structures_b",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_swamp_rotting_dock",
+   "kind": "prop",
+   "name": "Rotting Dock",
+   "tags": [
+    "rotting",
+    "dock",
+    "swamp",
+    "structure",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "building",
+    "landmark",
+    "large",
+    "short",
+    "wooden"
+   ],
+   "desc": "A short rotting wooden dock, a structure prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_rotting_dock.webp",
+   "w": 558,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 558,
+      "h": 768,
+      "px": 279,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.537,
+   "colors": [
+    "#b7b9a7",
+    "#584729",
+    "#69745a",
+    "#372918",
+    "#b68958"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_structures_b#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_sunken_shrine",
+   "kind": "prop",
+   "name": "Sunken Shrine",
+   "tags": [
+    "sunken",
+    "shrine",
+    "swamp",
+    "structure",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "building",
+    "landmark",
+    "large",
+    "sinking",
+    "stone"
+   ],
+   "desc": "A sinking stone shrine, a structure prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_sunken_shrine.webp",
+   "w": 607,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 607,
+      "h": 768,
+      "px": 304,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.678,
+   "colors": [
+    "#484737",
+    "#686748",
+    "#b7b8a8",
+    "#29251a",
+    "#a68a68"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_structures_b#0",
+    "batch": "biome:swamp"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:00.229Z"
+}

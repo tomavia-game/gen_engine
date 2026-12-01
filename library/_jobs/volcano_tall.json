@@ -1,0 +1,242 @@
+{
+ "job": "volcano_tall",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_volcano_basalt_column",
+   "kind": "prop",
+   "name": "Basalt Column",
+   "tags": [
+    "basalt",
+    "column",
+    "volcano",
+    "tall",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "scenery"
+   ],
+   "desc": "A tall basalt column, a tall prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_basalt_column.webp",
+   "w": 194,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 194,
+      "h": 512,
+      "px": 97,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.937,
+   "colors": [
+    "#472b2a",
+    "#875747",
+    "#391709",
+    "#b77858",
+    "#773628"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_tall#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_charred_tree",
+   "kind": "prop",
+   "name": "Charred Tree",
+   "tags": [
+    "charred",
+    "tree",
+    "volcano",
+    "tall",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "scenery",
+    "dead"
+   ],
+   "desc": "A charred dead tree, a tall prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_charred_tree.webp",
+   "w": 214,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 214,
+      "h": 512,
+      "px": 107,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.994,
+   "colors": [
+    "#58332b",
+    "#451c08",
+    "#885646",
+    "#b66739",
+    "#863926"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_tall#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_lava_spire",
+   "kind": "prop",
+   "name": "Lava Spire",
+   "tags": [
+    "lava",
+    "spire",
+    "volcano",
+    "tall",
+    "fire",
+    "ash",
+    "dangerous",
+    "scenery",
+    "rock",
+    "cracks"
+   ],
+   "desc": "A rock spire with lava cracks, a tall prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_lava_spire.webp",
+   "w": 237,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 512,
+      "px": 119,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.973,
+   "colors": [
+    "#562b27",
+    "#77463a",
+    "#a75838",
+    "#872b17",
+    "#c77647"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_tall#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_hanging_chains",
+   "kind": "prop",
+   "name": "Hanging Chains",
+   "tags": [
+    "hanging",
+    "chains",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "ceiling",
+    "heavy"
+   ],
+   "desc": "Heavy hanging chains, a hanging prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_hanging_chains.webp",
+   "w": 206,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 206,
+      "h": 512,
+      "px": 103,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.993,
+   "colors": [
+    "#673728",
+    "#451b08",
+    "#975838",
+    "#b87549",
+    "#963918"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_tall#0",
+    "batch": "biome:volcano"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:04.063Z"
+}

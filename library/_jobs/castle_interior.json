@@ -1,0 +1,352 @@
+{
+ "job": "castle_interior",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_castle_shield_crest",
+   "kind": "prop",
+   "name": "Shield Crest",
+   "tags": [
+    "shield",
+    "crest",
+    "castle",
+    "wall",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "wall decoration",
+    "interior",
+    "heraldic",
+    "crossed",
+    "swords"
+   ],
+   "desc": "A heraldic shield with crossed swords, a wall prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_shield_crest.webp",
+   "w": 436,
+   "h": 476,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 436,
+      "h": 476,
+      "px": 218,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.757,
+   "colors": [
+    "#482914",
+    "#da9536",
+    "#973829",
+    "#b97529",
+    "#465977"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_interior#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_stained_window",
+   "kind": "prop",
+   "name": "Stained Window",
+   "tags": [
+    "stained",
+    "window",
+    "castle",
+    "wall",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "wall decoration",
+    "interior",
+    "pointed",
+    "glass"
+   ],
+   "desc": "A pointed stained glass window, a wall prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_stained_window.webp",
+   "w": 337,
+   "h": 504,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 337,
+      "h": 504,
+      "px": 169,
+      "py": 504
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.771,
+   "colors": [
+    "#b99677",
+    "#462b19",
+    "#977659",
+    "#765b48",
+    "#f4d9b8"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_interior#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_throne",
+   "kind": "prop",
+   "name": "Throne",
+   "tags": [
+    "throne",
+    "castle",
+    "furniture",
+    "medieval",
+    "stone",
+    "royal",
+    "red",
+    "stately",
+    "interior",
+    "cushions"
+   ],
+   "desc": "A royal throne with red cushions, a furniture prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_throne.webp",
+   "w": 398,
+   "h": 507,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 398,
+      "h": 507,
+      "px": 199,
+      "py": 507
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.99,
+   "colors": [
+    "#b8442c",
+    "#b87639",
+    "#492713",
+    "#d99647",
+    "#8a5429"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_interior#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_banquet_table",
+   "kind": "prop",
+   "name": "Banquet Table",
+   "tags": [
+    "banquet",
+    "table",
+    "castle",
+    "furniture",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "interior",
+    "long",
+    "wooden"
+   ],
+   "desc": "A long wooden banquet table with food, a furniture prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_banquet_table.webp",
+   "w": 498,
+   "h": 382,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 498,
+      "h": 382,
+      "px": 249,
+      "py": 382
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.966,
+   "colors": [
+    "#472914",
+    "#975a28",
+    "#b87537",
+    "#77441c",
+    "#d99546"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_interior#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_moat_edge",
+   "kind": "prop",
+   "name": "Moat Edge",
+   "tags": [
+    "moat",
+    "edge",
+    "castle",
+    "water",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "shore",
+    "reeds"
+   ],
+   "desc": "Stone moat edge with reeds, a water prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_moat_edge.webp",
+   "w": 477,
+   "h": 365,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 477,
+      "h": 365,
+      "px": 239,
+      "py": 365
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.701,
+   "colors": [
+    "#b89676",
+    "#977859",
+    "#786738",
+    "#679688",
+    "#473825"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_interior#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_courtyard_fountain",
+   "kind": "prop",
+   "name": "Courtyard Fountain",
+   "tags": [
+    "courtyard",
+    "fountain",
+    "castle",
+    "water",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "shore"
+   ],
+   "desc": "A stone courtyard fountain, a water prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_courtyard_fountain.webp",
+   "w": 473,
+   "h": 464,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 473,
+      "h": 464,
+      "px": 237,
+      "py": 464
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.804,
+   "colors": [
+    "#a98966",
+    "#786449",
+    "#c7a47a",
+    "#483827",
+    "#e5c49a"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_interior#0",
+    "batch": "biome:castle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:56:07.040Z"
+}

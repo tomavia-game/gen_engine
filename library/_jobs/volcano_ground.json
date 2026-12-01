@@ -1,0 +1,525 @@
+{
+ "job": "volcano_ground",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_volcano_ember_bush",
+   "kind": "prop",
+   "name": "Ember Bush",
+   "tags": [
+    "ember",
+    "bush",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "glowing",
+    "dangerous",
+    "foliage",
+    "leaves"
+   ],
+   "desc": "A bush with glowing ember leaves, a bush prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_ember_bush.webp",
+   "w": 312,
+   "h": 294,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 294,
+      "px": 156,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 10,
+   "hueShare": 0.962,
+   "colors": [
+    "#472a26",
+    "#874639",
+    "#b74937",
+    "#e86635",
+    "#762a19"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_ash_shrub",
+   "kind": "prop",
+   "name": "Ash Shrub",
+   "tags": [
+    "ash",
+    "shrub",
+    "volcano",
+    "bush",
+    "lava",
+    "fire",
+    "grey",
+    "dangerous",
+    "foliage"
+   ],
+   "desc": "A grey ash shrub, a bush prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_ash_shrub.webp",
+   "w": 316,
+   "h": 297,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 297,
+      "px": 158,
+      "py": 297
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.821,
+   "colors": [
+    "#57352a",
+    "#7b6864",
+    "#b69988",
+    "#d4bba7",
+    "#381d16"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_fire_flower",
+   "kind": "prop",
+   "name": "Fire Flower",
+   "tags": [
+    "fire",
+    "flower",
+    "volcano",
+    "bush",
+    "lava",
+    "ash",
+    "dangerous",
+    "foliage",
+    "flame",
+    "plant"
+   ],
+   "desc": "A flame-like flower plant, a bush prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_fire_flower.webp",
+   "w": 299,
+   "h": 315,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 299,
+      "h": 315,
+      "px": 150,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 11,
+   "hueShare": 0.903,
+   "colors": [
+    "#682616",
+    "#573838",
+    "#d74828",
+    "#874b46",
+    "#391c17"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_obsidian_rock",
+   "kind": "prop",
+   "name": "Obsidian Rock",
+   "tags": [
+    "obsidian",
+    "rock",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "black",
+    "dangerous",
+    "obstacle",
+    "solid",
+    "shiny"
+   ],
+   "desc": "A shiny black obsidian rock, a rock prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_obsidian_rock.webp",
+   "w": 291,
+   "h": 245,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 291,
+      "h": 245,
+      "px": 146,
+      "py": 245
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 7,
+   "hueShare": 0.296,
+   "colors": [
+    "#352829",
+    "#695966",
+    "#f6e7da",
+    "#897684",
+    "#573b36"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_magma_boulder",
+   "kind": "prop",
+   "name": "Magma Boulder",
+   "tags": [
+    "magma",
+    "boulder",
+    "volcano",
+    "rock",
+    "lava",
+    "fire",
+    "ash",
+    "glowing",
+    "dangerous",
+    "obstacle",
+    "solid",
+    "cracks"
+   ],
+   "desc": "A boulder with glowing cracks, a rock prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_magma_boulder.webp",
+   "w": 314,
+   "h": 267,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 267,
+      "px": 157,
+      "py": 267
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.978,
+   "colors": [
+    "#563b35",
+    "#886558",
+    "#874837",
+    "#bb9379",
+    "#391d14"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_ash_mound",
+   "kind": "prop",
+   "name": "Ash Mound",
+   "tags": [
+    "ash",
+    "mound",
+    "volcano",
+    "rock",
+    "lava",
+    "fire",
+    "dangerous",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A mound of ash, a rock prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_ash_mound.webp",
+   "w": 333,
+   "h": 214,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 214,
+      "px": 167,
+      "py": 214
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.416,
+   "colors": [
+    "#786866",
+    "#aa9588",
+    "#584947",
+    "#cbb5a4",
+    "#472c23"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_embers",
+   "kind": "prop",
+   "name": "Embers",
+   "tags": [
+    "embers",
+    "volcano",
+    "small",
+    "lava",
+    "fire",
+    "ash",
+    "glowing",
+    "dangerous",
+    "detail",
+    "ground"
+   ],
+   "desc": "A few glowing embers, a small prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_embers.webp",
+   "w": 253,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 187,
+      "px": 127,
+      "py": 187
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 10,
+   "hueShare": 0.937,
+   "colors": [
+    "#562519",
+    "#774948",
+    "#ea5616",
+    "#a73727",
+    "#f9870b"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_volcanic_pebbles",
+   "kind": "prop",
+   "name": "Volcanic Pebbles",
+   "tags": [
+    "volcanic",
+    "pebbles",
+    "volcano",
+    "small",
+    "lava",
+    "fire",
+    "ash",
+    "dark",
+    "dangerous",
+    "detail",
+    "ground"
+   ],
+   "desc": "Dark pebbles, a small prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_volcanic_pebbles.webp",
+   "w": 306,
+   "h": 186,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 186,
+      "px": 153,
+      "py": 186
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 13,
+   "hueShare": 0.691,
+   "colors": [
+    "#483937",
+    "#695855",
+    "#88736b",
+    "#361d14",
+    "#a99487"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_sulfur_crystals",
+   "kind": "prop",
+   "name": "Sulfur Crystals",
+   "tags": [
+    "sulfur",
+    "crystals",
+    "volcano",
+    "small",
+    "lava",
+    "fire",
+    "ash",
+    "yellow",
+    "dangerous",
+    "detail",
+    "ground"
+   ],
+   "desc": "Yellow sulfur crystals, a small prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_sulfur_crystals.webp",
+   "w": 300,
+   "h": 252,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 252,
+      "px": 150,
+      "py": 252
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.981,
+   "colors": [
+    "#eab50a",
+    "#fad967",
+    "#fce797",
+    "#885814",
+    "#785945"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_ground#0",
+    "batch": "biome:volcano"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:00.444Z"
+}

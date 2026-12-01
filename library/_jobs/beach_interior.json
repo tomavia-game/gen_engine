@@ -1,0 +1,348 @@
+{
+ "job": "beach_interior",
+ "group": "biome:beach",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_beach_life_ring",
+   "kind": "prop",
+   "name": "Life Ring",
+   "tags": [
+    "life",
+    "ring",
+    "beach",
+    "wall",
+    "coast",
+    "sand",
+    "sunny",
+    "red",
+    "white",
+    "breezy",
+    "wall decoration",
+    "interior"
+   ],
+   "desc": "A red and white life ring, a wall prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_life_ring.webp",
+   "w": 430,
+   "h": 432,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 430,
+      "h": 432,
+      "px": 215,
+      "py": 432
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.954,
+   "colors": [
+    "#da5537",
+    "#f3d9b9",
+    "#a73925",
+    "#a76a36",
+    "#572a12"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_interior#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_anchor_plaque",
+   "kind": "prop",
+   "name": "Anchor Plaque",
+   "tags": [
+    "anchor",
+    "plaque",
+    "beach",
+    "wall",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "wall decoration",
+    "interior",
+    "wooden"
+   ],
+   "desc": "A wooden plaque with an anchor, a wall prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_anchor_plaque.webp",
+   "w": 442,
+   "h": 465,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 465,
+      "px": 221,
+      "py": 465
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.851,
+   "colors": [
+    "#b8773a",
+    "#975a29",
+    "#d59955",
+    "#673919",
+    "#372616"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_interior#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_beach_chair",
+   "kind": "prop",
+   "name": "Beach Chair",
+   "tags": [
+    "beach",
+    "chair",
+    "furniture",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "interior",
+    "striped",
+    "deck"
+   ],
+   "desc": "A striped deck chair, a furniture prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_beach_chair.webp",
+   "w": 397,
+   "h": 465,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 397,
+      "h": 465,
+      "px": 199,
+      "py": 465
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.678,
+   "colors": [
+    "#f3dcb8",
+    "#557a8b",
+    "#96592a",
+    "#da9a55",
+    "#4a240c"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_interior#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_parasol",
+   "kind": "prop",
+   "name": "Parasol",
+   "tags": [
+    "parasol",
+    "beach",
+    "furniture",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "interior",
+    "umbrella"
+   ],
+   "desc": "A beach umbrella, a furniture prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_parasol.webp",
+   "w": 492,
+   "h": 480,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 492,
+      "h": 480,
+      "px": 246,
+      "py": 480
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.898,
+   "colors": [
+    "#f3d8b8",
+    "#ea6947",
+    "#9a3627",
+    "#ba9775",
+    "#481b09"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_interior#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_tide_pool",
+   "kind": "prop",
+   "name": "Tide Pool",
+   "tags": [
+    "tide",
+    "pool",
+    "beach",
+    "water",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "shore",
+    "starfish"
+   ],
+   "desc": "A small tide pool with a starfish, a water prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_tide_pool.webp",
+   "w": 497,
+   "h": 370,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 497,
+      "h": 370,
+      "px": 249,
+      "py": 370
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.692,
+   "colors": [
+    "#574a36",
+    "#392815",
+    "#786549",
+    "#b79a76",
+    "#699787"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_interior#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_seaweed",
+   "kind": "prop",
+   "name": "Seaweed",
+   "tags": [
+    "seaweed",
+    "beach",
+    "water",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "shore",
+    "wet"
+   ],
+   "desc": "Wet seaweed, a water prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_seaweed.webp",
+   "w": 465,
+   "h": 424,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 465,
+      "h": 424,
+      "px": 233,
+      "py": 424
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 47,
+   "hueShare": 0.971,
+   "colors": [
+    "#483606",
+    "#876808",
+    "#a78816",
+    "#59541a",
+    "#797736"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_interior#0",
+    "batch": "biome:beach"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:54.829Z"
+}

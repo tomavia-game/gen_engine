@@ -1,0 +1,71 @@
+{
+ "job": "volcano_tex_ground",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_volcano_ground",
+   "kind": "texture",
+   "name": "Volcano Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "red",
+    "dark",
+    "basalt",
+    "faint",
+    "cracks",
+    "side view",
+    "dangerous"
+   ],
+   "desc": "Seamless ground texture for volcano: dark basalt with faint red cracks.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "texture/volcano/tex_volcano_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 357,
+   "hueShare": 0.243,
+   "colors": [
+    "#342a2d",
+    "#564645",
+    "#672b28",
+    "#79625c",
+    "#87443b"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "volcano_tex_ground#0",
+    "batch": "biome:volcano"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:00.878Z"
+}

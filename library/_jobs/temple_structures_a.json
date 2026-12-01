@@ -1,0 +1,134 @@
+{
+ "job": "temple_structures_a",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_temple_altar_shrine",
+   "kind": "prop",
+   "name": "Altar Shrine",
+   "tags": [
+    "altar",
+    "shrine",
+    "temple",
+    "structure",
+    "sacred",
+    "golden",
+    "stone",
+    "gold",
+    "solemn",
+    "building",
+    "landmark",
+    "large",
+    "roof"
+   ],
+   "desc": "A golden altar shrine under a small roof, a structure prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_altar_shrine.webp",
+   "w": 585,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 585,
+      "h": 768,
+      "px": 293,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.885,
+   "colors": [
+    "#572a17",
+    "#b58b64",
+    "#a76728",
+    "#c98536",
+    "#886648"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_structures_a#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_temple_gate",
+   "kind": "prop",
+   "name": "Temple Gate",
+   "tags": [
+    "temple",
+    "gate",
+    "structure",
+    "sacred",
+    "golden",
+    "stone",
+    "red",
+    "solemn",
+    "building",
+    "landmark",
+    "large",
+    "tall"
+   ],
+   "desc": "A tall red temple gate with curved roof, a structure prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_temple_gate.webp",
+   "w": 603,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 603,
+      "h": 768,
+      "px": 302,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.843,
+   "colors": [
+    "#572817",
+    "#873826",
+    "#b7482c",
+    "#d58a38",
+    "#495856"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_structures_a#0",
+    "batch": "biome:temple"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:54:55.609Z"
+}

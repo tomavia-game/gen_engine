@@ -1,0 +1,70 @@
+{
+ "job": "swamp_tex_path",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_swamp_path",
+   "kind": "texture",
+   "name": "Swamp Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "swamp",
+    "murky",
+    "bog",
+    "green",
+    "grey",
+    "boardwalk",
+    "wooden",
+    "planks",
+    "top view",
+    "gloomy"
+   ],
+   "desc": "Seamless path texture for swamp: boardwalk of grey wooden planks.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "texture/swamp/tex_swamp_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 47,
+   "hueShare": 0.031,
+   "colors": [
+    "#9a938a",
+    "#7c7874",
+    "#b4aca3",
+    "#58534c",
+    "#3b3834"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "swamp_tex_path#0",
+    "batch": "biome:swamp"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:49:05.596Z"
+}

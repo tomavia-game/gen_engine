@@ -1,0 +1,67 @@
+{
+ "job": "crypt_cap",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_crypt",
+   "kind": "cap",
+   "name": "Crypt Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "crypt",
+    "tomb",
+    "undead",
+    "spooky",
+    "dusty",
+    "ledge",
+    "cobwebs",
+    "bottom"
+   ],
+   "desc": "Top-edge strip for crypt terrain: a dusty crypt ledge with cobwebs, its bottom edge straight.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "cap/crypt/cap_crypt.webp",
+   "w": 1024,
+   "h": 130,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 130,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.895,
+   "colors": [
+    "#59443a",
+    "#392a25",
+    "#170a04",
+    "#d6aa76",
+    "#86583a"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_cap#0",
+    "batch": "biome:crypt"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:56:15.819Z"
+}

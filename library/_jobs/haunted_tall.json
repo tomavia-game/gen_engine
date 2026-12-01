@@ -1,0 +1,247 @@
+{
+ "job": "haunted_tall",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_dead_tree",
+   "kind": "prop",
+   "name": "Dead Tree",
+   "tags": [
+    "dead",
+    "tree",
+    "haunted",
+    "tall",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "scenery",
+    "twisted",
+    "clawed"
+   ],
+   "desc": "A twisted dead tree with clawed branches, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_dead_tree.webp",
+   "w": 218,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 512,
+      "px": 109,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.896,
+   "colors": [
+    "#563b38",
+    "#875a47",
+    "#452619",
+    "#a97556",
+    "#ca9658"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_tall#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_crooked_lamp_post",
+   "kind": "prop",
+   "name": "Crooked Lamp Post",
+   "tags": [
+    "crooked",
+    "lamp",
+    "post",
+    "haunted",
+    "tall",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "scenery",
+    "iron"
+   ],
+   "desc": "A crooked iron lamp post, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_crooked_lamp_post.webp",
+   "w": 157,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 512,
+      "px": 79,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.792,
+   "colors": [
+    "#563a38",
+    "#381c14",
+    "#795448",
+    "#96791b",
+    "#a87658"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_tall#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_spooky_oak",
+   "kind": "prop",
+   "name": "Spooky Oak",
+   "tags": [
+    "spooky",
+    "oak",
+    "haunted",
+    "tall",
+    "ghost",
+    "night",
+    "creepy",
+    "scenery",
+    "gnarled",
+    "hollow",
+    "face"
+   ],
+   "desc": "A gnarled oak with a hollow face, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_spooky_oak.webp",
+   "w": 297,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 297,
+      "h": 512,
+      "px": 149,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.904,
+   "colors": [
+    "#583836",
+    "#381b16",
+    "#a76846",
+    "#844c37",
+    "#c88755"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_tall#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_torn_curtain",
+   "kind": "prop",
+   "name": "Torn Curtain",
+   "tags": [
+    "torn",
+    "curtain",
+    "haunted",
+    "hanging",
+    "spooky",
+    "ghost",
+    "night",
+    "purple",
+    "creepy",
+    "ceiling"
+   ],
+   "desc": "A torn hanging purple curtain, a hanging prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_torn_curtain.webp",
+   "w": 197,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 197,
+      "h": 512,
+      "px": 99,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 315,
+   "hueShare": 0.631,
+   "colors": [
+    "#673859",
+    "#381c37",
+    "#98556a",
+    "#bb7278",
+    "#38160d"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_tall#0",
+    "batch": "biome:haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:56:58.553Z"
+}

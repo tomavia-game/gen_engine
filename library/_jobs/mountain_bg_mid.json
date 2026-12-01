@@ -1,0 +1,67 @@
+{
+ "job": "mountain_bg_mid",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_mountain_mid",
+   "kind": "backdrop",
+   "name": "Mountain Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "mountain",
+    "alpine",
+    "rocky",
+    "windy",
+    "ridges",
+    "pines",
+    "silhouette",
+    "lofty"
+   ],
+   "desc": "Mid parallax layer for mountain: rocky ridges with pines.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "backdrop/mountain/bg_mountain_mid.webp",
+   "w": 1536,
+   "h": 599,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 599,
+      "px": 768,
+      "py": 599
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 135,
+   "hueShare": 0.272,
+   "colors": [
+    "#465a46",
+    "#666766",
+    "#968977",
+    "#7a834c",
+    "#b8a487"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_bg_mid#0",
+    "batch": "biome:mountain"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:51:51.590Z"
+}

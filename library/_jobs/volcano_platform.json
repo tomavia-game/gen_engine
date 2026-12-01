@@ -1,0 +1,65 @@
+{
+ "job": "volcano_platform",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_volcano",
+   "kind": "texture",
+   "name": "Volcano Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "cracked",
+    "basalt",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for volcano: a cracked basalt platform.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "texture/volcano/plat_volcano.webp",
+   "w": 1024,
+   "h": 89,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 89,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 0.369,
+   "colors": [
+    "#55464a",
+    "#372828",
+    "#a68779",
+    "#856c67",
+    "#c8a894"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_platform#0",
+    "batch": "biome:volcano"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:59.622Z"
+}

@@ -1,0 +1,66 @@
+{
+ "job": "ruins_platform",
+ "group": "biome:ruins",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_ruins",
+   "kind": "texture",
+   "name": "Ruins Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "ruins",
+    "ancient",
+    "stone",
+    "overgrown",
+    "broken",
+    "carved",
+    "slab",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for ruins: a broken carved stone slab platform.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "texture/ruins/plat_ruins.webp",
+   "w": 1024,
+   "h": 167,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 167,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.993,
+   "colors": [
+    "#b99567",
+    "#977b56",
+    "#452c17",
+    "#fbe9a7",
+    "#695944"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_platform#0",
+    "batch": "biome:ruins"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:54.977Z"
+}

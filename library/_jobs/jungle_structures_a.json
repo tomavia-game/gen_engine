@@ -1,0 +1,137 @@
+{
+ "job": "jungle_structures_a",
+ "group": "biome:jungle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jungle_stilt_hut",
+   "kind": "prop",
+   "name": "Stilt Hut",
+   "tags": [
+    "stilt",
+    "hut",
+    "jungle",
+    "structure",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "building",
+    "landmark",
+    "large",
+    "thatched",
+    "bamboo",
+    "stilts"
+   ],
+   "desc": "A thatched hut on bamboo stilts, a structure prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_stilt_hut.webp",
+   "w": 649,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 649,
+      "h": 768,
+      "px": 325,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.774,
+   "colors": [
+    "#e8a846",
+    "#573919",
+    "#875828",
+    "#c88737",
+    "#f8c966"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_structures_a#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_jungle_temple_ruin",
+   "kind": "prop",
+   "name": "Jungle Temple Ruin",
+   "tags": [
+    "jungle",
+    "temple",
+    "ruin",
+    "structure",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "building",
+    "landmark",
+    "large",
+    "overgrown",
+    "stepped",
+    "stone"
+   ],
+   "desc": "An overgrown stepped stone ruin, a structure prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_jungle_temple_ruin.webp",
+   "w": 643,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 643,
+      "h": 768,
+      "px": 322,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.738,
+   "colors": [
+    "#977749",
+    "#685737",
+    "#393719",
+    "#b9945a",
+    "#778828"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_structures_a#0",
+    "batch": "biome:jungle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:48:55.955Z"
+}

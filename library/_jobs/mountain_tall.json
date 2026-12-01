@@ -1,0 +1,246 @@
+{
+ "job": "mountain_tall",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_mountain_mountain_pine",
+   "kind": "prop",
+   "name": "Mountain Pine",
+   "tags": [
+    "mountain",
+    "pine",
+    "tall",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "scenery",
+    "windswept",
+    "tree"
+   ],
+   "desc": "A windswept pine tree, a tall prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_mountain_pine.webp",
+   "w": 278,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 278,
+      "h": 512,
+      "px": 139,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.716,
+   "colors": [
+    "#474729",
+    "#676736",
+    "#978837",
+    "#766a66",
+    "#b8a545"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_tall#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_rock_spire",
+   "kind": "prop",
+   "name": "Rock Spire",
+   "tags": [
+    "rock",
+    "spire",
+    "mountain",
+    "tall",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "scenery",
+    "jagged"
+   ],
+   "desc": "A tall jagged rock spire, a tall prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_rock_spire.webp",
+   "w": 215,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 512,
+      "px": 108,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.528,
+   "colors": [
+    "#696369",
+    "#d7b897",
+    "#4a4548",
+    "#988578",
+    "#988737"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_tall#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_cairn_tower",
+   "kind": "prop",
+   "name": "Cairn Tower",
+   "tags": [
+    "cairn",
+    "tower",
+    "mountain",
+    "tall",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "scenery",
+    "stacked",
+    "stone"
+   ],
+   "desc": "A tall stacked stone cairn, a tall prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_cairn_tower.webp",
+   "w": 258,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 258,
+      "h": 512,
+      "px": 129,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.686,
+   "colors": [
+    "#665b57",
+    "#877568",
+    "#c8a987",
+    "#e5c9a7",
+    "#382819"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_tall#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_prayer_flags",
+   "kind": "prop",
+   "name": "Prayer Flags",
+   "tags": [
+    "prayer",
+    "flags",
+    "mountain",
+    "hanging",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "ceiling",
+    "string",
+    "colourful"
+   ],
+   "desc": "A string of colourful flags, a hanging prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_prayer_flags.webp",
+   "w": 147,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 147,
+      "h": 512,
+      "px": 74,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.67,
+   "colors": [
+    "#b65a43",
+    "#576b86",
+    "#d69839",
+    "#583619",
+    "#da7754"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_tall#0",
+    "batch": "biome:mountain"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:51:23.249Z"
+}

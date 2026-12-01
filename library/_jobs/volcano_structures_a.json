@@ -1,0 +1,130 @@
+{
+ "job": "volcano_structures_a",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_volcano_forge",
+   "kind": "prop",
+   "name": "Forge",
+   "tags": [
+    "forge",
+    "volcano",
+    "structure",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "building",
+    "landmark",
+    "large",
+    "stone"
+   ],
+   "desc": "A stone forge with fire, a structure prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_forge.webp",
+   "w": 566,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 566,
+      "h": 768,
+      "px": 283,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.977,
+   "colors": [
+    "#583a36",
+    "#875948",
+    "#38180c",
+    "#a77459",
+    "#f7680a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_structures_a#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_fire_temple",
+   "kind": "prop",
+   "name": "Fire Temple",
+   "tags": [
+    "fire",
+    "temple",
+    "volcano",
+    "structure",
+    "lava",
+    "ash",
+    "dangerous",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A small fire temple, a structure prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_fire_temple.webp",
+   "w": 586,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 586,
+      "h": 768,
+      "px": 293,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.977,
+   "colors": [
+    "#573a36",
+    "#875947",
+    "#a73724",
+    "#472518",
+    "#d57a28"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_structures_a#0",
+    "batch": "biome:volcano"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:03.909Z"
+}

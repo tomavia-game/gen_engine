@@ -1,0 +1,525 @@
+{
+ "job": "crystal_cave_clutter",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crystal_cave_crystal_lamp",
+   "kind": "prop",
+   "name": "Crystal Lamp",
+   "tags": [
+    "crystal",
+    "lamp",
+    "crystal cave",
+    "light",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "stand"
+   ],
+   "desc": "A glowing crystal on a stand, a light prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_lamp.webp",
+   "w": 227,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 312,
+      "px": 114,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.308,
+   "colors": [
+    "#462827",
+    "#685569",
+    "#a9745a",
+    "#f7a7c9",
+    "#fbd6c7"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#c9a0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_glowing_geode",
+   "kind": "prop",
+   "name": "Glowing Geode",
+   "tags": [
+    "glowing",
+    "geode",
+    "crystal cave",
+    "light",
+    "crystal",
+    "cave",
+    "magic",
+    "wondrous"
+   ],
+   "desc": "A glowing geode, a light prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_glowing_geode.webp",
+   "w": 309,
+   "h": 270,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 309,
+      "h": 270,
+      "px": 155,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 248,
+   "hueShare": 0.278,
+   "colors": [
+    "#765777",
+    "#483788",
+    "#bb95c8",
+    "#472829",
+    "#d6b8d7"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#7fe0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_light_orb",
+   "kind": "prop",
+   "name": "Light Orb",
+   "tags": [
+    "light",
+    "orb",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "floating",
+    "pedestal"
+   ],
+   "desc": "A floating light orb on a pedestal, a light prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_light_orb.webp",
+   "w": 220,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 316,
+      "px": 110,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.353,
+   "colors": [
+    "#98a7d6",
+    "#472a26",
+    "#866a77",
+    "#a97659",
+    "#d8a777"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#fff0a0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_crate",
+   "kind": "prop",
+   "name": "Crystal Crate",
+   "tags": [
+    "crystal",
+    "crate",
+    "crystal cave",
+    "container",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "breakable",
+    "shards"
+   ],
+   "desc": "A crate with crystal shards, a container prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_crate.webp",
+   "w": 271,
+   "h": 296,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 296,
+      "px": 136,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.649,
+   "colors": [
+    "#b7795a",
+    "#875648",
+    "#482926",
+    "#8a7784",
+    "#d59769"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_jar",
+   "kind": "prop",
+   "name": "Jar",
+   "tags": [
+    "jar",
+    "crystal cave",
+    "container",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "breakable",
+    "dust"
+   ],
+   "desc": "A jar of glowing dust, a container prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_jar.webp",
+   "w": 235,
+   "h": 272,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 235,
+      "h": 272,
+      "px": 118,
+      "py": 272
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.289,
+   "colors": [
+    "#8878b9",
+    "#472a27",
+    "#a86745",
+    "#f5b8d9",
+    "#e8a567"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_chest",
+   "kind": "prop",
+   "name": "Chest",
+   "tags": [
+    "chest",
+    "crystal cave",
+    "container",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "breakable",
+    "gems"
+   ],
+   "desc": "A small chest with gems, a container prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_chest.webp",
+   "w": 279,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 279,
+      "h": 266,
+      "px": 140,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.507,
+   "colors": [
+    "#583549",
+    "#b67a59",
+    "#885848",
+    "#eab577",
+    "#8a6587"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_rune_stone",
+   "kind": "prop",
+   "name": "Rune Stone",
+   "tags": [
+    "rune",
+    "stone",
+    "crystal cave",
+    "sign",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "marker",
+    "carved"
+   ],
+   "desc": "A carved rune stone, a sign prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_rune_stone.webp",
+   "w": 291,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 291,
+      "h": 319,
+      "px": 146,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 224,
+   "hueShare": 0.305,
+   "colors": [
+    "#676689",
+    "#7785a9",
+    "#a788a6",
+    "#584b68",
+    "#c8f5fb"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_marker",
+   "kind": "prop",
+   "name": "Crystal Marker",
+   "tags": [
+    "crystal",
+    "marker",
+    "crystal cave",
+    "sign",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "post"
+   ],
+   "desc": "A crystal post marker, a sign prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_marker.webp",
+   "w": 186,
+   "h": 347,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 347,
+      "px": 93,
+      "py": 347
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.403,
+   "colors": [
+    "#472827",
+    "#96699a",
+    "#795856",
+    "#a77966",
+    "#78b8d7"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_glowing_vines",
+   "kind": "prop",
+   "name": "Glowing Vines",
+   "tags": [
+    "glowing",
+    "vines",
+    "crystal cave",
+    "hanging",
+    "crystal",
+    "cave",
+    "magic",
+    "wondrous",
+    "ceiling",
+    "beads"
+   ],
+   "desc": "Hanging vines with glowing beads, a hanging prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_glowing_vines.webp",
+   "w": 330,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 330,
+      "h": 325,
+      "px": 165,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 185,
+   "hueShare": 0.116,
+   "colors": [
+    "#768878",
+    "#47473a",
+    "#576967",
+    "#98a587",
+    "#ba95a8"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_clutter#0",
+    "batch": "biome:crystal_cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:52:24.487Z"
+}

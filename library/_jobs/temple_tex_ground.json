@@ -1,0 +1,70 @@
+{
+ "job": "temple_tex_ground",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_temple_ground",
+   "kind": "texture",
+   "name": "Temple Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "temple",
+    "sacred",
+    "golden",
+    "stone",
+    "carved",
+    "sandstone",
+    "foundation",
+    "blocks",
+    "side view",
+    "solemn"
+   ],
+   "desc": "Seamless ground texture for temple: carved sandstone foundation blocks.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "texture/temple/tex_temple_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 1,
+   "colors": [
+    "#c88847",
+    "#e4a559",
+    "#a66c38",
+    "#f3c279",
+    "#784c28"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "temple_tex_ground#0",
+    "batch": "biome:temple"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:54:25.029Z"
+}

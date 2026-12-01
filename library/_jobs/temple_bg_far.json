@@ -1,0 +1,67 @@
+{
+ "job": "temple_bg_far",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_temple_far",
+   "kind": "backdrop",
+   "name": "Temple Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "temple",
+    "sacred",
+    "golden",
+    "stone",
+    "distant",
+    "spires",
+    "domes",
+    "silhouette",
+    "solemn"
+   ],
+   "desc": "Far parallax layer for temple: distant temple spires and domes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "backdrop/temple/bg_temple_far.webp",
+   "w": 1536,
+   "h": 476,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 476,
+      "px": 768,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 169,
+   "hueShare": 0.403,
+   "colors": [
+    "#668b87",
+    "#a6b8a8",
+    "#8aa28d",
+    "#d1cbac"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_bg_far#0",
+    "batch": "biome:temple"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:54:48.057Z"
+}

@@ -1,0 +1,68 @@
+{
+ "job": "temple_bg_near",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_temple_near",
+   "kind": "backdrop",
+   "name": "Temple Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "temple",
+    "sacred",
+    "golden",
+    "stone",
+    "pillars",
+    "banners",
+    "lanterns",
+    "silhouette",
+    "solemn"
+   ],
+   "desc": "Near parallax layer for temple: pillars, banners and lanterns.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "backdrop/temple/bg_temple_near.webp",
+   "w": 1536,
+   "h": 946,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 946,
+      "px": 768,
+      "py": 946
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.325,
+   "colors": [
+    "#575748",
+    "#293736",
+    "#867857",
+    "#784437",
+    "#b79967"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_bg_near#0",
+    "batch": "biome:temple"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:54:57.224Z"
+}

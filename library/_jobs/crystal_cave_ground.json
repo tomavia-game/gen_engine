@@ -1,0 +1,528 @@
+{
+ "job": "crystal_cave_ground",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crystal_cave_crystal_cluster",
+   "kind": "prop",
+   "name": "Crystal Cluster",
+   "tags": [
+    "crystal",
+    "cluster",
+    "crystal cave",
+    "bush",
+    "cave",
+    "glowing",
+    "magic",
+    "pink",
+    "wondrous",
+    "foliage",
+    "crystals"
+   ],
+   "desc": "A cluster of pink crystals, a bush prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_cluster.webp",
+   "w": 286,
+   "h": 306,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 286,
+      "h": 306,
+      "px": 143,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 337,
+   "hueShare": 0.722,
+   "colors": [
+    "#f9b7c8",
+    "#b85787",
+    "#fde8e7",
+    "#886668",
+    "#e77798"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_glowing_ferns",
+   "kind": "prop",
+   "name": "Glowing Ferns",
+   "tags": [
+    "glowing",
+    "ferns",
+    "crystal cave",
+    "bush",
+    "crystal",
+    "cave",
+    "magic",
+    "blue",
+    "wondrous",
+    "foliage"
+   ],
+   "desc": "Glowing blue ferns, a bush prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_glowing_ferns.webp",
+   "w": 331,
+   "h": 284,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 331,
+      "h": 284,
+      "px": 166,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 194,
+   "hueShare": 0.549,
+   "colors": [
+    "#47362a",
+    "#394968",
+    "#676569",
+    "#58d8e8",
+    "#476797"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_geode",
+   "kind": "prop",
+   "name": "Geode",
+   "tags": [
+    "geode",
+    "crystal cave",
+    "bush",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "foliage",
+    "split",
+    "open"
+   ],
+   "desc": "A split open geode, a bush prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_geode.webp",
+   "w": 329,
+   "h": 231,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 329,
+      "h": 231,
+      "px": 165,
+      "py": 231
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 293,
+   "hueShare": 0.32,
+   "colors": [
+    "#685558",
+    "#4c3327",
+    "#774987",
+    "#b998b7",
+    "#e8c7d8"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_boulder",
+   "kind": "prop",
+   "name": "Crystal Boulder",
+   "tags": [
+    "crystal",
+    "boulder",
+    "crystal cave",
+    "rock",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "obstacle",
+    "solid",
+    "studded",
+    "crystals"
+   ],
+   "desc": "A boulder studded with crystals, a rock prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_boulder.webp",
+   "w": 296,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 296,
+      "h": 295,
+      "px": 148,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.277,
+   "colors": [
+    "#685559",
+    "#d7b9a7",
+    "#957b77",
+    "#4a3428",
+    "#b69788"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_quartz_rock",
+   "kind": "prop",
+   "name": "Quartz Rock",
+   "tags": [
+    "quartz",
+    "rock",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "white",
+    "wondrous",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A white quartz rock, a rock prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_quartz_rock.webp",
+   "w": 280,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 295,
+      "px": 140,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.33,
+   "colors": [
+    "#e9d5c9",
+    "#c9b9b6",
+    "#fdfaf6",
+    "#553a29",
+    "#967868"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_geode_rock",
+   "kind": "prop",
+   "name": "Geode Rock",
+   "tags": [
+    "geode",
+    "rock",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A big geode rock, a rock prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_geode_rock.webp",
+   "w": 349,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 349,
+      "h": 288,
+      "px": 175,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 293,
+   "hueShare": 0.368,
+   "colors": [
+    "#695459",
+    "#492b56",
+    "#4b3327",
+    "#784687",
+    "#a887a8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_shards",
+   "kind": "prop",
+   "name": "Crystal Shards",
+   "tags": [
+    "crystal",
+    "shards",
+    "crystal cave",
+    "small",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "detail",
+    "ground"
+   ],
+   "desc": "Small crystal shards, a small prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_shards.webp",
+   "w": 264,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 189,
+      "px": 132,
+      "py": 189
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 264,
+   "hueShare": 0.475,
+   "colors": [
+    "#4b3329",
+    "#9876b9",
+    "#b8a9e7",
+    "#f9f8fa",
+    "#785aa6"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_glowing_pebbles",
+   "kind": "prop",
+   "name": "Glowing Pebbles",
+   "tags": [
+    "glowing",
+    "pebbles",
+    "crystal cave",
+    "small",
+    "crystal",
+    "cave",
+    "magic",
+    "wondrous",
+    "detail",
+    "ground"
+   ],
+   "desc": "Glowing pebbles, a small prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_glowing_pebbles.webp",
+   "w": 289,
+   "h": 163,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 163,
+      "px": 145,
+      "py": 163
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 203,
+   "hueShare": 0.43,
+   "colors": [
+    "#483429",
+    "#9967b7",
+    "#6877a7",
+    "#5998c7",
+    "#48b8e6"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_tiny_crystals",
+   "kind": "prop",
+   "name": "Tiny Crystals",
+   "tags": [
+    "tiny",
+    "crystals",
+    "crystal cave",
+    "small",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "detail",
+    "ground"
+   ],
+   "desc": "Tiny crystals, a small prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_tiny_crystals.webp",
+   "w": 225,
+   "h": 129,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 225,
+      "h": 129,
+      "px": 113,
+      "py": 129
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 293,
+   "hueShare": 0.317,
+   "colors": [
+    "#4b3328",
+    "#a56bb7",
+    "#c688c9",
+    "#654748",
+    "#e6a7d8"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_ground#0",
+    "batch": "biome:crystal_cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:52:18.102Z"
+}

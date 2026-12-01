@@ -1,0 +1,65 @@
+{
+ "job": "crypt_bg_far",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_crypt_far",
+   "kind": "backdrop",
+   "name": "Crypt Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "crypt",
+    "tomb",
+    "undead",
+    "spooky",
+    "distant",
+    "arches",
+    "silhouette",
+    "eerie"
+   ],
+   "desc": "Far parallax layer for crypt: distant crypt arches.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "backdrop/crypt/bg_crypt_far.webp",
+   "w": 1536,
+   "h": 462,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 462,
+      "px": 768,
+      "py": 462
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 163,
+   "hueShare": 0.18,
+   "colors": [
+    "#88a397",
+    "#68857d",
+    "#a8bdb1"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_bg_far#0",
+    "batch": "biome:crypt"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:57:00.026Z"
+}

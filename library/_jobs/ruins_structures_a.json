@@ -1,0 +1,134 @@
+{
+ "job": "ruins_structures_a",
+ "group": "biome:ruins",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_ruins_ruined_arch",
+   "kind": "prop",
+   "name": "Ruined Arch",
+   "tags": [
+    "ruined",
+    "arch",
+    "ruins",
+    "structure",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "building",
+    "landmark",
+    "large",
+    "ivy"
+   ],
+   "desc": "A ruined stone arch with ivy, a structure prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ruined_arch.webp",
+   "w": 703,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 703,
+      "h": 768,
+      "px": 352,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.806,
+   "colors": [
+    "#d8b588",
+    "#a88767",
+    "#876748",
+    "#654c37",
+    "#573617"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_structures_a#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_temple_facade",
+   "kind": "prop",
+   "name": "Temple Facade",
+   "tags": [
+    "temple",
+    "facade",
+    "ruins",
+    "structure",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "building",
+    "landmark",
+    "large",
+    "broken",
+    "columns"
+   ],
+   "desc": "A broken temple facade with four columns, a structure prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_temple_facade.webp",
+   "w": 719,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 719,
+      "h": 768,
+      "px": 360,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.87,
+   "colors": [
+    "#dab588",
+    "#f5d7a8",
+    "#c69a68",
+    "#977758",
+    "#482609"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_structures_a#0",
+    "batch": "biome:ruins"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:54:57.908Z"
+}

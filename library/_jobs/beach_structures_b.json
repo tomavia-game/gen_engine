@@ -1,0 +1,134 @@
+{
+ "job": "beach_structures_b",
+ "group": "biome:beach",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_beach_fishing_shack",
+   "kind": "prop",
+   "name": "Fishing Shack",
+   "tags": [
+    "fishing",
+    "shack",
+    "beach",
+    "structure",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "building",
+    "landmark",
+    "large",
+    "wooden",
+    "stilts"
+   ],
+   "desc": "A wooden fishing shack on stilts, a structure prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_fishing_shack.webp",
+   "w": 600,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 768,
+      "px": 300,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.901,
+   "colors": [
+    "#774928",
+    "#482a15",
+    "#b77a45",
+    "#d5985a",
+    "#e8b578"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_structures_b#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_wrecked_boat",
+   "kind": "prop",
+   "name": "Wrecked Boat",
+   "tags": [
+    "wrecked",
+    "boat",
+    "beach",
+    "structure",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "building",
+    "landmark",
+    "large",
+    "rowing"
+   ],
+   "desc": "A wrecked rowing boat, a structure prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_wrecked_boat.webp",
+   "w": 759,
+   "h": 691,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 759,
+      "h": 691,
+      "px": 380,
+      "py": 691
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.87,
+   "colors": [
+    "#976947",
+    "#472916",
+    "#d7a778",
+    "#f6c579",
+    "#684529"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_structures_b#0",
+    "batch": "biome:beach"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:56.381Z"
+}

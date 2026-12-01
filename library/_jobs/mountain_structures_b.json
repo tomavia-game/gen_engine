@@ -1,0 +1,133 @@
+{
+ "job": "mountain_structures_b",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_mountain_monastery_gate",
+   "kind": "prop",
+   "name": "Monastery Gate",
+   "tags": [
+    "monastery",
+    "gate",
+    "mountain",
+    "structure",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A small mountain gate, a structure prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_monastery_gate.webp",
+   "w": 627,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 627,
+      "h": 768,
+      "px": 314,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.742,
+   "colors": [
+    "#977767",
+    "#c79978",
+    "#482817",
+    "#775849",
+    "#e7b788"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_structures_b#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_mine_entrance",
+   "kind": "prop",
+   "name": "Mine Entrance",
+   "tags": [
+    "mine",
+    "entrance",
+    "mountain",
+    "structure",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "building",
+    "landmark",
+    "large",
+    "timber",
+    "framed"
+   ],
+   "desc": "A timber-framed mine entrance, a structure prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_mine_entrance.webp",
+   "w": 671,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 671,
+      "h": 768,
+      "px": 336,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.816,
+   "colors": [
+    "#573726",
+    "#b97647",
+    "#876858",
+    "#784c34",
+    "#a78777"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_structures_b#0",
+    "batch": "biome:mountain"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:51:59.395Z"
+}

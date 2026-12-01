@@ -1,0 +1,68 @@
+{
+ "job": "city_tex_wall",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_city_wall",
+   "kind": "texture",
+   "name": "City Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "city",
+    "urban",
+    "street",
+    "town",
+    "red",
+    "brick",
+    "side view",
+    "bustling"
+   ],
+   "desc": "Seamless wall texture for city: red brick city wall.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 1,
+   "colors": [
+    "#b74a38",
+    "#d96448",
+    "#c98767",
+    "#894637",
+    "#a96b53"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "city_tex_wall#0",
+    "batch": "biome:city"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:57:13.828Z"
+}

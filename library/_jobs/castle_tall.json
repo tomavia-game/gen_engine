@@ -1,0 +1,246 @@
+{
+ "job": "castle_tall",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_castle_castle_pillar",
+   "kind": "prop",
+   "name": "Castle Pillar",
+   "tags": [
+    "castle",
+    "pillar",
+    "tall",
+    "medieval",
+    "stone",
+    "royal",
+    "grey",
+    "stately",
+    "scenery"
+   ],
+   "desc": "A tall grey stone pillar with a carved capital, a tall prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_castle_pillar.webp",
+   "w": 156,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 512,
+      "px": 78,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.866,
+   "colors": [
+    "#d7b897",
+    "#897469",
+    "#b7967a",
+    "#695a57",
+    "#462a16"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_tall#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_armour_stand",
+   "kind": "prop",
+   "name": "Armour Stand",
+   "tags": [
+    "armour",
+    "stand",
+    "castle",
+    "tall",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "scenery",
+    "suit",
+    "plate"
+   ],
+   "desc": "A full suit of plate armour on a stand holding a halberd, a tall prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_armour_stand.webp",
+   "w": 199,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 199,
+      "h": 512,
+      "px": 100,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.942,
+   "colors": [
+    "#472a15",
+    "#695449",
+    "#977a66",
+    "#965b35",
+    "#b69679"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_tall#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_banner_pole",
+   "kind": "prop",
+   "name": "Banner Pole",
+   "tags": [
+    "banner",
+    "pole",
+    "castle",
+    "tall",
+    "medieval",
+    "stone",
+    "royal",
+    "red",
+    "stately",
+    "scenery",
+    "long"
+   ],
+   "desc": "A tall pole with a long red pennant, a tall prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_banner_pole.webp",
+   "w": 202,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 512,
+      "px": 101,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.974,
+   "colors": [
+    "#47250a",
+    "#a63726",
+    "#76462b",
+    "#b97527",
+    "#985b34"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_tall#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_royal_banner",
+   "kind": "prop",
+   "name": "Royal Banner",
+   "tags": [
+    "royal",
+    "banner",
+    "castle",
+    "hanging",
+    "medieval",
+    "stone",
+    "red",
+    "gold",
+    "stately",
+    "ceiling",
+    "long"
+   ],
+   "desc": "A long red royal banner with a gold lion crest, a hanging prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_royal_banner.webp",
+   "w": 194,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 194,
+      "h": 512,
+      "px": 97,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 11,
+   "hueShare": 0.747,
+   "colors": [
+    "#a73524",
+    "#79241a",
+    "#c57a29",
+    "#e9a747",
+    "#492407"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_tall#0",
+    "batch": "biome:castle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:55:05.697Z"
+}

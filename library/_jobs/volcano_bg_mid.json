@@ -1,0 +1,68 @@
+{
+ "job": "volcano_bg_mid",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_volcano_mid",
+   "kind": "backdrop",
+   "name": "Volcano Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "jagged",
+    "volcanic",
+    "ridges",
+    "silhouette",
+    "dangerous"
+   ],
+   "desc": "Mid parallax layer for volcano: jagged volcanic ridges.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "backdrop/volcano/bg_volcano_mid.webp",
+   "w": 1536,
+   "h": 594,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 594,
+      "px": 768,
+      "py": 594
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 345,
+   "hueShare": 0.924,
+   "colors": [
+    "#573a43",
+    "#865856",
+    "#b75948",
+    "#c78465",
+    "#e4744d"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_bg_mid#0",
+    "batch": "biome:volcano"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:13.265Z"
+}

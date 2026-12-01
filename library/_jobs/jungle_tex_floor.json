@@ -1,0 +1,69 @@
+{
+ "job": "jungle_tex_floor",
+ "group": "biome:jungle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_jungle_floor",
+   "kind": "texture",
+   "name": "Jungle Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "jungle",
+    "tropical",
+    "lush",
+    "green",
+    "leaves",
+    "moss",
+    "ferns",
+    "top view",
+    "wild"
+   ],
+   "desc": "Seamless floor texture for jungle: jungle floor of leaves, moss and small ferns.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "texture/jungle/tex_jungle_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 73,
+   "hueShare": 0.87,
+   "colors": [
+    "#57672a",
+    "#778836",
+    "#97a63a",
+    "#3a4927",
+    "#a57b46"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "jungle_tex_floor#0",
+    "batch": "biome:jungle"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:48:21.052Z"
+}

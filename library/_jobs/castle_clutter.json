@@ -1,0 +1,535 @@
+{
+ "job": "castle_clutter",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_castle_wall_torch",
+   "kind": "prop",
+   "name": "Wall Torch",
+   "tags": [
+    "wall",
+    "torch",
+    "castle",
+    "light",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "glowing",
+    "burning",
+    "iron",
+    "sconce"
+   ],
+   "desc": "A burning torch in an iron sconce, a light prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_wall_torch.webp",
+   "w": 151,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 151,
+      "h": 321,
+      "px": 76,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.92,
+   "colors": [
+    "#674838",
+    "#392b26",
+    "#f6780a",
+    "#fca60a",
+    "#e5490b"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffc070"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_candelabra",
+   "kind": "prop",
+   "name": "Candelabra",
+   "tags": [
+    "candelabra",
+    "castle",
+    "light",
+    "medieval",
+    "stone",
+    "royal",
+    "gold",
+    "stately",
+    "glowing",
+    "tall",
+    "golden"
+   ],
+   "desc": "A tall golden candelabra, a light prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_candelabra.webp",
+   "w": 217,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 217,
+      "h": 330,
+      "px": 109,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.996,
+   "colors": [
+    "#582708",
+    "#88450b",
+    "#b7680a",
+    "#fbd996",
+    "#d68915"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffc070"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_iron_brazier",
+   "kind": "prop",
+   "name": "Iron Brazier",
+   "tags": [
+    "iron",
+    "brazier",
+    "castle",
+    "light",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "glowing",
+    "burning",
+    "stand"
+   ],
+   "desc": "A burning iron brazier on a stand, a light prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_iron_brazier.webp",
+   "w": 212,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 212,
+      "h": 324,
+      "px": 106,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.933,
+   "colors": [
+    "#48342a",
+    "#ea5707",
+    "#79533c",
+    "#fb9808",
+    "#37190d"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffc070"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_weapon_rack",
+   "kind": "prop",
+   "name": "Weapon Rack",
+   "tags": [
+    "weapon",
+    "rack",
+    "castle",
+    "container",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "breakable",
+    "wooden",
+    "spears",
+    "shield"
+   ],
+   "desc": "A wooden rack with spears and a shield, a container prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_weapon_rack.webp",
+   "w": 273,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 273,
+      "h": 312,
+      "px": 137,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.854,
+   "colors": [
+    "#a7582b",
+    "#67351b",
+    "#c8753a",
+    "#39190b",
+    "#86776a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_wine_barrel",
+   "kind": "prop",
+   "name": "Wine Barrel",
+   "tags": [
+    "wine",
+    "barrel",
+    "castle",
+    "container",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "breakable",
+    "cradle"
+   ],
+   "desc": "A wine barrel on a cradle, a container prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_wine_barrel.webp",
+   "w": 264,
+   "h": 294,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 294,
+      "px": 132,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.99,
+   "colors": [
+    "#b96933",
+    "#884724",
+    "#482717",
+    "#785845",
+    "#d58846"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_royal_chest",
+   "kind": "prop",
+   "name": "Royal Chest",
+   "tags": [
+    "royal",
+    "chest",
+    "castle",
+    "container",
+    "medieval",
+    "stone",
+    "red",
+    "gold",
+    "stately",
+    "breakable",
+    "treasure"
+   ],
+   "desc": "A red treasure chest with gold trim, a container prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_royal_chest.webp",
+   "w": 292,
+   "h": 235,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 292,
+      "h": 235,
+      "px": 146,
+      "py": 235
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 11,
+   "hueShare": 0.69,
+   "colors": [
+    "#b5362b",
+    "#d78824",
+    "#d75a44",
+    "#b8691b",
+    "#884819"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_heraldic_sign",
+   "kind": "prop",
+   "name": "Heraldic Sign",
+   "tags": [
+    "heraldic",
+    "sign",
+    "castle",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "marker",
+    "hanging"
+   ],
+   "desc": "A hanging heraldic sign, a sign prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_heraldic_sign.webp",
+   "w": 293,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 328,
+      "px": 147,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.709,
+   "colors": [
+    "#44556a",
+    "#563829",
+    "#d58928",
+    "#875b43",
+    "#36190c"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_notice_board",
+   "kind": "prop",
+   "name": "Notice Board",
+   "tags": [
+    "notice",
+    "board",
+    "castle",
+    "sign",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "marker",
+    "wooden",
+    "pinned"
+   ],
+   "desc": "A wooden notice board with pinned papers, a sign prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_notice_board.webp",
+   "w": 292,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 292,
+      "h": 302,
+      "px": 146,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.999,
+   "colors": [
+    "#a8592a",
+    "#f7cb86",
+    "#67351a",
+    "#c67439",
+    "#451d0b"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_iron_chandelier",
+   "kind": "prop",
+   "name": "Iron Chandelier",
+   "tags": [
+    "iron",
+    "chandelier",
+    "castle",
+    "hanging",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "ceiling",
+    "candles"
+   ],
+   "desc": "A hanging iron chandelier with candles, a hanging prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_iron_chandelier.webp",
+   "w": 277,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 277,
+      "h": 320,
+      "px": 139,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.963,
+   "colors": [
+    "#48342a",
+    "#744c35",
+    "#37190c",
+    "#956849",
+    "#fad997"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_clutter#0",
+    "batch": "biome:castle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:55:21.869Z"
+}

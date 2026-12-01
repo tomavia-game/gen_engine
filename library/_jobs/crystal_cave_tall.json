@@ -1,0 +1,244 @@
+{
+ "job": "crystal_cave_tall",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crystal_cave_amethyst_spire",
+   "kind": "prop",
+   "name": "Amethyst Spire",
+   "tags": [
+    "amethyst",
+    "spire",
+    "crystal cave",
+    "tall",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "purple",
+    "wondrous",
+    "scenery"
+   ],
+   "desc": "A tall purple amethyst crystal spire, a tall prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_amethyst_spire.webp",
+   "w": 198,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 512,
+      "px": 99,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 286,
+   "hueShare": 0.699,
+   "colors": [
+    "#874998",
+    "#a65bb7",
+    "#f8a8f4",
+    "#c778d6",
+    "#fdf8fb"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_tall#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_cyan_crystal_pillar",
+   "kind": "prop",
+   "name": "Cyan Crystal Pillar",
+   "tags": [
+    "cyan",
+    "crystal",
+    "pillar",
+    "crystal cave",
+    "tall",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "scenery"
+   ],
+   "desc": "A tall cyan crystal pillar, a tall prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_cyan_crystal_pillar.webp",
+   "w": 196,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 512,
+      "px": 98,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 186,
+   "hueShare": 0.847,
+   "colors": [
+    "#77f8f8",
+    "#27c8d7",
+    "#48e6ea",
+    "#1799b6",
+    "#362a1a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_tall#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_tree",
+   "kind": "prop",
+   "name": "Crystal Tree",
+   "tags": [
+    "crystal",
+    "tree",
+    "crystal cave",
+    "tall",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "scenery",
+    "formation"
+   ],
+   "desc": "A tree-like crystal formation, a tall prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_tree.webp",
+   "w": 282,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 282,
+      "h": 512,
+      "px": 141,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 336,
+   "hueShare": 0.69,
+   "colors": [
+    "#674758",
+    "#b85886",
+    "#46261a",
+    "#97676a",
+    "#f8a8b7"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_tall#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_stalactites",
+   "kind": "prop",
+   "name": "Crystal Stalactites",
+   "tags": [
+    "crystal",
+    "stalactites",
+    "crystal cave",
+    "hanging",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "ceiling"
+   ],
+   "desc": "Hanging crystal stalactites, a hanging prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_stalactites.webp",
+   "w": 288,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 512,
+      "px": 144,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.798,
+   "colors": [
+    "#573738",
+    "#874939",
+    "#c79688",
+    "#e88736",
+    "#a77a76"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_tall#0",
+    "batch": "biome:crystal_cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:51:56.099Z"
+}

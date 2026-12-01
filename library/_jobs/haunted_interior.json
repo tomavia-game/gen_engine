@@ -1,0 +1,355 @@
+{
+ "job": "haunted_interior",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_cracked_portrait",
+   "kind": "prop",
+   "name": "Cracked Portrait",
+   "tags": [
+    "cracked",
+    "portrait",
+    "haunted",
+    "wall",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "wall decoration",
+    "interior",
+    "old",
+    "frame"
+   ],
+   "desc": "A cracked old portrait frame of a grumpy man, a wall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_cracked_portrait.webp",
+   "w": 387,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 387,
+      "h": 512,
+      "px": 194,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.969,
+   "colors": [
+    "#574836",
+    "#372719",
+    "#885827",
+    "#76664a",
+    "#b77729"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_interior#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_boarded_window",
+   "kind": "prop",
+   "name": "Boarded Window",
+   "tags": [
+    "boarded",
+    "window",
+    "haunted",
+    "wall",
+    "spooky",
+    "ghost",
+    "night",
+    "glowing",
+    "creepy",
+    "wall decoration",
+    "interior",
+    "eyes"
+   ],
+   "desc": "A boarded-up window with glowing eyes behind, a wall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_boarded_window.webp",
+   "w": 368,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 368,
+      "h": 512,
+      "px": 184,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.844,
+   "colors": [
+    "#251916",
+    "#573727",
+    "#99754a",
+    "#b89777",
+    "#785738"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_interior#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_rocking_chair",
+   "kind": "prop",
+   "name": "Rocking Chair",
+   "tags": [
+    "rocking",
+    "chair",
+    "haunted",
+    "furniture",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "interior",
+    "old",
+    "dusty"
+   ],
+   "desc": "An old dusty rocking chair, a furniture prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_rocking_chair.webp",
+   "w": 412,
+   "h": 508,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 412,
+      "h": 508,
+      "px": 206,
+      "py": 508
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.989,
+   "colors": [
+    "#664838",
+    "#462917",
+    "#896548",
+    "#a88569",
+    "#c8a588"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_interior#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_dusty_table",
+   "kind": "prop",
+   "name": "Dusty Table",
+   "tags": [
+    "dusty",
+    "table",
+    "haunted",
+    "furniture",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "interior",
+    "candle",
+    "cobweb"
+   ],
+   "desc": "A dusty table with a candle and cobweb, a furniture prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_dusty_table.webp",
+   "w": 461,
+   "h": 459,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 461,
+      "h": 459,
+      "px": 231,
+      "py": 459
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.979,
+   "colors": [
+    "#573828",
+    "#875839",
+    "#371b0c",
+    "#997657",
+    "#c7a988"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_interior#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_murky_pond",
+   "kind": "prop",
+   "name": "Murky Pond",
+   "tags": [
+    "murky",
+    "pond",
+    "haunted",
+    "water",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "shore",
+    "edge",
+    "dead"
+   ],
+   "desc": "A murky pond edge with a dead branch, a water prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_murky_pond.webp",
+   "w": 498,
+   "h": 428,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 498,
+      "h": 428,
+      "px": 249,
+      "py": 428
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.64,
+   "colors": [
+    "#4a5546",
+    "#363828",
+    "#664829",
+    "#766855",
+    "#887729"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_interior#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_dead_reeds",
+   "kind": "prop",
+   "name": "Dead Reeds",
+   "tags": [
+    "dead",
+    "reeds",
+    "haunted",
+    "water",
+    "spooky",
+    "ghost",
+    "night",
+    "grey",
+    "creepy",
+    "shore",
+    "dry"
+   ],
+   "desc": "Dry grey dead reeds, a water prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_dead_reeds.webp",
+   "w": 449,
+   "h": 405,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 449,
+      "h": 405,
+      "px": 225,
+      "py": 405
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.983,
+   "colors": [
+    "#584637",
+    "#796755",
+    "#a68969",
+    "#c6a986",
+    "#392d24"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_interior#0",
+    "batch": "biome:haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:56:59.837Z"
+}

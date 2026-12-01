@@ -1,0 +1,135 @@
+{
+ "job": "haunted_structures_a",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_haunted_house",
+   "kind": "prop",
+   "name": "Haunted House",
+   "tags": [
+    "haunted",
+    "house",
+    "structure",
+    "spooky",
+    "ghost",
+    "night",
+    "glowing",
+    "creepy",
+    "building",
+    "landmark",
+    "large",
+    "crooked",
+    "mansion"
+   ],
+   "desc": "A crooked haunted mansion with glowing windows, a structure prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_haunted_house.webp",
+   "w": 609,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 609,
+      "h": 768,
+      "px": 305,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.682,
+   "colors": [
+    "#28140a",
+    "#483737",
+    "#775748",
+    "#977767",
+    "#c69977"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_structures_a#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_crooked_gate",
+   "kind": "prop",
+   "name": "Crooked Gate",
+   "tags": [
+    "crooked",
+    "gate",
+    "haunted",
+    "structure",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "building",
+    "landmark",
+    "large",
+    "iron",
+    "cemetery"
+   ],
+   "desc": "A crooked iron cemetery gate, a structure prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_crooked_gate.webp",
+   "w": 645,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 645,
+      "h": 768,
+      "px": 323,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.87,
+   "colors": [
+    "#2a1408",
+    "#594438",
+    "#a88668",
+    "#876a57",
+    "#967925"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_structures_a#0",
+    "batch": "biome:haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:56:55.502Z"
+}

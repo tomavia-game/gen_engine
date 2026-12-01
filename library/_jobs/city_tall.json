@@ -1,0 +1,242 @@
+{
+ "job": "city_tall",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_city_street_lamp",
+   "kind": "prop",
+   "name": "Street Lamp",
+   "tags": [
+    "street",
+    "lamp",
+    "city",
+    "tall",
+    "urban",
+    "town",
+    "bustling",
+    "scenery",
+    "iron"
+   ],
+   "desc": "A tall iron street lamp, a tall prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_street_lamp.webp",
+   "w": 110,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 512,
+      "px": 55,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.855,
+   "colors": [
+    "#452916",
+    "#574a45",
+    "#766559",
+    "#f8c877",
+    "#988676"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_tall#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_clock_post",
+   "kind": "prop",
+   "name": "Clock Post",
+   "tags": [
+    "clock",
+    "post",
+    "city",
+    "tall",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "scenery"
+   ],
+   "desc": "A tall street clock on a post, a tall prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_clock_post.webp",
+   "w": 147,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 147,
+      "h": 512,
+      "px": 74,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.937,
+   "colors": [
+    "#f2d4aa",
+    "#68544a",
+    "#462916",
+    "#885629",
+    "#897566"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_tall#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_city_tree",
+   "kind": "prop",
+   "name": "City Tree",
+   "tags": [
+    "city",
+    "tree",
+    "tall",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "scenery",
+    "iron",
+    "grate"
+   ],
+   "desc": "A city tree in an iron grate, a tall prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_city_tree.webp",
+   "w": 267,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 267,
+      "h": 512,
+      "px": 134,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.558,
+   "colors": [
+    "#586636",
+    "#39462a",
+    "#878936",
+    "#684426",
+    "#b5a83b"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_tall#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_hanging_shop_sign",
+   "kind": "prop",
+   "name": "Hanging Shop Sign",
+   "tags": [
+    "hanging",
+    "shop",
+    "sign",
+    "city",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "ceiling",
+    "key"
+   ],
+   "desc": "A hanging shop sign with a key shape, a hanging prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_hanging_shop_sign.webp",
+   "w": 302,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 512,
+      "px": 151,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.972,
+   "colors": [
+    "#874634",
+    "#381b0b",
+    "#473a35",
+    "#b87838",
+    "#d89748"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_tall#0",
+    "batch": "biome:city"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:57:20.369Z"
+}

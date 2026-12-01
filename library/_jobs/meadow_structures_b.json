@@ -1,0 +1,139 @@
+{
+ "job": "meadow_structures_b",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_meadow_shepherd_hut",
+   "kind": "prop",
+   "name": "Shepherd Hut",
+   "tags": [
+    "shepherd",
+    "hut",
+    "meadow",
+    "structure",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "building",
+    "landmark",
+    "large",
+    "wooden",
+    "shepherds",
+    "wheels"
+   ],
+   "desc": "A little wooden shepherd's hut on wheels, a structure prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_shepherd_hut.webp",
+   "w": 621,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 621,
+      "h": 768,
+      "px": 311,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.668,
+   "colors": [
+    "#b65b36",
+    "#472916",
+    "#d9a976",
+    "#575728",
+    "#c68957"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_structures_b#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_beehive_stand",
+   "kind": "prop",
+   "name": "Beehive Stand",
+   "tags": [
+    "beehive",
+    "stand",
+    "meadow",
+    "structure",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "building",
+    "landmark",
+    "large",
+    "tall",
+    "straw",
+    "beehives"
+   ],
+   "desc": "A tall stand with three straw beehives, a structure prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_beehive_stand.webp",
+   "w": 762,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 762,
+      "h": 768,
+      "px": 381,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.711,
+   "colors": [
+    "#e6a957",
+    "#b87737",
+    "#774826",
+    "#f6c777",
+    "#586627"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_structures_b#0",
+    "batch": "biome:meadow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:47:58.269Z"
+}

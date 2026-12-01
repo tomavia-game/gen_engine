@@ -1,0 +1,69 @@
+{
+ "job": "swamp_tex_wall",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_swamp_wall",
+   "kind": "texture",
+   "name": "Swamp Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "swamp",
+    "murky",
+    "bog",
+    "green",
+    "slimy",
+    "mossy",
+    "stone",
+    "side view",
+    "gloomy"
+   ],
+   "desc": "Seamless wall texture for swamp: slimy mossy stone wall.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "texture/swamp/tex_swamp_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 63,
+   "hueShare": 0.987,
+   "colors": [
+    "#484927",
+    "#666738",
+    "#888658",
+    "#838b29",
+    "#a39c76"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "swamp_tex_wall#0",
+    "batch": "biome:swamp"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:49:05.229Z"
+}

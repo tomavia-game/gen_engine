@@ -1,0 +1,65 @@
+{
+ "job": "desert_platform",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_desert",
+   "kind": "texture",
+   "name": "Desert Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "desert",
+    "sand",
+    "dry",
+    "hot",
+    "sandstone",
+    "slab",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for desert: a sandstone slab platform.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "texture/desert/plat_desert.webp",
+   "w": 1024,
+   "h": 105,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 105,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.999,
+   "colors": [
+    "#da8a43",
+    "#f7c878",
+    "#aa5528",
+    "#592408",
+    "#873b18"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_platform#0",
+    "batch": "biome:desert"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:17.904Z"
+}

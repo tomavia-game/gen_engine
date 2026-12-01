@@ -1,0 +1,68 @@
+{
+ "job": "temple_tex_wall",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_temple_wall",
+   "kind": "texture",
+   "name": "Temple Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "temple",
+    "sacred",
+    "golden",
+    "stone",
+    "carved",
+    "warm",
+    "sandstone",
+    "side view",
+    "solemn"
+   ],
+   "desc": "Seamless wall texture for temple: carved warm sandstone temple wall with faint patterns.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "texture/temple/tex_temple_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 1,
+   "colors": [
+    "#e59746",
+    "#c87a37",
+    "#f7b864",
+    "#a45d2b"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "temple_tex_wall#0",
+    "batch": "biome:temple"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:54:26.020Z"
+}

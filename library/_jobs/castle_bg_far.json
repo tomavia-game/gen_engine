@@ -1,0 +1,67 @@
+{
+ "job": "castle_bg_far",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_castle_far",
+   "kind": "backdrop",
+   "name": "Castle Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "castle",
+    "medieval",
+    "stone",
+    "royal",
+    "distant",
+    "towers",
+    "hill",
+    "silhouette",
+    "stately"
+   ],
+   "desc": "Far parallax layer for castle: distant castle towers on a hill.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "backdrop/castle/bg_castle_far.webp",
+   "w": 1536,
+   "h": 475,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 475,
+      "px": 768,
+      "py": 475
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 137,
+   "hueShare": 0.272,
+   "colors": [
+    "#698469",
+    "#8aa498",
+    "#a6bab5",
+    "#919d6d"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_bg_far#0",
+    "batch": "biome:castle"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:55:50.532Z"
+}

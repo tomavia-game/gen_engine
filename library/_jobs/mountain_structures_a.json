@@ -1,0 +1,134 @@
+{
+ "job": "mountain_structures_a",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_mountain_mountain_hut",
+   "kind": "prop",
+   "name": "Mountain Hut",
+   "tags": [
+    "mountain",
+    "hut",
+    "structure",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "building",
+    "landmark",
+    "large",
+    "stone"
+   ],
+   "desc": "A stone mountain hut, a structure prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_mountain_hut.webp",
+   "w": 629,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 629,
+      "h": 768,
+      "px": 315,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.815,
+   "colors": [
+    "#796559",
+    "#b89777",
+    "#583519",
+    "#985826",
+    "#d8b897"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_structures_a#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_rope_bridge_anchor",
+   "kind": "prop",
+   "name": "Rope Bridge Anchor",
+   "tags": [
+    "rope",
+    "bridge",
+    "anchor",
+    "mountain",
+    "structure",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "building",
+    "landmark",
+    "large",
+    "wooden",
+    "posts"
+   ],
+   "desc": "Wooden posts with a rope bridge end, a structure prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_rope_bridge_anchor.webp",
+   "w": 735,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 735,
+      "h": 768,
+      "px": 368,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.839,
+   "colors": [
+    "#d8b896",
+    "#a78a76",
+    "#776866",
+    "#774827",
+    "#b97538"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_structures_a#0",
+    "batch": "biome:mountain"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:52:58.285Z"
+}

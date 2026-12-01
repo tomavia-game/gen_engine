@@ -1,0 +1,70 @@
+{
+ "job": "beach_tex_wall",
+ "group": "biome:beach",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_beach_wall",
+   "kind": "texture",
+   "name": "Beach Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "beach",
+    "coast",
+    "sand",
+    "sunny",
+    "pale",
+    "weathered",
+    "wooden",
+    "planks",
+    "side view",
+    "breezy"
+   ],
+   "desc": "Seamless wall texture for beach: weathered pale wooden planks.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "texture/beach/tex_beach_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 1,
+   "colors": [
+    "#d8ba96",
+    "#b69a7a",
+    "#f2d4aa",
+    "#967d63",
+    "#7a634a"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "beach_tex_wall#0",
+    "batch": "biome:beach"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:24.321Z"
+}

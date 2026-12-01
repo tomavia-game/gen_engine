@@ -1,0 +1,536 @@
+{
+ "job": "haunted_clutter",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_jack_o_lantern",
+   "kind": "prop",
+   "name": "Jack O Lantern",
+   "tags": [
+    "jack",
+    "lantern",
+    "haunted",
+    "light",
+    "spooky",
+    "ghost",
+    "night",
+    "glowing",
+    "creepy",
+    "carved"
+   ],
+   "desc": "A glowing carved jack-o'-lantern, a light prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_jack_o_lantern.webp",
+   "w": 317,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 317,
+      "h": 304,
+      "px": 159,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.802,
+   "colors": [
+    "#973b18",
+    "#c8551b",
+    "#482814",
+    "#eb7627",
+    "#564927"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_ghost_lantern",
+   "kind": "prop",
+   "name": "Ghost Lantern",
+   "tags": [
+    "ghost",
+    "lantern",
+    "haunted",
+    "light",
+    "spooky",
+    "night",
+    "blue",
+    "creepy",
+    "glowing",
+    "iron",
+    "flame"
+   ],
+   "desc": "An iron lantern with a blue flame, a light prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_ghost_lantern.webp",
+   "w": 198,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 319,
+      "px": 99,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.438,
+   "colors": [
+    "#473938",
+    "#261c18",
+    "#685856",
+    "#477988",
+    "#375a66"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_candle_lamp",
+   "kind": "prop",
+   "name": "Candle Lamp",
+   "tags": [
+    "candle",
+    "lamp",
+    "haunted",
+    "light",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "glowing",
+    "crooked",
+    "post"
+   ],
+   "desc": "A crooked candle lamp on a post, a light prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_candle_lamp.webp",
+   "w": 253,
+   "h": 313,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 313,
+      "px": 127,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.943,
+   "colors": [
+    "#482816",
+    "#684835",
+    "#966947",
+    "#b88658",
+    "#d6a977"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_coffin",
+   "kind": "prop",
+   "name": "Coffin",
+   "tags": [
+    "coffin",
+    "haunted",
+    "container",
+    "spooky",
+    "ghost",
+    "night",
+    "dark",
+    "creepy",
+    "breakable",
+    "wooden",
+    "standing"
+   ],
+   "desc": "A dark wooden coffin standing upright, a container prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_coffin.webp",
+   "w": 219,
+   "h": 313,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 313,
+      "px": 110,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 11,
+   "hueShare": 0.952,
+   "colors": [
+    "#583736",
+    "#351c17",
+    "#875647",
+    "#977867",
+    "#b89578"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_old_trunk",
+   "kind": "prop",
+   "name": "Old Trunk",
+   "tags": [
+    "old",
+    "trunk",
+    "haunted",
+    "container",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "breakable",
+    "travel",
+    "straps"
+   ],
+   "desc": "An old travel trunk with straps, a container prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_old_trunk.webp",
+   "w": 313,
+   "h": 247,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 247,
+      "px": 157,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.718,
+   "colors": [
+    "#484844",
+    "#472815",
+    "#874626",
+    "#6a6458",
+    "#a56a37"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_witch_cauldron",
+   "kind": "prop",
+   "name": "Witch Cauldron",
+   "tags": [
+    "witch",
+    "cauldron",
+    "haunted",
+    "container",
+    "spooky",
+    "ghost",
+    "night",
+    "green",
+    "black",
+    "creepy",
+    "breakable",
+    "bubbles"
+   ],
+   "desc": "A black cauldron with green bubbles, a container prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_witch_cauldron.webp",
+   "w": 293,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 304,
+      "px": 147,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.494,
+   "colors": [
+    "#382a28",
+    "#574648",
+    "#786767",
+    "#769827",
+    "#57771c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_keep_out_sign",
+   "kind": "prop",
+   "name": "Keep Out Sign",
+   "tags": [
+    "keep",
+    "out",
+    "sign",
+    "haunted",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "marker",
+    "crooked",
+    "wooden",
+    "warning"
+   ],
+   "desc": "A crooked wooden warning sign with a skull, a sign prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_keep_out_sign.webp",
+   "w": 274,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 274,
+      "h": 325,
+      "px": 137,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.93,
+   "colors": [
+    "#895637",
+    "#472818",
+    "#dab796",
+    "#aa7447",
+    "#c59a78"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_tombstone",
+   "kind": "prop",
+   "name": "Tombstone",
+   "tags": [
+    "tombstone",
+    "haunted",
+    "sign",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "marker",
+    "cracked"
+   ],
+   "desc": "A cracked tombstone, a sign prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_tombstone.webp",
+   "w": 283,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 283,
+      "h": 320,
+      "px": 142,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.77,
+   "colors": [
+    "#977b75",
+    "#b69888",
+    "#755c57",
+    "#4a3735",
+    "#67572a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_hanging_bats",
+   "kind": "prop",
+   "name": "Hanging Bats",
+   "tags": [
+    "hanging",
+    "bats",
+    "haunted",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "ceiling",
+    "dead",
+    "branch",
+    "sleeping"
+   ],
+   "desc": "A dead branch with three sleeping bats hanging, a hanging prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_hanging_bats.webp",
+   "w": 359,
+   "h": 318,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 359,
+      "h": 318,
+      "px": 180,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.714,
+   "colors": [
+    "#472819",
+    "#674838",
+    "#886657",
+    "#a88468",
+    "#1e1213"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_clutter#0",
+    "batch": "biome:haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:57:00.867Z"
+}

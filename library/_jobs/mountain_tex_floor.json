@@ -1,0 +1,68 @@
+{
+ "job": "mountain_tex_floor",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_mountain_floor",
+   "kind": "texture",
+   "name": "Mountain Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "mountain",
+    "alpine",
+    "rocky",
+    "windy",
+    "ground",
+    "grass",
+    "top view",
+    "lofty"
+   ],
+   "desc": "Seamless floor texture for mountain: rocky alpine ground with grass.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "texture/mountain/tex_mountain_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 66,
+   "hueShare": 0.845,
+   "colors": [
+    "#899547",
+    "#677938",
+    "#a8a766",
+    "#888976",
+    "#b9b499"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "mountain_tex_floor#0",
+    "batch": "biome:mountain"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:51:19.620Z"
+}

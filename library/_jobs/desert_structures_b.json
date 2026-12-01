@@ -1,0 +1,134 @@
+{
+ "job": "desert_structures_b",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_desert_sandstone_ruin",
+   "kind": "prop",
+   "name": "Sandstone Ruin",
+   "tags": [
+    "sandstone",
+    "ruin",
+    "desert",
+    "structure",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "building",
+    "landmark",
+    "large",
+    "ruined",
+    "arch"
+   ],
+   "desc": "A ruined sandstone arch, a structure prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_sandstone_ruin.webp",
+   "w": 619,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 619,
+      "h": 768,
+      "px": 310,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.933,
+   "colors": [
+    "#f4a658",
+    "#995836",
+    "#d98648",
+    "#67351b",
+    "#c85934"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_structures_b#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_market_stall",
+   "kind": "prop",
+   "name": "Market Stall",
+   "tags": [
+    "market",
+    "stall",
+    "desert",
+    "structure",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "building",
+    "landmark",
+    "large",
+    "awning"
+   ],
+   "desc": "A desert market stall with an awning, a structure prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_market_stall.webp",
+   "w": 723,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 723,
+      "h": 768,
+      "px": 362,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.992,
+   "colors": [
+    "#68361b",
+    "#b95535",
+    "#e4a66b",
+    "#f6c58a",
+    "#db744a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_structures_b#0",
+    "batch": "biome:desert"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:18.137Z"
+}

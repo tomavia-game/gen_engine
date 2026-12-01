@@ -1,0 +1,71 @@
+{
+ "job": "crystal_cave_tex_floor",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_crystal_cave_floor",
+   "kind": "texture",
+   "name": "Crystal Cave Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "dark",
+    "smooth",
+    "stone",
+    "dust",
+    "top view",
+    "wondrous"
+   ],
+   "desc": "Seamless floor texture for crystal cave: smooth dark stone with crystal dust.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "texture/crystal_cave/tex_crystal_cave_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 237,
+   "hueShare": 0.926,
+   "colors": [
+    "#44455b",
+    "#65647a",
+    "#2a2a3b",
+    "#484887",
+    "#878599"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "crystal_cave_tex_floor#0",
+    "batch": "biome:crystal_cave"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:52:21.645Z"
+}

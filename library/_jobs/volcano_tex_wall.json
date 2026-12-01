@@ -1,0 +1,69 @@
+{
+ "job": "volcano_tex_wall",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_volcano_wall",
+   "kind": "texture",
+   "name": "Volcano Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "black",
+    "volcanic",
+    "rock",
+    "side view",
+    "dangerous"
+   ],
+   "desc": "Seamless wall texture for volcano: black volcanic rock wall.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "texture/volcano/tex_volcano_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 3,
+   "hueShare": 0.093,
+   "colors": [
+    "#3b3334",
+    "#1d1a1b",
+    "#655855",
+    "#84726c",
+    "#723f38"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "volcano_tex_wall#0",
+    "batch": "biome:volcano"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:00.847Z"
+}

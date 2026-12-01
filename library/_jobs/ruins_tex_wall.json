@@ -1,0 +1,69 @@
+{
+ "job": "ruins_tex_wall",
+ "group": "biome:ruins",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_ruins_wall",
+   "kind": "texture",
+   "name": "Ruins Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "ruins",
+    "ancient",
+    "stone",
+    "overgrown",
+    "weathered",
+    "blocks",
+    "cracks",
+    "side view",
+    "mysterious"
+   ],
+   "desc": "Seamless wall texture for ruins: weathered ancient stone blocks with cracks.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "texture/ruins/tex_ruins_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.999,
+   "colors": [
+    "#988667",
+    "#796647",
+    "#b9a27b",
+    "#584b36",
+    "#d3bb96"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ruins_tex_wall#0",
+    "batch": "biome:ruins"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:53:26.646Z"
+}

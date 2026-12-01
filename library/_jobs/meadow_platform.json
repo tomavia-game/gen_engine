@@ -1,0 +1,68 @@
+{
+ "job": "meadow_platform",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_meadow",
+   "kind": "texture",
+   "name": "Meadow Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "grassy",
+    "turf",
+    "dirt",
+    "underside",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for meadow: a grassy turf platform with a dirt underside and dangling roots.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "texture/meadow/plat_meadow.webp",
+   "w": 1024,
+   "h": 145,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 145,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.564,
+   "colors": [
+    "#874825",
+    "#b6ba19",
+    "#b7662b",
+    "#879a15",
+    "#587717"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_platform#0",
+    "batch": "biome:meadow"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:47:49.655Z"
+}

@@ -1,0 +1,131 @@
+{
+ "job": "crystal_cave_structures_a",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crystal_cave_crystal_arch",
+   "kind": "prop",
+   "name": "Crystal Arch",
+   "tags": [
+    "crystal",
+    "arch",
+    "crystal cave",
+    "structure",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A crystal arch, a structure prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_arch.webp",
+   "w": 726,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 726,
+      "h": 768,
+      "px": 363,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 265,
+   "hueShare": 0.309,
+   "colors": [
+    "#685778",
+    "#473a66",
+    "#877798",
+    "#492816",
+    "#282749"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_structures_a#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_shrine",
+   "kind": "prop",
+   "name": "Crystal Shrine",
+   "tags": [
+    "crystal",
+    "shrine",
+    "crystal cave",
+    "structure",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A shrine with a big crystal, a structure prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_shrine.webp",
+   "w": 711,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 711,
+      "h": 768,
+      "px": 356,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 265,
+   "hueShare": 0.372,
+   "colors": [
+    "#685778",
+    "#483976",
+    "#987687",
+    "#fbf9f9",
+    "#e7b899"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_structures_a#0",
+    "batch": "biome:crystal_cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:52:56.722Z"
+}

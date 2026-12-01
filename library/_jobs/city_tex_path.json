@@ -1,0 +1,67 @@
+{
+ "job": "city_tex_path",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_city_path",
+   "kind": "texture",
+   "name": "City Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "city",
+    "urban",
+    "street",
+    "town",
+    "cobblestone",
+    "top view",
+    "bustling"
+   ],
+   "desc": "Seamless path texture for city: cobblestone street.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.538,
+   "colors": [
+    "#978978",
+    "#776a57",
+    "#b8a488",
+    "#5a553c",
+    "#94884b"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "city_tex_path#0",
+    "batch": "biome:city"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:57:18.160Z"
+}

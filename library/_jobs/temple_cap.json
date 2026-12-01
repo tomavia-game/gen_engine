@@ -1,0 +1,69 @@
+{
+ "job": "temple_cap",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_temple",
+   "kind": "cap",
+   "name": "Temple Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "temple",
+    "sacred",
+    "golden",
+    "stone",
+    "gold",
+    "carved",
+    "sandstone",
+    "ledge",
+    "trim",
+    "thin"
+   ],
+   "desc": "Top-edge strip for temple terrain: a carved sandstone ledge trim with a thin gold band, its bottom edge straight.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "cap/temple/cap_temple.webp",
+   "w": 1024,
+   "h": 116,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 116,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.986,
+   "colors": [
+    "#e7a768",
+    "#b6683a",
+    "#d4874b",
+    "#e4a527",
+    "#fad9a6"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_cap#0",
+    "batch": "biome:temple"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:54:59.865Z"
+}

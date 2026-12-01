@@ -1,0 +1,67 @@
+{
+ "job": "meadow_bg_far",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_meadow_far",
+   "kind": "backdrop",
+   "name": "Meadow Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "gentle",
+    "rolling",
+    "hills",
+    "silhouette",
+    "cheerful"
+   ],
+   "desc": "Far parallax layer for meadow: gentle green rolling hills.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "backdrop/meadow/bg_meadow_far.webp",
+   "w": 1536,
+   "h": 344,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 344,
+      "px": 768,
+      "py": 344
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 80,
+   "hueShare": 0.793,
+   "colors": [
+    "#c8d3b4",
+    "#859b5d",
+    "#a9bb88"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_bg_far#0",
+    "batch": "biome:meadow"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:47:52.958Z"
+}

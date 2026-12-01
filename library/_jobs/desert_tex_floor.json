@@ -1,0 +1,71 @@
+{
+ "job": "desert_tex_floor",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_desert_floor",
+   "kind": "texture",
+   "name": "Desert Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "desert",
+    "sand",
+    "dry",
+    "hot",
+    "gold",
+    "fine",
+    "golden",
+    "gentle",
+    "ripples",
+    "top view",
+    "sunbaked"
+   ],
+   "desc": "Seamless floor texture for desert: fine golden sand with gentle ripples.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "texture/desert/tex_desert_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 1,
+   "colors": [
+    "#f6ba56",
+    "#fdd277",
+    "#d9993c",
+    "#c59c64",
+    "#b77b38"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "desert_tex_floor#0",
+    "batch": "biome:desert"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:15.392Z"
+}

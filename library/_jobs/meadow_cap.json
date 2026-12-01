@@ -1,0 +1,67 @@
+{
+ "job": "meadow_cap",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_meadow",
+   "kind": "cap",
+   "name": "Meadow Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "bright",
+    "grass",
+    "fringe"
+   ],
+   "desc": "Top-edge strip for meadow terrain: bright green meadow grass fringe with tiny daisies, its bottom edge straight.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "cap/meadow/cap_meadow.webp",
+   "w": 1024,
+   "h": 75,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 75,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 76,
+   "hueShare": 0.793,
+   "colors": [
+    "#668a26",
+    "#97a827",
+    "#573708",
+    "#456a1a",
+    "#c7c538"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_cap#0",
+    "batch": "biome:meadow"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:47:48.020Z"
+}

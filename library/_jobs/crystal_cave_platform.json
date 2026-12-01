@@ -1,0 +1,66 @@
+{
+ "job": "crystal_cave_platform",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_crystal_cave",
+   "kind": "texture",
+   "name": "Crystal Cave Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "studded",
+    "rock",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for crystal cave: a crystal-studded rock ledge platform.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "texture/crystal_cave/plat_crystal_cave.webp",
+   "w": 1024,
+   "h": 117,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 117,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 15,
+   "hueShare": 0.578,
+   "colors": [
+    "#785659",
+    "#e5bb85",
+    "#a77867",
+    "#583837",
+    "#cb9567"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_platform#0",
+    "batch": "biome:crystal_cave"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:52:53.645Z"
+}

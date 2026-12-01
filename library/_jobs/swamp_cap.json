@@ -1,0 +1,67 @@
+{
+ "job": "swamp_cap",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_swamp",
+   "kind": "cap",
+   "name": "Swamp Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "swamp",
+    "murky",
+    "bog",
+    "green",
+    "dark",
+    "wet",
+    "grass",
+    "moss"
+   ],
+   "desc": "Top-edge strip for swamp terrain: wet dark green grass and moss fringe with droplets, its bottom edge straight.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "cap/swamp/cap_swamp.webp",
+   "w": 1024,
+   "h": 104,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 104,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 82,
+   "hueShare": 0.884,
+   "colors": [
+    "#354a18",
+    "#688719",
+    "#89a527",
+    "#3a2505",
+    "#4a7536"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_cap#0",
+    "batch": "biome:swamp"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:49:50.870Z"
+}

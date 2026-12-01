@@ -1,0 +1,68 @@
+{
+ "job": "desert_bg_near",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_desert_near",
+   "kind": "backdrop",
+   "name": "Desert Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "desert",
+    "sand",
+    "dry",
+    "hot",
+    "rocks",
+    "cacti",
+    "bushes",
+    "silhouette",
+    "sunbaked"
+   ],
+   "desc": "Near parallax layer for desert: rocks, cacti and dry bushes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "backdrop/desert/bg_desert_near.webp",
+   "w": 1536,
+   "h": 1024,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1024,
+      "px": 768,
+      "py": 1024
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 15,
+   "hueShare": 0.892,
+   "colors": [
+    "#593429",
+    "#864a36",
+    "#371e19",
+    "#a96645",
+    "#c98657"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_bg_near#0",
+    "batch": "biome:desert"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:51:12.777Z"
+}

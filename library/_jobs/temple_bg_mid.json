@@ -1,0 +1,68 @@
+{
+ "job": "temple_bg_mid",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_temple_mid",
+   "kind": "backdrop",
+   "name": "Temple Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "temple",
+    "sacred",
+    "golden",
+    "stone",
+    "roofs",
+    "tall",
+    "pillars",
+    "silhouette",
+    "solemn"
+   ],
+   "desc": "Mid parallax layer for temple: temple roofs and tall pillars.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "backdrop/temple/bg_temple_mid.webp",
+   "w": 1536,
+   "h": 661,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 661,
+      "px": 768,
+      "py": 661
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.827,
+   "colors": [
+    "#87675b",
+    "#aa9387",
+    "#a68b58",
+    "#c89569",
+    "#5e594c"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_bg_mid#0",
+    "batch": "biome:temple"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:55:54.064Z"
+}

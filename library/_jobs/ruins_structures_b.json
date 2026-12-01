@@ -1,0 +1,135 @@
+{
+ "job": "ruins_structures_b",
+ "group": "biome:ruins",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_ruins_ruined_tower",
+   "kind": "prop",
+   "name": "Ruined Tower",
+   "tags": [
+    "ruined",
+    "tower",
+    "ruins",
+    "structure",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "building",
+    "landmark",
+    "large",
+    "crumbling",
+    "round"
+   ],
+   "desc": "A crumbling round stone tower, a structure prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ruined_tower.webp",
+   "w": 509,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 509,
+      "h": 768,
+      "px": 255,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.715,
+   "colors": [
+    "#e6ba87",
+    "#f8d7a6",
+    "#887975",
+    "#685648",
+    "#463a36"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_structures_b#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_colonnade",
+   "kind": "prop",
+   "name": "Colonnade",
+   "tags": [
+    "colonnade",
+    "ruins",
+    "structure",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "building",
+    "landmark",
+    "large",
+    "short",
+    "columns",
+    "lintel"
+   ],
+   "desc": "A short colonnade of three columns with a lintel, a structure prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_colonnade.webp",
+   "w": 768,
+   "h": 747,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 768,
+      "h": 747,
+      "px": 384,
+      "py": 747
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.847,
+   "colors": [
+    "#eac696",
+    "#b89778",
+    "#786658",
+    "#676828",
+    "#a69929"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_structures_b#0",
+    "batch": "biome:ruins"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:54:21.869Z"
+}

@@ -1,0 +1,244 @@
+{
+ "job": "desert_tall",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_desert_saguaro_cactus",
+   "kind": "prop",
+   "name": "Saguaro Cactus",
+   "tags": [
+    "saguaro",
+    "cactus",
+    "desert",
+    "tall",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "scenery",
+    "arms"
+   ],
+   "desc": "A tall saguaro cactus with arms, a tall prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_saguaro_cactus.webp",
+   "w": 202,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 512,
+      "px": 101,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 53,
+   "hueShare": 0.939,
+   "colors": [
+    "#686624",
+    "#978928",
+    "#b9a635",
+    "#494719",
+    "#dac249"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_tall#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_date_palm",
+   "kind": "prop",
+   "name": "Date Palm",
+   "tags": [
+    "date",
+    "palm",
+    "desert",
+    "tall",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "scenery",
+    "tree"
+   ],
+   "desc": "A date palm tree, a tall prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_date_palm.webp",
+   "w": 294,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 512,
+      "px": 147,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.883,
+   "colors": [
+    "#573713",
+    "#884826",
+    "#696527",
+    "#988729",
+    "#c7a935"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_tall#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_sandstone_pillar",
+   "kind": "prop",
+   "name": "Sandstone Pillar",
+   "tags": [
+    "sandstone",
+    "pillar",
+    "desert",
+    "tall",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "scenery",
+    "weathered"
+   ],
+   "desc": "A tall weathered sandstone pillar, a tall prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_sandstone_pillar.webp",
+   "w": 219,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 512,
+      "px": 110,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 1,
+   "colors": [
+    "#f6a758",
+    "#984728",
+    "#ba6537",
+    "#fbc479",
+    "#e7863c"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_tall#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_cloth_awning",
+   "kind": "prop",
+   "name": "Cloth Awning",
+   "tags": [
+    "cloth",
+    "awning",
+    "desert",
+    "hanging",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "ceiling",
+    "striped"
+   ],
+   "desc": "A hanging striped cloth awning, a hanging prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_cloth_awning.webp",
+   "w": 403,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 403,
+      "h": 512,
+      "px": 202,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 1,
+   "colors": [
+    "#d75b34",
+    "#fbc986",
+    "#a94329",
+    "#57270c",
+    "#eba766"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_tall#0",
+    "batch": "biome:desert"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:50:04.660Z"
+}

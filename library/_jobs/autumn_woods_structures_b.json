@@ -1,0 +1,139 @@
+{
+ "job": "autumn_woods_structures_b",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_autumn_woods_hunter_lodge",
+   "kind": "prop",
+   "name": "Hunter Lodge",
+   "tags": [
+    "hunter",
+    "lodge",
+    "autumn woods",
+    "structure",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "building",
+    "landmark",
+    "large",
+    "timber",
+    "stone",
+    "chimney"
+   ],
+   "desc": "A timber lodge with a stone chimney, a structure prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_hunter_lodge.webp",
+   "w": 620,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 620,
+      "h": 768,
+      "px": 310,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.941,
+   "colors": [
+    "#582716",
+    "#974827",
+    "#d84729",
+    "#b86538",
+    "#290b04"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_structures_b#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_stone_gate",
+   "kind": "prop",
+   "name": "Stone Gate",
+   "tags": [
+    "stone",
+    "gate",
+    "autumn woods",
+    "structure",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "wistful",
+    "building",
+    "landmark",
+    "large",
+    "old",
+    "covered"
+   ],
+   "desc": "An old stone gate covered in red ivy, a structure prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_stone_gate.webp",
+   "w": 720,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 768,
+      "px": 360,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.925,
+   "colors": [
+    "#673928",
+    "#785647",
+    "#38160b",
+    "#b78867",
+    "#b73728"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_structures_b#0",
+    "batch": "biome:autumn_woods"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:48:14.432Z"
+}
