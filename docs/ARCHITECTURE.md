@@ -57,7 +57,7 @@ Thirty palettes, fourteen genre recipes, nine onboarding axes (view, genre, comb
 
 ### `@gen/sim`: the simulation
 
-`createSim(options)` returns a `Sim` that advances in fixed 1/60 s ticks. It has two player controllers (side view with coyote time, jump buffering, variable jump, wall jump, dash, glide and more; top view with eight-way movement, dodge, sprint and twin-stick aim), melee and ranged combat with elements and status effects, all 20 enemy archetypes and 18 boss attack patterns from the vocabulary, every object type, quests, dialogue graphs, event-condition-action rules, shops, XP and upgrade drafts, waves and region transitions. State is one plain-data tree, so `save()` and `load()` are JSON. `inject()` puts the game into a chosen situation for tests and verification. Internals and extension steps are in [`packages/sim/ARCHITECTURE.md`](../packages/sim/ARCHITECTURE.md).
+`createSim(options)` returns a `Sim` that advances in fixed 1/60 s ticks. It has two player controllers (side view with coyote time, jump buffering, variable jump, wall jump, dash, glide and more; top view with eight-way movement, dodge, sprint and twin-stick aim), melee and ranged combat with elements and status effects, all 20 enemy archetypes and 18 boss attack patterns from the vocabulary, every object type, quests, dialogue graphs, event-condition-action rules, shops, XP and upgrade drafts, waves and region transitions. State is one plain-data tree, so `save()` and `load()` are JSON. `inject()` puts the game into a chosen situation for tests and verification. The `guide` module writes quest instructions, objective targets, the next-step guide and control hints (see "How the player is told what to do"). Internals and extension steps are in [`packages/sim/ARCHITECTURE.md`](../packages/sim/ARCHITECTURE.md).
 
 ### `@gen/worldgen`: level generation
 
@@ -103,6 +103,14 @@ Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/job
 ### `apps/web`: the site
 
 Next.js App Router. Pages: `/` (create: prompt, then onboarding questions), `/make/[id]` (progress screen, and the hidden `ShotTaker` that renders draft screenshots), `/g/[id]` (play, publish, share image), `/gallery` (published games). `app/api/[...path]/route.ts` serves the API in process unless an API origin is configured, in which case `next.config.ts` rewrites `/api/*` to the API Lambda. The browser remembers its jobs and edit tokens in `localStorage`, so only the creator's browser can publish.
+
+## How the player is told what to do
+
+A game is only playable if the player can always answer three questions: what is my goal, what do I do next, and where. Three layers make sure of it, and none of them trusts model prose for the answer.
+
+1. **The simulation writes the instructions.** `packages/sim/src/guide/` composes every quest's `instruction` and `target` (`QuestView`), and a next-step `guide` (`SimState.guide`), from the spec's names and the built world: "Open the chest in the Pinewood to get the Ember Boots", with the reason "The way to the Frozen Stair needs a dash" and a target point. When the way is blocked it works backwards through closed exits, locked doors and missing items to the first thing the player can actually do. Control hints are engine-written too, with tokens (`{jump}`, `{interact}`) that the HUD replaces with the glyphs of the device in use. A verification test proves the guide is truthful: a bot that only follows `state.guide` wins both reference games.
+2. **The HUD shows them.** The objective tracker shows the instruction and a highlighted "Next" step with its reason; a waypoint marker sits on the target, or an edge arrow with a label and distance points to it; the title screen and a briefing card at the start state the goal (`spec.text.goal`) and the first step; the "What now?" panel (H, Tab, left stick click, or the "?" button) repeats goal, next step and controls at any time.
+3. **Model-written text is held to plain language.** Goal, intro, dialogue, titles, banners and item text follow the writing skills in `skills/` (loaded into each stage's prompt). `plainTextIssues` in `@gen/verify` checks the result (the goal names what winning needs, a quest giver names the target and the place, shopkeepers name what they sell, no filler or riddles). The pipeline's text pass (`packages/pipeline/src/text/`) then shows a small model only the first two minutes of the game and asks it for the goal, the first step and the place; if its answers do not match the spec, or checks fail, one rewrite call fixes the failing lines, and anything still failing is rebuilt from code templates.
 
 ## Seams
 
