@@ -1,0 +1,121 @@
+{
+ "job": "chr_m_jogger",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_jogger",
+   "kind": "character",
+   "name": "Jogger",
+   "tags": [
+    "jogger",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "park",
+    "sport",
+    "humanoid",
+    "civilian",
+    "pink",
+    "bright",
+    "running",
+    "shorts",
+    "character"
+   ],
+   "desc": "NPC: an adult jogger in a bright pink running top, shorts and headphones.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_jogger.webp",
+   "w": 968,
+   "h": 343,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 23,
+      "w": 104,
+      "h": 320,
+      "px": 65,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 106,
+      "y": 26,
+      "w": 183,
+      "h": 317,
+      "px": 93,
+      "py": 317
+     },
+     {
+      "x": 291,
+      "y": 25,
+      "w": 185,
+      "h": 318,
+      "px": 94,
+      "py": 318
+     }
+    ],
+    "cast": [
+     {
+      "x": 478,
+      "y": 16,
+      "w": 161,
+      "h": 327,
+      "px": 67,
+      "py": 327
+     },
+     {
+      "x": 641,
+      "y": 0,
+      "w": 165,
+      "h": 343,
+      "px": 76,
+      "py": 343
+     }
+    ],
+    "hurt": [
+     {
+      "x": 808,
+      "y": 17,
+      "w": 160,
+      "h": 326,
+      "px": 99,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.732,
+   "colors": [
+    "#f4a865",
+    "#471909",
+    "#873847",
+    "#db8547",
+    "#f35a68"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_jogger#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:53.018Z"
+}

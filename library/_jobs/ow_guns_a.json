@@ -1,0 +1,358 @@
+{
+ "job": "ow_guns_a",
+ "group": "ow_items",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_pistol",
+   "kind": "weapon",
+   "name": "Pistol",
+   "tags": [
+    "pistol",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "grey",
+    "dark",
+    "handgun"
+   ],
+   "desc": "Held weapon sprite: a small dark grey handgun, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_pistol.webp",
+   "w": 149,
+   "h": 128,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 128,
+      "px": 42,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.431,
+   "colors": [
+    "#281b15",
+    "#393637",
+    "#87776a",
+    "#655c57",
+    "#cab49b"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_shot",
+    "pistol"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_revolver",
+   "kind": "weapon",
+   "name": "Revolver",
+   "tags": [
+    "revolver",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "old",
+    "fashioned",
+    "six",
+    "shooter",
+    "wooden"
+   ],
+   "desc": "Held weapon sprite: an old-fashioned six-shooter with a wooden handle, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_revolver.webp",
+   "w": 221,
+   "h": 139,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 139,
+      "px": 62,
+      "py": 86
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.69,
+   "colors": [
+    "#382519",
+    "#988677",
+    "#585658",
+    "#9a5634",
+    "#683726"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_shot",
+    "revolver"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_machine_pistol",
+   "kind": "weapon",
+   "name": "Machine Pistol",
+   "tags": [
+    "machine",
+    "pistol",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "smg",
+    "compact",
+    "boxy",
+    "handgun",
+    "long",
+    "clip"
+   ],
+   "desc": "Held weapon sprite: a compact boxy handgun with a long clip, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_machine_pistol.webp",
+   "w": 164,
+   "h": 202,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 202,
+      "px": 46,
+      "py": 125
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.403,
+   "colors": [
+    "#85766a",
+    "#271b15",
+    "#494648",
+    "#765b49",
+    "#b49c85"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_auto",
+    "smg"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_shotgun",
+   "kind": "weapon",
+   "name": "Shotgun",
+   "tags": [
+    "shotgun",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "long",
+    "barrelled",
+    "wooden",
+    "stock"
+   ],
+   "desc": "Held weapon sprite: a long-barrelled shotgun with a wooden stock, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_shotgun.webp",
+   "w": 321,
+   "h": 116,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 116,
+      "px": 90,
+      "py": 72
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.737,
+   "colors": [
+    "#995836",
+    "#86766a",
+    "#b97647",
+    "#382418",
+    "#673827"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_shot",
+    "ranged_spray",
+    "shotgun"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_assault_rifle",
+   "kind": "weapon",
+   "name": "Assault Rifle",
+   "tags": [
+    "assault",
+    "rifle",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "grey",
+    "dark",
+    "curved",
+    "clip"
+   ],
+   "desc": "Held weapon sprite: a dark grey rifle with a curved clip, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_assault_rifle.webp",
+   "w": 301,
+   "h": 154,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 154,
+      "px": 84,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.349,
+   "colors": [
+    "#665c56",
+    "#281b15",
+    "#3a3637",
+    "#867669",
+    "#a99886"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_auto",
+    "rifle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_sniper_rifle",
+   "kind": "weapon",
+   "name": "Sniper Rifle",
+   "tags": [
+    "sniper",
+    "rifle",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "long",
+    "telescope",
+    "sight",
+    "wooden"
+   ],
+   "desc": "Held weapon sprite: a long rifle with a telescope sight and a wooden stock, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_sniper_rifle.webp",
+   "w": 313,
+   "h": 137,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 137,
+      "px": 88,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.77,
+   "colors": [
+    "#aa643c",
+    "#28150c",
+    "#673828",
+    "#393638",
+    "#795646"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_shot",
+    "rifle",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:46:03.215Z"
+}

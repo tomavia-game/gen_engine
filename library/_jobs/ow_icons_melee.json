@@ -1,0 +1,172 @@
+{
+ "job": "ow_icons_melee",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_baseball_bat_icon",
+   "kind": "item",
+   "name": "Baseball Bat Icon",
+   "tags": [
+    "baseball",
+    "bat",
+    "icon",
+    "item",
+    "inventory",
+    "weapon",
+    "wooden",
+    "storybook"
+   ],
+   "desc": "A wooden baseball bat, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_baseball_bat_icon.webp",
+   "w": 117,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 117,
+      "h": 192,
+      "px": 59,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.844,
+   "colors": [
+    "#26170c",
+    "#693818",
+    "#c67936",
+    "#995725",
+    "#e6a967"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "melee_swing",
+    "bat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_melee#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crowbar_icon",
+   "kind": "item",
+   "name": "Crowbar Icon",
+   "tags": [
+    "crowbar",
+    "icon",
+    "item",
+    "inventory",
+    "weapon",
+    "red",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A red crowbar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crowbar_icon.webp",
+   "w": 126,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 126,
+      "h": 192,
+      "px": 63,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 9,
+   "hueShare": 0.725,
+   "colors": [
+    "#e63828",
+    "#0c0a08",
+    "#776658",
+    "#871c18",
+    "#582a25"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "melee_swing",
+    "crowbar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_melee#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_baton_icon",
+   "kind": "item",
+   "name": "Baton Icon",
+   "tags": [
+    "baton",
+    "icon",
+    "item",
+    "inventory",
+    "weapon",
+    "police",
+    "black",
+    "storybook"
+   ],
+   "desc": "A black police baton, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_baton_icon.webp",
+   "w": 102,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 102,
+      "h": 192,
+      "px": 51,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.019,
+   "colors": [
+    "#292725",
+    "#4a4646",
+    "#0d0d0c",
+    "#746c68",
+    "#968b86"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "melee_swing",
+    "baton",
+    "police"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_melee#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:48:01.168Z"
+}

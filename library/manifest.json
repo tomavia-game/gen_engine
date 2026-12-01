@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-01T10:37:21.000Z",
+ "generatedAt": "2026-12-01T10:49:13.940Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -2549,6 +2549,2243 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "chr_little_viking#0",
     "batch": "heroes"
+   }
+  },
+  {
+   "id": "chr_m_arms_dealer",
+   "kind": "character",
+   "name": "Arms Dealer",
+   "tags": [
+    "arms",
+    "dealer",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "crime",
+    "shop",
+    "humanoid",
+    "merchant",
+    "white",
+    "black",
+    "wiry",
+    "moustache",
+    "character"
+   ],
+   "desc": "NPC: a wiry adult arms dealer with a moustache and a black leather vest over a white shirt.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_arms_dealer.webp",
+   "w": 966,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 96,
+      "h": 320,
+      "px": 45,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 98,
+      "y": 16,
+      "w": 186,
+      "h": 311,
+      "px": 95,
+      "py": 311
+     },
+     {
+      "x": 286,
+      "y": 17,
+      "w": 194,
+      "h": 310,
+      "px": 96,
+      "py": 310
+     }
+    ],
+    "cast": [
+     {
+      "x": 482,
+      "y": 8,
+      "w": 171,
+      "h": 319,
+      "px": 60,
+      "py": 319
+     },
+     {
+      "x": 655,
+      "y": 0,
+      "w": 161,
+      "h": 327,
+      "px": 64,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 818,
+      "y": 18,
+      "w": 148,
+      "h": 309,
+      "px": 76,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.964,
+   "colors": [
+    "#583a25",
+    "#775738",
+    "#29180c",
+    "#d79a67",
+    "#ead6b7"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_arms_dealer#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_bartender",
+   "kind": "character",
+   "name": "Bartender",
+   "tags": [
+    "bartender",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "bar",
+    "nightlife",
+    "humanoid",
+    "merchant",
+    "black",
+    "waistcoat",
+    "bow",
+    "tie",
+    "character"
+   ],
+   "desc": "NPC: an adult bartender in a black waistcoat and bow tie polishing a glass.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_bartender.webp",
+   "w": 888,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 96,
+      "h": 320,
+      "px": 36,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 98,
+      "y": 16,
+      "w": 169,
+      "h": 314,
+      "px": 84,
+      "py": 314
+     },
+     {
+      "x": 269,
+      "y": 15,
+      "w": 172,
+      "h": 315,
+      "px": 84,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 443,
+      "y": 0,
+      "w": 146,
+      "h": 330,
+      "px": 42,
+      "py": 330
+     },
+     {
+      "x": 591,
+      "y": 3,
+      "w": 134,
+      "h": 327,
+      "px": 44,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 727,
+      "y": 13,
+      "w": 161,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.96,
+   "colors": [
+    "#564638",
+    "#372c24",
+    "#e8c699",
+    "#e9a768",
+    "#87552b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_bartender#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_boxer",
+   "kind": "character",
+   "name": "Ex-Boxer",
+   "tags": [
+    "boxer",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "fighter",
+    "humanoid",
+    "melee",
+    "blue",
+    "dark",
+    "broad",
+    "skin",
+    "character"
+   ],
+   "desc": "Playable hero: a broad adult ex-boxer with dark skin, a blue tracksuit and taped fists.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_boxer.webp",
+   "w": 1309,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 125,
+      "h": 320,
+      "px": 59,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 127,
+      "y": 1,
+      "w": 217,
+      "h": 319,
+      "px": 109,
+      "py": 319
+     },
+     {
+      "x": 346,
+      "y": 3,
+      "w": 214,
+      "h": 317,
+      "px": 114,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 562,
+      "y": 69,
+      "w": 169,
+      "h": 251,
+      "px": 48,
+      "py": 251
+     }
+    ],
+    "attack": [
+     {
+      "x": 733,
+      "y": 14,
+      "w": 344,
+      "h": 306,
+      "px": 129,
+      "py": 306
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1079,
+      "y": 1,
+      "w": 230,
+      "h": 319,
+      "px": 123,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.381,
+   "colors": [
+    "#3b4359",
+    "#5a637a",
+    "#372a25",
+    "#e9d4b8",
+    "#d4b99a"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_boxer#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_businesswoman",
+   "kind": "character",
+   "name": "Businesswoman",
+   "tags": [
+    "businesswoman",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "office",
+    "humanoid",
+    "civilian",
+    "navy",
+    "blazer",
+    "talking",
+    "phone",
+    "character"
+   ],
+   "desc": "NPC: an adult businesswoman in a navy blazer talking on a phone.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_businesswoman.webp",
+   "w": 912,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 96,
+      "h": 320,
+      "px": 54,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 98,
+      "y": 20,
+      "w": 173,
+      "h": 317,
+      "px": 85,
+      "py": 317
+     },
+     {
+      "x": 273,
+      "y": 18,
+      "w": 179,
+      "h": 319,
+      "px": 89,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 454,
+      "y": 11,
+      "w": 154,
+      "h": 326,
+      "px": 56,
+      "py": 326
+     },
+     {
+      "x": 610,
+      "y": 0,
+      "w": 147,
+      "h": 337,
+      "px": 54,
+      "py": 337
+     }
+    ],
+    "hurt": [
+     {
+      "x": 759,
+      "y": 20,
+      "w": 153,
+      "h": 317,
+      "px": 88,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.695,
+   "colors": [
+    "#856b54",
+    "#484754",
+    "#371909",
+    "#774629",
+    "#f3ba79"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_businesswoman#1",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_captain",
+   "kind": "character",
+   "name": "Harbour Captain",
+   "tags": [
+    "harbour",
+    "captain",
+    "npc",
+    "modern",
+    "adult",
+    "harbor",
+    "sea",
+    "humanoid",
+    "white",
+    "weathered",
+    "beard",
+    "navy",
+    "character"
+   ],
+   "desc": "NPC: a weathered harbour captain with a white beard, a navy peacoat and a captain's cap.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_captain.webp",
+   "w": 1035,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 107,
+      "h": 320,
+      "px": 56,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 109,
+      "y": 22,
+      "w": 192,
+      "h": 310,
+      "px": 98,
+      "py": 310
+     },
+     {
+      "x": 303,
+      "y": 17,
+      "w": 191,
+      "h": 315,
+      "px": 89,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 496,
+      "y": 0,
+      "w": 182,
+      "h": 332,
+      "px": 57,
+      "py": 332
+     },
+     {
+      "x": 680,
+      "y": 0,
+      "w": 166,
+      "h": 332,
+      "px": 62,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 848,
+      "y": 8,
+      "w": 187,
+      "h": 324,
+      "px": 100,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.605,
+   "colors": [
+    "#494647",
+    "#67462c",
+    "#382617",
+    "#a5784a",
+    "#e8a976"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_captain#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_clerk",
+   "kind": "character",
+   "name": "Clerk",
+   "tags": [
+    "clerk",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "office",
+    "shop",
+    "humanoid",
+    "merchant",
+    "green",
+    "skinny",
+    "visor",
+    "shirt",
+    "character"
+   ],
+   "desc": "NPC: a skinny adult clerk in a green visor and shirt sleeves holding a clipboard.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_clerk.webp",
+   "w": 878,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 91,
+      "h": 320,
+      "px": 39,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 93,
+      "y": 17,
+      "w": 173,
+      "h": 313,
+      "px": 88,
+      "py": 313
+     },
+     {
+      "x": 268,
+      "y": 16,
+      "w": 167,
+      "h": 314,
+      "px": 84,
+      "py": 314
+     }
+    ],
+    "cast": [
+     {
+      "x": 437,
+      "y": 0,
+      "w": 142,
+      "h": 330,
+      "px": 43,
+      "py": 330
+     },
+     {
+      "x": 581,
+      "y": 0,
+      "w": 138,
+      "h": 330,
+      "px": 44,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 721,
+      "y": 8,
+      "w": 157,
+      "h": 322,
+      "px": 86,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.847,
+   "colors": [
+    "#775838",
+    "#472a15",
+    "#987449",
+    "#e6aa75",
+    "#989765"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_clerk#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_courier",
+   "kind": "character",
+   "name": "Courier",
+   "tags": [
+    "courier",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "humanoid",
+    "melee",
+    "red",
+    "brown",
+    "young",
+    "woman",
+    "skin",
+    "character"
+   ],
+   "desc": "Playable hero: a young adult woman courier with brown skin, a red bomber jacket, a cap and a messenger bag.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_courier.webp",
+   "w": 1337,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 123,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 125,
+      "y": 9,
+      "w": 194,
+      "h": 311,
+      "px": 99,
+      "py": 311
+     },
+     {
+      "x": 321,
+      "y": 7,
+      "w": 204,
+      "h": 313,
+      "px": 102,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 527,
+      "y": 87,
+      "w": 224,
+      "h": 233,
+      "px": 103,
+      "py": 233
+     }
+    ],
+    "attack": [
+     {
+      "x": 753,
+      "y": 38,
+      "w": 321,
+      "h": 282,
+      "px": 115,
+      "py": 282
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1076,
+      "y": 34,
+      "w": 261,
+      "h": 286,
+      "px": 90,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.947,
+   "colors": [
+    "#685836",
+    "#291809",
+    "#583619",
+    "#984529",
+    "#86734b"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_courier#2",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_delivery_rider",
+   "kind": "character",
+   "name": "Delivery Rider",
+   "tags": [
+    "delivery",
+    "rider",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "humanoid",
+    "civilian",
+    "square",
+    "insulated",
+    "backpack",
+    "character"
+   ],
+   "desc": "NPC: an adult delivery rider with a big square insulated backpack and a bike helmet.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_delivery_rider.webp",
+   "w": 1044,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 129,
+      "h": 320,
+      "px": 85,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 131,
+      "y": 9,
+      "w": 184,
+      "h": 316,
+      "px": 95,
+      "py": 316
+     },
+     {
+      "x": 317,
+      "y": 9,
+      "w": 184,
+      "h": 316,
+      "px": 99,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 503,
+      "y": 2,
+      "w": 188,
+      "h": 323,
+      "px": 87,
+      "py": 323
+     },
+     {
+      "x": 693,
+      "y": 0,
+      "w": 174,
+      "h": 325,
+      "px": 83,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 869,
+      "y": 14,
+      "w": 175,
+      "h": 311,
+      "px": 102,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.791,
+   "colors": [
+    "#b75a38",
+    "#867a4b",
+    "#392715",
+    "#e7aa45",
+    "#66593a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_delivery_rider#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_detective",
+   "kind": "character",
+   "name": "Retired Detective",
+   "tags": [
+    "retired",
+    "detective",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "noir",
+    "humanoid",
+    "ranged",
+    "grey",
+    "haired",
+    "older",
+    "woman",
+    "beige",
+    "character"
+   ],
+   "desc": "Playable hero: a grey-haired older woman detective in a beige trench coat with a notebook.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_detective.webp",
+   "w": 1240,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 121,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 123,
+      "y": 5,
+      "w": 196,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     },
+     {
+      "x": 321,
+      "y": 7,
+      "w": 194,
+      "h": 313,
+      "px": 99,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 517,
+      "y": 83,
+      "w": 180,
+      "h": 237,
+      "px": 92,
+      "py": 237
+     }
+    ],
+    "attack": [
+     {
+      "x": 699,
+      "y": 36,
+      "w": 298,
+      "h": 284,
+      "px": 135,
+      "py": 284
+     }
+    ],
+    "hurt": [
+     {
+      "x": 999,
+      "y": 19,
+      "w": 241,
+      "h": 301,
+      "px": 147,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.928,
+   "colors": [
+    "#d3aa79",
+    "#684a3a",
+    "#4a3429",
+    "#896647",
+    "#aa835a"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_detective#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_dockworker",
+   "kind": "character",
+   "name": "Dockworker",
+   "tags": [
+    "dockworker",
+    "npc",
+    "modern",
+    "adult",
+    "harbor",
+    "worker",
+    "humanoid",
+    "civilian",
+    "orange",
+    "nervous",
+    "young",
+    "bright",
+    "character"
+   ],
+   "desc": "NPC: a nervous young adult dockworker in a bright orange hi-vis vest and a knit beanie.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_dockworker.webp",
+   "w": 859,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 83,
+      "h": 320,
+      "px": 39,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 85,
+      "y": 18,
+      "w": 172,
+      "h": 314,
+      "px": 84,
+      "py": 314
+     },
+     {
+      "x": 259,
+      "y": 18,
+      "w": 187,
+      "h": 314,
+      "px": 90,
+      "py": 314
+     }
+    ],
+    "cast": [
+     {
+      "x": 448,
+      "y": 7,
+      "w": 140,
+      "h": 325,
+      "px": 44,
+      "py": 325
+     },
+     {
+      "x": 590,
+      "y": 0,
+      "w": 130,
+      "h": 332,
+      "px": 46,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 722,
+      "y": 16,
+      "w": 137,
+      "h": 316,
+      "px": 67,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.683,
+   "colors": [
+    "#595657",
+    "#472816",
+    "#e9a968",
+    "#76482a",
+    "#e8c997"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_dockworker#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_doctor",
+   "kind": "character",
+   "name": "Doctor",
+   "tags": [
+    "doctor",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "medical",
+    "clinic",
+    "humanoid",
+    "civilian",
+    "teal",
+    "scrubs",
+    "stethoscope",
+    "character"
+   ],
+   "desc": "NPC: an adult doctor in teal scrubs with a stethoscope.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_doctor.webp",
+   "w": 889,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 97,
+      "h": 320,
+      "px": 58,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 99,
+      "y": 13,
+      "w": 159,
+      "h": 313,
+      "px": 78,
+      "py": 313
+     },
+     {
+      "x": 260,
+      "y": 8,
+      "w": 168,
+      "h": 318,
+      "px": 79,
+      "py": 318
+     }
+    ],
+    "cast": [
+     {
+      "x": 430,
+      "y": 2,
+      "w": 148,
+      "h": 324,
+      "px": 53,
+      "py": 324
+     },
+     {
+      "x": 580,
+      "y": 0,
+      "w": 143,
+      "h": 326,
+      "px": 61,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 725,
+      "y": 4,
+      "w": 164,
+      "h": 322,
+      "px": 96,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 167,
+   "hueShare": 0.492,
+   "colors": [
+    "#47877a",
+    "#ebb785",
+    "#38655b",
+    "#382517",
+    "#573928"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_doctor#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_driver",
+   "kind": "character",
+   "name": "Getaway Driver",
+   "tags": [
+    "getaway",
+    "driver",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "crime",
+    "humanoid",
+    "ranged",
+    "brown",
+    "man",
+    "slicked",
+    "hair",
+    "character"
+   ],
+   "desc": "Playable hero: an adult man getaway driver with slicked hair, a brown leather jacket and driving gloves.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_driver.webp",
+   "w": 1194,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 93,
+      "h": 320,
+      "px": 43,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 95,
+      "y": 14,
+      "w": 186,
+      "h": 306,
+      "px": 91,
+      "py": 306
+     },
+     {
+      "x": 283,
+      "y": 10,
+      "w": 202,
+      "h": 310,
+      "px": 96,
+      "py": 310
+     }
+    ],
+    "jump": [
+     {
+      "x": 487,
+      "y": 106,
+      "w": 181,
+      "h": 214,
+      "px": 114,
+      "py": 214
+     }
+    ],
+    "attack": [
+     {
+      "x": 670,
+      "y": 20,
+      "w": 315,
+      "h": 300,
+      "px": 109,
+      "py": 300
+     }
+    ],
+    "hurt": [
+     {
+      "x": 987,
+      "y": 17,
+      "w": 207,
+      "h": 303,
+      "px": 102,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.984,
+   "colors": [
+    "#573827",
+    "#875738",
+    "#2b1c13",
+    "#e4aa78",
+    "#a8744b"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_driver#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_food_vendor",
+   "kind": "character",
+   "name": "Food Vendor",
+   "tags": [
+    "food",
+    "vendor",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "shop",
+    "humanoid",
+    "merchant",
+    "civilian",
+    "cheerful",
+    "street",
+    "apron",
+    "character"
+   ],
+   "desc": "NPC: a cheerful adult street food vendor in an apron and a paper hat holding a tray.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_food_vendor.webp",
+   "w": 1095,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 151,
+      "h": 320,
+      "px": 49,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 153,
+      "y": 7,
+      "w": 190,
+      "h": 315,
+      "px": 100,
+      "py": 315
+     },
+     {
+      "x": 345,
+      "y": 3,
+      "w": 192,
+      "h": 319,
+      "px": 93,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 539,
+      "y": 0,
+      "w": 159,
+      "h": 322,
+      "px": 51,
+      "py": 322
+     },
+     {
+      "x": 700,
+      "y": 0,
+      "w": 208,
+      "h": 322,
+      "px": 98,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 910,
+      "y": 2,
+      "w": 185,
+      "h": 320,
+      "px": 104,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.98,
+   "colors": [
+    "#b85535",
+    "#e8a668",
+    "#764825",
+    "#f2d7a8",
+    "#492715"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_food_vendor#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_hacker",
+   "kind": "character",
+   "name": "Hacker",
+   "tags": [
+    "hacker",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "tech",
+    "humanoid",
+    "ranged",
+    "green",
+    "dark",
+    "lanky",
+    "glasses",
+    "character"
+   ],
+   "desc": "Playable hero: a lanky adult hacker with glasses, a dark green hoodie and a laptop bag.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_hacker.webp",
+   "w": 1251,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 91,
+      "h": 320,
+      "px": 48,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 93,
+      "y": 8,
+      "w": 190,
+      "h": 312,
+      "px": 97,
+      "py": 312
+     },
+     {
+      "x": 285,
+      "y": 9,
+      "w": 178,
+      "h": 311,
+      "px": 87,
+      "py": 311
+     }
+    ],
+    "jump": [
+     {
+      "x": 465,
+      "y": 97,
+      "w": 213,
+      "h": 223,
+      "px": 92,
+      "py": 223
+     }
+    ],
+    "attack": [
+     {
+      "x": 680,
+      "y": 39,
+      "w": 371,
+      "h": 281,
+      "px": 112,
+      "py": 281
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1053,
+      "y": 26,
+      "w": 198,
+      "h": 294,
+      "px": 120,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.714,
+   "colors": [
+    "#866649",
+    "#382617",
+    "#674b35",
+    "#e9b686",
+    "#b98558"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_hacker#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_jogger",
+   "kind": "character",
+   "name": "Jogger",
+   "tags": [
+    "jogger",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "park",
+    "sport",
+    "humanoid",
+    "civilian",
+    "pink",
+    "bright",
+    "running",
+    "shorts",
+    "character"
+   ],
+   "desc": "NPC: an adult jogger in a bright pink running top, shorts and headphones.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_jogger.webp",
+   "w": 968,
+   "h": 343,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 23,
+      "w": 104,
+      "h": 320,
+      "px": 65,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 106,
+      "y": 26,
+      "w": 183,
+      "h": 317,
+      "px": 93,
+      "py": 317
+     },
+     {
+      "x": 291,
+      "y": 25,
+      "w": 185,
+      "h": 318,
+      "px": 94,
+      "py": 318
+     }
+    ],
+    "cast": [
+     {
+      "x": 478,
+      "y": 16,
+      "w": 161,
+      "h": 327,
+      "px": 67,
+      "py": 327
+     },
+     {
+      "x": 641,
+      "y": 0,
+      "w": 165,
+      "h": 343,
+      "px": 76,
+      "py": 343
+     }
+    ],
+    "hurt": [
+     {
+      "x": 808,
+      "y": 17,
+      "w": 160,
+      "h": 326,
+      "px": 99,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.732,
+   "colors": [
+    "#f4a865",
+    "#471909",
+    "#873847",
+    "#db8547",
+    "#f35a68"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_jogger#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_mechanic",
+   "kind": "character",
+   "name": "Old Mechanic",
+   "tags": [
+    "old",
+    "mechanic",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "garage",
+    "humanoid",
+    "merchant",
+    "blue",
+    "grey",
+    "older",
+    "beard",
+    "oil",
+    "stained"
+   ],
+   "desc": "NPC: an older mechanic with a grey beard in oil-stained blue overalls holding a wrench.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_mechanic.webp",
+   "w": 1063,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 121,
+      "h": 320,
+      "px": 63,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 123,
+      "y": 5,
+      "w": 194,
+      "h": 316,
+      "px": 94,
+      "py": 316
+     },
+     {
+      "x": 319,
+      "y": 4,
+      "w": 205,
+      "h": 317,
+      "px": 94,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 526,
+      "y": 0,
+      "w": 186,
+      "h": 321,
+      "px": 70,
+      "py": 321
+     },
+     {
+      "x": 714,
+      "y": 0,
+      "w": 171,
+      "h": 321,
+      "px": 74,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 887,
+      "y": 4,
+      "w": 176,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.612,
+   "colors": [
+    "#666769",
+    "#474749",
+    "#382516",
+    "#785537",
+    "#e4c596"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_mechanic#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_neighbour",
+   "kind": "character",
+   "name": "Elderly Neighbour",
+   "tags": [
+    "elderly",
+    "neighbour",
+    "npc",
+    "modern",
+    "adult",
+    "suburbs",
+    "humanoid",
+    "civilian",
+    "white",
+    "hair",
+    "knitted",
+    "cardigan",
+    "character"
+   ],
+   "desc": "NPC: an elderly neighbour with white hair, a knitted cardigan and a wooden cane.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_neighbour.webp",
+   "w": 1049,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 140,
+      "h": 320,
+      "px": 66,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 142,
+      "y": 14,
+      "w": 180,
+      "h": 315,
+      "px": 96,
+      "py": 315
+     },
+     {
+      "x": 324,
+      "y": 14,
+      "w": 188,
+      "h": 315,
+      "px": 98,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 514,
+      "y": 3,
+      "w": 180,
+      "h": 326,
+      "px": 60,
+      "py": 326
+     },
+     {
+      "x": 696,
+      "y": 0,
+      "w": 164,
+      "h": 329,
+      "px": 57,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 862,
+      "y": 9,
+      "w": 187,
+      "h": 320,
+      "px": 95,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.813,
+   "colors": [
+    "#786638",
+    "#a6573c",
+    "#482814",
+    "#773b28",
+    "#f5c695"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_neighbour#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_office_worker",
+   "kind": "character",
+   "name": "Office Worker",
+   "tags": [
+    "office",
+    "worker",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "humanoid",
+    "civilian",
+    "grey",
+    "suit",
+    "carrying",
+    "character"
+   ],
+   "desc": "NPC: an adult office worker in a grey suit carrying a paper coffee cup.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_office_worker.webp",
+   "w": 919,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 95,
+      "h": 320,
+      "px": 43,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 97,
+      "y": 11,
+      "w": 185,
+      "h": 317,
+      "px": 91,
+      "py": 317
+     },
+     {
+      "x": 284,
+      "y": 11,
+      "w": 183,
+      "h": 317,
+      "px": 90,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 469,
+      "y": 5,
+      "w": 156,
+      "h": 323,
+      "px": 49,
+      "py": 323
+     },
+     {
+      "x": 627,
+      "y": 0,
+      "w": 136,
+      "h": 328,
+      "px": 51,
+      "py": 328
+     }
+    ],
+    "hurt": [
+     {
+      "x": 765,
+      "y": 4,
+      "w": 154,
+      "h": 324,
+      "px": 84,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.943,
+   "colors": [
+    "#78655a",
+    "#5a4b44",
+    "#382417",
+    "#e9b985",
+    "#885735"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_office_worker#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_ranger",
+   "kind": "character",
+   "name": "Frontier Ranger",
+   "tags": [
+    "frontier",
+    "ranger",
+    "hero",
+    "modern",
+    "adult",
+    "western",
+    "rural",
+    "humanoid",
+    "ranged",
+    "brown",
+    "tan",
+    "wide",
+    "brimmed",
+    "character"
+   ],
+   "desc": "Playable hero: an adult frontier ranger with a tan wide-brimmed hat, a long brown duster coat and boots.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city",
+    "desert",
+    "farm"
+   ],
+   "file": "character/chr_m_ranger.webp",
+   "w": 1270,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 115,
+      "h": 320,
+      "px": 58,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 117,
+      "y": 12,
+      "w": 192,
+      "h": 308,
+      "px": 97,
+      "py": 308
+     },
+     {
+      "x": 311,
+      "y": 11,
+      "w": 195,
+      "h": 309,
+      "px": 102,
+      "py": 309
+     }
+    ],
+    "jump": [
+     {
+      "x": 508,
+      "y": 90,
+      "w": 199,
+      "h": 230,
+      "px": 83,
+      "py": 230
+     }
+    ],
+    "attack": [
+     {
+      "x": 709,
+      "y": 35,
+      "w": 347,
+      "h": 285,
+      "px": 120,
+      "py": 285
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1058,
+      "y": 31,
+      "w": 212,
+      "h": 289,
+      "px": 116,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.994,
+   "colors": [
+    "#774728",
+    "#472917",
+    "#a76836",
+    "#eaa759",
+    "#d88945"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_ranger#2",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "chr_m_tourist",
+   "kind": "character",
+   "name": "Tourist",
+   "tags": [
+    "tourist",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "humanoid",
+    "civilian",
+    "floral",
+    "shirt",
+    "shorts",
+    "camera",
+    "character"
+   ],
+   "desc": "NPC: an adult tourist in a floral shirt and shorts with a camera on a strap.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_tourist.webp",
+   "w": 931,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 95,
+      "h": 320,
+      "px": 48,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 97,
+      "y": 12,
+      "w": 181,
+      "h": 315,
+      "px": 91,
+      "py": 315
+     },
+     {
+      "x": 280,
+      "y": 10,
+      "w": 189,
+      "h": 317,
+      "px": 93,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 471,
+      "y": 0,
+      "w": 149,
+      "h": 327,
+      "px": 54,
+      "py": 327
+     },
+     {
+      "x": 622,
+      "y": 0,
+      "w": 142,
+      "h": 327,
+      "px": 56,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 766,
+      "y": 6,
+      "w": 165,
+      "h": 321,
+      "px": 93,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.961,
+   "colors": [
+    "#f9b579",
+    "#38180a",
+    "#784728",
+    "#e9955b",
+    "#b7884a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_tourist#0",
+    "batch": "modern"
    }
   },
   {
@@ -18678,6 +20915,1820 @@
    }
   },
   {
+   "id": "enm_m_ash_hound",
+   "kind": "enemy",
+   "name": "Ash Hound",
+   "tags": [
+    "ash",
+    "hound",
+    "enemy",
+    "fire",
+    "chaser",
+    "charger",
+    "quadruped",
+    "night",
+    "orange",
+    "grey",
+    "glowing",
+    "lean",
+    "smouldering",
+    "ember"
+   ],
+   "desc": "A fire enemy, a lean grey hound with smouldering ember-flecked fur and glowing orange eyes; suits the chaser, charger archetypes.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_m_ash_hound.webp",
+   "w": 1908,
+   "h": 565,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 370,
+      "h": 268,
+      "px": 182,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 372,
+      "y": 5,
+      "w": 378,
+      "h": 263,
+      "px": 161,
+      "py": 263
+     },
+     {
+      "x": 752,
+      "y": 18,
+      "w": 395,
+      "h": 250,
+      "px": 226,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 1149,
+      "y": 28,
+      "w": 353,
+      "h": 240,
+      "px": 177,
+      "py": 240
+     }
+    ],
+    "attack": [
+     {
+      "x": 1504,
+      "y": 34,
+      "w": 404,
+      "h": 234,
+      "px": 61,
+      "py": 234
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 270,
+      "w": 355,
+      "h": 295,
+      "px": 176,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.878,
+   "colors": [
+    "#594746",
+    "#866759",
+    "#392317",
+    "#b99678",
+    "#b57957"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "quadruped",
+    "fire",
+    "night",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_ash_hound#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_biker",
+   "kind": "enemy",
+   "name": "Biker",
+   "tags": [
+    "biker",
+    "enemy",
+    "modern",
+    "chaser",
+    "charger",
+    "gang",
+    "criminal",
+    "adult",
+    "member",
+    "sleeveless"
+   ],
+   "desc": "A modern enemy, an adult biker gang member in a sleeveless denim vest with a bandana swinging a chain; suits the chaser, charger archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_biker.webp",
+   "w": 1417,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 138,
+      "h": 304,
+      "px": 72,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 140,
+      "y": 14,
+      "w": 186,
+      "h": 293,
+      "px": 88,
+      "py": 293
+     },
+     {
+      "x": 328,
+      "y": 16,
+      "w": 209,
+      "h": 291,
+      "px": 125,
+      "py": 291
+     }
+    ],
+    "tell": [
+     {
+      "x": 539,
+      "y": 0,
+      "w": 280,
+      "h": 307,
+      "px": 123,
+      "py": 307
+     }
+    ],
+    "attack": [
+     {
+      "x": 821,
+      "y": 20,
+      "w": 365,
+      "h": 287,
+      "px": 110,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1188,
+      "y": 12,
+      "w": 229,
+      "h": 295,
+      "px": 136,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.697,
+   "colors": [
+    "#3a2716",
+    "#696767",
+    "#544c48",
+    "#eab47a",
+    "#c88a56"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "humanoid",
+    "modern",
+    "gang",
+    "criminal",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_biker#1",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_bog_wisp",
+   "kind": "enemy",
+   "name": "Bog Wisp",
+   "tags": [
+    "bog",
+    "wisp",
+    "enemy",
+    "swamp",
+    "flyer",
+    "orbiter",
+    "flying",
+    "spirit",
+    "night",
+    "green",
+    "sickly",
+    "will",
+    "long"
+   ],
+   "desc": "A swamp enemy, a sickly green will-o-wisp with a long trailing tail of light; suits the flyer, orbiter archetypes.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_m_bog_wisp.webp",
+   "w": 1940,
+   "h": 568,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 350,
+      "h": 268,
+      "px": 147,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 352,
+      "y": 58,
+      "w": 437,
+      "h": 218,
+      "px": 152,
+      "py": 218
+     },
+     {
+      "x": 791,
+      "y": 14,
+      "w": 393,
+      "h": 262,
+      "px": 257,
+      "py": 262
+     }
+    ],
+    "tell": [
+     {
+      "x": 1186,
+      "y": 0,
+      "w": 338,
+      "h": 276,
+      "px": 193,
+      "py": 276
+     }
+    ],
+    "attack": [
+     {
+      "x": 1526,
+      "y": 33,
+      "w": 414,
+      "h": 243,
+      "px": 354,
+      "py": 243
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 278,
+      "w": 349,
+      "h": 290,
+      "px": 77,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 74,
+   "hueShare": 0.596,
+   "colors": [
+    "#a6b965",
+    "#789766",
+    "#566958",
+    "#d7db87",
+    "#48361a"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "flying",
+    "spirit",
+    "night",
+    "flyer",
+    "orbiter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_bog_wisp#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_dock_bruiser",
+   "kind": "enemy",
+   "name": "Dock Bruiser",
+   "tags": [
+    "dock",
+    "bruiser",
+    "enemy",
+    "modern",
+    "charger",
+    "chaser",
+    "gang",
+    "criminal",
+    "harbor",
+    "yellow",
+    "burly",
+    "adult"
+   ],
+   "desc": "A modern enemy, a burly adult dock gang bruiser in a yellow rain slicker swinging a cargo hook; suits the charger, chaser archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_dock_bruiser.webp",
+   "w": 1433,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 304,
+      "px": 80,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 162,
+      "y": 8,
+      "w": 218,
+      "h": 296,
+      "px": 108,
+      "py": 296
+     },
+     {
+      "x": 382,
+      "y": 8,
+      "w": 171,
+      "h": 296,
+      "px": 94,
+      "py": 296
+     }
+    ],
+    "tell": [
+     {
+      "x": 555,
+      "y": 5,
+      "w": 270,
+      "h": 299,
+      "px": 127,
+      "py": 299
+     }
+    ],
+    "attack": [
+     {
+      "x": 827,
+      "y": 23,
+      "w": 371,
+      "h": 281,
+      "px": 118,
+      "py": 281
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1200,
+      "y": 16,
+      "w": 233,
+      "h": 288,
+      "px": 133,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.908,
+   "colors": [
+    "#d89826",
+    "#462a17",
+    "#665b56",
+    "#67442b",
+    "#986723"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "gang",
+    "criminal",
+    "harbor",
+    "charger",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_dock_bruiser#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_enforcer",
+   "kind": "enemy",
+   "name": "Gang Enforcer",
+   "tags": [
+    "gang",
+    "enforcer",
+    "enemy",
+    "modern",
+    "chaser",
+    "brute",
+    "criminal",
+    "purple",
+    "broad",
+    "adult",
+    "sharp"
+   ],
+   "desc": "A modern enemy, a broad adult gang enforcer in a sharp purple suit with knuckle dusters; suits the chaser, brute archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_enforcer.webp",
+   "w": 1410,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 153,
+      "h": 320,
+      "px": 73,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 155,
+      "y": 4,
+      "w": 207,
+      "h": 316,
+      "px": 98,
+      "py": 316
+     },
+     {
+      "x": 364,
+      "y": 8,
+      "w": 219,
+      "h": 312,
+      "px": 116,
+      "py": 312
+     }
+    ],
+    "tell": [
+     {
+      "x": 585,
+      "y": 22,
+      "w": 231,
+      "h": 298,
+      "px": 106,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 818,
+      "y": 19,
+      "w": 323,
+      "h": 301,
+      "px": 138,
+      "py": 301
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1143,
+      "y": 16,
+      "w": 267,
+      "h": 304,
+      "px": 130,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 341,
+   "hueShare": 0.689,
+   "colors": [
+    "#77495a",
+    "#a66873",
+    "#462a27",
+    "#eaa975",
+    "#d78859"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "gang",
+    "criminal",
+    "chaser",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_enforcer#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_gang_shooter",
+   "kind": "enemy",
+   "name": "Gang Shooter",
+   "tags": [
+    "gang",
+    "shooter",
+    "enemy",
+    "modern",
+    "criminal",
+    "gun",
+    "dark",
+    "adult",
+    "member",
+    "suit"
+   ],
+   "desc": "A modern enemy, an adult gang member in a dark suit and sunglasses firing a pistol; suits the shooter archetype.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_gang_shooter.webp",
+   "w": 1151,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 111,
+      "h": 304,
+      "px": 49,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 113,
+      "y": 4,
+      "w": 172,
+      "h": 300,
+      "px": 83,
+      "py": 300
+     },
+     {
+      "x": 287,
+      "y": 4,
+      "w": 168,
+      "h": 300,
+      "px": 89,
+      "py": 300
+     }
+    ],
+    "tell": [
+     {
+      "x": 457,
+      "y": 6,
+      "w": 212,
+      "h": 298,
+      "px": 86,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 671,
+      "y": 5,
+      "w": 264,
+      "h": 299,
+      "px": 90,
+      "py": 299
+     }
+    ],
+    "hurt": [
+     {
+      "x": 937,
+      "y": 2,
+      "w": 214,
+      "h": 302,
+      "px": 120,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.99,
+   "colors": [
+    "#58443b",
+    "#392518",
+    "#e6a76a",
+    "#875739",
+    "#b7875a"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "humanoid",
+    "modern",
+    "gang",
+    "criminal",
+    "gun",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_gang_shooter#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_gloom_wolf",
+   "kind": "enemy",
+   "name": "Gloom Wolf",
+   "tags": [
+    "gloom",
+    "wolf",
+    "enemy",
+    "night",
+    "chaser",
+    "charger",
+    "quadruped",
+    "yellow",
+    "grey",
+    "pale",
+    "dark",
+    "glowing"
+   ],
+   "desc": "A night enemy, a dark grey wolf with glowing pale yellow eyes and smoky fur; suits the chaser, charger archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "swamp",
+    "mountain",
+    "farm",
+    "suburbs",
+    "autumn_woods"
+   ],
+   "file": "enemy/enm_m_gloom_wolf.webp",
+   "w": 2022,
+   "h": 557,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 389,
+      "h": 268,
+      "px": 188,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 391,
+      "y": 5,
+      "w": 391,
+      "h": 264,
+      "px": 171,
+      "py": 264
+     },
+     {
+      "x": 784,
+      "y": 3,
+      "w": 400,
+      "h": 266,
+      "px": 197,
+      "py": 266
+     }
+    ],
+    "tell": [
+     {
+      "x": 1186,
+      "y": 4,
+      "w": 394,
+      "h": 265,
+      "px": 207,
+      "py": 265
+     }
+    ],
+    "attack": [
+     {
+      "x": 1582,
+      "y": 0,
+      "w": 440,
+      "h": 269,
+      "px": 57,
+      "py": 269
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 271,
+      "w": 330,
+      "h": 286,
+      "px": 171,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.28,
+   "colors": [
+    "#564948",
+    "#776767",
+    "#372a28",
+    "#988786",
+    "#faebaa"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#d0e0ff"
+   },
+   "roles": [
+    "quadruped",
+    "night",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_gloom_wolf#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_marksman",
+   "kind": "enemy",
+   "name": "Police Marksman",
+   "tags": [
+    "police",
+    "marksman",
+    "enemy",
+    "modern",
+    "sniper",
+    "shooter",
+    "law",
+    "gun",
+    "adult",
+    "cap",
+    "vest"
+   ],
+   "desc": "A modern enemy, an adult police marksman in a cap and vest holding a scoped rifle; suits the sniper, shooter archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_marksman.webp",
+   "w": 1409,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 304,
+      "px": 45,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 185,
+      "y": 13,
+      "w": 220,
+      "h": 291,
+      "px": 82,
+      "py": 291
+     },
+     {
+      "x": 407,
+      "y": 16,
+      "w": 246,
+      "h": 288,
+      "px": 106,
+      "py": 288
+     }
+    ],
+    "tell": [
+     {
+      "x": 655,
+      "y": 27,
+      "w": 243,
+      "h": 277,
+      "px": 93,
+      "py": 277
+     }
+    ],
+    "attack": [
+     {
+      "x": 900,
+      "y": 33,
+      "w": 300,
+      "h": 271,
+      "px": 95,
+      "py": 271
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1202,
+      "y": 14,
+      "w": 207,
+      "h": 290,
+      "px": 96,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.448,
+   "colors": [
+    "#372a27",
+    "#564b56",
+    "#e7a56b",
+    "#746a77",
+    "#874924"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "gun",
+    "sniper",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_marksman#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_mercenary",
+   "kind": "enemy",
+   "name": "Mercenary",
+   "tags": [
+    "mercenary",
+    "enemy",
+    "modern",
+    "shooter",
+    "sniper",
+    "raider",
+    "gun",
+    "adult",
+    "khaki",
+    "fatigues",
+    "cap"
+   ],
+   "desc": "A modern enemy, an adult mercenary in khaki fatigues, a cap and a vest holding a rifle; suits the shooter, sniper archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_mercenary.webp",
+   "w": 1390,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 304,
+      "px": 58,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 174,
+      "y": 5,
+      "w": 199,
+      "h": 299,
+      "px": 83,
+      "py": 299
+     },
+     {
+      "x": 375,
+      "y": 9,
+      "w": 204,
+      "h": 295,
+      "px": 84,
+      "py": 295
+     }
+    ],
+    "tell": [
+     {
+      "x": 581,
+      "y": 27,
+      "w": 247,
+      "h": 277,
+      "px": 97,
+      "py": 277
+     }
+    ],
+    "attack": [
+     {
+      "x": 830,
+      "y": 28,
+      "w": 308,
+      "h": 276,
+      "px": 99,
+      "py": 276
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1140,
+      "y": 11,
+      "w": 250,
+      "h": 293,
+      "px": 148,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.934,
+   "colors": [
+    "#684726",
+    "#3a2514",
+    "#a57a38",
+    "#eba966",
+    "#484744"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "raider",
+    "gun",
+    "shooter",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_mercenary#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_officer_pistol",
+   "kind": "enemy",
+   "name": "Officer With Pistol",
+   "tags": [
+    "officer",
+    "pistol",
+    "enemy",
+    "modern",
+    "shooter",
+    "law",
+    "police",
+    "gun",
+    "adult",
+    "navy",
+    "uniform"
+   ],
+   "desc": "A modern enemy, an adult police officer in a navy uniform and cap aiming a pistol; suits the shooter archetype.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_officer_pistol.webp",
+   "w": 1261,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 157,
+      "h": 304,
+      "px": 46,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 159,
+      "y": 14,
+      "w": 186,
+      "h": 300,
+      "px": 69,
+      "py": 300
+     },
+     {
+      "x": 347,
+      "y": 15,
+      "w": 197,
+      "h": 299,
+      "px": 95,
+      "py": 299
+     }
+    ],
+    "tell": [
+     {
+      "x": 546,
+      "y": 13,
+      "w": 208,
+      "h": 301,
+      "px": 93,
+      "py": 301
+     }
+    ],
+    "attack": [
+     {
+      "x": 756,
+      "y": 7,
+      "w": 301,
+      "h": 307,
+      "px": 97,
+      "py": 307
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1059,
+      "y": 0,
+      "w": 202,
+      "h": 314,
+      "px": 112,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.474,
+   "colors": [
+    "#3a3439",
+    "#554c56",
+    "#29170b",
+    "#e9a976",
+    "#58331b"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "gun",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_officer_pistol#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_patrol_officer",
+   "kind": "enemy",
+   "name": "Patrol Officer",
+   "tags": [
+    "patrol",
+    "officer",
+    "enemy",
+    "modern",
+    "chaser",
+    "guard",
+    "law",
+    "police",
+    "adult",
+    "navy"
+   ],
+   "desc": "A modern enemy, an adult police patrol officer in a navy uniform and cap holding a baton; suits the chaser, guard archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_patrol_officer.webp",
+   "w": 1236,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 114,
+      "h": 304,
+      "px": 59,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 116,
+      "y": 14,
+      "w": 176,
+      "h": 298,
+      "px": 80,
+      "py": 298
+     },
+     {
+      "x": 294,
+      "y": 18,
+      "w": 175,
+      "h": 294,
+      "px": 95,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 471,
+      "y": 0,
+      "w": 205,
+      "h": 312,
+      "px": 92,
+      "py": 312
+     }
+    ],
+    "attack": [
+     {
+      "x": 678,
+      "y": 25,
+      "w": 333,
+      "h": 287,
+      "px": 96,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1013,
+      "y": 17,
+      "w": 223,
+      "h": 295,
+      "px": 137,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.351,
+   "colors": [
+    "#474758",
+    "#28140b",
+    "#f6c697",
+    "#686474",
+    "#48342b"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_patrol_officer#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_raider",
+   "kind": "enemy",
+   "name": "Wasteland Raider",
+   "tags": [
+    "wasteland",
+    "raider",
+    "enemy",
+    "modern",
+    "chaser",
+    "charger",
+    "adult",
+    "patched",
+    "leather"
+   ],
+   "desc": "A modern enemy, an adult wasteland raider in patched leather and goggles swinging a metal pipe; suits the chaser, charger archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_raider.webp",
+   "w": 1408,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 27,
+      "w": 176,
+      "h": 304,
+      "px": 69,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 178,
+      "y": 32,
+      "w": 209,
+      "h": 299,
+      "px": 93,
+      "py": 299
+     },
+     {
+      "x": 389,
+      "y": 30,
+      "w": 201,
+      "h": 301,
+      "px": 95,
+      "py": 301
+     }
+    ],
+    "tell": [
+     {
+      "x": 592,
+      "y": 0,
+      "w": 211,
+      "h": 331,
+      "px": 98,
+      "py": 331
+     }
+    ],
+    "attack": [
+     {
+      "x": 805,
+      "y": 48,
+      "w": 352,
+      "h": 283,
+      "px": 117,
+      "py": 283
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1159,
+      "y": 37,
+      "w": 249,
+      "h": 294,
+      "px": 139,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.992,
+   "colors": [
+    "#885638",
+    "#673a28",
+    "#472419",
+    "#e5aa75",
+    "#b77549"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "raider",
+    "wasteland",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_raider#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_riot_officer",
+   "kind": "enemy",
+   "name": "Riot Officer",
+   "tags": [
+    "riot",
+    "officer",
+    "enemy",
+    "modern",
+    "shielded",
+    "guard",
+    "law",
+    "police",
+    "adult",
+    "helmet"
+   ],
+   "desc": "A modern enemy, an adult riot police officer in a helmet and padded armour behind a big clear shield; suits the shielded, guard archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_riot_officer.webp",
+   "w": 1235,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 304,
+      "px": 65,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 146,
+      "y": 11,
+      "w": 174,
+      "h": 293,
+      "px": 84,
+      "py": 293
+     },
+     {
+      "x": 322,
+      "y": 10,
+      "w": 174,
+      "h": 294,
+      "px": 88,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 498,
+      "y": 7,
+      "w": 200,
+      "h": 297,
+      "px": 91,
+      "py": 297
+     }
+    ],
+    "attack": [
+     {
+      "x": 700,
+      "y": 24,
+      "w": 331,
+      "h": 280,
+      "px": 96,
+      "py": 280
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1033,
+      "y": 26,
+      "w": 202,
+      "h": 278,
+      "px": 123,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.395,
+   "colors": [
+    "#574848",
+    "#776768",
+    "#392417",
+    "#d5cbc7",
+    "#978887"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "shielded",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_riot_officer#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_security_guard",
+   "kind": "enemy",
+   "name": "Security Guard",
+   "tags": [
+    "security",
+    "guard",
+    "enemy",
+    "modern",
+    "shielded",
+    "grey",
+    "adult",
+    "corporate"
+   ],
+   "desc": "A modern enemy, an adult corporate security guard in a grey uniform with a riot shield and a radio; suits the shielded, guard archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_security_guard.webp",
+   "w": 1177,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 123,
+      "h": 304,
+      "px": 50,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 125,
+      "y": 7,
+      "w": 174,
+      "h": 297,
+      "px": 86,
+      "py": 297
+     },
+     {
+      "x": 301,
+      "y": 10,
+      "w": 171,
+      "h": 294,
+      "px": 91,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 474,
+      "y": 35,
+      "w": 208,
+      "h": 269,
+      "px": 88,
+      "py": 269
+     }
+    ],
+    "attack": [
+     {
+      "x": 684,
+      "y": 38,
+      "w": 267,
+      "h": 266,
+      "px": 107,
+      "py": 266
+     }
+    ],
+    "hurt": [
+     {
+      "x": 953,
+      "y": 29,
+      "w": 224,
+      "h": 275,
+      "px": 125,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.497,
+   "colors": [
+    "#675a56",
+    "#483b36",
+    "#a5958b",
+    "#897974",
+    "#2c1c13"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "security",
+    "shielded",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_security_guard#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_shadow_imp",
+   "kind": "enemy",
+   "name": "Shadow Imp",
+   "tags": [
+    "shadow",
+    "imp",
+    "enemy",
+    "night",
+    "chaser",
+    "swarm",
+    "spirit",
+    "white",
+    "glowing",
+    "inky"
+   ],
+   "desc": "A night enemy, a small inky shadow imp with glowing white eyes and wispy edges; suits the chaser, swarm archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "swamp",
+    "mountain",
+    "farm",
+    "suburbs",
+    "autumn_woods"
+   ],
+   "file": "enemy/enm_m_shadow_imp.webp",
+   "w": 1370,
+   "h": 243,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 200,
+      "h": 241,
+      "px": 111,
+      "py": 241
+     }
+    ],
+    "walk": [
+     {
+      "x": 202,
+      "y": 3,
+      "w": 211,
+      "h": 240,
+      "px": 112,
+      "py": 240
+     },
+     {
+      "x": 415,
+      "y": 9,
+      "w": 212,
+      "h": 234,
+      "px": 111,
+      "py": 234
+     }
+    ],
+    "tell": [
+     {
+      "x": 629,
+      "y": 14,
+      "w": 218,
+      "h": 229,
+      "px": 100,
+      "py": 229
+     }
+    ],
+    "attack": [
+     {
+      "x": 849,
+      "y": 26,
+      "w": 284,
+      "h": 217,
+      "px": 103,
+      "py": 217
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1135,
+      "y": 0,
+      "w": 235,
+      "h": 243,
+      "px": 136,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 324,
+   "hueShare": 0.587,
+   "colors": [
+    "#392936",
+    "#674858",
+    "#896477",
+    "#fcfbf5",
+    "#351a0e"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#d0e0ff"
+   },
+   "roles": [
+    "spirit",
+    "night",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_shadow_imp#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "enm_m_tactical",
+   "kind": "enemy",
+   "name": "Tactical Officer",
+   "tags": [
+    "tactical",
+    "officer",
+    "enemy",
+    "modern",
+    "shooter",
+    "brute",
+    "law",
+    "police",
+    "gun",
+    "armoured",
+    "dark",
+    "adult"
+   ],
+   "desc": "A modern enemy, an adult armoured tactical officer in dark padded gear, a helmet and goggles holding a short carbine; suits the shooter, brute archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_tactical.webp",
+   "w": 1366,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 320,
+      "px": 56,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 167,
+      "y": 12,
+      "w": 209,
+      "h": 308,
+      "px": 93,
+      "py": 308
+     },
+     {
+      "x": 378,
+      "y": 14,
+      "w": 201,
+      "h": 306,
+      "px": 85,
+      "py": 306
+     }
+    ],
+    "tell": [
+     {
+      "x": 581,
+      "y": 22,
+      "w": 239,
+      "h": 298,
+      "px": 106,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 822,
+      "y": 29,
+      "w": 292,
+      "h": 291,
+      "px": 112,
+      "py": 291
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1116,
+      "y": 17,
+      "w": 250,
+      "h": 303,
+      "px": 108,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.703,
+   "colors": [
+    "#473937",
+    "#695447",
+    "#382418",
+    "#887567",
+    "#f6c48a"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "gun",
+    "armoured",
+    "shooter",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_tactical#0",
+    "batch": "modern"
+   }
+  },
+  {
    "id": "enm_magma_slime",
    "kind": "enemy",
    "name": "Magma Slime",
@@ -26269,6 +30320,590 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "bos_lich#0",
     "batch": "bosses"
+   }
+  },
+  {
+   "id": "bos_m_cave_worm",
+   "kind": "boss",
+   "name": "Giant Cave Worm",
+   "tags": [
+    "giant",
+    "cave",
+    "worm",
+    "boss",
+    "serpent",
+    "leap",
+    "spikes",
+    "charge",
+    "pale"
+   ],
+   "desc": "A cave boss, a giant pale cave worm with a ringed body and a round toothy maw; suits leap, spikes, charge attack patterns.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "boss/bos_m_cave_worm.webp",
+   "w": 1404,
+   "h": 921,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 92,
+      "w": 711,
+      "h": 384,
+      "px": 305,
+      "py": 384
+     }
+    ],
+    "tell": [
+     {
+      "x": 713,
+      "y": 0,
+      "w": 649,
+      "h": 476,
+      "px": 296,
+      "py": 476
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 550,
+      "w": 825,
+      "h": 371,
+      "px": 257,
+      "py": 371
+     }
+    ],
+    "hurt": [
+     {
+      "x": 827,
+      "y": 478,
+      "w": 577,
+      "h": 443,
+      "px": 260,
+      "py": 443
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.91,
+   "colors": [
+    "#a77977",
+    "#c79888",
+    "#e5b998",
+    "#875958",
+    "#572928"
+   ],
+   "roles": [
+    "boss",
+    "serpent",
+    "giant",
+    "leap",
+    "spikes",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_cave_worm#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "bos_m_crime_boss",
+   "kind": "boss",
+   "name": "Crime Boss",
+   "tags": [
+    "crime",
+    "boss",
+    "modern",
+    "humanoid",
+    "caster",
+    "gang",
+    "aimed burst",
+    "summon",
+    "fan",
+    "purple",
+    "tall",
+    "adult",
+    "giant"
+   ],
+   "desc": "A modern boss, a tall adult crime boss in a mirrored purple gown with a jewelled cane that crackles with energy; suits aimed_burst, summon, fan attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_m_crime_boss.webp",
+   "w": 2037,
+   "h": 993,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 536,
+      "h": 509,
+      "px": 237,
+      "py": 509
+     }
+    ],
+    "tell": [
+     {
+      "x": 538,
+      "y": 12,
+      "w": 624,
+      "h": 497,
+      "px": 279,
+      "py": 497
+     }
+    ],
+    "attack": [
+     {
+      "x": 1164,
+      "y": 54,
+      "w": 873,
+      "h": 455,
+      "px": 284,
+      "py": 455
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 511,
+      "w": 562,
+      "h": 482,
+      "px": 267,
+      "py": 482
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 330,
+   "hueShare": 0.444,
+   "colors": [
+    "#763659",
+    "#f3caa8",
+    "#4a2536",
+    "#d5a998",
+    "#b88779"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "caster",
+    "modern",
+    "gang",
+    "aimed_burst",
+    "summon",
+    "fan"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_crime_boss#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "bos_m_hollow_king",
+   "kind": "boss",
+   "name": "Hollow Bronze King",
+   "tags": [
+    "hollow",
+    "bronze",
+    "king",
+    "boss",
+    "fire",
+    "construct",
+    "giant",
+    "fantasy",
+    "slam",
+    "sweep melee",
+    "ring",
+    "orange",
+    "towering",
+    "suit",
+    "blackened"
+   ],
+   "desc": "A fire boss, a towering hollow suit of blackened bronze armour with an empty chest that glows orange; suits slam, sweep_melee, ring attack patterns.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "boss/bos_m_hollow_king.webp",
+   "w": 1727,
+   "h": 969,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 406,
+      "h": 491,
+      "px": 217,
+      "py": 491
+     }
+    ],
+    "tell": [
+     {
+      "x": 408,
+      "y": 11,
+      "w": 594,
+      "h": 480,
+      "px": 311,
+      "py": 480
+     }
+    ],
+    "attack": [
+     {
+      "x": 1004,
+      "y": 28,
+      "w": 723,
+      "h": 463,
+      "px": 284,
+      "py": 463
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 493,
+      "w": 549,
+      "h": 476,
+      "px": 286,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.939,
+   "colors": [
+    "#684637",
+    "#291915",
+    "#975938",
+    "#b87548",
+    "#56281b"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "construct",
+    "giant",
+    "fantasy",
+    "slam",
+    "sweep_melee",
+    "ring"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_hollow_king#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "bos_m_mech_exec",
+   "kind": "boss",
+   "name": "Mech Executive",
+   "tags": [
+    "mech",
+    "executive",
+    "boss",
+    "modern",
+    "robot",
+    "giant",
+    "corporate",
+    "laser sweep",
+    "aimed burst",
+    "charge",
+    "adult",
+    "business",
+    "suit"
+   ],
+   "desc": "A modern boss, an adult executive in a business suit piloting a tall two-legged walking mech suit with cannon arms; suits laser_sweep, aimed_burst, charge attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_m_mech_exec.webp",
+   "w": 1785,
+   "h": 968,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 489,
+      "h": 481,
+      "px": 191,
+      "py": 481
+     }
+    ],
+    "tell": [
+     {
+      "x": 491,
+      "y": 10,
+      "w": 549,
+      "h": 475,
+      "px": 263,
+      "py": 475
+     }
+    ],
+    "attack": [
+     {
+      "x": 1042,
+      "y": 0,
+      "w": 743,
+      "h": 485,
+      "px": 307,
+      "py": 485
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 487,
+      "w": 555,
+      "h": 481,
+      "px": 207,
+      "py": 481
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.919,
+   "colors": [
+    "#644b46",
+    "#3a2925",
+    "#974739",
+    "#84685b",
+    "#a88877"
+   ],
+   "roles": [
+    "boss",
+    "robot",
+    "giant",
+    "modern",
+    "corporate",
+    "laser_sweep",
+    "aimed_burst",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_mech_exec#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "bos_m_police_chief",
+   "kind": "boss",
+   "name": "Corrupt Police Chief",
+   "tags": [
+    "corrupt",
+    "police",
+    "chief",
+    "boss",
+    "modern",
+    "humanoid",
+    "law",
+    "summon",
+    "aimed burst",
+    "charge",
+    "heavy",
+    "set",
+    "adult",
+    "giant"
+   ],
+   "desc": "A modern boss, a heavy-set adult police chief in a long navy coat and peaked cap with a megaphone; suits summon, aimed_burst, charge attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_m_police_chief.webp",
+   "w": 1696,
+   "h": 989,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 432,
+      "h": 512,
+      "px": 188,
+      "py": 512
+     }
+    ],
+    "tell": [
+     {
+      "x": 434,
+      "y": 0,
+      "w": 542,
+      "h": 514,
+      "px": 247,
+      "py": 514
+     }
+    ],
+    "attack": [
+     {
+      "x": 978,
+      "y": 55,
+      "w": 718,
+      "h": 459,
+      "px": 255,
+      "py": 459
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 516,
+      "w": 519,
+      "h": 473,
+      "px": 325,
+      "py": 473
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.531,
+   "colors": [
+    "#453b49",
+    "#675964",
+    "#281a16",
+    "#f5a779",
+    "#d6845b"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "summon",
+    "aimed_burst",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_police_chief#0",
+    "batch": "modern"
+   }
+  },
+  {
+   "id": "bos_m_warlord",
+   "kind": "boss",
+   "name": "Gang Warlord",
+   "tags": [
+    "gang",
+    "warlord",
+    "boss",
+    "modern",
+    "humanoid",
+    "giant",
+    "slam",
+    "charge",
+    "enrage",
+    "hulking",
+    "adult"
+   ],
+   "desc": "A modern boss, a hulking adult gang warlord in an armoured vest with spiked shoulder pads and a sledgehammer; suits slam, charge, enrage attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_m_warlord.webp",
+   "w": 1743,
+   "h": 987,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 404,
+      "h": 500,
+      "px": 212,
+      "py": 500
+     }
+    ],
+    "tell": [
+     {
+      "x": 406,
+      "y": 0,
+      "w": 613,
+      "h": 509,
+      "px": 381,
+      "py": 509
+     }
+    ],
+    "attack": [
+     {
+      "x": 1021,
+      "y": 75,
+      "w": 722,
+      "h": 434,
+      "px": 356,
+      "py": 434
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 511,
+      "w": 493,
+      "h": 476,
+      "px": 254,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.966,
+   "colors": [
+    "#664837",
+    "#392b24",
+    "#88643a",
+    "#f6a66a",
+    "#a74838"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "giant",
+    "modern",
+    "gang",
+    "slam",
+    "charge",
+    "enrage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_warlord#0",
+    "batch": "modern"
    }
   },
   {
@@ -89903,6 +94538,63 @@
    }
   },
   {
+   "id": "itm_badge",
+   "kind": "item",
+   "name": "Badge",
+   "tags": [
+    "badge",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "collectible",
+    "police",
+    "gold",
+    "leather",
+    "wallet"
+   ],
+   "desc": "A gold police badge in a leather wallet, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_badge.webp",
+   "w": 176,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 192,
+      "px": 88,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.8,
+   "colors": [
+    "#4b3427",
+    "#160904",
+    "#a87628",
+    "#755946",
+    "#875818"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "collectible",
+    "police",
+    "badge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_bandage_roll",
    "kind": "item",
    "name": "Bandage Roll",
@@ -89952,6 +94644,235 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_10#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_banknote_roll",
+   "kind": "item",
+   "name": "Banknote Roll",
+   "tags": [
+    "banknote",
+    "roll",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "cash",
+    "notes",
+    "green",
+    "paper",
+    "banknotes",
+    "rubber"
+   ],
+   "desc": "A roll of green paper banknotes with a rubber band, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_banknote_roll.webp",
+   "w": 124,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 124,
+      "h": 189,
+      "px": 62,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 63,
+   "hueShare": 0.709,
+   "colors": [
+    "#070602",
+    "#565a36",
+    "#777748",
+    "#d7ca97",
+    "#36371b"
+   ],
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "cash",
+    "notes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_banknote_stack",
+   "kind": "item",
+   "name": "Banknote Stack",
+   "tags": [
+    "banknote",
+    "stack",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "cash",
+    "notes",
+    "green",
+    "neat",
+    "paper",
+    "banknotes"
+   ],
+   "desc": "A neat stack of green paper banknotes, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_banknote_stack.webp",
+   "w": 192,
+   "h": 144,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "px": 96,
+      "py": 72
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 52,
+   "hueShare": 0.816,
+   "colors": [
+    "#6a6437",
+    "#060401",
+    "#e9d9a5",
+    "#3a3518",
+    "#979769"
+   ],
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "cash",
+    "notes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_baseball_bat_icon",
+   "kind": "item",
+   "name": "Baseball Bat Icon",
+   "tags": [
+    "baseball",
+    "bat",
+    "icon",
+    "item",
+    "inventory",
+    "weapon",
+    "wooden",
+    "storybook"
+   ],
+   "desc": "A wooden baseball bat, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_baseball_bat_icon.webp",
+   "w": 117,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 117,
+      "h": 192,
+      "px": 59,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.844,
+   "colors": [
+    "#26170c",
+    "#693818",
+    "#c67936",
+    "#995725",
+    "#e6a967"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "melee_swing",
+    "bat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_melee#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_baton_icon",
+   "kind": "item",
+   "name": "Baton Icon",
+   "tags": [
+    "baton",
+    "icon",
+    "item",
+    "inventory",
+    "weapon",
+    "police",
+    "black",
+    "storybook"
+   ],
+   "desc": "A black police baton, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_baton_icon.webp",
+   "w": 102,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 102,
+      "h": 192,
+      "px": 51,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.019,
+   "colors": [
+    "#292725",
+    "#4a4646",
+    "#0d0d0c",
+    "#746c68",
+    "#968b86"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "melee_swing",
+    "baton",
+    "police"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_melee#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -90225,6 +95146,114 @@
    }
   },
   {
+   "id": "itm_blueprint_scroll",
+   "kind": "item",
+   "name": "Blueprint Scroll",
+   "tags": [
+    "blueprint",
+    "scroll",
+    "item",
+    "icon",
+    "inventory",
+    "recipe",
+    "blue",
+    "rolled",
+    "tied"
+   ],
+   "desc": "A rolled blue blueprint scroll tied with string, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_blueprint_scroll.webp",
+   "w": 192,
+   "h": 184,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 184,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 213,
+   "hueShare": 0.582,
+   "colors": [
+    "#060506",
+    "#193857",
+    "#4975b7",
+    "#375888",
+    "#0c2337"
+   ],
+   "roles": [
+    "item",
+    "blueprint",
+    "scroll",
+    "recipe"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_bone",
+   "kind": "item",
+   "name": "Bone",
+   "tags": [
+    "bone",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "white",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A white bone, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_bone.webp",
+   "w": 192,
+   "h": 174,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 174,
+      "px": 96,
+      "py": 87
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.885,
+   "colors": [
+    "#e9c798",
+    "#f8e6c7",
+    "#a57a49",
+    "#d4ac76",
+    "#291407"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "bone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_boomerang",
    "kind": "item",
    "name": "Boomerang",
@@ -90381,6 +95410,61 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_03#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_brick",
+   "kind": "item",
+   "name": "Brick",
+   "tags": [
+    "brick",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "block",
+    "red",
+    "single",
+    "clay"
+   ],
+   "desc": "A single red clay brick, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_brick.webp",
+   "w": 192,
+   "h": 164,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 164,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 15,
+   "hueShare": 0.966,
+   "colors": [
+    "#da6637",
+    "#88331b",
+    "#b64b26",
+    "#270a02",
+    "#ea8555"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "brick",
+    "block"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -90699,6 +95783,116 @@
    }
   },
   {
+   "id": "itm_car_keys_plain",
+   "kind": "item",
+   "name": "Car Keys Plain",
+   "tags": [
+    "car",
+    "keys",
+    "plain",
+    "item",
+    "icon",
+    "inventory",
+    "vehicle",
+    "steel",
+    "ring"
+   ],
+   "desc": "Car keys on a plain steel ring, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_car_keys_plain.webp",
+   "w": 161,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 161,
+      "h": 192,
+      "px": 81,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.362,
+   "colors": [
+    "#3a3834",
+    "#070504",
+    "#baa587",
+    "#231d17",
+    "#9a8568"
+   ],
+   "roles": [
+    "item",
+    "vehicle",
+    "keys",
+    "car"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_car_keys_red",
+   "kind": "item",
+   "name": "Car Keys Red",
+   "tags": [
+    "car",
+    "keys",
+    "red",
+    "item",
+    "icon",
+    "inventory",
+    "vehicle",
+    "key",
+    "ring"
+   ],
+   "desc": "Car keys on a red key ring with a fob, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_car_keys_red.webp",
+   "w": 192,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 8,
+   "hueShare": 0.148,
+   "colors": [
+    "#393835",
+    "#070403",
+    "#231d18",
+    "#585349",
+    "#480905"
+   ],
+   "roles": [
+    "item",
+    "vehicle",
+    "keys",
+    "car"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_carrot",
    "kind": "item",
    "name": "Carrot",
@@ -90748,6 +95942,64 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_07#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_cash_satchel",
+   "kind": "item",
+   "name": "Cash Satchel",
+   "tags": [
+    "cash",
+    "satchel",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "bag",
+    "canvas",
+    "stuffed",
+    "banknotes"
+   ],
+   "desc": "A canvas satchel stuffed with banknotes, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_cash_satchel.webp",
+   "w": 166,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.79,
+   "colors": [
+    "#896735",
+    "#684924",
+    "#a78549",
+    "#160903",
+    "#3a2715"
+   ],
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "cash",
+    "bag"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -90857,6 +96109,114 @@
    }
   },
   {
+   "id": "itm_city_map",
+   "kind": "item",
+   "name": "City Map",
+   "tags": [
+    "city",
+    "map",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "paper",
+    "folded"
+   ],
+   "desc": "A folded paper city map, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_city_map.webp",
+   "w": 192,
+   "h": 180,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 180,
+      "px": 96,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.787,
+   "colors": [
+    "#cab696",
+    "#070302",
+    "#ead6b6",
+    "#988768",
+    "#b9a568"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "map",
+    "paper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_clay_ball",
+   "kind": "item",
+   "name": "Clay Ball",
+   "tags": [
+    "clay",
+    "ball",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "orange",
+    "brown",
+    "wet"
+   ],
+   "desc": "A ball of wet orange-brown clay, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_clay_ball.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.987,
+   "colors": [
+    "#e98647",
+    "#d4682d",
+    "#873a16",
+    "#a95325",
+    "#471806"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "clay"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_climbing_gloves",
    "kind": "item",
    "name": "Climbing Gloves",
@@ -90960,6 +96320,115 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_10#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_cloth",
+   "kind": "item",
+   "name": "Cloth",
+   "tags": [
+    "cloth",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "fabric",
+    "folded",
+    "bolt",
+    "cream"
+   ],
+   "desc": "A folded bolt of cream cloth, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_cloth.webp",
+   "w": 192,
+   "h": 178,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 178,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.877,
+   "colors": [
+    "#f2dbba",
+    "#d8b589",
+    "#b99569",
+    "#98744b",
+    "#452b15"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "cloth",
+    "fabric"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_coal",
+   "kind": "item",
+   "name": "Coal",
+   "tags": [
+    "coal",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "fuel",
+    "black",
+    "lump"
+   ],
+   "desc": "A lump of black coal, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_coal.webp",
+   "w": 189,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.137,
+   "colors": [
+    "#2a2625",
+    "#140b06",
+    "#4a4546",
+    "#6a6566",
+    "#958b88"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "coal",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -91335,6 +96804,62 @@
    }
   },
   {
+   "id": "itm_copper_ingot",
+   "kind": "item",
+   "name": "Copper Ingot",
+   "tags": [
+    "copper",
+    "ingot",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "metal",
+    "orange",
+    "bar"
+   ],
+   "desc": "An orange copper ingot bar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_copper_ingot.webp",
+   "w": 192,
+   "h": 159,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 159,
+      "px": 96,
+      "py": 80
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.943,
+   "colors": [
+    "#984724",
+    "#d8672b",
+    "#f99748",
+    "#270a02",
+    "#fcb567"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "ingot",
+    "copper",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_credit_chip",
    "kind": "item",
    "name": "Credit Chip",
@@ -91389,6 +96914,67 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_09#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_credit_chip_2",
+   "kind": "item",
+   "name": "Credit Chip",
+   "tags": [
+    "credit",
+    "chip",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "scifi",
+    "blue",
+    "glowing"
+   ],
+   "desc": "A small glowing blue credit chip, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_credit_chip_2.webp",
+   "w": 177,
+   "h": 140,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 177,
+      "h": 140,
+      "px": 89,
+      "py": 70
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 200,
+   "hueShare": 0.812,
+   "colors": [
+    "#184767",
+    "#071828",
+    "#03e8fd",
+    "#0289e7",
+    "#03b8fa"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "scifi",
+    "chip"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -91493,6 +97079,116 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_05#2",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_crowbar_icon",
+   "kind": "item",
+   "name": "Crowbar Icon",
+   "tags": [
+    "crowbar",
+    "icon",
+    "item",
+    "inventory",
+    "weapon",
+    "red",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A red crowbar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crowbar_icon.webp",
+   "w": 126,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 126,
+      "h": 192,
+      "px": 63,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 9,
+   "hueShare": 0.725,
+   "colors": [
+    "#e63828",
+    "#0c0a08",
+    "#776658",
+    "#871c18",
+    "#582a25"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "melee_swing",
+    "crowbar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_melee#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crystal_axe",
+   "kind": "item",
+   "name": "Crystal Axe",
+   "tags": [
+    "crystal",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier4",
+    "blue",
+    "pale"
+   ],
+   "desc": "A crystal axe with a pale blue crystal head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_axe.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.417,
+   "colors": [
+    "#040201",
+    "#783919",
+    "#b66a38",
+    "#87d7f8",
+    "#492718"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier4",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -91605,6 +97301,63 @@
    }
   },
   {
+   "id": "itm_crystal_pick",
+   "kind": "item",
+   "name": "Crystal Pick",
+   "tags": [
+    "crystal",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier4",
+    "blue",
+    "pale",
+    "pickaxe"
+   ],
+   "desc": "A crystal pickaxe with a pale blue crystal head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_pick.webp",
+   "w": 144,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 192,
+      "px": 72,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.482,
+   "colors": [
+    "#040201",
+    "#783817",
+    "#b66a36",
+    "#482717",
+    "#044778"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier4",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_crystal_shard",
    "kind": "item",
    "name": "Crystal Shard",
@@ -91654,6 +97407,173 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_10#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_crystal_shard_2",
+   "kind": "item",
+   "name": "Crystal Shard",
+   "tags": [
+    "crystal",
+    "shard",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "gem",
+    "blue",
+    "pale"
+   ],
+   "desc": "A pale blue crystal shard, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_shard_2.webp",
+   "w": 133,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 133,
+      "h": 192,
+      "px": 67,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 205,
+   "hueShare": 0.792,
+   "colors": [
+    "#f9fbfb",
+    "#a8d7e8",
+    "#24364a",
+    "#6898c8",
+    "#87b9d8"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "crystal",
+    "gem"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crystal_shovel",
+   "kind": "item",
+   "name": "Crystal Shovel",
+   "tags": [
+    "crystal",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier4",
+    "blue",
+    "pale"
+   ],
+   "desc": "A crystal shovel with a pale blue crystal head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_shovel.webp",
+   "w": 102,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 102,
+      "h": 192,
+      "px": 51,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 198,
+   "hueShare": 0.629,
+   "colors": [
+    "#66a8c8",
+    "#26150a",
+    "#d7f5f9",
+    "#a8e7f5",
+    "#367ba7"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier4",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crystal_sword",
+   "kind": "item",
+   "name": "Crystal Sword",
+   "tags": [
+    "crystal",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier4",
+    "blue",
+    "pale"
+   ],
+   "desc": "A crystal sword with a pale blue crystal head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_sword.webp",
+   "w": 74,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 74,
+      "h": 192,
+      "px": 37,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 203,
+   "hueShare": 0.711,
+   "colors": [
+    "#b7e8f7",
+    "#57b8e9",
+    "#3888c7",
+    "#e8f9fb",
+    "#181617"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier4",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -92409,6 +98329,63 @@
    }
   },
   {
+   "id": "itm_fibre_bundle",
+   "kind": "item",
+   "name": "Fibre Bundle",
+   "tags": [
+    "fibre",
+    "bundle",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "fiber",
+    "grass",
+    "pale",
+    "tied"
+   ],
+   "desc": "A bundle of pale grass fibre tied with a twist, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_fibre_bundle.webp",
+   "w": 170,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 41,
+   "hueShare": 0.98,
+   "colors": [
+    "#3a2508",
+    "#866927",
+    "#664917",
+    "#f5d888",
+    "#a78836"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "fibre",
+    "fiber",
+    "grass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_figurine",
    "kind": "item",
    "name": "Figurine",
@@ -92516,6 +98493,64 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_05#2",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_firebomb",
+   "kind": "item",
+   "name": "Firebomb",
+   "tags": [
+    "firebomb",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "fire",
+    "bottle",
+    "glass",
+    "rag",
+    "stuffed",
+    "neck"
+   ],
+   "desc": "A glass bottle with a rag stuffed in its neck, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_firebomb.webp",
+   "w": 100,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 192,
+      "px": 50,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.5,
+   "colors": [
+    "#060402",
+    "#777857",
+    "#889776",
+    "#675639",
+    "#c6ab87"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "fire",
+    "bottle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -92995,6 +99030,115 @@
    }
   },
   {
+   "id": "itm_fuel_canister",
+   "kind": "item",
+   "name": "Fuel Canister",
+   "tags": [
+    "fuel",
+    "canister",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "fire",
+    "red",
+    "nozzle"
+   ],
+   "desc": "A small red fuel canister with a nozzle, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_fuel_canister.webp",
+   "w": 171,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 171,
+      "h": 192,
+      "px": 86,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 6,
+   "hueShare": 0.822,
+   "colors": [
+    "#882317",
+    "#b6281a",
+    "#070201",
+    "#292725",
+    "#58140c"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "fuel",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_gear",
+   "kind": "item",
+   "name": "Gear",
+   "tags": [
+    "gear",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "metal",
+    "brass",
+    "cog"
+   ],
+   "desc": "A brass gear cog, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_gear.webp",
+   "w": 192,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 183,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.894,
+   "colors": [
+    "#a97528",
+    "#472909",
+    "#190901",
+    "#c99646",
+    "#895818"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "gear",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_gear_key",
    "kind": "item",
    "name": "Gear Key",
@@ -93151,6 +99295,62 @@
    }
   },
   {
+   "id": "itm_glass_pane",
+   "kind": "item",
+   "name": "Glass Pane",
+   "tags": [
+    "glass",
+    "pane",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "block",
+    "blue",
+    "pale",
+    "square"
+   ],
+   "desc": "A small square pane of pale blue glass, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_glass_pane.webp",
+   "w": 192,
+   "h": 172,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 172,
+      "px": 96,
+      "py": 86
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 189,
+   "hueShare": 0.476,
+   "colors": [
+    "#a7c5ca",
+    "#85adb6",
+    "#d8e6e6",
+    "#f7f9f7",
+    "#375a57"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "glass",
+    "block"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_glider_cape",
    "kind": "item",
    "name": "Glider Cape",
@@ -93256,6 +99456,62 @@
    }
   },
   {
+   "id": "itm_gold_bar_2",
+   "kind": "item",
+   "name": "Gold Bar",
+   "tags": [
+    "gold",
+    "bar",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "treasure",
+    "shiny"
+   ],
+   "desc": "A shiny gold bar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_gold_bar_2.webp",
+   "w": 192,
+   "h": 142,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 142,
+      "px": 96,
+      "py": 71
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.915,
+   "colors": [
+    "#e99709",
+    "#b56a03",
+    "#060300",
+    "#884901",
+    "#fcd738"
+   ],
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "gold",
+    "treasure"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_gold_coin",
    "kind": "item",
    "name": "Gold Coin",
@@ -93310,6 +99566,62 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_01#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_gold_ingot",
+   "kind": "item",
+   "name": "Gold Ingot",
+   "tags": [
+    "gold",
+    "ingot",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "metal",
+    "shiny",
+    "bar"
+   ],
+   "desc": "A shiny gold ingot bar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_gold_ingot.webp",
+   "w": 192,
+   "h": 163,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 163,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.963,
+   "colors": [
+    "#b66904",
+    "#d98708",
+    "#fbc738",
+    "#f3a81a",
+    "#371801"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "ingot",
+    "gold",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -94327,6 +100639,62 @@
    }
   },
   {
+   "id": "itm_iron_axe",
+   "kind": "item",
+   "name": "Iron Axe",
+   "tags": [
+    "iron",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier3",
+    "plain",
+    "head"
+   ],
+   "desc": "A iron axe with a plain iron head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_axe.webp",
+   "w": 139,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.514,
+   "colors": [
+    "#040202",
+    "#87746b",
+    "#773818",
+    "#b7a499",
+    "#b56a38"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier3",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_iron_boots",
    "kind": "item",
    "name": "Iron Boots",
@@ -94376,6 +100744,62 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_05#2",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_iron_ingot",
+   "kind": "item",
+   "name": "Iron Ingot",
+   "tags": [
+    "iron",
+    "ingot",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "metal",
+    "grey",
+    "bar"
+   ],
+   "desc": "A grey iron ingot bar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_ingot.webp",
+   "w": 192,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 157,
+      "px": 96,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.112,
+   "colors": [
+    "#887a75",
+    "#554b49",
+    "#a79b94",
+    "#27150a",
+    "#c5b6aa"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "ingot",
+    "iron",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -94429,6 +100853,286 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_01#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_iron_ore",
+   "kind": "item",
+   "name": "Iron Ore",
+   "tags": [
+    "iron",
+    "ore",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "red",
+    "grey",
+    "rust",
+    "chunk"
+   ],
+   "desc": "A rust-red ore chunk with grey flecks, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_ore.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.854,
+   "colors": [
+    "#683826",
+    "#974828",
+    "#260c03",
+    "#887469",
+    "#c7663a"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "ore",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_iron_pick",
+   "kind": "item",
+   "name": "Iron Pick",
+   "tags": [
+    "iron",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier3",
+    "pickaxe",
+    "plain",
+    "head"
+   ],
+   "desc": "A iron pickaxe with a plain iron head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_pick.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.534,
+   "colors": [
+    "#050302",
+    "#574a45",
+    "#783919",
+    "#b56a39",
+    "#96847b"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier3",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_iron_shovel",
+   "kind": "item",
+   "name": "Iron Shovel",
+   "tags": [
+    "iron",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier3",
+    "plain",
+    "head"
+   ],
+   "desc": "A iron shovel with a plain iron head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_shovel.webp",
+   "w": 104,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 104,
+      "h": 192,
+      "px": 52,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.344,
+   "colors": [
+    "#776b65",
+    "#988b84",
+    "#271409",
+    "#b5a59b",
+    "#3a3636"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier3",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_iron_sword",
+   "kind": "item",
+   "name": "Iron Sword",
+   "tags": [
+    "iron",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier3",
+    "plain",
+    "head"
+   ],
+   "desc": "A iron sword with a plain iron head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_sword.webp",
+   "w": 79,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 79,
+      "h": 192,
+      "px": 40,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.189,
+   "colors": [
+    "#756a69",
+    "#bbaaa4",
+    "#180b05",
+    "#564a48",
+    "#d6cac4"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier3",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_jerrycan",
+   "kind": "item",
+   "name": "Jerrycan",
+   "tags": [
+    "jerrycan",
+    "item",
+    "icon",
+    "inventory",
+    "consumable",
+    "fuel",
+    "vehicle",
+    "red",
+    "metal"
+   ],
+   "desc": "A red metal jerrycan of fuel, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_jerrycan.webp",
+   "w": 138,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 138,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 9,
+   "hueShare": 0.898,
+   "colors": [
+    "#972919",
+    "#691c13",
+    "#160503",
+    "#c53a26",
+    "#684636"
+   ],
+   "roles": [
+    "item",
+    "consumable",
+    "fuel",
+    "vehicle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -94533,6 +101237,61 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_12#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_keycard",
+   "kind": "item",
+   "name": "Keycard",
+   "tags": [
+    "keycard",
+    "item",
+    "icon",
+    "inventory",
+    "key",
+    "access",
+    "white",
+    "plastic",
+    "chip"
+   ],
+   "desc": "A white plastic keycard with a chip, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_keycard.webp",
+   "w": 192,
+   "h": 156,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 156,
+      "px": 96,
+      "py": 78
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.062,
+   "colors": [
+    "#dcd4d4",
+    "#060302",
+    "#fcfaf7",
+    "#847b78",
+    "#2c2623"
+   ],
+   "roles": [
+    "item",
+    "key",
+    "keycard",
+    "access"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -94914,6 +101673,61 @@
    }
   },
   {
+   "id": "itm_leather",
+   "kind": "item",
+   "name": "Leather",
+   "tags": [
+    "leather",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "hide",
+    "brown",
+    "folded",
+    "piece"
+   ],
+   "desc": "A folded piece of brown leather, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_leather.webp",
+   "w": 192,
+   "h": 184,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 184,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.9,
+   "colors": [
+    "#883a16",
+    "#280a02",
+    "#a85428",
+    "#561c07",
+    "#d67936"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "leather",
+    "hide"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_level_up_star",
    "kind": "item",
    "name": "Level Up Star",
@@ -95130,6 +101944,117 @@
    }
   },
   {
+   "id": "itm_lockpick",
+   "kind": "item",
+   "name": "Lockpick",
+   "tags": [
+    "lockpick",
+    "item",
+    "icon",
+    "inventory",
+    "key",
+    "crime",
+    "set",
+    "steel",
+    "lockpicks",
+    "ring"
+   ],
+   "desc": "A small set of steel lockpicks on a ring, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_lockpick.webp",
+   "w": 136,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 136,
+      "h": 192,
+      "px": 68,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.363,
+   "colors": [
+    "#090503",
+    "#6b6357",
+    "#4a433a",
+    "#28221c",
+    "#958979"
+   ],
+   "roles": [
+    "item",
+    "key",
+    "lockpick",
+    "crime"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_log",
+   "kind": "item",
+   "name": "Log",
+   "tags": [
+    "log",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "wood",
+    "short",
+    "round",
+    "bark"
+   ],
+   "desc": "A short round log with bark, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_log.webp",
+   "w": 192,
+   "h": 177,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 177,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.939,
+   "colors": [
+    "#583618",
+    "#885628",
+    "#e9aa66",
+    "#361a08",
+    "#b67a45"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "wood",
+    "log"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_long_sword",
    "kind": "item",
    "name": "Long Sword",
@@ -95340,6 +102265,63 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_09#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_machine_pistol_magazine",
+   "kind": "item",
+   "name": "Machine Pistol Magazine",
+   "tags": [
+    "machine",
+    "pistol",
+    "magazine",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "smg",
+    "black",
+    "long",
+    "bullets"
+   ],
+   "desc": "A long black magazine full of bullets, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_machine_pistol_magazine.webp",
+   "w": 124,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 124,
+      "h": 192,
+      "px": 62,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.205,
+   "colors": [
+    "#292627",
+    "#070403",
+    "#4a4644",
+    "#6a635b",
+    "#968878"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "smg",
+    "magazine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -96465,6 +103447,61 @@
    }
   },
   {
+   "id": "itm_oil_flask",
+   "kind": "item",
+   "name": "Oil Flask",
+   "tags": [
+    "oil",
+    "flask",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "fuel",
+    "amber",
+    "glass"
+   ],
+   "desc": "A small glass flask of amber oil, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_oil_flask.webp",
+   "w": 129,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 129,
+      "h": 192,
+      "px": 65,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.885,
+   "colors": [
+    "#a85702",
+    "#873901",
+    "#c97503",
+    "#180802",
+    "#e79606"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "oil",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_old_map",
    "kind": "item",
    "name": "Old Map",
@@ -96516,6 +103553,60 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_01#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_parking_ticket",
+   "kind": "item",
+   "name": "Parking Ticket",
+   "tags": [
+    "parking",
+    "ticket",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "paper",
+    "folded"
+   ],
+   "desc": "A small folded paper ticket, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_parking_ticket.webp",
+   "w": 192,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 157,
+      "px": 96,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.889,
+   "colors": [
+    "#dbb479",
+    "#080301",
+    "#f3d8a6",
+    "#bb935b",
+    "#c64a26"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "ticket",
+    "paper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -96672,6 +103763,61 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_07#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_phone",
+   "kind": "item",
+   "name": "Phone",
+   "tags": [
+    "phone",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "modern",
+    "dark",
+    "smartphone",
+    "screen"
+   ],
+   "desc": "A smartphone with a dark screen, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_phone.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.086,
+   "colors": [
+    "#27282c",
+    "#474648",
+    "#090302",
+    "#75685a",
+    "#968878"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "phone",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -96939,6 +104085,117 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_04#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_pistol_ammo",
+   "kind": "item",
+   "name": "Pistol Ammo",
+   "tags": [
+    "pistol",
+    "ammo",
+    "item",
+    "icon",
+    "inventory",
+    "brass",
+    "cardboard",
+    "box",
+    "bullets"
+   ],
+   "desc": "A small cardboard box of brass pistol bullets, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_pistol_ammo.webp",
+   "w": 180,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.907,
+   "colors": [
+    "#986426",
+    "#c58736",
+    "#070200",
+    "#774a19",
+    "#482809"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "pistol"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_plank",
+   "kind": "item",
+   "name": "Plank",
+   "tags": [
+    "plank",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "wood",
+    "block",
+    "stack",
+    "wooden",
+    "planks"
+   ],
+   "desc": "A stack of three wooden planks, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_plank.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.946,
+   "colors": [
+    "#d99756",
+    "#86491b",
+    "#371705",
+    "#c57a3a",
+    "#ebb576"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "wood",
+    "plank",
+    "block"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -97745,6 +105002,61 @@
    }
   },
   {
+   "id": "itm_repair_kit_2",
+   "kind": "item",
+   "name": "Repair Kit",
+   "tags": [
+    "repair",
+    "kit",
+    "item",
+    "icon",
+    "inventory",
+    "consumable",
+    "vehicle",
+    "orange",
+    "toolbox"
+   ],
+   "desc": "An orange toolbox repair kit, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_repair_kit_2.webp",
+   "w": 192,
+   "h": 175,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 175,
+      "px": 96,
+      "py": 88
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.867,
+   "colors": [
+    "#a83b14",
+    "#170703",
+    "#d85515",
+    "#f77825",
+    "#342c24"
+   ],
+   "roles": [
+    "item",
+    "consumable",
+    "repair",
+    "vehicle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_revive_charm",
    "kind": "item",
    "name": "Revive Charm",
@@ -97852,6 +105164,61 @@
    }
   },
   {
+   "id": "itm_rifle_magazine",
+   "kind": "item",
+   "name": "Rifle Magazine",
+   "tags": [
+    "rifle",
+    "magazine",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "grey",
+    "dark",
+    "curved"
+   ],
+   "desc": "A curved dark grey rifle magazine, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_rifle_magazine.webp",
+   "w": 149,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 192,
+      "px": 75,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.053,
+   "colors": [
+    "#292728",
+    "#595657",
+    "#080404",
+    "#797574",
+    "#958c87"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "rifle",
+    "magazine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_roast_meat",
    "kind": "item",
    "name": "Roast Meat",
@@ -97955,6 +105322,114 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_09#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_rockets",
+   "kind": "item",
+   "name": "Rockets",
+   "tags": [
+    "rockets",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "rocket",
+    "explosive",
+    "green",
+    "fins"
+   ],
+   "desc": "Two small green rockets with fins, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_rockets.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 54,
+   "hueShare": 0.779,
+   "colors": [
+    "#060400",
+    "#3b340a",
+    "#787727",
+    "#595517",
+    "#989539"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "rocket",
+    "explosive"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_rope",
+   "kind": "item",
+   "name": "Rope",
+   "tags": [
+    "rope",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "brown",
+    "coil",
+    "storybook"
+   ],
+   "desc": "A coil of brown rope, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_rope.webp",
+   "w": 167,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 192,
+      "px": 84,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.893,
+   "colors": [
+    "#291507",
+    "#583818",
+    "#865829",
+    "#b98547",
+    "#d9a765"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "rope"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -98545,6 +106020,62 @@
    }
   },
   {
+   "id": "itm_seed_pouch_2",
+   "kind": "item",
+   "name": "Seed Pouch",
+   "tags": [
+    "seed",
+    "pouch",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "seeds",
+    "farming",
+    "cloth",
+    "spilling"
+   ],
+   "desc": "A small cloth pouch spilling seeds, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_seed_pouch_2.webp",
+   "w": 192,
+   "h": 174,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 174,
+      "px": 96,
+      "py": 87
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.905,
+   "colors": [
+    "#281608",
+    "#a67a47",
+    "#573718",
+    "#e9c897",
+    "#785837"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "seeds",
+    "farming"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_shell_horn",
    "kind": "item",
    "name": "Shell Horn",
@@ -98858,6 +106389,61 @@
    }
   },
   {
+   "id": "itm_shotgun_shells",
+   "kind": "item",
+   "name": "Shotgun Shells",
+   "tags": [
+    "shotgun",
+    "shells",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "red",
+    "brass",
+    "ends"
+   ],
+   "desc": "A few red shotgun shells with brass ends, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_shotgun_shells.webp",
+   "w": 159,
+   "h": 180,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 159,
+      "h": 180,
+      "px": 80,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 5,
+   "hueShare": 0.515,
+   "colors": [
+    "#090201",
+    "#771b15",
+    "#a7241c",
+    "#d4362c",
+    "#b88737"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "shotgun",
+    "shells"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_silver_coin",
    "kind": "item",
    "name": "Silver Coin",
@@ -99016,6 +106602,61 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_02#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_siren_light",
+   "kind": "item",
+   "name": "Siren Light",
+   "tags": [
+    "siren",
+    "light",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "police",
+    "red",
+    "blue"
+   ],
+   "desc": "A red and blue police siren light, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_siren_light.webp",
+   "w": 192,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 187,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 5,
+   "hueShare": 0.337,
+   "colors": [
+    "#090403",
+    "#2a2725",
+    "#49433b",
+    "#b80606",
+    "#57130a"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "police",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -99227,6 +106868,61 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_05#2",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_sniper_rounds",
+   "kind": "item",
+   "name": "Sniper Rounds",
+   "tags": [
+    "sniper",
+    "rounds",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "rifle",
+    "brass",
+    "long"
+   ],
+   "desc": "Three long brass rifle rounds, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sniper_rounds.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.855,
+   "colors": [
+    "#060200",
+    "#76490b",
+    "#d99628",
+    "#986417",
+    "#472907"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "sniper",
+    "rifle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -99613,6 +107309,62 @@
    }
   },
   {
+   "id": "itm_spray_can",
+   "kind": "item",
+   "name": "Spray Can",
+   "tags": [
+    "spray",
+    "can",
+    "item",
+    "icon",
+    "inventory",
+    "consumable",
+    "paint",
+    "respray",
+    "blue",
+    "cap"
+   ],
+   "desc": "A spray paint can with a blue cap, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_spray_can.webp",
+   "w": 78,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 78,
+      "h": 192,
+      "px": 39,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 209,
+   "hueShare": 0.409,
+   "colors": [
+    "#060404",
+    "#d8cbb6",
+    "#164677",
+    "#2669a6",
+    "#877967"
+   ],
+   "roles": [
+    "item",
+    "consumable",
+    "paint",
+    "respray"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_spring_shoes",
    "kind": "item",
    "name": "Spring Shoes",
@@ -99996,6 +107748,115 @@
    }
   },
   {
+   "id": "itm_steering_wheel",
+   "kind": "item",
+   "name": "Steering Wheel",
+   "tags": [
+    "steering",
+    "wheel",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "vehicle",
+    "black"
+   ],
+   "desc": "A black steering wheel, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_steering_wheel.webp",
+   "w": 173,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.417,
+   "colors": [
+    "#070302",
+    "#4a443a",
+    "#2a2724",
+    "#6b6356",
+    "#948977"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "vehicle",
+    "wheel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stick",
+   "kind": "item",
+   "name": "Stick",
+   "tags": [
+    "stick",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "wood",
+    "thin",
+    "wooden",
+    "sticks"
+   ],
+   "desc": "Two thin wooden sticks, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stick.webp",
+   "w": 169,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.9,
+   "colors": [
+    "#663a1b",
+    "#371907",
+    "#a66839",
+    "#c68a55",
+    "#e6a968"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "wood",
+    "stick"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_stomp_boots",
    "kind": "item",
    "name": "Stomp Boots",
@@ -100046,6 +107907,286 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_12#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_stone_axe",
+   "kind": "item",
+   "name": "Stone Axe",
+   "tags": [
+    "stone",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier2",
+    "grey",
+    "chipped"
+   ],
+   "desc": "A stone axe with a chipped grey stone head lashed with cord, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_axe.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.542,
+   "colors": [
+    "#040201",
+    "#968579",
+    "#783918",
+    "#796b64",
+    "#b66a37"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier2",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_chunk",
+   "kind": "item",
+   "name": "Stone Chunk",
+   "tags": [
+    "stone",
+    "chunk",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "rock",
+    "grey",
+    "rough"
+   ],
+   "desc": "A rough grey stone chunk, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_chunk.webp",
+   "w": 192,
+   "h": 178,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 178,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.37,
+   "colors": [
+    "#665849",
+    "#a79788",
+    "#c7b7a6",
+    "#867769",
+    "#24160d"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "stone",
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_pick",
+   "kind": "item",
+   "name": "Stone Pick",
+   "tags": [
+    "stone",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier2",
+    "grey",
+    "pickaxe",
+    "chipped"
+   ],
+   "desc": "A stone pickaxe with a chipped grey stone head lashed with cord, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_pick.webp",
+   "w": 138,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 138,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.541,
+   "colors": [
+    "#040202",
+    "#685b54",
+    "#783919",
+    "#a7958a",
+    "#b66a38"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier2",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_shovel",
+   "kind": "item",
+   "name": "Stone Shovel",
+   "tags": [
+    "stone",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier2",
+    "grey",
+    "chipped"
+   ],
+   "desc": "A stone shovel with a chipped grey stone head lashed with cord, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_shovel.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.447,
+   "colors": [
+    "#040202",
+    "#a7948a",
+    "#85746b",
+    "#685b55",
+    "#763918"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier2",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_sword",
+   "kind": "item",
+   "name": "Stone Sword",
+   "tags": [
+    "stone",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier2",
+    "grey",
+    "chipped"
+   ],
+   "desc": "A stone sword with a chipped grey stone head lashed with cord, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_sword.webp",
+   "w": 82,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 82,
+      "h": 192,
+      "px": 41,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.627,
+   "colors": [
+    "#685a55",
+    "#26140a",
+    "#aa9389",
+    "#897369",
+    "#483b36"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier2",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -100153,6 +108294,377 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_12#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_sunkey",
+   "kind": "item",
+   "name": "Sunkey",
+   "tags": [
+    "sunkey",
+    "item",
+    "icon",
+    "inventory",
+    "key",
+    "quest",
+    "sunstone",
+    "iron",
+    "orange",
+    "dark",
+    "set",
+    "blazing"
+   ],
+   "desc": "A key of dark iron set with a blazing orange sunstone, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunkey.webp",
+   "w": 165,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.738,
+   "colors": [
+    "#080301",
+    "#372719",
+    "#f96801",
+    "#594636",
+    "#866748"
+   ],
+   "roles": [
+    "item",
+    "key",
+    "quest",
+    "sunstone",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunsteel_axe",
+   "kind": "item",
+   "name": "Sunsteel Axe",
+   "tags": [
+    "sunsteel",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "golden",
+    "head"
+   ],
+   "desc": "A sunsteel axe with a golden sunsteel head glowing faintly orange, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunsteel_axe.webp",
+   "w": 141,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 141,
+      "h": 192,
+      "px": 71,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.896,
+   "colors": [
+    "#ebaa57",
+    "#040201",
+    "#f69806",
+    "#793716",
+    "#b66a37"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier5",
+    "sunsteel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunsteel_pick",
+   "kind": "item",
+   "name": "Sunsteel Pick",
+   "tags": [
+    "sunsteel",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "pickaxe",
+    "golden",
+    "head"
+   ],
+   "desc": "A sunsteel pickaxe with a golden sunsteel head glowing faintly orange, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunsteel_pick.webp",
+   "w": 155,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 155,
+      "h": 192,
+      "px": 78,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.874,
+   "colors": [
+    "#040101",
+    "#eaaa58",
+    "#783816",
+    "#d56902",
+    "#b84902"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier5",
+    "sunsteel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunsteel_shovel",
+   "kind": "item",
+   "name": "Sunsteel Shovel",
+   "tags": [
+    "sunsteel",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "golden",
+    "head"
+   ],
+   "desc": "A sunsteel shovel with a golden sunsteel head glowing faintly orange, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunsteel_shovel.webp",
+   "w": 107,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 107,
+      "h": 192,
+      "px": 54,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.942,
+   "colors": [
+    "#f7a728",
+    "#b96617",
+    "#fcd958",
+    "#381504",
+    "#77370b"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier5",
+    "sunsteel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunsteel_sword",
+   "kind": "item",
+   "name": "Sunsteel Sword",
+   "tags": [
+    "sunsteel",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "golden",
+    "head"
+   ],
+   "desc": "A sunsteel sword with a golden sunsteel head glowing faintly orange, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunsteel_sword.webp",
+   "w": 86,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 86,
+      "h": 192,
+      "px": 43,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.951,
+   "colors": [
+    "#f5a945",
+    "#d77717",
+    "#fcd758",
+    "#b7590b",
+    "#873907"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier5",
+    "sunsteel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunstone",
+   "kind": "item",
+   "name": "Sunstone",
+   "tags": [
+    "sunstone",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "crystal",
+    "glowing",
+    "orange"
+   ],
+   "desc": "A glowing orange sunstone crystal, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunstone.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.925,
+   "colors": [
+    "#f97706",
+    "#772605",
+    "#e74904",
+    "#fca717",
+    "#fbb748"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "material",
+    "sunstone",
+    "crystal",
+    "glowing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -100798,6 +109310,63 @@
    }
   },
   {
+   "id": "itm_tyre",
+   "kind": "item",
+   "name": "Tyre",
+   "tags": [
+    "tyre",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "material",
+    "vehicle",
+    "black",
+    "rubber",
+    "car"
+   ],
+   "desc": "A black rubber car tyre, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_tyre.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.447,
+   "colors": [
+    "#2b2723",
+    "#0a0503",
+    "#4b4339",
+    "#74695a",
+    "#958976"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "material",
+    "tyre",
+    "vehicle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_upgrade_chip",
    "kind": "item",
    "name": "Upgrade Chip",
@@ -101066,6 +109635,62 @@
    }
   },
   {
+   "id": "itm_wooden_axe",
+   "kind": "item",
+   "name": "Wooden Axe",
+   "tags": [
+    "wooden",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier1",
+    "carved",
+    "head"
+   ],
+   "desc": "A wooden axe with a carved wooden head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wooden_axe.webp",
+   "w": 139,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.85,
+   "colors": [
+    "#040201",
+    "#b76935",
+    "#783816",
+    "#d58749",
+    "#281409"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier1",
+    "wooden"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_wooden_key",
    "kind": "item",
    "name": "Wooden Key",
@@ -101116,6 +109741,119 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_04#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_wooden_pick",
+   "kind": "item",
+   "name": "Wooden Pick",
+   "tags": [
+    "wooden",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier1",
+    "pickaxe",
+    "carved",
+    "head"
+   ],
+   "desc": "A wooden pickaxe with a carved wooden head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wooden_pick.webp",
+   "w": 139,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.818,
+   "colors": [
+    "#040201",
+    "#783816",
+    "#b66a37",
+    "#d4884a",
+    "#281409"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier1",
+    "wooden"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_wooden_shovel",
+   "kind": "item",
+   "name": "Wooden Shovel",
+   "tags": [
+    "wooden",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier1",
+    "carved",
+    "head"
+   ],
+   "desc": "A wooden shovel with a carved wooden head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wooden_shovel.webp",
+   "w": 136,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 136,
+      "h": 192,
+      "px": 68,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.845,
+   "colors": [
+    "#040201",
+    "#b66a37",
+    "#783818",
+    "#da9559",
+    "#28140a"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier1",
+    "wooden"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -101171,6 +109909,117 @@
    }
   },
   {
+   "id": "itm_wooden_sword_2",
+   "kind": "item",
+   "name": "Wooden Sword",
+   "tags": [
+    "wooden",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier1",
+    "carved",
+    "head"
+   ],
+   "desc": "A wooden sword with a carved wooden head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wooden_sword_2.webp",
+   "w": 85,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 85,
+      "h": 192,
+      "px": 43,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.928,
+   "colors": [
+    "#97582a",
+    "#371808",
+    "#c98647",
+    "#683719",
+    "#e7a966"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier1",
+    "wooden"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_wrench",
+   "kind": "item",
+   "name": "Wrench",
+   "tags": [
+    "wrench",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "quest",
+    "repair",
+    "steel"
+   ],
+   "desc": "A big steel wrench, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wrench.webp",
+   "w": 188,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 188,
+      "h": 192,
+      "px": 94,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.255,
+   "colors": [
+    "#95877a",
+    "#090402",
+    "#453b35",
+    "#b5a798",
+    "#796c63"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "wrench",
+    "quest",
+    "repair"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "itm_yellow_tonic",
    "kind": "item",
    "name": "Yellow Tonic",
@@ -101221,6 +110070,121 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_03#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "wpn_assault_rifle",
+   "kind": "weapon",
+   "name": "Assault Rifle",
+   "tags": [
+    "assault",
+    "rifle",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "grey",
+    "dark",
+    "curved",
+    "clip"
+   ],
+   "desc": "Held weapon sprite: a dark grey rifle with a curved clip, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_assault_rifle.webp",
+   "w": 301,
+   "h": 154,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 154,
+      "px": 84,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.349,
+   "colors": [
+    "#665c56",
+    "#281b15",
+    "#3a3637",
+    "#867669",
+    "#a99886"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_auto",
+    "rifle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_baseball_bat",
+   "kind": "weapon",
+   "name": "Baseball Bat",
+   "tags": [
+    "baseball",
+    "bat",
+    "weapon",
+    "held",
+    "melee",
+    "blunt",
+    "wooden",
+    "tape",
+    "grip"
+   ],
+   "desc": "Held weapon sprite: a wooden baseball bat with tape on the grip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_baseball_bat.webp",
+   "w": 67,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 67,
+      "h": 384,
+      "px": 34,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.978,
+   "colors": [
+    "#b96724",
+    "#d88935",
+    "#361b06",
+    "#884515",
+    "#e8aa55"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "melee_swing",
+    "bat",
+    "blunt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_melee_street#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -101596,6 +110560,65 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "weapons_h_1#0",
     "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_crowbar",
+   "kind": "weapon",
+   "name": "Crowbar",
+   "tags": [
+    "crowbar",
+    "weapon",
+    "held",
+    "melee",
+    "blunt",
+    "tool",
+    "red",
+    "steel",
+    "hooked",
+    "end"
+   ],
+   "desc": "Held weapon sprite: a red steel crowbar with a hooked end, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_crowbar.webp",
+   "w": 110,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 384,
+      "px": 55,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 0.903,
+   "colors": [
+    "#77190d",
+    "#c9331c",
+    "#2a1304",
+    "#472818",
+    "#8a7867"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "melee_swing",
+    "crowbar",
+    "blunt",
+    "tool"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_melee_street#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -102135,6 +111158,607 @@
    }
   },
   {
+   "id": "wpn_held_crystal_axe",
+   "kind": "weapon",
+   "name": "Held Crystal Axe",
+   "tags": [
+    "held",
+    "crystal",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier4",
+    "blue",
+    "pale"
+   ],
+   "desc": "Held weapon sprite: a crystal axe with a pale blue crystal head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_crystal_axe.webp",
+   "w": 116,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 116,
+      "h": 384,
+      "px": 58,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.63,
+   "colors": [
+    "#864928",
+    "#462514",
+    "#b56b36",
+    "#d48948",
+    "#67a7c9"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier4",
+    "crystal",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_crystal_pick",
+   "kind": "weapon",
+   "name": "Held Crystal Pick",
+   "tags": [
+    "held",
+    "crystal",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier4",
+    "blue",
+    "pale",
+    "pickaxe"
+   ],
+   "desc": "Held weapon sprite: a crystal pickaxe with a pale blue crystal head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_crystal_pick.webp",
+   "w": 345,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 345,
+      "h": 384,
+      "px": 173,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.535,
+   "colors": [
+    "#351c0c",
+    "#b87737",
+    "#975a26",
+    "#98d7e5",
+    "#683919"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier4",
+    "crystal",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_iron_axe",
+   "kind": "weapon",
+   "name": "Held Iron Axe",
+   "tags": [
+    "held",
+    "iron",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier3",
+    "plain",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a iron axe with a plain iron head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_iron_axe.webp",
+   "w": 108,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 108,
+      "h": 384,
+      "px": 54,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.706,
+   "colors": [
+    "#776965",
+    "#864a28",
+    "#472514",
+    "#c5783c",
+    "#b7a59a"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier3",
+    "iron",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_iron_pick",
+   "kind": "weapon",
+   "name": "Held Iron Pick",
+   "tags": [
+    "held",
+    "iron",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier3",
+    "pickaxe",
+    "plain",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a iron pickaxe with a plain iron head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_iron_pick.webp",
+   "w": 345,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 345,
+      "h": 384,
+      "px": 173,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.638,
+   "colors": [
+    "#372416",
+    "#b77738",
+    "#4a4745",
+    "#673a18",
+    "#955b27"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier3",
+    "iron",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_stone_axe",
+   "kind": "weapon",
+   "name": "Held Stone Axe",
+   "tags": [
+    "held",
+    "stone",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier2",
+    "grey",
+    "chipped"
+   ],
+   "desc": "Held weapon sprite: a stone axe with a chipped grey stone head lashed with cord, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_stone_axe.webp",
+   "w": 117,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 117,
+      "h": 384,
+      "px": 59,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.773,
+   "colors": [
+    "#864928",
+    "#462615",
+    "#b66a35",
+    "#7a7677",
+    "#d48948"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier2",
+    "stone",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_stone_pick",
+   "kind": "weapon",
+   "name": "Held Stone Pick",
+   "tags": [
+    "held",
+    "stone",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier2",
+    "grey",
+    "pickaxe",
+    "chipped"
+   ],
+   "desc": "Held weapon sprite: a stone pickaxe with a chipped grey stone head lashed with cord, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_stone_pick.webp",
+   "w": 324,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 384,
+      "px": 162,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.732,
+   "colors": [
+    "#382415",
+    "#564b44",
+    "#b77738",
+    "#683819",
+    "#8a8379"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier2",
+    "stone",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_sunsteel_axe",
+   "kind": "weapon",
+   "name": "Held Sunsteel Axe",
+   "tags": [
+    "held",
+    "sunsteel",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "golden",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a sunsteel axe with a golden sunsteel head glowing faintly orange, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_sunsteel_axe.webp",
+   "w": 120,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 384,
+      "px": 60,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.946,
+   "colors": [
+    "#874827",
+    "#391c0d",
+    "#f9b568",
+    "#c57839",
+    "#f8b937"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier5",
+    "sunsteel",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_sunsteel_pick",
+   "kind": "weapon",
+   "name": "Held Sunsteel Pick",
+   "tags": [
+    "held",
+    "sunsteel",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "pickaxe",
+    "golden",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a sunsteel pickaxe with a golden sunsteel head glowing faintly orange, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_sunsteel_pick.webp",
+   "w": 367,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 367,
+      "h": 384,
+      "px": 184,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.982,
+   "colors": [
+    "#f5b969",
+    "#c87517",
+    "#773807",
+    "#371c0b",
+    "#e79827"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier5",
+    "sunsteel",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_wooden_axe",
+   "kind": "weapon",
+   "name": "Held Wooden Axe",
+   "tags": [
+    "held",
+    "wooden",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier1",
+    "carved",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a wooden axe with a carved wooden head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_wooden_axe.webp",
+   "w": 118,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 118,
+      "h": 384,
+      "px": 59,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#c87838",
+    "#3a1c0b",
+    "#995527",
+    "#763c19",
+    "#e29c55"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier1",
+    "wooden",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_wooden_pick",
+   "kind": "weapon",
+   "name": "Held Wooden Pick",
+   "tags": [
+    "held",
+    "wooden",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier1",
+    "pickaxe",
+    "carved",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a wooden pickaxe with a carved wooden head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_wooden_pick.webp",
+   "w": 332,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 384,
+      "px": 166,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.987,
+   "colors": [
+    "#975927",
+    "#673919",
+    "#b97538",
+    "#351c0b",
+    "#d79857"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier1",
+    "wooden",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "wpn_ice_sword",
    "kind": "weapon",
    "name": "Ice Sword",
@@ -102516,6 +112140,66 @@
    }
   },
   {
+   "id": "wpn_machine_pistol",
+   "kind": "weapon",
+   "name": "Machine Pistol",
+   "tags": [
+    "machine",
+    "pistol",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "smg",
+    "compact",
+    "boxy",
+    "handgun",
+    "long",
+    "clip"
+   ],
+   "desc": "Held weapon sprite: a compact boxy handgun with a long clip, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_machine_pistol.webp",
+   "w": 164,
+   "h": 202,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 202,
+      "px": 46,
+      "py": 125
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.403,
+   "colors": [
+    "#85766a",
+    "#271b15",
+    "#494648",
+    "#765b49",
+    "#b49c85"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_auto",
+    "smg"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "wpn_mallet",
    "kind": "weapon",
    "name": "Mallet",
@@ -102785,6 +112469,120 @@
    }
   },
   {
+   "id": "wpn_pistol",
+   "kind": "weapon",
+   "name": "Pistol",
+   "tags": [
+    "pistol",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "grey",
+    "dark",
+    "handgun"
+   ],
+   "desc": "Held weapon sprite: a small dark grey handgun, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_pistol.webp",
+   "w": 149,
+   "h": 128,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 128,
+      "px": 42,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.431,
+   "colors": [
+    "#281b15",
+    "#393637",
+    "#87776a",
+    "#655c57",
+    "#cab49b"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_shot",
+    "pistol"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_police_baton",
+   "kind": "weapon",
+   "name": "Police Baton",
+   "tags": [
+    "police",
+    "baton",
+    "weapon",
+    "held",
+    "melee",
+    "blunt",
+    "black",
+    "side",
+    "handle"
+   ],
+   "desc": "Held weapon sprite: a black police baton with a side handle, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_police_baton.webp",
+   "w": 119,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 119,
+      "h": 384,
+      "px": 60,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.356,
+   "colors": [
+    "#38332c",
+    "#1c1814",
+    "#554c43",
+    "#75675a",
+    "#978878"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "melee_swing",
+    "baton",
+    "blunt",
+    "police"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_melee_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "wpn_ray_gun",
    "kind": "weapon",
    "name": "Ray Gun",
@@ -102837,6 +112635,64 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "weapons_h_1#0",
     "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_revolver",
+   "kind": "weapon",
+   "name": "Revolver",
+   "tags": [
+    "revolver",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "old",
+    "fashioned",
+    "six",
+    "shooter",
+    "wooden"
+   ],
+   "desc": "Held weapon sprite: an old-fashioned six-shooter with a wooden handle, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_revolver.webp",
+   "w": 221,
+   "h": 139,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 139,
+      "px": 62,
+      "py": 86
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.69,
+   "colors": [
+    "#382519",
+    "#988677",
+    "#585658",
+    "#9a5634",
+    "#683726"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_shot",
+    "revolver"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
    }
   },
   {
@@ -102943,6 +112799,64 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "weapons_v_6#0",
     "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_shotgun",
+   "kind": "weapon",
+   "name": "Shotgun",
+   "tags": [
+    "shotgun",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "long",
+    "barrelled",
+    "wooden",
+    "stock"
+   ],
+   "desc": "Held weapon sprite: a long-barrelled shotgun with a wooden stock, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_shotgun.webp",
+   "w": 321,
+   "h": 116,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 116,
+      "px": 90,
+      "py": 72
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.737,
+   "colors": [
+    "#995836",
+    "#86766a",
+    "#b97647",
+    "#382418",
+    "#673827"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_shot",
+    "ranged_spray",
+    "shotgun"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
    }
   },
   {
@@ -103102,6 +113016,65 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "weapons_h_1#0",
     "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_sniper_rifle",
+   "kind": "weapon",
+   "name": "Sniper Rifle",
+   "tags": [
+    "sniper",
+    "rifle",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "long",
+    "telescope",
+    "sight",
+    "wooden"
+   ],
+   "desc": "Held weapon sprite: a long rifle with a telescope sight and a wooden stock, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_sniper_rifle.webp",
+   "w": 313,
+   "h": 137,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 137,
+      "px": 88,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.77,
+   "colors": [
+    "#aa643c",
+    "#28150c",
+    "#673828",
+    "#393638",
+    "#795646"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged",
+    "gun",
+    "ranged_shot",
+    "rifle",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_guns_a#2",
+    "batch": "ow_items"
    }
   },
   {
@@ -103908,6 +113881,65 @@
    }
   },
   {
+   "id": "prj_bullet_tracer",
+   "kind": "projectile",
+   "name": "Bullet Tracer",
+   "tags": [
+    "bullet",
+    "tracer",
+    "projectile",
+    "shot",
+    "attack",
+    "gun",
+    "yellow",
+    "short",
+    "bright"
+   ],
+   "desc": "A short bright yellow bullet tracer streak flying right.",
+   "biomes": [],
+   "file": "projectile/prj_bullet_tracer.webp",
+   "w": 160,
+   "h": 26,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 26,
+      "px": 80,
+      "py": 13
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 44,
+   "hueShare": 0.985,
+   "colors": [
+    "#cb880c",
+    "#f2ba15",
+    "#fae557",
+    "#fbf7c8",
+    "#fbf296"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "projectile",
+    "bullet",
+    "tracer",
+    "gun"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "prj_candy_shot",
    "kind": "projectile",
    "name": "Candy Shot",
@@ -104677,6 +114709,63 @@
    }
   },
   {
+   "id": "prj_pellet_spread",
+   "kind": "projectile",
+   "name": "Pellet Spread",
+   "tags": [
+    "pellet",
+    "spread",
+    "projectile",
+    "shot",
+    "attack",
+    "shotgun",
+    "gun",
+    "yellow",
+    "fan",
+    "pellets",
+    "flying"
+   ],
+   "desc": "A small fan of yellow shotgun pellets flying right.",
+   "biomes": [],
+   "file": "projectile/prj_pellet_spread.webp",
+   "w": 160,
+   "h": 142,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 142,
+      "px": 80,
+      "py": 71
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 39,
+   "hueShare": 0.995,
+   "colors": [
+    "#f5b526",
+    "#a44a08",
+    "#f9d647",
+    "#fae977",
+    "#fbf6c8"
+   ],
+   "roles": [
+    "projectile",
+    "pellet",
+    "shotgun",
+    "gun"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "prj_plasma_shot",
    "kind": "projectile",
    "name": "Plasma Shot",
@@ -104839,6 +114928,66 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "projectiles_1#0",
     "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_rocket",
+   "kind": "projectile",
+   "name": "Rocket",
+   "tags": [
+    "rocket",
+    "projectile",
+    "shot",
+    "attack",
+    "explosive",
+    "fire",
+    "orange",
+    "flame",
+    "trail",
+    "flying"
+   ],
+   "desc": "A small rocket with an orange flame trail flying right.",
+   "biomes": [],
+   "file": "projectile/prj_rocket.webp",
+   "w": 160,
+   "h": 63,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 63,
+      "px": 80,
+      "py": 32
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.868,
+   "colors": [
+    "#eb6619",
+    "#b83a25",
+    "#a78768",
+    "#67250c",
+    "#e2cca8"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "projectile",
+    "rocket",
+    "explosive",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
    }
   },
   {
@@ -105387,6 +115536,64 @@
    }
   },
   {
+   "id": "fx_flame_burst",
+   "kind": "effect",
+   "name": "Flame Burst",
+   "tags": [
+    "flame",
+    "burst",
+    "effect",
+    "vfx",
+    "combat",
+    "fire",
+    "orange",
+    "yellow",
+    "gush"
+   ],
+   "desc": "A gush of orange and yellow flame.",
+   "biomes": [],
+   "file": "effect/fx_flame_burst.webp",
+   "w": 288,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 170,
+      "px": 144,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.769,
+   "colors": [
+    "#eb661a",
+    "#aa360b",
+    "#f79718",
+    "#fac826",
+    "#fbe767"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "effect",
+    "fire",
+    "flame"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "fx_heal_sparkle",
    "kind": "effect",
    "name": "Heal Sparkle",
@@ -105890,6 +116097,121 @@
    }
   },
   {
+   "id": "fx_muzzle_flash",
+   "kind": "effect",
+   "name": "Muzzle Flash",
+   "tags": [
+    "muzzle",
+    "flash",
+    "effect",
+    "vfx",
+    "combat",
+    "gun",
+    "yellow",
+    "bright",
+    "star"
+   ],
+   "desc": "A bright yellow star-shaped muzzle flash.",
+   "biomes": [],
+   "file": "effect/fx_muzzle_flash.webp",
+   "w": 273,
+   "h": 236,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 273,
+      "h": 236,
+      "px": 137,
+      "py": 118
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.938,
+   "colors": [
+    "#963908",
+    "#f9b816",
+    "#fdfad6",
+    "#fad937",
+    "#b7570a"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "effect",
+    "muzzle",
+    "gun",
+    "flash"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "fx_paint_splash",
+   "kind": "effect",
+   "name": "Paint Splash",
+   "tags": [
+    "paint",
+    "splash",
+    "effect",
+    "vfx",
+    "combat",
+    "mature",
+    "hit",
+    "red",
+    "stylised",
+    "flat"
+   ],
+   "desc": "A stylised splash of flat red paint like a paint ball hit, cartoonish and clean.",
+   "biomes": [],
+   "file": "effect/fx_paint_splash.webp",
+   "w": 281,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 281,
+      "h": 266,
+      "px": 141,
+      "py": 133
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 4,
+   "hueShare": 1,
+   "colors": [
+    "#d7352b",
+    "#961c13",
+    "#f45649",
+    "#f97669",
+    "#fc9688"
+   ],
+   "roles": [
+    "effect",
+    "splash",
+    "mature",
+    "hit"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "fx_poison_cloud",
    "kind": "effect",
    "name": "Poison Cloud",
@@ -106107,6 +116429,68 @@
    }
   },
   {
+   "id": "fx_siren_glow",
+   "kind": "effect",
+   "name": "Siren Glow",
+   "tags": [
+    "siren",
+    "glow",
+    "effect",
+    "vfx",
+    "combat",
+    "police",
+    "light",
+    "red",
+    "blue",
+    "soft",
+    "round",
+    "flashing"
+   ],
+   "desc": "A soft round red and blue flashing light glow.",
+   "biomes": [],
+   "file": "effect/fx_siren_glow.webp",
+   "w": 288,
+   "h": 213,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 213,
+      "px": 144,
+      "py": 107
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 1,
+   "hueShare": 0.44,
+   "colors": [
+    "#fb8986",
+    "#fa544b",
+    "#88b5f9",
+    "#2879fa",
+    "#5799fb"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#7fb0ff"
+   },
+   "roles": [
+    "effect",
+    "siren",
+    "police",
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "fx_slash_arc",
    "kind": "effect",
    "name": "Slash Arc",
@@ -106269,6 +116653,65 @@
    }
   },
   {
+   "id": "fx_spark_shower",
+   "kind": "effect",
+   "name": "Spark Shower",
+   "tags": [
+    "spark",
+    "shower",
+    "effect",
+    "vfx",
+    "combat",
+    "sparks",
+    "metal",
+    "impact",
+    "orange"
+   ],
+   "desc": "A shower of small orange metal sparks.",
+   "biomes": [],
+   "file": "effect/fx_spark_shower.webp",
+   "w": 288,
+   "h": 199,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 199,
+      "px": 144,
+      "py": 100
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.922,
+   "colors": [
+    "#a9490a",
+    "#c7660b",
+    "#f8b926",
+    "#fad847",
+    "#e58915"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "effect",
+    "sparks",
+    "metal",
+    "impact"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
    "id": "fx_sparkle",
    "kind": "effect",
    "name": "Sparkle",
@@ -106377,6 +116820,63 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "effects_2#0",
     "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_tyre_smoke",
+   "kind": "effect",
+   "name": "Tyre Smoke",
+   "tags": [
+    "tyre",
+    "smoke",
+    "effect",
+    "vfx",
+    "combat",
+    "vehicle",
+    "drift",
+    "grey",
+    "pale",
+    "soft",
+    "puff"
+   ],
+   "desc": "A soft puff of pale grey tyre smoke.",
+   "biomes": [],
+   "file": "effect/fx_tyre_smoke.webp",
+   "w": 288,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 170,
+      "px": 144,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 352,
+   "hueShare": 0.016,
+   "colors": [
+    "#a79897",
+    "#d7c7ba",
+    "#796469",
+    "#594c57",
+    "#917e83"
+   ],
+   "roles": [
+    "effect",
+    "smoke",
+    "vehicle",
+    "drift"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
    }
   },
   {

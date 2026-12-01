@@ -1,0 +1,122 @@
+{
+ "job": "chr_m_arms_dealer",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_arms_dealer",
+   "kind": "character",
+   "name": "Arms Dealer",
+   "tags": [
+    "arms",
+    "dealer",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "crime",
+    "shop",
+    "humanoid",
+    "merchant",
+    "white",
+    "black",
+    "wiry",
+    "moustache",
+    "character"
+   ],
+   "desc": "NPC: a wiry adult arms dealer with a moustache and a black leather vest over a white shirt.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_arms_dealer.webp",
+   "w": 966,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 96,
+      "h": 320,
+      "px": 45,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 98,
+      "y": 16,
+      "w": 186,
+      "h": 311,
+      "px": 95,
+      "py": 311
+     },
+     {
+      "x": 286,
+      "y": 17,
+      "w": 194,
+      "h": 310,
+      "px": 96,
+      "py": 310
+     }
+    ],
+    "cast": [
+     {
+      "x": 482,
+      "y": 8,
+      "w": 171,
+      "h": 319,
+      "px": 60,
+      "py": 319
+     },
+     {
+      "x": 655,
+      "y": 0,
+      "w": 161,
+      "h": 327,
+      "px": 64,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 818,
+      "y": 18,
+      "w": 148,
+      "h": 309,
+      "px": 76,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.964,
+   "colors": [
+    "#583a25",
+    "#775738",
+    "#29180c",
+    "#d79a67",
+    "#ead6b7"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_arms_dealer#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:27.111Z"
+}

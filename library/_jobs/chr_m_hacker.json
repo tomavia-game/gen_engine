@@ -1,0 +1,121 @@
+{
+ "job": "chr_m_hacker",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_hacker",
+   "kind": "character",
+   "name": "Hacker",
+   "tags": [
+    "hacker",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "tech",
+    "humanoid",
+    "ranged",
+    "green",
+    "dark",
+    "lanky",
+    "glasses",
+    "character"
+   ],
+   "desc": "Playable hero: a lanky adult hacker with glasses, a dark green hoodie and a laptop bag.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_hacker.webp",
+   "w": 1251,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 91,
+      "h": 320,
+      "px": 48,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 93,
+      "y": 8,
+      "w": 190,
+      "h": 312,
+      "px": 97,
+      "py": 312
+     },
+     {
+      "x": 285,
+      "y": 9,
+      "w": 178,
+      "h": 311,
+      "px": 87,
+      "py": 311
+     }
+    ],
+    "jump": [
+     {
+      "x": 465,
+      "y": 97,
+      "w": 213,
+      "h": 223,
+      "px": 92,
+      "py": 223
+     }
+    ],
+    "attack": [
+     {
+      "x": 680,
+      "y": 39,
+      "w": 371,
+      "h": 281,
+      "px": 112,
+      "py": 281
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1053,
+      "y": 26,
+      "w": 198,
+      "h": 294,
+      "px": 120,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.714,
+   "colors": [
+    "#866649",
+    "#382617",
+    "#674b35",
+    "#e9b686",
+    "#b98558"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_hacker#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:38:38.957Z"
+}

@@ -1,0 +1,117 @@
+{
+ "job": "enm_m_security_guard",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_security_guard",
+   "kind": "enemy",
+   "name": "Security Guard",
+   "tags": [
+    "security",
+    "guard",
+    "enemy",
+    "modern",
+    "shielded",
+    "grey",
+    "adult",
+    "corporate"
+   ],
+   "desc": "A modern enemy, an adult corporate security guard in a grey uniform with a riot shield and a radio; suits the shielded, guard archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_security_guard.webp",
+   "w": 1177,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 123,
+      "h": 304,
+      "px": 50,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 125,
+      "y": 7,
+      "w": 174,
+      "h": 297,
+      "px": 86,
+      "py": 297
+     },
+     {
+      "x": 301,
+      "y": 10,
+      "w": 171,
+      "h": 294,
+      "px": 91,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 474,
+      "y": 35,
+      "w": 208,
+      "h": 269,
+      "px": 88,
+      "py": 269
+     }
+    ],
+    "attack": [
+     {
+      "x": 684,
+      "y": 38,
+      "w": 267,
+      "h": 266,
+      "px": 107,
+      "py": 266
+     }
+    ],
+    "hurt": [
+     {
+      "x": 953,
+      "y": 29,
+      "w": 224,
+      "h": 275,
+      "px": 125,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.497,
+   "colors": [
+    "#675a56",
+    "#483b36",
+    "#a5958b",
+    "#897974",
+    "#2c1c13"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "security",
+    "shielded",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_security_guard#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:42:01.532Z"
+}

@@ -1,0 +1,312 @@
+{
+ "job": "ow_held_picks",
+ "group": "ow_items",
+ "attempt": 4,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_held_wooden_pick",
+   "kind": "weapon",
+   "name": "Held Wooden Pick",
+   "tags": [
+    "held",
+    "wooden",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier1",
+    "pickaxe",
+    "carved",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a wooden pickaxe with a carved wooden head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_wooden_pick.webp",
+   "w": 332,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 384,
+      "px": 166,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.987,
+   "colors": [
+    "#975927",
+    "#673919",
+    "#b97538",
+    "#351c0b",
+    "#d79857"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier1",
+    "wooden",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_stone_pick",
+   "kind": "weapon",
+   "name": "Held Stone Pick",
+   "tags": [
+    "held",
+    "stone",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier2",
+    "grey",
+    "pickaxe",
+    "chipped"
+   ],
+   "desc": "Held weapon sprite: a stone pickaxe with a chipped grey stone head lashed with cord, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_stone_pick.webp",
+   "w": 324,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 384,
+      "px": 162,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.732,
+   "colors": [
+    "#382415",
+    "#564b44",
+    "#b77738",
+    "#683819",
+    "#8a8379"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier2",
+    "stone",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_iron_pick",
+   "kind": "weapon",
+   "name": "Held Iron Pick",
+   "tags": [
+    "held",
+    "iron",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier3",
+    "pickaxe",
+    "plain",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a iron pickaxe with a plain iron head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_iron_pick.webp",
+   "w": 345,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 345,
+      "h": 384,
+      "px": 173,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.638,
+   "colors": [
+    "#372416",
+    "#b77738",
+    "#4a4745",
+    "#673a18",
+    "#955b27"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier3",
+    "iron",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_crystal_pick",
+   "kind": "weapon",
+   "name": "Held Crystal Pick",
+   "tags": [
+    "held",
+    "crystal",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier4",
+    "blue",
+    "pale",
+    "pickaxe"
+   ],
+   "desc": "Held weapon sprite: a crystal pickaxe with a pale blue crystal head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_crystal_pick.webp",
+   "w": 345,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 345,
+      "h": 384,
+      "px": 173,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.535,
+   "colors": [
+    "#351c0c",
+    "#b87737",
+    "#975a26",
+    "#98d7e5",
+    "#683919"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier4",
+    "crystal",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_sunsteel_pick",
+   "kind": "weapon",
+   "name": "Held Sunsteel Pick",
+   "tags": [
+    "held",
+    "sunsteel",
+    "pick",
+    "weapon",
+    "melee",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "pickaxe",
+    "golden",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a sunsteel pickaxe with a golden sunsteel head glowing faintly orange, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_sunsteel_pick.webp",
+   "w": 367,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 367,
+      "h": 384,
+      "px": 184,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.982,
+   "colors": [
+    "#f5b969",
+    "#c87517",
+    "#773807",
+    "#371c0b",
+    "#e79827"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "pick",
+    "tier5",
+    "sunsteel",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_picks#4",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:48:43.415Z"
+}
