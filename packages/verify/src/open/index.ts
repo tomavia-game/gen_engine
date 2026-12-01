@@ -18,6 +18,7 @@ import { checkDistricts } from "./districts";
 import { checkMissions } from "./missions";
 import { checkSurvival } from "./survival";
 import { supplyEstimate } from "./supply";
+import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
 import { planFor, type MissionPlan } from "./plan";
 import { isDistrict } from "./model";
@@ -145,4 +146,5 @@ export function checkOpenProgress(ctx: Ctx): void {
   const plan = planFor(model, result, ctx.options.maxStates);
   ctx.notes.set("open", { plan } satisfies OpenNotes);
   checkEconomy(ctx, model, plan);
+  checkPlanSources(ctx, spec, plan);
 }
