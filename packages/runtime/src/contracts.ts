@@ -43,6 +43,14 @@ export interface Renderer {
    * are camera-relative. Absent means 0 (the 2D renderer and the fixed diorama camera).
    */
   view?(): { yaw: number };
+  /**
+   * Open world (R2 input, docs/OPENWORLD.md): the player's camera-turn input this tick,
+   * -1 (turn left) to 1 (turn right), from Z and X, or the right stick when it does not
+   * aim. Called every sim tick by the input layer with the value held now (0 when
+   * released); the renderer applies its own turn speed. Absent on renderers whose camera
+   * does not turn (the north-up 2D renderer).
+   */
+  turnCamera?(rate: number): void;
 }
 
 export type InputKind = "keyboard" | "gamepad" | "touch";
@@ -108,6 +116,16 @@ export interface HudProps {
   world?: BuiltWorld;
   /** Open world: the renderer's camera heading, so the minimap can turn with it. */
   view?(): { yaw: number };
+  /** Open world (U1): the browser save of this game, for Continue on the title screen. Absent without saves. */
+  saves?: SaveAccess;
+}
+
+/** What the title screen needs from the shell's save slot (`player/saves.ts`). */
+export interface SaveAccess {
+  /** The save Continue would load, or null when this game (same spec and seed) has none. */
+  peek(): { label: string; savedAt: number } | null;
+  /** Load the save into the running game. False when it could not be loaded; the game stays on the title screen. */
+  continueGame(): boolean;
 }
 
 export interface GamePlayerProps {
@@ -124,4 +142,10 @@ export interface GamePlayerProps {
    */
   onShots?(shots: { label: string; blob: Blob }[]): void;
   className?: string;
+  /**
+   * Open world: the published game's id and version ("draft" before publishing), which name
+   * its browser save (`gen:save:<gameId>`). Without it the save is keyed by the game's title.
+   */
+  gameId?: string;
+  version?: string;
 }

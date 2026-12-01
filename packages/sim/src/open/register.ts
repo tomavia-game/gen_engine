@@ -13,4 +13,6 @@
  */
 import "./core/register";
 import "./vehicles/register";
+import "./survival/register";
+import "./missions/register";
 export {};

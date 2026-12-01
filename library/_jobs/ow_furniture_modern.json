@@ -1,0 +1,581 @@
+{
+ "job": "ow_furniture_modern",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sofa",
+   "kind": "prop",
+   "name": "Sofa",
+   "tags": [
+    "sofa",
+    "furniture",
+    "interior",
+    "modern",
+    "green",
+    "comfy",
+    "seat",
+    "cushions"
+   ],
+   "desc": "A comfy green three-seat sofa with cushions.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_sofa.webp",
+   "w": 480,
+   "h": 236,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 236,
+      "px": 240,
+      "py": 236
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.808,
+   "colors": [
+    "#666a3a",
+    "#86864b",
+    "#464a2a",
+    "#aaa665",
+    "#272914"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "sofa"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_television",
+   "kind": "prop",
+   "name": "Television",
+   "tags": [
+    "television",
+    "furniture",
+    "interior",
+    "modern",
+    "low",
+    "wooden",
+    "stand",
+    "storybook"
+   ],
+   "desc": "A television on a low wooden stand.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_television.webp",
+   "w": 398,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 398,
+      "h": 295,
+      "px": 199,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.487,
+   "colors": [
+    "#444c57",
+    "#b77a44",
+    "#472b16",
+    "#737c86",
+    "#694326"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "television"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_shop_counter",
+   "kind": "prop",
+   "name": "Shop Counter",
+   "tags": [
+    "shop",
+    "counter",
+    "furniture",
+    "interior",
+    "modern",
+    "cash",
+    "till",
+    "storybook"
+   ],
+   "desc": "A shop counter with a cash till.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_shop_counter.webp",
+   "w": 464,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 464,
+      "h": 287,
+      "px": 232,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.796,
+   "colors": [
+    "#b57a47",
+    "#885a38",
+    "#c7b39a",
+    "#f4e3ca",
+    "#5b5653"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "counter",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_gun_rack",
+   "kind": "prop",
+   "name": "Gun Rack",
+   "tags": [
+    "gun",
+    "rack",
+    "furniture",
+    "interior",
+    "modern",
+    "wall",
+    "armory",
+    "rifles",
+    "pistols",
+    "pegs"
+   ],
+   "desc": "A wall rack of rifles and pistols on pegs.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_gun_rack.webp",
+   "w": 473,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 473,
+      "h": 262,
+      "px": 237,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.857,
+   "colors": [
+    "#c78b53",
+    "#875936",
+    "#583419",
+    "#5a5853",
+    "#271c14"
+   ],
+   "roles": [
+    "modern",
+    "interior",
+    "wall",
+    "rack",
+    "armory"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_tool_wall",
+   "kind": "prop",
+   "name": "Tool Wall",
+   "tags": [
+    "tool",
+    "wall",
+    "furniture",
+    "interior",
+    "modern",
+    "tools",
+    "garage",
+    "pegboard",
+    "spanners",
+    "hammers",
+    "saw"
+   ],
+   "desc": "A pegboard wall with spanners, hammers and a saw.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_tool_wall.webp",
+   "w": 444,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 444,
+      "h": 256,
+      "px": 222,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.859,
+   "colors": [
+    "#e6bc84",
+    "#a97747",
+    "#b5a79a",
+    "#c79b65",
+    "#472a14"
+   ],
+   "roles": [
+    "modern",
+    "interior",
+    "wall",
+    "tools",
+    "garage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_hospital_bed",
+   "kind": "prop",
+   "name": "Hospital Bed",
+   "tags": [
+    "hospital",
+    "bed",
+    "furniture",
+    "interior",
+    "modern",
+    "clinic",
+    "white",
+    "rails",
+    "drip"
+   ],
+   "desc": "A white hospital bed with rails and a drip stand.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_hospital_bed.webp",
+   "w": 398,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 398,
+      "h": 314,
+      "px": 199,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.191,
+   "colors": [
+    "#d7c7b5",
+    "#f9f3e9",
+    "#8ba3bc",
+    "#483627",
+    "#b7a899"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "bed",
+    "clinic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_office_desk",
+   "kind": "prop",
+   "name": "Office Desk",
+   "tags": [
+    "office",
+    "desk",
+    "furniture",
+    "interior",
+    "modern",
+    "computer",
+    "screen",
+    "chair"
+   ],
+   "desc": "An office desk with a computer screen and a chair.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_office_desk.webp",
+   "w": 442,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 331,
+      "px": 221,
+      "py": 331
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.665,
+   "colors": [
+    "#a46c43",
+    "#554b45",
+    "#472a16",
+    "#668499",
+    "#d59b64"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "desk",
+    "office"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_lockers",
+   "kind": "prop",
+   "name": "Lockers",
+   "tags": [
+    "lockers",
+    "furniture",
+    "interior",
+    "modern",
+    "station",
+    "grey",
+    "row",
+    "metal"
+   ],
+   "desc": "A row of three grey metal lockers.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_lockers.webp",
+   "w": 349,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 349,
+      "h": 332,
+      "px": 175,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.062,
+   "colors": [
+    "#a69b93",
+    "#8a837c",
+    "#342c25",
+    "#534c46",
+    "#6c6763"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "lockers",
+    "station"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_fridge",
+   "kind": "prop",
+   "name": "Fridge",
+   "tags": [
+    "fridge",
+    "furniture",
+    "interior",
+    "modern",
+    "kitchen",
+    "white",
+    "tall",
+    "storybook"
+   ],
+   "desc": "A tall white fridge.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_fridge.webp",
+   "w": 204,
+   "h": 334,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 334,
+      "px": 102,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.064,
+   "colors": [
+    "#e8d9c9",
+    "#fbf4e9",
+    "#b6aca3",
+    "#452c19",
+    "#584536"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "fridge",
+    "kitchen"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:56:50.975Z"
+}

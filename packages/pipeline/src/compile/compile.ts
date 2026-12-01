@@ -23,12 +23,19 @@ import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen
 import type { Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
+import type { OpenSections } from "../authoring/open";
+import { openContext, registerOpen, type OpenCtx } from "./open/context";
+import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, openItemFields } from "./open/tables";
+import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
+import { closeMissions, missionMeta, missionQuests, openStageText, stageExtras } from "./open/missions";
+import { closeSandbox, closeSurvival, tierPrice } from "./open/closure";
+import { fixSeals, raiseSupply } from "./open/seals";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { pruneDangling } from "./prune";
 import { regionOrder, solve } from "./solver";
-import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, isIn, layoutFor, objectTypeFor, vocab } from "./view";
+import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
 
 export interface Authoring {
   seed: number;
@@ -38,6 +45,11 @@ export interface Authoring {
   narrative?: Partial<NarrativeOut> | null;
   encounters?: Partial<EncountersOut> | null;
   tables?: Partial<TablesOut> | null;
+  /**
+   * Open-world sections (docs/OPENWORLD.md). Present (even with null parts) only
+   * for open-world games; its presence is what makes compile() build `spec.open`.
+   */
+  open?: Partial<OpenSections> | null;
 }
 
 export interface CompileResult {
@@ -54,7 +66,13 @@ const COMBAT_BEATS = new Set(["gauntlet", "combat_room", "ambush", "waves", "min
 const MAX_BEATS = 16;
 
 export function compile(a: Authoring): CompileResult {
-  const view: View = a.axes.view === "top" ? "top" : "side";
+  const oc = openContext(a.open, a.axes);
+  // Open worlds may use open-world vocabulary the sim has not enabled yet (see view.ts).
+  return withOpenVocab(!!oc, () => compileWith(a, oc));
+}
+
+function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
+  const view: View = oc || a.axes.view === "top" ? "top" : "side";
   const ctx: Ctx = { view, t: newTables(), repairs: [], flagsSet: new Set() };
   const { t } = ctx;
   const fix = (msg: string) => ctx.repairs.push(msg);
@@ -95,12 +113,22 @@ export function compile(a: Authoring): CompileResult {
   const rawNpcs = orBrief(list(sk.npcs), list(brief.cast), (c) => ({ id: c.name, name: c.name, role: c.role, lookTags: c.name, personality: c.concept, region: c.region })).slice(0, 12);
   const npcIds = rawNpcs.map((n, i) => t.npc.add(n.id, n.name, `npc_${i + 1}`));
   const rawItems = orBrief(list(sk.items), list(brief.items), (x) => ({ id: x.name, name: x.name, kind: x.kind, lookTags: x.name, ref: x.kind === "ability" ? x.purpose : "" })).slice(0, 30);
+  // Open worlds: vehicle, faction, block and recipe ids, and the items their sections imply.
+  if (oc) registerOpen(oc, ctx, rawItems);
   const itemIds = rawItems.map((x, i) => t.item.add(x.id, x.name, `item_${i + 1}`));
+  // Open worlds: what each block is, for objectives that name a block instead of its drop.
+  if (oc) {
+    ctx.blocks = new Map(oc.raw.blocks.map((b, i) => [t.block.ids[i]!, {
+      kind: str(b.kind), drop: t.item.resolve(b.drop), region: t.region.resolve(Array.isArray(b.regions) ? b.regions[0] : ""),
+    }]));
+  }
   const rawUpgrades = list(sk.upgrades).slice(0, 16);
   const upgradeIds = rawUpgrades.map((u, i) => t.upgrade.add(u.id, u.name, `upgrade_${i + 1}`));
   const rawObjects = list(sk.objects).slice(0, 30);
   const objectIds = rawObjects.map((x, i) => t.object.add(x.id, x.name, `object_${i + 1}`));
-  const rawQuests = list(sk.quests).slice(0, 10);
+  // Open worlds: missions replace the logic part's quests.
+  const missionRaw = oc ? missionQuests(oc) : [];
+  const rawQuests = (missionRaw.length ? missionRaw : list(sk.quests)).slice(0, oc ? 12 : 10);
   const questIds = rawQuests.map((q, i) => t.quest.add(q.id, q.title, `quest_${i + 1}`));
   const rawDialogues = list(narr.dialogues).slice(0, 16);
   const dialogueIds = rawDialogues.map((d, i) => t.dialogue.add(d.id, d.npc ? `${str(d.npc)} talk` : "", `dialogue_${i + 1}`));
@@ -115,6 +143,10 @@ export function compile(a: Authoring): CompileResult {
     const id = itemIds[i]!;
     let kind = vocab(ITEM_KINDS, x.kind, "collectible");
     let ref = "";
+    const openFields = oc ? openItemFields(kind, x, ctx) : null;
+    if (openFields) {
+      return { id, name: clip(x.name || titleCase(id), 40), kind: openFields.kind, ref: openFields.ref, n: openFields.n, look: { tags: clip(x.lookTags || x.name || id, 160) }, desc: "" };
+    }
     if (kind === "ability") {
       ref = resolveRef("ability", x.ref, ctx) || resolveRef("ability", x.name, ctx);
       if (!ref) (kind = "collectible"), fix(`item ${id}: ability "${str(x.ref)}" not usable in ${view} view; made collectible`);
@@ -317,6 +349,8 @@ export function compile(a: Authoring): CompileResult {
     const id = regionIds[i]!;
     const biome = biomeFor(r.biome);
     let layout = layoutFor(view, r.layout, view === "side" ? (i === n - 1 && n > 1 ? "side_arena" : "side_linear") : "top_overworld") as Region["layout"];
+    // Open worlds: every outdoor region is a district of the one map; the start region always is.
+    if (oc) layout = openLayout(layout, id === start) as Region["layout"];
     // Interconnected hubs are the costliest layout to generate and to navigate: only where the design wants backtracking.
     if (layout === "side_hub" && !wantsBacktracking) {
       layout = "side_linear";
@@ -326,9 +360,17 @@ export function compile(a: Authoring): CompileResult {
     const er = encRegions.find((x) => t.region.resolve(x.region) === id) ?? {};
     const tr = tabRegions.find((x) => t.region.resolve(x.region) === id) ?? {};
     const palette = PALETTE_IDS.includes(str(tr.palette)) ? str(tr.palette) : paletteFor(biome, lighting);
-    const mix = list(er.enemies).map((m) => ({ enemy: t.enemy.resolve(m.enemy), weight: clamp(num(m.weight, 1) || 1, 0.1, 10) })).filter((m) => m.enemy);
+    const mix = list(er.enemies)
+      .map((m) => ({ enemy: t.enemy.resolve(m.enemy), weight: clamp(num(m.weight, 1) || 1, 0.1, 10), ...(oc && ["day", "night"].includes(str(m.when)) ? { when: m.when as "day" | "night" } : {}) }))
+      .filter((m) => m.enemy);
     const landmarkIds = landmarksOf.get(id)!;
-    const landmarks = rawLandmarks.get(id)!.map((l, j) => ({ id: landmarkIds[j]!, name: clip(l.name || titleCase(landmarkIds[j]!), 40), tags: clip(l.tags || l.name || "landmark", 120) }));
+    const landmarks: Region["landmarks"] = rawLandmarks.get(id)!.map((l, j) => ({ id: landmarkIds[j]!, name: clip(l.name || titleCase(landmarkIds[j]!), 40), tags: clip(l.tags || l.name || "landmark", 120) }));
+    // Open worlds: district landmarks are points of interest.
+    if (oc && layout === "top_open") for (const l of landmarks) {
+      const pl = placeFor(oc, ctx, l);
+      if (pl.poi) l.poi = pl.poi;
+      if (pl.interior) l.interior = true;
+    }
     return {
       id, name: clip(r.name || titleCase(id), 40), biome, layout, size: (["S", "M", "L"].includes(str(r.size)) ? r.size : "M") as Region["size"],
       difficulty: int(r.difficulty, Math.round(1 + (8 * i) / Math.max(1, n - 1)), 1, 10), palette, lighting,
@@ -340,6 +382,7 @@ export function compile(a: Authoring): CompileResult {
       connections: [],
       ...(int(er.waveCount, 0, 0, 30) > 0 ? { waves: { count: int(er.waveCount, 5, 1, 30), seconds: int(er.waveSeconds, 30, 5, 120) } } : {}),
       intro: regionBanner(clip(r.name || titleCase(id), 40), str(r.intro)),
+      ...(oc && layout === "top_open" ? { district: districtFor(oc, ctx, { id, name: str(r.name), biome, difficulty: int(r.difficulty, 3, 1, 10) }, id === start) } : {}),
     };
   });
   const regionById = new Map(regions.map((r) => [r.id, r]));
@@ -392,7 +435,8 @@ export function compile(a: Authoring): CompileResult {
       look: { tags: clip(x.lookTags || x.name || "friendly villager", 160) },
       bible: { personality: clip(x.personality || "Kind and a little guarded.", 200), voice: clip(x.voice || "Plain, warm, short sentences.", 200), wants: clip(x.wants || "To see the journey succeed.", 200) },
       dialogue: "",
-      shop: list(x.shop).map((s) => ({ item: t.item.resolve(s.item), price: int(s.price, 10, 0, 9999) })).filter((s) => s.item).slice(0, 6),
+      // Open worlds write shop prices as tiers (ECONOMY.price).
+      shop: list(x.shop).map((s) => ({ item: t.item.resolve(s.item), price: oc ? tierPrice(s.price) : int(s.price, 10, 0, 9999) })).filter((s) => s.item).slice(0, 6),
       region,
       at: t.landmark.resolve(x.at, landmarksOf.get(region)),
     };
@@ -438,7 +482,8 @@ export function compile(a: Authoring): CompileResult {
       .map((s) => {
         const objective = normObjective(s.objective, ctx);
         if (!objective) return null;
-        return { text: clip(s.text || defaultStageText(objective, ctx), 80), objective, then: normActions(s.then, ctx, 6, { winText }) };
+        const stage = { text: clip(s.text || defaultStageText(objective, ctx), 80), objective, then: normActions(s.then, ctx, 6, { winText }) };
+        return oc && q.mission ? { ...stage, ...stageExtras(s, objective, ctx, winText) } : stage;
       })
       .filter((s): s is NonNullable<typeof s> => !!s)
       .slice(0, 8);
@@ -446,6 +491,7 @@ export function compile(a: Authoring): CompileResult {
     quests.push({
       id: questIds[i]!, title: clip(q.title || titleCase(questIds[i]!), 50), desc: clip(q.desc, 200), main: bool(q.main), auto: bool(q.auto),
       stages, rewards: normActions(q.rewards, ctx, 6, { winText }), next: t.quest.resolve(q.next),
+      ...(oc && q.mission ? { mission: missionMeta(q, ctx) } : {}),
     });
   });
   for (const q of quests) if (q.next === q.id || !quests.some((x) => x.id === q.next)) q.next = "";
@@ -490,6 +536,14 @@ export function compile(a: Authoring): CompileResult {
     rules.push({ id, on: trig.on as Rule["on"], ref: trig.ref, n: trig.n, if: conds, do: doActs, once: trig.on === "timer" ? false : r.once === undefined ? true : bool(r.once, true) });
   }
 
+  // Open worlds: a rule waiting on a flag nothing sets (a choice the dialogue never offered) can never fire.
+  if (oc) {
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const r = rules[i]!;
+      if (r.on === "flag_set" && !ctx.flagsSet.has(r.ref)) (rules.splice(i, 1), fix(`rule ${r.id}: waits on flag ${r.ref}, which nothing sets; dropped`));
+    }
+  }
+
   /* ------------------------------------------------------------ progression */
 
   const rprog = o(sk.progression);
@@ -499,7 +553,8 @@ export function compile(a: Authoring): CompileResult {
     const it = itemById.get(currency)!;
     if (it.kind !== "currency") (it.kind = "currency"), (it.ref = ""), (it.n = it.n || 1);
   }
-  const hasShop = npcs.some((x) => x.shop.length);
+  // Open worlds that pay mission rewards need money even without a shop.
+  const hasShop = npcs.some((x) => x.shop.length) || (!!oc && oc.family !== "survival" && rawQuests.some((q) => num(o(q.mission).reward, 0) > 0));
   if (hasShop && !currency) {
     currency = addItem("coin", "Coin", "currency", "", "small shiny gold coin");
     itemById.get(currency)!.n = 1;
@@ -604,6 +659,11 @@ export function compile(a: Authoring): CompileResult {
   for (const e of enemies) if (e.minion) usedEnemy.add(e.minion);
   for (const b of bosses) for (const p of b.phases) for (const at of p.attacks) if (at.minion) usedEnemy.add(at.minion);
   for (const r of rules) for (const ac of r.do) if (ac.do === "spawn_enemy") usedEnemy.add(ac.ref);
+  // Open worlds: faction members (the law's ranks, gangs) and mission spawns appear without a region mix.
+  if (oc) {
+    for (const f of oc.raw.factions) for (const m of [...(Array.isArray(f.members) ? f.members : []), ...list(f.ranks).map((r) => r.enemy)]) usedEnemy.add(t.enemy.resolve(m));
+    for (const q of quests) for (const st of q.stages) for (const ac of st.begin ?? []) usedEnemy.add(ac.do === "spawn_vehicle" ? ac.text : ac.do === "spawn_enemy" ? ac.ref : "");
+  }
   for (const e of enemies) {
     if (usedEnemy.has(e.id)) continue;
     const target = order.map((id) => regionById.get(id)!).find((r) => r.layout !== "top_town" && r.enemies.length < 6 && Math.abs(r.difficulty / 2 - e.toughness) <= 1.5) ?? order.map((id) => regionById.get(id)!).find((r) => r.layout !== "top_town" && r.enemies.length < 6);
@@ -627,9 +687,37 @@ export function compile(a: Authoring): CompileResult {
     }
   }
 
+  /* ------------------------------------------------------------ open world */
+
+  // Tables, closure and the mission graph (docs/OPENWORLD.md). Before the win condition, which names the finale.
+  const ow = oc ? buildOpenWorld() : null;
+  function buildOpenWorld() {
+    const c = oc!;
+    const vehicles = buildVehicles(c, ctx);
+    const factions = buildFactions(c, ctx);
+    const peds = buildPeds(c, ctx);
+    const blocks = buildBlocks(c, ctx, items);
+    const recipes = buildRecipes(c, ctx, fix);
+    const s = { weapons, items, enemies, npcs, regions, objects, quests, player, start, vehicles, factions, blocks, recipes };
+    if (c.family !== "survival") closeSandbox(c, ctx, s, fix);
+    if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);
+    const home = ensureHome(c, ctx, regions, start, fix);
+    const open = openBlock(c, ctx, { vehicles, factions }, home);
+    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles }, home, startVehicle: open.startVehicle,
+      ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
+    // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
+    fixSeals(regions, start, items, quests, fix);
+    return { vehicles, factions, peds, blocks, recipes, open };
+  }
+
   /* --------------------------------------------------------- win and lose */
 
-  const rwin = o(sk.win);
+  const rwin = { ...o(sk.win) };
+  // An open world is won by its finale mission (or its boss).
+  if (oc && str(rwin.kind || "quest") === "quest") {
+    const fin = quests.find((q) => q.mission?.kind === "finale");
+    if (fin) (rwin.kind = "quest"), (rwin.ref = fin.id);
+  }
   let winKind = (["quest", "boss", "flag", "survive"].includes(str(rwin.kind)) ? rwin.kind : "quest") as GameSpec["win"]["kind"];
   let winRef = "";
   let winN = 0;
@@ -690,7 +778,8 @@ export function compile(a: Authoring): CompileResult {
   for (const d of dialogues) for (const nd of d.nodes) (scanStarts(nd.do), nd.choices.forEach((c) => scanStarts(c.do)));
   for (const r of rules) scanStarts(r.do);
   for (const q of quests) {
-    if (!q.auto && !started.has(q.id)) {
+    // Missions are offered by their givers on the map, never auto-started.
+    if (!q.auto && !started.has(q.id) && !q.mission) {
       q.auto = true;
       fix(`quest ${q.id} was never started; made it start automatically`);
     }
@@ -699,7 +788,7 @@ export function compile(a: Authoring): CompileResult {
   /* ----------------------------------------------------- lock and key */
 
   const draftSpec = (): GameSpec =>
-    ({ regions, start, player, items, objects, npcs, dialogues, quests, rules, bosses, enemies } as unknown as GameSpec);
+    ({ regions, start, player, items, objects, npcs, dialogues, quests, rules, bosses, enemies, ...(ow ? { blocks: ow.blocks, recipes: ow.recipes } : {}) } as unknown as GameSpec);
   const laterAbilities = arr(bp.laterAbilities).map((x) => abilityFor(view, x)).filter(Boolean);
   for (let pass = 0; pass < 12; pass++) {
     const s = solve(draftSpec());
@@ -731,20 +820,22 @@ export function compile(a: Authoring): CompileResult {
   // Every "collect n" / "deliver n" objective and "items" gate needs n copies to exist. Shops and enemy
   // drops are repeatable sources; otherwise count placed copies and add treasure beats for any shortfall.
   {
+    // Open worlds: what blocks drop and recipes make can be had again and again.
+    const renewable = (item: string) => !!ow && (ow.blocks.some((b) => b.abundance > 0 && b.drops.some((d) => d.item === item)) || ow.recipes.some((r) => r.item === item));
     const need = new Map<string, number>();
     const want = (item: string, n: number) => item && need.set(item, Math.max(need.get(item) ?? 0, n));
     // Big collections are where specs and built worlds disagree: keep required counts small.
     for (const q of quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") {
-      if (st.objective.n > MAX_REQUIRED_COPIES) (fix(`quest ${q.id}: needed ${st.objective.n} ${st.objective.ref}; lowered to ${MAX_REQUIRED_COPIES}`), (st.objective.n = MAX_REQUIRED_COPIES));
+      if (st.objective.n > MAX_REQUIRED_COPIES && !renewable(st.objective.ref)) (fix(`quest ${q.id}: needed ${st.objective.n} ${st.objective.ref}; lowered to ${MAX_REQUIRED_COPIES}`), (st.objective.n = MAX_REQUIRED_COPIES));
       want(st.objective.ref, st.objective.n);
     }
     for (const g of [...regions.flatMap((r) => r.connections), ...objects].map((x) => x.gate)) if (g?.kind === "items") {
       if (g.n > MAX_REQUIRED_COPIES) (fix(`items gate on ${g.ref} lowered from ${g.n} to ${MAX_REQUIRED_COPIES}`), (g.n = MAX_REQUIRED_COPIES));
       want(g.ref, g.n);
     }
-    const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => s.then)]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
+    const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => [...s.then, ...(s.begin ?? [])])]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
     for (const [item, n] of need) {
-      const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item));
+      const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item)) || renewable(item);
       if (repeatable) continue;
       let have = player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0);
       have += regions.reduce((s, r) => s + r.beats.filter((b) => (b.beat === "treasure" || b.beat === "secret") && b.ref === item).length, 0);
@@ -764,7 +855,9 @@ export function compile(a: Authoring): CompileResult {
 
   /* ----------------------------------------------------- time to kill */
 
-  capTimeToKill({ view, player, weapons, items, enemies, bosses, regions, difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"] }, fix);
+  // Open worlds: the player meets the finale with the best weapon the game offers (an arsenal), not the starting fists.
+  const ttkPlayer = oc ? { ...player, primary: [...weapons].filter((w) => w.kind !== "none" && w.kind !== "heal_pulse").sort((x, y) => y.damage - x.damage)[0]?.id ?? player.primary } : player;
+  capTimeToKill({ view, player: ttkPlayer, weapons, items, enemies, bosses, regions, difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"] }, fix);
 
   /* ------------------------------------------------------ gate semantics */
 
@@ -805,6 +898,8 @@ export function compile(a: Authoring): CompileResult {
   }
 
   for (const r of regions) {
+    // Districts of an open world are one seamless map: no entry stretch and no exit beat of their own.
+    if (r.layout === "top_open") continue;
     if (!r.beats.length || r.beats[0]!.beat !== "intro") r.beats.unshift({ beat: "intro", ref: "" });
     if (r.connections.some((c) => order.indexOf(c.to) > order.indexOf(r.id)) && !r.beats.some((b) => b.beat === "exit")) r.beats.push({ beat: "exit", ref: "" });
     if (r.beats.length > MAX_BEATS) r.beats = trimBeats(r.beats);
@@ -846,7 +941,8 @@ export function compile(a: Authoring): CompileResult {
       synopsis: clip(tab.synopsis || [brief.fantasy, brief.loop].filter(Boolean).join(" ") || title, 400),
       seed: Math.max(0, Math.floor(num(a.seed, 1))),
       view,
-      render: "2d",
+      // Open worlds render in 3D on capable devices (the player falls back to 2D).
+      render: oc ? "3d" : "2d",
       tone: clip(brief.tone || a.axes.tone, 80),
       minutes: clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60),
       difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"],
@@ -873,8 +969,10 @@ export function compile(a: Authoring): CompileResult {
     rules,
     behaviors,
     progression: { currency, xp, draft },
+    // Open-world tables appear only when they have entries (a survival game has no vehicles).
+    ...(ow ? { ...nonEmpty({ vehicles: ow.vehicles, factions: ow.factions, peds: ow.peds, blocks: ow.blocks, recipes: ow.recipes }), open: ow.open } : {}),
     win: { kind: winKind, ref: winRef, n: winN, text: winText || clip(`${title}: complete.`, 240) },
-    lose: { death: o(sk.lose).death === "permadeath" ? "permadeath" : "respawn", timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
+    lose: { death: !oc && o(sk.lose).death === "permadeath" ? "permadeath" : "respawn", timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
     text: {
       goal: clip(tab.goal, 200),
       intro: arr(tab.intro).map((x) => clip(x, 200)).filter(Boolean).slice(0, 4),
@@ -882,6 +980,7 @@ export function compile(a: Authoring): CompileResult {
     },
   };
   pruneDangling(spec as unknown as GameSpec, fix);
+  if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 
@@ -949,6 +1048,10 @@ function orBrief(fromSkeleton: Rec[], fromBrief: Rec[], map: (x: Rec, i: number)
   return fromSkeleton.length ? fromSkeleton : fromBrief.map(map);
 }
 
+function nonEmpty<T extends Record<string, unknown[]>>(tables: T): Partial<T> {
+  return Object.fromEntries(Object.entries(tables).filter(([, v]) => v.length)) as Partial<T>;
+}
+
 function dedupeBy<T>(xs: T[], key: (x: T) => string): T[] {
   const seen = new Set<string>();
   return xs.filter((x) => (seen.has(key(x)) ? false : (seen.add(key(x)), true)));
@@ -978,7 +1081,10 @@ function defaultStageText(o: { type: string; ref: string }, ctx: Ctx): string {
     case "activate": return `Use ${nm("object")}`;
     case "clear": return `Clear ${nm("region")}`;
     case "survive": return "Survive";
-    default: return "Press on";
+    default: {
+      const open = openStageText(o as { type: string; ref: string; to: string; n: number }, (kind, id) => ctx.t[kind].name(id) || (id ? titleCase(id) : ""));
+      return open || "Press on";
+    }
   }
 }
 
@@ -1027,6 +1133,7 @@ function normBeats(raw: Rec[], region: Region, ctx: Ctx, landmarkIds: string[]):
   if (!out.length) {
     const defaults: string[] =
       region.layout === "top_town" ? ["intro", "rest", "exit"]
+      : region.layout === "top_open" ? ["intro", "rest"]
       : region.layout.endsWith("arena") ? ["intro", "waves"]
       : ctx.view === "side" ? ["intro", "platforming", "gauntlet", "rest", "hazards", "treasure", "exit"]
       : ["intro", "combat_room", "puzzle", "rest", "treasure", "combat_room", "exit"];

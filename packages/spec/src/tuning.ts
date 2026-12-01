@@ -405,8 +405,8 @@ export const ECONOMY = {
 
 /** Blocks, tools and crafting (S4). */
 export const BLOCKS = {
-  /** Hits to mine by hardness tier. */
-  hits: [2, 4, 7, 11, 16],
+  /** Hits to mine by hardness tier (with a tier-1 tool of the right kind divide by power[1]). */
+  hits: [1, 3, 5, 8, 12],
   /** Damage per hit by tool tier, indexed 0..5 (0 = hand). */
   power: [1, 1.6, 2.4, 3.4, 4.6, 6],
   /** A hit with the wrong tool kind (or by hand) counts this much. */
@@ -422,6 +422,14 @@ export const BLOCKS = {
   maxEdits: 6000,
   /** Radius around the home point of interest that counts for build objectives. */
   homeRadius: 16,
+  /** S4: a light block keeps night spawns this many tiles away. */
+  lightRadius: 6,
+  /** S4: seconds between hits while Secondary is held in build mode. */
+  mineEvery: 0.25,
+  /** S4: mining progress on a block is forgotten after this many seconds without a hit. */
+  forget: 5,
+  /** S4: seconds between two refusal hints with the same text ("You need a Stone Pick"). */
+  refuseEvery: 3,
 } as const;
 
 /** Missions (S5). */
@@ -440,6 +448,8 @@ export const MISSION = {
   /** Escorts follow at this distance and wait when the player is further than `escortWait`. */
   escortFollow: 2.5,
   escortWait: 18,
+  /** An escort's health as a multiple of the player's maximum health. */
+  escortHp: 2,
 } as const;
 
 /** Fairness floors the open-world systems enforce in code, on top of FAIR. */

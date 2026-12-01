@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { VOCAB_TABLES } from "./vocab_check";
 import { CASE_SENSITIVE_NAMES, EXCLUDED_COMMON_WORDS, PROTECTED_NAMES, findProtectedNames, isNameClean } from "./names";
 
@@ -53,7 +53,7 @@ describe("protected names", () => {
   });
 
   it("finds nothing in the reference fixtures' player-facing text", () => {
-    for (const [name, spec] of Object.entries(FIXTURES)) {
+    for (const [name, spec] of Object.entries({ ...FIXTURES, ...OPEN_FIXTURES })) {
       const text = JSON.stringify([spec.meta, spec.text, spec.dialogues, spec.npcs.map((n) => n.name), spec.win, spec.lose]);
       expect(findProtectedNames(text), name).toEqual([]);
     }

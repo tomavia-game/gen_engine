@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { GENRES } from "./genre_ids";
 import { findProtectedNames } from "./names";
-import { PATTERN_CARDS, cardForPrompt, selectPatternCards } from "./patterns";
+import { PATTERN_CARDS, cardForPrompt, isOpenWorldCard, selectPatternCards } from "./patterns";
 import { isVocabId, tablesWith } from "./vocab_check";
 
 const SNAKE = /\b[a-z]+(?:_[a-z0-9]+)+\b/g;
 
 describe("pattern cards", () => {
-  it("has seventy to ninety cards with unique ids", () => {
+  it("has seventy to a hundred and five cards with unique ids", () => {
     expect(PATTERN_CARDS.length).toBeGreaterThanOrEqual(70);
-    expect(PATTERN_CARDS.length).toBeLessThanOrEqual(90);
+    expect(PATTERN_CARDS.length).toBeLessThanOrEqual(105);
     const ids = PATTERN_CARDS.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z][a-z0-9_]*$/);
@@ -33,8 +33,9 @@ describe("pattern cards", () => {
     const bad: string[] = [];
     for (const c of PATTERN_CARDS) {
       const view = c.view === "any" ? undefined : c.view;
+      // Open-world cards may name open-world vocabulary that is not enabled yet (see open.ts).
       for (const id of c.ids) {
-        if (!isVocabId(id, view)) bad.push(`${c.id}: ${id} (${tablesWith(id).join(",") || "unknown"}) for view ${c.view}`);
+        if (!isVocabId(id, view, isOpenWorldCard(c))) bad.push(`${c.id}: ${id} (${tablesWith(id).join(",") || "unknown"}) for view ${c.view}`);
       }
     }
     expect(bad).toEqual([]);
@@ -112,6 +113,19 @@ describe("selectPatternCards", () => {
     const counts = new Map<string, number>();
     for (const c of a) counts.set(c.tags[0]!, (counts.get(c.tags[0]!) ?? 0) + 1);
     expect(Math.max(...counts.values())).toBeLessThanOrEqual(3);
+  });
+
+  it("keeps open-world cards out of other games and finds them for open worlds", () => {
+    for (const g of ["top_down_adventure", "dungeon_crawler", "story_adventure", "survivor_arena"]) {
+      const got = selectPatternCards({ view: "top", genres: [g], tags: ["open_world", "missions", "vehicles", "crafting"] }, 30);
+      expect(got.filter(isOpenWorldCard).map((c) => c.id), g).toEqual([]);
+    }
+    const city = selectPatternCards({ view: "top", genres: ["city_sandbox"], tags: ["open_world", "wanted"] }, 6).map((c) => c.id);
+    expect(city).toContain("first_mission_next_door");
+    expect(city).toContain("heat_with_a_way_out");
+    const survival = selectPatternCards({ view: "top", genres: ["survival_sandbox"], tags: ["open_world", "crafting"] }, 6).map((c) => c.id);
+    expect(survival).toContain("tool_tier_is_the_key");
+    expect(survival).toContain("home_is_the_anchor");
   });
 
   it("prompt text omits source games", () => {

@@ -1,0 +1,122 @@
+{
+ "job": "veh_hover_car",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_hover_car",
+   "kind": "vehicle",
+   "name": "Hover Car",
+   "tags": [
+    "hover",
+    "car",
+    "vehicle",
+    "scifi",
+    "future",
+    "city",
+    "teal",
+    "cyan",
+    "silver",
+    "glowing",
+    "rounded",
+    "bubble",
+    "canopy",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: rounded bubble-canopy hover car with no wheels, silver and teal body and glowing cyan pads underneath. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_hover_car.webp",
+   "w": 1985,
+   "h": 288,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 276,
+      "h": 286,
+      "px": 138,
+      "py": 286
+     },
+     {
+      "x": 278,
+      "y": 3,
+      "w": 327,
+      "h": 285,
+      "px": 164,
+      "py": 285
+     },
+     {
+      "x": 607,
+      "y": 37,
+      "w": 384,
+      "h": 251,
+      "px": 192,
+      "py": 251
+     },
+     {
+      "x": 993,
+      "y": 6,
+      "w": 314,
+      "h": 282,
+      "px": 157,
+      "py": 282
+     },
+     {
+      "x": 1309,
+      "y": 0,
+      "w": 290,
+      "h": 288,
+      "px": 145,
+      "py": 288
+     }
+    ],
+    "top": [
+     {
+      "x": 1601,
+      "y": 8,
+      "w": 384,
+      "h": 280,
+      "px": 192,
+      "py": 140
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 276,
+      "h": 286,
+      "px": 138,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 176,
+   "hueShare": 0.239,
+   "colors": [
+    "#386865",
+    "#c6b6aa",
+    "#978b84",
+    "#473828",
+    "#886b54"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_hover_car#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:32:24.676Z"
+}

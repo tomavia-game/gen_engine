@@ -25,7 +25,7 @@ const STICK_R_EM = 4.2;
 /** The base follows the thumb once it is this many radii away. */
 const FOLLOW = 1.35;
 
-function Stick({ side, aim, onChange }: { side: "left" | "right"; aim?: boolean; onChange(x: number, y: number, active: boolean): void }): ReactElement {
+export function Stick({ side, aim, onChange }: { side: "left" | "right"; aim?: boolean; onChange(x: number, y: number, active: boolean): void }): ReactElement {
   const { game } = useHud();
   const zone = useRef<HTMLDivElement>(null);
   const pid = useRef<number | null>(null);

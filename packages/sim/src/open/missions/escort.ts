@@ -1,0 +1,110 @@
+/**
+ * Escorts: the NPC an escort objective names follows the player on foot (or rides along
+ * in the player's vehicle), waits when the player is far ahead, and can be hurt by
+ * hostile bodies and shots, so `npc_dies` can fail the stage. The NPC is the world spawn
+ * of that NPC, pinned live for the stage (its start point is kept for a retry).
+ */
+import { Flag, MISSION, TOP, type Objective } from "@gen/spec";
+import { setFlag, Team, type Entity } from "../../entity";
+import type { Game } from "../../game";
+import { steer } from "../../ai/helpers";
+import { MASK } from "../../world/grid";
+import { moveBody } from "../../world/collide";
+import { ensureLive, pin, unpin } from "../core";
+import type { StageData } from "./data";
+import { missionDeps } from "./deps";
+import { destination } from "./places";
+
+const PIN = "missions";
+/** A rider climbs in when the vehicle is this close. */
+const BOARD = 6;
+
+/** The live escort entity, brought in and pinned when it is a world spawn of this area. */
+export function escortEntity(g: Game, ref: string, bring: boolean): Entity | undefined {
+  for (const e of g.d.state.entities as Entity[]) if (e.kind === "npc" && e.ref === ref && !e.gone) return e;
+  if (!bring) return undefined;
+  const sp = g.area.spawns.find((s) => s.kind === "npc" && s.ref === ref);
+  return sp ? ensureLive(g, sp.uid, PIN) ?? undefined : undefined;
+}
+
+/** At stage start (and on retry): bring the escort in, give it health, remember where it stood. */
+export function beginEscort(g: Game, s: StageData, o: Objective, retry: boolean): void {
+  const e = escortEntity(g, o.ref, true);
+  if (!e) return;
+  pin(e, PIN);
+  if (retry && s.escort) {
+    e.x = s.escort.x;
+    e.y = s.escort.y;
+  } else s.escort = { x: e.x, y: e.y };
+  e.alive = true;
+  e.maxHp = e.hp = Math.max(1, g.player.maxHp * MISSION.escortHp);
+  e.mask = MASK.walker;
+  e.invulnT = 0;
+  setFlag(e, Flag.Hidden, false);
+  s.c.riding = 0;
+}
+
+export function endEscort(g: Game, o: Objective): void {
+  const e = escortEntity(g, o.ref, false);
+  if (!e) return;
+  unpin(e);
+  setFlag(e, Flag.Hidden, false);
+  e.vx = e.vy = 0;
+}
+
+/** Per playing tick of an escort stage. */
+export function tickEscort(g: Game, s: StageData, o: Objective): void {
+  const e = escortEntity(g, o.ref, false);
+  if (!e || !e.alive) return;
+  const p = g.player;
+  const v = missionDeps().vehicle(g);
+  const d = Math.hypot(p.x - e.x, p.y - e.y);
+  if (v && (s.c.riding || d <= BOARD)) {
+    // Riding along: the escort travels with the player.
+    s.c.riding = 1;
+    setFlag(e, Flag.Hidden, true);
+    e.x = p.x;
+    e.y = p.y;
+    e.vx = e.vy = 0;
+  } else {
+    if (s.c.riding) {
+      s.c.riding = 0;
+      setFlag(e, Flag.Hidden, false);
+      e.x = p.x + 1;
+      e.y = p.y;
+    }
+    if (d > MISSION.escortFollow && d <= MISSION.escortWait) {
+      steer(e, g, p.x, p.y, g.moveSpeed || TOP.moveSpeed[2]!);
+      moveBody(g.grid, null, e, e.vx * g.dt, e.vy * g.dt);
+    } else e.vx = e.vy = 0;
+    hurtEscort(g, e);
+  }
+  const dest = destination(g, o);
+  if (dest && dest.area === g.area.id && Math.hypot(e.x - dest.x, e.y - dest.y) <= MISSION.arriveRadius + 1) s.c.arrived = 1;
+}
+
+/** Hostile bodies and shots that touch the escort hurt it (the player's own rules: contact damage and invulnerability after a hit). */
+function hurtEscort(g: Game, npc: Entity): void {
+  if (npc.invulnT > 0) return;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e === npc || !e.alive || e.gone || e.team !== Team.Hostile || e.spawnT > 0) continue;
+    const body = e.kind === "enemy" || e.kind === "boss";
+    const shot = e.kind === "projectile";
+    if (!body && !shot) continue;
+    const dmg = shot ? e.proj?.dmg ?? 0 : e.dmg;
+    if (dmg <= 0) continue;
+    if (Math.abs(e.x - npc.x) > (e.w + npc.w) / 2 || Math.abs(e.y - npc.y) > (e.h + npc.h) / 2) continue;
+    npc.hp -= dmg;
+    npc.invulnT = TOP.hurtInvuln;
+    npc.hurtT = 0;
+    g.emit({ t: "hit", target: npc.id, source: e.id, dmg, x: npc.x, y: npc.y, crit: false, element: "none", killed: npc.hp <= 0 });
+    if (shot) g.remove(e);
+    if (npc.hp <= 0) {
+      npc.hp = 0;
+      npc.alive = false;
+      npc.vx = npc.vy = 0;
+      g.emit({ t: "death", id: npc.id, kind: "npc", ref: npc.ref, x: npc.x, y: npc.y });
+    }
+    return;
+  }
+}

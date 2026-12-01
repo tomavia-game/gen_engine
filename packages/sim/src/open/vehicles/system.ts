@@ -48,9 +48,6 @@ export const vehicleSystem: OpenSystem = {
     const d = vdata(g);
     migrateVehicles(d);
     const p = g.player;
-    // A fresh area's spatial hash is empty until the first tick rebuilds it, and its empty
-    // lists are not terminated: index what is live now so placing vehicles can query it.
-    g.spatial.rebuild(g.d.state.entities as Entity[]);
     // An area change (a door taken while driving) leaves the vehicle behind: the player is on foot.
     if (!fromSave || !playerVehicle(g)) {
       if (d.drive || p.flags & Flag.Driving) exitVehicle(g, true);

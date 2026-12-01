@@ -17,6 +17,10 @@ export const GENRES = [
   "cozy_exploration",
   "stealth_puzzle",
   "collectathon",
+  // Open worlds (docs/OPENWORLD.md): one seamless world with missions and a final goal.
+  "city_sandbox",
+  "survival_sandbox",
+  "open_adventure",
 ] as const;
 
 export type GenreId = (typeof GENRES)[number];

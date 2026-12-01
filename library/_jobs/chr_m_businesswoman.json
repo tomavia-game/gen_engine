@@ -1,0 +1,120 @@
+{
+ "job": "chr_m_businesswoman",
+ "group": "modern",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_businesswoman",
+   "kind": "character",
+   "name": "Businesswoman",
+   "tags": [
+    "businesswoman",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "office",
+    "humanoid",
+    "civilian",
+    "navy",
+    "blazer",
+    "talking",
+    "phone",
+    "character"
+   ],
+   "desc": "NPC: an adult businesswoman in a navy blazer talking on a phone.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_businesswoman.webp",
+   "w": 912,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 96,
+      "h": 320,
+      "px": 54,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 98,
+      "y": 20,
+      "w": 173,
+      "h": 317,
+      "px": 85,
+      "py": 317
+     },
+     {
+      "x": 273,
+      "y": 18,
+      "w": 179,
+      "h": 319,
+      "px": 89,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 454,
+      "y": 11,
+      "w": 154,
+      "h": 326,
+      "px": 56,
+      "py": 326
+     },
+     {
+      "x": 610,
+      "y": 0,
+      "w": 147,
+      "h": 337,
+      "px": 54,
+      "py": 337
+     }
+    ],
+    "hurt": [
+     {
+      "x": 759,
+      "y": 20,
+      "w": 153,
+      "h": 317,
+      "px": 88,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.695,
+   "colors": [
+    "#856b54",
+    "#484754",
+    "#371909",
+    "#774629",
+    "#f3ba79"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_businesswoman#1",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:41:03.397Z"
+}

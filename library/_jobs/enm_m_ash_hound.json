@@ -1,0 +1,125 @@
+{
+ "job": "enm_m_ash_hound",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_ash_hound",
+   "kind": "enemy",
+   "name": "Ash Hound",
+   "tags": [
+    "ash",
+    "hound",
+    "enemy",
+    "fire",
+    "chaser",
+    "charger",
+    "quadruped",
+    "night",
+    "orange",
+    "grey",
+    "glowing",
+    "lean",
+    "smouldering",
+    "ember"
+   ],
+   "desc": "A fire enemy, a lean grey hound with smouldering ember-flecked fur and glowing orange eyes; suits the chaser, charger archetypes.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_m_ash_hound.webp",
+   "w": 1908,
+   "h": 565,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 370,
+      "h": 268,
+      "px": 182,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 372,
+      "y": 5,
+      "w": 378,
+      "h": 263,
+      "px": 161,
+      "py": 263
+     },
+     {
+      "x": 752,
+      "y": 18,
+      "w": 395,
+      "h": 250,
+      "px": 226,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 1149,
+      "y": 28,
+      "w": 353,
+      "h": 240,
+      "px": 177,
+      "py": 240
+     }
+    ],
+    "attack": [
+     {
+      "x": 1504,
+      "y": 34,
+      "w": 404,
+      "h": 234,
+      "px": 61,
+      "py": 234
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 270,
+      "w": 355,
+      "h": 295,
+      "px": 176,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.878,
+   "colors": [
+    "#594746",
+    "#866759",
+    "#392317",
+    "#b99678",
+    "#b57957"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "quadruped",
+    "fire",
+    "night",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_ash_hound#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:42:55.624Z"
+}

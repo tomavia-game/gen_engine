@@ -2,10 +2,18 @@
  * Which skills each model stage loads. The skill bodies go into the stage's
  * cached system prompt (see skills/index.ts). To give a stage a new skill,
  * add its folder under skills/, regenerate the bundle and list it here.
+ *
+ * Open-world games (docs/OPENWORLD.md) load more: the open-world stages
+ * (brief_open, sandbox, crafting, missions) have their own lists, and the
+ * existing stages add the design skills in OPEN_STAGE_SKILLS to their open-world
+ * system prompt variant. Prompts of other games are unchanged.
  */
-import { skillsBlock } from "../skills";
+import { designSkillsBlock, skillsBlock } from "../skills";
 
-export const PROMPT_STAGES = ["brief", "skeleton", "narrative", "encounters", "tables", "text_repair", "comprehension", "repair"] as const;
+export const PROMPT_STAGES = [
+  "brief", "skeleton", "narrative", "encounters", "tables", "text_repair", "comprehension", "repair",
+  "brief_open", "sandbox", "crafting", "missions",
+] as const;
 export type PromptStage = (typeof PROMPT_STAGES)[number];
 
 const PLAIN = "plain-game-language";
@@ -23,9 +31,33 @@ export const STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   // The comprehension check plays a new player; it must not be taught the house style.
   comprehension: [],
   repair: [PLAIN, "writing-objectives", "writing-directive-dialogue"],
+  // Open-world stages: names only (places, vehicles, factions, blocks) and mission text.
+  brief_open: [PLAIN],
+  sandbox: [PLAIN, "writing-item-and-ability-text"],
+  crafting: [PLAIN, "writing-item-and-ability-text"],
+  missions: [PLAIN, "writing-objectives"],
 };
 
-/** The skills block for a stage, empty when it loads none. */
-export function stageSkills(stage: PromptStage): string {
-  return skillsBlock(STAGE_SKILLS[stage]);
+/** Design skills an open-world game's stage loads (on top of STAGE_SKILLS). */
+export const OPEN_STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
+  brief: ["openworld-layout", "mission-chains", "traversal-vehicles"],
+  // The regions part, and the rules that share this prompt.
+  skeleton: ["openworld-layout", "sandbox-systems"],
+  narrative: [],
+  encounters: [],
+  tables: ["openworld-onboarding"],
+  text_repair: [],
+  comprehension: [],
+  repair: ["mission-design"],
+  brief_open: ["openworld-layout", "traversal-vehicles"],
+  sandbox: ["sandbox-systems", "traversal-vehicles"],
+  crafting: ["survival-loop"],
+  missions: ["mission-design", "mission-chains", "openworld-onboarding", "side-activities", "survival-loop"],
+};
+
+/** The skills block for a stage, empty when it loads none. `open` adds the open-world design skills. */
+export function stageSkills(stage: PromptStage, open = false): string {
+  const writing = skillsBlock(STAGE_SKILLS[stage]);
+  if (!open) return writing;
+  return [writing, designSkillsBlock(OPEN_STAGE_SKILLS[stage])].filter(Boolean).join("\n\n");
 }

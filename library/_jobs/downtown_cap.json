@@ -1,0 +1,68 @@
+{
+ "job": "downtown_cap",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_downtown",
+   "kind": "cap",
+   "name": "Downtown Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "clean",
+    "concrete",
+    "kerb",
+    "trim"
+   ],
+   "desc": "Top-edge strip for downtown terrain: a clean grey concrete kerb trim, its bottom edge straight.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "cap/downtown/cap_downtown.webp",
+   "w": 1024,
+   "h": 70,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 70,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.124,
+   "colors": [
+    "#8c8882",
+    "#5a5a5a",
+    "#d8c9b5",
+    "#331c0b",
+    "#b7a998"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_cap#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:41.438Z"
+}

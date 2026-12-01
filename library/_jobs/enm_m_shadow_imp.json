@@ -1,0 +1,125 @@
+{
+ "job": "enm_m_shadow_imp",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_shadow_imp",
+   "kind": "enemy",
+   "name": "Shadow Imp",
+   "tags": [
+    "shadow",
+    "imp",
+    "enemy",
+    "night",
+    "chaser",
+    "swarm",
+    "spirit",
+    "white",
+    "glowing",
+    "inky"
+   ],
+   "desc": "A night enemy, a small inky shadow imp with glowing white eyes and wispy edges; suits the chaser, swarm archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "swamp",
+    "mountain",
+    "farm",
+    "suburbs",
+    "autumn_woods"
+   ],
+   "file": "enemy/enm_m_shadow_imp.webp",
+   "w": 1370,
+   "h": 243,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 200,
+      "h": 241,
+      "px": 111,
+      "py": 241
+     }
+    ],
+    "walk": [
+     {
+      "x": 202,
+      "y": 3,
+      "w": 211,
+      "h": 240,
+      "px": 112,
+      "py": 240
+     },
+     {
+      "x": 415,
+      "y": 9,
+      "w": 212,
+      "h": 234,
+      "px": 111,
+      "py": 234
+     }
+    ],
+    "tell": [
+     {
+      "x": 629,
+      "y": 14,
+      "w": 218,
+      "h": 229,
+      "px": 100,
+      "py": 229
+     }
+    ],
+    "attack": [
+     {
+      "x": 849,
+      "y": 26,
+      "w": 284,
+      "h": 217,
+      "px": 103,
+      "py": 217
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1135,
+      "y": 0,
+      "w": 235,
+      "h": 243,
+      "px": 136,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 324,
+   "hueShare": 0.587,
+   "colors": [
+    "#392936",
+    "#674858",
+    "#896477",
+    "#fcfbf5",
+    "#351a0e"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#d0e0ff"
+   },
+   "roles": [
+    "spirit",
+    "night",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_shadow_imp#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:42:30.325Z"
+}

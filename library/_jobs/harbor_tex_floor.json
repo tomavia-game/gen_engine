@@ -1,0 +1,71 @@
+{
+ "job": "harbor_tex_floor",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_harbor_floor",
+   "kind": "texture",
+   "name": "Harbor Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "grey",
+    "wooden",
+    "dock",
+    "planks",
+    "top view",
+    "salty"
+   ],
+   "desc": "Seamless floor texture for harbor: grey wooden dock planks.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.001,
+   "colors": [
+    "#8a8785",
+    "#aaa29a",
+    "#6b6966",
+    "#383836",
+    "#54524d"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_floor#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:53:34.771Z"
+}

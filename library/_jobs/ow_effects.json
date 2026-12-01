@@ -1,0 +1,536 @@
+{
+ "job": "ow_effects",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prj_bullet_tracer",
+   "kind": "projectile",
+   "name": "Bullet Tracer",
+   "tags": [
+    "bullet",
+    "tracer",
+    "projectile",
+    "shot",
+    "attack",
+    "gun",
+    "yellow",
+    "short",
+    "bright"
+   ],
+   "desc": "A short bright yellow bullet tracer streak flying right.",
+   "biomes": [],
+   "file": "projectile/prj_bullet_tracer.webp",
+   "w": 160,
+   "h": 26,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 26,
+      "px": 80,
+      "py": 13
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 44,
+   "hueShare": 0.985,
+   "colors": [
+    "#cb880c",
+    "#f2ba15",
+    "#fae557",
+    "#fbf7c8",
+    "#fbf296"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "projectile",
+    "bullet",
+    "tracer",
+    "gun"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "prj_pellet_spread",
+   "kind": "projectile",
+   "name": "Pellet Spread",
+   "tags": [
+    "pellet",
+    "spread",
+    "projectile",
+    "shot",
+    "attack",
+    "shotgun",
+    "gun",
+    "yellow",
+    "fan",
+    "pellets",
+    "flying"
+   ],
+   "desc": "A small fan of yellow shotgun pellets flying right.",
+   "biomes": [],
+   "file": "projectile/prj_pellet_spread.webp",
+   "w": 160,
+   "h": 142,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 142,
+      "px": 80,
+      "py": 71
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 39,
+   "hueShare": 0.995,
+   "colors": [
+    "#f5b526",
+    "#a44a08",
+    "#f9d647",
+    "#fae977",
+    "#fbf6c8"
+   ],
+   "roles": [
+    "projectile",
+    "pellet",
+    "shotgun",
+    "gun"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "prj_rocket",
+   "kind": "projectile",
+   "name": "Rocket",
+   "tags": [
+    "rocket",
+    "projectile",
+    "shot",
+    "attack",
+    "explosive",
+    "fire",
+    "orange",
+    "flame",
+    "trail",
+    "flying"
+   ],
+   "desc": "A small rocket with an orange flame trail flying right.",
+   "biomes": [],
+   "file": "projectile/prj_rocket.webp",
+   "w": 160,
+   "h": 63,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 63,
+      "px": 80,
+      "py": 32
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.868,
+   "colors": [
+    "#eb6619",
+    "#b83a25",
+    "#a78768",
+    "#67250c",
+    "#e2cca8"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "projectile",
+    "rocket",
+    "explosive",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "fx_flame_burst",
+   "kind": "effect",
+   "name": "Flame Burst",
+   "tags": [
+    "flame",
+    "burst",
+    "effect",
+    "vfx",
+    "combat",
+    "fire",
+    "orange",
+    "yellow",
+    "gush"
+   ],
+   "desc": "A gush of orange and yellow flame.",
+   "biomes": [],
+   "file": "effect/fx_flame_burst.webp",
+   "w": 288,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 170,
+      "px": 144,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.769,
+   "colors": [
+    "#eb661a",
+    "#aa360b",
+    "#f79718",
+    "#fac826",
+    "#fbe767"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "effect",
+    "fire",
+    "flame"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "fx_muzzle_flash",
+   "kind": "effect",
+   "name": "Muzzle Flash",
+   "tags": [
+    "muzzle",
+    "flash",
+    "effect",
+    "vfx",
+    "combat",
+    "gun",
+    "yellow",
+    "bright",
+    "star"
+   ],
+   "desc": "A bright yellow star-shaped muzzle flash.",
+   "biomes": [],
+   "file": "effect/fx_muzzle_flash.webp",
+   "w": 273,
+   "h": 236,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 273,
+      "h": 236,
+      "px": 137,
+      "py": 118
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.938,
+   "colors": [
+    "#963908",
+    "#f9b816",
+    "#fdfad6",
+    "#fad937",
+    "#b7570a"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "effect",
+    "muzzle",
+    "gun",
+    "flash"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "fx_tyre_smoke",
+   "kind": "effect",
+   "name": "Tyre Smoke",
+   "tags": [
+    "tyre",
+    "smoke",
+    "effect",
+    "vfx",
+    "combat",
+    "vehicle",
+    "drift",
+    "grey",
+    "pale",
+    "soft",
+    "puff"
+   ],
+   "desc": "A soft puff of pale grey tyre smoke.",
+   "biomes": [],
+   "file": "effect/fx_tyre_smoke.webp",
+   "w": 288,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 170,
+      "px": 144,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 352,
+   "hueShare": 0.016,
+   "colors": [
+    "#a79897",
+    "#d7c7ba",
+    "#796469",
+    "#594c57",
+    "#917e83"
+   ],
+   "roles": [
+    "effect",
+    "smoke",
+    "vehicle",
+    "drift"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "fx_siren_glow",
+   "kind": "effect",
+   "name": "Siren Glow",
+   "tags": [
+    "siren",
+    "glow",
+    "effect",
+    "vfx",
+    "combat",
+    "police",
+    "light",
+    "red",
+    "blue",
+    "soft",
+    "round",
+    "flashing"
+   ],
+   "desc": "A soft round red and blue flashing light glow.",
+   "biomes": [],
+   "file": "effect/fx_siren_glow.webp",
+   "w": 288,
+   "h": 213,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 213,
+      "px": 144,
+      "py": 107
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 1,
+   "hueShare": 0.44,
+   "colors": [
+    "#fb8986",
+    "#fa544b",
+    "#88b5f9",
+    "#2879fa",
+    "#5799fb"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#7fb0ff"
+   },
+   "roles": [
+    "effect",
+    "siren",
+    "police",
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "fx_spark_shower",
+   "kind": "effect",
+   "name": "Spark Shower",
+   "tags": [
+    "spark",
+    "shower",
+    "effect",
+    "vfx",
+    "combat",
+    "sparks",
+    "metal",
+    "impact",
+    "orange"
+   ],
+   "desc": "A shower of small orange metal sparks.",
+   "biomes": [],
+   "file": "effect/fx_spark_shower.webp",
+   "w": 288,
+   "h": 199,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 199,
+      "px": 144,
+      "py": 100
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.922,
+   "colors": [
+    "#a9490a",
+    "#c7660b",
+    "#f8b926",
+    "#fad847",
+    "#e58915"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "effect",
+    "sparks",
+    "metal",
+    "impact"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "fx_paint_splash",
+   "kind": "effect",
+   "name": "Paint Splash",
+   "tags": [
+    "paint",
+    "splash",
+    "effect",
+    "vfx",
+    "combat",
+    "mature",
+    "hit",
+    "red",
+    "stylised",
+    "flat"
+   ],
+   "desc": "A stylised splash of flat red paint like a paint ball hit, cartoonish and clean.",
+   "biomes": [],
+   "file": "effect/fx_paint_splash.webp",
+   "w": 281,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 281,
+      "h": 266,
+      "px": 141,
+      "py": 133
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 4,
+   "hueShare": 1,
+   "colors": [
+    "#d7352b",
+    "#961c13",
+    "#f45649",
+    "#f97669",
+    "#fc9688"
+   ],
+   "roles": [
+    "effect",
+    "splash",
+    "mature",
+    "hit"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_effects#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:46:00.746Z"
+}

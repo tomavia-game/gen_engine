@@ -1,0 +1,66 @@
+{
+ "job": "harbor_marking",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_harbor_marking",
+   "kind": "texture",
+   "name": "Harbor Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "harbor",
+    "yellow",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for harbor roads, tiles along the road: a single row of evenly spaced short faded yellow painted road dashes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_marking.webp",
+   "w": 1024,
+   "h": 17,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 17,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.998,
+   "colors": [
+    "#56391a",
+    "#c8a64b",
+    "#e5c668",
+    "#76572a",
+    "#aa8a45"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_marking#0",
+    "batch": "ow_textures"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:39.373Z"
+}

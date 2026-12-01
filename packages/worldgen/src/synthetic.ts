@@ -127,4 +127,5 @@ function randomBeats(rng: Rng, avail: string[], view: string): string[] {
   return out;
 }
 
-export const ALL_LAYOUTS = ["side_linear", "side_vertical", "side_hub", "side_arena", "top_dungeon", "top_overworld", "top_arena", "top_chambers", "top_town"];
+/** Every enabled layout. top_open builds a district only in open-world games (spec.open); elsewhere it falls back to top_overworld. */
+export const ALL_LAYOUTS = ["side_linear", "side_vertical", "side_hub", "side_arena", "top_dungeon", "top_overworld", "top_arena", "top_chambers", "top_town", "top_open", "top_interior"];

@@ -1,0 +1,538 @@
+{
+ "job": "suburbs_ground",
+ "group": "biome:suburbs",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_suburbs_round_hedge",
+   "kind": "prop",
+   "name": "Round Hedge",
+   "tags": [
+    "round",
+    "hedge",
+    "suburbs",
+    "bush",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "green",
+    "sunny",
+    "foliage",
+    "trimmed"
+   ],
+   "desc": "A trimmed round green hedge, a bush prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_round_hedge.webp",
+   "w": 310,
+   "h": 279,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 279,
+      "px": 155,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 73,
+   "hueShare": 0.761,
+   "colors": [
+    "#778926",
+    "#556a26",
+    "#354a27",
+    "#98a52a",
+    "#c7c737"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_hydrangea_bush",
+   "kind": "prop",
+   "name": "Hydrangea Bush",
+   "tags": [
+    "hydrangea",
+    "bush",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "blue",
+    "sunny",
+    "foliage",
+    "flowers"
+   ],
+   "desc": "A bush of blue hydrangea flowers, a bush prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_hydrangea_bush.webp",
+   "w": 322,
+   "h": 281,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 322,
+      "h": 281,
+      "px": 161,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 73,
+   "hueShare": 0.406,
+   "colors": [
+    "#374926",
+    "#99a536",
+    "#566929",
+    "#78872a",
+    "#5978c5"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_rose_shrub",
+   "kind": "prop",
+   "name": "Rose Shrub",
+   "tags": [
+    "rose",
+    "shrub",
+    "suburbs",
+    "bush",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "pink",
+    "sunny",
+    "foliage",
+    "roses"
+   ],
+   "desc": "A shrub with pink roses, a bush prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_rose_shrub.webp",
+   "w": 329,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 329,
+      "h": 290,
+      "px": 165,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 65,
+   "hueShare": 0.545,
+   "colors": [
+    "#485727",
+    "#697628",
+    "#e87877",
+    "#969a34",
+    "#d65957"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_kerbside_bins",
+   "kind": "prop",
+   "name": "Kerbside Bins",
+   "tags": [
+    "kerbside",
+    "bins",
+    "suburbs",
+    "rock",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "green",
+    "blue",
+    "sunny",
+    "obstacle",
+    "solid",
+    "wheelie"
+   ],
+   "desc": "Two wheelie bins, green and blue, side by side, a rock prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_kerbside_bins.webp",
+   "w": 312,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 256,
+      "px": 156,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 216,
+   "hueShare": 0.423,
+   "colors": [
+    "#456698",
+    "#597744",
+    "#3b5735",
+    "#324d78",
+    "#392615"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_barbecue_grill",
+   "kind": "prop",
+   "name": "Barbecue Grill",
+   "tags": [
+    "barbecue",
+    "grill",
+    "suburbs",
+    "rock",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "black",
+    "sunny",
+    "obstacle",
+    "solid",
+    "round",
+    "kettle"
+   ],
+   "desc": "A round black kettle barbecue grill on legs, a rock prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_barbecue_grill.webp",
+   "w": 236,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 312,
+      "px": 118,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.404,
+   "colors": [
+    "#453b37",
+    "#675a56",
+    "#392516",
+    "#887469",
+    "#b69a87"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garden_boulder",
+   "kind": "prop",
+   "name": "Garden Boulder",
+   "tags": [
+    "garden",
+    "boulder",
+    "suburbs",
+    "rock",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "obstacle",
+    "solid",
+    "smooth",
+    "decorative"
+   ],
+   "desc": "A smooth decorative garden boulder, a rock prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garden_boulder.webp",
+   "w": 329,
+   "h": 203,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 329,
+      "h": 203,
+      "px": 165,
+      "py": 203
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.539,
+   "colors": [
+    "#766b66",
+    "#d7b899",
+    "#988678",
+    "#b69c87",
+    "#757b2a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garden_gnome",
+   "kind": "prop",
+   "name": "Garden Gnome",
+   "tags": [
+    "garden",
+    "gnome",
+    "suburbs",
+    "small",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "red",
+    "sunny",
+    "detail",
+    "ground",
+    "hat"
+   ],
+   "desc": "A little garden gnome with a red hat, a small prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garden_gnome.webp",
+   "w": 179,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 179,
+      "h": 335,
+      "px": 90,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.71,
+   "colors": [
+    "#fae5c9",
+    "#496687",
+    "#563b26",
+    "#db5745",
+    "#d7b699"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_lawn_sprinkler",
+   "kind": "prop",
+   "name": "Lawn Sprinkler",
+   "tags": [
+    "lawn",
+    "sprinkler",
+    "suburbs",
+    "small",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "detail",
+    "ground",
+    "fan",
+    "water"
+   ],
+   "desc": "A lawn sprinkler with a fan of water, a small prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_lawn_sprinkler.webp",
+   "w": 339,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 339,
+      "h": 277,
+      "px": 170,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.161,
+   "colors": [
+    "#97b7cb",
+    "#476746",
+    "#c5d5dc",
+    "#3a280b",
+    "#78965a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_tulip_patch",
+   "kind": "prop",
+   "name": "Tulip Patch",
+   "tags": [
+    "tulip",
+    "patch",
+    "suburbs",
+    "small",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "red",
+    "sunny",
+    "detail",
+    "ground",
+    "tulips"
+   ],
+   "desc": "A small patch of red tulips, a small prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_tulip_patch.webp",
+   "w": 297,
+   "h": 303,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 297,
+      "h": 303,
+      "px": 149,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 8,
+   "hueShare": 0.412,
+   "colors": [
+    "#475928",
+    "#b83428",
+    "#a8a637",
+    "#697529",
+    "#e54b37"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_ground#1",
+    "batch": "biome:suburbs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:51:41.736Z"
+}

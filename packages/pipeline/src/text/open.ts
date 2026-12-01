@@ -1,0 +1,93 @@
+/**
+ * Plain instructions for the open-world objectives (docs/OPENWORLD.md,
+ * Missions), in the same voice as the engine's instruction composer: a verb,
+ * the target's exact name and its place. Used by the text pass (briefings,
+ * the first step, templates) so open-world games are described as precisely
+ * as regional ones. The live in-game instruction is the sim's (S5).
+ */
+import { inPlace, personInSentence, placeInSentence, type GameSpec, type Objective, type Quest } from "@gen/spec";
+
+type Spec = GameSpec;
+
+const landmark = (spec: Spec, id: string) => {
+  for (const r of spec.regions) {
+    const l = r.landmarks.find((x) => x.id === id);
+    if (l) return { name: l.name, region: r.name };
+  }
+  return undefined;
+};
+/** A landmark with its district ("Pier Four in Harbor Row", "Lighthouse Point on the Breakwater"), or a region. */
+const placeName = (spec: Spec, id: string) => {
+  const l = landmark(spec, id);
+  if (l) return `${placeInSentence(l.name)} ${inPlace(l.region)}`;
+  const r = spec.regions.find((x) => x.id === id);
+  return r ? placeInSentence(r.name) : "";
+};
+const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
+/** "3 Oak Logs", "1 Stone"; a name already ending in s is kept. */
+const many = (n: number, name: string) => (n === 1 ? `${n} ${name}` : `${n} ${plural(name)}`);
+const plural = (name: string) =>
+  /s$/i.test(name) ? name : /(x|z|ch|sh)$/i.test(name) ? `${name}es` : /[^aeiou]y$/i.test(name) ? `${name.slice(0, -1)}ies` : `${name}s`;
+
+/** The instruction for an open-world objective, or "" for any other objective type. */
+export function openStepPhrase(spec: Spec, o: Objective): string {
+  const n = Math.max(1, o.n || 1);
+  const to = o.to ? placeName(spec, o.to) : "";
+  const vehicle = (spec.vehicles ?? []).find((v) => v.id === o.ref);
+  const item = spec.items.find((i) => i.id === o.ref);
+  switch (o.type) {
+    case "escape": {
+      const f = (spec.factions ?? []).find((x) => x.id === (o.ref || spec.open?.wanted.faction));
+      // Short: quest titles are rebuilt from this line when a model's title fails the checks.
+      return f ? `Escape ${the(f.name)}` : "Escape the pursuit";
+    }
+    case "chase": {
+      const target = vehicle?.name ?? spec.enemies.find((e) => e.id === o.ref)?.name ?? "target";
+      return `Catch ${the(target)}${to ? ` before it reaches ${to}` : ""}`;
+    }
+    case "race":
+      return `Race to ${to || "the finish line"}`;
+    case "escort": {
+      const npc = spec.npcs.find((x) => x.id === o.ref);
+      return `Take ${npc ? personInSentence(npc.name) : "them"} to ${to || "safety"}`;
+    }
+    case "steal":
+      return `Steal ${the(vehicle?.name ?? "vehicle")}${to ? ` and drive it to ${to}` : ""}`;
+    case "destroy": {
+      const obj = spec.objects.find((x) => x.id === o.ref || x.id.startsWith(`${o.ref}_`));
+      const name = obj?.name || vehicle?.name || "targets";
+      const where = obj ? placeName(spec, obj.at) || spec.regions.find((r) => r.id === obj.region)?.name || "" : "";
+      return `Destroy ${n > 1 ? many(n, name) : the(name)}${where ? ` at ${where}` : ""}`;
+    }
+    case "gather": {
+      const grows = (spec.blocks ?? []).find((b) => b.drops.some((d) => d.item === o.ref) && b.regions.length);
+      const region = grows ? spec.regions.find((r) => r.id === grows.regions[0]) : undefined;
+      return `Gather ${many(n, item?.name ?? "material")}${region ? ` ${inPlace(region.name)}` : ""}`;
+    }
+    case "craft": {
+      const r = (spec.recipes ?? []).find((x) => x.item === o.ref);
+      const station = r?.station ? (spec.blocks ?? []).find((b) => b.id === r.station)?.name : "";
+      return `Make ${n > 1 ? many(n, item?.name ?? "item") : the(item?.name ?? "item")}${station ? ` at ${the(station)}` : ""}`;
+    }
+    case "build": {
+      const block = (spec.blocks ?? []).find((b) => b.id === o.ref);
+      const where = to || (spec.open?.home ? placeName(spec, spec.open.home) : "home");
+      return `Build ${n > 1 ? many(n, block?.name ?? "block") : the(block?.name ?? "block")} at ${where}`;
+    }
+    case "drive":
+      return `Drive to ${to || "the destination"}`;
+    default:
+      return "";
+  }
+}
+
+/** The npc who offers a mission on the map, if any. */
+export function missionGiver(spec: Spec, q: Quest): Spec["npcs"][number] | undefined {
+  return q.mission?.giver ? spec.npcs.find((n) => n.id === q.mission!.giver) : undefined;
+}
+
+/** The first mission a new player is offered: a main mission with no requirements. */
+export function firstMission(spec: Spec): Quest | undefined {
+  const ms = spec.quests.filter((q) => q.mission);
+  return ms.find((q) => q.main && !q.mission!.requires.length) ?? ms.find((q) => !q.mission!.requires.length) ?? ms[0];
+}

@@ -1,0 +1,70 @@
+{
+ "job": "downtown_bg_mid",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_downtown_mid",
+   "kind": "backdrop",
+   "name": "Downtown Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "office",
+    "blocks",
+    "apartment",
+    "towers",
+    "lit",
+    "silhouette",
+    "bustling"
+   ],
+   "desc": "Mid parallax layer for downtown: office blocks and apartment towers with lit windows.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "backdrop/downtown/bg_downtown_mid.webp",
+   "w": 1536,
+   "h": 635,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 635,
+      "px": 768,
+      "py": 635
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 177,
+   "hueShare": 0.627,
+   "colors": [
+    "#466a68",
+    "#668a86",
+    "#294a4c",
+    "#c8a768",
+    "#768a59"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_bg_mid#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:56.967Z"
+}

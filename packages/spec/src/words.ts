@@ -50,6 +50,9 @@ const PLACE_NOUNS = new Set([
 /** First words that make a place name proper: "Mount Kessel", "Port Avalon", "New Harrow". */
 const PLACE_PREFIXES = new Set(["mount", "mt", "lake", "port", "fort", "camp", "cape", "point", "new", "san", "santa", "saint", "st", "isla", "loch", "glen", "ben"]);
 
+/** Plural last words that still make a proper place name: "Palm Heights", "Cedar Falls", "Twin Oaks". */
+const PROPER_PLURALS = new Set(["heights", "springs", "falls", "acres", "estates", "oaks", "pines", "gables", "commons", "downs", "mews", "sands"]);
+
 const lowerThe = (name: string) => `the${name.slice(3)}`;
 
 /** A character's name inside a sentence: "Old Bram", "the Miller" (only when the spec wrote "The Miller"). */
@@ -91,7 +94,8 @@ export function placeInSentence(name: string): string {
   if (/\s(of|on|in|at|by|under|over|beyond)\s/i.test(n)) return /^(isle|isles|city|town|village|land|lands|kingdom|realm|vale|valley|bay|gulf|house|hall|halls|temple|tower|sea|forest|plains|fields|court|garden|gardens|well|shrine|tomb|cave|caves|mines|ruins|heart|edge|end)$/.test(first(n)) ? `the ${n}` : n;
   if (PLACE_PREFIXES.has(first(n)) || HONORIFICS.has(first(n)) && !PLACE_ADJECTIVES.has(first(n))) return n;
   const l = last(n);
-  const plural = /[^su]s$/.test(l) && !/(ss|us|is)$/.test(l); // Shallows, Halls, Vaults, Cliffs, Yards
+  // Shallows, Halls, Vaults, Cliffs, Yards take "the"; neighbourhood-style plurals read as proper ("Palm Heights", "Cedar Falls").
+  const plural = /[^su]s$/.test(l) && !/(ss|us|is)$/.test(l) && !PROPER_PLURALS.has(l);
   if (plural || PLACE_ADJECTIVES.has(first(n)) || PLACE_NOUNS.has(l)) return `the ${n}`;
   return n;
 }

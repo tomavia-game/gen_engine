@@ -125,6 +125,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             spec={bundle.spec}
             assets={bundle.assets}
             balance={bundle.balance}
+            gameId={game.id}
+            version={game.published ? String(game.version) : "draft"}
             className={styles.player}
             onEnd={(result) => setEnded(result)}
           />

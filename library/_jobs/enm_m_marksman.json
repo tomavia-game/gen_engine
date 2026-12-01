@@ -1,0 +1,122 @@
+{
+ "job": "enm_m_marksman",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_marksman",
+   "kind": "enemy",
+   "name": "Police Marksman",
+   "tags": [
+    "police",
+    "marksman",
+    "enemy",
+    "modern",
+    "sniper",
+    "shooter",
+    "law",
+    "gun",
+    "adult",
+    "cap",
+    "vest"
+   ],
+   "desc": "A modern enemy, an adult police marksman in a cap and vest holding a scoped rifle; suits the sniper, shooter archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_marksman.webp",
+   "w": 1409,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 304,
+      "px": 45,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 185,
+      "y": 13,
+      "w": 220,
+      "h": 291,
+      "px": 82,
+      "py": 291
+     },
+     {
+      "x": 407,
+      "y": 16,
+      "w": 246,
+      "h": 288,
+      "px": 106,
+      "py": 288
+     }
+    ],
+    "tell": [
+     {
+      "x": 655,
+      "y": 27,
+      "w": 243,
+      "h": 277,
+      "px": 93,
+      "py": 277
+     }
+    ],
+    "attack": [
+     {
+      "x": 900,
+      "y": 33,
+      "w": 300,
+      "h": 271,
+      "px": 95,
+      "py": 271
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1202,
+      "y": 14,
+      "w": 207,
+      "h": 290,
+      "px": 96,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.448,
+   "colors": [
+    "#372a27",
+    "#564b56",
+    "#e7a56b",
+    "#746a77",
+    "#874924"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "gun",
+    "sniper",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_marksman#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:41:15.403Z"
+}

@@ -273,6 +273,163 @@ Tests use `vehicleWorld` / `vehicleGame` (`testkit.ts`): the core's test world
 plus a lake with water lanes, a hedge of Low tiles, optional parked spawns, and
 ambient life off unless asked for.
 
+## Missions (S5, `src/open/missions/`)
+
+The system with id `"missions"` (order 40). Saved data is `g.d.ow.missions`
+(`MissionData` in `data.ts`, versioned): the active mission (at most one), the
+offer on the card, the failed stage, a stage record per active quest (where it
+began, the vehicle the player was in, seconds played, timer length, counters,
+race checkpoints, the escort's start), passes per mission, the giver whose
+dialogue must end first, declined givers and the places the player stands at.
+
+- **Seam hooks** (`open/systems.ts`): `stage(g, q)` runs inside `beginStage`
+  (logic/quests.ts) after a stage's counters reset and before its first progress
+  check; `signal(g, type, ref, n)` runs from `questSignal` for every signal.
+  Missions use them to run a stage's `begin` actions before anything describes
+  it, and to count `crafted`, `block_placed` and `vehicle_wrecked`, see the
+  `interact` with a giver and the `dialogue_ended` of their talk.
+- **Offers** (`offers.ts`): available = inactive (or done and `repeat`),
+  `requires` all open, no mission active. Givers show a `MapMarker` (icon = the
+  mission kind, label "Rook: Wheels of Your Own"); interacting (after their
+  dialogue) or walking onto an `at` landmark opens mode `offer` with
+  `state.open.offer` (the first instruction is composed by the guide). UI
+  `accept`, `decline` (or `close`). A declined giver behaves as usual (shop,
+  dialogue) until the player walks 12 tiles away.
+- **Stages** (`stages.ts`): begin actions run when the player is in the area
+  their landmarks belong to (else they wait, `pending`); every entity they create
+  (except NPCs) is tagged `e.ai.owMission` / `owStage` and pinned. If the player
+  leaves that area and comes back the tagged spawns are recreated. The timer is
+  `missionTimer(road route, expected speed, tier)`: the road-graph route to the
+  objective's target (a tour of the targets for destroy, the checkpoints for a
+  race) at the top speed of the fastest vehicle the stage provides or the player
+  has, else walking. Fail conditions (`fails.ts`, `MISSION_FAIL_IMPLS`) are
+  checked every playing tick; a respawn (`core(g).respawns` changed) fails a
+  timed or escort stage. Failing sets mode `failed`, `state.open.failed`, emits
+  `mission` failed and signals `mission_failed`. `retry` removes the stage's
+  tagged entities, puts the player back where the stage began (area transition
+  if needed, and the vehicle they were in through `Injection.vehicle`), resets
+  the counters and runs the begin actions again. `abandon` removes the quest's
+  tagged entities and puts the mission back on the map from its first stage.
+  Completion pays `ECONOMY.reward[tier]` in the currency, applies `rep` through
+  S3's `add_rep` when it exists, emits `mission` passed and `save`.
+- **Objectives** (`objectives.ts`, `escort.ts`, `race.ts`): progress from
+  counters in the stage record. gather counts the survival system's gathered
+  items during the stage;
+  craft counts `crafted` signals (n, or the recipe's count when 0); build counts
+  `block_placed` within `BLOCKS.homeRadius` of the home or `to`; destroy counts
+  broken matching objects plus `vehicle_wrecked`; race checkpoints are `race_gate`
+  objects spaced along the road route; the escort follows with `steer`, waits
+  beyond `MISSION.escortWait`, rides along when the player drives, and takes
+  contact and shot damage (health `MISSION.escortHp` times the player's).
+- **Dependencies** (`deps.ts`): one function each for what S2 and S3 provide:
+  `vehicle`, `wrecked`, `driveTo` (connected to the vehicle system in
+  `connect.ts`: `playerVehicle`, `wrecking`, route orders for chase targets),
+  `wanted` (state.open.wanted until S3 lands), `seenBy` (enemies of the faction
+  with line of sight). `setMissionDeps` replaces entries (S3 when it lands, tests
+  with fakes). Survival is read directly: `gathered` from `survival/api.ts`, and
+  its `crafted` and `block_placed` signals.
+- **Mission table** (`table.ts`): every stage of every mission reached as a
+  player would, with instruction, target, fails and timer; the fixture test uses
+  it, and it works on any built world (`missionTable(spec, seed, world)`).
+- **Views** (`system.ts` sync): `QuestView.kind`, `timeLeft`, `fails` (plain
+  words, the implicit ones included), `state.open.offer`, `failed`, offer and
+  race markers.
+
+### The guide's registry and the open world
+
+`guide/registry.ts` lets systems extend the planner without editing it:
+`OBJECTIVE_GUIDES` (per objective type a describer returning the plan, and an
+optional targeter overriding the target), `GATE_GUIDES` (gate kinds the core does
+not know), `ITEM_SOURCES` (tried after shops), `QUEST_STARTERS` and
+`ROUTE_GUIDES`. Missions register the ten new objectives
+(`open/missions/describe.ts`) and the mission starter (talk to the giver, after
+working back through `requires`). `guide/open.ts` registers the open-world
+additions: gated district crossings from the spec's district graph (a sealed
+district counts as open once visited or once its seal block is mined), `tool`
+gates ("Break the Ironroot Seal at Delve Mouth with a Stone Pick. You need a
+Stone Pick."), `rep` and `vehicle` gates, and mining, crafting (inputs, then the
+station) and mission pay as item sources. Every function returns nothing for
+games without `spec.open`.
+
+Open-world differences in the core guide (only when the area or spec is open):
+places are the district under a point (`Ctx.where(area, at)`), a building's name
+and district inside an interior; spawns of the streamed open area that are not
+live count as present unless gone; landmarks read as map names ("Pier Four");
+exits read as buildings ("Leave Juno's Loft.", "Its entrance is in the Glass
+Mile."); the guide follows the active mission, else works toward the finale
+mission; and the door flood is skipped on the open area (its shut ways are the
+district crossings), which removes the guide's largest cost there.
+
+## Survival (S4, `src/open/survival/`)
+
+The system with id `"survival"` and order 30: the block layer, mining, tools,
+crafting, build mode, placed objects and storage. Every hook is a no-op unless the
+game has `blocks` or `recipes`. Saved data is `g.d.ow.survival` (`SurvivalData` in
+`data.ts`, versioned by `SURVIVAL_VERSION`); caches are rebuilt by its `load` hook.
+
+- **Block layer.** `OpenArea.block` gives each tile of the open area a block index
+  (0 none). The index space is `blockIds(spec, world.blocks)`: `BuiltWorld.blocks`
+  first, then spec blocks it does not list, in spec order (W1 lists `["", ...spec
+  blocks]`, so the two agree). Mining and placing are edits: flat triples
+  `[cell, tile, block]` in `SurvivalData.edits`, oldest change first, shown as
+  `state.open.edits.cells` while in the open area, with `edits.rev` bumped on every
+  change so renderers rebuild only the affected chunk. Interiors have no blocks.
+  Beyond `BLOCKS.maxEdits` the oldest mined natural block (tree, plant, rock, ore,
+  soil) grows back out of sight; seals and anything built never do.
+  `Sim.blockAt(x, y)` answers through the `blockAt` seam hook.
+- **Mining** needs no button: the `world` hook looks at each new player swing once
+  (it marks `swing.hits` with -1, so a loaded game does not count it again) and lands
+  one hit on the block the swing covers, preferring the one most in front, then the
+  nearest, then the one already being mined and the one under the pointer, within
+  `BLOCKS.reach`. Hits needed: `blockHits(hardness, tier, toolTier, rightTool)` with
+  the best tool of the block's kind held (any other tool counts as hands). Too low a
+  tier refuses with a plain hint ("You need a Stone Pick to break the Ironroot Seal.",
+  at most once per `BLOCKS.refuseEvery`); progress is forgotten after
+  `BLOCKS.forget` seconds. A mined block clears its tile, gives its drops (the
+  `pickup` event starts at the block), emits `block` (hit with progress, mined) and
+  fires `block_mined`. Outside build mode swings never take down what the player built.
+- **Crafting.** UI `craft` crafts up to n times; every input held, the recipe known
+  (`known` or learned via `unlock_recipe`, a blueprint or `Injection.recipes`), and for
+  a station recipe a block of that station id within `BLOCKS.stationReach`. Interact
+  at a station with nothing else to use opens the craft menu. `state.open.recipes`:
+  known recipes in spec order (`can` = all inputs held, `near` = station in reach).
+- **Build mode.** UI `build` with a block item (or "" to leave). Target:
+  `InputFrame.cursor`, else the cell in front. Attack places (repeats every
+  `BLOCKS.placeCooldown` onto new cells while held), Secondary takes blocks down
+  (anything), Next and Prev change the block; weapons do not fire (the `prePlayer`
+  hook clears their buffers). `state.open.build` carries `ok` and `why`: "Too far.",
+  "Something is in the way.", "You are standing there.", "You cannot build on water.",
+  "Keep roads and doors clear.", "You would be stuck.", "You have no Plank Walls
+  left.", "You can only build outdoors.". Roads, POI doors, exits and anchors are
+  never built on, and a solid block that would leave the player's tile with no
+  walkable neighbour is refused, so the player can neither wall themselves in nor
+  block a way.
+- **Placed objects.** A block with `object` gets an object entity (uid `blk:<cell>`)
+  streamed in and out by distance and removed when the block is mined. Beds use the
+  core's bed. Storage keeps contents by cell; interacting opens the inventory menu
+  with `state.open.storage`; UI `storage` moves items; taking the box down gives
+  them back. The spawn veto keeps hostiles out of `BLOCKS.lightRadius` of light
+  blocks at night and `OPEN_FAIR.safeRadius` of placed beds always.
+
+What missions (S5), bots (V2) and tests call, all from `open/survival/api.ts`:
+
+| Need | Use |
+|---|---|
+| Gather counter | `gathered(g, item)`: items gathered from world blocks, ever (placed blocks taken back do not count). Store it at stage start, compare. |
+| Craft counter | `crafted(g, item)`: items made by crafting, ever. Trigger `crafted` (ref item, n made). |
+| Build counter | `placeSeq(g)` at stage start, then `placedSince(g, seq, block, { x, y, r })` (block "" = any; r defaults to `BLOCKS.homeRadius`; the last 1,024 placements). `homePoint(g)` is the home POI. Also `placedCount`, `minedCount`. |
+| Nearest source of an item | `nearestSource(g, item, maxR?, minableOnly?)`: cell, x, y, block, `minable`, `why`. |
+| Can I craft it, what is missing | `recipeStatus(g, id)`: `can`, `known`, `missing` [{item, n}], `station`, `near`, `why`; `recipesFor(g, item)`; `findRecipe`. |
+| Craft | the `craft` UI command; `craft(g, id, n)` directly in tests. |
+| Find a station | `nearestStation(g, blockId)`; `stationsNear(g)`. |
+| Place a block | build mode by input, or `placeCheck(g, item, x, y)` / `placeBlock(g, item, x, y)`. |
+| Mine | swings by input; `hitCell(g, cell)` in tests; `mineCheck(g, block)` gives hits and the refusal; `bestTool(g, kind)`, `toolFor(g, block)`. |
+| Block at a tile | `Sim.blockAt(x, y)`; `blockAtCell(g, cell)`, `isPlaced`. |
+
+`ladder-script.ts` is a scripted player (inputs only) that the acceptance test uses
+to go from nothing to an iron pick on the survival fixture; `testlayer.ts` adds a
+block layer and tool-gate seals to `openTestWorld` for tests.
+
 ## Collision
 
 `moveBody(grid, platforms, e, dx, dy, cornerCorrection)` sweeps in sub-steps of

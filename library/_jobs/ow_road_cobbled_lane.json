@@ -1,0 +1,78 @@
+{
+ "job": "ow_road_cobbled_lane",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_road_cobbled_lane",
+   "kind": "texture",
+   "name": "Cobbled Lane",
+   "tags": [
+    "cobbled",
+    "lane",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "village",
+    "castle",
+    "ruins",
+    "temple",
+    "haunted",
+    "cobbles",
+    "natural",
+    "fantasy",
+    "grey"
+   ],
+   "desc": "Seamless road texture: a lane of uneven grey and brown cobbles.",
+   "biomes": [
+    "village",
+    "castle",
+    "ruins",
+    "temple",
+    "haunted"
+   ],
+   "file": "texture/tex_road_cobbled_lane.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.687,
+   "colors": [
+    "#877969",
+    "#a79886",
+    "#685a47",
+    "#c5b7a6",
+    "#83783c"
+   ],
+   "roles": [
+    "road",
+    "terrain",
+    "cobbles",
+    "natural",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_road_cobbled_lane#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:13.863Z"
+}

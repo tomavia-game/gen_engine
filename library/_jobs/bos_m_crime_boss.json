@@ -1,0 +1,107 @@
+{
+ "job": "bos_m_crime_boss",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_m_crime_boss",
+   "kind": "boss",
+   "name": "Crime Boss",
+   "tags": [
+    "crime",
+    "boss",
+    "modern",
+    "humanoid",
+    "caster",
+    "gang",
+    "aimed burst",
+    "summon",
+    "fan",
+    "purple",
+    "tall",
+    "adult",
+    "giant"
+   ],
+   "desc": "A modern boss, a tall adult crime boss in a mirrored purple gown with a jewelled cane that crackles with energy; suits aimed_burst, summon, fan attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_m_crime_boss.webp",
+   "w": 2037,
+   "h": 993,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 536,
+      "h": 509,
+      "px": 237,
+      "py": 509
+     }
+    ],
+    "tell": [
+     {
+      "x": 538,
+      "y": 12,
+      "w": 624,
+      "h": 497,
+      "px": 279,
+      "py": 497
+     }
+    ],
+    "attack": [
+     {
+      "x": 1164,
+      "y": 54,
+      "w": 873,
+      "h": 455,
+      "px": 284,
+      "py": 455
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 511,
+      "w": 562,
+      "h": 482,
+      "px": 267,
+      "py": 482
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 330,
+   "hueShare": 0.444,
+   "colors": [
+    "#763659",
+    "#f3caa8",
+    "#4a2536",
+    "#d5a998",
+    "#b88779"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "caster",
+    "modern",
+    "gang",
+    "aimed_burst",
+    "summon",
+    "fan"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_crime_boss#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:43:17.464Z"
+}
