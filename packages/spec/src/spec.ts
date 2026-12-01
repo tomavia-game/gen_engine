@@ -1,0 +1,524 @@
+/**
+ * The canonical game spec.
+ *
+ * This is the one artifact the pipeline produces and the runtime plays. It is
+ * plain JSON, validated by the schema below, and versioned immutably when
+ * published. Models never write this shape directly: they fill flat authoring
+ * sections (see @gen/pipeline) that are compiled into it, so every default,
+ * range clamp and id normalisation happens in code.
+ *
+ * Conventions
+ * - ids are lower_snake_case and unique within their table.
+ * - A "tier" is an integer 1..5. Code maps tiers to numbers (tuning.ts).
+ * - Text is player-facing and short. No markup.
+ */
+import { z } from "zod";
+import {
+  ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS,
+  ELEMENTS, EMOTES, ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS,
+  OBJECTIVES, OBJECT_TYPES, SFX_KITS, TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, WEAPON_KINDS, WEATHER,
+} from "./vocab";
+
+export const SPEC_VERSION = 1;
+
+const enumOf = <T extends Record<string, unknown>>(table: T) =>
+  z.enum(Object.keys(table) as [keyof T & string, ...(keyof T & string)[]]);
+
+export const Id = z.string().regex(/^[a-z][a-z0-9_]{0,47}$/, "lower_snake_case id");
+export const Tier = z.number().int().min(1).max(5);
+const Text = (max: number) => z.string().max(max);
+
+/* -------------------------------------------------------------------- look */
+
+/**
+ * How something looks. `tags` is the model's description and is what the asset
+ * stage searches the library with. `asset` is filled in by that stage.
+ */
+export const LookRef = z.object({
+  tags: Text(160),
+  /** Library asset id, or "gen:<key>" for an asset generated for this game. */
+  asset: z.string().optional(),
+  /** Degrees to rotate the asset's dominant hue band (recolour). */
+  hue: z.number().min(-180).max(180).optional(),
+  /** Hex colour multiplied over the sprite. */
+  tint: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  /** Size multiplier relative to the default for its kind. */
+  scale: z.number().min(0.4).max(4).optional(),
+});
+export type LookRef = z.infer<typeof LookRef>;
+
+export const Look = z.object({
+  treatment: enumOf(TREATMENTS),
+  uiTheme: enumOf(UI_THEMES),
+  sfxKit: enumOf(SFX_KITS),
+  /** How health is drawn. */
+  health: z.enum(["hearts", "bar"]),
+  music: z.object({
+    title: enumOf(MUSIC_MOODS),
+    explore: enumOf(MUSIC_MOODS),
+    combat: enumOf(MUSIC_MOODS),
+    boss: enumOf(MUSIC_MOODS),
+  }),
+  /** Title card image (asset id or gen: key). Also the share thumbnail. */
+  titleCard: z.string().optional(),
+});
+export type Look = z.infer<typeof Look>;
+
+/* ------------------------------------------------------------------- logic */
+
+export const Cond = z.object({
+  test: enumOf(CONDITIONS),
+  ref: z.string().default(""),
+  op: z.enum(["is", "not", "eq", "ne", "lt", "le", "gt", "ge", "inactive", "active", "done"]).default("is"),
+  n: z.number().default(0),
+});
+export type Cond = z.infer<typeof Cond>;
+
+export const Action = z.object({
+  do: enumOf(ACTIONS),
+  ref: z.string().default(""),
+  n: z.number().default(0),
+  at: z.string().default(""),
+  text: Text(240).default(""),
+});
+export type Action = z.infer<typeof Action>;
+
+export const Gate = z.object({
+  kind: enumOf(GATE_KINDS),
+  ref: z.string().default(""),
+  n: z.number().int().default(1),
+});
+export type Gate = z.infer<typeof Gate>;
+
+export const Rule = z.object({
+  id: Id,
+  on: enumOf(TRIGGERS),
+  ref: z.string().default(""),
+  n: z.number().default(0),
+  if: z.array(Cond).default([]),
+  do: z.array(Action).min(1),
+  once: z.boolean().default(true),
+});
+export type Rule = z.infer<typeof Rule>;
+
+/* ------------------------------------------------------------------ player */
+
+export const Weapon = z.object({
+  id: Id,
+  name: Text(40),
+  kind: enumOf(WEAPON_KINDS),
+  look: LookRef.optional(),
+  damage: Tier,
+  /** Higher is faster (shorter cooldown). */
+  speed: Tier,
+  /** Reach for melee, travel distance for ranged, radius for areas. */
+  range: Tier,
+  knockback: Tier.default(2),
+  element: enumOf(ELEMENTS).default("none"),
+  /** Melee: hits in a combo (1-3). Ranged: projectiles per shot (1-7). Orbit: orb count. */
+  count: z.number().int().min(1).max(7).default(1),
+  /** Ranged: total spread in degrees across `count` projectiles. */
+  spread: z.number().min(0).max(360).default(0),
+  pierce: z.number().int().min(0).max(5).default(0),
+  bounce: z.number().int().min(0).max(3).default(0),
+  homing: z.boolean().default(false),
+  /** Ranged: projectile is affected by gravity (side view) or arcs (top view). */
+  arc: z.boolean().default(false),
+});
+export type Weapon = z.infer<typeof Weapon>;
+
+export const Player = z.object({
+  name: Text(40),
+  look: LookRef,
+  /** Health tier: 1 = fragile (60), 3 = standard (100), 5 = tanky (160). */
+  hp: Tier.default(3),
+  speed: Tier.default(3),
+  /** Jump height tier (side view only). */
+  jump: Tier.default(3),
+  aim: enumOf(AIM_MODES).default("facing"),
+  abilities: z.array(enumOf(ABILITIES)).default([]),
+  /** Weapon ids. primary is the attack button, secondary and special are optional. */
+  primary: z.string().default(""),
+  secondary: z.string().default(""),
+  special: z.string().default(""),
+  /** Items held at the start. */
+  items: z.array(z.object({ item: z.string(), n: z.number().int().min(1) })).default([]),
+});
+export type Player = z.infer<typeof Player>;
+
+/* ----------------------------------------------------------------- enemies */
+
+export const Drop = z.object({ item: z.string(), chance: z.number().min(0).max(1) });
+
+export const Enemy = z.object({
+  id: Id,
+  name: Text(40),
+  archetype: enumOf(ENEMY_ARCHETYPES),
+  look: LookRef,
+  toughness: Tier,
+  speed: Tier,
+  power: Tier,
+  /** How eagerly it attacks: aggro range and cooldowns. */
+  aggression: Tier.default(3),
+  element: enumOf(ELEMENTS).default("none"),
+  /** Side view: ignores gravity. */
+  flying: z.boolean().default(false),
+  /** Enemy id spawned by spawner / splitter archetypes. */
+  minion: z.string().default(""),
+  drops: z.array(Drop).default([]),
+  /** Optional custom behaviour id layered over the archetype. */
+  behavior: z.string().default(""),
+});
+export type Enemy = z.infer<typeof Enemy>;
+
+export const BossAttack = z.object({
+  pattern: enumOf(BOSS_PATTERNS),
+  power: Tier.default(3),
+  speed: Tier.default(3),
+  element: enumOf(ELEMENTS).default("none"),
+  /** Enemy id for summon / shield_phase. */
+  minion: z.string().default(""),
+});
+export type BossAttack = z.infer<typeof BossAttack>;
+
+export const BossPhase = z.object({
+  /** This phase lasts until health falls to this percent. The last phase uses 0. */
+  untilHpPct: z.number().min(0).max(99),
+  attacks: z.array(BossAttack).min(1).max(6),
+  /** Line the boss says when the phase begins. */
+  bark: Text(120).default(""),
+});
+export type BossPhase = z.infer<typeof BossPhase>;
+
+export const Boss = z.object({
+  id: Id,
+  name: Text(40),
+  /** Epithet under the name on the health bar, e.g. "Warden of the Ash Gate". */
+  title: Text(60).default(""),
+  look: LookRef,
+  toughness: Tier,
+  movement: enumOf(BOSS_MOVEMENT).default("stalk"),
+  flying: z.boolean().default(false),
+  phases: z.array(BossPhase).min(1).max(4),
+  intro: Text(160).default(""),
+  defeat: Text(160).default(""),
+  drops: z.array(Drop).default([]),
+});
+export type Boss = z.infer<typeof Boss>;
+
+/* ---------------------------------------------------------- npcs and items */
+
+export const Npc = z.object({
+  id: Id,
+  name: Text(40),
+  role: Text(60),
+  look: LookRef,
+  /** The character bible: who they are and how they talk. Used to write dialogue. */
+  bible: z.object({
+    personality: Text(200),
+    voice: Text(200),
+    wants: Text(200),
+  }),
+  /** Dialogue graph id opened on interact. */
+  dialogue: z.string().default(""),
+  /** Items sold, if a shopkeeper. */
+  shop: z.array(z.object({ item: z.string(), price: z.number().int().min(0) })).default([]),
+  region: z.string(),
+  /** Landmark id to stand at; empty lets the generator choose. */
+  at: z.string().default(""),
+});
+export type Npc = z.infer<typeof Npc>;
+
+export const Item = z.object({
+  id: Id,
+  name: Text(40),
+  kind: enumOf(ITEM_KINDS),
+  look: LookRef,
+  desc: Text(140).default(""),
+  /** What it grants: ability id, weapon id, upgrade id, depending on kind. */
+  ref: z.string().default(""),
+  /** Amount: heal percent for heal/consumable, value for currency. */
+  n: z.number().default(0),
+});
+export type Item = z.infer<typeof Item>;
+
+export const Upgrade = z.object({
+  id: Id,
+  name: Text(40),
+  desc: Text(120),
+  stat: enumOf(UPGRADE_STATS),
+  /** Percent for multiplicative stats, flat amount for counts. */
+  amount: z.number(),
+  maxStacks: z.number().int().min(1).max(10).default(5),
+});
+export type Upgrade = z.infer<typeof Upgrade>;
+
+/** An explicitly authored interactable. Generators also place objects from beats. */
+export const WorldObject = z.object({
+  id: Id,
+  type: enumOf(OBJECT_TYPES),
+  name: Text(40).default(""),
+  look: LookRef.optional(),
+  region: z.string(),
+  at: z.string().default(""),
+  gate: Gate.optional(),
+  /** Item given (chest, pickup, breakable). */
+  item: z.string().default(""),
+  /** Flag toggled (switch, plate, torch). */
+  flag: z.string().default(""),
+  /** Sign text, or portal destination region id. */
+  text: Text(240).default(""),
+  hidden: z.boolean().default(false),
+});
+export type WorldObject = z.infer<typeof WorldObject>;
+
+/* ------------------------------------------------------------------- world */
+
+export const Landmark = z.object({
+  id: Id,
+  name: Text(40),
+  /** What it is, for prop selection: "ruined watchtower", "market square". */
+  tags: Text(120),
+});
+export type Landmark = z.infer<typeof Landmark>;
+
+export const BeatRef = z.object({
+  beat: enumOf(BEATS),
+  /** Meaning depends on the beat: ability, npc, landmark, item or object id. */
+  ref: z.string().default(""),
+});
+export type BeatRef = z.infer<typeof BeatRef>;
+
+export const Connection = z.object({
+  to: z.string(),
+  gate: Gate.optional(),
+});
+export type Connection = z.infer<typeof Connection>;
+
+export const Region = z.object({
+  id: Id,
+  name: Text(40),
+  biome: enumOf(BIOMES),
+  layout: enumOf(LAYOUTS),
+  size: z.enum(["S", "M", "L"]).default("M"),
+  /** 1 (tutorial) to 10 (finale). Drives enemy stats, density and hazard timing. */
+  difficulty: z.number().int().min(1).max(10),
+  palette: z.string(),
+  lighting: enumOf(LIGHTING).default("day"),
+  weather: enumOf(WEATHER).default("none"),
+  /** Ordered pacing beats the generator turns into geometry. */
+  beats: z.array(BeatRef).min(1).max(16),
+  /** Enemy mix for this region. Weight is relative frequency. */
+  enemies: z.array(z.object({ enemy: z.string(), weight: z.number().min(0.1).max(10).default(1) })).default([]),
+  boss: z.string().default(""),
+  landmarks: z.array(Landmark).default([]),
+  connections: z.array(Connection).default([]),
+  /** Wave survival settings when beats include `waves`. */
+  waves: z.object({ count: z.number().int().min(1).max(30), seconds: z.number().min(5).max(120) }).optional(),
+  /** Shown as a banner on first entry. */
+  intro: Text(80).default(""),
+});
+export type Region = z.infer<typeof Region>;
+
+/* ------------------------------------------------------------------ quests */
+
+export const Objective = z.object({
+  type: enumOf(OBJECTIVES),
+  ref: z.string().default(""),
+  to: z.string().default(""),
+  n: z.number().int().min(1).default(1),
+});
+export type Objective = z.infer<typeof Objective>;
+
+export const QuestStage = z.object({
+  /** Tracker text: "Find the lighthouse key". */
+  text: Text(80),
+  objective: Objective,
+  /** Actions run when the stage completes. */
+  then: z.array(Action).default([]),
+});
+export type QuestStage = z.infer<typeof QuestStage>;
+
+export const Quest = z.object({
+  id: Id,
+  title: Text(50),
+  desc: Text(200).default(""),
+  /** Main quests form the path to the win condition. */
+  main: z.boolean().default(false),
+  /** Starts automatically at game start. Otherwise started by dialogue or a rule. */
+  auto: z.boolean().default(false),
+  stages: z.array(QuestStage).min(1).max(8),
+  rewards: z.array(Action).default([]),
+  /** Quest started when this one completes. */
+  next: z.string().default(""),
+});
+export type Quest = z.infer<typeof Quest>;
+
+/* ---------------------------------------------------------------- dialogue */
+
+export const DialogueChoice = z.object({
+  text: Text(80),
+  /** Node id, or "end". */
+  next: z.string(),
+  if: z.array(Cond).default([]),
+  do: z.array(Action).default([]),
+});
+export type DialogueChoice = z.infer<typeof DialogueChoice>;
+
+export const DialogueNode = z.object({
+  id: Id,
+  /** npc id, "player" or "narrator". */
+  who: z.string(),
+  text: Text(280),
+  emote: z.enum(EMOTES).default("neutral"),
+  /** Node id or "end". Ignored when choices are present. */
+  next: z.string().default("end"),
+  choices: z.array(DialogueChoice).max(4).default([]),
+  do: z.array(Action).default([]),
+});
+export type DialogueNode = z.infer<typeof DialogueNode>;
+
+export const Dialogue = z.object({
+  id: Id,
+  /**
+   * Entry points, checked in order; the first whose conditions hold is used.
+   * This is how a character says different things as the story advances.
+   * The last entry should have no conditions.
+   */
+  starts: z.array(z.object({ node: z.string(), if: z.array(Cond).default([]) })).min(1),
+  nodes: z.array(DialogueNode).min(1).max(40),
+});
+export type Dialogue = z.infer<typeof Dialogue>;
+
+/* --------------------------------------------------------- custom behaviour */
+
+/**
+ * The escape hatch: a small state machine attached to an enemy or object.
+ * Interpreted by the sim, so it is sandboxed and deterministic by construction.
+ * A behaviour that throws, stalls or breaks a playtest is dropped, and the
+ * entity falls back to its archetype.
+ */
+export const BehaviorStep = z.object({
+  do: z.enum([
+    "move_toward_player", "move_away_from_player", "move_home", "stop", "face_player",
+    "shoot_at_player", "shoot_ring", "explode", "spawn_minion", "say", "set_flag", "clear_flag",
+    "heal_self", "become_invulnerable", "become_vulnerable", "hide", "show", "light_on", "light_off",
+    "give_item", "emit_sparks", "play_tell",
+  ]),
+  n: z.number().default(0),
+  ref: z.string().default(""),
+  text: Text(120).default(""),
+});
+export const BehaviorTransition = z.object({
+  to: z.string(),
+  when: z.enum([
+    "player_near", "player_far", "timer", "hp_below", "hit", "flag_set", "flag_clear",
+    "player_attacking", "always", "minions_dead", "in_light", "in_dark",
+  ]),
+  n: z.number().default(0),
+  ref: z.string().default(""),
+});
+export const Behavior = z.object({
+  id: Id,
+  states: z.array(z.object({
+    id: Id,
+    enter: z.array(BehaviorStep).default([]),
+    /** Runs every `every` seconds while in the state. */
+    tick: z.array(BehaviorStep).default([]),
+    every: z.number().min(0.1).max(30).default(1),
+    transitions: z.array(BehaviorTransition).default([]),
+  })).min(1).max(8),
+});
+export type Behavior = z.infer<typeof Behavior>;
+
+/* -------------------------------------------------------------------- game */
+
+export const ChecklistItem = z.object({
+  id: Id,
+  /** The requirement in plain words, from the design brief. */
+  text: Text(160),
+  /** A machine check against the finished spec. */
+  check: z.enum([
+    "has_ability", "min_regions", "min_enemies", "has_boss", "boss_min_phases", "min_npcs",
+    "has_objective", "min_quests", "has_choice", "has_shop", "has_upgrades", "uses_archetype",
+    "uses_layout", "uses_weapon_kind", "has_item_kind", "min_dialogue_nodes", "has_waves", "manual",
+  ]),
+  ref: z.string().default(""),
+  n: z.number().default(0),
+});
+export type ChecklistItem = z.infer<typeof ChecklistItem>;
+
+export const GameSpec = z.object({
+  version: z.literal(SPEC_VERSION),
+  meta: z.object({
+    title: Text(60),
+    tagline: Text(120),
+    /** Two or three sentences shown on the title screen and share page. */
+    synopsis: Text(400),
+    seed: z.number().int().min(0),
+    view: z.enum(["side", "top"]),
+    /** "3d" renders the top-view simulation with the third-person 3D renderer. */
+    render: z.enum(["2d", "3d"]).default("2d"),
+    tone: Text(80),
+    /** Intended length of one playthrough. */
+    minutes: z.number().min(2).max(60),
+    difficulty: z.enum(["relaxed", "standard", "tough"]).default("standard"),
+  }),
+  /** The design brief's core, kept for repair prompts and the share page. */
+  brief: z.object({
+    loop: Text(300),
+    fantasy: Text(200),
+    twist: Text(200),
+    checklist: z.array(ChecklistItem).max(16),
+  }),
+  look: Look,
+  player: Player,
+  weapons: z.array(Weapon).default([]),
+  enemies: z.array(Enemy).default([]),
+  bosses: z.array(Boss).default([]),
+  npcs: z.array(Npc).default([]),
+  items: z.array(Item).default([]),
+  upgrades: z.array(Upgrade).default([]),
+  objects: z.array(WorldObject).default([]),
+  regions: z.array(Region).min(1).max(8),
+  /** Region the player starts in. */
+  start: z.string(),
+  quests: z.array(Quest).default([]),
+  dialogues: z.array(Dialogue).default([]),
+  rules: z.array(Rule).default([]),
+  behaviors: z.array(Behavior).default([]),
+  progression: z.object({
+    /** Item id used as money, if any. */
+    currency: z.string().default(""),
+    /** Experience and level-up drafts (roguelite / survivor style). */
+    xp: z.boolean().default(false),
+    /** Upgrade ids offered on level up, three at a time. */
+    draft: z.array(z.string()).default([]),
+  }).default({ currency: "", xp: false, draft: [] }),
+  win: z.object({
+    /** "quest": main quest chain done. "boss": boss ref defeated. "flag": flag ref set. "survive": n seconds. */
+    kind: z.enum(["quest", "boss", "flag", "survive"]),
+    ref: z.string().default(""),
+    n: z.number().default(0),
+    text: Text(240),
+  }),
+  lose: z.object({
+    /** "respawn": dying returns to the last checkpoint. "permadeath": dying ends the run. */
+    death: z.enum(["respawn", "permadeath"]).default("respawn"),
+    /** Optional overall time limit in seconds (0 = none). */
+    timeLimit: z.number().min(0).default(0),
+    text: Text(240),
+  }),
+  text: z.object({
+    /** Opening lines shown before play starts. */
+    intro: z.array(Text(200)).max(4).default([]),
+    /** Flavoured tutorial hints keyed by what they teach: "move", "jump", "attack", "dash", "interact", or an ability id. */
+    hints: z.array(z.object({ about: z.string(), text: Text(120) })).default([]),
+  }),
+});
+export type GameSpec = z.infer<typeof GameSpec>;
+
+/** Parse and apply defaults. Throws ZodError with paths on failure. */
+export function parseSpec(json: unknown): GameSpec {
+  return GameSpec.parse(json);
+}
