@@ -145,6 +145,9 @@ export function missionDirector(quest: string): Director {
     const qv = st.quests.find((x) => x.id === quest);
     if (qv?.target) {
       const t = qv.target;
+      // The target is always in this area: when the real place is elsewhere it is the exit to take, walked onto.
+      const onExit = bot.area().exits.some((ex) => t.x >= ex.rect.x - 0.5 && t.x <= ex.rect.x + ex.rect.w + 0.5 && t.y >= ex.rect.y - 0.5 && t.y <= ex.rect.y + ex.rect.h + 0.5);
+      if (onExit || t.label.startsWith("the way to ")) return { goal: { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why: `quest target: ${qv.instruction}`, exit: true }, label };
       return { goal: { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 1.5, why: `quest target: ${qv.instruction}` }, label };
     }
     // No place to go: stand and defend (a timer, a wave, something that comes to the player).
