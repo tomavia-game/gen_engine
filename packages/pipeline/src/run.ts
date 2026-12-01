@@ -217,7 +217,7 @@ async function staticOnly(run: Run, sections: Sections, text: TextPassResult, mo
     output: { bundle: { spec: markMature(v.spec, policy), assets: { version: 1, slots: {} } as unknown as GameBundle["assets"], balance: {} }, report: v.report, cost: meter.total() },
     debug: {
       timings: run.timings, notes: run.notes, sections, routing: models.routing(), breakdown: meter.breakdown(),
-      repair: { rounds: 0, degraded: [], compileRepairs: built.repairs, ladder: { path: "unplayed", fullRuns: 0, seeds: [], fixes: [], codes: [] } },
+      repair: { rounds: 0, degraded: [], compileRepairs: built.repairs, ladder: { path: "unplayed", fullRuns: 0, seeds: [], fixes: [], codes: [], runs: [], steps: [], cut: [], authoredRegions: built.spec.regions.length } },
       visual: { skipped: "stopped after static checks" } as VisualResult,
       text: { issuesBefore: text.issuesBefore, issuesAfter: text.issuesAfter, comprehension: text.comprehension, rewritten: text.rewritten, fallback: text.fallback },
       worldSlots: "not resolved (stopped after static checks)", totalMs: deadline.elapsed(),
