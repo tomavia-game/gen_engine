@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { missionFaults, openStep, openVerdict } from "./open-ladder";
+import { missionFaults, openStep, openVerdict, openWayStep, surePath } from "./open-ladder";
 import { choiceFix } from "./repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -84,6 +84,37 @@ describe("open-world ladder steps", () => {
     const r = openStep(s, report([], [i]), new Map([["m5_relays", 0]]));
     expect(r.kind).toBe("none");
     expect(r.spec.quests.find((q) => q.id === "m5_relays")).toEqual(s.quests.find((q) => q.id === "m5_relays"));
+  });
+
+  it("a mission stuck on the way to a gated district gets the gates on that way opened, nothing cut", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}].stages[0]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at Old Quarter on m6_finale stage 1: no progress for 60s; last route problem: no headway for 20s` };
+    const r = openWayStep(s, report([], [i]));
+    expect(r.kind).toBe("open");
+    // The Glass Mile's crossing into the tower had the tower_open flag gate.
+    expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toBeUndefined();
+    expect(r.spec.quests.map((q) => q.id)).toEqual(s.quests.map((q) => q.id));
+    expect(r.spec.regions.length).toBe(s.regions.length);
+  });
+
+  it("the sure path keeps the first mission and the finale, opens the way, cuts the unproven missions between", () => {
+    const s = city();
+    const r = surePath(s, report([row("m1_wheels"), row("m2_hot_cargo")]));
+    expect(r.kind).toBe("sure");
+    const story = r.spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.id);
+    expect(story).toEqual(["m1_wheels", "m2_hot_cargo", "m6_finale"]);
+    expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toBeUndefined();
+    expect(r.spec.regions.length).toBe(s.regions.length);
+  });
+
+  it("the sure path softens a boss the bot lost to", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const i: Issue = { code: "playtest.open_mission_lost", severity: "error", path: `quests[${qi}].stages[1]`, message: `Mission "x" (m6_finale, finale, seed 1): the game was lost: gave up on boss glass_queen` };
+    const r = surePath(s, report(story(s).slice(0, -1).map((q) => row(q)), [i]));
+    expect(r.kind).toBe("sure");
+    expect(r.spec.bosses[0]!.toughness).toBe(s.bosses[0]!.toughness - 1);
   });
 
   it("never loses what opens a district: a cut mission's flag moves to the one before it", () => {

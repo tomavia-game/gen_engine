@@ -202,6 +202,16 @@ const cases: Case[] = [
     want: [{ code: "open.supply_short", severity: "warn", path: "blocks[6].abundance", message: /iron_ore/ }],
   },
 
+  /* ------------------------------------------------- plan and real sources */
+  {
+    name: "the tower's flag carried only by a relay box (breakables never set their flag)", fixture: S,
+    mutate: (s) => {
+      quest(s, "m5_relays").rewards = quest(s, "m5_relays").rewards.filter((a) => a.ref !== "tower_open");
+      s.objects.find((o) => o.id === "relay_box_a")!.flag = "tower_open";
+    },
+    want: [{ code: "open.plan_unsourced", message: /flag tower_open/ }],
+  },
+
   /* ---------------------------------------------------- economy and wanted */
   {
     name: "the crate is sold for more than the story pays", fixture: S,

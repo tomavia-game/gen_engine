@@ -157,6 +157,20 @@ export function missionDirector(quest: string): Director {
       if (onExit || t.label.startsWith("the way to ")) return { goal: { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why: `quest target: ${qv.instruction}`, exit: true }, label };
       return { goal: { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 1.5, why: `quest target: ${qv.instruction}` }, label };
     }
+    // Foes to defeat and the guide silent (none in sight): go where they live, the nearest of their spawn points
+    // on the map (or a live one already streamed in).
+    if (so && so.o.type === "defeat" && so.o.ref && !bot.spec.bosses.some((b) => b.id === so.o.ref)) {
+      const me0 = bot.me();
+      const live = st.entities.filter((e) => e.kind === "enemy" && e.ref === so.o.ref && e.hp > 0).sort((a, b) => Math.hypot(a.x - me0.x, a.y - me0.y) - Math.hypot(b.x - me0.x, b.y - me0.y))[0];
+      const spawn = live ? undefined : bot.area().spawns.filter((s) => s.kind === "enemy" && s.ref === so.o.ref).sort((a, b) => Math.hypot(a.x - me0.x, a.y - me0.y) - Math.hypot(b.x - me0.x, b.y - me0.y))[0];
+      // Ambient foes come from a district's enemy table: the nearest district (by its centre on the map) they live in.
+      const home = live || spawn ? undefined : (bot.area().open?.districts ?? [])
+        .filter((d) => !d.safe && bot.spec.regions.find((r) => r.id === d.regionId)?.enemies.some((x) => x.enemy === so.o.ref))
+        .map((d) => d.center)
+        .sort((a, b) => Math.hypot(a.x - me0.x, a.y - me0.y) - Math.hypot(b.x - me0.x, b.y - me0.y))[0];
+      const at = live ?? spawn ?? home;
+      if (at) return { goal: { kind: "hunt", area: st.areaId, refs: [so.o.ref], x: at.x, y: at.y, why: `find ${so.o.ref} where they live` }, label };
+    }
     // No place to go: stand and defend (a timer, a wave, something that comes to the player).
     const me = bot.me();
     return { goal: { kind: "hold", area: st.areaId, x: me.x, y: me.y, why: qv?.instruction || "nothing to point at" }, label };

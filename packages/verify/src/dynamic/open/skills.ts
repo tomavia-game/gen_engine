@@ -57,11 +57,14 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
     }
     case "build": {
       if (!s) return null;
-      const b = s.blocks.get(o.ref);
-      if (!b?.item) return { kind: "stuck", why: `build ${o.ref}`, note: `block ${o.ref} has no item to place` };
-      if (s.have(b.item) < 1) return s.need(b.item, left, `build ${left} ${o.ref}`);
+      // No block named ("build 4 blocks at the camp"): the sim counts any built block, light or station placed
+      // there, so a person picks what they hold, else the cheapest to make (a wall of planks).
+      const ref = o.ref || anyBuildBlock(s);
+      const b = s.blocks.get(ref);
+      if (!b?.item) return { kind: "stuck", why: `build ${ref || "a block"}`, note: ref ? `block ${ref} has no item to place` : "no block can be placed" };
+      if (s.have(b.item) < 1) return s.need(b.item, left, `build ${left} ${ref}`);
       const to = o.to ? bot.body.know.anchor(o.to)[0] : undefined;
-      return s.placeGoal(b.item, `place ${o.ref} (${left} more)`, to && to.area === st.areaId ? to : undefined);
+      return s.placeGoal(b.item, `place ${ref} (${left} more)`, to && to.area === st.areaId ? to : undefined);
     }
     case "collect": {
       if (!s || s.have(o.ref) >= Math.max(1, o.n)) return null;
@@ -71,4 +74,20 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
     default:
       return null;
   }
+}
+
+/**
+ * The block to build for a stage that names none: one whose item is held (most first), else the built block
+ * or light whose item has the cheapest recipe (fewest inputs, no station), never a station when a wall will do.
+ */
+function anyBuildBlock(s: NonNullable<OpenBot["survival"]>): string {
+  const cands = [...s.blocks.values()].filter((b) => (b.kind === "built" || b.kind === "light" || b.kind === "station") && b.item);
+  const held = cands.filter((b) => s.have(b.item) > 0).sort((a, z) => s.have(z.item) - s.have(a.item) || a.id.localeCompare(z.id));
+  if (held[0]) return held[0].id;
+  const cost = (b: (typeof cands)[number]) => {
+    const r = s.recipeFor(b.item);
+    if (!r) return Infinity;
+    return r.inputs.reduce((n, i) => n + i.n, 0) / Math.max(1, r.n ?? 1) + (r.station ? 3 : 0) + (b.kind === "station" ? 10 : 0) + (b.object ? 5 : 0);
+  };
+  return cands.sort((a, z) => cost(a) - cost(z) || a.id.localeCompare(z.id))[0]?.id ?? "";
 }

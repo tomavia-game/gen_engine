@@ -26,7 +26,7 @@ import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { openStep, openVerdict, stuckOnWorld } from "./open-ladder";
+import { openStep, openVerdict, openWayStep, stuckOnWorld, surePath } from "./open-ladder";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -410,6 +410,11 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       changes.push(`another world seed (${next.meta.seed})`);
       step = "seed";
     }
+    // A mission stuck on the way to a gated district after another world: open the gates on that way.
+    if (!changes.length && seeds >= 1) {
+      const ow = openWayStep(next, v.report);
+      if (ow.kind !== "none") (next = ow.spec), changes.push(...ow.changes), (step = "open");
+    }
     if (!changes.length) {
       const st = openStep(next, v.report, tried);
       if (st.kind === "none") break;
@@ -423,6 +428,26 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     ladder.path = "simplified";
     await run.progress("repair", "running", 90, { note: step === "seed" ? "Trying another world" : "Simplifying a mission the playtest could not finish" });
     v = await verifyFull(run, next, ladder, step);
+  }
+  // The sure path: every district, the home, the first mission and the finale, the way to the finale opened and
+  // the unproven missions between them cut; played on this seed and one more. Only if it fails does the job fail.
+  if (!openVerdict(v.spec, v.report).pass && run.deadline.elapsed() <= run.deadline.totalMs + LADDER_GRACE_MS) {
+    const sp = surePath(v.spec, v.report);
+    if (sp.kind !== "none") {
+      for (let k = 0; k < 2 && !openVerdict(v.spec, v.report).pass; k++) {
+        const s = k === 0 ? sp.spec : seedFix(++seeds).apply(sp.spec).spec;
+        if (k > 0) ladder.seeds.push(s.meta.seed);
+        await run.progress("repair", "running", 90, { note: "Keeping the story's start and end" });
+        const w = await verifyFull(run, s, ladder, "sure path");
+        ladder.steps.push("sure");
+        ladder.fixes.push(`sure: ${sp.changes.join("; ")}${k > 0 ? `; world seed ${s.meta.seed}` : ""}`);
+        if (openVerdict(w.spec, w.report).pass || k === 1) {
+          v = w;
+          ladder.cut.push(...sp.changes);
+          ladder.path = "simplified";
+        }
+      }
+    }
   }
   const ov = openVerdict(v.spec, v.report);
   if (!ov.pass) {

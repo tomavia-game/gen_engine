@@ -273,6 +273,42 @@ describe("open-world compile fills what the design says code owns", () => {
     for (const n of res.spec.npcs) for (const x of n.shop) if (x.item === "racer_title") expect(x.price).toBe(ECONOMY.price[1]);
   });
 
+  it("a first stage that talks to the mission's own giver is dropped (accepting the offer was that talk)", () => {
+    const a = city();
+    const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
+    m2.stages.unshift({ ...m2.stages[0]!, text: "Talk to Rook at Rook's Garage", type: "talk", ref: "rook_tamsin", to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [] });
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages[0]!.objective.type).toBe("collect");
+    expect(q.stages).toHaveLength(3);
+    expect(repairs.some((r) => /m2_hot_cargo: its first stage asked to talk to its own giver/.test(r))).toBe(true);
+  });
+
+  it("a choice stage no dialogue offers becomes a talk with the giver", () => {
+    const a = city();
+    const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
+    m3.stages.push({ ...m3.stages[m3.stages.length - 1]!, text: "Choose who gets the ledger", type: "choice", ref: "chose_police", to: "", n: 1 });
+    const { spec, repairs } = compile(a);
+    const st = spec.quests.find((q) => q.id === "m3_runner")!.stages.at(-1)!;
+    expect(st.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
+    expect(repairs.some((r) => /no dialogue offers the choice chose_police/.test(r))).toBe(true);
+  });
+
+  it("a gate nothing opens gets its opener from the mission before the first that needs the way, or goes", () => {
+    const a = city();
+    const m5 = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    m5.rewards = m5.rewards.filter((r) => r.ref !== "tower_open");
+    let res = compile(a);
+    expect(res.spec.quests.find((q) => q.id === "m5_relays")!.rewards.some((r) => r.do === "set_flag" && r.ref === "tower_open")).toBe(true);
+    expect(res.repairs.some((r) => /nothing gave flag tower_open; mission m5_relays now does/.test(r))).toBe(true);
+    // A gate in front of the first mission's own district: nothing can come before it, so it is removed.
+    const b = city();
+    const oq = b.skeleton!.regions!.find((r) => r.id === "old_quarter")!;
+    oq.connections!.find((c) => c.to === "harbor_row")!.gate = { kind: "flag", ref: "harbor_pass", n: 1 };
+    res = compile(b);
+    expect(res.spec.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "harbor_row")!.gate).toBeUndefined();
+  });
+
   it("a timed destroy stage keeps its timer only with its targets together", () => {
     // Spread over one district: gathered at the first one's place, timer kept.
     const a = city();

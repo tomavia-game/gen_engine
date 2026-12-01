@@ -112,6 +112,9 @@ export class OpenBot {
   private dodgePlans = 0;
   /** Side-step spots tried for an interaction that something nearer would take. */
   private spotBump = 0;
+  private questMark = "";
+  /** Parked vehicles already moved (or tried): never again, so a cart that cannot be taken is not tried forever. */
+  private readonly unmovable = new Set<number>();
   private sideFor = { key: "", t: 0 };
   private clearing: { until: number; x: number; y: number } | null = null;
   private nextDodge = 0;
@@ -427,6 +430,16 @@ export class OpenBot {
 
   private play(): string | null {
     const st = this.state;
+    // The mission's own counter moving (seconds survived, foes down, blocks placed) is progress, whatever the
+    // bot is doing: a survive stage is won by standing at home, which never gets any nearer to anything.
+    const qv = this.quest ? st.quests.find((q) => q.id === this.quest) : undefined;
+    if (qv) {
+      const k = `${qv.stage}:${qv.progress}`;
+      if (k !== this.questMark) {
+        this.questMark = k;
+        this.progress();
+      }
+    }
     if (this.dirty || st.tick - this.decideT > 30) {
       const prev = goalKey(this.goal);
       let n = this.director(this);
@@ -552,7 +565,8 @@ export class OpenBot {
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
             // A parked vehicle in the way for long (the target stands in a nook beside it): move it, as a person
             // would: get in, drive it off a few tiles, get out.
-            if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing)) {
+            if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing) && ((other.flags & Flag.Owned) !== 0 || st.player.abilities.includes("hotwire")) && !this.unmovable.has(other.id)) {
+              this.unmovable.add(other.id);
               this.sideFor = { key, t: st.tick };
               this.clearing = { until: st.tick + 6 * 60, x: e.x, y: e.y };
               this.say(`moving ${other.ref} out of the way of ${e.ref}`);
@@ -681,7 +695,18 @@ export class OpenBot {
           this.fight(f);
           return null;
         }
-        const foe = this.body.combat.target;
+        let foe = this.body.combat.target;
+        // Hunting foes that hide until approached (ambushers): walk up to the nearest one, as a person
+        // searching the place would, so it shows itself.
+        if (g.kind === "hunt" && !(foe && foe.hp > 0 && g.refs.includes(foe.ref))) {
+          const me = this.me();
+          let bd = Infinity;
+          for (const e of st.entities) {
+            if (e.kind !== "enemy" || e.hp <= 0 || !g.refs.includes(e.ref)) continue;
+            const d = Math.hypot(e.x - me.x, e.y - me.y);
+            if (d < bd) (bd = d), (foe = e);
+          }
+        }
         const tx = foe && foe.hp > 0 ? foe.x : g.x;
         const ty = foe && foe.hp > 0 ? foe.y : g.y;
         return this.travel(tx, ty, 1.2, g.why, f.engaged, f);
@@ -831,7 +856,12 @@ export class OpenBot {
     const g = this.goal;
     // No headway on this goal for a while (wedged at the nearest reachable spot): give it up and let the
     // director choose another way (another block, another route), as the regional bot does.
-    if (this.best.key === goalKey(g) && this.tick - this.best.t > 20 * 60 && Math.hypot(p.x - x, p.y - y) > r + 1.5) {
+    // On a road detour (the way round a seal wall or a river is longer than the crow flies) the straight
+    // distance does not shrink for a while: allow longer before calling it no headway.
+    const rt = this.nav().currentRoute;
+    const straight = Math.hypot(p.x - x, p.y - y);
+    const detour = rt && rt.length > straight * 1.4 + 10 ? 45 : 20;
+    if (this.best.key === goalKey(g) && this.tick - this.best.t > detour * 60 && straight > r + 1.5) {
       this.best.t = this.tick;
       this.say(`no headway on ${g.kind} ${g.why}; trying another way`);
       return this.travelFailed(`${why}: no headway for 20s at ${p.x.toFixed(1)},${p.y.toFixed(1)}`, true);
@@ -860,10 +890,27 @@ export class OpenBot {
       return null;
     }
     const nav = this.nav();
+    // A closed door in the way (one that opens with Interact): open it, as a person would.
+    if (nav.stuck > 2 || nav.lastNote.startsWith("no walkable path")) {
+      const p1 = this.me();
+      const door = this.state.entities.find((e) => e.kind === "object" && e.variant === "door" && e.anim !== "open" && (e.flags & Flag.Interactable) !== 0 && Math.hypot(e.x - p1.x, e.y - p1.y) < 1.8);
+      if (door) {
+        const k = `door:${door.id}`;
+        if (this.tick - (this.pressT.get(k) ?? -999) > 30) {
+          this.pressT.set(k, this.tick);
+          this.say(`open the door ${door.ref}`);
+          this.step({ ...NO_INPUT, aimX: door.x - p1.x, aimY: door.y - p1.y, buttons: Button.Interact });
+          return null;
+        }
+      }
+    }
     if (nav.stuck > 4 && !this.clearing) {
       const p0 = this.me();
-      const blocker = this.state.entities.find((e) => e.kind === "vehicle" && e.hp > 0 && Math.hypot(e.vx, e.vy) < 0.5 && !(e.flags & Flag.Pursuing) && Math.hypot(e.x - p0.x, e.y - p0.y) < Math.max(e.w, e.h) / 2 + 1.2);
+      // Only a vehicle the player may take (theirs, or any with hotwire), and not one already tried in vain.
+      const mayTake = (e: EntityView) => (e.flags & Flag.Owned) !== 0 || this.state.player.abilities.includes("hotwire");
+      const blocker = this.state.entities.find((e) => e.kind === "vehicle" && e.hp > 0 && Math.hypot(e.vx, e.vy) < 0.5 && !(e.flags & Flag.Pursuing) && mayTake(e) && !this.unmovable.has(e.id) && Math.hypot(e.x - p0.x, e.y - p0.y) < Math.max(e.w, e.h) / 2 + 1.2);
       if (blocker) {
+        this.unmovable.add(blocker.id);
         this.clearing = { until: this.tick + 6 * 60, x: blocker.x, y: blocker.y };
         this.say(`moving ${blocker.ref} out of the way`);
         this.step({ ...NO_INPUT, buttons: Button.Interact });
@@ -881,8 +928,21 @@ export class OpenBot {
         this.dirty = true;
         this.idle();
         return null;
-      case "unreachable":
+      case "unreachable": {
+        // A closed door in the way (one that opens with Interact): open it, as a person would.
+        const p1 = this.me();
+        const door = this.state.entities.find((e) => e.kind === "object" && e.variant === "door" && (e.flags & Flag.Interactable) !== 0 && Math.hypot(e.x - p1.x, e.y - p1.y) < 1.8);
+        if (door) {
+          const k = `door:${door.id}`;
+          if (this.tick - (this.pressT.get(k) ?? -999) > 30) {
+            this.pressT.set(k, this.tick);
+            this.say(`open the door ${door.ref}`);
+            this.step({ ...NO_INPUT, aimX: door.x - p1.x, aimY: door.y - p1.y, buttons: Button.Interact });
+          } else this.step(toward(p1, door.x, door.y));
+          return null;
+        }
         return this.travelFailed(`${why}: ${res.note}`);
+      }
       default:
         return null;
     }

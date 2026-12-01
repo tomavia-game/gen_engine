@@ -213,6 +213,18 @@ function unbacktrack(p: Vec2[]): Vec2[] {
     return ((b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y)) / (l1 * l2) < -0.5;
   };
   while (p.length > 3 && back(p[0]!, p[1]!, p[2]!)) p.splice(1, 1);
+  // The start lies on the road the route comes back along (it walked out to a node and back past the start):
+  // join that road where the start is instead. Same for the end.
+  const onSeg = (q: Vec2, a: Vec2, b: Vec2) => {
+    const vx = b.x - a.x;
+    const vy = b.y - a.y;
+    const l2 = vx * vx + vy * vy;
+    if (l2 < 1e-6) return false;
+    const t = ((q.x - a.x) * vx + (q.y - a.y) * vy) / l2;
+    return t > 0 && t < 1 && Math.hypot(a.x + vx * t - q.x, a.y + vy * t - q.y) < 3;
+  };
+  while (p.length > 3 && onSeg(p[0]!, p[1]!, p[2]!)) p.splice(1, 1);
+  while (p.length > 3 && onSeg(p[p.length - 1]!, p[p.length - 2]!, p[p.length - 3]!)) p.splice(p.length - 2, 1);
   while (p.length > 3 && back(p[p.length - 1]!, p[p.length - 2]!, p[p.length - 3]!)) p.splice(p.length - 2, 1);
   return p;
 }

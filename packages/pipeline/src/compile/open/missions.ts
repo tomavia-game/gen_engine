@@ -175,6 +175,16 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     fix(`mission ${q.id}: no giver or place; offered by ${q.mission!.giver || q.mission!.at}`);
   }
 
+  // A first stage that asks to talk to the mission's own giver repeats the conversation the player just had to
+  // accept the offer: dropped when the mission has other stages and the talk carries no actions of its own.
+  for (const q of missions) {
+    const st = q.stages[0];
+    if (!st || q.stages.length < 2 || st.objective.type !== "talk" || !q.mission!.giver || st.objective.ref !== q.mission!.giver) continue;
+    if ((st.then ?? []).length || (st.begin ?? []).length) continue;
+    q.stages.shift();
+    fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
+  }
+
   // Stages: timers only on routes (with time_out), begin actions the objective needs, the fail it needs.
   const fastest = [...w.spec.vehicles].filter((v) => !v.siren).sort((a, b) => b.speed - a.speed)[0];
   const startV = w.spec.vehicles.find((v) => v.id === w.startVehicle);
@@ -317,6 +327,82 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
       if (x.item !== item || x.price <= ECONOMY.price[1]!) continue;
       x.price = ECONOMY.price[1]!;
       fix(`npc ${n.id}: ${item} is needed by the story and only shops sell it; it costs the lowest price tier`);
+    }
+  }
+}
+
+/**
+ * A mission's choice stage waits on a flag a dialogue choice sets; when no dialogue offers that choice the
+ * stage could never finish (`quest.choice_flag_unset`). Compile makes it a talk with the mission's giver (the
+ * person the choice is put to), which the static phase's code fix also does but only when time allows.
+ */
+export function settleChoices(s: Pick<GameSpec, "quests" | "npcs" | "dialogues">, fix: (m: string) => void): void {
+  const offered = new Set<string>();
+  for (const d of s.dialogues) for (const n of d.nodes) for (const c of n.choices) for (const a of c.do) if (a.do === "set_flag") offered.add(a.ref);
+  for (const q of s.quests) {
+    if (!q.mission) continue;
+    for (const st of q.stages) {
+      if (st.objective.type !== "choice" || offered.has(st.objective.ref)) continue;
+      const npc = q.mission.giver || q.stages.map((x) => x.objective).find((o) => (o.type === "talk" || o.type === "escort") && s.npcs.some((n) => n.id === o.ref))?.ref || "";
+      if (!npc) continue;
+      fix(`mission ${q.id}: no dialogue offers the choice ${st.objective.ref}; the stage is a talk with ${npc}`);
+      st.objective = { type: "talk", ref: npc, to: "", n: 1 };
+    }
+  }
+}
+
+/** Object types whose use sets their flag in the sim (objects/index.ts in @gen/sim). */
+const FLAG_OBJECTS = new Set(["switch", "pressure_plate", "altar", "torch", "campfire"]);
+
+/**
+ * Gates on district and region connections that nothing opens (a flag nothing sets, a key nothing gives:
+ * V1's `flag.never_set`, `item.unobtainable` behind a gate) are repaired: the opener becomes a reward of the
+ * story mission before the first story mission that needs what is behind the gate; with no such mission (the
+ * first one needs it, or none does) the gate is removed. Tool gates are closed by the survival closure.
+ */
+export function openOrphanGates(s: SourceSpec, fix: (m: string) => void): void {
+  const flags = new Set<string>();
+  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]) if (a.do === "set_flag") flags.add(a.ref);
+  for (const o of s.objects) if (o.flag && FLAG_OBJECTS.has(o.type)) flags.add(o.flag);
+  for (const d of (s as Partial<GameSpec>).dialogues ?? []) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "set_flag") flags.add(a.ref);
+  for (const r of (s as Partial<GameSpec>).rules ?? []) for (const a of r.do) if (a.do === "set_flag") flags.add(a.ref);
+  const items = itemSources(s);
+  for (const d of (s as Partial<GameSpec>).dialogues ?? []) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "give_item") items.set(a.ref, new Set(["other"]));
+  const main = s.quests.filter((q) => q.mission && (q.mission.kind === "story" || q.mission.kind === "finale"));
+  const regionOf = (id: string): string => {
+    if (!id) return "";
+    if (s.regions.some((r) => r.id === id)) return id;
+    const lm = s.regions.find((r) => r.landmarks.some((l) => l.id === id));
+    if (lm) return lm.id;
+    const npc = s.npcs.find((n) => n.id === id);
+    if (npc) return npc.region;
+    const boss = s.regions.find((r) => r.boss === id);
+    if (boss) return boss.id;
+    return s.objects.find((o) => o.id === id)?.region ?? "";
+  };
+  // Regions behind a connection: the target and everything reached only through it (for the first-need test).
+  const needs = (q: Quest, region: string): boolean => {
+    const giver = s.npcs.find((n) => n.id === q.mission?.giver);
+    if (giver?.region === region || regionOf(q.mission?.at ?? "") === region) return true;
+    return q.stages.some((st) => regionOf(st.objective.ref) === region || regionOf(st.objective.to) === region);
+  };
+  for (const r of s.regions) for (const c of r.connections) {
+    const g = c.gate;
+    if (!g || !(g.kind === "flag" || g.kind === "key" || g.kind === "items")) continue;
+    const opened = g.kind === "flag" ? flags.has(g.ref) : !!items.get(g.ref)?.size;
+    if (opened) continue;
+    const first = main.find((q) => needs(q, c.to));
+    const pre = first?.mission?.requires.find((x) => x.kind === "quest")?.ref;
+    const before = pre ? s.quests.find((q) => q.id === pre) : undefined;
+    if (before) {
+      const a: Action = g.kind === "flag" ? { do: "set_flag", ref: g.ref, n: 0, at: "", text: "" } : { do: "give_item", ref: g.ref, n: Math.max(1, g.n), at: "", text: "" };
+      before.rewards = [...before.rewards, a];
+      if (g.kind === "flag") flags.add(g.ref);
+      else items.set(g.ref, new Set(["other"]));
+      fix(`gate ${r.id} -> ${c.to}: nothing gave ${g.kind} ${g.ref}; mission ${before.id} now does, before ${first!.id} needs it`);
+    } else {
+      delete c.gate;
+      fix(`gate ${r.id} -> ${c.to}: nothing gave ${g.kind} ${g.ref} and no mission comes before the way is needed; the gate is removed`);
     }
   }
 }
