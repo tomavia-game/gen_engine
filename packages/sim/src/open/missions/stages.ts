@@ -26,6 +26,7 @@ import { checkFails, deathFails, missionVehicle } from "./fails";
 import { initCounters, respawnedSince, tickObjective } from "./objectives";
 import { beginOf, destroyObjects, destination, landmarkPoint, tagged } from "./places";
 import { beginRace } from "./race";
+import { markWatched } from "./alarm";
 import { pathLength, roadDistance } from "./roads";
 
 const PIN = "missions";
@@ -87,6 +88,7 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
     if (e.id < first || e.gone || e.kind === "player" || e.kind === "npc") continue;
     e.ai.owMission = s.quest;
     e.ai.owStage = s.stage;
+    markWatched(g, e, o, s.quest, s.stage);
     pin(e, PIN);
     live++;
   }

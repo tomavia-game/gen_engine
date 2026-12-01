@@ -24,7 +24,7 @@ import {
 import { crime } from "./data";
 import { classify, factionOf, lawFaction } from "./factions";
 import { pursuitSpawnOk, registerPursuitCars } from "./pursuit";
-import { reportCrime } from "./wanted";
+import { reportCrime, reportKnownCrime } from "./wanted";
 import { registerGarageVehicles, useGarage } from "./economy";
 
 /** A crew gets out when its car is this close to the player and this slow. */
@@ -156,7 +156,10 @@ export function wireVehicles(): void {
   addVehicleListener({
     theft(g, v, driven) {
       if (!g.spec.open) return;
-      reportCrime(g, "theft", v.x, v.y);
+      if (v.ai.owAlarm) {
+        // A vehicle the law watches (a mission's steal target whose text names the law): known at once, one star at least.
+        if (reportKnownCrime(g, "theft", v.x, v.y, 1)) delete v.ai.owAlarm;
+      } else reportCrime(g, "theft", v.x, v.y);
       if (driven) reportCrime(g, "assault", v.x, v.y);
     },
   });
