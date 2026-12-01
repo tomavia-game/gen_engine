@@ -184,7 +184,7 @@ async function barriers(h) {
   });
   let k = 0;
   for (const b of list) {
-    for (const d of [9, 22]) {
+    for (const d of [5, 13]) {
       const p = await roadNear(h, b, d);
       await h.inject({ pos: p ?? { x: b.x, y: b.y + d } });
       await h.waitTicks(20);
@@ -250,46 +250,62 @@ async function cityBeats(h) {
       record(h, "in_vehicle", true, `wanted ${s.wanted} | ${s.guide?.text}`);
       // 4. Wanted and pursuit: drive on toward the next target, watching the stars.
       const goal = s.guide?.t ?? giver;
-      let saw = { wanted: s.wanted, max: s.wanted, search: false };
+      // The mission can pass on any drive (the garage drive-in both loses the stars and delivers the
+      // van): catch it the moment it does, while the banner is up.
+      const mission = s.quests.find((q) => q.includes(":active:"))?.split(":")[0] ?? "";
+      let passed = false;
+      const done = (x) => !!mission && x.quests.some((q) => q.startsWith(`${mission}:done`));
+      const after = async () => {
+        if (passed || !done(await B(h))) return;
+        passed = true;
+        await h.raw("passed");
+        await h.waitTicks(20);
+        await h.raw("passed_after");
+        record(h, "passed", true, (await B(h)).quests.join(" "));
+      };
+      let saw = { max: s.wanted };
       s = await drive(h, goal, 500, (x) => {
         saw.max = Math.max(saw.max, x.wanted);
-        return false;
+        return x.wanted > 0 || done(x);
       });
-      s = await B(h);
-      await h.shot("wanted");
-      record(h, "wanted", saw.max > 0, saw.max > 0 ? `stars ${s.wanted} (max ${saw.max}), searching ${s.searching}` : "no star after the theft");
-      if (saw.max === 0) {
+      await h.waitTicks(10);
+      await h.raw("wanted");
+      record(h, "wanted", saw.max > 0, saw.max > 0 ? `stars ${(await B(h)).wanted} (max ${saw.max})` : "no star after the theft");
+      await after();
+      if (saw.max === 0 && !passed) {
         // Show the wanted HUD and a pursuit anyway (the beat after it), so the look is checked.
         await h.inject({ wanted: 2 });
         await h.waitTicks(20);
+        await h.raw("wanted_injected");
       }
-      s = await drive(h, goal, 900, (x) => x.searching);
-      await h.shot("pursuit");
-      s = await B(h);
-      record(h, "pursuit", s.wanted > 0, `stars ${s.wanted}, searching ${s.searching}`);
-      s = await drive(h, goal, 2400, (x) => x.wanted === 0);
-      s = await B(h);
-      if (s.wanted === 0) {
-        await h.shot("stars_lost");
-        record(h, "stars_lost", true, "");
-      } else {
-        record(h, "stars_lost", false, `still ${s.wanted} stars after driving on`);
-        await h.inject({ wanted: 0 });
+      if (!passed) {
+        s = await drive(h, goal, 900, (x) => x.searching || done(x));
+        await h.shot("pursuit");
+        s = await B(h);
+        record(h, "pursuit", s.wanted > 0, `stars ${s.wanted}, searching ${s.searching}`);
+        await after();
+      }
+      if (!passed) {
+        s = await drive(h, goal, 2400, (x) => x.wanted === 0 || done(x));
+        await after();
+        s = await B(h);
+        if (s.wanted === 0) {
+          await h.shot("stars_lost");
+          record(h, "stars_lost", true, "");
+        } else {
+          record(h, "stars_lost", false, `still ${s.wanted} stars after driving on`);
+          await h.inject({ wanted: 0 });
+        }
       }
       // 5. Deliver: drive to the guide's target until the mission passes.
       s = await B(h);
-      const before = s.quests.join(" ");
       const dg = s.guide?.t;
-      if (dg && s.driving) {
-        s = await drive(h, dg, 4000, (x) => x.quests.join(" ") !== before);
-        s = await B(h);
+      if (!passed && dg && s.driving) {
+        await drive(h, dg, 4000, done);
+        await after();
       }
-      if (s.quests.join(" ") !== before) {
-        await h.raw("passed");
-        await h.waitTicks(30);
-        await h.shot("passed_after");
-        record(h, "passed", true, s.quests.join(" "));
-      } else record(h, "passed", false, `quests ${s.quests.join(" ")}, guide ${s.guide?.text}, at ${s.vx?.toFixed(0)},${s.vy?.toFixed(0)}`);
+      s = await B(h);
+      if (!passed) record(h, "passed", false, `quests ${s.quests.join(" ")}, guide ${s.guide?.text}, at ${s.vx?.toFixed(0)},${s.vy?.toFixed(0)}`);
     } else record(h, "in_vehicle", false, "could not get in");
   } else record(h, "target_near", false, `target ${JSON.stringify(tgt)}`);
 

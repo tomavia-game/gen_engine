@@ -123,12 +123,12 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
       // No glass in the art: homes and shops get a lit window per bay; ground floors are shops and halls.
       inWin = vMeta.x > 1.1 ? step(0.32, fract(vUvw.x * ${f(FACADE_W)})) * step(fract(vUvw.x * ${f(FACADE_W)}), 0.68) * step(0.3, fv) * step(fv, 0.74) : 0.0;
       share = fl < 0.5 ? 0.75 : uLit * 1.1;
-    } else if (a > ${f((ALPHA_GLASS + ALPHA_CURTAIN) / 2)} && a < ${f((ALPHA_CURTAIN + ALPHA_WALL) / 2)}) {
-      // Curtain wall: a floor is lit or not as a whole office, panes within it mostly lit,
+    } else if ((a > ${f((ALPHA_GLASS + ALPHA_CURTAIN) / 2)} && a < ${f((ALPHA_CURTAIN + ALPHA_WALL) / 2)}) || (vMeta.x > 1.3 && a < ${f((ALPHA_CURTAIN + ALPHA_WALL) / 2)})) {
+      // Curtain wall (or any glass of a tower): a floor is lit or not as a whole office, panes within it mostly lit,
       // mullions between panes and a dark band at each slab.
       float pu = fract(vUvw.x * ${f(FACADE_W * 3)});
       float slab = step(0.1, fv) * step(fv, 0.9);
-      inWin = step(0.06, pu) * step(pu, 0.94) * slab;
+      inWin = step(0.06, pu) * step(pu, 0.94) * slab * (a > ${f((ALPHA_GLASS + ALPHA_CURTAIN) / 2)} ? 1.0 : 1.0 - smoothstep(${f(ALPHA_GLASS / 255 + 0.03)}, ${f(ALPHA_WALL / 255 - 0.01)}, texel.a));
       float floorOn = step(hh(vec3(fl, vMeta.y, 7.0)), uLit * 0.75);
       share = floorOn * 0.85;
       cell = vec3(floor(vUvw.x * ${f(FACADE_W * 3)}), fl, vMeta.y);

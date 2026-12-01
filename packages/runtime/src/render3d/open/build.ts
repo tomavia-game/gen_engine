@@ -139,9 +139,10 @@ export class BuildFx {
       const h = def ? blockHeight(def) : 1;
       const z = this.ground(build.x + 0.5, build.y + 0.5);
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 6);
-      this.ghostMat.color.set(build.ok ? 0x6aff8a : 0xff5a4a);
-      this.ghostMat.opacity = 0.22 + 0.16 * pulse;
-      this.edgeMat.color.set(build.ok ? 0xd8ffe0 : 0xffd0c8);
+      // Red must read as "no" over any ground (orange on grass was ambiguous): stronger and edged in red.
+      this.ghostMat.color.set(build.ok ? 0x6aff8a : 0xff2a2a);
+      this.ghostMat.opacity = build.ok ? 0.22 + 0.16 * pulse : 0.42 + 0.18 * pulse;
+      this.edgeMat.color.set(build.ok ? 0xd8ffe0 : 0xff4a3a);
       for (const o of [this.ghost, this.edges]) {
         o.visible = true;
         o.position.set(build.x + 0.5, z + 0.01, build.y + 0.5);

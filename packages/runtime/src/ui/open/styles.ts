@@ -82,12 +82,13 @@ const OPEN_CSS = css`
 .gx-ow-stars{display:flex;gap:.12em;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 .gx-ow-star{width:1.25em;height:1.25em;color:rgba(255,255,255,.4)}
 .gx-ow-star .gx-icon{width:100%;height:100%}
-.gx-ow-star.is-lit{color:var(--gx-ow-star)}
+.gx-ow-star.is-lit{color:var(--gx-ow-star);animation:gx-ow-starpop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes gx-ow-starpop{0%{transform:scale(2.4);filter:drop-shadow(0 0 .6em var(--gx-ow-star))}100%{transform:scale(1);filter:none}}
 .gx-ow-wanted:not(.is-on){opacity:.55}
 .gx-ow-wanted.is-searching .gx-ow-star.is-lit{animation:gx-blink .7s ease-in-out infinite}
 .gx-ow-escape{height:.3em;width:8em;border-radius:99px;background:rgba(0,0,0,.5);overflow:hidden}
 .gx-ow-escape i{display:block;height:100%;background:var(--gx-ow-star);transition:width .3s ease}
-.gx-ow-wanted-tip{font-size:.76em;font-weight:700;line-height:1.25;color:var(--gx-float-ink);text-shadow:var(--gx-float-shadow)}
+.gx-ow-wanted-tip{font-size:.76em;font-weight:700;line-height:1.25;color:#fff;background:rgba(10,12,20,.72);border-radius:.45em;padding:.3em .5em;text-shadow:none}
 
 /* right column: vehicle and weapon */
 .gx-ow-right{position:absolute;right:var(--gx-er);bottom:calc(var(--gx-eb) + 5.2em);display:flex;flex-direction:column;align-items:flex-end;gap:.45em}

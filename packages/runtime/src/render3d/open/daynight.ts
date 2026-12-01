@@ -85,7 +85,7 @@ export function dayLight(hour: number, palette: Palette | null): DayLight {
   const lamps = h >= 12 ? smooth(17.8, 19.2, h) : 1 - smooth(5.6, 7.0, h);
   // Fewer windows lit as the night goes on.
   const late = h < 6 ? 1 - smooth(0, 5, h) * 0.6 : 1;
-  const lit = (0.22 + 0.34 * night) * late;
+  const lit = (0.2 + 0.28 * night) * late;
 
   // The sun crosses from east (6:00) through south to west (18:00); the moon follows by night.
   const sunAz = 90 + ((h - 6) / 12) * 180;

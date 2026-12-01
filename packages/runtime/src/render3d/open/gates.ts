@@ -117,7 +117,7 @@ export class Gates3 {
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
       const z = heights.at(cx, cy);
       const beacon = new THREE.Sprite(this.beaconMat);
-      beacon.scale.set(2.2, 2.2, 1);
+      beacon.scale.set(1.8, 1.8, 1);
       beacon.position.set(cx, z + BEACON_H, cy);
       beacon.renderOrder = 5;
       this.group.add(beacon);

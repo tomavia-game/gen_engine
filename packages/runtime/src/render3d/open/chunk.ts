@@ -354,6 +354,9 @@ function cube(g: Geo, env: ChunkEnv, x: number, y: number, def: Block, cls: (x: 
 /** Biomes of sheds, warehouses, works and ruins: no lit windows where their art shows none. */
 const UNLIT_BIOMES = new Set(["factory", "harbor", "lab", "volcano", "cave", "ruins"]);
 
+/** Storeys from which a building lights at night as an office tower, floor by floor. */
+export const TOWER_FLOORS = 7;
+
 /** Whether a building is lived or shopped in, so its windows light at night even if its art has no glass. */
 export const litWithoutGlass = (b: Building): boolean => !b.facade.startsWith("prop:") && !UNLIT_BIOMES.has(b.facade.split(":")[1] ?? "");
 
@@ -381,8 +384,9 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
   const trim = env.layer("trim");
   const top = hi + Math.max(1, b.floors) * FLOOR_H;
   const x0 = x, x1 = x + w, z0 = y, z1 = y + h;
-  // Homes and shops light a window rhythm of their own at night when their art shows no glass.
-  const fk = K.Facade + (litWithoutGlass(b) ? 0.25 : 0);
+  // Homes and shops light a window rhythm of their own at night when their art shows no glass (1.25);
+  // towers light whole office floors, split into panes (1.4).
+  const fk = K.Facade + (b.floors >= TOWER_FLOORS ? 0.4 : litWithoutGlass(b) ? 0.25 : 0);
   // A floor inside the walls: hidden while the building stands, it is what a cut-away building shows.
   g.quad([x0, lo + 0.02, z0, 0, 0], [x0, lo + 0.02, z1, 0, h / 2], [x1, lo + 0.02, z1, w / 2, h / 2], [x1, lo + 0.02, z0, w / 2, 0], trim, K.Floor, seed);
   // Walls go around counter-clockwise from above: south, east, north, west.
