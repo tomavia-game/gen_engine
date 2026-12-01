@@ -8,7 +8,7 @@
 import { Tile, sideEnvelope, slot, type Area, type DecorCategory } from "@gen/spec";
 import { sideReach, sideTouch } from "../check/side";
 import { jumper } from "../physics";
-import { INDOOR, ORGANIC, isDark } from "../content";
+import { INDOOR, ORGANIC, isDark, isFlying } from "../content";
 import type { SideKit, Zone } from "./kit";
 
 const LIGHT_COLOR: Record<string, string> = {
@@ -104,7 +104,8 @@ export function pruneOptional(kit: SideKit): void {
   const reach = sideReach(area, j, { abilities: new Set(abilities), closed: new Set() }, from);
   for (let i = b.spawns.length - 1; i >= 0; i--) {
     const s = b.spawns[i]!;
-    if (sideTouch(reach, s.x, s.y, j.H, s.kind === "enemy")) continue;
+    const flyer = s.kind === "enemy" && kit.content.enemies.some((e) => e.id === s.ref && isFlying(e));
+    if (sideTouch(reach, s.x, s.y, j.H, flyer)) continue;
     if (kit.optional.has(s.uid)) { b.spawns.splice(i, 1); continue; }
     // A required foe stranded on an unreachable perch walks down to the nearest ground the player can reach.
     if (s.kind === "enemy" && !s.props) {
@@ -114,7 +115,7 @@ export function pruneOptional(kit: SideKit): void {
         const d = Math.hypot(x - s.x, (y - s.y) * 1.5);
         if (d < bd && kit.isSafe(x, y)) { bd = d; best = k; }
       }
-      if (best >= 0 && bd < 14) { s.x = (best % b.w) + 0.5; s.y = Math.floor(best / b.w); }
+      if (best >= 0) { s.x = (best % b.w) + 0.5; s.y = Math.floor(best / b.w); }
     }
   }
 }

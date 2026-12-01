@@ -228,16 +228,24 @@ export const shaftClimb: Chunk = (c) => {
   if (!L.abilities.includes("wall_jump") || L.gy - h - 7 < 3) { climb(c); return; }
   const x0 = L.x;
   L.run(3);
+  // A rock buttress hangs in front of the cliff, joined to it by an arch over
+  // the shaft's top: walk in under the buttress, kick up between it and the cliff.
   const wallX = L.x;
+  const top = L.gy - h;
   L.kit.column(L.x, L.gy);
-  L.kit.block(wallX, L.gy - h - 6, 1, h + 3, Tile.Solid);
-  L.x++;
+  L.kit.column(L.x + 1, L.gy);
+  L.kit.block(wallX, top - 5, 2, L.gy - 3 - (top - 5), Tile.Solid);
+  L.x += 2;
   L.wp();
+  const sx = L.x;
   L.run(3);
   L.wp();
-  L.gy -= h;
+  L.gy = top;
   const topX = L.x;
   L.run(L.rng.int(6, 9));
+  // The arch: over the shaft mouth, three rows above the plateau.
+  L.kit.block(sx, top - 5, 3, 2, Tile.Solid);
+  L.kit.block(topX, top - 5, 2, 1, Tile.Solid);
   L.wp();
   L.kit.trail([{ x: wallX + 2.5, y: L.gy + h - 4 }, { x: topX + 2.5, y: L.gy }]);
   L.kit.enemies(L.kit.content.count(0.8), topX + 2, L.x, { pick: (e) => ["turret", "shooter", "sniper", "lobber"].includes(e.archetype), y0: L.gy - 1, y1: L.gy + 1 });

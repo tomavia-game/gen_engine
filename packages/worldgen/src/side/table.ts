@@ -45,6 +45,7 @@ export const COMPACT: Record<string, Chunk[]> = {
 };
 
 /** Abilities that make a variant the natural choice when the player has them. */
+const STRUCTURED = new Set<Chunk>([islands, twoTier, tunnel, terraces]);
 const PREFERS: [Chunk, string][] = [[chimneySecret, "wall_jump"], [shaftClimb, "wall_jump"], [dashSecret, "dash"]];
 
 /**
@@ -57,7 +58,7 @@ export function pickChunk(list: Chunk[], used: Set<unknown>, abilities: readonly
   return rng.weighted(pool, (c) => {
     const pref = PREFERS.find(([p]) => p === c);
     if (pref) return abilities.includes(pref[1]) ? 4 : 0.3;
-    return 1;
+    return STRUCTURED.has(c) ? 2 : 1;
   });
 }
 
