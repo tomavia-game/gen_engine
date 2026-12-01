@@ -87,7 +87,8 @@ export function giveVehicle(g: Game, ref: string, at?: string | { x: number; y: 
     for (const r of d.dyn.filter((r) => r.key === key)) {
       const e = liveDyn(g, r.id);
       if (e) removeVehicle(g, e);
-      d.dyn.splice(d.dyn.indexOf(r), 1);
+      const i = d.dyn.indexOf(r);
+      if (i >= 0) d.dyn.splice(i, 1);
     }
   }
   const spot = kerbSpot(g, open, st, x, y) ?? { x, y, dir: 0 };
