@@ -5,7 +5,7 @@
  */
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
-import { driveTo, orders, playerVehicle, removeVehicle, vehicleStats, wrecking } from "../vehicles";
+import { driveTo, orders, park, playerVehicle, removeVehicle, vehicleStats, wrecking } from "../vehicles";
 import { setMissionDeps } from "./deps";
 
 export function connectVehicles(): void {
@@ -22,6 +22,11 @@ export function connectVehicles(): void {
       const c = orders(e) as { m?: string; tx?: number; ty?: number } | undefined;
       // Order the route once; the vehicle AI follows it along the roads.
       if (c?.m !== "route" || c.tx !== x || c.ty !== y) driveTo(g, e, x, y);
+      return true;
+    },
+    hold(_g, e) {
+      if (e.kind !== "vehicle") return false;
+      if ((orders(e) as { m?: string } | undefined)?.m !== "park") park(e);
       return true;
     },
   });

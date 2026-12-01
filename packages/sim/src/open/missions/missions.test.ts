@@ -252,6 +252,69 @@ describe("chase", () => {
     run(g, 1);
     expect(g.state.open!.failed?.why).toBe("The Syndicate Driver got away.");
   });
+
+  it("taken far from the target, the chase does not fail before the player has been near it (also on retry)", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    const far = { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y };
+    start(g, "m", far);
+    run(g, 30);
+    expect(g.state.mode).toBe("playing");
+    expect(g.state.open!.failed).toBeFalsy();
+    // Once near, running off again fails it; a retry puts the player back far away, unarmed again.
+    place(g, plaza.x + 6, plaza.y);
+    run(g, 1);
+    place(g, far.x, far.y);
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("The Syndicate Driver got away.");
+    run(g, 1, { ui: { type: "retry" } });
+    run(g, 30);
+    expect(g.state.mode).toBe("playing");
+  });
+
+  it("a chased vehicle waits until the player comes within chaseStart, then runs for its destination", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "chase", ref: "runner_car", to: "lighthouse_point" }, begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "glass_plaza", text: "syndicate_driver" }], fail: [{ kind: "target_escapes", ref: "runner_car" }] }])]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y });
+    const car = vehicles(g, "runner_car")[0]!;
+    const x0 = car.x;
+    const y0 = car.y;
+    run(g, 120);
+    expect(Math.hypot(car.x - x0, car.y - y0)).toBeLessThan(1);
+    expect(g.state.open!.failed).toBeFalsy();
+    place(g, car.x - MISSION.chaseStart + 5, car.y);
+    run(g, 120);
+    expect(missions(g).stages.m!.c.go).toBe(1);
+    expect(Math.hypot(car.x - x0, car.y - y0)).toBeGreaterThan(3);
+  });
+});
+
+describe("fail conditions already true when a stage begins", () => {
+  it("wanted stars held at the start fail the stage only after they dropped below the limit", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "wanted", ref: "", n: 2 }] }])]);
+    wanted = 3;
+    start(g, "m");
+    run(g, 30);
+    expect(g.state.open!.failed).toBeFalsy();
+    wanted = 0;
+    run(g, 1);
+    wanted = 2;
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("You reached 2 wanted stars.");
+  });
+
+  it("seen at the start: the player gets the chance to get out of sight first", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "spotted", ref: "nightjar" }] }])]);
+    seen = true;
+    start(g, "m");
+    run(g, 10);
+    expect(g.state.open!.failed).toBeFalsy();
+    seen = false;
+    run(g, 1);
+    seen = true;
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("The Nightjar Syndicate saw you.");
+  });
 });
 
 describe("race", () => {

@@ -72,8 +72,14 @@ export function tickObjective(g: Game, s: StageData, o: Objective): void {
       const alive = list.filter((e) => !deps.wrecked(g, e) && e.alive);
       if (list.length) s.c.seen = 1;
       if (s.c.seen && !alive.length) s.c.caught = 1;
+      // The target waits where it was spawned until the player comes within chaseStart, then
+      // runs: a chase begins in reach, wherever the stage was taken (and on every retry).
+      if (!s.c.go && alive.some((e) => near(e.x, e.y, p.x, p.y, MISSION.chaseStart))) s.c.go = 1;
       const dest = destination(g, o);
-      if (dest && dest.area === g.area.id) for (const e of alive) deps.driveTo(g, e, dest.x, dest.y);
+      for (const e of alive) {
+        if (!s.c.go) deps.hold(g, e);
+        else if (dest && dest.area === g.area.id) deps.driveTo(g, e, dest.x, dest.y);
+      }
       break;
     }
     case "race":

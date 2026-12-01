@@ -152,11 +152,24 @@ export function failTexts(g: Game, st: QuestStage, s?: StageData): string[] {
   return out;
 }
 
-/** The first fail condition that holds now, as the reason; "" while the stage is fine. */
+/**
+ * The first fail condition that holds now, as the reason; "" while the stage is fine.
+ *
+ * A condition fails the stage only once it has been false during the stage (it is
+ * "armed" then): one that already holds when the stage begins (a chase target spawned
+ * out of reach, stars the player already had, an area the stage starts outside of, an
+ * ally who died before) would otherwise fail it on its first tick, and again on every
+ * retry, which is a softlock. Arming state lives in the stage counters, so a retry
+ * starts unarmed.
+ */
 export function checkFails(g: Game, st: QuestStage, s: StageData): string {
-  for (const f of st.fail ?? []) {
+  const list = st.fail ?? [];
+  for (let i = 0; i < list.length; i++) {
+    const f = list[i]!;
     const why = MISSION_FAILS_IMPL[f.kind]?.check(g, f, st, s) ?? "";
-    if (why) return why;
+    const key = `arm${i}`;
+    if (!why) s.c[key] = 1;
+    else if (s.c[key]) return why;
   }
   if (s.limit > 0 && s.t >= s.limit) return "Time ran out.";
   return "";
