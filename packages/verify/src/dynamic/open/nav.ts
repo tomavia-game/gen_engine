@@ -49,6 +49,23 @@ export class OpenNav {
     this.roads = area.open ? new RoadMap(area) : null;
   }
 
+  /**
+   * Cells of this area's exits (building doors, region entrances) other than the one the goal is on: stepping
+   * on one takes the player into that place, so a path to somewhere else never crosses one (a warehouse door
+   * beside the way to the docks had the bot walking in and out of it).
+   */
+  private doorsBut(x: number, y: number): Set<number> {
+    const out = new Set<number>();
+    const w = this.area.w;
+    for (const ex of this.area.exits) {
+      const r = ex.rect;
+      if (x >= r.x - 1.5 && x <= r.x + r.w + 1.5 && y >= r.y - 1.5 && y <= r.y + r.h + 1.5) continue;
+      for (let cy = Math.floor(r.y); cy < Math.ceil(r.y + r.h); cy++) for (let cx = Math.floor(r.x); cx < Math.ceil(r.x + r.w); cx++) out.add(cy * w + cx);
+    }
+    return out;
+  }
+  private doors = new Set<number>();
+
   /** The current road route (for driving and reports). */
   get currentRoute(): Route | null {
     return this.route;
@@ -105,9 +122,11 @@ export class OpenNav {
     const win = this.window(p, t);
     const lg = this.localGoal(x, y, win);
     this.sub = { x: lg.x, y: lg.y };
+    this.doors = this.doorsBut(x, y);
     const extra = (i: number) => {
       const pt = win.point(i);
-      return this.avoid.has(Math.floor(pt.y) * this.area.w + Math.floor(pt.x)) ? 30 : 0;
+      const c = Math.floor(pt.y) * this.area.w + Math.floor(pt.x);
+      return this.doors.has(c) ? 1e6 : this.avoid.has(c) ? 30 : 0;
     };
     let res = windowPath(win, p.x, p.y, lg.x, lg.y, lg.final ? r : 2.5, extra);
     if (!res && !lg.final) {
@@ -255,7 +274,8 @@ export class OpenNav {
         const c = win.cell(x + ox, y + oy);
         if (c < 0 || win.at(c) > 1) return false;
         const pt = win.point(c);
-        if (this.avoid.has(Math.floor(pt.y) * this.area.w + Math.floor(pt.x))) return false;
+        const ac = Math.floor(pt.y) * this.area.w + Math.floor(pt.x);
+        if (this.avoid.has(ac) || this.doors.has(ac)) return false;
       }
     }
     return true;
