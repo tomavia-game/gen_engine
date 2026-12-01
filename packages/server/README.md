@@ -13,11 +13,16 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/shots`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/publish`, and `GET /api/files/<key>` with local storage |
 | `config.ts` | Every setting, read from the environment once |
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
+| `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
 | `jobs/run.ts` | `runJob`: runs the pipeline, writes the draft bundle and game record; never throws |
 | `jobs/launcher.ts` | In-process launcher (local) or async Lambda invoke (AWS) |
 | `pipeline/` | The only import of `@gen/pipeline`, plus the fixture pipeline |
 | `storage/` | `LocalStorage` (files under `.data/`) and `AwsStorage` (DynamoDB single table and S3) |
+
+## Mature content
+
+Intake's mature themes are stored as `job.mature = { themes, confirmed: false }`. `POST /api/jobs/:id/start` takes `mature: true` (the creator's 18+ checkbox): it is honoured only when the job has themes, and then the job records `confirmed: true` and `confirmedAt`, and the pipeline gets `PipelineInput.mature`. On a job without themes it is ignored; a value that is not a boolean is a 400. No birth date or other personal detail is collected. The game record carries `mature` and `themes` when the game was made with the confirmation, for the play page's content notice and the gallery's Mature tag; published mature games are listed like any other. The fake pipeline reports themes for a few obvious words (gun, police, crime, drugs, gore, swearing).
 
 ## Configuration
 
