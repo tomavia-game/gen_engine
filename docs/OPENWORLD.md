@@ -528,7 +528,8 @@ phase 1 W1 ─┬─ S1 ─┬─ S2 ─┬─ S3 ─┐                       A
 | Package | State |
 |---|---|
 | Contracts and fixtures | done on `openworld-arch` |
-| W1, S1 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
+| V1 | done on `openworld-v1`: `open.*` codes and `text.limit`, open reference sites, solver (tools, mining, crafting, missions, money, rep, vehicles), mission plan for V2 (`missionPlan`), supply estimate (`supplyEstimate`); both fixtures pass statically with the open vocabulary enabled. See `packages/verify/README.md` |
+| W1, S1 to S5, V2, R1, R2, U1, P1, M1, A1 | not started |
 
 ## Risks and what to cut
 
