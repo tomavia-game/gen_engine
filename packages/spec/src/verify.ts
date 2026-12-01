@@ -1,0 +1,65 @@
+/**
+ * Verification contract. @gen/verify produces these; @gen/pipeline consumes
+ * them to decide whether to ship, auto-fix, or ask a model for a repair patch.
+ */
+import type { GameSpec } from "./spec";
+
+export type Severity = "error" | "warn" | "info";
+
+export interface Issue {
+  /** Stable machine code, e.g. "ref.missing", "quest.unreachable", "boss.unfair_tell", "softlock". */
+  code: string;
+  severity: Severity;
+  /** Path into the spec, e.g. "regions[1].beats[3]" or "dialogues[0].nodes[4].next". */
+  path: string;
+  /** What is wrong, in one sentence a model can act on. */
+  message: string;
+  /** A concrete suggestion for the repair prompt. */
+  hint?: string;
+  /** True when code already fixed it (the fixed spec is returned alongside). */
+  fixed?: boolean;
+}
+
+export interface PlaytestResult {
+  seed: number;
+  skill: "low" | "mid" | "high";
+  outcome: "won" | "lost" | "softlock" | "timeout" | "error";
+  /** Simulated seconds played. */
+  seconds: number;
+  deaths: number;
+  kills: number;
+  damageTaken: number;
+  questsDone: string[];
+  regionsVisited: string[];
+  /** Where and on what the bot gave up, when it did. */
+  stuck?: { area: string; x: number; y: number; objective: string; note: string };
+  bossFights: Record<string, { won: boolean; seconds: number; hpLostPct: number; attempts: number }>;
+  error?: string;
+}
+
+export interface VerifyReport {
+  /** True when there are no errors and at least one playtest reached the win state. */
+  ok: boolean;
+  issues: Issue[];
+  playtests: PlaytestResult[];
+  /** Balance multipliers found by auto-balance; passed to the sim as SimOptions.balance. */
+  balance: Record<string, number>;
+  checklist: { id: string; pass: boolean; note: string }[];
+  /** Wall-clock milliseconds spent verifying. */
+  ms: number;
+}
+
+export interface VerifyOptions {
+  seeds?: number[];
+  /** Cap on simulated seconds per playtest. */
+  maxSeconds?: number;
+  /** Skip playtests; static checks only. */
+  staticOnly?: boolean;
+  /** Skip auto-balance. */
+  noBalance?: boolean;
+}
+
+/** Static checks plus code-first fixes. Returns the possibly-fixed spec. */
+export type StaticCheck = (spec: GameSpec) => { spec: GameSpec; issues: Issue[] };
+
+export type Verify = (spec: GameSpec, options?: VerifyOptions) => Promise<{ spec: GameSpec; report: VerifyReport }>;

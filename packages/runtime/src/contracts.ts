@@ -1,0 +1,108 @@
+/**
+ * Seams inside @gen/runtime. The player shell wires these together:
+ *
+ *   input.read() -> sim.step() -> renderer.frame() + audio.handle() + hud store
+ *
+ * Renderer, input, audio and HUD are developed independently against these
+ * interfaces. None of them may reach into another's internals.
+ */
+import type {
+  Area, BuiltWorld, GameSpec, InputFrame, ResolvedAssets, SimEvent, SimState, UiCommand,
+} from "@gen/spec";
+
+export interface RendererInit {
+  canvas: HTMLCanvasElement;
+  spec: GameSpec;
+  world: BuiltWorld;
+  assets: ResolvedAssets;
+  /** Lower detail on weak devices: fewer particles, no post-processing. */
+  quality: "low" | "high";
+}
+
+export interface Renderer {
+  /** Load textures for the start area and build the scene. */
+  init(init: RendererInit): Promise<void>;
+  /** Called when the sim moves to another area. May be async to load textures; renders a fade meanwhile. */
+  setArea(area: Area): Promise<void>;
+  /**
+   * Draw one frame. `alpha` (0..1) is how far real time is between the last
+   * two sim ticks, for interpolation. `events` are the sim events since the
+   * previous frame: the renderer turns them into particles, shake and flashes.
+   */
+  frame(state: SimState, events: readonly SimEvent[], alpha: number, dtSeconds: number): void;
+  resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void;
+  /** World position under a screen point, for mouse aiming. */
+  screenToWorld(sx: number, sy: number): { x: number; y: number };
+  worldToScreen(wx: number, wy: number): { x: number; y: number };
+  /** PNG or WebP of the current frame, for the visual check and thumbnails. */
+  capture(maxWidth?: number): Promise<Blob>;
+  destroy(): void;
+}
+
+export type InputKind = "keyboard" | "gamepad" | "touch";
+
+export interface InputSource {
+  /** Build this tick's input. `aimFrom` is the player's screen position for mouse aiming. */
+  read(aimFrom?: { x: number; y: number }): InputFrame;
+  /** The device used most recently; the HUD shows matching button prompts. */
+  readonly kind: InputKind;
+  /** Subscribe to device changes. Returns an unsubscribe function. */
+  onKindChange(fn: (kind: InputKind) => void): () => void;
+  /** Queue a UI command (from HUD clicks) to be delivered with the next read. */
+  pushUi(cmd: UiCommand): void;
+  /** True once on the frame pause was requested (Escape, Start). */
+  consumePause(): boolean;
+  destroy(): void;
+}
+
+export interface AudioEngine {
+  /** Must be called from a user gesture before sound can play. */
+  resume(): Promise<void>;
+  /** React to sim events and state (music mood, boss, low health, area ambience). */
+  handle(events: readonly SimEvent[], state: SimState): void;
+  /** UI sounds outside the sim: "ui_move", "ui_select", "ui_back", "pause". */
+  ui(name: string): void;
+  setVolume(music: number, sfx: number): void;
+  setPaused(paused: boolean): void;
+  destroy(): void;
+}
+
+/**
+ * The HUD reads game state through this store rather than receiving props at
+ * 60 Hz. The shell publishes a fresh snapshot a few times per second and
+ * immediately whenever an event the HUD cares about occurs.
+ */
+export interface HudStore {
+  getState(): SimState;
+  /** Events since the HUD last drained them (toasts, banners, hints, quest updates). */
+  drainEvents(): SimEvent[];
+  subscribe(fn: () => void): () => void;
+}
+
+export interface HudProps {
+  store: HudStore;
+  spec: GameSpec;
+  assets: ResolvedAssets;
+  input: InputSource;
+  paused: boolean;
+  onPauseToggle(): void;
+  onRestart(): void;
+  /** Volume settings changed in the pause menu. */
+  onVolume(music: number, sfx: number): void;
+}
+
+export interface GamePlayerProps {
+  spec: GameSpec;
+  assets: ResolvedAssets;
+  balance?: Record<string, number>;
+  /** Override the spec's seed (daily runs, tests). */
+  seed?: number;
+  /** Called on win or loss with final stats. */
+  onEnd?(result: "won" | "lost", state: SimState): void;
+  /**
+   * Verification mode: no audio, fast-forward to named moments and hand back
+   * screenshots through this callback.
+   */
+  onShots?(shots: { label: string; blob: Blob }[]): void;
+  className?: string;
+}

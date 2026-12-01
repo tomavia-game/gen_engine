@@ -12,5 +12,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@gen/spec": "workspace:*"
+  }
 }
