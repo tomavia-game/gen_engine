@@ -1,6 +1,6 @@
 # Project status
 
-The state of gen_engine on `main` as of 2026-12-01, written for whoever continues the work. Sources: the code, the test suite run on this commit, the CI history, the pipeline smoke results in `packages/pipeline/smoke-results/`, the live endpoints, and notes from the lead. Where a statement is the lead's observation and not re-checked here, it says so.
+The state of gen_engine on `main` as of 2026-12-02, written for whoever continues the work. Sources: the code, the test suite run on this commit, the CI history, the pipeline smoke results in `packages/pipeline/smoke-results/`, the live endpoints, and notes from the lead. Where a statement is the lead's observation and not re-checked here, it says so.
 
 ## Owner decisions that still stand
 
@@ -27,7 +27,7 @@ The state of gen_engine on `main` as of 2026-12-01, written for whoever continue
 - **The 18+ confirmation.** Intake lists the mature themes in a prompt; the creator can tick "I am 18 or older and want these themes written plainly"; a confirmed game is written plainly and reviewed once more against the four limits, an unconfirmed one is toned down; the play page shows a content notice and the gallery a Mature tag. Walked end to end in the web app with the fixture pipeline.
 - **Skills for the generating agents.** Sixteen in `skills/`: seven on writing game text and nine on open worlds (layout, mission design, mission chains, sandbox systems, survival loop, vehicles and traversal, onboarding, side activities, mature themes), loaded into the stage prompts and, through `.claude/skills`, available to coding agents.
 - **The art library.** 2,271 assets: the 1,875 of the first library (30 biomes, 133 enemies, 32 bosses, 93 characters) plus 396 for open worlds (vehicles and mounts as directional sets, modern characters, guns, tools, materials, block and street textures, three city biomes, set pieces for points of interest), served from the CDN.
-- **Tests and types.** `pnpm test`: 1,251 tests in 66 files pass (about 8 minutes). `pnpm typecheck` passes for every package.
+- **Tests and types.** `pnpm test`: about 2,090 tests in 128 files pass (six minutes in CI; one suite, the open-world acceptance run, is skipped unless `GEN_OPEN_ACCEPTANCE=1`). `pnpm typecheck` passes for every package. The web app's production build passes.
 
 ## Open worlds: what is proven and what is not
 
