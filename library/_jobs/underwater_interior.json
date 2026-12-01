@@ -138,17 +138,17 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_coral_chair.webp",
-   "w": 427,
-   "h": 463,
+   "w": 413,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 427,
-      "h": 463,
-      "px": 214,
-      "py": 463
+      "w": 413,
+      "h": 448,
+      "px": 207,
+      "py": 448
      }
     ]
    },
@@ -157,11 +157,11 @@
    "hue": 14,
    "hueShare": 0.901,
    "colors": [
-    "#e98768",
+    "#e98767",
     "#c86657",
     "#582a14",
     "#f4a986",
-    "#984a46"
+    "#a64c48"
    ],
    "solid": {
     "w": 0.8,
@@ -196,29 +196,29 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_shell_table.webp",
-   "w": 472,
-   "h": 413,
+   "w": 448,
+   "h": 392,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 472,
-      "h": 413,
-      "px": 236,
-      "py": 413
+      "w": 448,
+      "h": 392,
+      "px": 224,
+      "py": 392
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.87,
+   "hueShare": 0.871,
    "colors": [
     "#f5c798",
     "#593417",
-    "#d89877",
-    "#fbe6c7",
+    "#d89977",
+    "#fae6c7",
     "#a87768"
    ],
    "solid": {
@@ -254,30 +254,30 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_sea_grass.webp",
-   "w": 430,
-   "h": 458,
+   "w": 421,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 430,
-      "h": 458,
-      "px": 215,
-      "py": 458
+      "w": 421,
+      "h": 448,
+      "px": 211,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 57,
-   "hueShare": 0.67,
+   "hueShare": 0.671,
    "colors": [
-    "#484516",
+    "#463a0b",
     "#989729",
-    "#697629",
-    "#3a5738",
-    "#676857"
+    "#586728",
+    "#776748",
+    "#c8b946"
    ],
    "roles": [
     "water"
@@ -310,30 +310,30 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_bubble_vent.webp",
-   "w": 367,
-   "h": 485,
+   "w": 339,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 367,
-      "h": 485,
-      "px": 184,
-      "py": 485
+      "w": 339,
+      "h": 448,
+      "px": 170,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 34,
-   "hueShare": 0.33,
+   "hueShare": 0.332,
    "colors": [
     "#586866",
-    "#482b15",
-    "#96b9b8",
+    "#493517",
+    "#8ab6b8",
     "#484a47",
-    "#676837"
+    "#666837"
    ],
    "roles": [
     "water"
@@ -345,5 +345,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:02:58.594Z"
+ "finishedAt": "2026-12-01T05:31:03.974Z"
 }

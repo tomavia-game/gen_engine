@@ -27,30 +27,30 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_sky_pine.webp",
-   "w": 219,
-   "h": 512,
+   "w": 191,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 219,
-      "h": 512,
-      "px": 110,
-      "py": 512
+      "w": 191,
+      "h": 448,
+      "px": 96,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 32,
-   "hueShare": 0.529,
+   "hueShare": 0.53,
    "colors": [
     "#475935",
     "#f4e7c8",
-    "#989728",
-    "#573717",
-    "#767926"
+    "#878827",
+    "#483716",
+    "#784629"
    ],
    "solid": {
     "w": 0.2,
@@ -90,28 +90,28 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_pole_windmill.webp",
-   "w": 204,
-   "h": 512,
+   "w": 179,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 204,
-      "h": 512,
-      "px": 102,
-      "py": 512
+      "w": 179,
+      "h": 448,
+      "px": 90,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 23,
-   "hueShare": 0.991,
+   "hueShare": 0.992,
    "colors": [
     "#db6745",
     "#582815",
-    "#874826",
+    "#874926",
     "#b7682a",
     "#f6d7a8"
    ],
@@ -153,29 +153,29 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_kite_mast.webp",
-   "w": 219,
-   "h": 512,
+   "w": 192,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 219,
-      "h": 512,
-      "px": 110,
-      "py": 512
+      "w": 192,
+      "h": 448,
+      "px": 96,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.761,
+   "hueShare": 0.76,
    "colors": [
-    "#56270b",
-    "#d8572a",
+    "#57270b",
+    "#d8582a",
     "#c57938",
-    "#864a28",
+    "#794529",
     "#ea9816"
    ],
    "solid": {
@@ -215,16 +215,16 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_dangling_roots.webp",
-   "w": 214,
-   "h": 512,
+   "w": 187,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 214,
-      "h": 512,
-      "px": 107,
+      "w": 187,
+      "h": 448,
+      "px": 94,
       "py": 0
      }
     ]
@@ -234,10 +234,10 @@
    "hue": 24,
    "hueShare": 0.646,
    "colors": [
-    "#562b15",
-    "#784528",
-    "#b8a726",
+    "#673617",
+    "#864928",
     "#78771a",
+    "#b8a726",
     "#796458"
    ],
    "roles": [
@@ -250,5 +250,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:02:05.143Z"
+ "finishedAt": "2026-12-01T05:30:59.219Z"
 }

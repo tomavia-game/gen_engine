@@ -24,30 +24,30 @@
     "castle"
    ],
    "file": "prop/castle/prop_castle_castle_pillar.webp",
-   "w": 156,
-   "h": 512,
+   "w": 137,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 156,
-      "h": 512,
-      "px": 78,
-      "py": 512
+      "w": 137,
+      "h": 448,
+      "px": 69,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 27,
-   "hueShare": 0.866,
+   "hueShare": 0.867,
    "colors": [
     "#d7b897",
     "#897469",
-    "#b7967a",
-    "#695a57",
-    "#462a16"
+    "#b6967a",
+    "#695a56",
+    "#462a15"
    ],
    "solid": {
     "w": 0.2,
@@ -85,30 +85,30 @@
     "castle"
    ],
    "file": "prop/castle/prop_castle_armour_stand.webp",
-   "w": 199,
-   "h": 512,
+   "w": 174,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 199,
-      "h": 512,
-      "px": 100,
-      "py": 512
+      "w": 174,
+      "h": 448,
+      "px": 87,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.942,
+   "hueShare": 0.944,
    "colors": [
-    "#472a15",
-    "#695449",
-    "#977a66",
+    "#462915",
+    "#866a58",
     "#965b35",
-    "#b69679"
+    "#a6856a",
+    "#c6a788"
    ],
    "solid": {
     "w": 0.2,
@@ -146,28 +146,28 @@
     "castle"
    ],
    "file": "prop/castle/prop_castle_banner_pole.webp",
-   "w": 202,
-   "h": 512,
+   "w": 177,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 202,
-      "h": 512,
-      "px": 101,
-      "py": 512
+      "w": 177,
+      "h": 448,
+      "px": 89,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 18,
-   "hueShare": 0.974,
+   "hueShare": 0.975,
    "colors": [
-    "#47250a",
-    "#a63726",
-    "#76462b",
+    "#49260b",
+    "#a63725",
+    "#7a2722",
     "#b97527",
     "#985b34"
    ],
@@ -207,16 +207,16 @@
     "castle"
    ],
    "file": "prop/castle/prop_castle_royal_banner.webp",
-   "w": 194,
-   "h": 512,
+   "w": 169,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 194,
-      "h": 512,
-      "px": 97,
+      "w": 169,
+      "h": 448,
+      "px": 85,
       "py": 0
      }
     ]
@@ -224,12 +224,12 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 11,
-   "hueShare": 0.747,
+   "hueShare": 0.746,
    "colors": [
-    "#a73524",
-    "#79241a",
-    "#c57a29",
-    "#e9a747",
+    "#a73523",
+    "#79251a",
+    "#c57a28",
+    "#e8a747",
     "#492407"
    ],
    "roles": [
@@ -242,5 +242,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:55:05.697Z"
+ "finishedAt": "2026-12-01T05:30:32.111Z"
 }

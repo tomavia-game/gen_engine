@@ -1,0 +1,532 @@
+{
+ "job": "factory_ground",
+ "group": "biome:factory",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_factory_gear_pile",
+   "kind": "prop",
+   "name": "Gear Pile",
+   "tags": [
+    "gear",
+    "pile",
+    "factory",
+    "bush",
+    "industrial",
+    "machine",
+    "steam",
+    "brass",
+    "clanking",
+    "foliage",
+    "heap",
+    "gears",
+    "cogs"
+   ],
+   "desc": "A heap of brass gears and cogs, a bush prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_gear_pile.webp",
+   "w": 324,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 287,
+      "px": 162,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.996,
+   "colors": [
+    "#b77936",
+    "#583418",
+    "#d89846",
+    "#885526",
+    "#f3b658"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_machine_housing",
+   "kind": "prop",
+   "name": "Machine Housing",
+   "tags": [
+    "machine",
+    "housing",
+    "factory",
+    "bush",
+    "industrial",
+    "steam",
+    "green",
+    "clanking",
+    "foliage",
+    "boxy"
+   ],
+   "desc": "A boxy green machine housing with dials, a bush prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_machine_housing.webp",
+   "w": 333,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 329,
+      "px": 167,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 37,
+   "hueShare": 0.969,
+   "colors": [
+    "#77673a",
+    "#574829",
+    "#382915",
+    "#f8d7a5",
+    "#968549"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_small_boiler",
+   "kind": "prop",
+   "name": "Small Boiler",
+   "tags": [
+    "boiler",
+    "factory",
+    "bush",
+    "industrial",
+    "machine",
+    "steam",
+    "copper",
+    "clanking",
+    "foliage",
+    "squat",
+    "whistle"
+   ],
+   "desc": "A squat copper boiler with a whistle, a bush prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_small_boiler.webp",
+   "w": 319,
+   "h": 372,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 372,
+      "px": 160,
+      "py": 372
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.952,
+   "colors": [
+    "#683419",
+    "#a75729",
+    "#461c09",
+    "#d98548",
+    "#f8e8d5"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_steel_crate",
+   "kind": "prop",
+   "name": "Steel Crate",
+   "tags": [
+    "steel",
+    "crate",
+    "factory",
+    "rock",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "obstacle",
+    "solid",
+    "riveted"
+   ],
+   "desc": "A riveted steel crate, a rock prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_steel_crate.webp",
+   "w": 258,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 258,
+      "h": 271,
+      "px": 129,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.846,
+   "colors": [
+    "#877668",
+    "#685548",
+    "#473529",
+    "#b59b86",
+    "#d5b699"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_ingot_stack",
+   "kind": "prop",
+   "name": "Ingot Stack",
+   "tags": [
+    "ingot",
+    "stack",
+    "factory",
+    "rock",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "obstacle",
+    "solid",
+    "iron",
+    "ingots"
+   ],
+   "desc": "A stack of iron ingots, a rock prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_ingot_stack.webp",
+   "w": 376,
+   "h": 228,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 376,
+      "h": 228,
+      "px": 188,
+      "py": 228
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.862,
+   "colors": [
+    "#877568",
+    "#483529",
+    "#a68b76",
+    "#765a48",
+    "#c6a589"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_spool",
+   "kind": "prop",
+   "name": "Spool",
+   "tags": [
+    "spool",
+    "factory",
+    "rock",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "obstacle",
+    "solid",
+    "wooden",
+    "cable"
+   ],
+   "desc": "A big wooden cable spool, a rock prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_spool.webp",
+   "w": 296,
+   "h": 283,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 296,
+      "h": 283,
+      "px": 148,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.959,
+   "colors": [
+    "#d48b48",
+    "#594637",
+    "#97572a",
+    "#382518",
+    "#796656"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_nuts_and_bolts",
+   "kind": "prop",
+   "name": "Nuts And Bolts",
+   "tags": [
+    "nuts",
+    "bolts",
+    "factory",
+    "small",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "detail",
+    "ground",
+    "pile"
+   ],
+   "desc": "A pile of nuts and bolts, a small prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_nuts_and_bolts.webp",
+   "w": 295,
+   "h": 228,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 228,
+      "px": 148,
+      "py": 228
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.96,
+   "colors": [
+    "#584538",
+    "#462a17",
+    "#866a56",
+    "#c6a689",
+    "#a78569"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_wrench",
+   "kind": "prop",
+   "name": "Wrench",
+   "tags": [
+    "wrench",
+    "factory",
+    "small",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "detail",
+    "ground",
+    "steel"
+   ],
+   "desc": "A big steel wrench, a small prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_wrench.webp",
+   "w": 381,
+   "h": 155,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 381,
+      "h": 155,
+      "px": 191,
+      "py": 155
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.897,
+   "colors": [
+    "#998677",
+    "#4a3628",
+    "#866b57",
+    "#6a5445",
+    "#3a1d09"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_oil_can",
+   "kind": "prop",
+   "name": "Oil Can",
+   "tags": [
+    "oil",
+    "can",
+    "factory",
+    "small",
+    "industrial",
+    "machine",
+    "steam",
+    "brass",
+    "clanking",
+    "detail",
+    "ground"
+   ],
+   "desc": "A small brass oil can, a small prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_oil_can.webp",
+   "w": 294,
+   "h": 246,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 246,
+      "px": 147,
+      "py": 246
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.997,
+   "colors": [
+    "#784819",
+    "#996428",
+    "#492408",
+    "#c78837",
+    "#e6ab55"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_ground#1",
+    "batch": "biome:factory"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:45.455Z"
+}

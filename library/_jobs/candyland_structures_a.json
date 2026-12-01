@@ -28,17 +28,17 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_gingerbread_house.webp",
-   "w": 621,
-   "h": 768,
+   "w": 517,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 621,
-      "h": 768,
-      "px": 311,
-      "py": 768
+      "w": 517,
+      "h": 640,
+      "px": 259,
+      "py": 640
      }
     ]
    },
@@ -47,10 +47,10 @@
    "hue": 27,
    "hueShare": 0.791,
    "colors": [
-    "#fce9c7",
+    "#fad7a8",
     "#c86a24",
-    "#f6c997",
-    "#672808",
+    "#672708",
+    "#ebb786",
     "#a64a15"
    ],
    "solid": {
@@ -91,28 +91,28 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_candy_castle_tower.webp",
-   "w": 524,
-   "h": 768,
+   "w": 437,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 524,
-      "h": 768,
-      "px": 262,
-      "py": 768
+      "w": 437,
+      "h": 640,
+      "px": 219,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 2,
-   "hueShare": 0.761,
+   "hueShare": 0.762,
    "colors": [
     "#fcd8b7",
+    "#f76777",
     "#faa8a7",
-    "#f86777",
     "#672809",
     "#e6495a"
    ],
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:04:00.630Z"
+ "finishedAt": "2026-12-01T05:31:10.093Z"
 }

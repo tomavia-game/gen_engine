@@ -26,29 +26,29 @@
     "beach"
    ],
    "file": "prop/beach/prop_beach_beach_hut.webp",
-   "w": 602,
-   "h": 768,
+   "w": 502,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 602,
-      "h": 768,
-      "px": 301,
-      "py": 768
+      "w": 502,
+      "h": 640,
+      "px": 251,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 29,
+   "hue": 30,
    "hueShare": 0.667,
    "colors": [
     "#f8d6a8",
     "#e7ba87",
-    "#c88748",
-    "#47250b",
+    "#c88747",
+    "#48260b",
     "#374858"
    ],
    "solid": {
@@ -88,17 +88,17 @@
     "beach"
    ],
    "file": "prop/beach/prop_beach_lighthouse.webp",
-   "w": 550,
-   "h": 768,
+   "w": 458,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 550,
-      "h": 768,
-      "px": 275,
-      "py": 768
+      "w": 458,
+      "h": 640,
+      "px": 229,
+      "py": 640
      }
     ]
    },
@@ -128,5 +128,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:50:59.560Z"
+ "finishedAt": "2026-12-01T05:30:13.568Z"
 }

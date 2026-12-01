@@ -27,29 +27,29 @@
     "castle"
    ],
    "file": "prop/castle/prop_castle_castle_gate.webp",
-   "w": 721,
-   "h": 768,
+   "w": 601,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 721,
-      "h": 768,
-      "px": 361,
-      "py": 768
+      "w": 601,
+      "h": 640,
+      "px": 301,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.894,
+   "hueShare": 0.897,
    "colors": [
-    "#b99578",
-    "#765849",
-    "#987966",
-    "#e6b788",
+    "#b99478",
+    "#765848",
+    "#987967",
+    "#e6b889",
     "#48342a"
    ],
    "solid": {
@@ -89,27 +89,27 @@
     "castle"
    ],
    "file": "prop/castle/prop_castle_round_tower.webp",
-   "w": 363,
-   "h": 768,
+   "w": 303,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 363,
-      "h": 768,
-      "px": 182,
-      "py": 768
+      "w": 303,
+      "h": 640,
+      "px": 152,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.842,
+   "hueShare": 0.844,
    "colors": [
     "#685758",
-    "#a88568",
+    "#a88569",
     "#e6b989",
     "#993529",
     "#f7d5a7"
@@ -129,5 +129,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:55:59.631Z"
+ "finishedAt": "2026-12-01T05:30:32.591Z"
 }

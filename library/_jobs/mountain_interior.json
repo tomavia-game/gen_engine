@@ -27,17 +27,17 @@
     "mountain"
    ],
    "file": "prop/mountain/prop_mountain_rock_carving.webp",
-   "w": 472,
-   "h": 442,
+   "w": 448,
+   "h": 420,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 472,
-      "h": 442,
-      "px": 236,
-      "py": 442
+      "w": 448,
+      "h": 420,
+      "px": 224,
+      "py": 420
      }
     ]
    },
@@ -46,11 +46,11 @@
    "hue": 30,
    "hueShare": 0.905,
    "colors": [
-    "#b99676",
-    "#695647",
-    "#987659",
-    "#473818",
-    "#e9c9a6"
+    "#a88668",
+    "#594637",
+    "#786557",
+    "#c8a685",
+    "#392716"
    ],
    "roles": [
     "wall"
@@ -197,28 +197,28 @@
     "mountain"
    ],
    "file": "prop/mountain/prop_mountain_bedroll.webp",
-   "w": 478,
-   "h": 320,
+   "w": 448,
+   "h": 300,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 478,
-      "h": 320,
-      "px": 239,
-      "py": 320
+      "w": 448,
+      "h": 300,
+      "px": 224,
+      "py": 300
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 27,
-   "hueShare": 0.89,
+   "hueShare": 0.887,
    "colors": [
     "#884925",
-    "#472915",
     "#ebc599",
+    "#361b0a",
     "#4a4736",
     "#d5a77a"
    ],
@@ -256,30 +256,30 @@
     "mountain"
    ],
    "file": "prop/mountain/prop_mountain_mountain_spring.webp",
-   "w": 480,
-   "h": 431,
+   "w": 448,
+   "h": 402,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 480,
-      "h": 431,
-      "px": 240,
-      "py": 431
+      "w": 448,
+      "h": 402,
+      "px": 224,
+      "py": 402
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 33,
-   "hueShare": 0.73,
+   "hueShare": 0.731,
    "colors": [
-    "#786758",
-    "#574937",
-    "#a88668",
-    "#c9a786",
-    "#382917"
+    "#776757",
+    "#584937",
+    "#b99676",
+    "#382816",
+    "#dab796"
    ],
    "roles": [
     "water"
@@ -313,17 +313,17 @@
     "mountain"
    ],
    "file": "prop/mountain/prop_mountain_waterfall_rocks.webp",
-   "w": 489,
-   "h": 447,
+   "w": 448,
+   "h": 410,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 489,
-      "h": 447,
-      "px": 245,
-      "py": 447
+      "w": 448,
+      "h": 410,
+      "px": 224,
+      "py": 410
      }
     ]
    },
@@ -335,8 +335,8 @@
     "#393428",
     "#675748",
     "#877568",
-    "#879799",
-    "#a8b6b8"
+    "#768789",
+    "#97a6a8"
    ],
    "roles": [
     "water"
@@ -348,5 +348,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:53:00.449Z"
+ "finishedAt": "2026-12-01T05:30:16.659Z"
 }

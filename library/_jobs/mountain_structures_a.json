@@ -26,30 +26,30 @@
     "mountain"
    ],
    "file": "prop/mountain/prop_mountain_mountain_hut.webp",
-   "w": 629,
-   "h": 768,
+   "w": 524,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 629,
-      "h": 768,
-      "px": 315,
-      "py": 768
+      "w": 524,
+      "h": 640,
+      "px": 262,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.815,
+   "hueShare": 0.816,
    "colors": [
-    "#796559",
+    "#796459",
     "#b89777",
     "#583519",
     "#985826",
-    "#d8b897"
+    "#d8b896"
    ],
    "solid": {
     "w": 0.9,
@@ -90,24 +90,24 @@
     "mountain"
    ],
    "file": "prop/mountain/prop_mountain_rope_bridge_anchor.webp",
-   "w": 735,
-   "h": 768,
+   "w": 612,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 735,
-      "h": 768,
-      "px": 368,
-      "py": 768
+      "w": 612,
+      "h": 640,
+      "px": 306,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 29,
-   "hueShare": 0.839,
+   "hueShare": 0.84,
    "colors": [
     "#d8b896",
     "#a78a76",
@@ -130,5 +130,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:52:58.285Z"
+ "finishedAt": "2026-12-01T05:30:16.491Z"
 }

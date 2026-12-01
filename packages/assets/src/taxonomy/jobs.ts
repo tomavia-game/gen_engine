@@ -92,7 +92,7 @@ function propEntry(biome: BiomeId, art: BiomeArt, cat: DecorCategory, raw: strin
     facing: "front",
     ...(cat === "light" || color ? { light: { r: cat === "light" ? 3 : 2, color: color ?? art.lightColor } } : {}),
     ...(CAT_SOLID[cat] ? { solid: CAT_SOLID[cat] } : {}),
-    maxSize: cat === "structure" ? 768 : 512,
+    maxSize: cat === "structure" ? 640 : 448,
   };
 }
 

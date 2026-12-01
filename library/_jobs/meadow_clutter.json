@@ -1,0 +1,544 @@
+{
+ "job": "meadow_clutter",
+ "group": "biome:meadow",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_meadow_flower_lamp",
+   "kind": "prop",
+   "name": "Flower Lamp",
+   "tags": [
+    "flower",
+    "lamp",
+    "meadow",
+    "light",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "glowing",
+    "garden",
+    "post",
+    "glass"
+   ],
+   "desc": "A garden lamp post with a glass shade and climbing roses, a light prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_flower_lamp.webp",
+   "w": 144,
+   "h": 336,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 336,
+      "px": 72,
+      "py": 336
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.75,
+   "colors": [
+    "#684727",
+    "#976638",
+    "#797618",
+    "#48260b",
+    "#e77869"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe08a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_glowing_dandelions",
+   "kind": "prop",
+   "name": "Glowing Dandelions",
+   "tags": [
+    "glowing",
+    "dandelions",
+    "meadow",
+    "light",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "tall",
+    "dandelion",
+    "puffs",
+    "glow"
+   ],
+   "desc": "Tall dandelion puffs that glow softly, a light prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_glowing_dandelions.webp",
+   "w": 226,
+   "h": 315,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 226,
+      "h": 315,
+      "px": 113,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.903,
+   "colors": [
+    "#877819",
+    "#fbe7b8",
+    "#e7b777",
+    "#a79727",
+    "#595914"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#fff4c0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_candle_lantern",
+   "kind": "prop",
+   "name": "Candle Lantern",
+   "tags": [
+    "candle",
+    "lantern",
+    "meadow",
+    "light",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "glowing",
+    "tin",
+    "shepherds"
+   ],
+   "desc": "A tin candle lantern on a shepherd's crook, a light prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_candle_lantern.webp",
+   "w": 199,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 199,
+      "h": 332,
+      "px": 100,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.835,
+   "colors": [
+    "#684627",
+    "#797619",
+    "#572a09",
+    "#999528",
+    "#976737"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe08a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_picnic_basket",
+   "kind": "prop",
+   "name": "Picnic Basket",
+   "tags": [
+    "picnic",
+    "basket",
+    "meadow",
+    "container",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "breakable",
+    "wicker",
+    "checked"
+   ],
+   "desc": "A wicker picnic basket with a checked cloth, a container prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_picnic_basket.webp",
+   "w": 293,
+   "h": 281,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 281,
+      "px": 147,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.884,
+   "colors": [
+    "#995616",
+    "#c77927",
+    "#773a0a",
+    "#e69a46",
+    "#f6b767"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_milk_churn",
+   "kind": "prop",
+   "name": "Milk Churn",
+   "tags": [
+    "milk",
+    "churn",
+    "meadow",
+    "container",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "breakable",
+    "metal"
+   ],
+   "desc": "A metal milk churn, a container prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_milk_churn.webp",
+   "w": 269,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 289,
+      "px": 135,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.801,
+   "colors": [
+    "#887559",
+    "#b8a997",
+    "#d8c4a8",
+    "#978826",
+    "#f7e6c8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_flower_pot",
+   "kind": "prop",
+   "name": "Flower Pot",
+   "tags": [
+    "flower",
+    "pot",
+    "meadow",
+    "container",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "breakable",
+    "terracotta",
+    "tulips"
+   ],
+   "desc": "A terracotta pot of tulips, a container prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_flower_pot.webp",
+   "w": 262,
+   "h": 299,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 262,
+      "h": 299,
+      "px": 131,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.673,
+   "colors": [
+    "#888727",
+    "#676819",
+    "#d67a37",
+    "#a75b25",
+    "#e69857"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_meadow_sign",
+   "kind": "prop",
+   "name": "Meadow Sign",
+   "tags": [
+    "meadow",
+    "sign",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "marker",
+    "wooden",
+    "painted",
+    "flower"
+   ],
+   "desc": "A little wooden sign with a painted flower, a sign prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_meadow_sign.webp",
+   "w": 247,
+   "h": 318,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 247,
+      "h": 318,
+      "px": 124,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.833,
+   "colors": [
+    "#c78649",
+    "#a76a37",
+    "#885627",
+    "#f6dbb6",
+    "#dba369"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_milestone",
+   "kind": "prop",
+   "name": "Milestone",
+   "tags": [
+    "milestone",
+    "meadow",
+    "sign",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "marker",
+    "short",
+    "stone"
+   ],
+   "desc": "A short stone milestone, a sign prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_milestone.webp",
+   "w": 284,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 284,
+      "h": 293,
+      "px": 142,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.942,
+   "colors": [
+    "#b99975",
+    "#987957",
+    "#d7b996",
+    "#776917",
+    "#a79727"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_wisteria",
+   "kind": "prop",
+   "name": "Wisteria",
+   "tags": [
+    "wisteria",
+    "meadow",
+    "hanging",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "purple",
+    "cheerful",
+    "ceiling",
+    "cascade"
+   ],
+   "desc": "A hanging cascade of purple wisteria blossoms, a hanging prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_wisteria.webp",
+   "w": 319,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 325,
+      "px": 160,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 47,
+   "hueShare": 0.35,
+   "colors": [
+    "#875878",
+    "#988719",
+    "#b8a528",
+    "#e9c6c8",
+    "#784748"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_clutter#1",
+    "batch": "biome:meadow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:00.665Z"
+}

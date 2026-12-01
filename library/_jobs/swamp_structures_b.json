@@ -28,30 +28,30 @@
     "swamp"
    ],
    "file": "prop/swamp/prop_swamp_rotting_dock.webp",
-   "w": 558,
-   "h": 768,
+   "w": 465,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 558,
-      "h": 768,
-      "px": 279,
-      "py": 768
+      "w": 465,
+      "h": 640,
+      "px": 233,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 35,
-   "hueShare": 0.537,
+   "hue": 36,
+   "hueShare": 0.538,
    "colors": [
-    "#b7b9a7",
+    "#b7b9a8",
     "#584729",
     "#69745a",
     "#372918",
-    "#b68958"
+    "#b68858"
    ],
    "solid": {
     "w": 0.9,
@@ -91,29 +91,29 @@
     "swamp"
    ],
    "file": "prop/swamp/prop_swamp_sunken_shrine.webp",
-   "w": 607,
-   "h": 768,
+   "w": 506,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 607,
-      "h": 768,
-      "px": 304,
-      "py": 768
+      "w": 506,
+      "h": 640,
+      "px": 253,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 44,
-   "hueShare": 0.678,
+   "hueShare": 0.679,
    "colors": [
     "#484737",
-    "#686748",
+    "#686747",
     "#b7b8a8",
-    "#29251a",
+    "#2a2b24",
     "#a68a68"
    ],
    "solid": {
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:50:00.229Z"
+ "finishedAt": "2026-12-01T05:30:08.375Z"
 }

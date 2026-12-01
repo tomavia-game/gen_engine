@@ -27,30 +27,30 @@
     "lab"
    ],
    "file": "prop/lab/prop_lab_specimen_tank.webp",
-   "w": 196,
-   "h": 512,
+   "w": 172,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 196,
-      "h": 512,
-      "px": 98,
-      "py": 512
+      "w": 172,
+      "h": 448,
+      "px": 86,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 86,
-   "hueShare": 0.424,
+   "hueShare": 0.426,
    "colors": [
-    "#68a749",
+    "#68a849",
     "#97c857",
     "#574947",
     "#876a57",
-    "#372418"
+    "#372518"
    ],
    "solid": {
     "w": 0.2,
@@ -87,28 +87,28 @@
     "lab"
    ],
    "file": "prop/lab/prop_lab_server_rack.webp",
-   "w": 181,
-   "h": 512,
+   "w": 158,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 181,
-      "h": 512,
-      "px": 91,
-      "py": 512
+      "w": 158,
+      "h": 448,
+      "px": 79,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 21,
-   "hueShare": 0.215,
+   "hueShare": 0.217,
    "colors": [
     "#554949",
     "#2b2627",
-    "#78635a",
+    "#78635b",
     "#a88569",
     "#d7a46a"
    ],
@@ -147,30 +147,30 @@
     "lab"
    ],
    "file": "prop/lab/prop_lab_tesla_coil.webp",
-   "w": 206,
-   "h": 512,
+   "w": 181,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 206,
-      "h": 512,
-      "px": 103,
-      "py": 512
+      "w": 181,
+      "h": 448,
+      "px": 91,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 23,
-   "hueShare": 0.649,
+   "hueShare": 0.652,
    "colors": [
-    "#675a56",
+    "#675a57",
     "#463a38",
     "#382418",
-    "#d9d6ea",
-    "#fbfbfd"
+    "#dad6ea",
+    "#fcfbfd"
    ],
    "solid": {
     "w": 0.2,
@@ -207,16 +207,16 @@
     "lab"
    ],
    "file": "prop/lab/prop_lab_ceiling_cables.webp",
-   "w": 177,
-   "h": 512,
+   "w": 155,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 177,
-      "h": 512,
-      "px": 89,
+      "w": 155,
+      "h": 448,
+      "px": 78,
       "py": 0
      }
     ]
@@ -224,12 +224,12 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 23,
-   "hueShare": 0.674,
+   "hueShare": 0.678,
    "colors": [
-    "#281b16",
+    "#281c16",
     "#383538",
-    "#967b67",
-    "#68544a",
+    "#967a67",
+    "#574a46",
     "#873929"
    ],
    "roles": [
@@ -242,5 +242,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:59:58.289Z"
+ "finishedAt": "2026-12-01T05:30:48.616Z"
 }

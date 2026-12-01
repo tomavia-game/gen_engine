@@ -27,29 +27,29 @@
     "library"
    ],
    "file": "prop/library/prop_library_owl_portrait.webp",
-   "w": 388,
-   "h": 484,
+   "w": 359,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 388,
-      "h": 484,
-      "px": 194,
-      "py": 484
+      "w": 359,
+      "h": 448,
+      "px": 180,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.818,
+   "hueShare": 0.817,
    "colors": [
-    "#672a24",
+    "#672a23",
     "#985727",
     "#ba7536",
-    "#37190c",
+    "#37180b",
     "#d99647"
    ],
    "roles": [
@@ -83,30 +83,30 @@
     "library"
    ],
    "file": "prop/library/prop_library_framed_map.webp",
-   "w": 511,
-   "h": 399,
+   "w": 448,
+   "h": 350,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 511,
-      "h": 399,
-      "px": 256,
-      "py": 399
+      "w": 448,
+      "h": 350,
+      "px": 224,
+      "py": 350
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 31,
-   "hueShare": 0.998,
+   "hueShare": 0.997,
    "colors": [
     "#ebb976",
-    "#d89956",
-    "#a76736",
-    "#67361b",
-    "#381a0b"
+    "#d89a56",
+    "#96572b",
+    "#67371b",
+    "#38190b"
    ],
    "roles": [
     "wall"
@@ -139,30 +139,30 @@
     "library"
    ],
    "file": "prop/library/prop_library_reading_desk.webp",
-   "w": 493,
-   "h": 483,
+   "w": 448,
+   "h": 439,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 493,
-      "h": 483,
-      "px": 247,
-      "py": 483
+      "w": 448,
+      "h": 439,
+      "px": 224,
+      "py": 439
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.972,
+   "hueShare": 0.969,
    "colors": [
-    "#97552c",
-    "#f8d499",
-    "#572a18",
-    "#e8b879",
-    "#c9854a"
+    "#97552b",
+    "#572a17",
+    "#f7d499",
+    "#e8b778",
+    "#c8854a"
    ],
    "solid": {
     "w": 0.8,
@@ -198,30 +198,30 @@
     "library"
    ],
    "file": "prop/library/prop_library_lectern.webp",
-   "w": 405,
-   "h": 474,
+   "w": 383,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 405,
-      "h": 474,
-      "px": 203,
-      "py": 474
+      "w": 383,
+      "h": 448,
+      "px": 192,
+      "py": 448
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.981,
+   "hueShare": 0.98,
    "colors": [
     "#a96536",
-    "#864a28",
-    "#572a17",
-    "#fadba6",
-    "#c98549"
+    "#874a27",
+    "#572a16",
+    "#f9dba6",
+    "#c98548"
    ],
    "solid": {
     "w": 0.8,
@@ -258,24 +258,24 @@
     "library"
    ],
    "file": "prop/library/prop_library_giant_inkwell.webp",
-   "w": 391,
-   "h": 512,
+   "w": 342,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 391,
-      "h": 512,
-      "px": 196,
-      "py": 512
+      "w": 342,
+      "h": 448,
+      "px": 171,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.636,
+   "hueShare": 0.634,
    "colors": [
     "#353958",
     "#f7d8a8",
@@ -313,17 +313,17 @@
     "library"
    ],
    "file": "prop/library/prop_library_fishbowl.webp",
-   "w": 456,
-   "h": 448,
+   "w": 448,
+   "h": 440,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 456,
-      "h": 448,
-      "px": 228,
-      "py": 448
+      "w": 448,
+      "h": 440,
+      "px": 224,
+      "py": 440
      }
     ]
    },
@@ -332,11 +332,11 @@
    "hue": 32,
    "hueShare": 0.363,
    "colors": [
-    "#87a795",
+    "#76998a",
     "#a8b6a8",
-    "#658c86",
-    "#677937",
-    "#a86626"
+    "#677836",
+    "#e9c796",
+    "#a96625"
    ],
    "roles": [
     "water"
@@ -348,5 +348,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:04:56.398Z"
+ "finishedAt": "2026-12-01T05:31:13.834Z"
 }

@@ -28,30 +28,30 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_viewport.webp",
-   "w": 449,
-   "h": 450,
+   "w": 447,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 449,
-      "h": 450,
-      "px": 225,
-      "py": 450
+      "w": 447,
+      "h": 448,
+      "px": 224,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 235,
-   "hueShare": 0.429,
+   "hueShare": 0.43,
    "colors": [
     "#353858",
-    "#b59b88",
     "#d6b998",
-    "#776869",
-    "#38261b"
+    "#ab9486",
+    "#766869",
+    "#39261a"
    ],
    "roles": [
     "wall"
@@ -140,30 +140,30 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_console.webp",
-   "w": 508,
-   "h": 398,
+   "w": 448,
+   "h": 351,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 508,
-      "h": 398,
-      "px": 254,
-      "py": 398
+      "w": 448,
+      "h": 351,
+      "px": 224,
+      "py": 351
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.53,
+   "hueShare": 0.531,
    "colors": [
     "#365a64",
     "#796866",
     "#a58b78",
     "#d8b997",
-    "#38261b"
+    "#37261a"
    ],
    "solid": {
     "w": 0.8,
@@ -199,24 +199,24 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_bunk.webp",
-   "w": 471,
-   "h": 422,
+   "w": 448,
+   "h": 401,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 471,
-      "h": 422,
-      "px": 236,
-      "py": 422
+      "w": 448,
+      "h": 401,
+      "px": 224,
+      "py": 401
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.598,
+   "hueShare": 0.6,
    "colors": [
     "#b69a85",
     "#665a5a",
@@ -258,30 +258,30 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_water_tank.webp",
-   "w": 379,
-   "h": 477,
+   "w": 356,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 379,
-      "h": 477,
-      "px": 190,
-      "py": 477
+      "w": 356,
+      "h": 448,
+      "px": 178,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 186,
-   "hueShare": 0.407,
+   "hueShare": 0.408,
    "colors": [
-    "#47a8b5",
-    "#786869",
+    "#47a9b5",
+    "#776868",
+    "#a68b79",
     "#c6a688",
-    "#a68a79",
-    "#463528"
+    "#98cac7"
    ],
    "roles": [
     "water"
@@ -314,29 +314,29 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_coolant_pipe.webp",
-   "w": 495,
-   "h": 431,
+   "w": 448,
+   "h": 390,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 495,
-      "h": 431,
-      "px": 248,
-      "py": 431
+      "w": 448,
+      "h": 390,
+      "px": 224,
+      "py": 390
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 192,
-   "hueShare": 0.346,
+   "hueShare": 0.345,
    "colors": [
     "#776867",
-    "#362c24",
     "#a68b78",
-    "#c7a788",
+    "#36271b",
+    "#c7a787",
     "#377996"
    ],
    "roles": [
@@ -349,5 +349,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:00:59.173Z"
+ "finishedAt": "2026-12-01T05:30:52.294Z"
 }

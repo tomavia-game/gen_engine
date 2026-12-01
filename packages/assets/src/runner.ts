@@ -89,10 +89,11 @@ async function processPoses(img: Raster, job: Job, attempt: number): Promise<Pro
   // Walk frames at a very different size from idle mean the model drew inconsistent poses.
   const hs = sprites.map((s) => s.box.h);
   const walk = anims.map((a, i) => (a === "walk" ? hs[i] : 0)).filter(Boolean);
-  if (walk.some((h) => h < hs[0] * 0.7 || h > hs[0] * 1.4)) hard.push(`walk heights ${walk.join("/")} vs idle ${hs[0]}`);
+  // Flyers legitimately change height as their wings move.
+  if (!job.entries[0].roles.includes("flying") && walk.some((h) => h < hs[0] * 0.7 || h > hs[0] * 1.4)) hard.push(`walk heights ${walk.join("/")} vs idle ${hs[0]}`);
   const { img: atlas, frames } = await packAtlas(sprites.map((s, i) => ({ anim: anims[i], img: s.img })), { height: job.height ?? 320 });
   const asset = assetFrom(meta(job.entries[0], job, attempt), atlas, frames);
-  return { outputs: [{ asset, file: await encodeWebp(atlas, 84) }], hard, soft };
+  return { outputs: [{ asset, file: await encodeWebp(atlas, 70) }], hard, soft };
 }
 
 async function processStates(img: Raster, job: Job, attempt: number): Promise<Processed> {
@@ -111,7 +112,7 @@ async function processStates(img: Raster, job: Job, attempt: number): Promise<Pr
     const height = Math.min(e.tiles >= 2 ? 448 : 320, top.img.h);
     const { img: atlas, frames } = await packAtlas([{ anim: a, img: top.img }, { anim: b, img: bottom.img }], { height, pivot: "bottom" });
     frames.idle = frames[a];
-    outputs.push({ asset: assetFrom(meta(e, job, attempt), atlas, frames), file: await encodeWebp(atlas, 84) });
+    outputs.push({ asset: assetFrom(meta(e, job, attempt), atlas, frames), file: await encodeWebp(atlas, 70) });
   }
   return { outputs, hard, soft };
 }
@@ -125,12 +126,13 @@ async function processTexture(img: Raster, job: Job, attempt: number): Promise<P
   // Calm it down, then repair seams at full size before downscaling.
   const { img: calmed, std } = calm(img, 0.11);
   if (std > 0.2) soft.push(`busy texture (std ${std.toFixed(2)})`);
-  const fixed = checkSeams(calmed, "xy", 1.0).ok ? calmed : repairAxis(repairAxis(calmed, "x", 0.35), "y", 0.35);
+  // Always repair: a texture can pass at full size and still show a seam after downscaling.
+  const fixed = repairAxis(repairAxis(calmed, "x", 0.35), "y", 0.35);
   const small = await resize(fixed, 512, 512);
   const after = checkSeams(small, "xy", 1.6);
   if (!after.ok) hard.push(`seams x ${after.x.toFixed(2)} y ${after.y?.toFixed(2)}`);
   const asset = assetFrom(meta(job.entries[0], job, attempt), small, { idle: [{ x: 0, y: 0, w: 512, h: 512, px: 0, py: 0 }] }, { tile: "xy" });
-  return { outputs: [{ asset, file: await encodeWebp(small, 82) }], hard, soft };
+  return { outputs: [{ asset, file: await encodeWebp(small, 74) }], hard, soft };
 }
 
 async function processStrip(img: Raster, job: Job, attempt: number): Promise<Processed> {
@@ -146,7 +148,7 @@ async function processStrip(img: Raster, job: Job, attempt: number): Promise<Pro
   const sc = checkSeams(out, "x", 1.8);
   if (!sc.ok) hard.push(`seam x ${sc.x.toFixed(2)}`);
   const asset = assetFrom(meta(job.entries[0], job, attempt), out, { idle: [{ x: 0, y: 0, w: out.w, h: out.h, ...pivotOf(out, "top") }] }, { tile: "x" });
-  return { outputs: [{ asset, file: await encodeWebp(out, 84) }], hard, soft };
+  return { outputs: [{ asset, file: await encodeWebp(out, 72) }], hard, soft };
 }
 
 async function processBackdrop(img: Raster, job: Job, attempt: number): Promise<Processed> {
@@ -171,7 +173,7 @@ async function processBackdrop(img: Raster, job: Job, attempt: number): Promise<
   const sc = checkSeams(out, "x", 1.8);
   if (!sc.ok) hard.push(`seam x ${sc.x.toFixed(2)}`);
   const asset = assetFrom(meta(job.entries[0], job, attempt), out, { idle: [{ x: 0, y: 0, w: out.w, h: out.h, px: Math.round(out.w / 2), py: out.h }] }, { tile: "x" });
-  return { outputs: [{ asset, file: await encodeWebp(out, 80) }], hard, soft };
+  return { outputs: [{ asset, file: await encodeWebp(out, 72) }], hard, soft };
 }
 
 export async function processJobImage(png: Uint8Array, job: Job, attempt: number): Promise<Processed> {

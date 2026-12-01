@@ -84,29 +84,29 @@
     "factory"
    ],
    "file": "prop/factory/prop_factory_lever_panel.webp",
-   "w": 401,
-   "h": 464,
+   "w": 387,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 401,
-      "h": 464,
-      "px": 201,
-      "py": 464
+      "w": 387,
+      "h": 448,
+      "px": 194,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
-   "hue": 29,
-   "hueShare": 0.94,
+   "hue": 32,
+   "hueShare": 0.93,
    "colors": [
-    "#776649",
-    "#a76827",
+    "#776749",
+    "#a86827",
     "#473828",
-    "#361a09",
+    "#361a08",
     "#78441a"
    ],
    "roles": [
@@ -139,28 +139,28 @@
     "factory"
    ],
    "file": "prop/factory/prop_factory_workbench.webp",
-   "w": 489,
-   "h": 446,
+   "w": 448,
+   "h": 409,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 489,
-      "h": 446,
-      "px": 245,
-      "py": 446
+      "w": 448,
+      "h": 409,
+      "px": 224,
+      "py": 409
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 28,
-   "hueShare": 0.952,
+   "hueShare": 0.951,
    "colors": [
     "#975a26",
-    "#786746",
     "#382618",
+    "#776746",
     "#584936",
     "#d5883a"
    ],
@@ -199,30 +199,30 @@
     "factory"
    ],
    "file": "prop/factory/prop_factory_control_desk.webp",
-   "w": 469,
-   "h": 401,
+   "w": 448,
+   "h": 383,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 469,
-      "h": 401,
-      "px": 235,
-      "py": 401
+      "w": 448,
+      "h": 383,
+      "px": 224,
+      "py": 383
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 37,
-   "hueShare": 0.932,
+   "hueShare": 0.93,
    "colors": [
     "#776747",
     "#463a28",
     "#a78958",
-    "#fad897",
-    "#28190a"
+    "#28190a",
+    "#f9d897"
    ],
    "solid": {
     "w": 0.8,
@@ -259,30 +259,30 @@
     "factory"
    ],
    "file": "prop/factory/prop_factory_coolant_tank.webp",
-   "w": 371,
-   "h": 471,
+   "w": 353,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 371,
-      "h": 471,
-      "px": 186,
-      "py": 471
+      "w": 353,
+      "h": 448,
+      "px": 177,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 31,
-   "hueShare": 0.696,
+   "hueShare": 0.694,
    "colors": [
-    "#683819",
-    "#371a09",
-    "#975727",
-    "#695539",
-    "#2998a7"
+    "#673818",
+    "#371a08",
+    "#885728",
+    "#2998a7",
+    "#887855"
    ],
    "roles": [
     "water"
@@ -314,29 +314,29 @@
     "factory"
    ],
    "file": "prop/factory/prop_factory_steam_vent.webp",
-   "w": 413,
-   "h": 452,
+   "w": 409,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 413,
-      "h": 452,
-      "px": 207,
-      "py": 452
+      "w": 409,
+      "h": 448,
+      "px": 205,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 31,
-   "hueShare": 0.757,
+   "hueShare": 0.764,
    "colors": [
     "#ebd4b9",
     "#cbb4a5",
-    "#a99897",
-    "#775739",
+    "#a99896",
+    "#765839",
     "#a88659"
    ],
    "roles": [
@@ -349,5 +349,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:59:59.819Z"
+ "finishedAt": "2026-12-01T05:30:46.325Z"
 }

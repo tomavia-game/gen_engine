@@ -27,26 +27,26 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_shipwreck.webp",
-   "w": 559,
-   "h": 768,
+   "w": 466,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 559,
-      "h": 768,
-      "px": 280,
-      "py": 768
+      "w": 466,
+      "h": 640,
+      "px": 233,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 35,
-   "hueShare": 0.491,
+   "hueShare": 0.492,
    "colors": [
-    "#585648",
+    "#585748",
     "#382718",
     "#a77848",
     "#687668",
@@ -89,24 +89,24 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_mer_shrine.webp",
-   "w": 627,
-   "h": 768,
+   "w": 522,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 627,
-      "h": 768,
-      "px": 314,
-      "py": 768
+      "w": 522,
+      "h": 640,
+      "px": 261,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 42,
-   "hueShare": 0.397,
+   "hueShare": 0.398,
    "colors": [
     "#374947",
     "#586558",
@@ -129,5 +129,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:02:56.921Z"
+ "finishedAt": "2026-12-01T05:31:04.776Z"
 }

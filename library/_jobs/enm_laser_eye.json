@@ -1,0 +1,125 @@
+{
+ "job": "enm_laser_eye",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_laser_eye",
+   "kind": "enemy",
+   "name": "Laser Eye",
+   "tags": [
+    "laser",
+    "eye",
+    "enemy",
+    "machine",
+    "sniper",
+    "orbiter",
+    "robot",
+    "flying",
+    "floating",
+    "orb",
+    "lens",
+    "monster"
+   ],
+   "desc": "A machine enemy, a floating eye orb with a laser lens; suits the sniper, orbiter archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_laser_eye.webp",
+   "w": 1781,
+   "h": 519,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 359,
+      "h": 259,
+      "px": 189,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 361,
+      "y": 90,
+      "w": 398,
+      "h": 182,
+      "px": 221,
+      "py": 182
+     },
+     {
+      "x": 761,
+      "y": 45,
+      "w": 310,
+      "h": 227,
+      "px": 129,
+      "py": 227
+     }
+    ],
+    "tell": [
+     {
+      "x": 1073,
+      "y": 0,
+      "w": 273,
+      "h": 272,
+      "px": 170,
+      "py": 272
+     }
+    ],
+    "attack": [
+     {
+      "x": 1348,
+      "y": 5,
+      "w": 433,
+      "h": 267,
+      "px": 385,
+      "py": 267
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 274,
+      "w": 323,
+      "h": 245,
+      "px": 217,
+      "py": 245
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.945,
+   "colors": [
+    "#ebb677",
+    "#37170b",
+    "#d89758",
+    "#672926",
+    "#a66a37"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "robot",
+    "flying",
+    "sniper",
+    "orbiter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_laser_eye#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:40.996Z"
+}

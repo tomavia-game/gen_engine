@@ -26,30 +26,30 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_oak_tree.webp",
-   "w": 318,
-   "h": 512,
+   "w": 278,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 318,
-      "h": 512,
-      "px": 159,
-      "py": 512
+      "w": 278,
+      "h": 448,
+      "px": 139,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 40,
-   "hueShare": 0.548,
+   "hueShare": 0.547,
    "colors": [
     "#473719",
-    "#674929",
-    "#667a37",
+    "#664929",
+    "#657a37",
     "#889737",
-    "#976839"
+    "#966839"
    ],
    "solid": {
     "w": 0.2,
@@ -86,24 +86,24 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_pine_tree.webp",
-   "w": 220,
-   "h": 512,
+   "w": 193,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 220,
-      "h": 512,
-      "px": 110,
-      "py": 512
+      "w": 193,
+      "h": 448,
+      "px": 97,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 75,
-   "hueShare": 0.533,
+   "hueShare": 0.534,
    "colors": [
     "#364936",
     "#566937",
@@ -148,28 +148,28 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_birch_tree.webp",
-   "w": 201,
-   "h": 512,
+   "w": 176,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 201,
-      "h": 512,
-      "px": 101,
-      "py": 512
+      "w": 176,
+      "h": 448,
+      "px": 88,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 64,
-   "hueShare": 0.768,
+   "hueShare": 0.769,
    "colors": [
     "#778936",
     "#595718",
-    "#b7b838",
+    "#b7b738",
     "#f7e9c8",
     "#d9d557"
    ],
@@ -209,16 +209,16 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_ivy_vines.webp",
-   "w": 176,
-   "h": 512,
+   "w": 154,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 176,
-      "h": 512,
-      "px": 88,
+      "w": 154,
+      "h": 448,
+      "px": 77,
       "py": 0
      }
     ]
@@ -228,11 +228,11 @@
    "hue": 66,
    "hueShare": 0.838,
    "colors": [
-    "#564916",
+    "#564917",
     "#667928",
     "#879836",
-    "#aab338",
-    "#2d3616"
+    "#b5b839",
+    "#2d3516"
    ],
    "roles": [
     "hanging"
@@ -244,5 +244,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:37:01.980Z"
+ "finishedAt": "2026-12-01T05:29:18.514Z"
 }

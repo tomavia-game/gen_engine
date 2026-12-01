@@ -25,27 +25,27 @@
     "crypt"
    ],
    "file": "prop/crypt/prop_crypt_tomb_pillar.webp",
-   "w": 182,
-   "h": 512,
+   "w": 159,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 182,
-      "h": 512,
-      "px": 91,
-      "py": 512
+      "w": 159,
+      "h": 448,
+      "px": 80,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.99,
+   "hueShare": 0.991,
    "colors": [
     "#a98666",
-    "#654a38",
+    "#664a38",
     "#876749",
     "#462a16",
     "#c9a478"
@@ -85,30 +85,30 @@
     "crypt"
    ],
    "file": "prop/crypt/prop_crypt_angel_statue.webp",
-   "w": 244,
-   "h": 512,
+   "w": 213,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 244,
-      "h": 512,
-      "px": 122,
-      "py": 512
+      "w": 213,
+      "h": 448,
+      "px": 107,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.966,
+   "hueShare": 0.967,
    "colors": [
     "#886857",
     "#a88468",
-    "#664939",
+    "#664938",
     "#d8aa76",
-    "#472918"
+    "#462918"
    ],
    "solid": {
     "w": 0.2,
@@ -147,17 +147,17 @@
     "crypt"
    ],
    "file": "prop/crypt/prop_crypt_bone_column.webp",
-   "w": 165,
-   "h": 512,
+   "w": 145,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 165,
-      "h": 512,
-      "px": 83,
-      "py": 512
+      "w": 145,
+      "h": 448,
+      "px": 73,
+      "py": 448
      }
     ]
    },
@@ -166,8 +166,8 @@
    "hue": 26,
    "hueShare": 0.995,
    "colors": [
-    "#a77757",
-    "#482815",
+    "#a77758",
+    "#492815",
     "#e8b678",
     "#855c47",
     "#c99667"
@@ -207,16 +207,16 @@
     "crypt"
    ],
    "file": "prop/crypt/prop_crypt_cobweb_drape.webp",
-   "w": 203,
-   "h": 512,
+   "w": 178,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 203,
-      "h": 512,
-      "px": 102,
+      "w": 178,
+      "h": 448,
+      "px": 89,
       "py": 0
      }
     ]
@@ -224,13 +224,13 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.993,
+   "hueShare": 0.992,
    "colors": [
     "#977967",
     "#c8a589",
     "#775949",
     "#e4c6a8",
-    "#583828"
+    "#583829"
    ],
    "roles": [
     "hanging"
@@ -242,5 +242,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:56:54.735Z"
+ "finishedAt": "2026-12-01T05:30:35.003Z"
 }

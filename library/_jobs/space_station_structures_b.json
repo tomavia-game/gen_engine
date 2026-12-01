@@ -26,30 +26,30 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_reactor.webp",
-   "w": 614,
-   "h": 768,
+   "w": 512,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 614,
-      "h": 768,
-      "px": 307,
-      "py": 768
+      "w": 512,
+      "h": 640,
+      "px": 256,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 23,
-   "hueShare": 0.639,
+   "hueShare": 0.641,
    "colors": [
     "#a88977",
     "#c8a588",
-    "#685857",
-    "#473938",
-    "#8a7369"
+    "#574948",
+    "#876859",
+    "#372927"
    ],
    "solid": {
     "w": 0.9,
@@ -88,27 +88,27 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_satellite_dish.webp",
-   "w": 588,
-   "h": 768,
+   "w": 490,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 588,
-      "h": 768,
-      "px": 294,
-      "py": 768
+      "w": 490,
+      "h": 640,
+      "px": 245,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.677,
+   "hueShare": 0.678,
    "colors": [
-    "#786867",
     "#e9c9a6",
+    "#786867",
     "#c8a589",
     "#a78978",
     "#584848"
@@ -128,5 +128,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:00:58.446Z"
+ "finishedAt": "2026-12-01T05:30:52.597Z"
 }

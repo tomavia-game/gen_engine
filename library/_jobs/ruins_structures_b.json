@@ -28,24 +28,24 @@
     "ruins"
    ],
    "file": "prop/ruins/prop_ruins_ruined_tower.webp",
-   "w": 509,
-   "h": 768,
+   "w": 424,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 509,
-      "h": 768,
-      "px": 255,
-      "py": 768
+      "w": 424,
+      "h": 640,
+      "px": 212,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 32,
-   "hueShare": 0.715,
+   "hueShare": 0.716,
    "colors": [
     "#e6ba87",
     "#f8d7a6",
@@ -91,24 +91,24 @@
     "ruins"
    ],
    "file": "prop/ruins/prop_ruins_colonnade.webp",
-   "w": 768,
-   "h": 747,
+   "w": 640,
+   "h": 623,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 768,
-      "h": 747,
-      "px": 384,
-      "py": 747
+      "w": 640,
+      "h": 623,
+      "px": 320,
+      "py": 623
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 40,
-   "hueShare": 0.847,
+   "hueShare": 0.849,
    "colors": [
     "#eac696",
     "#b89778",
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:54:21.869Z"
+ "finishedAt": "2026-12-01T05:30:27.255Z"
 }

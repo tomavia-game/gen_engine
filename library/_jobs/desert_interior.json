@@ -1,0 +1,352 @@
+{
+ "job": "desert_interior",
+ "group": "biome:desert",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_desert_woven_rug",
+   "kind": "prop",
+   "name": "Woven Rug",
+   "tags": [
+    "woven",
+    "rug",
+    "desert",
+    "wall",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "wall decoration",
+    "interior",
+    "hanging",
+    "patterns"
+   ],
+   "desc": "A hanging woven rug with patterns, a wall prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_woven_rug.webp",
+   "w": 437,
+   "h": 426,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 437,
+      "h": 426,
+      "px": 219,
+      "py": 426
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.893,
+   "colors": [
+    "#b64928",
+    "#e5ab66",
+    "#586657",
+    "#481909",
+    "#88361a"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_interior#1",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_arched_window",
+   "kind": "prop",
+   "name": "Arched Window",
+   "tags": [
+    "arched",
+    "window",
+    "desert",
+    "wall",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "wall decoration",
+    "interior",
+    "sandstone"
+   ],
+   "desc": "A sandstone arched window, a wall prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_arched_window.webp",
+   "w": 378,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 378,
+      "h": 448,
+      "px": 189,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 1,
+   "colors": [
+    "#e6a65a",
+    "#c67937",
+    "#a65a27",
+    "#58260a",
+    "#f4c786"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_interior#1",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_low_cushions",
+   "kind": "prop",
+   "name": "Low Cushions",
+   "tags": [
+    "low",
+    "cushions",
+    "desert",
+    "furniture",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "interior",
+    "round",
+    "table"
+   ],
+   "desc": "Low cushions and a small round table, a furniture prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_low_cushions.webp",
+   "w": 448,
+   "h": 255,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 255,
+      "px": 224,
+      "py": 255
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.848,
+   "colors": [
+    "#c75837",
+    "#783919",
+    "#471a09",
+    "#995627",
+    "#e7a867"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_interior#1",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_camel_saddle",
+   "kind": "prop",
+   "name": "Camel Saddle",
+   "tags": [
+    "camel",
+    "saddle",
+    "desert",
+    "furniture",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "interior",
+    "blankets"
+   ],
+   "desc": "A camel saddle with blankets, a furniture prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_camel_saddle.webp",
+   "w": 448,
+   "h": 407,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 407,
+      "px": 224,
+      "py": 407
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.946,
+   "colors": [
+    "#461a09",
+    "#773819",
+    "#a75827",
+    "#c87836",
+    "#eab46a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_interior#1",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_oasis_reeds",
+   "kind": "prop",
+   "name": "Oasis Reeds",
+   "tags": [
+    "oasis",
+    "reeds",
+    "desert",
+    "water",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "shore"
+   ],
+   "desc": "Reeds by an oasis, a water prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_oasis_reeds.webp",
+   "w": 448,
+   "h": 439,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 439,
+      "px": 224,
+      "py": 439
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.779,
+   "colors": [
+    "#e9b976",
+    "#776717",
+    "#584709",
+    "#c99756",
+    "#578777"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_interior#1",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_oasis_palm_sprout",
+   "kind": "prop",
+   "name": "Oasis Palm Sprout",
+   "tags": [
+    "oasis",
+    "palm",
+    "sprout",
+    "desert",
+    "water",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "shore",
+    "young",
+    "sprouts"
+   ],
+   "desc": "Young palm sprouts by water, a water prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_oasis_palm_sprout.webp",
+   "w": 448,
+   "h": 439,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 439,
+      "px": 224,
+      "py": 439
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 46,
+   "hueShare": 0.784,
+   "colors": [
+    "#675809",
+    "#867918",
+    "#a89726",
+    "#e9b976",
+    "#466a57"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_interior#1",
+    "batch": "biome:desert"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:10.388Z"
+}

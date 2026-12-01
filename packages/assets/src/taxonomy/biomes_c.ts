@@ -34,7 +34,7 @@ export const BIOME_ART_C: Partial<Record<BiomeId, BiomeArt>> = {
     wall: ["gauge panel: a wall panel of round brass gauges", "lever panel: a wall box with three levers"],
     furniture: ["workbench: a workbench with a vice and tools", "control desk: a desk with dials and big buttons"],
     water: ["coolant tank: a glass coolant tank with blue liquid", "steam vent: a floor vent puffing steam"],
-    sign: ["danger sign: a yellow danger sign with a gear", "shift board: a chalk shift board on a stand"],
+    sign: ["danger sign: a yellow danger sign with a gear", "chalk board: a green chalkboard on a stand covered in chalk doodles of gears and tally marks, no writing"],
     structure: ["blast furnace: a big brick furnace with a glowing mouth", "conveyor belt: a conveyor belt section with boxes", "steam press: a huge steam press machine", "water tower: an iron water tower on legs"],
     tex: { ground: "riveted dark iron plates", wall: "sooty red brick factory wall", floor: "riveted grey steel floor plates", path: "steel walkway plates with faint yellow stripes" },
     platform: "a riveted steel girder platform",

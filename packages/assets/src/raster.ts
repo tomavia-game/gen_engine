@@ -26,8 +26,8 @@ export async function encodePng(r: Raster): Promise<Uint8Array> {
   return new Uint8Array(await toSharp(r).png().toBuffer());
 }
 
-export async function encodeWebp(r: Raster, quality = 84): Promise<Uint8Array> {
-  return new Uint8Array(await toSharp(r).webp({ quality, alphaQuality: 90, effort: 5, smartSubsample: true }).toBuffer());
+export async function encodeWebp(r: Raster, quality = 70): Promise<Uint8Array> {
+  return new Uint8Array(await toSharp(r).webp({ quality, alphaQuality: 80, effort: 6, smartSubsample: true }).toBuffer());
 }
 
 export function blank(w: number, h: number): Raster {

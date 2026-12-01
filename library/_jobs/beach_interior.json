@@ -83,30 +83,30 @@
     "beach"
    ],
    "file": "prop/beach/prop_beach_anchor_plaque.webp",
-   "w": 442,
-   "h": 465,
+   "w": 426,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 442,
-      "h": 465,
-      "px": 221,
-      "py": 465
+      "w": 426,
+      "h": 448,
+      "px": 213,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 28,
-   "hueShare": 0.851,
+   "hueShare": 0.85,
    "colors": [
     "#b8773a",
     "#975a29",
-    "#d59955",
-    "#673919",
-    "#372616"
+    "#683919",
+    "#d59956",
+    "#48230c"
    ],
    "roles": [
     "wall"
@@ -138,30 +138,30 @@
     "beach"
    ],
    "file": "prop/beach/prop_beach_beach_chair.webp",
-   "w": 397,
-   "h": 465,
+   "w": 382,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 397,
-      "h": 465,
-      "px": 199,
-      "py": 465
+      "w": 382,
+      "h": 448,
+      "px": 191,
+      "py": 448
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.678,
+   "hueShare": 0.679,
    "colors": [
-    "#f3dcb8",
+    "#f2dbb9",
     "#557a8b",
-    "#96592a",
-    "#da9a55",
-    "#4a240c"
+    "#955a2a",
+    "#d99a56",
+    "#4a230b"
    ],
    "solid": {
     "w": 0.8,
@@ -196,30 +196,30 @@
     "beach"
    ],
    "file": "prop/beach/prop_beach_parasol.webp",
-   "w": 492,
-   "h": 480,
+   "w": 448,
+   "h": 437,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 492,
-      "h": 480,
-      "px": 246,
-      "py": 480
+      "w": 448,
+      "h": 437,
+      "px": 224,
+      "py": 437
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 16,
-   "hueShare": 0.898,
+   "hueShare": 0.899,
    "colors": [
+    "#ea6946",
     "#f3d8b8",
-    "#ea6947",
-    "#9a3627",
+    "#993627",
     "#ba9775",
-    "#481b09"
+    "#471b08"
    ],
    "solid": {
     "w": 0.8,
@@ -255,17 +255,17 @@
     "beach"
    ],
    "file": "prop/beach/prop_beach_tide_pool.webp",
-   "w": 497,
-   "h": 370,
+   "w": 448,
+   "h": 334,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 497,
-      "h": 370,
-      "px": 249,
-      "py": 370
+      "w": 448,
+      "h": 334,
+      "px": 224,
+      "py": 334
      }
     ]
    },
@@ -275,7 +275,7 @@
    "hueShare": 0.692,
    "colors": [
     "#574a36",
-    "#392815",
+    "#382815",
     "#786549",
     "#b79a76",
     "#699787"
@@ -309,30 +309,30 @@
     "beach"
    ],
    "file": "prop/beach/prop_beach_seaweed.webp",
-   "w": 465,
-   "h": 424,
+   "w": 448,
+   "h": 408,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 465,
-      "h": 424,
-      "px": 233,
-      "py": 424
+      "w": 448,
+      "h": 408,
+      "px": 224,
+      "py": 408
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 47,
-   "hueShare": 0.971,
+   "hueShare": 0.97,
    "colors": [
-    "#483606",
+    "#483605",
     "#876808",
-    "#a78816",
-    "#59541a",
-    "#797736"
+    "#a8850a",
+    "#595419",
+    "#988837"
    ],
    "roles": [
     "water"
@@ -344,5 +344,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:50:54.829Z"
+ "finishedAt": "2026-12-01T05:30:13.362Z"
 }

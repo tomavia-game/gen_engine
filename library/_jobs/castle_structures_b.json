@@ -28,29 +28,29 @@
     "castle"
    ],
    "file": "prop/castle/prop_castle_drawbridge.webp",
-   "w": 628,
-   "h": 768,
+   "w": 524,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 628,
-      "h": 768,
-      "px": 314,
-      "py": 768
+      "w": 524,
+      "h": 640,
+      "px": 262,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.915,
+   "hueShare": 0.917,
    "colors": [
     "#d8a678",
     "#b78a67",
-    "#371709",
     "#684638",
+    "#371709",
     "#876758"
    ],
    "solid": {
@@ -91,30 +91,30 @@
     "castle"
    ],
    "file": "prop/castle/prop_castle_battlement_wall.webp",
-   "w": 754,
-   "h": 740,
+   "w": 640,
+   "h": 628,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 754,
-      "h": 740,
-      "px": 377,
-      "py": 740
+      "w": 640,
+      "h": 628,
+      "px": 320,
+      "py": 628
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.85,
+   "hueShare": 0.847,
    "colors": [
     "#a78a76",
     "#876958",
     "#584848",
-    "#c7a587",
-    "#361809"
+    "#b63b23",
+    "#c8a587"
    ],
    "solid": {
     "w": 0.9,
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:56:00.828Z"
+ "finishedAt": "2026-12-01T05:30:32.828Z"
 }

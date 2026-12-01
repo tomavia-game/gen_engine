@@ -44,14 +44,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 44,
-   "hueShare": 0.04,
+   "hue": 45,
+   "hueShare": 0.03,
    "colors": [
     "#9b9793",
-    "#7a7468",
+    "#7a7469",
     "#bab3a9",
     "#5c5854",
-    "#99946a"
+    "#98936a"
    ],
    "roles": [
     "floor",
@@ -65,5 +65,5 @@
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-01T04:57:15.771Z"
+ "finishedAt": "2026-12-01T05:30:40.904Z"
 }

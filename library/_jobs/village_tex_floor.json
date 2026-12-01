@@ -1,10 +1,8 @@
 {
  "job": "village_tex_floor",
  "group": "biome:village",
- "attempt": 0,
- "problems": [
-  "seams x 0.91 y 3.93"
- ],
+ "attempt": 3,
+ "problems": [],
  "assets": [
   {
    "id": "tex_village_floor",
@@ -46,14 +44,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 28,
+   "hue": 26,
    "hueShare": 1,
    "colors": [
-    "#d98439",
-    "#b86c32",
-    "#784723",
-    "#f5a34b",
-    "#542e15"
+    "#c97638",
+    "#e69447",
+    "#985a33",
+    "#f9b567",
+    "#6d4129"
    ],
    "roles": [
     "floor",
@@ -61,11 +59,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "village_tex_floor#0",
+    "sheet": "village_tex_floor#3",
     "batch": "biome:village"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-01T04:44:32.488Z"
+ "finishedAt": "2026-12-01T05:29:38.088Z"
 }

@@ -29,17 +29,17 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_floating_cottage.webp",
-   "w": 524,
-   "h": 768,
+   "w": 437,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 524,
-      "h": 768,
-      "px": 262,
-      "py": 768
+      "w": 437,
+      "h": 640,
+      "px": 219,
+      "py": 640
      }
     ]
    },
@@ -48,9 +48,9 @@
    "hue": 25,
    "hueShare": 0.557,
    "colors": [
-    "#886559",
+    "#886558",
     "#472817",
-    "#c7b828",
+    "#c8b828",
     "#f9e6c8",
     "#e9c598"
    ],
@@ -94,24 +94,24 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_rope_bridge_end.webp",
-   "w": 768,
-   "h": 684,
+   "w": 640,
+   "h": 570,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 768,
-      "h": 684,
-      "px": 384,
-      "py": 684
+      "w": 640,
+      "h": 570,
+      "px": 320,
+      "py": 570
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.77,
+   "hueShare": 0.771,
    "colors": [
     "#784629",
     "#ca8548",
@@ -134,5 +134,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:02:13.221Z"
+ "finishedAt": "2026-12-01T05:31:00.032Z"
 }

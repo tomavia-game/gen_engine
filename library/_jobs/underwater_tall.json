@@ -27,17 +27,17 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_giant_kelp.webp",
-   "w": 185,
-   "h": 512,
+   "w": 162,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 185,
-      "h": 512,
-      "px": 93,
-      "py": 512
+      "w": 162,
+      "h": 448,
+      "px": 81,
+      "py": 448
      }
     ]
    },
@@ -50,7 +50,7 @@
     "#88570b",
     "#b7770a",
     "#d69816",
-    "#e8b736"
+    "#e7b736"
    ],
    "solid": {
     "w": 0.2,
@@ -87,17 +87,17 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_coral_tower.webp",
-   "w": 187,
-   "h": 512,
+   "w": 164,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 187,
-      "h": 512,
-      "px": 94,
-      "py": 512
+      "w": 164,
+      "h": 448,
+      "px": 82,
+      "py": 448
      }
     ]
    },
@@ -109,7 +109,7 @@
     "#a74926",
     "#d6682a",
     "#67260c",
-    "#f29a47",
+    "#ec9646",
     "#f7b866"
    ],
    "solid": {
@@ -148,30 +148,30 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_sea_pillar.webp",
-   "w": 192,
-   "h": 512,
+   "w": 168,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 192,
-      "h": 512,
-      "px": 96,
-      "py": 512
+      "w": 168,
+      "h": 448,
+      "px": 84,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 45,
-   "hueShare": 0.639,
+   "hueShare": 0.641,
    "colors": [
     "#474937",
     "#686648",
-    "#362a16",
     "#888768",
-    "#c8b787"
+    "#362a16",
+    "#c8b786"
    ],
    "solid": {
     "w": 0.2,
@@ -208,16 +208,16 @@
     "underwater"
    ],
    "file": "prop/underwater/prop_underwater_hanging_seaweed.webp",
-   "w": 185,
-   "h": 512,
+   "w": 162,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 185,
-      "h": 512,
-      "px": 93,
+      "w": 162,
+      "h": 448,
+      "px": 81,
       "py": 0
      }
     ]
@@ -225,13 +225,13 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 66,
-   "hueShare": 0.911,
+   "hueShare": 0.914,
    "colors": [
     "#586719",
     "#383707",
-    "#878719",
-    "#a8a627",
-    "#d5c539"
+    "#87871a",
+    "#a9a627",
+    "#d7c539"
    ],
    "roles": [
     "hanging"
@@ -243,5 +243,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:02:56.270Z"
+ "finishedAt": "2026-12-01T05:31:03.897Z"
 }

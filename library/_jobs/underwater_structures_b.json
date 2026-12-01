@@ -1,0 +1,132 @@
+{
+ "job": "underwater_structures_b",
+ "group": "biome:underwater",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_underwater_submarine",
+   "kind": "prop",
+   "name": "Submarine",
+   "tags": [
+    "submarine",
+    "underwater",
+    "structure",
+    "ocean",
+    "sea",
+    "coral",
+    "yellow",
+    "dreamy",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A small yellow submarine, a structure prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_submarine.webp",
+   "w": 577,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 577,
+      "h": 640,
+      "px": 289,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.718,
+   "colors": [
+    "#e49a18",
+    "#975818",
+    "#f9c747",
+    "#b87716",
+    "#472609"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_structures_b#2",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_sunken_arch",
+   "kind": "prop",
+   "name": "Sunken Arch",
+   "tags": [
+    "sunken",
+    "arch",
+    "underwater",
+    "structure",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "building",
+    "landmark",
+    "large",
+    "stone"
+   ],
+   "desc": "A sunken stone arch with coral, a structure prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_sunken_arch.webp",
+   "w": 603,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 603,
+      "h": 640,
+      "px": 302,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.578,
+   "colors": [
+    "#b79869",
+    "#575848",
+    "#362a16",
+    "#877858",
+    "#777727"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_structures_b#2",
+    "batch": "biome:underwater"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:05.156Z"
+}

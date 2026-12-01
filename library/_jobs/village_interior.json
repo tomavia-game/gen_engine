@@ -29,17 +29,17 @@
     "village"
    ],
    "file": "prop/village/prop_village_shop_sign_bracket.webp",
-   "w": 431,
-   "h": 461,
+   "w": 419,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 431,
-      "h": 461,
-      "px": 216,
-      "py": 461
+      "w": 419,
+      "h": 448,
+      "px": 210,
+      "py": 448
      }
     ]
    },
@@ -48,9 +48,9 @@
    "hue": 27,
    "hueShare": 0.999,
    "colors": [
-    "#f9d498",
+    "#f4c988",
     "#b76a34",
-    "#472914",
+    "#482914",
     "#874a25",
     "#d58a46"
    ],
@@ -86,30 +86,30 @@
     "village"
    ],
    "file": "prop/village/prop_village_cottage_window.webp",
-   "w": 452,
-   "h": 454,
+   "w": 446,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 452,
-      "h": 454,
-      "px": 226,
-      "py": 454
+      "w": 446,
+      "h": 448,
+      "px": 223,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.809,
+   "hueShare": 0.81,
    "colors": [
-    "#472914",
-    "#e5bb87",
+    "#e5ba87",
     "#c65b36",
+    "#472914",
     "#884924",
-    "#886649"
+    "#886549"
    ],
    "roles": [
     "wall"
@@ -141,17 +141,17 @@
     "village"
    ],
    "file": "prop/village/prop_village_market_bench.webp",
-   "w": 475,
-   "h": 337,
+   "w": 448,
+   "h": 318,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 475,
-      "h": 337,
-      "px": 238,
-      "py": 337
+      "w": 448,
+      "h": 318,
+      "px": 224,
+      "py": 318
      }
     ]
    },
@@ -161,9 +161,9 @@
    "hueShare": 1,
    "colors": [
     "#b76b33",
-    "#46240d",
+    "#47240d",
     "#d58845",
-    "#874a24",
+    "#874a23",
     "#eba559"
    ],
    "solid": {
@@ -200,17 +200,17 @@
     "village"
    ],
    "file": "prop/village/prop_village_tavern_table.webp",
-   "w": 468,
-   "h": 454,
+   "w": 448,
+   "h": 435,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 468,
-      "h": 454,
-      "px": 234,
-      "py": 454
+      "w": 448,
+      "h": 435,
+      "px": 224,
+      "py": 435
      }
     ]
    },
@@ -220,10 +220,10 @@
    "hueShare": 0.956,
    "colors": [
     "#985526",
-    "#683718",
+    "#47240d",
+    "#743c1a",
     "#c67937",
-    "#e5974a",
-    "#f4c788"
+    "#e4974a"
    ],
    "solid": {
     "w": 0.8,
@@ -258,29 +258,29 @@
     "village"
    ],
    "file": "prop/village/prop_village_village_well.webp",
-   "w": 427,
-   "h": 475,
+   "w": 403,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 427,
-      "h": 475,
-      "px": 214,
-      "py": 475
+      "w": 403,
+      "h": 448,
+      "px": 202,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.943,
+   "hueShare": 0.942,
    "colors": [
-    "#e67944",
+    "#e57944",
     "#683618",
     "#977858",
-    "#c9a479",
+    "#c9a478",
     "#984527"
    ],
    "roles": [
@@ -313,17 +313,17 @@
     "village"
    ],
    "file": "prop/village/prop_village_duck_pond_reeds.webp",
-   "w": 476,
-   "h": 454,
+   "w": 448,
+   "h": 427,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 476,
-      "h": 454,
-      "px": 238,
-      "py": 454
+      "w": 448,
+      "h": 427,
+      "px": 224,
+      "py": 427
      }
     ]
    },
@@ -332,11 +332,11 @@
    "hue": 56,
    "hueShare": 0.789,
    "colors": [
-    "#443b0c",
+    "#443b0b",
     "#a79727",
-    "#787626",
-    "#555b27",
-    "#f5d7a9"
+    "#676926",
+    "#f5d7a9",
+    "#773919"
    ],
    "roles": [
     "water"
@@ -348,5 +348,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:40:47.046Z"
+ "finishedAt": "2026-12-01T05:29:37.025Z"
 }

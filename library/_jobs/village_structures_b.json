@@ -28,17 +28,17 @@
     "village"
    ],
    "file": "prop/village/prop_village_market_stall.webp",
-   "w": 681,
-   "h": 768,
+   "w": 567,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 681,
-      "h": 768,
-      "px": 341,
-      "py": 768
+      "w": 567,
+      "h": 640,
+      "px": 284,
+      "py": 640
      }
     ]
    },
@@ -91,17 +91,17 @@
     "village"
    ],
    "file": "prop/village/prop_village_village_tavern.webp",
-   "w": 663,
-   "h": 768,
+   "w": 553,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 663,
-      "h": 768,
-      "px": 332,
-      "py": 768
+      "w": 553,
+      "h": 640,
+      "px": 277,
+      "py": 640
      }
     ]
    },
@@ -114,7 +114,7 @@
     "#673719",
     "#b78a68",
     "#c45c39",
-    "#f9d4a5"
+    "#f4ca99"
    ],
    "solid": {
     "w": 0.9,
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:41:05.355Z"
+ "finishedAt": "2026-12-01T05:29:37.657Z"
 }

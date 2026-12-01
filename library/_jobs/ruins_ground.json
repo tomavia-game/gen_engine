@@ -1,0 +1,537 @@
+{
+ "job": "ruins_ground",
+ "group": "biome:ruins",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_ruins_rubble_bush",
+   "kind": "prop",
+   "name": "Rubble Bush",
+   "tags": [
+    "rubble",
+    "bush",
+    "ruins",
+    "ancient",
+    "stone",
+    "overgrown",
+    "green",
+    "mysterious",
+    "foliage",
+    "leafy",
+    "growing"
+   ],
+   "desc": "A leafy green bush growing out of a pile of rubble, a bush prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_rubble_bush.webp",
+   "w": 315,
+   "h": 296,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 296,
+      "px": 158,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 57,
+   "hueShare": 0.721,
+   "colors": [
+    "#676818",
+    "#474816",
+    "#979827",
+    "#796449",
+    "#d6b58a"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_ivy_mound",
+   "kind": "prop",
+   "name": "Ivy Mound",
+   "tags": [
+    "ivy",
+    "mound",
+    "ruins",
+    "bush",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "foliage",
+    "covering",
+    "old"
+   ],
+   "desc": "A mound of ivy covering old stones, a bush prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ivy_mound.webp",
+   "w": 334,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 334,
+      "h": 290,
+      "px": 167,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 57,
+   "hueShare": 0.706,
+   "colors": [
+    "#383718",
+    "#798637",
+    "#475836",
+    "#655919",
+    "#99a448"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_crack_ferns",
+   "kind": "prop",
+   "name": "Crack Ferns",
+   "tags": [
+    "crack",
+    "ferns",
+    "ruins",
+    "bush",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "foliage",
+    "sprouting",
+    "cracked",
+    "carved"
+   ],
+   "desc": "Ferns sprouting from cracked carved stone, a bush prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_crack_ferns.webp",
+   "w": 320,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 317,
+      "px": 160,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 59,
+   "hueShare": 0.528,
+   "colors": [
+    "#d6b58a",
+    "#676816",
+    "#979926",
+    "#876848",
+    "#a88966"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_fallen_column",
+   "kind": "prop",
+   "name": "Fallen Column",
+   "tags": [
+    "fallen",
+    "column",
+    "ruins",
+    "rock",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "obstacle",
+    "solid",
+    "fluted",
+    "drum"
+   ],
+   "desc": "A fallen fluted column drum lying on its side, a rock prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_fallen_column.webp",
+   "w": 316,
+   "h": 226,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 226,
+      "px": 158,
+      "py": 226
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.931,
+   "colors": [
+    "#d7b58a",
+    "#977859",
+    "#755c46",
+    "#b99876",
+    "#493827"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_stone_rubble",
+   "kind": "prop",
+   "name": "Stone Rubble",
+   "tags": [
+    "stone",
+    "rubble",
+    "ruins",
+    "rock",
+    "ancient",
+    "overgrown",
+    "mysterious",
+    "obstacle",
+    "solid",
+    "heap",
+    "broken",
+    "carved"
+   ],
+   "desc": "A heap of broken carved stone blocks, a rock prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_stone_rubble.webp",
+   "w": 336,
+   "h": 273,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 273,
+      "px": 168,
+      "py": 273
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.94,
+   "colors": [
+    "#d6b58a",
+    "#685847",
+    "#ba9975",
+    "#987857",
+    "#483827"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_statue_head",
+   "kind": "prop",
+   "name": "Statue Head",
+   "tags": [
+    "statue",
+    "head",
+    "ruins",
+    "rock",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "obstacle",
+    "solid",
+    "giant",
+    "fallen"
+   ],
+   "desc": "A giant fallen stone head with a calm face, a rock prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_statue_head.webp",
+   "w": 318,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 293,
+      "px": 159,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.915,
+   "colors": [
+    "#d6b58a",
+    "#977957",
+    "#6a5845",
+    "#b8956a",
+    "#483827"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_broken_tiles",
+   "kind": "prop",
+   "name": "Broken Tiles",
+   "tags": [
+    "broken",
+    "tiles",
+    "ruins",
+    "small",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "detail",
+    "ground",
+    "mosaic"
+   ],
+   "desc": "A few broken mosaic tiles, a small prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_broken_tiles.webp",
+   "w": 303,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 278,
+      "px": 152,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.834,
+   "colors": [
+    "#e7c799",
+    "#876849",
+    "#c9a678",
+    "#674729",
+    "#f7e2ba"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_wild_fern",
+   "kind": "prop",
+   "name": "Wild Fern",
+   "tags": [
+    "wild",
+    "fern",
+    "ruins",
+    "small",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "detail",
+    "ground",
+    "snail"
+   ],
+   "desc": "A small fern with a snail, a small prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_wild_fern.webp",
+   "w": 321,
+   "h": 296,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 296,
+      "px": 161,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 58,
+   "hueShare": 0.727,
+   "colors": [
+    "#686716",
+    "#a7a728",
+    "#888819",
+    "#48480a",
+    "#866848"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_pottery_shards",
+   "kind": "prop",
+   "name": "Pottery Shards",
+   "tags": [
+    "pottery",
+    "shards",
+    "ruins",
+    "small",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "detail",
+    "ground",
+    "old",
+    "painted",
+    "pot"
+   ],
+   "desc": "Shards of an old painted pot, a small prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_pottery_shards.webp",
+   "w": 318,
+   "h": 297,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 297,
+      "px": 159,
+      "py": 297
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.909,
+   "colors": [
+    "#eac797",
+    "#985736",
+    "#c77846",
+    "#d8aa76",
+    "#763c26"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_ground#1",
+    "batch": "biome:ruins"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:25.634Z"
+}

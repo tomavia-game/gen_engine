@@ -24,30 +24,30 @@
     "volcano"
    ],
    "file": "prop/volcano/prop_volcano_basalt_column.webp",
-   "w": 194,
-   "h": 512,
+   "w": 170,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 194,
-      "h": 512,
-      "px": 97,
-      "py": 512
+      "w": 170,
+      "h": 448,
+      "px": 85,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 12,
-   "hueShare": 0.937,
+   "hueShare": 0.938,
    "colors": [
     "#472b2a",
     "#875747",
-    "#391709",
-    "#b77858",
-    "#773628"
+    "#b77958",
+    "#39180a",
+    "#773627"
    ],
    "solid": {
     "w": 0.2,
@@ -84,17 +84,17 @@
     "volcano"
    ],
    "file": "prop/volcano/prop_volcano_charred_tree.webp",
-   "w": 214,
-   "h": 512,
+   "w": 188,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 214,
-      "h": 512,
-      "px": 107,
-      "py": 512
+      "w": 188,
+      "h": 448,
+      "px": 94,
+      "py": 448
      }
     ]
    },
@@ -105,7 +105,7 @@
    "colors": [
     "#58332b",
     "#451c08",
-    "#885646",
+    "#875645",
     "#b66739",
     "#863926"
    ],
@@ -144,29 +144,29 @@
     "volcano"
    ],
    "file": "prop/volcano/prop_volcano_lava_spire.webp",
-   "w": 237,
-   "h": 512,
+   "w": 207,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 237,
-      "h": 512,
-      "px": 119,
-      "py": 512
+      "w": 207,
+      "h": 448,
+      "px": 104,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 12,
-   "hueShare": 0.973,
+   "hueShare": 0.972,
    "colors": [
     "#562b27",
     "#77463a",
     "#a75838",
-    "#872b17",
+    "#872a17",
     "#c77647"
    ],
    "solid": {
@@ -203,16 +203,16 @@
     "volcano"
    ],
    "file": "prop/volcano/prop_volcano_hanging_chains.webp",
-   "w": 206,
-   "h": 512,
+   "w": 180,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 206,
-      "h": 512,
-      "px": 103,
+      "w": 180,
+      "h": 448,
+      "px": 90,
       "py": 0
      }
     ]
@@ -220,13 +220,13 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 16,
-   "hueShare": 0.993,
+   "hueShare": 0.994,
    "colors": [
     "#673728",
-    "#451b08",
+    "#451c08",
     "#975838",
     "#b87549",
-    "#963918"
+    "#963917"
    ],
    "roles": [
     "hanging"
@@ -238,5 +238,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:53:04.063Z"
+ "finishedAt": "2026-12-01T05:30:22.171Z"
 }

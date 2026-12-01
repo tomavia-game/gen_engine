@@ -28,30 +28,30 @@
     "meadow"
    ],
    "file": "prop/meadow/prop_meadow_windmill.webp",
-   "w": 577,
-   "h": 768,
+   "w": 481,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 577,
-      "h": 768,
-      "px": 289,
-      "py": 768
+      "w": 481,
+      "h": 640,
+      "px": 241,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.647,
+   "hueShare": 0.648,
    "colors": [
     "#fbe8c7",
     "#eac598",
     "#b77738",
-    "#788626",
-    "#885529"
+    "#885529",
+    "#788626"
    ],
    "solid": {
     "w": 0.9,
@@ -93,30 +93,30 @@
     "meadow"
    ],
    "file": "prop/meadow/prop_meadow_gazebo.webp",
-   "w": 608,
-   "h": 768,
+   "w": 506,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 608,
-      "h": 768,
-      "px": 304,
-      "py": 768
+      "w": 506,
+      "h": 640,
+      "px": 253,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.627,
+   "hueShare": 0.628,
    "colors": [
     "#866c55",
     "#d86749",
     "#b7a798",
-    "#687826",
-    "#462a16"
+    "#462a16",
+    "#687726"
    ],
    "solid": {
     "w": 0.9,
@@ -133,5 +133,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:48:01.344Z"
+ "finishedAt": "2026-12-01T05:30:01.351Z"
 }

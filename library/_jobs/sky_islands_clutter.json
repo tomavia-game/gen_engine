@@ -1,0 +1,544 @@
+{
+ "job": "sky_islands_clutter",
+ "group": "biome:sky_islands",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sky_islands_sky_lantern",
+   "kind": "prop",
+   "name": "Sky Lantern",
+   "tags": [
+    "sky",
+    "lantern",
+    "sky islands",
+    "light",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "glowing",
+    "paper"
+   ],
+   "desc": "A floating paper sky lantern on a string, a light prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_sky_lantern.webp",
+   "w": 216,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 325,
+      "px": 108,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.81,
+   "colors": [
+    "#f7dcb6",
+    "#e8b888",
+    "#a9b6b6",
+    "#8998a5",
+    "#d89768"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_sun_crystal",
+   "kind": "prop",
+   "name": "Sun Crystal",
+   "tags": [
+    "sun",
+    "crystal",
+    "sky islands",
+    "light",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "gold",
+    "glowing",
+    "uplifting",
+    "golden",
+    "stone"
+   ],
+   "desc": "A golden glowing crystal on a stone base, a light prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_sun_crystal.webp",
+   "w": 286,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 286,
+      "h": 317,
+      "px": 143,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.867,
+   "colors": [
+    "#756659",
+    "#a58b77",
+    "#ea9628",
+    "#fbb737",
+    "#f7d8a7"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_brass_lamp_post",
+   "kind": "prop",
+   "name": "Brass Lamp Post",
+   "tags": [
+    "brass",
+    "lamp",
+    "post",
+    "sky islands",
+    "light",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "glowing",
+    "slim"
+   ],
+   "desc": "A slim brass lamp post with a glass lantern, a light prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_brass_lamp_post.webp",
+   "w": 122,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 122,
+      "h": 333,
+      "px": 61,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.969,
+   "colors": [
+    "#885529",
+    "#b67938",
+    "#673a18",
+    "#fcd887",
+    "#3a1b08"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_parachute_crate",
+   "kind": "prop",
+   "name": "Parachute Crate",
+   "tags": [
+    "parachute",
+    "crate",
+    "sky islands",
+    "container",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "breakable",
+    "wooden",
+    "folded"
+   ],
+   "desc": "A wooden crate with a folded parachute, a container prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_parachute_crate.webp",
+   "w": 257,
+   "h": 269,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 257,
+      "h": 269,
+      "px": 129,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.991,
+   "colors": [
+    "#b87948",
+    "#774729",
+    "#f5dbb7",
+    "#552b16",
+    "#996438"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_sky_barrel",
+   "kind": "prop",
+   "name": "Sky Barrel",
+   "tags": [
+    "sky",
+    "barrel",
+    "sky islands",
+    "container",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "breakable",
+    "propeller",
+    "emblem"
+   ],
+   "desc": "A small barrel with a propeller emblem, a container prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_sky_barrel.webp",
+   "w": 217,
+   "h": 242,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 217,
+      "h": 242,
+      "px": 109,
+      "py": 242
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.983,
+   "colors": [
+    "#895535",
+    "#b77847",
+    "#472816",
+    "#856b64",
+    "#d4965a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_picnic_basket",
+   "kind": "prop",
+   "name": "Picnic Basket",
+   "tags": [
+    "picnic",
+    "basket",
+    "sky islands",
+    "container",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "blue",
+    "uplifting",
+    "breakable",
+    "wicker",
+    "cloth"
+   ],
+   "desc": "A wicker basket with a blue cloth, a container prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_picnic_basket.webp",
+   "w": 300,
+   "h": 273,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 273,
+      "px": 150,
+      "py": 273
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.664,
+   "colors": [
+    "#996537",
+    "#788898",
+    "#784a27",
+    "#97a4ab",
+    "#e8caa5"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_weather_vane",
+   "kind": "prop",
+   "name": "Weather Vane",
+   "tags": [
+    "weather",
+    "vane",
+    "sky islands",
+    "sign",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "brass",
+    "uplifting",
+    "marker",
+    "post"
+   ],
+   "desc": "A brass weather vane on a post, a sign prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_weather_vane.webp",
+   "w": 258,
+   "h": 334,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 258,
+      "h": 334,
+      "px": 129,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.996,
+   "colors": [
+    "#87572a",
+    "#eab767",
+    "#a97438",
+    "#47250c",
+    "#d59949"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_sky_signpost",
+   "kind": "prop",
+   "name": "Sky Signpost",
+   "tags": [
+    "sky",
+    "signpost",
+    "sky islands",
+    "sign",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "marker",
+    "wing",
+    "arrows"
+   ],
+   "desc": "A signpost with wing-shaped arrows, a sign prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_sky_signpost.webp",
+   "w": 269,
+   "h": 353,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 353,
+      "px": 135,
+      "py": 353
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.867,
+   "colors": [
+    "#f4d9b5",
+    "#a58b79",
+    "#472a16",
+    "#875736",
+    "#b57a47"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_wind_chimes",
+   "kind": "prop",
+   "name": "Wind Chimes",
+   "tags": [
+    "wind",
+    "chimes",
+    "sky islands",
+    "hanging",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "blue",
+    "brass",
+    "uplifting",
+    "ceiling"
+   ],
+   "desc": "Hanging brass wind chimes with blue glass beads, a hanging prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_wind_chimes.webp",
+   "w": 145,
+   "h": 360,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 145,
+      "h": 360,
+      "px": 73,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.866,
+   "colors": [
+    "#48250a",
+    "#986636",
+    "#774a26",
+    "#d59948",
+    "#e9b767"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_clutter#2",
+    "batch": "biome:sky_islands"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:58.904Z"
+}

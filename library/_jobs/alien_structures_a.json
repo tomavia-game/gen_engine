@@ -28,29 +28,29 @@
     "alien"
    ],
    "file": "prop/alien/prop_alien_alien_dome.webp",
-   "w": 742,
-   "h": 747,
+   "w": 636,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 742,
-      "h": 747,
-      "px": 371,
-      "py": 747
+      "w": 636,
+      "h": 640,
+      "px": 318,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 15,
-   "hueShare": 0.53,
+   "hueShare": 0.531,
    "colors": [
     "#985659",
-    "#482717",
+    "#492716",
     "#eab797",
-    "#d89779",
+    "#d89778",
     "#b97568"
    ],
    "solid": {
@@ -91,29 +91,29 @@
     "alien"
    ],
    "file": "prop/alien/prop_alien_crashed_saucer.webp",
-   "w": 754,
-   "h": 508,
+   "w": 640,
+   "h": 431,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 754,
-      "h": 508,
-      "px": 377,
-      "py": 508
+      "w": 640,
+      "h": 431,
+      "px": 320,
+      "py": 431
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 15,
-   "hueShare": 0.546,
+   "hueShare": 0.548,
    "colors": [
     "#774846",
     "#482717",
-    "#a86758",
-    "#d8b799",
+    "#a86757",
+    "#d7b699",
     "#796667"
    ],
    "solid": {
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:01:20.240Z"
+ "finishedAt": "2026-12-01T05:30:55.973Z"
 }

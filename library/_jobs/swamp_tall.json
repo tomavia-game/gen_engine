@@ -25,30 +25,30 @@
     "swamp"
    ],
    "file": "prop/swamp/prop_swamp_twisted_cypress.webp",
-   "w": 234,
-   "h": 512,
+   "w": 205,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 234,
-      "h": 512,
-      "px": 117,
-      "py": 512
+      "w": 205,
+      "h": 448,
+      "px": 103,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 42,
-   "hueShare": 0.981,
+   "hueShare": 0.982,
    "colors": [
     "#594628",
-    "#392815",
+    "#3a2815",
     "#966938",
     "#b8a736",
-    "#77671b"
+    "#76671b"
    ],
    "solid": {
     "w": 0.2,
@@ -87,17 +87,17 @@
     "swamp"
    ],
    "file": "prop/swamp/prop_swamp_willow_tree.webp",
-   "w": 241,
-   "h": 512,
+   "w": 211,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 241,
-      "h": 512,
-      "px": 121,
-      "py": 512
+      "w": 211,
+      "h": 448,
+      "px": 106,
+      "py": 448
      }
     ]
    },
@@ -109,7 +109,7 @@
     "#575927",
     "#777837",
     "#979747",
-    "#483619",
+    "#483519",
     "#c6ba57"
    ],
    "solid": {
@@ -149,29 +149,29 @@
     "swamp"
    ],
    "file": "prop/swamp/prop_swamp_dead_snag.webp",
-   "w": 229,
-   "h": 512,
+   "w": 201,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 229,
-      "h": 512,
-      "px": 115,
-      "py": 512
+      "w": 201,
+      "h": 448,
+      "px": 101,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 40,
-   "hueShare": 0.995,
+   "hueShare": 0.994,
    "colors": [
     "#695637",
     "#493419",
     "#967848",
-    "#b79867",
+    "#b79866",
     "#d5b987"
    ],
    "solid": {
@@ -210,16 +210,16 @@
     "swamp"
    ],
    "file": "prop/swamp/prop_swamp_spanish_moss.webp",
-   "w": 185,
-   "h": 512,
+   "w": 162,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 185,
-      "h": 512,
-      "px": 93,
+      "w": 162,
+      "h": 448,
+      "px": 81,
       "py": 0
      }
     ]
@@ -227,13 +227,13 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 55,
-   "hueShare": 0.996,
+   "hueShare": 0.995,
    "colors": [
     "#797856",
     "#585638",
     "#99936b",
-    "#b6ac82",
-    "#7a7327"
+    "#b5ac82",
+    "#7a7428"
    ],
    "roles": [
     "hanging"
@@ -245,5 +245,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:49:10.545Z"
+ "finishedAt": "2026-12-01T05:30:07.495Z"
 }

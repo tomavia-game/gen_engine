@@ -27,30 +27,30 @@
     "volcano"
    ],
    "file": "prop/volcano/prop_volcano_lava_bridge.webp",
-   "w": 762,
-   "h": 594,
+   "w": 640,
+   "h": 499,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 762,
-      "h": 594,
-      "px": 381,
-      "py": 594
+      "w": 640,
+      "h": 499,
+      "px": 320,
+      "py": 499
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 7,
-   "hueShare": 0.89,
+   "hueShare": 0.887,
    "colors": [
     "#583538",
     "#381a17",
-    "#874739",
+    "#874639",
     "#a86758",
-    "#d78966"
+    "#d78965"
    ],
    "solid": {
     "w": 0.9,
@@ -89,17 +89,17 @@
     "volcano"
    ],
    "file": "prop/volcano/prop_volcano_fortress_gate.webp",
-   "w": 734,
-   "h": 768,
+   "w": 612,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 734,
-      "h": 768,
-      "px": 367,
-      "py": 768
+      "w": 612,
+      "h": 640,
+      "px": 306,
+      "py": 640
      }
     ]
    },
@@ -129,5 +129,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:53:11.513Z"
+ "finishedAt": "2026-12-01T05:30:24.289Z"
 }

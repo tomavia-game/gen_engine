@@ -28,17 +28,17 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_frosted_window.webp",
-   "w": 437,
-   "h": 464,
+   "w": 422,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 437,
-      "h": 464,
-      "px": 219,
-      "py": 464
+      "w": 422,
+      "h": 448,
+      "px": 211,
+      "py": 448
      }
     ]
    },
@@ -49,7 +49,7 @@
    "colors": [
     "#885638",
     "#f4eae8",
-    "#b57949",
+    "#b57948",
     "#593528",
     "#d6cbd6"
    ],
@@ -84,24 +84,24 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_snowshoes.webp",
-   "w": 420,
-   "h": 482,
+   "w": 390,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 420,
-      "h": 482,
-      "px": 210,
-      "py": 482
+      "w": 390,
+      "h": 448,
+      "px": 195,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.878,
+   "hueShare": 0.877,
    "colors": [
     "#885638",
     "#472618",
@@ -197,28 +197,28 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_stove.webp",
-   "w": 334,
-   "h": 493,
+   "w": 304,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 334,
-      "h": 493,
-      "px": 167,
-      "py": 493
+      "w": 304,
+      "h": 448,
+      "px": 152,
+      "py": 448
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 14,
-   "hueShare": 0.663,
+   "hueShare": 0.66,
    "colors": [
     "#664b47",
     "#382728",
-    "#876558",
+    "#866558",
     "#f4eae8",
     "#d6cbd7"
    ],
@@ -257,27 +257,27 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_frozen_pond_edge.webp",
-   "w": 495,
-   "h": 364,
+   "w": 448,
+   "h": 329,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 495,
-      "h": 364,
-      "px": 248,
-      "py": 364
+      "w": 448,
+      "h": 329,
+      "px": 224,
+      "py": 329
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 206,
-   "hueShare": 0.515,
+   "hueShare": 0.516,
    "colors": [
-    "#e8e5e9",
-    "#6797b8",
+    "#e9e5e8",
+    "#6798b8",
     "#c6c9da",
     "#97b7c9",
     "#487aa5"
@@ -311,30 +311,30 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_ice_reeds.webp",
-   "w": 443,
-   "h": 471,
+   "w": 421,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 443,
-      "h": 471,
-      "px": 222,
-      "py": 471
+      "w": 421,
+      "h": 448,
+      "px": 211,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.524,
+   "hueShare": 0.525,
    "colors": [
     "#e4d9da",
-    "#694737",
     "#a87747",
-    "#b8b6c8",
-    "#b99578"
+    "#694737",
+    "#b8b6c9",
+    "#b99577"
    ],
    "roles": [
     "water"
@@ -346,5 +346,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:39:19.851Z"
+ "finishedAt": "2026-12-01T05:29:22.838Z"
 }

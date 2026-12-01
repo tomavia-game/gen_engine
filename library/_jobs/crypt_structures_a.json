@@ -27,30 +27,30 @@
     "crypt"
    ],
    "file": "prop/crypt/prop_crypt_mausoleum.webp",
-   "w": 562,
-   "h": 768,
+   "w": 468,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 562,
-      "h": 768,
-      "px": 281,
-      "py": 768
+      "w": 468,
+      "h": 640,
+      "px": 234,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.899,
+   "hueShare": 0.901,
    "colors": [
     "#876957",
     "#483529",
     "#a88469",
-    "#654d43",
-    "#291b16"
+    "#291b16",
+    "#654d43"
    ],
    "solid": {
     "w": 0.9,
@@ -89,27 +89,27 @@
     "crypt"
    ],
    "file": "prop/crypt/prop_crypt_crypt_gate.webp",
-   "w": 680,
-   "h": 768,
+   "w": 567,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 680,
-      "h": 768,
-      "px": 340,
-      "py": 768
+      "w": 567,
+      "h": 640,
+      "px": 284,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.835,
+   "hueShare": 0.829,
    "colors": [
+    "#28140a",
     "#664838",
-    "#28150a",
     "#a6866a",
     "#876a56",
     "#442d24"
@@ -129,5 +129,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:57:56.373Z"
+ "finishedAt": "2026-12-01T05:30:35.473Z"
 }

@@ -1,0 +1,538 @@
+{
+ "job": "jungle_ground",
+ "group": "biome:jungle",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jungle_monstera",
+   "kind": "prop",
+   "name": "Monstera",
+   "tags": [
+    "monstera",
+    "jungle",
+    "bush",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "foliage",
+    "clump",
+    "split",
+    "leaves"
+   ],
+   "desc": "A big clump of split monstera leaves, a bush prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_monstera.webp",
+   "w": 316,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 310,
+      "px": 158,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 75,
+   "hueShare": 0.736,
+   "colors": [
+    "#466928",
+    "#364816",
+    "#97a928",
+    "#678828",
+    "#1c2708"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_giant_leaves",
+   "kind": "prop",
+   "name": "Giant Leaves",
+   "tags": [
+    "giant",
+    "leaves",
+    "jungle",
+    "bush",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "foliage",
+    "huge",
+    "glossy",
+    "elephant"
+   ],
+   "desc": "A bush of huge glossy elephant-ear leaves, a bush prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_giant_leaves.webp",
+   "w": 333,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 314,
+      "px": 167,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 85,
+   "hueShare": 0.778,
+   "colors": [
+    "#588637",
+    "#2b4717",
+    "#87a737",
+    "#48661a",
+    "#b7c757"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_bird_of_paradise",
+   "kind": "prop",
+   "name": "Bird Of Paradise",
+   "tags": [
+    "bird",
+    "paradise",
+    "jungle",
+    "bush",
+    "tropical",
+    "lush",
+    "green",
+    "orange",
+    "wild",
+    "foliage",
+    "flower"
+   ],
+   "desc": "An orange bird-of-paradise flower plant, a bush prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_bird_of_paradise.webp",
+   "w": 324,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 312,
+      "px": 162,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 85,
+   "hueShare": 0.552,
+   "colors": [
+    "#365828",
+    "#577628",
+    "#38370a",
+    "#f77809",
+    "#799529"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_mossy_ruin_block",
+   "kind": "prop",
+   "name": "Mossy Ruin Block",
+   "tags": [
+    "mossy",
+    "ruin",
+    "block",
+    "jungle",
+    "rock",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "obstacle",
+    "solid",
+    "carved",
+    "stone",
+    "covered"
+   ],
+   "desc": "A carved stone block covered in moss, a rock prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_mossy_ruin_block.webp",
+   "w": 318,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 290,
+      "px": 159,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.789,
+   "colors": [
+    "#c7a778",
+    "#a78859",
+    "#584727",
+    "#796647",
+    "#98a727"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_jungle_boulder",
+   "kind": "prop",
+   "name": "Jungle Boulder",
+   "tags": [
+    "jungle",
+    "boulder",
+    "rock",
+    "tropical",
+    "lush",
+    "green",
+    "dark",
+    "wild",
+    "obstacle",
+    "solid",
+    "wrapped",
+    "roots"
+   ],
+   "desc": "A dark boulder wrapped in roots, a rock prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_jungle_boulder.webp",
+   "w": 328,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 328,
+      "h": 287,
+      "px": 164,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.768,
+   "colors": [
+    "#484636",
+    "#2a2617",
+    "#785835",
+    "#a77946",
+    "#797459"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_rotting_log",
+   "kind": "prop",
+   "name": "Rotting Log",
+   "tags": [
+    "rotting",
+    "log",
+    "jungle",
+    "rock",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "obstacle",
+    "solid",
+    "fallen",
+    "bright",
+    "fungi"
+   ],
+   "desc": "A fallen log with bright fungi, a rock prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_rotting_log.webp",
+   "w": 337,
+   "h": 230,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 337,
+      "h": 230,
+      "px": 169,
+      "py": 230
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.617,
+   "colors": [
+    "#382716",
+    "#684727",
+    "#966838",
+    "#476826",
+    "#b88649"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_jungle_flowers",
+   "kind": "prop",
+   "name": "Jungle Flowers",
+   "tags": [
+    "jungle",
+    "flowers",
+    "small",
+    "tropical",
+    "lush",
+    "green",
+    "red",
+    "wild",
+    "detail",
+    "ground",
+    "bright",
+    "hibiscus"
+   ],
+   "desc": "Bright red hibiscus flowers, a small prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_jungle_flowers.webp",
+   "w": 328,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 328,
+      "h": 324,
+      "px": 164,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 5,
+   "hueShare": 0.426,
+   "colors": [
+    "#f54936",
+    "#354917",
+    "#688727",
+    "#c82829",
+    "#96a936"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_pitcher_plant",
+   "kind": "prop",
+   "name": "Pitcher Plant",
+   "tags": [
+    "pitcher",
+    "plant",
+    "jungle",
+    "small",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "detail",
+    "ground"
+   ],
+   "desc": "A small green pitcher plant, a small prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_pitcher_plant.webp",
+   "w": 296,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 296,
+      "h": 322,
+      "px": 148,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 65,
+   "hueShare": 0.641,
+   "colors": [
+    "#465918",
+    "#97a926",
+    "#698725",
+    "#472907",
+    "#c6c738"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_jungle_sprouts",
+   "kind": "prop",
+   "name": "Jungle Sprouts",
+   "tags": [
+    "jungle",
+    "sprouts",
+    "small",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "detail",
+    "ground",
+    "fern",
+    "beetle"
+   ],
+   "desc": "Little fern sprouts and a beetle, a small prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_jungle_sprouts.webp",
+   "w": 341,
+   "h": 305,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 341,
+      "h": 305,
+      "px": 171,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 73,
+   "hueShare": 0.906,
+   "colors": [
+    "#677816",
+    "#49560b",
+    "#869819",
+    "#2a370a",
+    "#a6b728"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_ground#1",
+    "batch": "biome:jungle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:05.215Z"
+}

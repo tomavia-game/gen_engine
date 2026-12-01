@@ -28,17 +28,17 @@
     "desert"
    ],
    "file": "prop/desert/prop_desert_sandstone_ruin.webp",
-   "w": 619,
-   "h": 768,
+   "w": 516,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 619,
-      "h": 768,
-      "px": 310,
-      "py": 768
+      "w": 516,
+      "h": 640,
+      "px": 258,
+      "py": 640
      }
     ]
    },
@@ -90,17 +90,17 @@
     "desert"
    ],
    "file": "prop/desert/prop_desert_market_stall.webp",
-   "w": 723,
-   "h": 768,
+   "w": 603,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 723,
-      "h": 768,
-      "px": 362,
-      "py": 768
+      "w": 603,
+      "h": 640,
+      "px": 302,
+      "py": 640
      }
     ]
    },
@@ -109,11 +109,11 @@
    "hue": 24,
    "hueShare": 0.992,
    "colors": [
-    "#68361b",
+    "#67361b",
     "#b95535",
     "#e4a66b",
     "#f6c58a",
-    "#db744a"
+    "#db734a"
    ],
    "solid": {
     "w": 0.9,
@@ -130,5 +130,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:50:18.137Z"
+ "finishedAt": "2026-12-01T05:30:10.864Z"
 }

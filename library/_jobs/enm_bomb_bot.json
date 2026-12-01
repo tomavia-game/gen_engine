@@ -1,0 +1,115 @@
+{
+ "job": "enm_bomb_bot",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bomb_bot",
+   "kind": "enemy",
+   "name": "Bomb Bot",
+   "tags": [
+    "bomb",
+    "bot",
+    "enemy",
+    "machine",
+    "exploder",
+    "robot",
+    "walking",
+    "monster"
+   ],
+   "desc": "A machine enemy, a small walking bomb robot; suits the exploder archetype.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_bomb_bot.webp",
+   "w": 1414,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 259,
+      "px": 119,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 212,
+      "y": 0,
+      "w": 215,
+      "h": 259,
+      "px": 110,
+      "py": 259
+     },
+     {
+      "x": 429,
+      "y": 1,
+      "w": 209,
+      "h": 258,
+      "px": 127,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 640,
+      "y": 15,
+      "w": 233,
+      "h": 244,
+      "px": 112,
+      "py": 244
+     }
+    ],
+    "attack": [
+     {
+      "x": 875,
+      "y": 17,
+      "w": 298,
+      "h": 242,
+      "px": 112,
+      "py": 242
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1175,
+      "y": 25,
+      "w": 239,
+      "h": 234,
+      "px": 120,
+      "py": 234
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.828,
+   "colors": [
+    "#351a0a",
+    "#c75939",
+    "#873a29",
+    "#c98735",
+    "#e4ba8a"
+   ],
+   "roles": [
+    "robot",
+    "exploder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_bomb_bot#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:38.640Z"
+}

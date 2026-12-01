@@ -27,28 +27,28 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_bark_window.webp",
-   "w": 480,
-   "h": 461,
+   "w": 448,
+   "h": 430,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 480,
-      "h": 461,
-      "px": 240,
-      "py": 461
+      "w": 448,
+      "h": 430,
+      "px": 224,
+      "py": 430
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.547,
+   "hueShare": 0.544,
    "colors": [
-    "#798447",
-    "#774928",
-    "#3a2409",
+    "#774827",
+    "#798446",
+    "#3a2408",
     "#a76837",
     "#596639"
    ],
@@ -85,29 +85,29 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_antler_plaque.webp",
-   "w": 417,
-   "h": 470,
+   "w": 397,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 417,
-      "h": 470,
-      "px": 209,
-      "py": 470
+      "w": 397,
+      "h": 448,
+      "px": 199,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.881,
+   "hueShare": 0.878,
    "colors": [
-    "#a96734",
-    "#381906",
+    "#aa6734",
+    "#371906",
     "#874a25",
-    "#c98446",
+    "#c88446",
     "#5a3419"
    ],
    "roles": [
@@ -140,24 +140,24 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_log_bench.webp",
-   "w": 512,
-   "h": 326,
+   "w": 448,
+   "h": 285,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 512,
-      "h": 326,
-      "px": 256,
-      "py": 326
+      "w": 448,
+      "h": 285,
+      "px": 224,
+      "py": 285
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.886,
+   "hueShare": 0.885,
    "colors": [
     "#d59957",
     "#875935",
@@ -200,29 +200,29 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_stump_table.webp",
-   "w": 507,
-   "h": 458,
+   "w": 448,
+   "h": 405,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 507,
-      "h": 458,
-      "px": 254,
-      "py": 458
+      "w": 448,
+      "h": 405,
+      "px": 224,
+      "py": 405
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 31,
-   "hueShare": 0.908,
+   "hueShare": 0.906,
    "colors": [
     "#684529",
-    "#e6c698",
-    "#472a15",
-    "#fae4b9",
+    "#d8b689",
+    "#482a15",
+    "#f4d7a9",
     "#976a45"
    ],
    "solid": {
@@ -260,30 +260,30 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_cattail_reeds.webp",
-   "w": 396,
-   "h": 462,
+   "w": 384,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 396,
-      "h": 462,
-      "px": 198,
-      "py": 462
+      "w": 384,
+      "h": 448,
+      "px": 192,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 55,
-   "hueShare": 0.68,
+   "hueShare": 0.676,
    "colors": [
-    "#382905",
+    "#382804",
     "#777928",
     "#47582a",
     "#b8a637",
-    "#783a17"
+    "#773a17"
    ],
    "roles": [
     "water"
@@ -317,17 +317,17 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_lily_pads.webp",
-   "w": 488,
-   "h": 280,
+   "w": 448,
+   "h": 257,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 488,
-      "h": 280,
-      "px": 244,
-      "py": 280
+      "w": 448,
+      "h": 257,
+      "px": 224,
+      "py": 257
      }
     ]
    },
@@ -337,10 +337,10 @@
    "hueShare": 0.75,
    "colors": [
     "#979936",
-    "#392605",
-    "#b8b449",
+    "#392504",
     "#69782b",
-    "#f4b8a6"
+    "#b8b349",
+    "#eba798"
    ],
    "roles": [
     "water"
@@ -352,5 +352,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:39:10.612Z"
+ "finishedAt": "2026-12-01T05:29:18.430Z"
 }

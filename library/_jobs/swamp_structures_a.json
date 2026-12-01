@@ -28,24 +28,24 @@
     "swamp"
    ],
    "file": "prop/swamp/prop_swamp_swamp_hut.webp",
-   "w": 580,
-   "h": 768,
+   "w": 483,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 580,
-      "h": 768,
-      "px": 290,
-      "py": 768
+      "w": 483,
+      "h": 640,
+      "px": 242,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 33,
-   "hueShare": 0.679,
+   "hueShare": 0.678,
    "colors": [
     "#372718",
     "#865a38",
@@ -92,30 +92,30 @@
     "swamp"
    ],
    "file": "prop/swamp/prop_swamp_witch_house.webp",
-   "w": 584,
-   "h": 768,
+   "w": 487,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 584,
-      "h": 768,
-      "px": 292,
-      "py": 768
+      "w": 487,
+      "h": 640,
+      "px": 244,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 32,
-   "hueShare": 0.645,
+   "hueShare": 0.646,
    "colors": [
     "#483627",
-    "#685639",
+    "#685638",
     "#281b15",
-    "#b7b4aa",
-    "#976846"
+    "#b6b4aa",
+    "#987757"
    ],
    "solid": {
     "w": 0.9,
@@ -132,5 +132,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:49:55.747Z"
+ "finishedAt": "2026-12-01T05:30:08.277Z"
 }

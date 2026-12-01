@@ -86,17 +86,17 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_propeller_plaque.webp",
-   "w": 457,
-   "h": 472,
+   "w": 434,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 457,
-      "h": 472,
-      "px": 229,
-      "py": 472
+      "w": 434,
+      "h": 448,
+      "px": 217,
+      "py": 448
      }
     ]
    },
@@ -106,10 +106,10 @@
    "hueShare": 0.994,
    "colors": [
     "#995639",
-    "#cb7534",
+    "#c46b2b",
     "#683928",
-    "#492617",
-    "#ebc38a"
+    "#ebc38a",
+    "#39180a"
    ],
    "roles": [
     "wall"
@@ -144,28 +144,28 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_cloud_bench.webp",
-   "w": 492,
-   "h": 382,
+   "w": 448,
+   "h": 348,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 492,
-      "h": 382,
-      "px": 246,
-      "py": 382
+      "w": 448,
+      "h": 348,
+      "px": 224,
+      "py": 348
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.429,
+   "hueShare": 0.432,
    "colors": [
-    "#e9d4ba",
-    "#88a4b9",
-    "#6988a6",
+    "#e9d3ba",
+    "#89a4b8",
+    "#6888a6",
     "#d7b899",
     "#988578"
    ],
@@ -204,29 +204,29 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_brass_telescope.webp",
-   "w": 424,
-   "h": 455,
+   "w": 417,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 424,
-      "h": 455,
-      "px": 212,
-      "py": 455
+      "w": 417,
+      "h": 448,
+      "px": 209,
+      "py": 448
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 29,
-   "hueShare": 0.823,
+   "hueShare": 0.822,
    "colors": [
     "#48250b",
-    "#774835",
+    "#875827",
     "#c58a37",
-    "#986529",
+    "#663b29",
     "#263748"
    ],
    "solid": {
@@ -267,17 +267,17 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_edge_waterfall.webp",
-   "w": 486,
-   "h": 437,
+   "w": 448,
+   "h": 403,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 486,
-      "h": 437,
-      "px": 243,
-      "py": 437
+      "w": 448,
+      "h": 403,
+      "px": 224,
+      "py": 403
      }
     ]
    },
@@ -288,9 +288,9 @@
    "colors": [
     "#a7a83a",
     "#877868",
-    "#97b7c9",
+    "#97b7c8",
     "#b89768",
-    "#f9f4e9"
+    "#f8f4e9"
    ],
    "roles": [
     "water"
@@ -323,17 +323,17 @@
     "sky_islands"
    ],
    "file": "prop/sky_islands/prop_sky_islands_rain_barrel.webp",
-   "w": 395,
-   "h": 494,
+   "w": 358,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 395,
-      "h": 494,
-      "px": 198,
-      "py": 494
+      "w": 358,
+      "h": 448,
+      "px": 179,
+      "py": 448
      }
     ]
    },
@@ -343,10 +343,10 @@
    "hueShare": 0.78,
    "colors": [
     "#694537",
-    "#b77756",
-    "#955c46",
-    "#482a16",
-    "#969a37"
+    "#a6684b",
+    "#482917",
+    "#969a36",
+    "#875a26"
    ],
    "roles": [
     "water"
@@ -358,5 +358,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:02:22.421Z"
+ "finishedAt": "2026-12-01T05:31:00.014Z"
 }

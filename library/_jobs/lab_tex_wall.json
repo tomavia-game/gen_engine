@@ -1,7 +1,7 @@
 {
  "job": "lab_tex_wall",
  "group": "biome:lab",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -44,13 +44,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 0,
-   "hueShare": 0,
+   "hue": 39,
+   "hueShare": 0.003,
    "colors": [
-    "#ebe7e3",
-    "#c8c8c8",
-    "#a7a8a9",
-    "#87888b"
+    "#ebe8e2",
+    "#c9c8c7",
+    "#a7a9a9",
+    "#ecd5a7",
+    "#888d93"
    ],
    "roles": [
     "wall",
@@ -58,11 +59,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "lab_tex_wall#0",
+    "sheet": "lab_tex_wall#1",
     "batch": "biome:lab"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-01T04:59:23.293Z"
+ "finishedAt": "2026-12-01T05:34:21.267Z"
 }

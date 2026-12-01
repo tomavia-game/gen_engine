@@ -27,24 +27,24 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_lollipop_tree.webp",
-   "w": 216,
-   "h": 512,
+   "w": 189,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 216,
-      "h": 512,
-      "px": 108,
-      "py": 512
+      "w": 189,
+      "h": 448,
+      "px": 95,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 355,
-   "hueShare": 0.744,
+   "hueShare": 0.745,
    "colors": [
     "#e73855",
     "#faa9a4",
@@ -88,17 +88,17 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_candy_cane.webp",
-   "w": 157,
-   "h": 512,
+   "w": 137,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 157,
-      "h": 512,
-      "px": 79,
-      "py": 512
+      "w": 137,
+      "h": 448,
+      "px": 69,
+      "py": 448
      }
     ]
    },
@@ -110,7 +110,7 @@
     "#e93728",
     "#fbdbc6",
     "#863419",
-    "#b81c17",
+    "#b91c17",
     "#e6a698"
    ],
    "solid": {
@@ -150,17 +150,17 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_cotton_candy_tree.webp",
-   "w": 253,
-   "h": 512,
+   "w": 221,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 253,
-      "h": 512,
-      "px": 127,
-      "py": 512
+      "w": 221,
+      "h": 448,
+      "px": 111,
+      "py": 448
      }
     ]
    },
@@ -211,16 +211,16 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_licorice_vines.webp",
-   "w": 218,
-   "h": 512,
+   "w": 191,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 218,
-      "h": 512,
-      "px": 109,
+      "w": 191,
+      "h": 448,
+      "px": 96,
       "py": 0
      }
     ]
@@ -234,7 +234,7 @@
     "#b71a19",
     "#f9a799",
     "#fcead6",
-    "#d9332a"
+    "#da332a"
    ],
    "roles": [
     "hanging"
@@ -246,5 +246,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:03:14.873Z"
+ "finishedAt": "2026-12-01T05:31:08.590Z"
 }

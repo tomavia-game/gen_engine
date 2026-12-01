@@ -29,30 +29,30 @@
     "sewer"
    ],
    "file": "prop/sewer/prop_sewer_great_outlet.webp",
-   "w": 652,
-   "h": 768,
+   "w": 543,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 652,
-      "h": 768,
-      "px": 326,
-      "py": 768
+      "w": 543,
+      "h": 640,
+      "px": 272,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 31,
-   "hueShare": 0.619,
+   "hueShare": 0.618,
    "colors": [
     "#282815",
     "#67361a",
     "#b75829",
     "#977857",
-    "#775738"
+    "#775739"
    ],
    "solid": {
     "w": 0.9,
@@ -92,27 +92,27 @@
     "sewer"
    ],
    "file": "prop/sewer/prop_sewer_maintenance_hut.webp",
-   "w": 638,
-   "h": 768,
+   "w": 532,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 638,
-      "h": 768,
-      "px": 319,
-      "py": 768
+      "w": 532,
+      "h": 640,
+      "px": 266,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 31,
-   "hueShare": 0.731,
+   "hueShare": 0.732,
    "colors": [
     "#876748",
-    "#271608",
+    "#281608",
     "#473826",
     "#697566",
     "#585947"
@@ -132,5 +132,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:58:55.681Z"
+ "finishedAt": "2026-12-01T05:30:43.817Z"
 }

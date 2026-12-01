@@ -28,29 +28,29 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_wafer_window.webp",
-   "w": 420,
-   "h": 461,
+   "w": 408,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 420,
-      "h": 461,
-      "px": 210,
-      "py": 461
+      "w": 408,
+      "h": 448,
+      "px": 204,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 28,
-   "hueShare": 0.64,
+   "hueShare": 0.641,
    "colors": [
-    "#fde7c7",
-    "#ea9738",
-    "#682708",
-    "#89c3d4",
+    "#e99838",
+    "#fce6c7",
+    "#682607",
+    "#79b7cc",
     "#f7b658"
    ],
    "roles": [
@@ -85,17 +85,17 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_icing_plaque.webp",
-   "w": 470,
-   "h": 380,
+   "w": 448,
+   "h": 362,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 470,
-      "h": 380,
-      "px": 235,
-      "py": 380
+      "w": 448,
+      "h": 362,
+      "px": 224,
+      "py": 362
      }
     ]
    },
@@ -104,11 +104,11 @@
    "hue": 31,
    "hueShare": 0.768,
    "colors": [
-    "#fbdaa9",
-    "#e7a879",
+    "#fbd9a9",
+    "#e6a878",
     "#67260b",
     "#e66869",
-    "#fef2d9"
+    "#fcedd3"
    ],
    "roles": [
     "wall"
@@ -199,17 +199,17 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_cake_table.webp",
-   "w": 469,
-   "h": 481,
+   "w": 437,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 469,
-      "h": 481,
-      "px": 235,
-      "py": 481
+      "w": 437,
+      "h": 448,
+      "px": 219,
+      "py": 448
      }
     ]
    },
@@ -218,11 +218,11 @@
    "hue": 29,
    "hueShare": 0.823,
    "colors": [
-    "#fcdcb6",
-    "#e7a879",
+    "#fbdcb6",
+    "#ecb587",
     "#672606",
-    "#f8b44b",
-    "#c76a19"
+    "#f7b44b",
+    "#c76919"
    ],
    "solid": {
     "w": 0.8,
@@ -261,17 +261,17 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_chocolate_river_edge.webp",
-   "w": 451,
-   "h": 381,
+   "w": 448,
+   "h": 378,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 451,
-      "h": 381,
-      "px": 226,
-      "py": 381
+      "w": 448,
+      "h": 378,
+      "px": 224,
+      "py": 378
      }
     ]
    },
@@ -280,10 +280,10 @@
    "hue": 22,
    "hueShare": 1,
    "colors": [
-    "#9b4624",
-    "#682609",
-    "#f6b659",
-    "#e79738",
+    "#9b4623",
+    "#692508",
+    "#f5b559",
+    "#e79739",
     "#cb7425"
    ],
    "roles": [
@@ -317,17 +317,17 @@
     "candyland"
    ],
    "file": "prop/candyland/prop_candyland_soda_bubbles.webp",
-   "w": 383,
-   "h": 463,
+   "w": 371,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 383,
-      "h": 463,
-      "px": 192,
-      "py": 463
+      "w": 371,
+      "h": 448,
+      "px": 186,
+      "py": 448
      }
     ]
    },
@@ -336,11 +336,11 @@
    "hue": 5,
    "hueShare": 0.95,
    "colors": [
-    "#f9b7a9",
-    "#f67878",
-    "#fcd7c4",
-    "#b6383b",
-    "#fba57b"
+    "#f8b7a8",
+    "#f57877",
+    "#b5383a",
+    "#fbd7c4",
+    "#faa57a"
    ],
    "roles": [
     "water"
@@ -352,5 +352,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:04:00.271Z"
+ "finishedAt": "2026-12-01T05:31:09.949Z"
 }

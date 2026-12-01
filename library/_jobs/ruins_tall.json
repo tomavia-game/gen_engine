@@ -26,30 +26,30 @@
     "ruins"
    ],
    "file": "prop/ruins/prop_ruins_broken_pillar.webp",
-   "w": 160,
-   "h": 512,
+   "w": 140,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 160,
-      "h": 512,
-      "px": 80,
-      "py": 512
+      "w": 140,
+      "h": 448,
+      "px": 70,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 32,
-   "hueShare": 0.816,
+   "hueShare": 0.815,
    "colors": [
     "#e8c9a6",
     "#a78a77",
     "#c8a688",
     "#574817",
-    "#f8e6c5"
+    "#f9e6c5"
    ],
    "solid": {
     "w": 0.2,
@@ -87,17 +87,17 @@
     "ruins"
    ],
    "file": "prop/ruins/prop_ruins_ruined_statue.webp",
-   "w": 161,
-   "h": 512,
+   "w": 141,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 161,
-      "h": 512,
-      "px": 81,
-      "py": 512
+      "w": 141,
+      "h": 448,
+      "px": 71,
+      "py": 448
      }
     ]
    },
@@ -109,7 +109,7 @@
     "#d8b897",
     "#b89678",
     "#967b67",
-    "#573916",
+    "#583916",
     "#f3dab7"
    ],
    "solid": {
@@ -148,30 +148,30 @@
     "ruins"
    ],
    "file": "prop/ruins/prop_ruins_ancient_tree.webp",
-   "w": 274,
-   "h": 512,
+   "w": 239,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 274,
-      "h": 512,
-      "px": 137,
-      "py": 512
+      "w": 239,
+      "h": 448,
+      "px": 120,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 43,
-   "hueShare": 0.746,
+   "hueShare": 0.748,
    "colors": [
     "#483716",
-    "#586736",
+    "#586737",
     "#b7a937",
-    "#888935",
-    "#865937"
+    "#865937",
+    "#878935"
    ],
    "solid": {
     "w": 0.2,
@@ -209,16 +209,16 @@
     "ruins"
    ],
    "file": "prop/ruins/prop_ruins_ivy_curtain.webp",
-   "w": 191,
-   "h": 512,
+   "w": 167,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 191,
-      "h": 512,
-      "px": 96,
+      "w": 167,
+      "h": 448,
+      "px": 84,
       "py": 0
      }
     ]
@@ -226,10 +226,10 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 57,
-   "hueShare": 0.864,
+   "hueShare": 0.863,
    "colors": [
     "#767928",
-    "#48390b",
+    "#49390b",
     "#495629",
     "#969736",
     "#f6e6c8"
@@ -244,5 +244,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:55:00.029Z"
+ "finishedAt": "2026-12-01T05:30:25.961Z"
 }

@@ -26,24 +26,24 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_amethyst_spire.webp",
-   "w": 198,
-   "h": 512,
+   "w": 173,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 198,
-      "h": 512,
-      "px": 99,
-      "py": 512
+      "w": 173,
+      "h": 448,
+      "px": 87,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 286,
-   "hueShare": 0.699,
+   "hueShare": 0.7,
    "colors": [
     "#874998",
     "#a65bb7",
@@ -86,17 +86,17 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_cyan_crystal_pillar.webp",
-   "w": 196,
-   "h": 512,
+   "w": 172,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 196,
-      "h": 512,
-      "px": 98,
-      "py": 512
+      "w": 172,
+      "h": 448,
+      "px": 86,
+      "py": 448
      }
     ]
    },
@@ -108,8 +108,8 @@
     "#77f8f8",
     "#27c8d7",
     "#48e6ea",
-    "#1799b6",
-    "#362a1a"
+    "#1787a7",
+    "#352a1a"
    ],
    "solid": {
     "w": 0.2,
@@ -146,27 +146,27 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_crystal_tree.webp",
-   "w": 282,
-   "h": 512,
+   "w": 247,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 282,
-      "h": 512,
-      "px": 141,
-      "py": 512
+      "w": 247,
+      "h": 448,
+      "px": 124,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 336,
-   "hueShare": 0.69,
+   "hueShare": 0.691,
    "colors": [
     "#674758",
-    "#b85886",
+    "#b75886",
     "#46261a",
     "#97676a",
     "#f8a8b7"
@@ -205,30 +205,30 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_crystal_stalactites.webp",
-   "w": 288,
-   "h": 512,
+   "w": 252,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 288,
-      "h": 512,
-      "px": 144,
+      "w": 252,
+      "h": 448,
+      "px": 126,
       "py": 0
      }
     ]
    },
    "tiles": 2.5,
    "facing": "front",
-   "hue": 16,
+   "hue": 17,
    "hueShare": 0.798,
    "colors": [
     "#573738",
+    "#472717",
     "#874939",
-    "#c79688",
     "#e88736",
-    "#a77a76"
+    "#c79688"
    ],
    "roles": [
     "hanging"
@@ -240,5 +240,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:51:56.099Z"
+ "finishedAt": "2026-12-01T05:30:18.827Z"
 }

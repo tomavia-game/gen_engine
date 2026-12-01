@@ -1,0 +1,697 @@
+{
+ "job": "items_14",
+ "group": "items",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_message_bottle",
+   "kind": "item",
+   "name": "Message Bottle",
+   "tags": [
+    "message",
+    "bottle",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A message in a bottle, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_message_bottle.webp",
+   "w": 184,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.467,
+   "colors": [
+    "#7897a8",
+    "#778769",
+    "#f6d9a7",
+    "#586857",
+    "#3a2815"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_flower_pressing",
+   "kind": "item",
+   "name": "Flower Pressing",
+   "tags": [
+    "flower",
+    "pressing",
+    "item",
+    "icon",
+    "collectible",
+    "pressed",
+    "card",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A pressed flower card, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_flower_pressing.webp",
+   "w": 174,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.789,
+   "colors": [
+    "#f4d6a8",
+    "#e6b878",
+    "#895876",
+    "#593516",
+    "#89852a"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_sandwich",
+   "kind": "item",
+   "name": "Sandwich",
+   "tags": [
+    "sandwich",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A sandwich, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_sandwich.webp",
+   "w": 192,
+   "h": 156,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 156,
+      "px": 96,
+      "py": 78
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.888,
+   "colors": [
+    "#f7d698",
+    "#a75716",
+    "#572709",
+    "#eab768",
+    "#863b0a"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_puzzle_piece",
+   "kind": "item",
+   "name": "Puzzle Piece",
+   "tags": [
+    "puzzle",
+    "piece",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "carved",
+    "stone",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A carved stone puzzle piece, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_puzzle_piece.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.984,
+   "colors": [
+    "#c8a679",
+    "#6a5537",
+    "#563919",
+    "#a98659",
+    "#e5c698"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_postcard",
+   "kind": "item",
+   "name": "Postcard",
+   "tags": [
+    "postcard",
+    "item",
+    "icon",
+    "collectible",
+    "pickup",
+    "inventory",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A postcard, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_postcard.webp",
+   "w": 192,
+   "h": 164,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 164,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.7,
+   "colors": [
+    "#f4d6a8",
+    "#c8c7b8",
+    "#9bb3bb",
+    "#c9553a",
+    "#482a15"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_cog_wheel",
+   "kind": "item",
+   "name": "Cog Wheel",
+   "tags": [
+    "cog",
+    "wheel",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "toothed",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A toothed cog, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_cog_wheel.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.997,
+   "colors": [
+    "#653b18",
+    "#c68948",
+    "#875628",
+    "#e4a759",
+    "#391b07"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_moon_shard",
+   "kind": "item",
+   "name": "Moon Shard",
+   "tags": [
+    "moon",
+    "shard",
+    "item",
+    "icon",
+    "collectible",
+    "crescent",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A crescent moon shard, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_moon_shard.webp",
+   "w": 182,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 192,
+      "px": 91,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 0.204,
+   "colors": [
+    "#452a26",
+    "#e7c8a7",
+    "#876878",
+    "#b7a8b8",
+    "#7797b8"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_circuit_board",
+   "kind": "item",
+   "name": "Circuit Board",
+   "tags": [
+    "circuit",
+    "board",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "green",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A green circuit board, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_circuit_board.webp",
+   "w": 192,
+   "h": 149,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 149,
+      "px": 96,
+      "py": 75
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.37,
+   "colors": [
+    "#57774a",
+    "#374829",
+    "#2a240b",
+    "#877567",
+    "#584c44"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_egg",
+   "kind": "item",
+   "name": "Egg",
+   "tags": [
+    "egg",
+    "item",
+    "icon",
+    "collectible",
+    "painted",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A painted egg, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_egg.webp",
+   "w": 162,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 162,
+      "h": 192,
+      "px": 81,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.818,
+   "colors": [
+    "#e6ba86",
+    "#f6d6a7",
+    "#c99966",
+    "#d75936",
+    "#5a3415"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_potion_recipe",
+   "kind": "item",
+   "name": "Potion Recipe",
+   "tags": [
+    "potion",
+    "recipe",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "scroll",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A recipe scroll, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_potion_recipe.webp",
+   "w": 181,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 192,
+      "px": 91,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.995,
+   "colors": [
+    "#edc996",
+    "#d8a768",
+    "#b88a57",
+    "#593516",
+    "#976838"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_fairy_in_a_jar",
+   "kind": "item",
+   "name": "Fairy In A Jar",
+   "tags": [
+    "fairy",
+    "jar",
+    "item",
+    "icon",
+    "collectible",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A fairy glowing in a jar, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_fairy_in_a_jar.webp",
+   "w": 147,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 147,
+      "h": 192,
+      "px": 74,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.912,
+   "colors": [
+    "#887856",
+    "#fcea97",
+    "#c89748",
+    "#47270b",
+    "#e8b769"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_mysterious_box",
+   "kind": "item",
+   "name": "Mysterious Box",
+   "tags": [
+    "mysterious",
+    "box",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "question",
+    "mark",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small box with a question mark, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_mysterious_box.webp",
+   "w": 192,
+   "h": 180,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 180,
+      "px": 96,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.98,
+   "colors": [
+    "#b6573b",
+    "#884526",
+    "#582a17",
+    "#f6d7a6",
+    "#e7a747"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_fossil",
+   "kind": "item",
+   "name": "Fossil",
+   "tags": [
+    "fossil",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "ammonite",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An ammonite fossil, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_fossil.webp",
+   "w": 192,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 183,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.985,
+   "colors": [
+    "#a87746",
+    "#c89a66",
+    "#e8c697",
+    "#684727",
+    "#472b14"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_14#1",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:27.061Z"
+}

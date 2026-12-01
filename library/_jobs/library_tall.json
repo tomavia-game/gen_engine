@@ -24,17 +24,17 @@
     "library"
    ],
    "file": "prop/library/prop_library_tall_bookshelf.webp",
-   "w": 205,
-   "h": 512,
+   "w": 179,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 205,
-      "h": 512,
-      "px": 103,
-      "py": 512
+      "w": 179,
+      "h": 448,
+      "px": 90,
+      "py": 448
      }
     ]
    },
@@ -47,7 +47,7 @@
     "#c87636",
     "#a85a29",
     "#763a19",
-    "#e4964a"
+    "#e5964a"
    ],
    "solid": {
     "w": 0.2,
@@ -85,24 +85,24 @@
     "library"
    ],
    "file": "prop/library/prop_library_rolling_ladder.webp",
-   "w": 197,
-   "h": 512,
+   "w": 173,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 197,
-      "h": 512,
-      "px": 99,
-      "py": 512
+      "w": 173,
+      "h": 448,
+      "px": 87,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.95,
+   "hueShare": 0.954,
    "colors": [
     "#a75a29",
     "#472616",
@@ -146,30 +146,30 @@
     "library"
    ],
    "file": "prop/library/prop_library_globe_stand.webp",
-   "w": 239,
-   "h": 512,
+   "w": 209,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 239,
-      "h": 512,
-      "px": 120,
-      "py": 512
+      "w": 209,
+      "h": 448,
+      "px": 105,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 32,
-   "hueShare": 0.96,
+   "hueShare": 0.961,
    "colors": [
     "#b6692a",
     "#87481b",
-    "#391707",
+    "#3a1808",
     "#f4dba6",
-    "#887857"
+    "#b9b596"
    ],
    "solid": {
     "w": 0.2,
@@ -206,16 +206,16 @@
     "library"
    ],
    "file": "prop/library/prop_library_green_lamp.webp",
-   "w": 180,
-   "h": 512,
+   "w": 157,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 180,
-      "h": 512,
-      "px": 90,
+      "w": 157,
+      "h": 448,
+      "px": 79,
       "py": 0
      }
     ]
@@ -223,13 +223,13 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 33,
-   "hueShare": 0.67,
+   "hueShare": 0.671,
    "colors": [
     "#784618",
     "#48250b",
-    "#a76926",
+    "#a66925",
     "#587837",
-    "#b7b848"
+    "#b7b748"
    ],
    "roles": [
     "hanging"
@@ -241,5 +241,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:04:07.355Z"
+ "finishedAt": "2026-12-01T05:31:13.595Z"
 }

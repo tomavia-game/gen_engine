@@ -26,24 +26,24 @@
     "lab"
    ],
    "file": "prop/lab/prop_lab_whiteboard.webp",
-   "w": 473,
-   "h": 434,
+   "w": 448,
+   "h": 411,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 473,
-      "h": 434,
-      "px": 237,
-      "py": 434
+      "w": 448,
+      "h": 411,
+      "px": 224,
+      "py": 411
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 28,
-   "hueShare": 0.441,
+   "hueShare": 0.45,
    "colors": [
     "#f7e4ca",
     "#aa9687",
@@ -137,28 +137,28 @@
     "lab"
    ],
    "file": "prop/lab/prop_lab_lab_desk.webp",
-   "w": 484,
-   "h": 403,
+   "w": 448,
+   "h": 373,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 484,
-      "h": 403,
-      "px": 242,
-      "py": 403
+      "w": 448,
+      "h": 373,
+      "px": 224,
+      "py": 373
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 28,
-   "hueShare": 0.438,
+   "hueShare": 0.439,
    "colors": [
-    "#dcc3aa",
+    "#dcc3a9",
     "#6a6667",
-    "#f9e9d4",
+    "#f8e9d4",
     "#978984",
     "#35696b"
    ],
@@ -252,30 +252,30 @@
     "lab"
    ],
    "file": "prop/lab/prop_lab_water_cooler.webp",
-   "w": 204,
-   "h": 477,
+   "w": 192,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 204,
-      "h": 477,
-      "px": 102,
-      "py": 477
+      "w": 192,
+      "h": 448,
+      "px": 96,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
-   "hue": 28,
-   "hueShare": 0.493,
+   "hue": 27,
+   "hueShare": 0.498,
    "colors": [
     "#e6c9ab",
-    "#baa596",
-    "#68a8c7",
+    "#baa696",
+    "#68a7c6",
     "#98847a",
-    "#786459"
+    "#796a66"
    ],
    "roles": [
     "water"
@@ -306,30 +306,30 @@
     "lab"
    ],
    "file": "prop/lab/prop_lab_lab_sink.webp",
-   "w": 428,
-   "h": 468,
+   "w": 410,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 428,
-      "h": 468,
-      "px": 214,
-      "py": 468
+      "w": 410,
+      "h": 448,
+      "px": 205,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.236,
+   "hueShare": 0.242,
    "colors": [
-    "#a7958b",
+    "#a7958a",
     "#867b77",
-    "#c7b7a8",
-    "#564b46",
-    "#48260c"
+    "#c7b7a9",
+    "#48260b",
+    "#564b46"
    ],
    "roles": [
     "water"
@@ -341,5 +341,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:59:57.850Z"
+ "finishedAt": "2026-12-01T05:30:49.295Z"
 }

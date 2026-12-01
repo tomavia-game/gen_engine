@@ -1,0 +1,71 @@
+{
+ "job": "factory_tex_path",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_factory_path",
+   "kind": "texture",
+   "name": "Factory Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "yellow",
+    "steel",
+    "walkway",
+    "plates",
+    "faint",
+    "top view",
+    "clanking"
+   ],
+   "desc": "Seamless path texture for factory: steel walkway plates with faint yellow stripes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_factory_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.087,
+   "colors": [
+    "#75787b",
+    "#55575b",
+    "#aa9466",
+    "#989794",
+    "#bab3a9"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "factory_tex_path#0",
+    "batch": "biome:factory"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:34:21.127Z"
+}

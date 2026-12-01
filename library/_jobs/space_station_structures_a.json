@@ -28,17 +28,17 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_airlock_door.webp",
-   "w": 745,
-   "h": 768,
+   "w": 621,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 745,
-      "h": 768,
-      "px": 373,
-      "py": 768
+      "w": 621,
+      "h": 640,
+      "px": 311,
+      "py": 640
      }
     ]
    },
@@ -50,7 +50,7 @@
     "#b79988",
     "#d9b498",
     "#8a7369",
-    "#68544a",
+    "#69544a",
     "#372418"
    ],
    "solid": {
@@ -90,30 +90,30 @@
     "space_station"
    ],
    "file": "prop/space_station/prop_space_station_shuttle.webp",
-   "w": 754,
-   "h": 730,
+   "w": 640,
+   "h": 620,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 754,
-      "h": 730,
-      "px": 377,
-      "py": 730
+      "w": 640,
+      "h": 620,
+      "px": 320,
+      "py": 620
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 23,
-   "hueShare": 0.81,
+   "hueShare": 0.806,
    "colors": [
-    "#f7d6b7",
-    "#352519",
+    "#f6d6b7",
+    "#35251a",
     "#866959",
-    "#57453a",
-    "#d9b499"
+    "#57443a",
+    "#3a4656"
    ],
    "solid": {
     "w": 0.9,
@@ -130,5 +130,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:00:21.978Z"
+ "finishedAt": "2026-12-01T05:30:52.432Z"
 }

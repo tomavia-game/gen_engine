@@ -26,29 +26,29 @@
     "haunted"
    ],
    "file": "prop/haunted/prop_haunted_broken_windmill.webp",
-   "w": 578,
-   "h": 768,
+   "w": 482,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 578,
-      "h": 768,
-      "px": 289,
-      "py": 768
+      "w": 482,
+      "h": 640,
+      "px": 241,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.826,
+   "hueShare": 0.828,
    "colors": [
-    "#281509",
+    "#291509",
     "#583826",
     "#875837",
-    "#987867",
+    "#987967",
     "#d9b588"
    ],
    "solid": {
@@ -88,30 +88,30 @@
     "haunted"
    ],
    "file": "prop/haunted/prop_haunted_graveyard_chapel.webp",
-   "w": 589,
-   "h": 768,
+   "w": 490,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 589,
-      "h": 768,
-      "px": 295,
-      "py": 768
+      "w": 490,
+      "h": 640,
+      "px": 245,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 30,
-   "hueShare": 0.777,
+   "hueShare": 0.779,
    "colors": [
-    "#281609",
-    "#573827",
+    "#382618",
     "#866958",
-    "#a88569",
-    "#755b18"
+    "#594747",
+    "#584818",
+    "#a88569"
    ],
    "solid": {
     "w": 0.9,
@@ -128,5 +128,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:56:58.411Z"
+ "finishedAt": "2026-12-01T05:30:38.091Z"
 }

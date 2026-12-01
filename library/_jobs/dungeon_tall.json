@@ -26,29 +26,29 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_dungeon_pillar.webp",
-   "w": 173,
-   "h": 512,
+   "w": 152,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 173,
-      "h": 512,
-      "px": 87,
-      "py": 512
+      "w": 152,
+      "h": 448,
+      "px": 76,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 19,
-   "hueShare": 0.985,
+   "hueShare": 0.986,
    "colors": [
     "#774938",
     "#a95536",
-    "#472618",
-    "#a97556",
+    "#482618",
+    "#a87657",
     "#d68a55"
    ],
    "solid": {
@@ -87,29 +87,29 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_hanging_cage.webp",
-   "w": 208,
-   "h": 512,
+   "w": 182,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 208,
-      "h": 512,
-      "px": 104,
-      "py": 512
+      "w": 182,
+      "h": 448,
+      "px": 91,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 20,
-   "hueShare": 0.927,
+   "hueShare": 0.928,
    "colors": [
     "#2a150b",
     "#49332a",
     "#895537",
-    "#a77857",
+    "#a67857",
     "#c79569"
    ],
    "solid": {
@@ -147,30 +147,30 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_iron_maiden.webp",
-   "w": 195,
-   "h": 512,
+   "w": 171,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 195,
-      "h": 512,
-      "px": 98,
-      "py": 512
+      "w": 171,
+      "h": 448,
+      "px": 86,
+      "py": 448
      }
     ]
    },
    "tiles": 3.4,
    "facing": "front",
    "hue": 19,
-   "hueShare": 0.933,
+   "hueShare": 0.934,
    "colors": [
-    "#674738",
-    "#27150b",
-    "#976749",
+    "#674739",
+    "#28150b",
+    "#976648",
     "#452d24",
-    "#b78a66"
+    "#b68966"
    ],
    "solid": {
     "w": 0.2,
@@ -207,16 +207,16 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_hanging_chains.webp",
-   "w": 166,
-   "h": 512,
+   "w": 145,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 166,
-      "h": 512,
-      "px": 83,
+      "w": 145,
+      "h": 448,
+      "px": 73,
       "py": 0
      }
     ]
@@ -224,13 +224,13 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 20,
-   "hueShare": 0.911,
+   "hueShare": 0.918,
    "colors": [
-    "#2a150a",
-    "#674738",
+    "#2b150a",
+    "#674737",
     "#976748",
-    "#442d24",
-    "#a98467"
+    "#452d24",
+    "#b68a66"
    ],
    "roles": [
     "hanging"
@@ -242,5 +242,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:40:44.853Z"
+ "finishedAt": "2026-12-01T05:29:30.783Z"
 }

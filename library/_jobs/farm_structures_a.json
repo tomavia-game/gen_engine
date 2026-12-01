@@ -28,30 +28,30 @@
     "farm"
    ],
    "file": "prop/farm/prop_farm_red_barn.webp",
-   "w": 677,
-   "h": 768,
+   "w": 564,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 677,
-      "h": 768,
-      "px": 339,
-      "py": 768
+      "w": 564,
+      "h": 640,
+      "px": 282,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 17,
-   "hueShare": 0.945,
+   "hueShare": 0.947,
    "colors": [
     "#c8452a",
-    "#f3cca6",
+    "#f2cca6",
     "#872a1a",
-    "#b78966",
-    "#564a48"
+    "#564a48",
+    "#b78966"
    ],
    "solid": {
     "w": 0.9,
@@ -91,27 +91,27 @@
     "farm"
    ],
    "file": "prop/farm/prop_farm_grain_silo.webp",
-   "w": 415,
-   "h": 768,
+   "w": 346,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 415,
-      "h": 768,
-      "px": 208,
-      "py": 768
+      "w": 346,
+      "h": 640,
+      "px": 173,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 28,
-   "hueShare": 0.467,
+   "hueShare": 0.466,
    "colors": [
     "#b7a897",
-    "#696767",
+    "#696667",
     "#4a4646",
     "#978779",
     "#462a18"
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:05:04.240Z"
+ "finishedAt": "2026-12-01T05:31:19.966Z"
 }

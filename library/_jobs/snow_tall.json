@@ -26,17 +26,17 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_snowy_pine.webp",
-   "w": 230,
-   "h": 512,
+   "w": 201,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 230,
-      "h": 512,
-      "px": 115,
-      "py": 512
+      "w": 201,
+      "h": 448,
+      "px": 101,
+      "py": 448
      }
     ]
    },
@@ -45,11 +45,11 @@
    "hue": 30,
    "hueShare": 0.124,
    "colors": [
-    "#faf3ea",
+    "#f9f3ea",
     "#374739",
     "#a8b4ca",
     "#d9d5d6",
-    "#889ab8"
+    "#879ab8"
    ],
    "solid": {
     "w": 0.2,
@@ -87,30 +87,30 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_frosted_birch.webp",
-   "w": 219,
-   "h": 512,
+   "w": 191,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 219,
-      "h": 512,
-      "px": 110,
-      "py": 512
+      "w": 191,
+      "h": 448,
+      "px": 96,
+      "py": 448
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.391,
+   "hueShare": 0.39,
    "colors": [
-    "#988986",
+    "#988a87",
     "#f5e8d8",
     "#583419",
-    "#866a57",
-    "#a6aab7"
+    "#d9c6b7",
+    "#a7aab8"
    ],
    "solid": {
     "w": 0.2,
@@ -146,17 +146,17 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_ice_spire.webp",
-   "w": 240,
-   "h": 512,
+   "w": 210,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 240,
-      "h": 512,
-      "px": 120,
-      "py": 512
+      "w": 210,
+      "h": 448,
+      "px": 105,
+      "py": 448
      }
     ]
    },
@@ -168,7 +168,7 @@
     "#4788b8",
     "#f9f3ea",
     "#77a7c9",
-    "#97c8d8",
+    "#a7b9d4",
     "#d8d6da"
    ],
    "solid": {
@@ -205,16 +205,16 @@
     "snow"
    ],
    "file": "prop/snow/prop_snow_icicles.webp",
-   "w": 314,
-   "h": 512,
+   "w": 274,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 314,
-      "h": 512,
-      "px": 157,
+      "w": 274,
+      "h": 448,
+      "px": 137,
       "py": 0
      }
     ]
@@ -222,11 +222,11 @@
    "tiles": 2.5,
    "facing": "front",
    "hue": 209,
-   "hueShare": 0.54,
+   "hueShare": 0.539,
    "colors": [
-    "#88a8c8",
     "#f9f3eb",
-    "#b7c7d8",
+    "#88a8c8",
+    "#b7c7d9",
     "#5889b6",
     "#5a3418"
    ],
@@ -240,5 +240,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:39:07.770Z"
+ "finishedAt": "2026-12-01T05:29:21.721Z"
 }

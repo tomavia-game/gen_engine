@@ -28,30 +28,30 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_forest_shrine.webp",
-   "w": 597,
-   "h": 768,
+   "w": 498,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 597,
-      "h": 768,
-      "px": 299,
-      "py": 768
+      "w": 498,
+      "h": 640,
+      "px": 249,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 43,
-   "hueShare": 0.887,
+   "hueShare": 0.889,
    "colors": [
-    "#977658",
+    "#977659",
     "#685737",
     "#b99776",
     "#473817",
-    "#eac498"
+    "#87781a"
    ],
    "solid": {
     "w": 0.9,
@@ -91,17 +91,17 @@
     "forest"
    ],
    "file": "prop/forest/prop_forest_stone_well.webp",
-   "w": 580,
-   "h": 768,
+   "w": 483,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 580,
-      "h": 768,
-      "px": 290,
-      "py": 768
+      "w": 483,
+      "h": 640,
+      "px": 242,
+      "py": 640
      }
     ]
    },
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:39:02.682Z"
+ "finishedAt": "2026-12-01T05:29:18.948Z"
 }

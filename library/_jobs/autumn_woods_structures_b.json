@@ -30,30 +30,30 @@
     "autumn_woods"
    ],
    "file": "prop/autumn_woods/prop_autumn_woods_hunter_lodge.webp",
-   "w": 620,
-   "h": 768,
+   "w": 517,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 620,
-      "h": 768,
-      "px": 310,
-      "py": 768
+      "w": 517,
+      "h": 640,
+      "px": 259,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 16,
-   "hueShare": 0.941,
+   "hueShare": 0.942,
    "colors": [
     "#582716",
     "#974827",
     "#d84729",
     "#b86538",
-    "#290b04"
+    "#f66738"
    ],
    "solid": {
     "w": 0.9,
@@ -95,30 +95,30 @@
     "autumn_woods"
    ],
    "file": "prop/autumn_woods/prop_autumn_woods_stone_gate.webp",
-   "w": 720,
-   "h": 768,
+   "w": 600,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 720,
-      "h": 768,
-      "px": 360,
-      "py": 768
+      "w": 600,
+      "h": 640,
+      "px": 300,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 16,
-   "hueShare": 0.925,
+   "hueShare": 0.927,
    "colors": [
-    "#673928",
+    "#663928",
+    "#37160b",
     "#785647",
-    "#38160b",
     "#b78867",
-    "#b73728"
+    "#b73828"
    ],
    "solid": {
     "w": 0.9,
@@ -135,5 +135,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:48:14.432Z"
+ "finishedAt": "2026-12-01T05:30:03.883Z"
 }

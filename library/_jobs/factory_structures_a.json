@@ -29,17 +29,17 @@
     "factory"
    ],
    "file": "prop/factory/prop_factory_blast_furnace.webp",
-   "w": 586,
-   "h": 768,
+   "w": 488,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 586,
-      "h": 768,
-      "px": 293,
-      "py": 768
+      "w": 488,
+      "h": 640,
+      "px": 244,
+      "py": 640
      }
     ]
    },
@@ -52,7 +52,7 @@
     "#b88766",
     "#973a27",
     "#37190a",
-    "#f5d8b8"
+    "#f5d7b8"
    ],
    "solid": {
     "w": 0.9,
@@ -92,30 +92,30 @@
     "factory"
    ],
    "file": "prop/factory/prop_factory_conveyor_belt.webp",
-   "w": 695,
-   "h": 768,
+   "w": 579,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 695,
-      "h": 768,
-      "px": 348,
-      "py": 768
+      "w": 579,
+      "h": 640,
+      "px": 290,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 27,
-   "hueShare": 0.935,
+   "hueShare": 0.938,
    "colors": [
     "#372718",
-    "#796646",
-    "#584836",
+    "#685739",
     "#cb833a",
-    "#b74a35"
+    "#b74a35",
+    "#897447"
    ],
    "solid": {
     "w": 0.9,
@@ -132,5 +132,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:59:09.257Z"
+ "finishedAt": "2026-12-01T05:30:46.429Z"
 }

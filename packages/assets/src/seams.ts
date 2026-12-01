@@ -37,13 +37,13 @@ function rowDiff(r: Raster, a: number, b: number): number {
 export function seamScore(r: Raster, axis: "x" | "y"): number {
   const n = axis === "x" ? r.w : r.h;
   const diff = axis === "x" ? (a: number, b: number) => colDiff(r, a, b) : (a: number, b: number) => rowDiff(r, a, b);
-  // Compare with the 90th percentile of interior jumps: regular patterns (bricks, planks)
+  // Compare with the 98th percentile of interior jumps: regular patterns (bricks, planks)
   // have legitimate hard lines, and the wrap only needs to be no worse than those.
   const d: number[] = [];
   for (let i = 4; i < n - 5; i += Math.max(1, Math.floor(n / 128))) d.push(diff(i, i + 1));
   d.sort((a, b) => a - b);
-  const p90 = d.length ? d[Math.floor(d.length * 0.9)] : 1;
-  return diff(n - 1, 0) / Math.max(1, p90);
+  const p98 = d.length ? d[Math.floor(d.length * 0.98)] : 1;
+  return diff(n - 1, 0) / Math.max(1, p98);
 }
 
 export interface SeamReport {

@@ -26,30 +26,30 @@
     "cave"
    ],
    "file": "prop/cave/prop_cave_rock_arch.webp",
-   "w": 758,
-   "h": 758,
+   "w": 640,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 758,
-      "h": 758,
-      "px": 379,
-      "py": 758
+      "w": 640,
+      "h": 640,
+      "px": 320,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 23,
-   "hueShare": 0.462,
+   "hueShare": 0.459,
    "colors": [
-    "#594757",
-    "#2a2437",
+    "#584657",
+    "#372838",
     "#886967",
-    "#b78668",
-    "#38170c"
+    "#281517",
+    "#b78668"
    ],
    "solid": {
     "w": 0.9,
@@ -91,24 +91,24 @@
     "cave"
    ],
    "file": "prop/cave/prop_cave_minecart_track_end.webp",
-   "w": 735,
-   "h": 768,
+   "w": 613,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 735,
-      "h": 768,
-      "px": 368,
-      "py": 768
+      "w": 613,
+      "h": 640,
+      "px": 307,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 15,
-   "hueShare": 0.548,
+   "hueShare": 0.547,
    "colors": [
     "#251b29",
     "#674748",
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:39:48.591Z"
+ "finishedAt": "2026-12-01T05:29:27.338Z"
 }

@@ -26,30 +26,30 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_crystal_vein.webp",
-   "w": 451,
-   "h": 450,
+   "w": 448,
+   "h": 447,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 451,
-      "h": 450,
-      "px": 226,
-      "py": 450
+      "w": 448,
+      "h": 447,
+      "px": 224,
+      "py": 447
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 276,
-   "hueShare": 0.402,
+   "hueShare": 0.403,
    "colors": [
     "#584967",
-    "#786578",
-    "#d8b7a7",
+    "#786678",
+    "#d9b7a7",
     "#472615",
-    "#a78789"
+    "#a78788"
    ],
    "roles": [
     "wall"
@@ -83,17 +83,17 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_rune_panel.webp",
-   "w": 453,
-   "h": 452,
+   "w": 448,
+   "h": 447,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 453,
-      "h": 452,
-      "px": 227,
-      "py": 452
+      "w": 448,
+      "h": 447,
+      "px": 224,
+      "py": 447
      }
     ]
    },
@@ -103,10 +103,10 @@
    "hueShare": 0.487,
    "colors": [
     "#576986",
-    "#462716",
     "#484a67",
-    "#5787a5",
-    "#988788"
+    "#462716",
+    "#5687a5",
+    "#988787"
    ],
    "roles": [
     "wall"
@@ -138,17 +138,17 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_crystal_table.webp",
-   "w": 503,
-   "h": 319,
+   "w": 448,
+   "h": 284,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 503,
-      "h": 319,
-      "px": 252,
-      "py": 319
+      "w": 448,
+      "h": 284,
+      "px": 224,
+      "py": 284
      }
     ]
    },
@@ -157,11 +157,11 @@
    "hue": 255,
    "hueShare": 0.386,
    "colors": [
+    "#8877c8",
     "#492616",
-    "#8877c9",
-    "#97a7d9",
-    "#6855a8",
-    "#c798d8"
+    "#98a7d9",
+    "#c798d8",
+    "#6855a8"
    ],
    "solid": {
     "w": 0.8,
@@ -199,30 +199,30 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_throne_stone.webp",
-   "w": 428,
-   "h": 454,
+   "w": 422,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 428,
-      "h": 454,
-      "px": 214,
-      "py": 454
+      "w": 422,
+      "h": 448,
+      "px": 211,
+      "py": 448
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 295,
-   "hueShare": 0.292,
+   "hueShare": 0.293,
    "colors": [
     "#977888",
-    "#685676",
+    "#664b68",
     "#492515",
     "#e6b9a5",
-    "#b89697"
+    "#b89696"
    ],
    "solid": {
     "w": 0.8,
@@ -260,30 +260,30 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_glowing_pool_edge.webp",
-   "w": 512,
-   "h": 421,
+   "w": 448,
+   "h": 368,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 512,
-      "h": 421,
-      "px": 256,
-      "py": 421
+      "w": 448,
+      "h": 368,
+      "px": 224,
+      "py": 368
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 184,
-   "hueShare": 0.403,
+   "hueShare": 0.404,
    "colors": [
-    "#685569",
+    "#685568",
     "#472716",
-    "#c7a797",
-    "#37c8c7",
-    "#977678"
+    "#c7a798",
+    "#967678",
+    "#37c8c7"
    ],
    "roles": [
     "water"
@@ -314,28 +314,28 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_crystal_reeds.webp",
-   "w": 413,
-   "h": 470,
+   "w": 394,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 413,
-      "h": 470,
-      "px": 207,
-      "py": 470
+      "w": 394,
+      "h": 448,
+      "px": 197,
+      "py": 448
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 16,
-   "hueShare": 0.504,
+   "hueShare": 0.503,
    "colors": [
     "#562917",
     "#895996",
-    "#b778a7",
+    "#b777a7",
     "#fab678",
     "#785669"
    ],
@@ -349,5 +349,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:52:17.246Z"
+ "finishedAt": "2026-12-01T05:30:18.957Z"
 }

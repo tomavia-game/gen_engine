@@ -27,17 +27,17 @@
     "autumn_woods"
    ],
    "file": "prop/autumn_woods/prop_autumn_woods_wreath.webp",
-   "w": 470,
-   "h": 449,
+   "w": 448,
+   "h": 428,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 470,
-      "h": 449,
-      "px": 235,
-      "py": 449
+      "w": 448,
+      "h": 428,
+      "px": 224,
+      "py": 428
      }
     ]
    },
@@ -46,11 +46,11 @@
    "hue": 23,
    "hueShare": 1,
    "colors": [
-    "#582508",
-    "#ba4429",
+    "#491804",
+    "#ba4428",
     "#c97617",
-    "#874817",
-    "#e69429"
+    "#69340a",
+    "#982b18"
    ],
    "roles": [
     "wall"
@@ -86,30 +86,30 @@
     "autumn_woods"
    ],
    "file": "prop/autumn_woods/prop_autumn_woods_drying_herbs.webp",
-   "w": 466,
-   "h": 372,
+   "w": 448,
+   "h": 358,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 466,
-      "h": 372,
-      "px": 233,
-      "py": 372
+      "w": 448,
+      "h": 358,
+      "px": 224,
+      "py": 358
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 31,
-   "hueShare": 0.805,
+   "hueShare": 0.804,
    "colors": [
-    "#9a6437",
+    "#9a6436",
     "#784825",
     "#492509",
     "#696647",
-    "#c48b55"
+    "#89835b"
    ],
    "roles": [
     "wall"
@@ -143,30 +143,30 @@
     "autumn_woods"
    ],
    "file": "prop/autumn_woods/prop_autumn_woods_rocking_chair.webp",
-   "w": 420,
-   "h": 470,
+   "w": 400,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 420,
-      "h": 470,
-      "px": 210,
-      "py": 470
+      "w": 400,
+      "h": 448,
+      "px": 200,
+      "py": 448
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 23,
-   "hueShare": 0.998,
+   "hueShare": 0.997,
    "colors": [
-    "#461b08",
-    "#683718",
+    "#683617",
+    "#461b07",
     "#975829",
-    "#d67847",
-    "#e9ba85"
+    "#c86839",
+    "#e8ba85"
    ],
    "solid": {
     "w": 0.8,
@@ -204,30 +204,30 @@
     "autumn_woods"
    ],
    "file": "prop/autumn_woods/prop_autumn_woods_harvest_table.webp",
-   "w": 441,
-   "h": 454,
+   "w": 435,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 441,
-      "h": 454,
-      "px": 221,
-      "py": 454
+      "w": 435,
+      "h": 448,
+      "px": 218,
+      "py": 448
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 27,
-   "hueShare": 0.991,
+   "hueShare": 0.99,
    "colors": [
-    "#e5b987",
+    "#e4b987",
     "#683719",
-    "#a66836",
-    "#451b08",
-    "#f6d6a8"
+    "#96592b",
+    "#391707",
+    "#f5d6a8"
    ],
    "solid": {
     "w": 0.8,
@@ -266,30 +266,30 @@
     "autumn_woods"
    ],
    "file": "prop/autumn_woods/prop_autumn_woods_leafy_puddle.webp",
-   "w": 483,
-   "h": 309,
+   "w": 448,
+   "h": 287,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 483,
-      "h": 309,
-      "px": 242,
-      "py": 309
+      "w": 448,
+      "h": 287,
+      "px": 224,
+      "py": 287
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 17,
-   "hueShare": 0.485,
+   "hueShare": 0.487,
    "colors": [
-    "#898785",
+    "#7a7776",
     "#c64929",
-    "#a7a7a8",
-    "#776b67",
-    "#55463b"
+    "#989796",
+    "#b5b6b8",
+    "#54463b"
    ],
    "roles": [
     "water"
@@ -323,30 +323,30 @@
     "autumn_woods"
    ],
    "file": "prop/autumn_woods/prop_autumn_woods_creek_stones.webp",
-   "w": 495,
-   "h": 357,
+   "w": 448,
+   "h": 323,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 495,
-      "h": 357,
-      "px": 248,
-      "py": 357
+      "w": 448,
+      "h": 323,
+      "px": 224,
+      "py": 323
      }
     ]
    },
    "tiles": 1,
    "facing": "front",
    "hue": 36,
-   "hueShare": 0.955,
+   "hueShare": 0.954,
    "colors": [
     "#796448",
-    "#79661a",
+    "#796619",
+    "#584b36",
     "#a68866",
-    "#a58a26",
-    "#584b36"
+    "#c86718"
    ],
    "roles": [
     "water"
@@ -358,5 +358,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:48:15.652Z"
+ "finishedAt": "2026-12-01T05:30:03.497Z"
 }

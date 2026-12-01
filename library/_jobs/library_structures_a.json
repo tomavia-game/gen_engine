@@ -28,17 +28,17 @@
     "library"
    ],
    "file": "prop/library/prop_library_spiral_stair.webp",
-   "w": 507,
-   "h": 768,
+   "w": 422,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 507,
-      "h": 768,
-      "px": 254,
-      "py": 768
+      "w": 422,
+      "h": 640,
+      "px": 211,
+      "py": 640
      }
     ]
    },
@@ -51,7 +51,7 @@
     "#562b18",
     "#c87636",
     "#e99746",
-    "#584638"
+    "#584637"
    ],
    "solid": {
     "w": 0.9,
@@ -92,29 +92,29 @@
     "library"
    ],
    "file": "prop/library/prop_library_reading_nook.webp",
-   "w": 621,
-   "h": 768,
+   "w": 518,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 621,
-      "h": 768,
-      "px": 311,
-      "py": 768
+      "w": 518,
+      "h": 640,
+      "px": 259,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.773,
+   "hueShare": 0.774,
    "colors": [
     "#b86933",
     "#874925",
     "#b7d3e5",
-    "#492615",
+    "#562b16",
     "#f4c788"
    ],
    "solid": {
@@ -132,5 +132,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:04:57.576Z"
+ "finishedAt": "2026-12-01T05:31:14.375Z"
 }

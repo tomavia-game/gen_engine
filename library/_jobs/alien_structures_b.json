@@ -29,17 +29,17 @@
     "alien"
    ],
    "file": "prop/alien/prop_alien_black_monolith.webp",
-   "w": 518,
-   "h": 768,
+   "w": 432,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 518,
-      "h": 768,
-      "px": 259,
-      "py": 768
+      "w": 432,
+      "h": 640,
+      "px": 216,
+      "py": 640
      }
     ]
    },
@@ -93,28 +93,28 @@
     "alien"
    ],
    "file": "prop/alien/prop_alien_hive_mound.webp",
-   "w": 611,
-   "h": 768,
+   "w": 509,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 611,
-      "h": 768,
-      "px": 306,
-      "py": 768
+      "w": 509,
+      "h": 640,
+      "px": 255,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 14,
-   "hueShare": 0.749,
+   "hueShare": 0.75,
    "colors": [
     "#875757",
     "#583737",
-    "#b87767",
+    "#b87766",
     "#e8a876",
     "#874727"
    ],
@@ -133,5 +133,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T05:01:58.688Z"
+ "finishedAt": "2026-12-01T05:30:56.024Z"
 }

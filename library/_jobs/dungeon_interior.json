@@ -26,30 +26,30 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_sewer_grate.webp",
-   "w": 458,
-   "h": 473,
+   "w": 434,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 458,
-      "h": 473,
-      "px": 229,
-      "py": 473
+      "w": 434,
+      "h": 448,
+      "px": 217,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.819,
+   "hueShare": 0.813,
    "colors": [
     "#251c18",
-    "#a68769",
+    "#a68768",
     "#765a48",
-    "#483529",
-    "#d7a976"
+    "#493529",
+    "#d7aa76"
    ],
    "roles": [
     "wall"
@@ -82,30 +82,30 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_wall_shackles.webp",
-   "w": 432,
-   "h": 477,
+   "w": 406,
+   "h": 448,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 432,
-      "h": 477,
-      "px": 216,
-      "py": 477
+      "w": 406,
+      "h": 448,
+      "px": 203,
+      "py": 448
      }
     ]
    },
    "tiles": 1.5,
    "facing": "front",
    "hue": 26,
-   "hueShare": 0.979,
+   "hueShare": 0.978,
    "colors": [
     "#97785a",
-    "#594537",
+    "#594536",
     "#462918",
-    "#b9936b",
-    "#86573a"
+    "#c5986a",
+    "#85573a"
    ],
    "roles": [
     "wall"
@@ -137,17 +137,17 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_prison_cot.webp",
-   "w": 510,
-   "h": 336,
+   "w": 448,
+   "h": 295,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 510,
-      "h": 336,
-      "px": 255,
-      "py": 336
+      "w": 448,
+      "h": 295,
+      "px": 224,
+      "py": 295
      }
     ]
    },
@@ -156,11 +156,11 @@
    "hue": 18,
    "hueShare": 0.999,
    "colors": [
-    "#874738",
+    "#874737",
     "#482616",
     "#a66637",
-    "#f6dab6",
-    "#b88a66"
+    "#f5dab7",
+    "#b78a66"
    ],
    "solid": {
     "w": 0.8,
@@ -197,30 +197,30 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_jailer_table.webp",
-   "w": 477,
-   "h": 442,
+   "w": 448,
+   "h": 415,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 477,
-      "h": 442,
-      "px": 239,
-      "py": 442
+      "w": 448,
+      "h": 415,
+      "px": 224,
+      "py": 415
      }
     ]
    },
    "tiles": 1.2,
    "facing": "front",
    "hue": 25,
-   "hueShare": 0.993,
+   "hueShare": 0.992,
    "colors": [
-    "#965a35",
-    "#da9655",
-    "#472716",
-    "#673b24",
-    "#b97744"
+    "#965a34",
+    "#da9755",
+    "#482715",
+    "#673b23",
+    "#b87744"
    ],
    "solid": {
     "w": 0.8,
@@ -312,17 +312,17 @@
     "dungeon"
    ],
    "file": "prop/dungeon/prop_dungeon_dripping_puddle.webp",
-   "w": 455,
-   "h": 420,
+   "w": 448,
+   "h": 414,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 455,
-      "h": 420,
-      "px": 228,
-      "py": 420
+      "w": 448,
+      "h": 414,
+      "px": 224,
+      "py": 414
      }
     ]
    },
@@ -332,10 +332,10 @@
    "hueShare": 0.453,
    "colors": [
     "#59747a",
-    "#394548",
+    "#45565a",
     "#a88766",
-    "#78949a",
-    "#786756"
+    "#77949a",
+    "#786755"
    ],
    "roles": [
     "water"
@@ -347,5 +347,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:40:10.377Z"
+ "finishedAt": "2026-12-01T05:29:31.622Z"
 }

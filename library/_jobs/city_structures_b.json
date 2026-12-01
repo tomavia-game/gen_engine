@@ -26,24 +26,24 @@
     "city"
    ],
    "file": "prop/city/prop_city_clock_tower.webp",
-   "w": 405,
-   "h": 768,
+   "w": 337,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 405,
-      "h": 768,
-      "px": 203,
-      "py": 768
+      "w": 337,
+      "h": 640,
+      "px": 169,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 28,
-   "hueShare": 0.874,
+   "hueShare": 0.876,
    "colors": [
     "#e9b579",
     "#f9d8a7",
@@ -87,30 +87,30 @@
     "city"
    ],
    "file": "prop/city/prop_city_newsstand.webp",
-   "w": 681,
-   "h": 768,
+   "w": 567,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 681,
-      "h": 768,
-      "px": 341,
-      "py": 768
+      "w": 567,
+      "h": 640,
+      "px": 284,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 27,
-   "hueShare": 0.612,
+   "hueShare": 0.613,
    "colors": [
     "#586449",
-    "#f8d6a7",
-    "#361a0a",
+    "#f8d6a8",
+    "#371a0a",
     "#363729",
-    "#b87637"
+    "#b87636"
    ],
    "solid": {
     "w": 0.9,
@@ -127,5 +127,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:58:00.935Z"
+ "finishedAt": "2026-12-01T05:30:40.703Z"
 }

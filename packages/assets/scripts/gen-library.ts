@@ -88,7 +88,7 @@ async function main() {
 
   const redo = list("redo");
   for (const id of redo) resetJob(paths, id, true);
-  const reprocess = list("reprocess");
+  const reprocess = arg("reprocess") === "all" ? jobs.map((j) => j.id) : list("reprocess");
   for (const id of reprocess) resetJob(paths, id, false);
   if (redo.length || reprocess.length) jobs = jobs.filter((j) => redo.includes(j.id) || reprocess.includes(j.id));
 
@@ -106,9 +106,16 @@ async function main() {
   const client = new ImageClient({ ledger, cap, concurrency: Number(arg("concurrency") ?? 6), log });
   const note = arg("note");
   let ok = 0, failed = 0, stop = false;
+  // A worker pool: one job in flight per worker keeps memory bounded while processing.
+  const queue = [...run];
+  const workers = Math.max(1, Number(arg("concurrency") ?? 6));
   await Promise.all(
-    run.map(async (j) => {
-      if (stop) return;
+    Array.from({ length: workers }, async () => {
+      for (let j = queue.shift(); j && !stop; j = queue.shift()) await one(j);
+    }),
+  );
+  async function one(j: Job) {
+    {
       try {
         const r = await runJob(j, client, paths, { log, note });
         if (r) ok++;
@@ -122,8 +129,8 @@ async function main() {
           log(`${j.id}: error ${(e as Error).stack}`);
         }
       }
-    }),
-  );
+    }
+  }
   const { manifest, issues } = writeManifest(paths);
   log(`done: ${ok} ok, ${failed} failed; spent $${ledger.total.toFixed(2)}; manifest ${manifest.assets.length} assets, ${issues.length} issues`);
   for (const i of issues.slice(0, 20)) log(`  ${i.id}: ${i.problem}`);

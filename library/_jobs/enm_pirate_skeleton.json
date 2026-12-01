@@ -1,0 +1,116 @@
+{
+ "job": "enm_pirate_skeleton",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_pirate_skeleton",
+   "kind": "enemy",
+   "name": "Pirate Skeleton",
+   "tags": [
+    "pirate",
+    "skeleton",
+    "enemy",
+    "sea",
+    "walker",
+    "guard",
+    "undead",
+    "humanoid",
+    "cutlass",
+    "monster"
+   ],
+   "desc": "A sea enemy, a skeleton pirate with a cutlass; suits the walker, guard archetypes.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_pirate_skeleton.webp",
+   "w": 1439,
+   "h": 270,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 222,
+      "h": 259,
+      "px": 80,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 224,
+      "y": 18,
+      "w": 219,
+      "h": 252,
+      "px": 81,
+      "py": 252
+     },
+     {
+      "x": 445,
+      "y": 16,
+      "w": 215,
+      "h": 254,
+      "px": 81,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 662,
+      "y": 0,
+      "w": 243,
+      "h": 270,
+      "px": 122,
+      "py": 270
+     }
+    ],
+    "attack": [
+     {
+      "x": 907,
+      "y": 24,
+      "w": 294,
+      "h": 246,
+      "px": 84,
+      "py": 246
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1203,
+      "y": 16,
+      "w": 236,
+      "h": 254,
+      "px": 113,
+      "py": 254
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.68,
+   "colors": [
+    "#372517",
+    "#573926",
+    "#a54736",
+    "#795636",
+    "#d9ba86"
+   ],
+   "roles": [
+    "undead",
+    "humanoid",
+    "walker",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_pirate_skeleton#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:34.798Z"
+}

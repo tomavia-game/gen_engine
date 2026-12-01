@@ -28,30 +28,30 @@
     "haunted"
    ],
    "file": "prop/haunted/prop_haunted_haunted_house.webp",
-   "w": 609,
-   "h": 768,
+   "w": 507,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 609,
-      "h": 768,
-      "px": 305,
-      "py": 768
+      "w": 507,
+      "h": 640,
+      "px": 254,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 23,
-   "hueShare": 0.682,
+   "hueShare": 0.683,
    "colors": [
     "#28140a",
     "#483737",
-    "#775748",
-    "#977767",
-    "#c69977"
+    "#876858",
+    "#754937",
+    "#a88569"
    ],
    "solid": {
     "w": 0.9,
@@ -91,30 +91,30 @@
     "haunted"
    ],
    "file": "prop/haunted/prop_haunted_crooked_gate.webp",
-   "w": 645,
-   "h": 768,
+   "w": 537,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 645,
-      "h": 768,
-      "px": 323,
-      "py": 768
+      "w": 537,
+      "h": 640,
+      "px": 269,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 29,
-   "hueShare": 0.87,
+   "hueShare": 0.873,
    "colors": [
     "#2a1408",
-    "#594438",
+    "#594439",
     "#a88668",
     "#876a57",
-    "#967925"
+    "#977925"
    ],
    "solid": {
     "w": 0.9,
@@ -131,5 +131,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:56:55.502Z"
+ "finishedAt": "2026-12-01T05:30:38.021Z"
 }

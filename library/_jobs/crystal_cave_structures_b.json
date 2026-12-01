@@ -27,29 +27,29 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_miners_camp.webp",
-   "w": 658,
-   "h": 768,
+   "w": 549,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 658,
-      "h": 768,
-      "px": 329,
-      "py": 768
+      "w": 549,
+      "h": 640,
+      "px": 275,
+      "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 15,
-   "hueShare": 0.28,
+   "hueShare": 0.281,
    "colors": [
     "#584668",
     "#2a3a54",
     "#552a17",
-    "#396678",
+    "#396677",
     "#876987"
    ],
    "solid": {
@@ -89,17 +89,17 @@
     "crystal_cave"
    ],
    "file": "prop/crystal_cave/prop_crystal_cave_giant_geode.webp",
-   "w": 653,
-   "h": 768,
+   "w": 544,
+   "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 653,
-      "h": 768,
-      "px": 327,
-      "py": 768
+      "w": 544,
+      "h": 640,
+      "px": 272,
+      "py": 640
      }
     ]
    },
@@ -111,7 +111,7 @@
     "#674967",
     "#4a2666",
     "#886579",
-    "#d6a9c7",
+    "#d7a9c7",
     "#f7d8e8"
    ],
    "solid": {
@@ -129,5 +129,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-01T04:52:57.041Z"
+ "finishedAt": "2026-12-01T05:30:19.372Z"
 }

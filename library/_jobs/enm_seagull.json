@@ -1,0 +1,112 @@
+{
+ "job": "enm_seagull",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_seagull",
+   "kind": "enemy",
+   "name": "Seagull",
+   "tags": [
+    "seagull",
+    "enemy",
+    "sea",
+    "flyer",
+    "flying",
+    "mean",
+    "monster",
+    "storybook"
+   ],
+   "desc": "A sea enemy, a mean seagull; suits the flyer archetype.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_seagull.webp",
+   "w": 1712,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 255,
+      "h": 259,
+      "px": 122,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 257,
+      "y": 126,
+      "w": 354,
+      "h": 133,
+      "px": 150,
+      "py": 133
+     },
+     {
+      "x": 613,
+      "y": 71,
+      "w": 257,
+      "h": 188,
+      "px": 86,
+      "py": 188
+     }
+    ],
+    "tell": [
+     {
+      "x": 872,
+      "y": 20,
+      "w": 244,
+      "h": 239,
+      "px": 141,
+      "py": 239
+     }
+    ],
+    "attack": [
+     {
+      "x": 1118,
+      "y": 32,
+      "w": 284,
+      "h": 227,
+      "px": 234,
+      "py": 227
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1404,
+      "y": 57,
+      "w": 308,
+      "h": 202,
+      "px": 169,
+      "py": 202
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.685,
+   "colors": [
+    "#e6caa7",
+    "#797985",
+    "#c8a887",
+    "#f7e4c6",
+    "#472a16"
+   ],
+   "roles": [
+    "flying",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_seagull#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:33.492Z"
+}
