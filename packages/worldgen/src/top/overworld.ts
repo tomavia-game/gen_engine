@@ -103,17 +103,16 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
   /* ------------------------------------------------------------- terrain */
   const arrive = { x: Math.round(W / 2 + rng.range(-0.15, 0.15) * W), y: H - 3 };
   const mainSites = sites.filter((s) => !s.side);
-  // Meadows and ponds first, so the path cuts bridges through the ponds.
-  for (const s of mainSites) {
-    // Meadows either side of each clearing keep the map open rather than a corridor.
-    for (let k = 0; k < 2; k++) if (rng.chance(0.75)) {
-      const mx = s.x + rng.pick([-1, 1]) * rng.int(6, 12), my = s.y + rng.int(-4, 4);
-      kit.carveBlob(mx, my, rng.int(5, 9), rng.int(3, 6));
-      kit.carvePath(mx, my, s.x, s.y, 3, 0.2);
+  // Open country inside a ragged edge of woods and rock: the boundary is
+  // organic, and the interior is ground with obstacles, not a corridor.
+  const edge = noiseField(rng.fork("edge"), W, H, 9);
+  for (let y = 1; y < H - 1; y++)
+    for (let x = 1; x < W - 1; x++) {
+      const d = Math.min(x, y, W - 1 - x, H - 1 - y);
+      if (d > 3 + edge(x, y) * 5) kit.carve(x, y);
     }
-    if (rng.chance(0.3)) pond(kit, s.x + rng.pick([-1, 1]) * rng.int(8, 12), s.y + rng.int(-4, 4), rng.int(2, 4));
-  }
   kit.carveBlob(arrive.x, arrive.y - 3, 5, 3);
+  // The main road: landmark to landmark, in the path material.
   let px = arrive.x, py = arrive.y - 2;
   for (const s of mainSites) {
     kit.carveBlob(s.x, s.y, s.r, Math.max(3, s.r - 1));
@@ -122,12 +121,29 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
   }
   const end = { x: Math.round(W / 2 + rng.range(-0.2, 0.2) * W), y: 2 };
   kit.carvePath(px, py, end.x, end.y + 2, 3);
+  // A second, wandering trail here and there between clearings.
+  for (let k = 0; k + 1 < mainSites.length; k++) {
+    if (!rng.chance(0.35)) continue;
+    const a0 = mainSites[k]!, a1 = mainSites[k + 1]!;
+    const mx = Math.round((a0.x + a1.x) / 2 + rng.pick([-1, 1]) * rng.int(10, 16));
+    const my = Math.round((a0.y + a1.y) / 2);
+    if (mx < 6 || mx > W - 7) continue;
+    kit.carvePath(a0.x, a0.y, mx, my, 2, 0.5);
+    kit.carvePath(mx, my, a1.x, a1.y, 2, 0.5);
+  }
   for (const s of sites.filter((x) => x.side)) {
     kit.carveBlob(s.x, s.y, s.r + 1, s.r);
     const host = mainSites.reduce((a, m) => (Math.hypot(m.x - s.x, m.y - s.y) < Math.hypot(a.x - s.x, a.y - s.y) ? m : a), mainSites[0]!);
     kit.carvePath(host.x, host.y, s.x, s.y, 2, 0.5);
+  }
+  scatterObstacles(kit, sites, arrive, end, rng.fork("obstacles"));
+  // Side clearings are screened: woods around them, the trail the only way in.
+  for (const s of sites.filter((x) => x.side)) {
+    const host = mainSites.reduce((a, m) => (Math.hypot(m.x - s.x, m.y - s.y) < Math.hypot(a.x - s.x, a.y - s.y) ? m : a), mainSites[0]!);
+    ringWoods(kit, s);
     if (s.beats.some((m) => m.beat.beat === "secret")) hideTrail(kit, host, s);
   }
+  sealPockets(kit, arrive.x, arrive.y - 3);
 
   /* --------------------------------------------------------------- gates */
   const usedKeys = new Set<string>();
@@ -226,11 +242,111 @@ function isKey(spec: LayoutCtx["spec"], ref: string): boolean {
   return !!it && (it.kind === "key" || it.kind === "ability");
 }
 
-function pond(kit: TopKit, cx: number, cy: number, r: number) {
-  for (let y = cy - r; y <= cy + r; y++)
-    for (let x = cx - r - 1; x <= cx + r + 1; x++) {
-      if (x < 2 || y < 2 || x >= kit.w - 2 || y >= kit.h - 2) continue;
-      if (((x - cx) / (r + 1)) ** 2 + ((y - cy) / r) ** 2 <= 1 && !kit.keep.has(y * kit.w + x)) { kit.b.set(x, y, Tile.Water, 0); kit.b.setFloor(x, y, kit.floorMat); }
+/** Smooth value noise in 0..1 on a grid of `cell` tiles. */
+function noiseField(rng: { next(): number }, w: number, h: number, cell: number): (x: number, y: number) => number {
+  const gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2;
+  const g = Array.from({ length: gw * gh }, () => rng.next());
+  const at = (i: number, j: number) => g[Math.min(gh - 1, j) * gw + Math.min(gw - 1, i)]!;
+  return (x, y) => {
+    const fx = x / cell, fy = y / cell;
+    const i = Math.floor(fx), j = Math.floor(fy);
+    const tx = fx - i, ty = fy - j;
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    const a = at(i, j) + (at(i + 1, j) - at(i, j)) * sx;
+    const b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * sx;
+    return a + (b - a) * sy;
+  };
+}
+
+/**
+ * Obstacles on the open ground: tree clumps, boulders, a rocky ridge or two,
+ * fence runs beside clearings, ponds, and a stream with bridges where roads
+ * cross. Roads, clearings and the arrival stay clear.
+ */
+function scatterObstacles(kit: TopKit, sites: Site[], arrive: { x: number; y: number }, end: { x: number; y: number }, rng: TopKit["rng"]) {
+  const b = kit.b;
+  const W = kit.w, H = kit.h;
+  const guard = new Uint8Array(W * H);
+  const mark = (x: number, y: number) => { if (x >= 0 && y >= 0 && x < W && y < H) guard[y * W + x] = 1; };
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (b.floor?.[y * W + x] === kit.pathMat && b.get(x, y) === Tile.Empty) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) mark(x + dx, y + dy);
+  for (const s of sites) for (let dy = -s.r - 2; dy <= s.r + 2; dy++) for (let dx = -s.r - 3; dx <= s.r + 3; dx++) if (dx * dx + dy * dy <= (s.r + 2.5) ** 2) mark(s.x + dx, s.y + dy);
+  for (let dy = -6; dy <= 6; dy++) for (let dx = -7; dx <= 7; dx++) mark(arrive.x + dx, arrive.y + dy);
+  for (let dy = -2; dy <= 4; dy++) for (let dx = -3; dx <= 5; dx++) mark(end.x + dx, end.y + dy);
+  const open = (x: number, y: number) => b.get(x, y) === Tile.Empty && !guard[y * W + x] && x > 1 && y > 1 && x < W - 2 && y < H - 2;
+  const place = (x: number, y: number, t: number) => { if (open(x, y)) { b.set(x, y, t, t === Tile.Water ? 0 : undefined); if (t === Tile.Water) b.setFloor(x, y, kit.floorMat); } };
+  const wet = ["swamp", "beach", "jungle", "meadow", "forest", "farm", "underwater"].includes(b.biome);
+  const area = W * H;
+  // Tree clumps (or rock clumps in barren biomes): organic blobs.
+  for (let k = 0; k < area / 70; k++) {
+    const cx = rng.int(3, W - 4), cy = rng.int(3, H - 4);
+    if (!open(cx, cy)) continue;
+    const r = rng.range(1.2, 3.2);
+    for (let dy = -4; dy <= 4; dy++)
+      for (let dx = -4; dx <= 4; dx++) if (dx * dx + dy * dy * 1.3 <= r * r * rng.range(0.7, 1.2)) place(cx + dx, cy + dy, Tile.Solid);
+  }
+  // Boulders.
+  for (let k = 0; k < area / 160; k++) {
+    const x = rng.int(3, W - 4), y = rng.int(3, H - 4);
+    place(x, y, Tile.Solid);
+    if (rng.chance(0.5)) place(x + 1, y, Tile.Solid);
+  }
+  // A rocky ridge: a bent wall of cliff two thick.
+  for (let k = 0; k < Math.round(area / 2500); k++) {
+    let x = rng.int(6, W - 7), y = rng.int(6, H - 7);
+    const dir = rng.pick([[1, 0], [0, 1], [1, 1], [1, -1]]);
+    for (let s = 0; s < rng.int(6, 12); s++) {
+      place(x, y, Tile.Solid); place(x + 1, y, Tile.Solid); place(x, y + 1, Tile.Solid);
+      x += dir[0]!; y += dir[1]!;
+      if (rng.chance(0.3)) y += rng.sign();
+    }
+  }
+  // Fences along the edge of some clearings: fields and yards.
+  for (const s of sites) {
+    if (!rng.chance(0.35)) continue;
+    const fy = s.y + (rng.chance(0.5) ? s.r + 3 : -s.r - 3);
+    for (let x = s.x - s.r; x <= s.x + s.r; x++) if (rng.chance(0.9)) place(x, fy, Tile.Low);
+  }
+  // Ponds.
+  for (let k = 0; k < (wet ? 4 : 2); k++) {
+    const cx = rng.int(6, W - 7), cy = rng.int(6, H - 7);
+    if (!open(cx, cy)) continue;
+    const rx = rng.int(2, 4), ry = rng.int(2, 3);
+    for (let dy = -ry; dy <= ry; dy++) for (let dx = -rx - 1; dx <= rx + 1; dx++) if ((dx / (rx + 0.5)) ** 2 + (dy / (ry + 0.5)) ** 2 <= 1) place(cx + dx, cy + dy, Tile.Water);
+  }
+  // A stream across the map, bridged wherever a road crosses.
+  if (wet && rng.chance(0.7)) {
+    let y = rng.int(Math.floor(H * 0.3), Math.floor(H * 0.7));
+    for (let x = 2; x < W - 2; x++) {
+      if (rng.chance(0.35)) y += rng.sign();
+      y = Math.max(4, Math.min(H - 5, y));
+      for (const yy of [y, y + 1]) {
+        if (b.get(x, yy) !== Tile.Empty) continue;
+        if (b.floor?.[yy * W + x] === kit.pathMat) { b.deco("structure", x + 0.5, yy + 0.9, "back", { scale: 0.6 }); continue; }
+        const near = guard[yy * W + x];
+        if (!near) { b.set(x, yy, Tile.Water, 0); b.setFloor(x, yy, kit.floorMat); }
+      }
+    }
+  }
+}
+
+/** Woods around a side clearing, leaving its trail as the way in. */
+function ringWoods(kit: TopKit, s: Site) {
+  const b = kit.b;
+  for (let a = 0; a < Math.PI * 2; a += 0.12) {
+    const x = Math.round(s.x + Math.cos(a) * (s.r + 2.5)), y = Math.round(s.y + Math.sin(a) * (s.r + 1.8));
+    if (b.get(x, y) === Tile.Empty && b.floor?.[y * kit.w + x] !== kit.pathMat) b.set(x, y, Tile.Solid);
+  }
+}
+
+/** Walkable ground the arrival cannot reach becomes woods. */
+function sealPockets(kit: TopKit, x: number, y: number) {
+  const seen = flood(kit, x, y, () => true);
+  for (let yy = 0; yy < kit.h; yy++)
+    for (let xx = 0; xx < kit.w; xx++) {
+      const t = kit.get(xx, yy);
+      if ((t === Tile.Empty || t === Tile.Hazard) && !seen.has(yy * kit.w + xx)) kit.b.set(xx, yy, Tile.Solid);
     }
 }
 
