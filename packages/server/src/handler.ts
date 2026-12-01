@@ -1,0 +1,261 @@
+import type { GameRecord, Job } from "@gen/spec";
+import type { ApiContext, ServerDeps } from "./deps";
+import { HttpError, badRequest, conflict, notFound } from "./errors";
+import { assertAccessCode, assertBudget, recordSpend, takeIpSlot } from "./guards";
+import { LIMITS, clientIp, corsHeaders, errorResponse, json, readJson } from "./http";
+import { FAILED_MESSAGE } from "./jobs/run";
+import { initialStages } from "./jobs/stages";
+import { mimeForKey, versionKeys } from "./keys";
+import { LocalStorage } from "./storage/local";
+import { IMMUTABLE, type StoredGame, type StoredJob } from "./storage/types";
+import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
+import { parseAnswers, parseLimit, parsePrompt, parseShots } from "./validate";
+
+/** A running job that has not been updated for this long is treated as dead (worker timeout is 10 min). */
+const STALE_JOB_MS = 12 * 60_000;
+
+export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
+
+/** Public view of a stored job. The edit token is included only when the caller proved they hold it. */
+function publicJob(job: StoredJob, editToken?: string): Job {
+  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, ...rest } = job;
+  return editToken ? { ...rest, editToken } : rest;
+}
+
+function publicGame(g: StoredGame): GameRecord {
+  return {
+    id: g.id,
+    title: g.title,
+    tagline: g.tagline,
+    synopsis: g.synopsis,
+    view: g.view,
+    render: g.render,
+    version: g.version,
+    specUrl: g.specUrl,
+    assetsUrl: g.assetsUrl,
+    thumbUrl: g.thumbUrl,
+    published: g.published,
+    createdAt: g.createdAt,
+  };
+}
+
+function presentedToken(request: Request, url: URL, body?: Record<string, unknown>): string | undefined {
+  const t = body?.editToken ?? request.headers.get("x-edit-token") ?? url.searchParams.get("editToken");
+  return typeof t === "string" && t ? t : undefined;
+}
+
+function checkId(id: string): string {
+  if (!ID_RE.test(id)) throw notFound();
+  return id;
+}
+
+export function createApiHandler(deps: ServerDeps): ApiHandler {
+  const { config, storage, pipeline, launcher } = deps;
+
+  async function loadJob(id: string): Promise<StoredJob> {
+    const job = await storage.getJob(checkId(id));
+    if (!job) throw notFound("That job does not exist.");
+    return job;
+  }
+
+  async function createJob(request: Request, ctx: ApiContext | undefined): Promise<Response> {
+    const body = await readJson(request, LIMITS.json);
+    assertAccessCode(config, body.accessCode ?? request.headers.get("x-access-code"));
+    const prompt = parsePrompt(body.prompt, config.maxPromptChars);
+    await assertBudget(storage, config);
+    const ip = clientIp(config, request, ctx?.clientIp);
+    await takeIpSlot(storage, config, ip);
+
+    const t0 = Date.now();
+    const intake = await pipeline.runIntake(prompt, {
+      env: config.env,
+      cdnBase: storage.libraryBase(),
+      loadLibrary: () => storage.loadLibrary(),
+      putAsset: () => Promise.reject(new Error("putAsset is not available during intake")),
+      progress: async () => {},
+      requestShots: async () => null,
+    });
+    await recordSpend(storage, intake.cost.usd);
+    const now = Date.now();
+    const job: StoredJob = {
+      id: newId(),
+      status: intake.ok ? "questions" : "failed",
+      prompt,
+      summary: intake.summary || undefined,
+      questions: intake.ok ? intake.questions : undefined,
+      stages: initialStages(intake.ok ? "done" : "failed", now - t0),
+      pct: intake.ok ? 5 : 0,
+      reveal: {},
+      error: intake.ok ? undefined : intake.refusal || "We can't make that game. Try a different idea.",
+      cost: intake.cost,
+      createdAt: now,
+      updatedAt: now,
+      ip,
+      intake: intake.state,
+    };
+    await storage.putJob(job);
+    return json(201, { job: publicJob(job) });
+  }
+
+  async function startJob(id: string, request: Request, ctx: ApiContext | undefined): Promise<Response> {
+    const body = await readJson(request, LIMITS.json);
+    const job = await loadJob(id);
+    if (job.status !== "questions") throw conflict("This job has already started.");
+    const answers = parseAnswers(body.answers, job.questions ?? []);
+    await assertBudget(storage, config);
+
+    const editToken = newEditToken();
+    const next: StoredJob = {
+      ...job,
+      status: "running",
+      answers,
+      gameId: newId(),
+      seed: Math.floor(Math.random() * 2 ** 31),
+      editTokenHash: hashToken(editToken),
+      pct: Math.max(job.pct, 5),
+      updatedAt: Date.now(),
+    };
+    // Conditional write: only one caller can move the job out of "questions" and receive the token.
+    if (!(await storage.putJob(next, { ifStatus: "questions" }))) throw conflict("This job has already started.");
+    try {
+      await launcher.launch(next.id, ctx);
+    } catch (err) {
+      console.error(`[gen/server] could not launch job ${next.id}`, err);
+      const failed: StoredJob = { ...next, status: "failed", error: FAILED_MESSAGE, updatedAt: Date.now() };
+      await storage.putJob(failed);
+      return json(200, { job: publicJob(failed, editToken) });
+    }
+    return json(200, { job: publicJob(next, editToken) });
+  }
+
+  async function getJob(id: string, request: Request, url: URL): Promise<Response> {
+    let job = await loadJob(id);
+    if ((job.status === "running" || job.status === "needs_shots") && Date.now() - job.updatedAt > STALE_JOB_MS) {
+      job = { ...job, status: "failed", error: FAILED_MESSAGE, updatedAt: Date.now() };
+      await storage.putJob(job);
+    }
+    const token = presentedToken(request, url);
+    return json(200, { job: publicJob(job, token && tokenMatches(token, job.editTokenHash) ? token : undefined) });
+  }
+
+  async function postShots(id: string, request: Request): Promise<Response> {
+    const body = await readJson(request, LIMITS.shots);
+    const job = await loadJob(id);
+    if (job.status !== "needs_shots") throw conflict("This job is not waiting for screenshots.");
+    const shots = parseShots(body.shots);
+    await storage.putShots(job.id, shots);
+    return json(200, { job: publicJob(job) });
+  }
+
+  async function getGame(id: string): Promise<Response> {
+    const game = await storage.getGame(checkId(id));
+    if (!game) throw notFound("That game does not exist.");
+    return json(200, { game: publicGame(game) });
+  }
+
+  async function listGames(url: URL): Promise<Response> {
+    const limit = parseLimit(url.searchParams.get("limit"));
+    const games = await storage.listPublishedGames(limit);
+    return json(200, { games: games.map(publicGame) });
+  }
+
+  async function publishGame(id: string, request: Request, url: URL): Promise<Response> {
+    const body = await readJson(request, LIMITS.json);
+    const game = await storage.getGame(checkId(id));
+    if (!game) throw notFound("That game does not exist.");
+    const token = presentedToken(request, url, body);
+    if (!token) throw new HttpError(401, "unauthorized", "Publishing needs the edit token.");
+    if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
+
+    const version = game.version + 1;
+    const keys = versionKeys(game.id, version);
+    const opts = { contentType: "application/json", cacheControl: IMMUTABLE };
+    await storage.copyFile(game.draftKey, keys.bundle, opts);
+    await storage.copyFile(game.draftAssetsKey, keys.assets, opts);
+    const published: StoredGame = {
+      ...game,
+      version,
+      specUrl: storage.publicUrl(keys.bundle),
+      assetsUrl: storage.publicUrl(keys.assets),
+      published: true,
+      publishedAt: Date.now(),
+    };
+    await storage.putGame(published);
+    return json(200, { game: publicGame(published) });
+  }
+
+  async function serveFile(path: string, request: Request): Promise<Response> {
+    if (!(storage instanceof LocalStorage)) throw notFound();
+    const decoded = decodeURIComponent(path);
+    const bytes = await storage.readPublic(decoded);
+    if (!bytes) throw notFound();
+    const immutable = !decoded.startsWith("lib/manifest.json");
+    return new Response(request.method === "HEAD" ? null : bytes.slice(), {
+      status: 200,
+      headers: {
+        "content-type": mimeForKey(decoded),
+        "cache-control": immutable ? "public, max-age=3600" : "no-cache",
+        "access-control-allow-origin": "*",
+        "cross-origin-resource-policy": "cross-origin",
+      },
+    });
+  }
+
+  async function route(request: Request, url: URL, ctx: ApiContext | undefined): Promise<Response> {
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    const m = request.method.toUpperCase();
+    const parts = path.split("/").filter(Boolean); // ["api", ...]
+    if (parts[0] !== "api") throw notFound();
+    const [, resource, id, action] = parts;
+
+    const allow = (...methods: string[]) => {
+      if (!methods.includes(m)) throw new HttpError(405, "method_not_allowed", `Use ${methods.join(" or ")}.`);
+    };
+
+    if (resource === "health" && parts.length === 2) {
+      allow("GET");
+      return json(200, { ok: true, storage: storage.kind, pipeline: pipeline.name });
+    }
+    if (resource === "files" && parts.length > 2) {
+      allow("GET", "HEAD");
+      return serveFile(parts.slice(2).join("/"), request);
+    }
+    // [method, handler] per route shape; "answers" is the plan's older name for "start".
+    const routes: Record<string, [string, () => Promise<Response>] | undefined> = {
+      "jobs/": ["POST", () => createJob(request, ctx)],
+      "jobs/:id": ["GET", () => getJob(id, request, url)],
+      "jobs/:id/start": ["POST", () => startJob(id, request, ctx)],
+      "jobs/:id/answers": ["POST", () => startJob(id, request, ctx)],
+      "jobs/:id/shots": ["POST", () => postShots(id, request)],
+      "games/": ["GET", () => listGames(url)],
+      "games/:id": ["GET", () => getGame(id)],
+      "games/:id/publish": ["POST", () => publishGame(id, request, url)],
+    };
+    if (parts.length > 4) throw notFound();
+    const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${action}` : ""}`;
+    const found = routes[shape];
+    if (!found) throw notFound();
+    allow(found[0]);
+    return found[1]();
+  }
+
+  return async function handle(request, ctx) {
+    const cors = corsHeaders(config, request);
+    if (request.method.toUpperCase() === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    let url: URL;
+    try {
+      url = new URL(request.url);
+    } catch {
+      return errorResponse(badRequest("Bad URL."), cors);
+    }
+    try {
+      const res = await route(request, url, ctx);
+      for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+      return res;
+    } catch (err) {
+      if (err instanceof HttpError) return errorResponse(err, cors);
+      console.error(`[gen/server] ${request.method} ${url.pathname} failed`, err);
+      return errorResponse(new HttpError(500, "internal", "Something went wrong on our side. Please try again."), cors);
+    }
+  };
+}
