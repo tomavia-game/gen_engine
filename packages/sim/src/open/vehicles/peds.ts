@@ -203,6 +203,8 @@ function pickNext(g: Game, net: RoadNet, ed: { i: number }, node: number): numbe
 /** Step aside when a vehicle will reach them within AMBIENT.dodgeWarn seconds. */
 function dodgeCheck(g: Game, e: Entity): void {
   if (e.ai.dcd > 0 || e.ai.st === "dodge") return;
+  // Every other tick per pedestrian: the warning (AMBIENT.dodgeWarn) is many ticks long.
+  if (((g.d.state.tick + e.id) & 1) !== 0) return;
   const R = 8;
   const near = g.spatial.query(e.x - R, e.y - R, e.x + R, e.y + R, g.q3);
   for (const v of near) {

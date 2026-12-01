@@ -96,6 +96,13 @@ export function updateAiVehicle(g: Game, v: Entity): void {
   let inp: DriveInput = NO_DRIVE;
   let topMul = 1;
   if (v.armedT > 0) v.armedT -= g.dt;
+  // A parked vehicle at rest stays put: steering with no input and moving by zero change
+  // nothing, so skip them (most live vehicles in a city are parked).
+  if (v.ai.drv !== "ai" && (v.ai.wreckT ?? -1) < 0 && v.vx === 0 && v.vy === 0 && !v.ai.spd) {
+    v.hits = 0;
+    v.anim = "idle";
+    return;
+  }
   if (v.ai.drv === "ai" && (v.ai.wreckT ?? -1) < 0) {
     const c = orders(v);
     switch (c.m) {
