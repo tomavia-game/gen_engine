@@ -350,7 +350,18 @@ dialogue must end first, declined givers and the places the player stands at.
   objective's target (a tour of the targets for destroy, the checkpoints for a
   race) at the top speed of the fastest vehicle the stage provides or the player
   has, else walking. Fail conditions (`fails.ts`, `MISSION_FAIL_IMPLS`) are
-  checked every playing tick; a respawn (`core(g).respawns` changed) fails a
+  checked every playing tick, and fail the stage only once they have been false
+  during it ("armed", in the stage counters): one already true when the stage
+  begins (a chase target out of reach, stars already held, starting outside the
+  area, an ally already down) would otherwise fail it on its first tick and on
+  every retry. `target_escapes` arms only while a live target is within
+  `MISSION.chaseEscape`; begin actions running again (a retry, or back in their
+  area) re-arm everything. A chased vehicle holds where it was spawned until the
+  player comes within `MISSION.chaseStart`, then drives for its destination at
+  most `MISSION.chaseShare` of the top speed of the player's vehicle (on foot,
+  of the fastest common traffic car); in another area it is out of sight, never
+  caught. An item a pending stage will place at a landmark elsewhere is a guide
+  item source ("Go to Patch Garage for the Pay Tin"). A respawn (`core(g).respawns` changed) fails a
   timed or escort stage. Failing sets mode `failed`, `state.open.failed`, emits
   `mission` failed and signals `mission_failed`. `retry` removes the stage's
   tagged entities, puts the player back where the stage began (area transition

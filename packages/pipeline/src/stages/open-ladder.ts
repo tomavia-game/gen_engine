@@ -1,0 +1,252 @@
+/**
+ * The repair ladder for open worlds (docs/OPENWORLD.md, "Risks and what to cut";
+ * docs/PIPELINE.md). The regional ladder trims, opens gates, rewrites layouts and in
+ * the end cuts a game to its spine; none of that helps a mission the bot cannot finish,
+ * and the spine of an open world is its districts and story chain. So for open worlds:
+ *
+ * - A game passes only when every story mission and the finale were played and won on
+ *   the final spec, with no blocking error (`openVerdict`). No playtests is never a pass.
+ * - Each step acts on what failed, per mission, cheapest first:
+ *   1. another world seed (a mission stuck on the generated world's shape);
+ *   2. soften the failing stage: no timer, no fail conditions;
+ *   3. a simpler objective that keeps the fantasy (a chase, race or escort becomes a
+ *      drive to its destination, an escape stage is dropped, counts are halved, a
+ *      boss is softened);
+ *   4. a side mission or activity that still fails is cut;
+ *   5. a story mission from the middle of the chain that still fails is cut and the
+ *      chain reconnected around it.
+ *   The home district, the districts and the finale are never cut.
+ * The steps are pure functions of the spec and the report (tested in open-ladder.test.ts).
+ */
+import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
+import { parseSpec } from "@gen/spec";
+import { pruneDangling } from "../compile/prune";
+import { blocking } from "./fixes";
+
+const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
+
+/** The missions a shipped open world must have been seen to finish: story missions and the finale. */
+export function requiredMissions(spec: GameSpec): Quest[] {
+  return spec.quests.filter((q) => q.mission && (q.mission.kind === "story" || q.mission.kind === "finale"));
+}
+
+/** Missions the playtests finished (a row per mission run; questsDone names the mission). */
+export function provenMissions(playtests: readonly PlaytestResult[]): Set<string> {
+  const out = new Set<string>();
+  for (const p of playtests) if (p.outcome === "won") for (const q of p.questsDone) out.add(q);
+  return out;
+}
+
+/** Whether an open world may ship: no blocking error and every story mission and the finale won by the bot. */
+export function openVerdict(spec: GameSpec, report: VerifyReport): { pass: boolean; played: boolean; unproven: string[] } {
+  const proven = provenMissions(report.playtests);
+  const required = requiredMissions(spec);
+  const unproven = required.filter((q) => !proven.has(q.id)).map((q) => q.id);
+  const played = report.playtests.length > 0;
+  return { pass: !blocking(report).length && required.length > 0 && !unproven.length, played, unproven };
+}
+
+/** A failing mission named by a playtest issue: the quest, and the stage when the issue says. */
+export interface MissionFault {
+  quest: string;
+  stage: number;
+  /** The boss the run lost to, when it did. */
+  boss: string;
+  code: string;
+}
+
+/** Missions the open playtest issues blame (codes playtest.open_mission_*; a lost boss fight names its mission in the message). */
+export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFault[] {
+  const out: MissionFault[] = [];
+  for (const i of blocking(report).concat(report.issues.filter((x) => x.severity === "warn" && x.code.startsWith("playtest.open_mission")))) {
+    if (!i.code.startsWith("playtest.open_mission")) continue;
+    let quest = "";
+    let stage = -1;
+    let boss = "";
+    const m = /^quests\[(\d+)\](?:\.stages\[(\d+)\])?/.exec(i.path);
+    if (m) {
+      quest = spec.quests[Number(m[1])]?.id ?? "";
+      stage = m[2] !== undefined ? Number(m[2]) : -1;
+    }
+    const b = /^bosses\[(\d+)\]/.exec(i.path);
+    if (b) boss = spec.bosses[Number(b[1])]?.id ?? "";
+    if (!quest) quest = /\(([a-z0-9_]+), (?:story|side|activity|finale), seed/.exec(i.message)?.[1] ?? "";
+    if (stage < 0 && quest) {
+      const q = spec.quests.find((x) => x.id === quest);
+      const sm = new RegExp(`${quest} stage (\\d+)`).exec(i.message);
+      stage = sm ? Number(sm[1]) - 1 : q && boss ? q.stages.findIndex((s) => s.objective.type === "defeat" && s.objective.ref === boss) : -1;
+    }
+    if (quest && !out.some((f) => f.quest === quest)) out.push({ quest, stage, boss, code: i.code });
+  }
+  return out;
+}
+
+export interface OpenStep {
+  spec: GameSpec;
+  changes: string[];
+  /** The step's kind, for the ladder's record. */
+  kind: "soften" | "simplify" | "boss" | "cut_side" | "cut_story" | "none";
+}
+
+const finish = (s: GameSpec): GameSpec => {
+  pruneDangling(s, () => {});
+  return parseSpec(s);
+};
+
+/** Is a landmark or region id somewhere in an open district (route objectives must end there)? */
+function inOpen(spec: GameSpec, id: string): boolean {
+  if (!id) return false;
+  const r = spec.regions.find((x) => x.id === id || x.landmarks.some((l) => l.id === id));
+  return !!r && r.layout === "top_open";
+}
+
+/** Step 2: the stage without its timer and fail conditions. */
+function soften(st: QuestStage): string | null {
+  if (!st.timer && !(st.fail ?? []).length) return null;
+  delete st.timer;
+  st.fail = [];
+  return "no timer and no fail conditions";
+}
+
+/** Step 3: a simpler objective that keeps the stage's fantasy, or null when there is none. */
+function simplify(spec: GameSpec, q: Quest, k: number): string | null {
+  const st = q.stages[k]!;
+  const o = st.objective;
+  switch (o.type) {
+    case "chase":
+    case "race":
+    case "escort":
+    case "steal": {
+      const to = inOpen(spec, o.to) ? o.to : "";
+      if (!to) break;
+      const was = o.type;
+      Object.assign(o, { type: "drive", ref: "", to, n: 1 });
+      st.fail = [];
+      delete st.timer;
+      st.begin = (st.begin ?? []).filter((a) => a.do === "give_vehicle");
+      return `${was} became a drive to ${to}`;
+    }
+    case "escape":
+      if (q.stages.length > 1) {
+        q.stages.splice(k, 1);
+        return "escape stage dropped";
+      }
+      break;
+    case "gather":
+    case "craft":
+    case "build":
+    case "destroy":
+    case "collect":
+      if (o.n > 1) {
+        const n = Math.max(1, Math.floor(o.n / 2));
+        const was = o.n;
+        o.n = n;
+        return `${o.type} ${o.ref} ${was} -> ${n}`;
+      }
+      break;
+    case "defeat":
+      if (spec.bosses.some((b) => b.id === o.ref)) {
+        const b = spec.bosses.find((x) => x.id === o.ref)!;
+        if (b.toughness > 1 || b.phases.some((p) => p.attacks.some((a) => a.power > 1))) {
+          if (b.toughness > 1) b.toughness--;
+          for (const p of b.phases) for (const a of p.attacks) a.power = Math.max(1, a.power - 1);
+          return `boss ${b.id} softened (toughness ${b.toughness}, attacks one tier weaker)`;
+        }
+      }
+      break;
+    default:
+      break;
+  }
+  // Nothing simpler of the same kind: a stage whose result nothing later needs is dropped (the mission keeps
+  // its other stages). Collect, deliver and talk stay: later stages and the story hang on them.
+  if (q.stages.length > 1 && DROPPABLE.has(o.type) && !(PRODUCES.has(o.type) && usedLater(spec, o.ref))) {
+    q.stages.splice(k, 1);
+    return `${o.type} stage dropped`;
+  }
+  return null;
+}
+
+/** Objectives whose result is an item the player keeps: dropped only when nothing else asks for that item. */
+const PRODUCES = new Set(["gather", "craft"]);
+
+/** Is an item asked for by a gate, a door, a recipe or any stage? */
+function usedLater(spec: GameSpec, item: string): boolean {
+  const gates = [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)];
+  if (gates.some((g) => g && g.ref === item)) return true;
+  if ((spec.recipes ?? []).some((r) => r.inputs.some((i) => i.item === item))) return true;
+  return spec.quests.some((q) => q.stages.some((st) => st.objective.type !== "gather" && st.objective.type !== "craft" && st.objective.ref === item));
+}
+
+const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal"]);
+
+/** Step 5: cut a story mission from the chain; the missions that required it require what it required. */
+function cutStory(spec: GameSpec, q: Quest): void {
+  const req = q.mission!.requires.filter((g) => g.kind === "quest");
+  for (const other of spec.quests) {
+    if (!other.mission) continue;
+    const had = other.mission.requires.some((g) => g.kind === "quest" && g.ref === q.id);
+    if (!had) continue;
+    other.mission.requires = [...other.mission.requires.filter((g) => !(g.kind === "quest" && g.ref === q.id)), ...req.filter((g) => !other.mission!.requires.some((x) => x.ref === g.ref))];
+  }
+  spec.quests = spec.quests.filter((x) => x.id !== q.id);
+}
+
+/**
+ * The next step for the failing missions of a report. `tried` counts, per mission, the
+ * steps already taken (so each step escalates). Returns kind "none" when nothing is left.
+ */
+export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string, number>): OpenStep {
+  const s = clone(spec);
+  const changes: string[] = [];
+  let kind: OpenStep["kind"] = "none";
+  const set = (k: OpenStep["kind"]) => {
+    const order = ["none", "soften", "simplify", "boss", "cut_side", "cut_story"];
+    if (order.indexOf(k) > order.indexOf(kind)) kind = k;
+  };
+  const faults = missionFaults(s, report);
+  // A story mission the plan never reached (the static solver gave no plan, or the budget ran out) has no fault row:
+  // unproven missions with no run are left to the seed and model rungs.
+  for (const f of faults) {
+    const q = s.quests.find((x) => x.id === f.quest);
+    if (!q?.mission) continue;
+    const level = tried.get(q.id) ?? 0;
+    const kindM = q.mission.kind;
+    const k = f.stage >= 0 && f.stage < q.stages.length ? f.stage : Math.max(0, q.stages.findIndex((x) => x.timer || (x.fail ?? []).length));
+    const st = q.stages[k];
+    let done = "";
+    // Escalate: soften, then simplify (twice at most), then cut what may be cut.
+    if (level <= 0 && st) {
+      const r = soften(st);
+      if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set("soften");
+    }
+    if (!done && level <= 2 && st) {
+      const r = simplify(s, q, k);
+      if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set(st.objective.type === "defeat" ? "boss" : "simplify");
+    }
+    if (!done && (kindM === "side" || kindM === "activity")) {
+      s.quests = s.quests.filter((x) => x.id !== q.id);
+      done = `side ${kindM === "activity" ? "activity" : "mission"} ${q.id} cut`;
+      set("cut_side");
+    }
+    if (!done && kindM === "story") {
+      const story = s.quests.filter((x) => x.mission?.kind === "story");
+      // Never the first mission (it starts the chain from the home district) and never the finale.
+      if (story.length > 1 && story[0]!.id !== q.id) {
+        cutStory(s, q);
+        done = `story mission ${q.id} cut; the chain goes around it`;
+        set("cut_story");
+      }
+    }
+    if (done) {
+      changes.push(done);
+      tried.set(q.id, level + 1);
+    } else tried.set(q.id, level + 1);
+  }
+  if (!changes.length) return { spec, changes, kind: "none" };
+  return { spec: finish(s), changes, kind };
+}
+
+/** Issues saying a playtest got stuck on the world's shape (a seed may help). */
+export function stuckOnWorld(report: VerifyReport): boolean {
+  return blocking(report).some((i: Issue) => /^playtest\.open_mission_(stuck|timeout)$/.test(i.code));
+}

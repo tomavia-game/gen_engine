@@ -12,7 +12,7 @@ import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { core } from "../core";
 import type { OpenSystem } from "../systems";
-import { applyPrimary, arsenalView, selectWeapon, tickArsenal, wheel } from "./arsenal";
+import { addToWheel, applyPrimary, arsenalView, hasArsenal, selectWeapon, tickArsenal, wheel } from "./arsenal";
 import { crime, migrateCrime } from "./data";
 import { dropMoney, moneySeen, money, settleMoney } from "./economy";
 import { changeRep, classify, faction, factionOf, FACTION_KINDS_IMPL, lawFaction, provoke, setRep } from "./factions";
@@ -175,6 +175,12 @@ export const crimeSystem: OpenSystem = {
     if (inj.items) {
       // Injected inventories are the new truth: no money event for them.
       crime(g).money = money(g);
+      // Weapon items held join the wheel as if picked up (a playtest's injected start holds
+      // the guns a playthrough would have bought or been given).
+      if (hasArsenal(g)) {
+        const inv = g.d.state.player.inventory;
+        for (const it of g.spec.items) if (it.kind === "weapon" && it.ref && (inv[it.id] ?? 0) > 0 && !wheel(g).includes(it.ref)) addToWheel(g, it.ref);
+      }
       applyPrimary(g);
     }
   },

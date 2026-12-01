@@ -103,14 +103,114 @@ export function nearestBlock(g: Game, ids: ReadonlySet<string>, x: number, y: nu
   return { x: (best % a.w) + 0.5, y: Math.floor(best / a.w) + 0.5, block: table[edits.get(best) ?? layer[best]!] ?? "" };
 }
 
-/** Has any tile of this block been mined in the current area (a seal broken)? */
-function blockMined(g: Game, id: string): boolean {
+/** Original tiles of each seal wall (8-connected groups of one seal block), per area and block index. */
+const WALLS = new WeakMap<object, Map<number, number[][]>>();
+
+function sealWalls(g: Game, idx: number): number[][] {
+  const a = g.area;
+  const layer = a.open!.block;
+  let byBlock = WALLS.get(a);
+  if (!byBlock) WALLS.set(a, (byBlock = new Map()));
+  let walls = byBlock.get(idx);
+  if (walls) return walls;
+  walls = [];
+  const seen = new Uint8Array(layer.length);
+  for (let c = 0; c < layer.length; c++) {
+    if (layer[c] !== idx || seen[c]) continue;
+    const wall: number[] = [];
+    const stack = [c];
+    seen[c] = 1;
+    while (stack.length) {
+      const k = stack.pop()!;
+      wall.push(k);
+      const kx = k % a.w;
+      const ky = Math.floor(k / a.w);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = kx + dx;
+        const ny = ky + dy;
+        if (nx < 0 || ny < 0 || nx >= a.w || ny >= a.h) continue;
+        const n = ny * a.w + nx;
+        if (!seen[n] && layer[n] === idx) (seen[n] = 1), stack.push(n);
+      }
+    }
+    walls.push(wall);
+  }
+  byBlock.set(idx, walls);
+  return walls;
+}
+
+/**
+ * Is a seal wall of this block broken through (in the current area)? A wall several
+ * blocks thick is through when the ground on its two sides is joined by mined cells,
+ * not when its first block is gone: the walkable tiles touching the wall fall into two
+ * or more groups in the untouched world (the sides), and the wall is through when two
+ * groups meet over the live tiles, inside a window around the wall.
+ */
+function sealThrough(g: Game, id: string): boolean {
   const a = g.area;
   const layer = a.open?.block;
   if (!layer) return false;
   const idx = blockIds(g).indexOf(id);
   if (idx <= 0) return false;
-  for (const [c, b] of editsByCell(g)) if (layer[c] === idx && b !== idx) return true;
+  const edits = editsByCell(g);
+  const now = (c: number) => edits.get(c) ?? layer[c]!;
+  for (const wall of sealWalls(g, idx)) {
+    if (!wall.some((c) => now(c) !== idx)) continue;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const c of wall) {
+      const x = c % a.w;
+      const y = Math.floor(c / a.w);
+      x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y);
+    }
+    x0 = Math.max(0, x0 - 3), y0 = Math.max(0, y0 - 3), x1 = Math.min(a.w - 1, x1 + 3), y1 = Math.min(a.h - 1, y1 + 3);
+    const inWin = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    const wallSet = new Set(wall);
+    // Ground is open tiles and tiles of other blocks (trees, rock and plants can be cleared): only the
+    // wall's own cells change between the untouched world and now, so the test is about the wall.
+    const ground = (c: number) => a.tiles[c] === 0 || (layer[c] !== 0 && layer[c] !== idx);
+    const before = (c: number) => !wallSet.has(c) && ground(c);
+    const after = (c: number) => (wallSet.has(c) ? now(c) !== idx : ground(c));
+    const label = (walk: (c: number) => boolean): Map<number, number> => {
+      const out = new Map<number, number>();
+      let n = 0;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const c = y * a.w + x;
+        if (out.has(c) || !walk(c)) continue;
+        const stack = [c];
+        out.set(c, n);
+        while (stack.length) {
+          const k = stack.pop()!;
+          const kx = k % a.w;
+          const ky = Math.floor(k / a.w);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+            const nx = kx + dx;
+            const ny = ky + dy;
+            const m = ny * a.w + nx;
+            if (inWin(nx, ny) && !out.has(m) && walk(m)) out.set(m, n), stack.push(m);
+          }
+        }
+        n++;
+      }
+      return out;
+    };
+    const sides = label(before);
+    // Ground touching the wall, by side.
+    const touch = new Map<number, number>();
+    for (const c of wall) {
+      const x = c % a.w;
+      const y = Math.floor(c / a.w);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const m = (y + dy) * a.w + x + dx;
+        const s = sides.get(m);
+        if (s !== undefined && !touch.has(s)) touch.set(s, m);
+      }
+    }
+    if (touch.size < 2) return true;
+    const live = label(after);
+    const groups = new Set<number>();
+    for (const m of touch.values()) groups.add(live.get(m) ?? -2 - m);
+    if (groups.size < touch.size) return true;
+  }
   return false;
 }
 
@@ -373,7 +473,7 @@ function crossingOpen(g: Game, gate: GateSpec | undefined, to: string): boolean 
   if (crossed(g, to)) return true;
   if (gate.kind === "tool") {
     const seal = sealOf(g.spec, gate);
-    return !!seal && blockMined(g, seal.id);
+    return !!seal && sealThrough(g, seal.id);
   }
   if (gate.kind === "vehicle") return false;
   if (gate.kind === "rep" && !GATE_IMPLS.rep) return (g.d.state.open?.rep[gate.ref] ?? -Infinity) >= gate.n;

@@ -24,6 +24,8 @@ import { crossingNote } from "./explain";
 import { Survival } from "./survival";
 import { planDodge } from "../dodge";
 import { bestWeapon, type Purchase } from "./arms";
+import { Chaser } from "./chase";
+import type { FightSample } from "../balance";
 
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
 const MAX_DODGES = 250;
@@ -42,6 +44,16 @@ export interface OpenBotOptions {
   maxBossDeaths?: number;
 }
 
+/** A boss fight as the open-world bot met it in a mission run. */
+export interface BossStart {
+  ref: string;
+  quest: string;
+  /** Sim.save() as the boss appeared. */
+  save: string;
+  /** The first attempt (null when the run ended mid-fight). */
+  first: FightSample | null;
+}
+
 /** What to do next, with a label for reports ("m1_wheels stage 1: ..."). */
 export type Director = (bot: OpenBot) => { goal: Goal; label: string };
 
@@ -51,6 +63,7 @@ export class OpenBot {
   readonly opts: Required<OpenBotOptions>;
   readonly log: string[] = [];
   readonly driver: Driver;
+  readonly chaser: Chaser;
   /** Gathering, crafting and building knowledge (games with blocks). */
   readonly survival: Survival | null;
   /** Events of the last committed step. */
@@ -88,8 +101,17 @@ export class OpenBot {
   private armT = -999;
   /** Boss fights lost: deaths and the lowest boss health reached (percent). */
   readonly bossFights: Record<string, { deaths: number; bestLeft: number }> = {};
+  /**
+   * Each boss fight's start (the sim saved as the boss appeared) and how the first
+   * attempt went: open-world auto-balance measures from here (open/balance.ts).
+   */
+  readonly bossStarts: BossStart[] = [];
+  private bossT0 = 0;
+  private bossDmg0 = 0;
   private dodgePlans = 0;
   private nextDodge = 0;
+  /** The seal tile the guide last pointed at (see play()). */
+  private lastSeal: { area: string; x: number; y: number } | null = null;
   /** The last reason travel failed (for stuck reports). */
   failNote = "";
 
@@ -122,6 +144,7 @@ export class OpenBot {
     };
     this.body = new Bot(this.sim, spec, { seed: opts.seed, skill: "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9 });
     this.driver = new Driver(this);
+    this.chaser = new Chaser(this);
     this.survival = (spec.blocks?.length ?? 0) > 0 ? new Survival(this) : null;
   }
 
@@ -213,16 +236,35 @@ export class OpenBot {
             f.deaths++;
             f.bestLeft = Math.min(f.bestLeft, left);
             this.say(`player died fighting ${b.ref} (boss at ${left}%, phase ${b.phase})`);
+            const rec = this.bossStarts.find((x) => x.ref === b.ref);
+            if (rec && !rec.first) rec.first = this.fightSample(false, left);
           } else this.say("player died");
         }
         else this.dirty = true;
         break;
-      case "boss":
+      case "boss": {
         if (e.state !== "intro") this.progress();
+        const st = this.real.state;
+        if (e.state === "intro" && !this.bossStarts.some((b) => b.ref === e.ref)) {
+          this.bossT0 = st.tick;
+          this.bossDmg0 = st.stats.damageTaken;
+          this.bossStarts.push({ ref: e.ref, quest: this.quest, save: this.real.save(), first: null });
+        }
+        const rec = this.bossStarts.find((b) => b.ref === e.ref);
+        if (e.state === "defeated" && rec && !rec.first) rec.first = this.fightSample(true, 0);
         break;
+      }
       default:
         break;
     }
+  }
+
+  /** The quest this bot plays (set by the orchestrator; names a boss start's mission). */
+  quest = "";
+
+  private fightSample(won: boolean, left: number): FightSample {
+    const st = this.real.state;
+    return { won, seconds: (st.tick - this.bossT0) / 60, hpLostPct: (100 * (st.stats.damageTaken - this.bossDmg0)) / Math.max(1, st.player.maxHp), bossLeftPct: left };
   }
 
   /* ----------------------------------------------------------------- run */
@@ -394,13 +436,14 @@ export class OpenBot {
       const k = goalKey(this.goal);
       if (k !== prev) {
         this.say(`goal ${this.goal.kind}: ${this.goal.why}${this.goal.kind === "stuck" ? ` (${this.goal.note})` : ""}`);
+        if (this.opts.debug && st.guide) this.say(`  guide reason: ${st.guide.reason}; target ${JSON.stringify(st.guide.target)}`);
         this.best = { key: "", d: Infinity, t: 0 };
         this.unreachableSince = -1;
       }
     }
     if (this.driving()) this.drove += 1 / 60;
-    // Hold the strongest weapon that can fire.
-    if (!this.driving() && st.open?.arsenal && st.tick - this.armT > 30) {
+    // Hold the strongest weapon that can fire (also at the wheel in a chase: guns fire from vehicles).
+    if ((!this.driving() || this.goal.kind === "chase") && st.open?.arsenal && st.tick - this.armT > 30) {
       this.armT = st.tick;
       const w = bestWeapon(this.spec, st);
       if (w) {
@@ -415,7 +458,8 @@ export class OpenBot {
       if ("x" in g0 && g0.area === st.areaId) {
         const p0 = this.me();
         if (Math.hypot(p0.x - g0.x, p0.y - g0.y) > 4) {
-          const seal = this.survival.sealNear(g0.x, g0.y);
+          const ls = this.lastSeal;
+          const seal = this.survival.sealNear(g0.x, g0.y) ?? (ls && ls.area === st.areaId ? this.survival.sealNear(g0.x, g0.y, ls) : null);
           if (seal) {
             this.override = { kind: "mine", area: st.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
             this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
@@ -425,6 +469,9 @@ export class OpenBot {
       }
     }
     const g = this.goal;
+    // The seal the guide last sent the bot to break: the district map is coarse, so once the bot stands on
+    // the first mined cells the guide may count it as across and point beyond the wall that still stands.
+    if (g.kind === "mine" && this.survival && /^guide: Break /.test(g.why)) this.lastSeal = { area: g.area, x: g.x, y: g.y };
     if (g.kind === "stuck") {
       if (this.stuckSince < 0) this.stuckSince = st.tick;
       if (st.tick - this.stuckSince > 8 * 60) return g.note || g.why;
@@ -447,6 +494,7 @@ export class OpenBot {
       return null;
     }
     if (g.kind === "craft") return this.doCraft(g);
+    if (g.kind === "chase" && g.area === st.areaId) return this.chaser.step(g.entity, g.why);
     // Not in the goal's area: the next exit of the route there.
     if (g.area !== st.areaId) {
       const ex = this.exitToward(g.area);
@@ -470,6 +518,25 @@ export class OpenBot {
         const y = e?.y ?? g.y;
         const d = Math.hypot(p.x - x, p.y - y);
         const reach = g.kind === "board" ? 1.6 + (e ? Math.max(e.w, e.h) / 2 : 0) : 1.9;
+        if (this.opts.debug && st.tick % 120 === 0) this.say(`${g.kind}: target ${e ? `${e.kind} ${e.ref} at ${e.x.toFixed(1)},${e.y.toFixed(1)} flags ${e.flags}` : "not in sight"}, me at ${p.x.toFixed(1)},${p.y.toFixed(1)}, d ${d.toFixed(2)} reach ${reach}, mode ${st.mode}`);
+        // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
+        // shows on it, not on the target), would take the press. Step to the far side of the target first.
+        if (d < reach && e && g.kind !== "board" && !this.driving()) {
+          const other = this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
+          if (other) {
+            const ax = e.x - other.x;
+            const ay = e.y - other.y;
+            const al = Math.hypot(ax, ay) || 1;
+            const sx = e.x + (ax / al) * 1.1;
+            const sy = e.y + (ay / al) * 1.1;
+            // Blocked there (a wall behind the target): try the two sides at right angles instead.
+            const side = (k: number) => ({ x: e.x + (-ay / al) * 1.1 * k, y: e.y + (ax / al) * 1.1 * k });
+            const spots = [{ x: sx, y: sy }, side(1), side(-1)].filter((q) => !this.sim.solidAt(q.x, q.y));
+            const q = spots[Math.floor(st.tick / 180) % Math.max(1, spots.length)] ?? { x: sx, y: sy };
+            this.walkTo(q.x, q.y);
+            return null;
+          }
+        }
         if (d < reach && e && (g.kind === "board" || e.flags & Flag.Interactable)) {
           if (this.driving() && g.kind !== "board") {
             this.driver.getOut();
@@ -671,6 +738,11 @@ export class OpenBot {
     return null;
   }
 
+  /** Watch distance to the goal for progress (skills that steer themselves call it). */
+  trackDistance(d: number): void {
+    this.track(d);
+  }
+
   /** Watch distance to the goal for progress. */
   private track(d: number): void {
     const k = goalKey(this.goal);
@@ -737,13 +809,15 @@ export class OpenBot {
   }
 
   private travelFailed(note: string, now = false): string | null {
+    if (this.opts.debug && this.tick % 30 === 0) this.say(`travel failed: ${note}`);
     if (this.unreachableSince < 0) this.unreachableSince = this.tick;
     if (now) this.failed.set(goalKey(this.goal), this.tick);
     this.failNote = note;
     const g = this.goal;
     // A seal block in the way (a tool crossing several blocks thick): break through it.
     if (this.survival && "x" in g && g.area === this.state.areaId && !this.override) {
-      const seal = this.survival.sealNear(g.x, g.y);
+      const ls = this.lastSeal;
+      const seal = this.survival.sealNear(g.x, g.y) ?? (ls && ls.area === this.state.areaId ? this.survival.sealNear(g.x, g.y, ls) : null);
       if (seal && !(g.kind === "mine" && Math.floor(g.x) === Math.floor(seal.x) && Math.floor(g.y) === Math.floor(seal.y))) {
         this.override = { kind: "mine", area: this.state.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
         this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
@@ -768,11 +842,38 @@ export class OpenBot {
     return null;
   }
 
+  /** The next exit toward the open world from a building or a special region, or null when already outside. */
+  wayOut(): { x: number; y: number } | null {
+    const open = Object.values(this.real.world.areas).find((a) => a.open);
+    if (!open || this.state.areaId === open.id) return null;
+    return this.exitToward(open.id);
+  }
+
   /** The centre of the next exit on the way to another area (gated exits only when open). */
   private exitToward(area: string): { x: number; y: number } | null {
     const route = this.body.know.route(this.state.areaId, area, (e) => !e.gate || this.body.brain.gateOpen({ kind: e.gate.kind, ref: e.gate.ref, n: e.gate.n }));
     const ex = route?.[0];
     return ex ? { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 } : null;
+  }
+
+  /**
+   * Something else Interact would pick instead of this target: a vehicle whose edge, or
+   * another person or object, at least as near the player as the target.
+   */
+  private closerVehicle(t: EntityView, d: number): EntityView | null {
+    const p = this.me();
+    const dt = d - Math.max(t.w, t.h) / 2;
+    for (const v of this.state.entities) {
+      if (v.id === t.id) continue;
+      let dv: number;
+      if (v.kind === "vehicle") {
+        if (v.hp <= 0) continue;
+        dv = Math.hypot(Math.max(0, Math.abs(p.x - v.x) - v.w / 2), Math.max(0, Math.abs(p.y - v.y) - v.h / 2));
+      } else if (v.flags & Flag.Interactable) dv = Math.hypot(v.x - p.x, v.y - p.y) - Math.max(v.w, v.h) / 2;
+      else continue;
+      if (dv < 2 && dv <= dt + 0.05) return v;
+    }
+    return null;
   }
 
   private interactTarget(g: Extract<Goal, { kind: "talk" | "use" | "board" }>): EntityView | undefined {

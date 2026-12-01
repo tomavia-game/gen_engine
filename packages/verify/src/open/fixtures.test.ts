@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ARSENAL } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { runStatic, staticCheck } from "../static";
 import { buildModel } from "../solver/model";
@@ -55,6 +56,10 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     expect(m6!.injection.quests).toMatchObject({ m5_relays: -1, m1_wheels: -1 });
     expect(m6!.injection.items).toMatchObject({ chits: m6!.money, pistol_item: 1 });
     expect(m6!.injection.hour).toBe(10);
+    // The rounds m1 paid are in the player's pocket (two ammo items of ARSENAL.pickup[2] rounds), and the
+    // two start firebombs count as rounds; the injected pistol joins the wheel in the sim.
+    const m3 = plan.missions.find((m) => m.quest === "m3_runner")!;
+    expect(m3.injection.items).toMatchObject({ pistol_item: 1, pistol_ammo: 2 * ARSENAL.pickup[1]!, firebombs: 2 });
   });
 
   it("the survival plan climbs the tool ladder one mission at a time", () => {
@@ -73,6 +78,11 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     // Tools and stations made so far are injected once each; other renewables are listed.
     expect(at.q5_sunkey!.injection.items).toMatchObject({ iron_pick: 1, anvil_item: 1, furnace_item: 1, workbench_item: 1 });
     expect(at.q5_sunkey!.injection.items!.iron_ore).toBeUndefined();
+    // Keys crafted from mined materials are carried; seals into districts reached are broken.
+    expect(at.q6_hollow_king!.injection.items!.sunkey).toBe(1);
+    expect(at.q4_iron!.injection.seals).toEqual(["delve_seal"]);
+    expect(at.q6_hollow_king!.injection.seals).toEqual(["ash_seal", "delve_seal"]);
+    expect(at.q2_shelter!.injection.seals).toBeUndefined();
   });
 
   it("publishes the plan for later stages", () => {

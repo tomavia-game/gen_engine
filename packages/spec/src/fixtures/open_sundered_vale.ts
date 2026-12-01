@@ -326,7 +326,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     {
       id: "q4_iron",
       title: "Into the Deepdelve",
-      desc: "Break the Ironroot Seal at Delve Mouth with your stone pick, mine iron and coal, smelt eight iron ingots at your furnace, and forge an anvil and an iron pick.",
+      desc: "Break the Ironroot Seal with your stone pick, mine iron and coal, smelt eight ingots, and forge an anvil and an iron pick. Bramble gives you the vale's old iron sword.",
       main: true,
       stages: [
         { text: "Enter the Deepdelve", objective: { type: "reach", ref: "deepdelve" } },
@@ -336,6 +336,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
         { text: "Make an anvil and place it", objective: { type: "build", ref: "anvil" } },
         { text: "Forge an iron pick", objective: { type: "craft", ref: "iron_pick" } },
       ],
+      rewards: [{ do: "give_item", ref: "sword_item", n: 1 }],
       mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q3_stone" }] },
     },
     {
@@ -364,7 +365,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     {
       id: "s_lanterns",
       title: "Lights for the Clearing",
-      desc: "Place six torches around Fennick's Clearing so nothing spawns there at night. Bramble teaches you to forge an iron sword.",
+      desc: "Place six torches around Fennick's Clearing so nothing spawns there at night. Bramble teaches you to forge iron swords of your own.",
       stages: [{ text: "Place 6 torches at your clearing", objective: { type: "build", ref: "torch", n: 6 } }],
       rewards: [{ do: "unlock_recipe", ref: "r_iron_sword" }],
       mission: { kind: "side", giver: "bramble", requires: [{ kind: "quest", ref: "q2_shelter" }] },

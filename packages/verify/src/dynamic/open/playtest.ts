@@ -19,7 +19,9 @@ import { createSim } from "@gen/sim";
 import type { MissionPlan, MissionStart } from "../../open/plan";
 import { missionPlan } from "../../open/plan";
 import { issue } from "../shared";
-import { OpenBot, type OpenBotOptions } from "./bot";
+import { OpenBot, type BossStart, type OpenBotOptions } from "./bot";
+import { balanceOpenBosses, OPEN_TARGETS } from "./balance";
+import type { BossBalance } from "../balance";
 import { missionDirector } from "./director";
 import { LADDER_CAP, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import type { OpenRunResult } from "./types";
@@ -30,6 +32,10 @@ export const OPEN_CAPS = { story: 240, side: 240, activity: 240, finale: 360, la
 export interface MissionRun extends OpenRunResult {
   /** Continued from the previous mission's end state instead of the plan's injection. */
   chained?: boolean;
+  /** Boss fights the run met (their saved starts, for auto-balance). */
+  bossStarts?: BossStart[];
+  /** Finished with the auto-balance multipliers (re-played from its boss fight after a lost or unbalanced fight). */
+  balanced?: boolean;
   quest: string;
   kind: MissionStart["kind"];
   order: number;
@@ -68,28 +74,16 @@ export function startPlacement(spec: GameSpec, world: BuiltWorld, start: Mission
   return null;
 }
 
-/**
- * The plan's injection, plus one of every renewable key: `missionPlan` injects
- * renewable items only when they are tools, stations or vehicles, so a key crafted
- * from mined materials (the survival fixture's Sunkey) would be missing from the
- * finale's start although the plan holds it.
- */
-export function startInjection(spec: GameSpec, start: MissionStart): Injection {
-  const inj: Injection = { ...start.injection, items: { ...(start.injection.items ?? {}) } };
-  const gated = new Set<string>();
-  for (const r of spec.regions) for (const c of r.connections) if (c.gate && (c.gate.kind === "key" || c.gate.kind === "items")) gated.add(c.gate.ref ?? "");
-  for (const o of spec.objects) if (o.gate && (o.gate.kind === "key" || o.gate.kind === "items")) gated.add(o.gate.ref ?? "");
-  for (const id of start.renewable) {
-    const it = spec.items.find((i) => i.id === id);
-    if (!it || inj.items![id]) continue;
-    if (it.kind === "key" || gated.has(id)) inj.items![id] = 1;
-  }
-  return inj;
+/** The plan's injection for a mission start (a copy: the run adds where to stand). */
+export function startInjection(_spec: GameSpec, start: MissionStart): Injection {
+  return { ...start.injection, items: { ...(start.injection.items ?? {}) } };
 }
 
 export interface MissionRunOptions extends Partial<OpenBotOptions> {
   /** Override the cap (simulated seconds). */
   cap?: number;
+  /** SimOptions.balance for the run's sim (auto-balance multipliers). */
+  balance?: Record<string, number>;
 }
 
 /**
@@ -98,7 +92,7 @@ export interface MissionRunOptions extends Partial<OpenBotOptions> {
  * keeps what that run left (mined seals, leftover materials, placed stations, money).
  */
 export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, start: MissionStart, o: MissionRunOptions = {}, from?: Sim): { bot: OpenBot; run: MissionRun; sim: Sim } {
-  const sim = from ?? createSim({ spec, world, seed, autostart: true });
+  const sim = from ?? createSim({ spec, world, seed, autostart: true, ...(o.balance && Object.keys(o.balance).length ? { balance: o.balance } : {}) });
   const place = from ? { area: sim.state.areaId, pos: { x: 0, y: 0 } } : startPlacement(spec, world, start);
   if (!from) {
     const inj = startInjection(spec, start);
@@ -110,6 +104,7 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   }
   sim.drainEvents();
   const bot = new OpenBot(sim, spec, { seed, ...o });
+  bot.quest = start.quest;
   bot.director = missionDirector(start.quest);
   bot.accept = (q) => q === start.quest;
   const cap = o.cap ?? OPEN_CAPS[start.kind];
@@ -120,7 +115,26 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   };
   // Finishing the finale wins the game; that is the mission passing.
   const outcome = res.outcome === "won" && done() ? "done" : res.outcome;
-  return { bot, sim, run: { ...res, outcome, quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from } };
+  return { bot, sim, run: { ...res, outcome, quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}) } };
+}
+
+/**
+ * Finish a mission from one of its boss fights with balance multipliers: load the sim
+ * saved as the boss appeared and play on until the mission passes (two lost fights
+ * end it, as in every run). The confirmation run of auto-balance.
+ */
+export function replayFromBoss(spec: GameSpec, world: BuiltWorld, seed: number, start: BossStart, kind: MissionStart["kind"], balance: Record<string, number>, cap: number): OpenRunResult {
+  const sim = createSim({ spec, world, seed, autostart: true, balance });
+  sim.load(start.save);
+  sim.drainEvents();
+  const bot = new OpenBot(sim, spec, { seed });
+  bot.quest = start.quest;
+  bot.director = missionDirector(start.quest);
+  bot.accept = (q) => q === start.quest;
+  const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
+  const res = bot.run(done, cap);
+  void kind;
+  return { ...res, outcome: res.outcome === "won" && done() ? "done" : res.outcome };
 }
 
 export interface OpenPlaytestOptions {
@@ -133,6 +147,14 @@ export interface OpenPlaytestOptions {
   bot?: Partial<OpenBotOptions>;
   /** Run the survival ladder from a fresh start (games with blocks; default true). */
   ladder?: boolean;
+  /**
+   * Auto-balance the bosses the runs meet (default true): after the first seed, every boss
+   * met is balanced from its saved start, the boss missions of that seed are finished again
+   * with the multipliers, and later seeds play with them.
+   */
+  balance?: boolean;
+  /** Multipliers to play with from the start (a stored GameBundle.balance); no balancing then. */
+  withBalance?: Record<string, number>;
   /**
    * Continue each story mission from the end of the one before when that one passed
    * (default true): world edits, leftovers and stations carry over as they would for
@@ -147,6 +169,9 @@ export interface OpenPlaytestReport {
   /** Missions on the plan not played for lack of time. */
   skipped: string[];
   ladder?: LadderRun;
+  /** Auto-balance multipliers (empty when no boss was met or none needed changing). */
+  balance: Record<string, number>;
+  bosses: BossBalance[];
   cpuMs: number;
   simSeconds: number;
   wallMs: number;
@@ -164,7 +189,8 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
   const t0 = performance.now();
   const plan = o.plan ?? missionPlan(spec);
   const budget = o.budgetMs ?? Infinity;
-  const out: OpenPlaytestReport = { runs: [], skipped: [], cpuMs: 0, simSeconds: 0, wallMs: 0 };
+  const out: OpenPlaytestReport = { runs: [], skipped: [], balance: { ...(o.withBalance ?? {}) }, bosses: [], cpuMs: 0, simSeconds: 0, wallMs: 0 };
+  let balanced = !!o.withBalance || o.balance === false;
   const order = runOrder(plan);
   const seeds = o.seeds.length ? o.seeds : [spec.meta.seed];
   for (const seed of seeds) {
@@ -182,7 +208,7 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
         continue;
       }
       const from = main && o.chain !== false && prev && prev.state.mode !== "won" ? prev : undefined;
-      const { run, sim } = playMission(spec, world, seed, m, o.bot, from);
+      const { run, sim } = playMission(spec, world, seed, m, { ...o.bot, balance: out.balance }, from);
       prev = main && run.outcome === "done" ? sim : undefined;
       if (ladder && main && ladder.unbroken && ladder.reached.length < tiers.length) {
         ladder.cpuMs += run.cpuMs;
@@ -198,7 +224,30 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
       out.cpuMs += run.cpuMs;
       out.simSeconds += run.seconds;
     }
-    if (ladder && !out.ladder) {
+    if (!balanced) {
+      balanced = true;
+      const mine = out.runs.filter((r) => r.seed === seed);
+      const starts = mine.flatMap((r) => r.bossStarts ?? []);
+      if (starts.length) {
+        // Balance from this seed's fights, within what is left of the budget (half of it at most).
+        const left = Math.max(5_000, (budget === Infinity ? 120_000 : budget - (performance.now() - t0)) * 0.5);
+        const b = balanceOpenBosses(spec, world, starts, seed, left, out.balance, OPEN_TARGETS);
+        out.balance = b.balance;
+        out.bosses = b.bosses;
+        out.cpuMs += b.cpuMs;
+        // Confirm: every boss mission of this seed finished again from its fight with the multipliers.
+        for (const r of mine) {
+          const st = r.bossStarts?.[0];
+          if (!st || !Object.keys(out.balance).length) continue;
+          const re = replayFromBoss(spec, world, seed, st, r.kind, out.balance, OPEN_CAPS[r.kind]);
+          out.cpuMs += re.cpuMs;
+          out.simSeconds += re.seconds;
+          Object.assign(r, { ...re, quest: r.quest, kind: r.kind, order: r.order, seed: r.seed, chained: r.chained, bossStarts: r.bossStarts, balanced: true, seconds: Math.round((r.seconds + re.seconds) * 10) / 10, cpuMs: r.cpuMs + re.cpuMs });
+        }
+      }
+    }
+    // A ladder with no mission run (nothing on the plan) is not a ladder result: the missions say why.
+    if (ladder && !out.ladder && ladder.last) {
       const last = ladder.last;
       const done = ladder.reached.length === tiers.length;
       const seconds = done ? Math.max(...Object.values(ladder.at)) : (last ? Object.values(ladder.at).reduce((a, b) => Math.max(a, b), 0) : 0);
@@ -260,7 +309,7 @@ export function missionIssues(spec: GameSpec, run: MissionRun): Issue[] {
       const bi = boss ? spec.bosses.findIndex((b) => b.id === boss) : -1;
       if (bi >= 0) {
         return [issue("playtest.open_mission_lost", `bosses[${bi}]`, `${tag}: the mid-skill bot lost the fight with ${spec.bosses[bi]!.name} at ${where}: ${st?.note ?? ""}.`,
-          `Lower ${spec.bosses[bi]!.name}'s toughness or attack power, or make sure the missions before it give a stronger weapon or heals; open worlds are not auto-balanced.`, sev)];
+          `Lower ${spec.bosses[bi]!.name}'s toughness or attack power, or make sure the missions before it give a stronger weapon or heals; auto-balance could not bring the fight into reach${run.balanced ? " (the run was finished with its multipliers)" : ""}.`, sev)];
       }
       return [issue("playtest.open_mission_lost", path, `${tag}: the game was lost at ${where} while working on ${doing}: ${st?.note ?? ""}.`, "Lower the danger on the way (enemy toughness, wanted stars a stage adds).", sev)];
     }

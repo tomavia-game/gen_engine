@@ -5,7 +5,7 @@
  */
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
-import { driveTo, orders, playerVehicle, removeVehicle, vehicleStats, wrecking } from "../vehicles";
+import { driveTo, orders, park, playerVehicle, removeVehicle, vehicleStats, wrecking } from "../vehicles";
 import { setMissionDeps } from "./deps";
 
 export function connectVehicles(): void {
@@ -17,11 +17,17 @@ export function connectVehicles(): void {
     wrecked(_g, e) {
       return !e.alive || e.gone || e.hp <= 0 || (e.kind === "vehicle" && wrecking(e));
     },
-    driveTo(g, e, x, y) {
+    driveTo(g, e, x, y, share = 1) {
       if (e.kind !== "vehicle") return false;
-      const c = orders(e) as { m?: string; tx?: number; ty?: number } | undefined;
-      // Order the route once; the vehicle AI follows it along the roads.
-      if (c?.m !== "route" || c.tx !== x || c.ty !== y) driveTo(g, e, x, y);
+      const c = orders(e) as { m?: string; tx?: number; ty?: number; share?: number } | undefined;
+      // Order the route once; the vehicle AI follows it along the roads. A new speed share keeps the route.
+      if (c?.m !== "route" || c.tx !== x || c.ty !== y) driveTo(g, e, x, y, share);
+      else if (Math.abs((c.share ?? 1) - share) > 0.01) c.share = share;
+      return true;
+    },
+    hold(_g, e) {
+      if (e.kind !== "vehicle") return false;
+      if ((orders(e) as { m?: string } | undefined)?.m !== "park") park(e);
       return true;
     },
   });

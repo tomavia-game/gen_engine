@@ -36,6 +36,10 @@ export function openPlaytestStage(ctx: StageContext): void {
   const budgetMs = Math.max(5_000, OPEN_BUDGET_MS - (performance.now() - d.t0));
   const rep = openPlaytests(ctx.spec, (seed) => worldFor(ctx, seed), { seeds, plan, budgetMs });
   REPORTS.set(ctx, rep);
+  if (Object.keys(rep.balance).length) {
+    ctx.report.balance = { ...(ctx.report.balance ?? {}), ...rep.balance };
+    ctx.report.issues.push(issue("balance.applied", "", `Auto-balance multipliers (open-world bosses): ${Object.entries(rep.balance).map(([k, v]) => `${k} x${v}`).join(", ")}.`));
+  }
   for (const r of rep.runs) ctx.report.playtests.push(asPlaytest(r));
   ctx.report.issues.push(...openIssues(ctx.spec, rep));
 }

@@ -25,9 +25,15 @@ export interface MissionDeps {
   wrecked(g: Game, e: Entity): boolean;
   /**
    * S2: steer a mission vehicle (a chase target) toward a point along the roads, this
+   * tick, at `share` of its top speed (default 1). Return false when it cannot (the
+   * entity's own AI then moves it).
+   */
+  driveTo(g: Game, e: Entity, x: number, y: number, share?: number): boolean;
+  /**
+   * S2: keep a mission vehicle (a chase target not yet approached) where it is, this
    * tick. Return false when it cannot (the entity's own AI then moves it).
    */
-  driveTo(g: Game, e: Entity, x: number, y: number): boolean;
+  hold(g: Game, e: Entity): boolean;
   /** S3: wanted stars, 0 when the game has no wanted system. */
   wanted(g: Game): number;
   /** S3: does a member of this faction see the player (and mean them harm)? */
@@ -43,6 +49,9 @@ const DEFAULTS: MissionDeps = {
     return !e.alive || e.gone || e.hp <= 0;
   },
   driveTo() {
+    return false;
+  },
+  hold() {
     return false;
   },
   wanted(g) {

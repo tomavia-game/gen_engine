@@ -4,20 +4,15 @@
  * for real (a survival mission of gathering, crafting and building, and a city escort).
  * The long acceptance runs are in open.acceptance.test.ts.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Tile, parseSpec, type Area, type GameSpec, type Sim } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
-import { enableOpenVocab } from "../../open/testkit";
 import { missionPlan } from "../../open/plan";
 import { RoadMap } from "./roads";
 import { Window, windowPath } from "./window";
 import { ladderTools } from "./ladder";
 import { missionIssues, playMission, startInjection, type MissionRun } from "./playtest";
-
-let restore: () => void;
-beforeAll(() => { restore = enableOpenVocab(); });
-afterAll(() => restore());
 
 const fixture = (n: string): GameSpec => parseSpec(OPEN_FIXTURES[n]);
 

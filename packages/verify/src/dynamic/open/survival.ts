@@ -96,6 +96,9 @@ export class Survival {
     let needTool = "";
     const ok = this.bot.nav().reachable();
     const nav = this.bot.nav();
+    // Blocks beyond the planning window: the nearest few in straight line, one per 8-tile cell, ranked by
+    // road distance below (the nearest in straight line is often across a district border).
+    const far = new Map<number, { x: number; y: number; block: string; d: number }>();
     for (const b of this.blocks.values()) {
       if (b.kind === "built" || b.kind === "station" || b.kind === "light" || b.kind === "seal") continue;
       if (!b.drops?.some((d) => d.item === item)) continue;
@@ -107,23 +110,40 @@ export class Survival {
         const x = (c % area.w) + 0.5;
         const y = Math.floor(c / area.w) + 0.5;
         const d = Math.hypot(x - p.x, y - p.y);
-        if (d >= bd) continue;
+        const inWin = nav.inWindow(x, y);
+        if (inWin && d >= bd) continue;
         const bt = this.bad.get(c);
         if (bt !== undefined && st.tick - bt < 90 * 60) continue;
         if (this.blockAt(x, y) !== b.id) continue;
+        if (!inWin) {
+          const k = Math.floor(y / 8) * 1024 + Math.floor(x / 8);
+          const cur = far.get(k);
+          if (!cur || d < cur.d) far.set(k, { x, y, block: b.id, d });
+          continue;
+        }
         // Inside the planning window a block must have a face the bot can walk to.
-        if (nav.inWindow(x, y) && !ok(x, y) && !ok(x + 1, y) && !ok(x - 1, y) && !ok(x, y + 1) && !ok(x, y - 1)) continue;
+        if (!ok(x, y) && !ok(x + 1, y) && !ok(x - 1, y) && !ok(x, y + 1) && !ok(x, y - 1)) continue;
         bd = d;
         best = { x, y, block: b.id };
       }
     }
     if (best) return best;
+    const cands = [...far.values()].sort((u, v) => u.d - v.d).slice(0, 8);
+    const roads = nav.roads;
+    let rb = Infinity;
+    for (const c of cands) {
+      const d = roads ? roads.distance(p.x, p.y, c.x, c.y, "foot") : c.d;
+      if (d < rb) (rb = d), (best = { x: c.x, y: c.y, block: c.block });
+    }
+    // No road route to any (roads missing there): the nearest in straight line.
+    if (!best && cands[0]) best = { x: cands[0].x, y: cands[0].y, block: cands[0].block };
+    if (best) return best;
     return needTool ? { tool: needTool } : null;
   }
 
   /** A minable seal block within 12 tiles of the bot, the one nearest (gx, gy). */
-  sealNear(gx: number, gy: number): { x: number; y: number; block: string } | null {
-    const p = this.bot.me();
+  sealNear(gx: number, gy: number, around?: { x: number; y: number }): { x: number; y: number; block: string } | null {
+    const p = around ?? this.bot.me();
     const ok = this.bot.nav().reachable();
     let best: { x: number; y: number; block: string } | null = null;
     let bd = Infinity;

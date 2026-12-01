@@ -6,12 +6,9 @@
  * (scripts/open-acceptance.ts) and only with GEN_OPEN_ACCEPTANCE=1: about three
  * minutes of CPU, outside the request path and the default suite.
  *
- * Known and reported elsewhere, so not asserted here:
- * - m3_runner fails at once on every seed: the chase target is spawned at Glass Plaza,
- *   farther from the giver than MISSION.chaseEscape, so `target_escapes` fires on the
- *   first tick (a sim fix, packages/sim/src/open/missions/fails.ts).
- * - Both finales: the mid-skill bot loses the boss fight twice (open worlds are not
- *   auto-balanced), reported as playtest.open_mission_lost on the boss.
+ * Every story mission and the finale must pass (finales after open-world auto-balance).
+ * As of openworld-g1 the survival game passes on seeds 1 to 3; the city does not yet
+ * (see docs/OPENWORLD.md, Status, G1): this test states the target, it is not loosened.
  */
 import { execFile } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -35,14 +32,12 @@ async function accept(fixture: string, seeds: number[]): Promise<Row[]> {
   return stdout.trim().split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l) as Row);
 }
 
-const KNOWN = new Set(["m3_runner"]);
-
 describe.runIf(process.env.GEN_OPEN_ACCEPTANCE === "1")("open-world acceptance", () => {
-  it("passes every story mission of both fixtures and the survival ladder on seeds 1 to 3", async () => {
+  it("passes every story mission and the finale of both fixtures and the survival ladder on seeds 1 to 3", async () => {
     const [city, vale] = await Promise.all([accept("open_saltmarrow", [1, 2, 3]), accept("open_sundered_vale", [1, 2, 3])]);
     for (const r of [...city!, ...vale!]) {
       for (const m of r.runs) {
-        if (m.kind !== "story" || KNOWN.has(m.quest)) continue;
+        if (m.kind !== "story" && m.kind !== "finale") continue;
         expect(m.outcome, `${r.fixture} seed ${r.seed} ${m.quest}: ${m.note}`).toBe("done");
       }
       // Each fixture and seed within the CPU the design allots to all of a game's open playtests.

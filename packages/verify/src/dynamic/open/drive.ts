@@ -25,6 +25,15 @@ const FETCH = 14;
 /** Get out and walk the last stretch inside this distance (targets are often off the road). */
 export const DISMOUNT = 14;
 
+export interface DriveOpts {
+  /** Never get out when stuck (a chase: reverse and try again). */
+  stay?: boolean;
+  /** Do not ease off near the point (a moving target). */
+  full?: boolean;
+  /** Prefer any other vehicle to a bike when boarding (a chase: bikes throw their rider when they ram). */
+  noBike?: boolean;
+}
+
 export class Driver {
   route: Route | null = null;
   private routeGoal = { x: NaN, y: NaN };
@@ -32,6 +41,11 @@ export class Driver {
   private lastPos = { x: 0, y: 0, t: 0 };
   private reverseUntil = -1;
   private reverses = 0;
+  /** The vehicle last left wedged: not taken again for a while. */
+  private wedged = { id: -1, t: -1e9 };
+  /** Ticks spent rolling backwards along a route, and the end of a forced U-turn. */
+  private backT = 0;
+  private turnUntil = -1;
   private noDriveUntil = -1;
   private exitT = -999;
   private boardT = -999;
@@ -63,7 +77,7 @@ export class Driver {
   }
 
   /** A vehicle the bot may take, near enough to fetch, best first. */
-  candidate(): EntityView | null {
+  candidate(o: DriveOpts = {}): EntityView | null {
     const st = this.bot.state;
     const p = this.bot.me();
     const hot = st.player.abilities.includes("hotwire");
@@ -75,12 +89,13 @@ export class Driver {
       if (!def || def.kind === "boat") continue;
       const owned = !!(e.flags & Flag.Owned);
       if (!owned && !hot) continue;
-      // Pursuers and mission targets are not rides.
+      // Pursuers and mission targets are not rides; nor the one just left wedged.
       if (e.flags & Flag.Pursuing) continue;
+      if (e.id === this.wedged.id && st.tick - this.wedged.t < 30 * 60) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d > FETCH) continue;
       const moving = Math.hypot(e.vx, e.vy) > 1;
-      const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0);
+      const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0);
       if (score < bs || (score === bs && best && e.id < best.id)) {
         bs = score;
         best = e;
@@ -105,35 +120,75 @@ export class Driver {
   }
 
   /** One tick toward (x, y) by vehicle. Returns null when it stepped the sim, "walk" when walking is better. */
-  driveTo(x: number, y: number, r: number): null | "walk" {
+  driveTo(x: number, y: number, r: number, o: DriveOpts = {}): null | "walk" {
     const bot = this.bot;
     if (!bot.driving()) {
-      const c = this.candidate();
+      const c = this.candidate(o);
       if (!c) return "walk";
       return this.board(c);
     }
+    const res = this.steer(x, y, o);
+    if (res === "walk") return "walk";
+    if (res === "out") return null;
+    bot.step(res);
+    void r;
+    return null;
+  }
+
+  /** The input that drives toward (x, y) along the roads this tick; null when it got out (stuck, unless staying). */
+  followInput(x: number, y: number, o: DriveOpts = {}): InputFrame | null {
+    const res = this.steer(x, y, o);
+    if (res === "out") return null;
+    return typeof res === "string" ? { ...NO_INPUT } : res;
+  }
+
+  /**
+   * Straight at (x, y) at full throttle (a ram), reversing for a second when the vehicle
+   * stops making headway (wedged against a wall or the target).
+   */
+  ramInput(x: number, y: number, mag = 1): InputFrame {
+    const v = this.vehicleView();
+    if (!v) return { ...NO_INPUT };
+    if (this.headway(v, true) === "out") return { ...NO_INPUT };
+    if (this.bot.tick < this.reverseUntil) return { ...NO_INPUT, moveX: -Math.cos(v.dir) * 0.8, moveY: -Math.sin(v.dir) * 0.8 };
+    const [dx, dy] = uTurn(v.dir, x - v.x, y - v.y);
+    const n = Math.hypot(dx, dy) || 1;
+    return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
+  }
+
+  /** Headway check once a second: reverse when stuck; after three reverses, get out (unless staying). */
+  private headway(v: EntityView, stay: boolean): "out" | null {
+    const bot = this.bot;
+    const t = bot.tick;
+    if (t - this.lastPos.t < 60) return null;
+    const moved = Math.hypot(v.x - this.lastPos.x, v.y - this.lastPos.y);
+    this.lastPos = { x: v.x, y: v.y, t };
+    if (moved < 1.5 && t >= this.reverseUntil) {
+      if (bot.opts.debug) bot.say(`no headway at ${v.x.toFixed(1)},${v.y.toFixed(1)} dir ${v.dir.toFixed(2)} speed ${Math.hypot(v.vx, v.vy).toFixed(1)} route ${JSON.stringify(this.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))} reverses ${this.reverses}`);
+      this.reverses++;
+      if (this.reverses > 3 && !stay) {
+        bot.say("vehicle stuck: getting out to walk");
+        this.wedged = { id: v.id, t };
+        this.noDriveUntil = t + 20 * 60;
+        this.reverses = 0;
+        this.getOut();
+        return "out";
+      }
+      if (this.reverses > 3) this.reverses = 0;
+      this.reverseUntil = t + 60;
+      this.route = null;
+    } else if (moved >= 4) this.reverses = 0;
+    return null;
+  }
+
+  private steer(x: number, y: number, o: DriveOpts): InputFrame | "walk" | "out" {
+    const bot = this.bot;
     const v = this.vehicleView();
     if (!v) return "walk";
     const t = bot.tick;
     const route = this.routeFor(v, x, y);
     if (!route) return "walk";
-    // Headway check once a second.
-    if (t - this.lastPos.t >= 60) {
-      const moved = Math.hypot(v.x - this.lastPos.x, v.y - this.lastPos.y);
-      this.lastPos = { x: v.x, y: v.y, t };
-      if (moved < 1.5 && t >= this.reverseUntil) {
-        this.reverses++;
-        if (this.reverses > 3) {
-          bot.say("vehicle stuck: getting out to walk");
-          this.noDriveUntil = t + 20 * 60;
-          this.reverses = 0;
-          this.getOut();
-          return null;
-        }
-        this.reverseUntil = t + 60;
-        this.route = null;
-      } else if (moved >= 4) this.reverses = 0;
-    }
+    if (this.headway(v, !!o.stay) === "out") return "out";
     const speed = Math.hypot(v.vx, v.vy);
     const at = project(route.points, v.x, v.y).at;
     const look = along(route.points, at + 6 + speed * 0.35);
@@ -154,12 +209,17 @@ export class Driver {
       const turn = Math.abs(angle(a2 - a1));
       if (turn > SHARP && speed > 7) mag = 0.35;
       const left = Math.hypot(x - v.x, y - v.y);
-      if (left < 10 + speed * 0.5) mag = Math.min(mag, 0.45);
+      if (!o.full && left < 10 + speed * 0.5) mag = Math.min(mag, 0.45);
+      // Backing along the route for long (the target is behind): turn around instead.
+      const fwd = v.vx * Math.cos(v.dir) + v.vy * Math.sin(v.dir);
+      this.backT = fwd < -0.5 ? this.backT + 1 : Math.max(0, this.backT - 2);
+      if (this.backT > 120 || t < this.turnUntil) {
+        if (this.backT > 120) (this.turnUntil = t + 120), (this.backT = 0);
+        [dx, dy] = uTurn(v.dir, dx, dy);
+      }
     }
     const n = Math.hypot(dx, dy) || 1;
-    const input: InputFrame = { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
-    bot.step(input);
-    return null;
+    return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
   }
 
   private routeFor(v: EntityView, x: number, y: number): Route | null {
@@ -180,6 +240,18 @@ export class Driver {
     const p = bot.me();
     const d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y) - Math.max(c.w, c.h) / 2);
     if (d < 1.4) {
+      // A person or object at least as near takes the Interact press (the prompt shows on it): step round
+      // to the vehicle's far side from it first.
+      const other = bot.state.entities.find((e) => e.id !== c.id && e.kind !== "vehicle" && (e.flags & Flag.Interactable) && Math.hypot(e.x - p.x, e.y - p.y) - Math.max(e.w, e.h) / 2 <= d + 0.3);
+      if (other) {
+        const ax = c.x - other.x;
+        const ay = c.y - other.y;
+        const al = Math.hypot(ax, ay) || 1;
+        const r = Math.max(c.w, c.h) / 2 + 0.9;
+        const res = bot.nav().drive(c.x + (ax / al) * r, c.y + (ay / al) * r, 0.4);
+        bot.step(res.kind === "move" ? res.input : NO_INPUT);
+        return null;
+      }
       if (bot.tick - this.boardT > 40) {
         this.boardT = bot.tick;
         bot.say(`board ${c.ref}`);
@@ -347,6 +419,19 @@ export class Driver {
     });
     return best;
   }
+}
+
+/**
+ * A stick pointing far behind the heading reverses (the sim's direction steering), so a
+ * target behind the vehicle would be reached backwards at reverse speed. Turn instead:
+ * point the stick square to the heading, on the side of the target, until it is ahead.
+ */
+function uTurn(dir: number, dx: number, dy: number): [number, number] {
+  const want = Math.atan2(dy, dx);
+  const diff = angle(want - dir);
+  if (Math.abs(diff) < (115 * Math.PI) / 180) return [dx, dy];
+  const a = dir + Math.sign(diff || 1) * (Math.PI / 2);
+  return [Math.cos(a), Math.sin(a)];
 }
 
 function angle(a: number): number {

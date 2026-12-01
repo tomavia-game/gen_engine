@@ -14,7 +14,8 @@ import { run, stateHash } from "../../testing";
 import { core } from "../core";
 import { live, openGame, openSpec, place, quest, rule } from "../core/test-helpers";
 import { missions } from "./data";
-import { setMissionDeps } from "./deps";
+import { setMissionDeps, vehicleSpeed } from "./deps";
+import { chaseShare } from "./objectives";
 import { survivalData } from "../survival/api";
 import { landmarkPoint } from "./places";
 import { sharedName } from "./describe";
@@ -257,6 +258,90 @@ describe("chase", () => {
     place(g, plaza.x - MISSION.chaseEscape - 20, plaza.y);
     run(g, 1);
     expect(g.state.open!.failed?.why).toBe("The Syndicate Driver got away.");
+  });
+
+  it("stepping into an interior does not count as catching the target; back outside the chase goes on", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x + 6, y: plaza.y });
+    expect(missions(g).stages.m!.c.seen).toBe(1);
+    g.inject({ area: "nightjar_tower" });
+    run(g, 5);
+    expect(qstate(g, "m").stage).toBe(0);
+    expect(missions(g).stages.m!.c.caught ?? 0).toBe(0);
+    // Back outside far from the plaza: the target is there again, and its escape condition is not armed.
+    g.inject({ area: "open", pos: { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y } });
+    run(g, 5);
+    expect(g.state.open!.failed).toBeFalsy();
+    expect(qstate(g, "m").state).toBe("active");
+    expect(live(g).some((x) => x.ref === "syndicate_driver" && x.ai.owMission === "m")).toBe(true);
+  });
+
+  it("taken far from the target, the chase does not fail before the player has been near it (also on retry)", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    const far = { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y };
+    start(g, "m", far);
+    run(g, 30);
+    expect(g.state.mode).toBe("playing");
+    expect(g.state.open!.failed).toBeFalsy();
+    // Once near, running off again fails it; a retry puts the player back far away, unarmed again.
+    place(g, plaza.x + 6, plaza.y);
+    run(g, 1);
+    place(g, far.x, far.y);
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("The Syndicate Driver got away.");
+    run(g, 1, { ui: { type: "retry" } });
+    run(g, 30);
+    expect(g.state.mode).toBe("playing");
+  });
+
+  it("a chased vehicle waits until the player comes within chaseStart, then runs for its destination", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "chase", ref: "runner_car", to: "lighthouse_point" }, begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "glass_plaza", text: "syndicate_driver" }], fail: [{ kind: "target_escapes", ref: "runner_car" }] }])]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y });
+    const car = vehicles(g, "runner_car")[0]!;
+    const x0 = car.x;
+    const y0 = car.y;
+    run(g, 120);
+    expect(Math.hypot(car.x - x0, car.y - y0)).toBeLessThan(1);
+    expect(g.state.open!.failed).toBeFalsy();
+    place(g, car.x - MISSION.chaseStart + 5, car.y);
+    run(g, 120);
+    expect(missions(g).stages.m!.c.go).toBe(1);
+    expect(Math.hypot(car.x - x0, car.y - y0)).toBeGreaterThan(3);
+    // It runs slower than the fastest car in traffic, so it can be caught.
+    const share = (car.ai.c as { share: number }).share;
+    expect(share).toBeCloseTo(chaseShare(g, "runner_car"));
+    expect(share * vehicleSpeed(g.spec, "runner_car")).toBeLessThan(vehicleSpeed(g.spec, "sedan"));
+  });
+});
+
+describe("fail conditions already true when a stage begins", () => {
+  it("wanted stars held at the start fail the stage only after they dropped below the limit", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "wanted", ref: "", n: 2 }] }])]);
+    wanted = 3;
+    start(g, "m");
+    run(g, 30);
+    expect(g.state.open!.failed).toBeFalsy();
+    wanted = 0;
+    run(g, 1);
+    wanted = 2;
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("You reached 2 wanted stars.");
+  });
+
+  it("seen at the start: the player gets the chance to get out of sight first", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "spotted", ref: "nightjar" }] }])]);
+    seen = true;
+    start(g, "m");
+    run(g, 10);
+    expect(g.state.open!.failed).toBeFalsy();
+    seen = false;
+    run(g, 1);
+    seen = true;
+    run(g, 1);
+    expect(g.state.open!.failed?.why).toBe("The Nightjar Syndicate saw you.");
   });
 });
 
@@ -517,6 +602,21 @@ describe("abandon, saves, determinism", () => {
     }
     expect(stateHash(c)).toBe(stateHash(a));
     expect(view(c, "m").timeLeft).toBe(view(a, "m").timeLeft);
+  });
+});
+
+describe("begin actions waiting for another area", () => {
+  it("the guide points the way to an item a stage will put at a place outside the building the player is in", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "collect", ref: "gull_crate" }, begin: [{ do: "spawn_item", ref: "gull_crate", at: "pier_four" }] }])]);
+    const dix = Object.keys(g.world.areas).find((id) => id.includes("dix"))!;
+    g.inject({ area: dix });
+    run(g, 2);
+    g.inject({ quests: { m: 0 } });
+    run(g, 2);
+    expect(missions(g).stages.m!.pending).toBe(true);
+    const gd = g.state.guide!;
+    expect(gd.instruction).toMatch(/^Go to Pier Four/);
+    expect(gd.target?.area).toBe(g.area.id);
   });
 });
 

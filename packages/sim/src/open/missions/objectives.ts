@@ -10,7 +10,7 @@ import type { Game } from "../../game";
 import type { ObjectiveImpl } from "../../logic/quests";
 import { core } from "../core";
 import { stageOf, type StageData } from "./data";
-import { missionDeps } from "./deps";
+import { missionDeps, vehicleSpeed } from "./deps";
 import { tickEscort } from "./escort";
 import { destination, destroyVehicles, landmarkPoint, objectsBroken, tagged } from "./places";
 import { tickRace } from "./race";
@@ -51,6 +51,21 @@ for (const impl of Object.values(MISSION_OBJECTIVES)) {
   impl.progress = (g, o, q) => (g.spec.open ? progress(g, o, q) : Math.max(1, impl.goal?.(g, o) ?? o.n));
 }
 
+/**
+ * Throttle share for a chased vehicle: at most MISSION.chaseShare of the top speed of the
+ * vehicle the player drives (on foot: of the fastest common car in the spec's traffic,
+ * one anyone can take), so a chase can be won in whatever the player is driving.
+ */
+export function chaseShare(g: Game, ref: string): number {
+  const own = vehicleSpeed(g.spec, ref);
+  if (own <= 0) return 1;
+  const cur = missionDeps().vehicle(g);
+  let best = cur ? vehicleSpeed(g.spec, cur.ref) : 0;
+  if (!best) for (const v of g.spec.vehicles ?? []) if (v.traffic >= 2 && v.kind !== "boat") best = Math.max(best, vehicleSpeed(g.spec, v.id));
+  if (best <= 0) return 1;
+  return Math.max(0.2, Math.min(1, (MISSION.chaseShare * best) / own));
+}
+
 /** Counters a stage starts from (the survival system's gathered count for gather). */
 export function initCounters(g: Game, s: StageData, o: Objective): void {
   s.c = {};
@@ -68,12 +83,21 @@ export function tickObjective(g: Game, s: StageData, o: Objective): void {
       s.c.gathered = Math.max(0, gathered(g, o.ref) - (s.inv[o.ref] ?? 0));
       break;
     case "chase": {
+      // The target lives in the area the stage spawned it in: elsewhere (an interior) it is
+      // only out of sight, not caught.
+      if (s.spawnArea && g.area.id !== s.spawnArea) break;
       const list = tagged(g, s.quest).filter((e) => e.ref === o.ref);
       const alive = list.filter((e) => !deps.wrecked(g, e) && e.alive);
       if (list.length) s.c.seen = 1;
       if (s.c.seen && !alive.length) s.c.caught = 1;
+      // The target waits where it was spawned until the player comes within chaseStart, then
+      // runs: a chase begins in reach, wherever the stage was taken (and on every retry).
+      if (!s.c.go && alive.some((e) => near(e.x, e.y, p.x, p.y, MISSION.chaseStart))) s.c.go = 1;
       const dest = destination(g, o);
-      if (dest && dest.area === g.area.id) for (const e of alive) deps.driveTo(g, e, dest.x, dest.y);
+      for (const e of alive) {
+        if (!s.c.go) deps.hold(g, e);
+        else if (dest && dest.area === g.area.id) deps.driveTo(g, e, dest.x, dest.y, chaseShare(g, e.ref));
+      }
       break;
     }
     case "race":

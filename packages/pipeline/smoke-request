@@ -1,8 +1,7 @@
-# Open-world run A: first real-model runs of open worlds on the integrated branch.
-# Strict-schema probe for the new sections, then one city sandbox (with the creator's 18+
-# confirmation), one survival sandbox and one open adventure.
-@probe
-@out open-a
+# Open-world run B: the same three prompts as run A, with the open-world ladder (failing missions
+# are simplified or cut, districts and the story chain stay), real per-mission playtests deciding
+# the verdict, and the generated-world bot fixes (doors, interiors, seals, chases).
+@out open-b
 [mature] an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor
 an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit
 an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain

@@ -169,7 +169,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   try {
     rr = await verifyAndRepair(run, sections);
   } catch (err) {
-    if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, text: { ...text, sections: undefined } };
+    // The authored sections go with a failure so the game can be replayed through verification (scripts/replay.ts).
+    if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, text: { ...text, sections: undefined }, sections };
     throw err;
   }
 
