@@ -271,13 +271,17 @@ function cube(g: Geo, env: ChunkEnv, x: number, y: number, def: Block, cls: (x: 
   const inset = natural ? 0 : 0.02;
   const ax = x + inset, bx = x + 1 - inset, ay = y + inset, by = y + 1 - inset;
   const t00 = top(x, y), t10 = top(x + 1, y), t01 = top(x, y + 1), t11 = top(x + 1, y + 1);
-  g.quad([ax, t00, ay, 0, 0], [ax, t01, by, 0, 1], [bx, t11, by, 1, 1], [bx, t10, ay, 1, 0], L, kind, 0);
+  // Natural blocks show half their art per face, offset by position, so stones and ore read at block
+  // size (the whole image on one face shrinks to a flat average in the distance) and neighbours differ.
+  const S = natural ? 0.5 : 1;
+  const u0 = natural ? (x & 1) * 0.5 : 0, v0 = natural ? (y & 1) * 0.5 : 0;
+  g.quad([ax, t00, ay, u0, v0], [ax, t01, by, u0, v0 + S], [bx, t11, by, u0 + S, v0 + S], [bx, t10, ay, u0 + S, v0], L, kind, 0);
   span(Math.max(t00, t10, t01, t11));
   const bot = base - 0.25;
   const side = (nx: number, ny: number, pax: number, pay: number, pbx: number, pby: number, ta: number, tb: number) => {
     // A neighbouring cube of the same height hides this face.
     if (natural && cls(x + nx, y + ny) === TC.Block) return;
-    g.quad([pax, bot, pay, 0, 1], [pbx, bot, pby, 1, 1], [pbx, tb, pby, 1, 1 - (tb - bot) / hgt], [pax, ta, pay, 0, 1 - (ta - bot) / hgt], L, kind, 0);
+    g.quad([pax, bot, pay, u0, v0 + S], [pbx, bot, pby, u0 + S, v0 + S], [pbx, tb, pby, u0 + S, v0 + S - (S * (tb - bot)) / hgt], [pax, ta, pay, u0, v0 + S - (S * (ta - bot)) / hgt], L, kind, 0);
   };
   side(0, 1, ax, by, bx, by, t01, t11);
   side(1, 0, bx, by, bx, ay, t11, t10);
