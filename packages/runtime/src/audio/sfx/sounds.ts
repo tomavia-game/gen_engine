@@ -254,7 +254,7 @@ const RECIPES: Record<SoundName, Recipe> = {
     tone("sine", 220, 0.3, 0.18, { f2: 330, glide: 0.25, env: env(0.05, 0.28) }),
     noise("lowpass", 800, 0.3, 0.09, { env: env(0.05, 0.28) }),
   ] }),
-  auto_shot: () => ({ layers: [tone("main", 1250, 0.05, 0.1, { f2: 620, glide: 0.05, lp: 4000 })] }),
+  auto_shot: () => ({ layers: [tone("main", 1250, 0.05, 0.16, { f2: 620, glide: 0.05, lp: 4000 })] }),
   heal_pulse: (p) => ({ room: 1.4, layers: [
     ...arp(p, [0, 4, 7, 12], 0.06, "sine", 0.4, 0.12),
     noise("highpass", 6000, 0.4, 0.035, { env: env(0.1, 0.35) }),
@@ -374,7 +374,7 @@ const RECIPES: Record<SoundName, Recipe> = {
     noise("bandpass", 800, 0.15, 0.07, { f2: 2000, env: env(0.05, 0.12) }),
     tone("sine", hz(p, 12), 0.12, 0.07, { at: 0.04 }),
   ] }),
-  dialogue_node: () => ({ layers: [noise("bandpass", 3000, 0.02, 0.06, { q: 1.5 })] }),
+  dialogue_node: () => ({ layers: [noise("bandpass", 3000, 0.025, 0.2, { q: 1.5 })] }),
   dialogue_close: (p) => ({ layers: [
     noise("bandpass", 2000, 0.15, 0.06, { f2: 800, env: env(0.03, 0.12) }),
     tone("sine", hz(p, 7), 0.1, 0.06),
@@ -445,7 +445,7 @@ const RECIPES: Record<SoundName, Recipe> = {
   ui_select: (p) => ({ layers: arp(p, [12, 19], 0.06, "main", 0.09, 0.09, { lp: 4000 }) }),
   ui_back: (p) => ({ layers: arp(p, [7, 0], 0.06, "main", 0.09, 0.08, { lp: 3000 }) }),
   pause: (p) => ({ layers: [...arp(p, [12, 7], 0.08, "sine", 0.15, 0.1), noise("bandpass", 1500, 0.12, 0.04, { f2: 600 })] }),
-  blip: () => ({ layers: [tone("main", 880, 0.025, 0.045, { lp: 3000 })] }),
+  blip: () => ({ layers: [tone("main", 880, 0.03, 0.1, { lp: 3000 })] }),
 };
 
 export function soundDef(name: SoundName, params: SoundParams = {}): SoundDef {

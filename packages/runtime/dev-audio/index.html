@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Bench</title>
+<style>
+  :root { --bg: #f6f4ef; --fg: #222; --btn: #e4e0d6; --accent: #b5562b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1b1a18; --fg: #eee; --btn: #34322d; --accent: #e08a5a; } }
+  body { background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, sans-serif; margin: 16px; }
+  h2 { font-size: 15px; margin: 18px 0 6px; }
+  button { background: var(--btn); color: var(--fg); border: 0; border-radius: 6px; padding: 5px 9px; margin: 2px; cursor: pointer; }
+  button:hover { outline: 2px solid var(--accent); }
+  select { margin-left: 6px; }
+</style>
+</head>
+<body>
+<p>Listen to the moods and effects live. Built by <code>node packages/runtime/dev-audio/render.mjs --bundle-only</code>.</p>
+<h2>Music</h2><div id="moods"></div>
+<h2>Sound effects <select id="kit"></select></h2><div id="sounds"></div>
+<script src="harness.js"></script>
+<script>
+  const h = window.audioHarness;
+  const kit = document.getElementById("kit");
+  for (const k of h.kits) kit.append(new Option(k, k));
+  for (const m of h.moods) {
+    const b = document.createElement("button"); b.textContent = m; b.onclick = () => h.playMood(m);
+    document.getElementById("moods").append(b);
+  }
+  for (const s of h.sounds) {
+    const b = document.createElement("button"); b.textContent = s; b.onclick = () => h.playSound(kit.value, s);
+    document.getElementById("sounds").append(b);
+  }
+</script>
+</body>
+</html>
