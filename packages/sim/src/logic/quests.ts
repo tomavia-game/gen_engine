@@ -11,6 +11,7 @@ import type { Game } from "../game";
 import { memory } from "../area";
 import { runActions } from "./index";
 import { takeItem } from "./items";
+import { stageInstruction } from "../guide";
 
 export interface ObjectiveImpl {
   /** Counter value captured when the stage begins (progress counts from it). */
@@ -97,6 +98,8 @@ function beginStage(g: Game, q: QuestData): void {
   q.timer = 0;
   q.progress = 0;
   q.base = o ? OBJECTIVE_IMPLS[o.type]?.base?.(g, o) ?? 0 : 0;
+  // Progress already made counts from the start, so the stage's first instruction says "(6 of 12)", not "(0 of 12)".
+  if (o) q.progress = Math.max(0, Math.min(goalOf(g, o), OBJECTIVE_IMPLS[o.type]?.progress(g, o, q) ?? 0));
 }
 
 export function startQuest(g: Game, id: string): void {
@@ -107,7 +110,7 @@ export function startQuest(g: Game, id: string): void {
   q.state = "active";
   q.stage = 0;
   beginStage(g, q);
-  g.emit({ t: "quest", quest: id, state: "started", text: qd.stages[0]?.text ?? qd.title });
+  g.emit({ t: "quest", quest: id, state: "started", text: stageInstruction(g, q).text || qd.title });
   g.signal("quest_started", id, 0);
   updateQuests(g);
 }
@@ -132,7 +135,7 @@ export function completeStage(g: Game, id: string): void {
     runActions(g, qd.rewards);
     g.signal("quest_done", id, 0);
     if (qd.next) startQuest(g, qd.next);
-  } else g.emit({ t: "quest", quest: id, state: "advanced", text: qd.stages[q.stage]!.text });
+  } else g.emit({ t: "quest", quest: id, state: "advanced", text: stageInstruction(g, q).text || qd.stages[q.stage]!.text });
 }
 
 let evaluating = false;
@@ -219,11 +222,11 @@ export function syncQuestViews(g: Game): void {
       v = { id: q.id, title: qd.title, state: q.state, stage: q.stage, text: "", progress: 0, goal: 1, main: qd.main, instruction: "", target: null };
       views[i] = v;
     }
+    if (v.stage !== q.stage || v.state !== q.state || v.progress !== q.progress) g.d.guideDirty = true;
     v.state = q.state;
     v.stage = q.stage;
     v.text = st?.text ?? "";
-    // Placeholder until the instruction composer lands: the tracker must never be empty.
-    v.instruction = st?.text ?? "";
+    // `instruction` and `target` are written by the guide (guide/index.ts) when it recomputes.
     v.progress = q.progress;
     v.goal = goal;
   }

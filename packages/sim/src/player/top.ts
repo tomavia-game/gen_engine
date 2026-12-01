@@ -40,7 +40,6 @@ export function updateTopPlayer(g: Game): void {
     P.swing = null;
     if (Math.abs(P.dashDirX) > 0.1) e.facing = sign(P.dashDirX);
     emitMove(g, "dash");
-    g.hint("dash");
   }
   if (P.dashT > 0) {
     const f = Math.min(1, P.dashT / Math.max(dt, 1e-6));

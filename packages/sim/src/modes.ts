@@ -152,7 +152,8 @@ export function enteredRegion(g: Game, region: string): void {
   if (first) {
     g.d.regionsSeen.push(region);
     const r = g.spec.regions.find((x) => x.id === region);
-    if (r?.intro) g.emit({ t: "banner", text: r.intro, sub: "" });
+    // The banner names the place; the model's intro line, when it says something else, goes underneath.
+    if (r) g.emit({ t: "banner", text: r.name, sub: r.intro && r.intro !== r.name ? r.intro : "" });
   }
   g.signal("enter_region", region, 0);
 }

@@ -7,6 +7,8 @@ The deterministic simulation that plays every game spec against a generated worl
 - `@gen/sim` (`src/index.ts`): `createSim(options)`, `Game`, `ARCHETYPES`, `BOSS_PATTERN_IMPLS`.
 - `@gen/sim/testing` (`src/testing.ts`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` for tests.
 
+The sim also writes the text that tells players what to do: each quest stage's `instruction` and `target`, the `guide` (the next actionable step, worked back through locks), quest and region events, and tutorial hints with control tokens. All of it is composed in code from the spec's names and the built world (`src/guide/`), never taken from model prose. See "Wayfinding" in ARCHITECTURE.md.
+
 Internals, the per-tick order, collision, fairness rules and step-by-step guides for adding an enemy archetype or a boss pattern: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Commands
@@ -22,4 +24,5 @@ pnpm --filter @gen/sim perf        # performance script
 - Every enabled vocabulary id must have an implementation; `src/coverage.test.ts` checks every table against `@gen/spec/vocab.ts`.
 - Random numbers come from `g.rand()` only. Never read the clock.
 - Numbers come from `@gen/spec/tuning.ts` (tiers) or `src/feel.ts`; do not inline new constants.
+- Player-facing sentences the engine writes use only spec names and world positions, through `src/guide/words.ts` and `names.ts`. Never put a spec id in one.
 - Every enemy and boss attack goes through `startTell` and `endTell`, which enforce `FAIR.minTell`.

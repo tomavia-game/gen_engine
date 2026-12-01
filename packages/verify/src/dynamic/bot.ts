@@ -801,7 +801,7 @@ export class Bot {
     }
     switch (task.kind) {
       case "go":
-        return { area: task.area, x: task.x, y: task.y, r: task.r, interact: false, exit: false };
+        return { area: task.area, x: task.x, y: task.y, r: task.r, interact: false, exit: task.exit ?? false };
       case "talk":
       case "buy":
       case "use":

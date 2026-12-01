@@ -426,7 +426,7 @@ describe("exits, death and respawn", () => {
     const g = game(bareSpec("top"), twoAreas());
     const ev = run(g, 200, { moveX: 1 });
     expect(g.state.areaId).toBe("lowmarsh");
-    expect(ev.some((e) => e.t === "toast")).toBe(true);
+    expect(ev.some((e) => e.t === "hint" && e.about === "locked" && e.text === "This way needs the Cellar Key.")).toBe(true);
     giveItem(g, "cellar_key", 1);
     run(g, 30, { moveX: -1 });
     const ev2 = run(g, 120, { moveX: 1 });

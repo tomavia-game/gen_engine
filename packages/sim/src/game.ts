@@ -31,6 +31,8 @@ import { startQuestsAtStart, syncQuestViews } from "./logic/quests";
 import { interactPass } from "./objects";
 import { doInject } from "./inject";
 import { advanceTells } from "./ai/helpers";
+import { refreshGuide } from "./guide";
+import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
 
 const SAVE_VERSION = 1;
 
@@ -131,7 +133,8 @@ export class Game implements Sim {
       seenInteract: false, quests: [], rulesFired: [], ruleTimers: {}, dialogue: null, introLine: 0, drafts: 0,
       modeAfter: "playing", transition: null, wave: null, buffs: {}, deadT: 0, endText: "", hpBelowFired: {},
       varReached: {}, warned: [], bossesDown: [], regionsSeen: [], landmarksSeen: [], killsBy: {}, used: {}, talked: [],
-      delivered: {}, wavesCleared: 0, exitGuard: true,
+      delivered: {}, wavesCleared: 0, exitGuard: true, guideDirty: true, guideT: -1e9, nag: { key: "", best: 0, t: 0 },
+      hintQ: [], hintT: -1e9,
     };
   }
 
@@ -172,8 +175,8 @@ export class Game implements Sim {
     startQuestsAtStart(this);
     this.signal("game_start", "", 0);
     enteredRegion(this, this.area.regionId);
-    this.hint("move");
-    if (this.spec.meta.view === "side") this.hint("jump");
+    for (const about of openingLessons(this)) queueHint(this, about);
+    pumpHints(this);
   }
 
   /* ----------------------------------------------------------- helpers */
@@ -191,6 +194,7 @@ export class Game implements Sim {
 
   emit(ev: SimEvent): void {
     this.events.push(ev);
+    if (!COSMETIC[ev.t]) this.d.guideDirty = true;
   }
 
   has(ability: string): boolean {
@@ -227,15 +231,18 @@ export class Game implements Sim {
     console.warn(`[sim] ${msg}`);
   }
 
+  /** Show a one-time tutorial hint. The text is the engine's own (guide/hints.ts) unless given. */
   hint(about: string, text?: string): void {
     if (this.d.hints.includes(about)) return;
-    const t = text ?? this.spec.text.hints.find((h) => h.about === about)?.text ?? DEFAULT_HINTS[about];
+    const t = text ?? hintText(this, about);
     if (!t) return;
     this.d.hints.push(about);
+    this.d.hintT = this.d.playTime;
     this.emit({ t: "hint", about, text: t });
   }
 
   signal(type: Trigger, ref: string, n: number): void {
+    this.d.guideDirty = true;
     logicSignal(this, type, ref, n);
   }
 
@@ -400,6 +407,7 @@ export class Game implements Sim {
     pv.cooldowns.dash = this.d.pl.dashCdMax > 0 ? Math.max(0, Math.min(1, 1 - this.d.pl.dashCd / this.d.pl.dashCdMax)) : 1;
     setFlag(p, Flag.Invulnerable, p.invulnT > 0 || this.d.pl.dashT > 0 || this.d.pl.pound === 2);
     syncQuestViews(this);
+    refreshGuide(this);
   }
 
   /* --------------------------------------------------------------- api */
@@ -412,6 +420,7 @@ export class Game implements Sim {
 
   inject(inj: Injection): void {
     doInject(this, inj);
+    this.d.guideDirty = true;
     this.compact();
     this.syncViews();
   }
@@ -452,20 +461,8 @@ export class Game implements Sim {
   }
 }
 
-const DEFAULT_HINTS: Record<string, string> = {
-  move: "Move with the stick, arrow keys or WASD.",
-  jump: "Press jump to leap. Hold it to jump higher.",
-  attack: "Attack to defend yourself.",
-  interact: "Press interact to use this.",
-  dash: "Dash through danger.",
-  double_jump: "Jump again in mid-air.",
-  wall_jump: "Slide down a wall, then jump off it.",
-  glide: "Hold jump while falling to glide.",
-  ground_pound: "Hold down and attack in the air to slam the ground.",
-  stomp: "Land on enemies to bounce off them.",
-  sprint: "Hold dash to run faster.",
-  swim: "You can swim now.",
-  shield_block: "Hold special to block. Time it well to reflect shots.",
-  magnet: "Pickups now fly to you.",
-  light: "Your light reveals the dark.",
+/** Events that change nothing the guide reads; every other event marks it for a recompute. */
+const COSMETIC: Partial<Record<SimEvent["t"], true>> = {
+  hit: true, player_hurt: true, blocked: true, move_fx: true, attack: true, shoot: true, tell: true, explosion: true,
+  shake: true, hitstop: true, flash: true, hint: true, toast: true, ambience: true,
 };
