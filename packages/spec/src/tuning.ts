@@ -346,8 +346,8 @@ export const AMBIENT = {
 
 /** Wanted level (S3). One star is 1.0 heat. */
 export const WANTED = {
-  /** Heat per crime the law sees, by crime kind ("law" is attacking the law itself). */
-  heat: { assault: 0.5, theft: 0.35, vandalism: 0.2, murder: 1.2, vehicle: 0.6, trespass: 0.3, law: 1.5 },
+  /** Heat per crime the law sees, by crime kind ("law" is attacking the law itself). A car stolen in view is one star at the standard heat tier. */
+  heat: { assault: 0.5, theft: 1, vandalism: 0.2, murder: 1.2, vehicle: 0.6, trespass: 0.3, law: 1.5 },
   /** Heat multiplier by spec.open.wanted.heat tier. */
   heatMul: [0.6, 0.8, 1, 1.25, 1.5],
   /** A pedestrian witness reports after this many seconds unless the player is out of sight by then. */
@@ -364,6 +364,14 @@ export const WANTED = {
   spawnMax: 44,
   /** After respawning, crimes do not count for this many seconds. */
   respawnGrace: 5,
+  /** A law member or witness sees a crime or the player within this many tiles (with line of sight). */
+  sight: 20,
+  /** Heat below one star cools by this much per second. */
+  cool: 0.04,
+  /** Seconds between pursuer spawns while below the cap. */
+  spawnEvery: 1.2,
+  /** Law members walking a beat around the player at zero stars (they witness crimes). */
+  patrols: 2,
 } as const;
 
 /** Factions and reputation (S3). */
@@ -375,6 +383,10 @@ export const FACTION = {
   /** Reputation lost for hurting or defeating a member. */
   assault: -3,
   kill: -8,
+  /** Starting reputation by the faction's attitude. */
+  start: { hostile: -50, neutral: 0, friendly: 50 },
+  /** Hitting a member turns the members of its faction within this many tiles hostile too. */
+  alertRadius: 12,
 } as const;
 
 /** Arsenal (S3). */
@@ -401,6 +413,8 @@ export const ECONOMY = {
   deathCost: [0, 5, 10, 15, 20, 30],
   /** Money dropped by a defeated enemy by toughness tier 1..5 (index 0 unused). */
   drop: [0, 2, 5, 9, 15, 25],
+  /** Price tier of a garage visit (repair and clearing the wanted level). */
+  garage: 2,
 } as const;
 
 /** Blocks, tools and crafting (S4). */

@@ -3,7 +3,7 @@
  * Secondary and Special buttons. Presses are buffered (FEEL.inputBuffer) so an
  * attack pressed slightly early still fires; melee combos queue the next hit.
  */
-import { Button, WEAPON_DAMAGE, t5, type Weapon } from "@gen/spec";
+import { ARSENAL, Button, WEAPON_DAMAGE, t5, type Weapon } from "@gen/spec";
 import type { Swing, WeaponSlot } from "../data";
 import type { Entity } from "../entity";
 import { Team } from "../entity";
@@ -17,6 +17,7 @@ import { spawnShot } from "./projectiles";
 import { areaDamage, breakTile, spawnZone } from "./zones";
 import { hitObject } from "../objects";
 import { Tile } from "@gen/spec";
+import { MASK } from "../world/grid";
 
 export interface WeaponImpl {
   /** Passive weapons act on their own; their button does nothing. */
@@ -31,8 +32,24 @@ export interface WeaponImpl {
   unequip?(g: Game, slot: WeaponSlot): void;
 }
 
+/**
+ * Ammunition (S3 arsenal, open/crime/arsenal.ts). While no hook is set, or the hook
+ * says a weapon has no magazine, weapons never run dry: games without spec.open play
+ * exactly as before.
+ */
+export interface AmmoHook {
+  /** May slot i fire weapon w now? Called only for a buffered press with the cooldown ready. */
+  canFire(g: Game, i: number, w: Weapon): boolean;
+  /** Slot i fired weapon w once: take a round. */
+  spent(g: Game, i: number, w: Weapon): void;
+}
+let ammoHook: AmmoHook | null = null;
+export function setAmmoHook(h: AmmoHook | null): void {
+  ammoHook = h;
+}
+
 const BUTTONS = [Button.Attack, Button.Secondary, Button.Special];
-const HOLD_REPEAT = new Set(["ranged_shot", "thrown_bomb", "boomerang"]);
+const HOLD_REPEAT = new Set(["ranged_shot", "thrown_bomb", "boomerang", "ranged_auto", "ranged_spray"]);
 const q: Entity[] = [];
 
 const chest = (g: Game) => (g.side ? g.player.y - g.player.h * 0.55 : g.player.y);
@@ -189,6 +206,64 @@ const rangedShot: WeaponImpl = {
     faceDir(g, dir);
     shoot(g, ws, w, dir);
     slot.cd = slot.cdMax = ws.cd;
+    emitAttack(g, w, dir, 0);
+  },
+};
+
+/** Shots per second of a hold-to-fire weapon (ranged_auto, and the pulses of ranged_spray). */
+const autoCd = (w: Weapon) => 1 / t5(ARSENAL.autoRate, w.speed);
+
+/** ranged_auto: fires while held at ARSENAL.autoRate[speed]; each shot wanders within the weapon's spread. */
+const rangedAuto: WeaponImpl = {
+  fire(g, slot, ws, _i, w) {
+    const base = aimDir(g, ws.range);
+    faceDir(g, base);
+    const jitter = ws.count <= 1 && ws.spread > 0 ? deg(ws.spread) * (g.rand() - 0.5) : 0;
+    shoot(g, ws, w, base + jitter);
+    slot.cd = slot.cdMax = autoCd(w);
+    emitAttack(g, w, base, 0);
+  },
+};
+
+/** Half-angle of a spray cone when the weapon gives no spread. */
+const SPRAY_HALF_DEG = 22;
+
+/**
+ * ranged_spray: a short cone in front of the player that hurts everything in it, one
+ * pulse per auto-fire period while held. Walls stop it (line of sight from the nozzle).
+ */
+const rangedSpray: WeaponImpl = {
+  fire(g, slot, ws, _i, w) {
+    const p = g.player;
+    const dir = aimDir(g, ws.range);
+    faceDir(g, dir);
+    const reach = ws.reach + 1.5;
+    const half = deg(ws.spread > 0 ? ws.spread / 2 : SPRAY_HALF_DEG);
+    const ox = p.x;
+    const oy = chest(g);
+    const R = reach + 1;
+    const near = g.spatial.query(ox - R, oy - R, ox + R, oy + R, q);
+    for (let k = 0; k < near.length; k++) {
+      const t = near[k]!;
+      if (!t.alive || t.team === Team.Player || t.spawnT > 0) continue;
+      const hittable = t.kind === "enemy" || t.kind === "boss" || (t.kind === "object" && t.obj?.hittable);
+      if (!hittable) continue;
+      const ty = g.side ? t.y - t.h / 2 : t.y;
+      const dx = t.x - ox;
+      const dy = ty - oy;
+      const tr = Math.max(t.w, t.h) * 0.5;
+      const d = Math.hypot(dx, dy);
+      if (d > reach + tr) continue;
+      if (d > tr + 0.3 && Math.abs(angDiff(Math.atan2(dy, dx), dir)) > half + Math.atan2(tr, d)) continue;
+      if (!g.grid.los(ox, oy, t.x, ty, MASK.projectile)) continue;
+      if (t.kind === "object") {
+        hitObject(g, t, ws.dmg * 0.5, ws.element, p.id);
+        continue;
+      }
+      const m = d || 1;
+      damage(g, t, ws.dmg * 0.5, { source: p.id, element: ws.element, kb: ws.kb * 0.3, dirX: dx / m, dirY: dy / m, kind: "area" });
+    }
+    slot.cd = slot.cdMax = autoCd(w);
     emitAttack(g, w, dir, 0);
   },
 };
@@ -350,6 +425,8 @@ export const WEAPON_IMPLS: Record<string, WeaponImpl> = {
   melee_spin: melee("circle"),
   ranged_shot: rangedShot,
   ranged_charge: rangedCharge,
+  ranged_auto: rangedAuto,
+  ranged_spray: rangedSpray,
   thrown_bomb: thrownBomb,
   boomerang,
   orbit,
@@ -404,7 +481,9 @@ export function updateWeapons(g: Game): void {
   if (!p.alive) return;
   const dt = g.dt;
   if (P.swing) updateSwing(g);
-  const canAct = P.dashT <= 0 && P.pound === 0 && !P.climbing && P.hurtLock <= 0 && p.stunT <= 0;
+  // Open-world build mode (S4): Attack and Secondary place and take down blocks; nothing fires.
+  const building = !!g.d.state.open?.build;
+  const canAct = !building && P.dashT <= 0 && P.pound === 0 && !P.climbing && P.hurtLock <= 0 && p.stunT <= 0;
   for (let i = 0; i < 3; i++) {
     const slot = g.d.slots[i]!;
     slot.cd -= dt;
@@ -422,10 +501,17 @@ export function updateWeapons(g: Game): void {
       continue;
     }
     // Holding the button keeps firing shots (friendlier on touch); melee needs presses for combos.
+    if (building) {
+      slot.buf = 0;
+      continue;
+    }
     if (HOLD_REPEAT.has(slot.kind) && g.held(BUTTONS[i]!)) slot.buf = Math.max(slot.buf, dt);
     if (slot.buf > 0 && slot.cd <= 0 && canAct && (!P.swing || P.swing.slot === i) && (impl.ready?.(g, slot) ?? true)) {
       slot.buf = 0;
-      impl.fire(g, slot, ws, i, w);
+      if (!w.ammo || !ammoHook || ammoHook.canFire(g, i, w)) {
+        impl.fire(g, slot, ws, i, w);
+        if (w.ammo && ammoHook) ammoHook.spent(g, i, w);
+      }
     }
     slot.buf -= dt;
   }

@@ -14,6 +14,18 @@ import { clearTells, friction, sense } from "./helpers";
 import { runBehavior } from "../logic/behaviors";
 import { kill } from "../combat/damage";
 
+/**
+ * The one open-world gate (S3, open/crime/factions.ts): it may hold an enemy back from
+ * its archetype this tick (a faction member that is not hostile wanders or keeps its
+ * post; a pursuer that lost sight searches). Return true when the gate moved the enemy.
+ * Null, and never asked, in games without spec.open.
+ */
+export type EnemyGate = (g: Game, e: Entity) => boolean;
+let enemyGate: EnemyGate | null = null;
+export function setEnemyGate(gate: EnemyGate | null): void {
+  enemyGate = gate;
+}
+
 export function updateEnemy(g: Game, e: Entity): void {
   const dt = g.dt;
   e.armedT -= dt;
@@ -39,6 +51,7 @@ export function updateEnemy(g: Game, e: Entity): void {
     enemyPhysics(g, e, true);
     return;
   }
+  if (enemyGate && g.spec.open && enemyGate(g, e)) return enemyPhysics(g, e, false);
   if (!(e.beh && !e.beh.off && runBehavior(g, e))) archetypeFor(g, e.arch).update(e, g);
   enemyPhysics(g, e, false);
 }
