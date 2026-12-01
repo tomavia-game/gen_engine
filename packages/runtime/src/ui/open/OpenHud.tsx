@@ -216,11 +216,23 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
   );
 }
 
+/**
+ * Inside a building with the next target outside: say so and where the door is, whatever the
+ * guide's words, so the player is never left reading a street address in a back room.
+ */
+function WayOut(): ReactElement | null {
+  const { state, world } = useHud();
+  const inside = mapView(world, state)?.inside ?? "";
+  const t = state.guide?.target;
+  if (!inside || (t && t.area === state.areaId)) return null;
+  return <div className="gx-chip gx-ow-wayout"><OwIcon name="pin" /><span>You are inside {inside}. The way out is the gold door on the minimap.</span></div>;
+}
+
 /** One active mission, or the next thing to do when none is active. */
 function MissionPanel(): ReactElement | null {
   const { state, kind, view } = useHud();
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
-  if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} /></div>;
+  if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} /><WayOut /></div>;
   const step = nextStep(state);
   const hasMarkers = state.open?.markers.some((m) => m.icon === "story" || m.icon === "finale" || m.icon === "side" || m.icon === "activity");
   return (
@@ -233,6 +245,7 @@ function MissionPanel(): ReactElement | null {
           <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind, view)}.</div>
         ) : null}
       </div>
+      <WayOut />
     </div>
   );
 }

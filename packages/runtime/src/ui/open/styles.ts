@@ -38,6 +38,8 @@ const OPEN_CSS = css`
 .gx-ow-fails li{display:flex;align-items:flex-start;gap:.4em;font-size:.84em;font-weight:600;line-height:1.25}
 .gx-ow-fails .gx-icon{color:var(--gx-ow-warn);margin-top:.1em}
 .gx-ow-tipline{font-size:.78em;color:var(--gx-ink-dim);margin-top:.3em;line-height:1.3}
+.gx-ow-wayout{display:flex;gap:.45em;align-items:flex-start;font-size:.82em;line-height:1.3;border-color:#ffd23f}
+.gx-ow-wayout svg{flex:none;color:#ffd23f;width:1.2em;height:1.2em}
 
 /* minimap cluster */
 .gx-ow-cluster{position:absolute;left:var(--gx-el);bottom:var(--gx-eb);display:flex;flex-direction:column;align-items:flex-start;gap:.4em;width:16em}
