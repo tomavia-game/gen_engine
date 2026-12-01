@@ -420,6 +420,11 @@ const guidance = css`
 .gx-summary.is-compact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5em 1.2em;font-size:.92em;padding-bottom:.7em;border-bottom:1px solid rgba(127,127,127,.25)}
 .gx-summary.is-compact .gx-sum-goal{grid-column:1/-1}
 .gx-help{width:min(46em,96cqw)}
+/* Centre lanes sit left of the tracker column so a card or hint never covers the objectives. */
+.gx-tc{left:44cqw;width:min(30em,44cqw)}
+.gx-center{right:12cqw}
+.gx-brief{width:min(30em,60cqw)}
+.gx-objcard{max-width:min(30em,60cqw)}
 .gx-ui[data-kind="touch"] .gx-center:has(.gx-brief){top:12cqh}
 `;
 
@@ -486,6 +491,8 @@ const responsive = css`
   .gx-title-goal{font-size:.95em;padding:.3em .9em .4em}
   .gx-title-syn{display:none}
   .gx-summary{gap:.45em}
+  .gx-tc{left:41cqw;width:min(30em,42cqw)}
+  .gx-center{right:16cqw}
 }
 @container (max-width:640px){
   .gx-cards{grid-template-columns:1fr}

@@ -188,6 +188,135 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
+  /* ------------------------------------------------------------- guidance */
+
+  // Briefing at the start of play: goal and first step, closed by Enter, and the opening quest card is folded into it.
+  {
+    const p = await open(browser, "state=briefing");
+    await sleep(p, 400);
+    const brief = await p.textContent(".gx-brief").catch(() => "");
+    check("briefing: shows goal and first step", /Your goal/.test(brief) && /First/.test(brief) && /Rime Warden/.test(brief), brief);
+    await p.keyboard.press("Enter");
+    await sleep(p, 200);
+    check("briefing: Enter closes it", (await p.locator(".gx-brief").count()) === 0);
+    check("briefing: no duplicate New objective card", (await p.locator(".gx-objcard").count()) === 0);
+    check("no errors", p.errors.length === 0, p.errors.join(";"));
+    await p.context().close();
+  }
+
+  // Tracker with a blocked step, the edge arrow, and the camera bringing the target into view.
+  {
+    const p = await open(browser, "state=guide");
+    await sleep(p, 300);
+    const next = await p.textContent(".gx-next").catch(() => "");
+    check("tracker: Next line with its reason", /Open the chest/.test(next) && /needs the Beacon Key/.test(next), next);
+    check("waypoint: edge arrow when off screen", (await p.getAttribute(".gx-wp", "data-mode")) === "edge");
+    check("waypoint: label and distance", /Frozen Stair/.test(await p.textContent(".gx-wp-label")) && /\d+ m/.test(await p.textContent(".gx-wp-dist")));
+    await p.evaluate(() => window.__dev.pan(25, -5));
+    await sleep(p, 200);
+    check("waypoint: marker once the camera shows the target", (await p.getAttribute(".gx-wp", "data-mode")) === "on");
+    // Keyboard: H and Tab open "What now?", which pauses the game; H closes it.
+    await p.keyboard.press("h");
+    await sleep(p, 200);
+    check("help: H opens What now?", await p.isVisible("text=What now?"));
+    const t0 = await p.evaluate(() => window.__dev.sim.state.tick);
+    await sleep(p, 200);
+    check("help: game paused while open", (await p.evaluate(() => window.__dev.sim.state.tick)) === t0);
+    await p.keyboard.press("h");
+    await sleep(p, 200);
+    check("help: H closes it", !(await p.isVisible("text=What now?")));
+    await p.keyboard.press("Tab");
+    await sleep(p, 200);
+    check("help: Tab opens it", await p.isVisible("text=What now?"));
+    await p.keyboard.press("Escape");
+    await sleep(p, 200);
+    check("help: Escape closes it and play resumes", !(await p.isVisible("text=What now?")) && !(await p.isVisible("text=Paused")));
+    await p.keyboard.press("Escape");
+    await sleep(p, 200);
+    const pause = await p.textContent(".gx-pause").catch(() => "");
+    check("pause: shows goal and next step", /Your goal/.test(pause) && /Open the chest/.test(pause), pause.slice(0, 80));
+    check("no errors", p.errors.length === 0, p.errors.join(";"));
+    await p.context().close();
+  }
+
+  // Without a renderer projection the waypoint is skipped.
+  {
+    const p = await open(browser, "state=guide&noproject=1");
+    check("waypoint: absent without project", (await p.locator(".gx-wp").count()) === 0 && (await p.locator(".gx-next").count()) === 1);
+    await p.context().close();
+  }
+
+  // On-screen marker and the interact prompt's words.
+  {
+    const p = await open(browser, "state=marker");
+    await sleep(p, 300);
+    check("waypoint: on-screen marker with label", (await p.getAttribute(".gx-wp", "data-mode")) === "on" && (await p.textContent(".gx-wp-name")) === "the chest");
+    await p.context().close();
+    const q = await open(browser, "state=playing");
+    check("interact: says what and to whom", (await q.textContent(".gx-interact")).includes("Talk to Old Tamsin"));
+    await q.context().close();
+  }
+
+  // An objective changed during a conversation shows after it closes, not behind it.
+  {
+    const p = await open(browser, "state=dlgquest");
+    await sleep(p, 300);
+    check("dialogue: objective card held", (await p.locator(".gx-objcard").count()) === 0);
+    for (let i = 0; i < 24 && (await mode(p)) === "dialogue"; i++) {
+      await p.keyboard.press("Enter");
+      await sleep(p, 150);
+    }
+    await sleep(p, 300);
+    const card = await p.textContent(".gx-objcard").catch(() => "");
+    check("dialogue: card appears after it closes", (await mode(p)) === "playing" && /New objective/.test(card) && /Rime Warden/.test(card), card);
+    await p.context().close();
+  }
+
+  // Hint tokens follow the device: keys, then pad buttons when the pad is used.
+  {
+    const p = await open(browser, "state=hints", { pad: true });
+    await sleep(p, 200);
+    const keys = await p.locator(".gx-hint .gx-key").allTextContents();
+    check("hint: tokens drawn as keys", keys.includes("Space") && keys.includes("Shift"), keys.join());
+    check("hint: unknown token as a word", /Climb the vines/.test(await p.textContent(".gx-hint")) && !/[{}]/.test(await p.textContent(".gx-hint")));
+    await p.evaluate(() => window.dispatchEvent(new Event("gamepadconnected")));
+    await p.evaluate(() => window.__pad.press(3, true));
+    await sleep(p, 100);
+    await p.evaluate(() => window.__pad.press(3, false));
+    await sleep(p, 200);
+    const pads = await p.locator(".gx-hint .gx-padb").allTextContents();
+    check("hint: tokens switch to pad buttons", pads.includes("A") && pads.includes("B"), pads.join());
+    // Gamepad: the left stick click opens and closes What now?
+    await p.evaluate(() => window.__pad.press(10, true));
+    await sleep(p, 100);
+    await p.evaluate(() => window.__pad.press(10, false));
+    await sleep(p, 200);
+    check("help: pad LS opens it", await p.isVisible("text=What now?"));
+    check("help: pad controls listed", (await p.textContent(".gx-controls")).includes("Controller"));
+    await p.evaluate(() => window.__pad.press(1, true));
+    await sleep(p, 100);
+    await p.evaluate(() => window.__pad.press(1, false));
+    await sleep(p, 200);
+    check("help: pad B closes it", !(await p.isVisible("text=What now?")));
+    check("no errors", p.errors.length === 0, p.errors.join(";"));
+    await p.context().close();
+  }
+
+  // Touch: the ? button opens What now? with touch controls; hint tokens name touch buttons.
+  {
+    const p = await open(browser, "state=hints&kind=touch", { touch: true });
+    await sleep(p, 200);
+    check("hint: touch names the button", /Jump/.test(await p.textContent(".gx-hint")) && (await p.locator(".gx-hint .gx-tokchip").count()) >= 2);
+    await p.tap(".gx-helpbtn");
+    await sleep(p, 250);
+    check("touch: ? opens What now?", await p.isVisible("text=What now?"));
+    check("touch: touch controls listed", (await p.textContent(".gx-controls")).includes("Touch"));
+    await p.tap(".gx-help .gx-btn");
+    await sleep(p, 250);
+    check("touch: closes", !(await p.isVisible("text=What now?")));
+    await p.context().close();
+  }
+
   await browser.close();
   console.log(failed ? `${failed} failed` : "all passed");
   process.exit(failed ? 1 : 0);

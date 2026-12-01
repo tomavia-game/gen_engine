@@ -82,7 +82,7 @@ Every issue carries a stable code (`packages/verify/src/codes.ts`), a path into 
 - `Renderer`: `createRenderer2D` is a PixiJS renderer with painted terrain contours, parallax backdrops, lighting, particles, telegraphs, post-process treatments and decor planning (which of the generator's decor entries are actually drawn).
 - `InputSource`: keyboard and mouse, gamepad, touch (virtual stick and context buttons).
 - `AudioEngine`: synthesised sound effects in four kits and a generative music engine with twelve moods; there are no audio files.
-- `Hud`: React HUD and menus with six themes (health, quests, boss bar, dialogue with choices, shop, level-up draft, pause, title, results).
+- `Hud`: React HUD and menus with six themes (health, objective tracker with the next step, objective waypoint, goal briefing and "What now?" help, boss bar, dialogue with choices, shop, level-up draft, pause, title, results).
 
 In verification mode (`onShots`), the player fast-forwards the sim with scripted input and captures three moments (`start`, `traverse`, `fight`) with the real renderer.
 

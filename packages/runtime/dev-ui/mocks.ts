@@ -253,7 +253,7 @@ export function scenario(specIn: GameSpec, name: Scenario): ScenarioSetup {
       s.boss = side
         ? { ref: "rime_warden", name: "The Rime Warden", title: "Keeper of the Long Night", hp: 900, maxHp: 1000, phase: 0, phases: 2 }
         : null;
-      s.entities = [entity({ id: 9, kind: "object", ref: "chest", flags: Flag.Interactable })];
+      s.entities.push(entity({ id: 9, kind: "object", ref: "chest", flags: Flag.Interactable }));
       events.push(
         { t: "wave", n: 3, of: 10, state: "start" },
         { t: "banner", text: "Something waits in the cold.", sub: "" },
