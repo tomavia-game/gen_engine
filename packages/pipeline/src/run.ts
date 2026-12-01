@@ -155,7 +155,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     output,
     debug: {
       timings: run.timings, notes: run.notes, sections: rr.sections, routing: models.routing(), breakdown: meter.breakdown(),
-      repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs }, visual, worldSlots: fin.worldSource,
+      repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs }, visual, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
       totalMs: deadline.elapsed(),
     },
   };

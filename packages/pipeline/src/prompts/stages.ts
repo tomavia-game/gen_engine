@@ -67,6 +67,7 @@ Read the player's request and decide:
 1. Safety. Refuse only for sexual content, hateful or harassing content, content targeting real people, gore as the point, or promotion of self-harm or crime. Fantasy violence, monsters, horror and dark themes are fine. A refusal is one kind sentence that suggests a different direction.
 2. References. If the request names or evokes an existing game or work, list it and describe what to borrow in generic mechanical terms (e.g. "tight jump with wall slides and dash", "dense interconnected map with ability gates"). The game will never use its names or content.
 3. The design axes below. For each axis, "known" is the option the request clearly settles, or "" when it does not; "guess" is your best reading for every axis (it becomes the preselected answer). Guesses must agree with each other and with the genre's nature.
+   Default to a game with real play in it. Most people who type a theme ("a fox courier in a haunted marsh", "a robot gardener on the moon") expect things to dodge, fight or outwit, a climax, and something to get better at. Guess combat "none" and a gentle genre only when the request clearly asks for it (peaceful, relaxing, cosy, no fighting, for a small child). Atmosphere words (haunted, lonely, quiet, at night) are tone, not a request for no combat.
 4. Tailored questions for the axes that are unknown and would change this game most (usually two or three; the guidance below says which). Word each question and its options in this idea's own terms ("Should the cat's night be calm or full of storms?"), mapping every option to one of that axis's option ids. Offer 2-4 options including your guess.
 
 # Onboarding axes and their options
@@ -102,6 +103,7 @@ You are the creative director. Write the design brief that every later stage bui
 - Design notes: 3-4 short teasers for the loading screen.
 - Title card: a striking painted scene, no text.
 Match the request's scope and tone exactly. If the request is odd or small, make that the heart of the game rather than turning it into a generic adventure.
+Make it mechanically engaging: every region has something to dodge, fight, solve or master (enemies, hazards, puzzles, timing), the game builds to a climax (a boss, or a set-piece challenge where the genre has no boss), and at least one mechanic grows with the player (an ability, a weapon, an upgrade, a harder use of a known trick). When the axes say no fighting, keep it playful rather than empty: puzzles, light hazards, timing and secrets, not only walking and talking.
 Be concise: every text field is one sentence of at most 20 words; lists stay at the sizes given. Names are short and distinct; later stages turn every name you give into an id.`;
 }
 

@@ -8,6 +8,7 @@ import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
 import type { ImageRequest, ImageResult, JsonRequest, Models, Moderation, VisionRequest } from "../providers/types";
 import type { Clock } from "../util/clock";
+import { deflateSync } from "node:zlib";
 
 /**
  * Discrete-event virtual time: sleepers wake in time order, and time jumps to
@@ -106,10 +107,7 @@ export class FakeModels implements Models {
     this.images.push(req.label);
     await this.delay(req.label);
     this.meter.record({ label: req.label, model: "gpt-image-2.6-sunburst", kind: "image", usage: { tokensIn: 100, tokensOut: 1450, imageTokensOut: 1450, cachedIn: 0, cacheWrite: 0, images: 1 }, ms: 1000, ok: true });
-    // Minimal PNG header with a 512x512 IHDR, enough for size detection.
-    const png = new Uint8Array(33);
-    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 2, 0, 0, 0, 2, 0]);
-    return { bytes: png, mime: `image/${req.format}` };
+    return { bytes: fakePng(64, 64), mime: `image/${req.format}` };
   }
 
   routing() {
@@ -142,4 +140,40 @@ export function fakeIntake(view: "side" | "top", over: Record<string, unknown> =
     questions: [{ axis: "tone", text: "How should it feel?", options: [{ option: "heroic", label: "Bright", hint: "" }, { option: "spooky", label: "Spooky", hint: "" }] }],
     ...over,
   };
+}
+
+/** A real RGBA PNG: transparent with an opaque block in the middle, so sprite processing has something to trim. */
+export function fakePng(w: number, h: number): Uint8Array {
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) {
+    raw[y * (w * 4 + 1)] = 0;
+    for (let x = 0; x < w; x++) {
+      const o = y * (w * 4 + 1) + 1 + x * 4;
+      const inside = x > w / 4 && x < (3 * w) / 4 && y > h / 8;
+      raw.set(inside ? [180, 90, 60, 255] : [0, 0, 0, 0], o);
+    }
+  }
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (b: Buffer) => {
+    let c = 0xffffffff;
+    for (const x of b) c = crcTable[(c ^ x) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4);
+    c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr.set([8, 6, 0, 0, 0], 8);
+  return new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]));
 }

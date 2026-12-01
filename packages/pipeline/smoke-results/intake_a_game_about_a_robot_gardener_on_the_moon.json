@@ -1,0 +1,172 @@
+{
+ "prompt": "a game about a robot gardener on the moon",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:20:26.091Z",
+ "intake": {
+  "ok": true,
+  "summary": "A robot gardener tends plants in moon domes, fending off harsh lunar weather and wandering critters while restoring a lost garden.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What should the robot's days on the moon feel like?",
+    "options": [
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore connected domes",
+      "hint": "Find new tools that open old paths across the moon base."
+     },
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle garden wander",
+      "hint": "Tend plants and explore at your own pace with no pressure."
+     },
+     {
+      "id": "survivor_arena",
+      "label": "Survive the lunar storms",
+      "hint": "Plants and the robot hold out against waves of storms and critters."
+     }
+    ],
+    "default": "metroidvania_lite"
+   },
+   {
+    "id": "combat",
+    "text": "How should the gardener deal with the creatures and storms?",
+    "options": [
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Sneak, herd and tend plants instead of battling."
+     },
+     {
+      "id": "mixed",
+      "label": "Spray and swat",
+      "hint": "A close tool plus a watering spray to push critters back."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic defence",
+      "hint": "Your gardening tools fire on their own while you move and plan."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi",
+      "hint": "Glowing cities, space stations and synth music."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     }
+    ],
+    "default": "retro_scifi"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7488,
+   "tokensOut": 743,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "retro_scifi",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "seconds": 4.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.6,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 7488,
+   "tokensOut": 743,
+   "cachedIn": 0,
+   "cacheWrite": 7459,
+   "images": 0,
+   "usd": 0.0013
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7488,
+   "tokensOut": 743,
+   "cachedIn": 0,
+   "cacheWrite": 7459,
+   "usd": 0.0013,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0013,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4331,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

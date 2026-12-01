@@ -1,0 +1,162 @@
+{
+ "prompt": "a witch's apprentice running a potion shop",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:20:34.746Z",
+ "intake": {
+  "ok": true,
+  "summary": "A young witch's apprentice keeps a potion shop running by gathering ingredients and brewing orders for townsfolk.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What should the shop days feel like?",
+    "options": [
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle wander and brew",
+      "hint": "Relaxed exploring to gather herbs and help townsfolk."
+     },
+     {
+      "id": "top_down_adventure",
+      "label": "Herb hunts into the wilds",
+      "hint": "Venture to dungeons and ruins for rare ingredients."
+     },
+     {
+      "id": "collectathon",
+      "label": "Hunt every rare ingredient",
+      "hint": "Stages packed with herbs to find and a recipe book to complete."
+     }
+    ],
+    "default": "top_down_adventure"
+   },
+   {
+    "id": "tone",
+    "text": "Should the shop feel sunny, or a bit spooky around the edges?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly customers."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and bubbly",
+      "hint": "Bouncy music and mischievous potion mishaps."
+     },
+     {
+      "id": "spooky",
+      "label": "Mysterious and spooky",
+      "hint": "Lantern-lit woods and strange brews with creaky charm."
+     }
+    ],
+    "default": "cozy"
+   },
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     },
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     }
+    ],
+    "default": "top"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7489,
+   "tokensOut": 838,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "seconds": 4.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 7489,
+   "tokensOut": 838,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7489,
+   "tokensOut": 838,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "usd": 0.0005,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0005,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4516,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

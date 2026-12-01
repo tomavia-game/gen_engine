@@ -1,9 +1,11 @@
 /**
- * Slot enumeration: every piece of art a game needs, as slot keys plus the
- * query the asset stage resolves them with.
+ * Slot enumeration: every piece of art a game needs, as slot keys plus what
+ * a good asset for each looks like. Entity slots come from the spec; world
+ * slots (terrain, caps, platforms, backdrops, decor, landmarks, generic object
+ * looks) from `listSlots(buildWorld(spec))` in @gen/worldgen.
  */
-import { slot, type AssetKind, type GameSpec } from "@gen/spec";
-import { worldSlots } from "../adapters/worldgen";
+import { slot, type AssetKind, type BossAttack, type GameSpec } from "@gen/spec";
+import { buildWorld, listSlots } from "@gen/worldgen";
 
 export interface SlotNeed {
   key: string;
@@ -11,36 +13,42 @@ export interface SlotNeed {
   /** Search text: the look tags. */
   text: string;
   biome?: string;
+  /** World slots: the asset must carry this role (decor category, texture part, object type, backdrop depth). */
   role?: string;
-  /** World slots resolve by biome and role without a model call. */
+  /** Roles that make an asset suit this slot (archetype, flying, hero, attack patterns...), most important first. */
+  prefer: string[];
+  /** World slots resolve by biome and role, with no model call. */
   world: boolean;
-  /** Custom-sprite priority: higher is generated first when the library match is poor. 0 = never generate. */
+  /** Custom-sprite priority when the library match is poor: higher first. 0 = never generate. */
   genPriority: number;
+  /** Slots whose asset should differ from others in the same group (enemies). */
+  group?: string;
+  /** Portraits reuse the resolved asset of this slot (the library has character atlases, not portraits). */
+  sameAs?: string;
 }
 
 const SHOOTERS = new Set(["shooter", "turret", "lobber", "sniper", "orbiter"]);
 const PROJECTILE_WEAPONS = new Set(["ranged_shot", "ranged_charge", "thrown_bomb", "boomerang", "auto_shot", "orbit"]);
-const PROJECTILE_PATTERNS = new Set(["fan", "ring", "spiral", "aimed_burst", "rain", "wall", "bomb_lob"]);
+const PROJECTILE_PATTERNS = new Set<BossAttack["pattern"]>(["fan", "ring", "spiral", "aimed_burst", "rain", "wall", "bomb_lob"]);
 
-/** Object types implied by beats, so their generic look per biome is resolved too. */
-const BEAT_OBJECTS: Record<string, string[]> = {
-  key_door: ["door"],
-  treasure: ["chest"],
-  secret: ["breakable"],
-  rest: ["checkpoint"],
-  puzzle: ["switch", "pressure_plate", "push_block"],
-  hazards: ["spikes", "saw", "flame_jet"],
-  moving_platforms: ["moving_platform", "falling_platform"],
-  vertical: ["ladder"],
+/** Archetypes to the creature roles the library uses for them. */
+const ARCHETYPE_ROLES: Record<string, string[]> = {
+  flyer: ["flyer", "flying"], swarm: ["swarm", "flying"], brute: ["brute", "giant"], shielded: ["shielded", "guard"],
+  guard: ["guard", "humanoid"], spawner: ["spawner"], splitter: ["splitter", "slime"], turret: ["turret", "construct"],
+  healer: ["healer"], sniper: ["sniper"], teleporter: ["teleporter"], orbiter: ["orbiter", "flying"],
 };
+
+const WEAPON_ROLE = (kind: string, element: string): string[] =>
+  kind.startsWith("melee") ? ["melee"] : kind === "orbit" || kind === "aura" || element === "arcane" ? ["magic", "ranged"] : ["ranged"];
 
 export function entitySlots(spec: GameSpec): SlotNeed[] {
   const out: SlotNeed[] = [];
   const firstBiome = (pred: (r: GameSpec["regions"][number]) => boolean) => spec.regions.find(pred)?.biome;
   const finalBoss = spec.win.kind === "boss" ? spec.win.ref : spec.regions.map((r) => r.boss).filter(Boolean).pop();
+  const startBiome = spec.regions.find((r) => r.id === spec.start)?.biome;
 
-  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, world: false, genPriority: 100 });
-  out.push({ key: slot.portrait("player"), kind: "portrait", text: spec.player.look.tags, world: false, genPriority: 0 });
+  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, prefer: ["hero"], world: false, genPriority: 100 });
+  out.push({ key: slot.portrait("player"), kind: "character", text: spec.player.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.player() });
 
   // Signature enemies: the ones that appear most across regions, then the toughest.
   const appearances = new Map<string, number>();
@@ -49,73 +57,84 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   for (const e of spec.enemies) {
     const rank = ranked.indexOf(e);
     out.push({
-      key: slot.enemy(e.id), kind: "enemy", text: e.look.tags, world: false,
+      key: slot.enemy(e.id), kind: "enemy", text: e.look.tags, group: "enemy",
       biome: firstBiome((r) => r.enemies.some((m) => m.enemy === e.id)),
-      role: e.flying ? "flying" : undefined,
-      genPriority: rank < 3 ? 60 - rank * 5 : 0,
+      prefer: [...(ARCHETYPE_ROLES[e.archetype] ?? [e.archetype]), ...(e.flying ? ["flying"] : [])],
+      world: false, genPriority: rank < 3 ? 60 - rank * 5 : 0,
     });
-    if (SHOOTERS.has(e.archetype)) out.push({ key: slot.projectile(e.id), kind: "projectile", text: `${e.element !== "none" ? e.element + " " : ""}projectile fired by ${e.look.tags}`, world: false, genPriority: 0 });
+    if (SHOOTERS.has(e.archetype)) out.push({ key: slot.projectile(e.id), kind: "projectile", text: `${e.element} projectile ${e.look.tags}`, prefer: [e.element], world: false, genPriority: 0 });
   }
   for (const b of spec.bosses) {
-    out.push({ key: slot.boss(b.id), kind: "boss", text: b.look.tags, world: false, biome: firstBiome((r) => r.boss === b.id), genPriority: b.id === finalBoss ? 90 : 70 });
-    if (b.phases.some((p) => p.attacks.some((a) => PROJECTILE_PATTERNS.has(a.pattern)))) out.push({ key: slot.projectile(b.id), kind: "projectile", text: `glowing projectile of ${b.look.tags}`, world: false, genPriority: 0 });
+    const patterns = [...new Set(b.phases.flatMap((p) => p.attacks.map((a) => a.pattern)))];
+    out.push({
+      key: slot.boss(b.id), kind: "boss", text: b.look.tags, group: "boss", biome: firstBiome((r) => r.boss === b.id),
+      prefer: [...(b.flying ? ["flying"] : []), ...((b.look.scale ?? 1) >= 1.4 ? ["giant"] : []), ...patterns],
+      world: false, genPriority: b.id === finalBoss ? 90 : 70,
+    });
+    if (b.phases.some((p) => p.attacks.some((a) => PROJECTILE_PATTERNS.has(a.pattern)))) {
+      const el = b.phases.flatMap((p) => p.attacks).find((a) => a.element !== "none")?.element ?? "none";
+      out.push({ key: slot.projectile(b.id), kind: "projectile", text: `${el} projectile ${b.look.tags}`, prefer: [el], world: false, genPriority: 0 });
+    }
   }
   for (const n of spec.npcs) {
-    out.push({ key: slot.npc(n.id), kind: "character", text: n.look.tags, world: false, biome: firstBiome((r) => r.id === n.region), genPriority: 0 });
-    out.push({ key: slot.portrait(n.id), kind: "portrait", text: n.look.tags, world: false, genPriority: 0 });
+    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0 });
+    out.push({ key: slot.portrait(n.id), kind: "character", text: n.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.npc(n.id) });
   }
-  for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: i.look.tags, world: false, genPriority: 0 });
+  for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item" });
   for (const w of spec.weapons) {
     if (w.kind === "none" || w.kind === "aura" || w.kind === "heal_pulse") continue;
-    out.push({ key: slot.weapon(w.id), kind: "weapon", text: w.look?.tags ?? w.name, world: false, genPriority: 0 });
-    if (PROJECTILE_WEAPONS.has(w.kind)) out.push({ key: slot.projectile(w.id), kind: "projectile", text: `${w.element !== "none" ? w.element + " " : ""}${w.look?.tags ?? w.name}`, world: false, genPriority: 0 });
+    out.push({ key: slot.weapon(w.id), kind: "weapon", text: `${w.name} ${w.look?.tags ?? ""}`, prefer: WEAPON_ROLE(w.kind, w.element), world: false, genPriority: 0 });
+    if (PROJECTILE_WEAPONS.has(w.kind)) out.push({ key: slot.projectile(w.id), kind: "projectile", text: `${w.element} ${w.look?.tags ?? w.name}`, prefer: [w.element], world: false, genPriority: 0 });
   }
   for (const o of spec.objects) {
-    if (o.look) out.push({ key: slot.object(o.id), kind: "prop", text: o.look.tags, role: o.type, world: false, biome: firstBiome((r) => r.id === o.region), genPriority: 0 });
-  }
-  const objTypes = new Set<string>();
-  for (const r of spec.regions) {
-    for (const b of r.beats) for (const t of BEAT_OBJECTS[b.beat] ?? []) objTypes.add(`${t}|${r.biome}`);
-  }
-  for (const o of spec.objects) objTypes.add(`${o.type}|${spec.regions.find((r) => r.id === o.region)?.biome ?? spec.regions[0]!.biome}`);
-  for (const ot of objTypes) {
-    const [type, biome] = ot.split("|") as [string, string];
-    if (spec.meta.view === "top" && ["ladder", "moving_platform", "falling_platform", "crusher"].includes(type)) continue;
-    out.push({ key: slot.objectType(type, biome), kind: "prop", text: `${type.replace(/_/g, " ")} ${biome.replace(/_/g, " ")}`, biome, role: type, world: true, genPriority: 0 });
+    const biome = firstBiome((r) => r.id === o.region);
+    if (o.look) out.push({ key: slot.object(o.id), kind: "prop", text: o.look.tags, biome, role: o.type, prefer: [o.type], world: true, genPriority: 0 });
+    // Spec objects are drawn with their type's generic look when they have none of their own.
+    if (biome) out.push({ key: slot.objectType(o.type, biome), kind: "prop", text: o.type.replace(/_/g, " "), biome, role: o.type, prefer: [o.type], world: true, genPriority: 0 });
   }
   return dedupe(out);
 }
 
-/** World slots with queries derived from their keys. */
-export function worldSlotNeeds(spec: GameSpec): { needs: SlotNeed[]; source: "worldgen" | "fallback" } {
-  const { keys, source } = worldSlots(spec);
+/** World slots from the generated world, with the query each resolves by. */
+export function worldSlotNeeds(spec: GameSpec): { needs: SlotNeed[]; error?: string } {
+  let keys: string[];
+  try {
+    keys = listSlots(buildWorld(spec, spec.meta.seed));
+  } catch (err) {
+    return { needs: [], error: String((err as Error).message).slice(0, 200) };
+  }
   const landmarks = new Map(spec.regions.flatMap((r) => r.landmarks.map((l) => [l.id, { l, biome: r.biome }] as const)));
   const needs: SlotNeed[] = [];
   for (const key of keys) {
-    const [head, a = "", b = ""] = key.split(/[:.]/);
+    const [head, a = "", b = ""] = key.split(":");
+    const w = (n: Omit<SlotNeed, "key" | "world" | "genPriority" | "prefer"> & { prefer?: string[] }) =>
+      needs.push({ key, world: true, genPriority: 0, prefer: n.prefer ?? (n.role ? [n.role] : []), ...n });
     switch (head) {
       case "terrain":
-        needs.push({ key, kind: "texture", text: `${a} ${b} texture`, biome: a, role: b, world: true, genPriority: 0 });
+        w({ kind: "texture", text: `${a} ${b}`, biome: a, role: b });
         break;
       case "cap":
-        needs.push({ key, kind: "cap", text: `${a} top edge`, biome: a, world: true, genPriority: 0 });
+        w({ kind: "cap", text: `${a} cap`, biome: a, role: "cap" });
         break;
       case "backdrop":
-        needs.push({ key, kind: "backdrop", text: `${a} ${b} backdrop`, biome: a, role: b, world: true, genPriority: 0 });
+        w({ kind: "backdrop", text: `${a} ${b} backdrop`, biome: a, role: b });
         break;
       case "prop":
-        needs.push({ key, kind: "prop", text: `${a} ${b}`, biome: a, role: b, world: true, genPriority: 0 });
+        w({ kind: "prop", text: `${a} ${b}`, biome: a, role: b });
+        break;
+      case "objtype":
+        w({ kind: "prop", text: a.replace(/_/g, " "), biome: b, role: a });
         break;
       case "landmark": {
         const hit = landmarks.get(a);
-        needs.push({ key, kind: "prop", text: hit ? `${hit.l.name} ${hit.l.tags}` : a, biome: hit?.biome, role: "structure", world: true, genPriority: 0 });
+        w({ kind: "prop", text: hit ? `${hit.l.name} ${hit.l.tags}` : a.replace(/_/g, " "), biome: hit?.biome, prefer: ["structure", "building"] });
         break;
       }
       default:
-        needs.push({ key, kind: "prop", text: key.replace(/[:._]/g, " "), world: true, genPriority: 0 });
+        w({ kind: "prop", text: key.replace(/[:_]/g, " ") });
     }
   }
-  return { needs, source };
+  return { needs };
 }
 
 function dedupe(xs: SlotNeed[]): SlotNeed[] {

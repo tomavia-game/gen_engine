@@ -160,6 +160,15 @@ describe("compile repairs", () => {
     expect(out.nodes[0]!.do).toContainEqual({ do: "set_flag", ref: "met_tamsin_talk", n: 0, at: "", text: "" });
   });
 
+  it("places enough copies of an item a quest needs several of", () => {
+    const a = base();
+    a.skeleton!.quests![1]!.stages[0]!.objective = { type: "collect", ref: "beacon_key", to: "", n: 3 };
+    const { spec, repairs } = compile(a);
+    const copies = spec.regions.flatMap((r) => r.beats).filter((b) => b.beat === "treasure" && b.ref === "beacon_key").length;
+    expect(copies).toBeGreaterThanOrEqual(3);
+    expect(repairs.some((r) => r.includes("beacon_key: 3 needed"))).toBe(true);
+  });
+
   it("survives missing fill sections", () => {
     const a = base();
     a.narrative = null;

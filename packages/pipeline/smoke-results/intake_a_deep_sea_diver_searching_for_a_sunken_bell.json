@@ -1,0 +1,167 @@
+{
+ "prompt": "a deep sea diver searching for a sunken bell",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:20:38.468Z",
+ "intake": {
+  "ok": true,
+  "summary": "A deep sea diver explores a dark ocean floor to find a sunken bell that still rings.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "How should the dive feel: a slow hunt through a connected sea, a run of stages down into the trench, or a treasure hunt with things to find?",
+    "options": [
+     {
+      "id": "metroidvania_lite",
+      "label": "Connected sea to explore",
+      "hint": "Find diving gear that opens deeper, sealed areas you saw earlier."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Stages down the trench",
+      "hint": "A run of bright, handmade depth stages, each ending in a guardian."
+     },
+     {
+      "id": "collectathon",
+      "label": "Treasure hunt for relics",
+      "hint": "Stages packed with relics to gather before the bell can be reached."
+     }
+    ],
+    "default": "metroidvania_lite"
+   },
+   {
+    "id": "combat",
+    "text": "How does the diver deal with the creatures of the deep?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Harpoon and a short blade",
+      "hint": "Close strikes plus a harpoon thrown at range."
+     },
+     {
+      "id": "ranged",
+      "label": "Harpoon gun only",
+      "hint": "Keep your distance and aim every shot."
+     },
+     {
+      "id": "none",
+      "label": "Hide and slip past",
+      "hint": "No fighting; sneak past creatures and use the currents."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "tone",
+    "text": "Should the deep feel eerie and lonely, or warm and adventurous?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Lonely and mysterious",
+      "hint": "Fog, drowned ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Eerie and creaking",
+      "hint": "Lanterns in the dark and things that move in the murk."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright and brave",
+      "hint": "Sunlit shallows giving way to a big, bold descent."
+     }
+    ],
+    "default": "mysterious"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7491,
+   "tokensOut": 830,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "seconds": 4.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 7491,
+   "tokensOut": 830,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7491,
+   "tokensOut": 830,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "usd": 0.0005,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0005,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4546,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

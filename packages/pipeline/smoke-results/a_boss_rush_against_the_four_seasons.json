@@ -2,68 +2,68 @@
  "prompt": "a boss rush against the four seasons",
  "images": true,
  "env": {},
- "startedAt": "2026-12-01T06:03:04.853Z",
+ "startedAt": "2026-12-01T06:21:39.593Z",
  "intake": {
   "ok": true,
-  "summary": "A boss rush where the player fights four seasonal bosses in a row, each with its own weather-driven patterns.",
+  "summary": "A boss rush where the player fights four seasonal guardian bosses one after another, each with its own mood and attack style.",
   "questions": [
    {
     "id": "view",
-    "text": "How should we look at the world?",
+    "text": "Should the season bosses be fought from the side or from above?",
     "options": [
      {
       "id": "side",
-      "label": "From the side",
-      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+      "label": "Side-on arena fights",
+      "hint": "Bosses leap and dodge across platforms like a storybook seen edge-on."
      },
      {
       "id": "top",
-      "label": "From above",
-      "hint": "Roam in every direction through towns, fields and dungeons."
+      "label": "Overhead arena fights",
+      "hint": "Bosses are fought from above, with free movement in every direction."
      }
     ],
     "default": "side"
    },
    {
     "id": "difficulty",
-    "text": "How tough should the seasonal bosses be?",
+    "text": "How challenging should it be?",
     "options": [
      {
-      "id": "relaxed",
-      "label": "Gentle and forgiving",
-      "hint": "Slower attacks and plenty of second chances."
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
      },
      {
-      "id": "standard",
-      "label": "Balanced challenge",
-      "hint": "A fair fight most players can finish."
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
      },
      {
       "id": "tough",
-      "label": "Brutal for practised hands",
-      "hint": "Fast patterns and little room for error."
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
      }
     ],
     "default": "standard"
    },
    {
     "id": "tone",
-    "text": "Should the four seasons feel bright and heroic or moodier?",
+    "text": "What should the four seasons feel like?",
     "options": [
      {
       "id": "heroic",
-      "label": "Bright and heroic",
-      "hint": "Sunny battles with big brave music."
+      "label": "Bright and brave",
+      "hint": "Sunny fights with brave music and a big adventure feel."
      },
      {
       "id": "mysterious",
-      "label": "Misty and mysterious",
-      "hint": "Fog, ruins and quiet dread between fights."
+      "label": "Misty and ancient",
+      "hint": "Fog, ruins and quiet dread around each season."
      },
      {
-      "id": "intense",
-      "label": "Tense and fierce",
-      "hint": "Pounding music and relentless pressure."
+      "id": "spooky",
+      "label": "Eerie and chilling",
+      "hint": "Lanterns in the dark and things that go bump."
      }
     ],
     "default": "heroic"
@@ -71,41 +71,58 @@
   ],
   "cost": {
    "usd": 0.0004,
-   "tokensIn": 7325,
-   "tokensOut": 745,
+   "tokensIn": 7486,
+   "tokensOut": 707,
    "images": 0
+  }
+ },
+ "axes": {
+  "genre": "boss_rush",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "boss_rush",
+   "combat": "close",
+   "structure": "bosses",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
   }
  },
  "ok": true,
  "headline": {
-  "title": "The Turning Year",
+  "title": "Turn of the Year",
   "view": "side",
-  "regions": 6,
+  "regions": 5,
   "enemies": 4,
-  "bosses": 5,
+  "bosses": 4,
   "npcs": 2,
   "quests": 1,
-  "dialogueNodes": 11,
+  "dialogueNodes": 15,
   "rules": 5,
-  "checklist": "7/7"
+  "checklist": "8/8"
  },
  "timings": {
-  "brief": 39.6,
-  "brief_extras": 4.9,
-  "tables": 6.5,
-  "skeleton_fighters": 9.5,
-  "skeleton_logic": 10.4,
-  "skeleton_people": 10.6,
-  "skeleton_regions": 12.7,
-  "skeleton": 12.7,
-  "encounters": 17.6,
-  "rules": 5.4,
-  "narrative": 12.2,
-  "verify": 0.1,
-  "sprites": 73.5,
-  "titlecard": 41.1
+  "brief": 38,
+  "brief_extras": 5.5,
+  "tables": 6,
+  "skeleton_people": 8.5,
+  "skeleton_logic": 10,
+  "skeleton_regions": 13.2,
+  "encounters": 14,
+  "skeleton_fighters": 20.3,
+  "skeleton": 20.3,
+  "asset_match": 3.8,
+  "rules": 6.2,
+  "sprites": 39.9,
+  "titlecard": 32.4,
+  "narrative": 12.1,
+  "verify": 0
  },
- "pipelineSeconds": 82,
+ "pipelineSeconds": 87.4,
  "routing": {
   "small": {
    "provider": "anthropic",
@@ -133,37 +150,36 @@
   "playtests": 0,
   "errors": [],
   "warns": [
-   "text.hint_about text.hints[5].about",
-   "text.hint_about text.hints[6].about",
-   "text.hint_about text.hints[7].about",
-   "flag.never_set rules[4].if[0]",
-   "boss.too_tough bosses[4].toughness",
-   "progress.difficulty_curve regions[2].difficulty",
-   "progress.difficulty_curve regions[3].difficulty",
-   "rule.never_fires rules[4]",
-   "item.unobtainable items[7]",
-   "progress.teach_order regions[5].beats[1]"
+   "text.hint_about text.hints[4].about",
+   "flag.unused dialogues[0].nodes[6].choices[0].do[0]",
+   "flag.unused dialogues[0].nodes[6].choices[1].do[0]",
+   "boss.too_tough bosses[3].toughness"
   ],
   "checklist": [
    {
-    "id": "c_has_boss_0",
+    "id": "c_has_boss_4",
     "pass": true,
-    "note": "5 placed bosss (need 1)"
+    "note": "4 placed bosss (need 4)"
    },
    {
-    "id": "c_boss_min_phases_the_turning_year",
+    "id": "c_boss_min_phases_hiemra",
     "pass": true,
-    "note": "4 phases (need 4)"
-   },
-   {
-    "id": "c_has_ability_double_jump",
-    "pass": true,
-    "note": "double_jump is available"
+    "note": "3 phases (need 3)"
    },
    {
     "id": "c_uses_layout_side_arena",
     "pass": true,
-    "note": "5 side_arena regions (need 1)"
+    "note": "4 side_arena regions (need 1)"
+   },
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_has_ability_ground_pound",
+    "pass": true,
+    "note": "ground_pound is available"
    },
    {
     "id": "c_uses_weapon_kind_melee_swing",
@@ -171,14 +187,14 @@
     "note": "1 melee_swing weapon the player can use (need 1)"
    },
    {
-    "id": "c_min_regions_6",
+    "id": "c_has_upgrades_6",
     "pass": true,
-    "note": "6 regions (need 6)"
+    "note": "4 upgrade sources (need 1)"
    },
    {
-    "id": "c_has_choice_6",
+    "id": "c_engaging_enemies",
     "pass": true,
-    "note": "1 dialogue node with a choice (need 1)"
+    "note": "4 enemy types (need 3)"
    }
   ]
  },
@@ -187,77 +203,84 @@
   "visual check skipped: no screenshots"
  ],
  "cost": {
-  "usd": 0.5458,
-  "tokensIn": 154116,
-  "tokensOut": 18416,
+  "usd": 0.6202,
+  "tokensIn": 158217,
+  "tokensOut": 17254,
   "images": 4
  },
  "spec": {
   "version": 1,
   "meta": {
-   "title": "The Turning Year",
-   "tagline": "Four seasons, four duels, one blade. Win each gift, then face the whole year.",
-   "synopsis": "The seasons have stopped turning and the year is stuck mid-quarrel. Wren Wardensong, a village champion with a short sword and a thorn lance, must win the gift of each season and bring the wheel back to life. Every victory unlocks the next duel.",
+   "title": "Turn of the Year",
+   "tagline": "Four seasons, four duels, one bright blade to wind the year onward.",
+   "synopsis": "Spring has stuck, and the sundial has stopped its shadow. As Tamsin, a sunny young Yearwarden, you duel each living season, earning its gift to move the year onward. Four duels stand between you and a turning year.",
    "seed": 1234,
    "view": "side",
    "render": "2d",
-   "tone": "Bright, heroic and elemental, a sunlit storybook duel with brave brass and",
-   "minutes": 13,
+   "tone": "Bright, brave and storybook-bold, each season sharpening its own fight.",
+   "minutes": 14,
    "difficulty": "standard"
   },
   "brief": {
-   "loop": "Read a boss tell, jump or dash through it, then punish the opening with a three-hit combo. Each win grants a new move that answers the next season.",
-   "fantasy": "You are the Wardensong, a young champion who outduels the seasons themselves and earns their powers.",
-   "twist": "Every season you defeat hands you its gift, and that gift is the exact key to beating the next season.",
+   "loop": "Read a season's telegraphs, jump or dash through them, then punish openings with blade combos. Each win grants a new move.",
+   "fantasy": "You are the Yearwarden, a sunny young hero who duels living seasons to keep time turning.",
+   "twist": "Each season you defeat hands you its gift, and the next season's arena is built around that gift.",
    "checklist": [
     {
-     "id": "c_has_boss_0",
-     "text": "Four seasonal bosses plus a final boss that remixes them.",
+     "id": "c_has_boss_4",
+     "text": "Four season bosses, one per arena, fought in order.",
      "check": "has_boss",
      "ref": "",
-     "n": 0
-    },
-    {
-     "id": "c_boss_min_phases_the_turning_year",
-     "text": "The final Turning Year boss has four phases.",
-     "check": "boss_min_phases",
-     "ref": "the_turning_year",
      "n": 4
     },
     {
-     "id": "c_has_ability_double_jump",
-     "text": "Defeating Spring grants double jump, used to reach Summer.",
-     "check": "has_ability",
-     "ref": "double_jump",
-     "n": 0
+     "id": "c_boss_min_phases_hiemra",
+     "text": "Winter's finale fight has three phases remixing earlier seasons.",
+     "check": "boss_min_phases",
+     "ref": "hiemra",
+     "n": 3
     },
     {
      "id": "c_uses_layout_side_arena",
-     "text": "Each season's arena is a contained side-view duel arena.",
+     "text": "Arenas are side-on duel stages.",
      "check": "uses_layout",
      "ref": "side_arena",
      "n": 0
     },
     {
+     "id": "c_has_ability_dash",
+     "text": "Defeating Spring grants dash for Summer's charges.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_ground_pound",
+     "text": "Autumn's gift ground pound breaks Winter's ice to reach pylons.",
+     "check": "has_ability",
+     "ref": "ground_pound",
+     "n": 0
+    },
+    {
      "id": "c_uses_weapon_kind_melee_swing",
-     "text": "Close-up combat with a sword swing as the main weapon.",
+     "text": "Close-up blade combat with a sweeping sword.",
      "check": "uses_weapon_kind",
      "ref": "melee_swing",
      "n": 0
     },
     {
-     "id": "c_min_regions_6",
-     "text": "At least six regions: hub, four season arenas and the finale.",
-     "check": "min_regions",
-     "ref": "",
-     "n": 6
-    },
-    {
-     "id": "c_has_choice_6",
-     "text": "Before the finale, choose Spring's vigour or Winter's edge.",
-     "check": "has_choice",
+     "id": "c_has_upgrades_6",
+     "text": "Each win grants a permanent Sun Charm upgrade.",
+     "check": "has_upgrades",
      "ref": "",
      "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
     }
    ]
   },
@@ -267,38 +290,40 @@
    "sfxKit": "soft",
    "health": "hearts",
    "music": {
-    "title": "triumphant",
-    "explore": "adventurous",
-    "combat": "frantic",
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "tense",
     "boss": "epic"
    },
    "titleCard": "gen:titlecard"
   },
   "player": {
-   "name": "Wren Wardensong",
+   "name": "Tamsin",
    "look": {
-    "tags": "small human hero, green hooded tunic, gold sash, short sword and thorn lance, bright storybook style",
-    "asset": "gen:player"
+    "tags": "small brave girl, sun-yellow tunic, green scarf, copper hair, short bright sword, leather boots",
+    "asset": "chr_ranger_girl"
    },
    "hp": 3,
    "speed": 4,
    "jump": 3,
    "aim": "facing",
    "abilities": [
-    "dash"
+    "double_jump"
    ],
-   "primary": "season_blade",
-   "secondary": "thorn_lance",
-   "special": "hearth_breath",
+   "primary": "dawnblade",
+   "secondary": "solstice_lunge",
+   "special": "",
    "items": []
   },
   "weapons": [
    {
-    "id": "season_blade",
-    "name": "Season Blade",
+    "id": "dawnblade",
+    "name": "Dawnblade",
     "kind": "melee_swing",
     "look": {
-     "tags": "short bright steel sword, gold crossguard, green leaf-shaped pommel, glowing arc swing"
+     "tags": "short bright golden sword with a warm glowing edge and a green ribbon on the hilt",
+     "asset": "wpn_steel_shortsword",
+     "hue": 10
     },
     "damage": 3,
     "speed": 4,
@@ -313,39 +338,21 @@
     "arc": false
    },
    {
-    "id": "thorn_lance",
-    "name": "Thorn Lance",
+    "id": "solstice_lunge",
+    "name": "Solstice Lunge",
     "kind": "melee_thrust",
     "look": {
-     "tags": "slim wooden lance, thorny vine wrapped shaft, green leaf tip"
+     "tags": "long narrow golden light spear-thrust streaking from a short sword, warm yellow glow",
+     "asset": "wpn_spear"
     },
     "damage": 3,
     "speed": 3,
     "range": 4,
-    "knockback": 1,
+    "knockback": 2,
     "element": "none",
     "count": 1,
     "spread": 0,
     "pierce": 1,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   },
-   {
-    "id": "hearth_breath",
-    "name": "Hearth Breath",
-    "kind": "heal_pulse",
-    "look": {
-     "tags": "warm golden glow ring, soft orange sparks, gentle hearth light"
-    },
-    "damage": 1,
-    "speed": 1,
-    "range": 2,
-    "knockback": 1,
-    "element": "none",
-    "count": 1,
-    "spread": 0,
-    "pierce": 0,
     "bounce": 0,
     "homing": false,
     "arc": false
@@ -357,7 +364,8 @@
     "name": "Petal Sprite",
     "archetype": "swarm",
     "look": {
-     "tags": "tiny pink blossom sprites, petal wings, flocking, pale green faces"
+     "tags": "tiny pink blossom sprites with petal wings, round white faces, flocking in clouds",
+     "asset": "gen:enemy:petal_sprite"
     },
     "toughness": 1,
     "speed": 3,
@@ -368,77 +376,69 @@
     "minion": "",
     "drops": [
      {
-      "item": "spring_water",
-      "chance": 0.3
-     },
-     {
-      "item": "coin",
-      "chance": 0.5
+      "item": "hearthberry",
+      "chance": 0.2
      }
     ],
     "behavior": ""
    },
    {
-    "id": "ember_moth",
-    "name": "Ember Moth",
-    "archetype": "flyer",
-    "look": {
-     "tags": "glowing orange moth, ember-dusted wings, golden eyes, small round body"
-    },
-    "toughness": 2,
-    "speed": 3,
-    "power": 2,
-    "aggression": 3,
-    "element": "fire",
-    "flying": true,
-    "minion": "",
-    "drops": [
-     {
-      "item": "spring_water",
-      "chance": 0.25
-     },
-     {
-      "item": "coin",
-      "chance": 0.5
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "acornling",
-    "name": "Acornling",
+    "id": "cinder_imp",
+    "name": "Cinder Imp",
     "archetype": "walker",
     "look": {
-     "tags": "small acorn soldier, brown cap helmet, russet body, tiny stick spear"
+     "tags": "toddling ember imp, charcoal body, orange glowing cracks, tiny horns, stubby legs",
+     "asset": "gen:enemy:cinder_imp"
     },
-    "toughness": 2,
+    "toughness": 1,
     "speed": 2,
     "power": 2,
     "aggression": 2,
-    "element": "none",
+    "element": "fire",
     "flying": false,
     "minion": "",
     "drops": [
      {
-      "item": "spring_water",
-      "chance": 0.25
-     },
-     {
-      "item": "coin",
-      "chance": 0.5
+      "item": "hearthberry",
+      "chance": 0.2
      }
     ],
     "behavior": ""
    },
    {
-    "id": "frost_hound",
-    "name": "Frost Hound",
+    "id": "leaf_bat",
+    "name": "Leaf Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "russet maple leaf with bat wings, amber eyes, small dark claws, drifting flight",
+     "asset": "enm_forest_bat"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "hearthberry",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snow_pup",
+    "name": "Snow Pup",
     "archetype": "chaser",
     "look": {
-     "tags": "small ice pup, pale blue fur, frosty icicle mane, white breath"
+     "tags": "fluffy white frost hound pup, pale blue ears, icy breath, round paws, snowy fur",
+     "asset": "enm_thorn_wolf",
+     "hue": 180
     },
     "toughness": 2,
-    "speed": 4,
+    "speed": 3,
     "power": 2,
     "aggression": 4,
     "element": "ice",
@@ -446,8 +446,8 @@
     "minion": "",
     "drops": [
      {
-      "item": "spring_water",
-      "chance": 0.3
+      "item": "hearthberry",
+      "chance": 0.25
      }
     ],
     "behavior": ""
@@ -455,20 +455,20 @@
   ],
   "bosses": [
    {
-    "id": "verdel",
-    "name": "Verdel",
+    "id": "verdana",
+    "name": "Verdana",
     "title": "Duelist of the First Bloom",
     "look": {
-     "tags": "graceful spring knight, pink blossom armour, green cape, long rose rapier",
+     "tags": "slim blossom knight, pink petal armor, green vine cape, slender rapier, white flower helm",
      "scale": 1,
-     "asset": "gen:boss:verdel"
+     "asset": "gen:boss:verdana"
     },
     "toughness": 2,
     "movement": "stalk",
     "flying": false,
     "phases": [
      {
-      "untilHpPct": 50,
+      "untilHpPct": 55,
       "attacks": [
        {
         "pattern": "sweep_melee",
@@ -478,93 +478,90 @@
         "minion": ""
        },
        {
-        "pattern": "dash_combo",
+        "pattern": "fan",
         "power": 2,
         "speed": 2,
         "element": "none",
         "minion": ""
        },
        {
-        "pattern": "aimed_burst",
+        "pattern": "dash_combo",
         "power": 2,
-        "speed": 1,
+        "speed": 2,
         "element": "none",
         "minion": ""
        }
       ],
-      "bark": "Watch my point, not my smile."
+      "bark": "Watch my feet, not my petals!"
      },
      {
       "untilHpPct": 0,
       "attacks": [
        {
-        "pattern": "dash_combo",
+        "pattern": "sweep_melee",
         "power": 3,
         "speed": 3,
         "element": "none",
         "minion": ""
        },
        {
-        "pattern": "leap",
+        "pattern": "spikes",
         "power": 3,
-        "speed": 2,
-        "element": "none",
+        "speed": 3,
+        "element": "poison",
         "minion": ""
        },
        {
         "pattern": "summon",
         "power": 2,
-        "speed": 2,
+        "speed": 3,
         "element": "none",
         "minion": "petal_sprite"
        }
       ],
-      "bark": "Bloom, my petals! Bloom!"
+      "bark": "Bloom, my sprites! Bloom!"
      }
     ],
-    "intro": "Draw, little champion! Spring bows to no one who cannot read a blade.",
-    "defeat": "Well danced. Take the Feather, and may your second leap be higher than your first.",
+    "intro": "En garde, little warden! Spring's first bloom has a point to make.",
+    "defeat": "Well parried... the sprout is yours. Go on, turn the year.",
     "drops": [
      {
-      "item": "blossom_feather",
+      "item": "spring_sprout",
       "chance": 1
      },
      {
-      "item": "season_seal",
+      "item": "sun_charm",
       "chance": 1
-     },
-     {
-      "item": "spring_water",
-      "chance": 0.5
      }
     ]
    },
    {
     "id": "solenne",
     "name": "Solenne",
-    "title": "Lady of the Long Noon",
+    "title": "Lord of the Long Noon",
     "look": {
-     "tags": "hovering sun dancer, golden gown, radiant halo, flowing yellow ribbons",
-     "scale": 1.2
+     "tags": "blazing sun-lion, golden mane of flames, tawny body, white-hot eyes, bronze armor plates",
+     "scale": 1.4,
+     "asset": "bos_scarab_king"
     },
     "toughness": 3,
-    "movement": "hover",
-    "flying": true,
+    "movement": "stalk",
+    "flying": false,
     "phases": [
      {
-      "untilHpPct": 50,
+      "untilHpPct": 66,
       "attacks": [
        {
-        "pattern": "fan",
-        "power": 2,
-        "speed": 2,
+        "pattern": "charge",
+        "power": 3,
+        "speed": 3,
         "element": "fire",
         "minion": ""
        },
        {
-        "pattern": "wall",
-        "power": 3,
-        "speed": 2,
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 3,
         "element": "fire",
         "minion": ""
        },
@@ -576,15 +573,15 @@
         "minion": ""
        }
       ],
-      "bark": "Leap the walls, if you can!"
+      "bark": "Dash if you dare!"
      },
      {
-      "untilHpPct": 0,
+      "untilHpPct": 33,
       "attacks": [
        {
-        "pattern": "wall",
+        "pattern": "charge",
         "power": 3,
-        "speed": 3,
+        "speed": 4,
         "element": "fire",
         "minion": ""
        },
@@ -598,45 +595,62 @@
        {
         "pattern": "summon",
         "power": 2,
-        "speed": 2,
+        "speed": 3,
         "element": "fire",
-        "minion": "ember_moth"
+        "minion": "cinder_imp"
+       }
+      ],
+      "bark": "Imps, keep her standing still!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 4,
+        "element": "fire",
+        "minion": ""
        },
        {
-        "pattern": "slam",
+        "pattern": "laser_sweep",
         "power": 4,
         "speed": 3,
         "element": "fire",
         "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 4,
+        "element": "fire",
+        "minion": ""
        }
       ],
-      "bark": "Burn bright, burn long!"
+      "bark": "High noon blazes brightest!"
      }
     ],
-    "intro": "Noon never ends where I dance. Try to keep up, spark!",
-    "defeat": "The sun sets at last. Fly on, with my kite beneath you.",
+    "intro": "Noon never ends, cub. Run too slow and you will burn.",
+    "defeat": "The sun... dips at last. Take my ember, bright one.",
     "drops": [
      {
-      "item": "sun_kite",
+      "item": "summer_ember",
       "chance": 1
      },
      {
-      "item": "season_seal",
+      "item": "sun_charm",
       "chance": 1
-     },
-     {
-      "item": "spring_water",
-      "chance": 0.5
      }
     ]
    },
    {
-    "id": "harrowmane",
-    "name": "Harrowmane",
-    "title": "Giant of the Last Harvest",
+    "id": "rusk",
+    "name": "Rusk",
+    "title": "Giant of the Harvest",
     "look": {
-     "tags": "huge antlered giant, russet bark skin, leaf cloak, glowing amber eyes",
-     "scale": 1.8
+     "tags": "towering oak giant, bark skin, red and gold leaf crown, mossy fists, glowing amber eyes",
+     "scale": 1.8,
+     "asset": "bos_elder_treant"
     },
     "toughness": 4,
     "movement": "stalk",
@@ -653,9 +667,9 @@
         "minion": ""
        },
        {
-        "pattern": "spikes",
+        "pattern": "leap",
         "power": 3,
-        "speed": 2,
+        "speed": 3,
         "element": "none",
         "minion": ""
        },
@@ -667,17 +681,17 @@
         "minion": ""
        }
       ],
-      "bark": "Roots remember every step."
+      "bark": "Feel the ground shake!"
      },
      {
       "untilHpPct": 33,
       "attacks": [
        {
-        "pattern": "shield_phase",
+        "pattern": "slam",
         "power": 3,
-        "speed": 2,
+        "speed": 3,
         "element": "none",
-        "minion": "acornling"
+        "minion": ""
        },
        {
         "pattern": "rain",
@@ -689,77 +703,81 @@
        {
         "pattern": "summon",
         "power": 2,
-        "speed": 2,
+        "speed": 3,
         "element": "none",
-        "minion": "acornling"
+        "minion": "leaf_bat"
        }
       ],
-      "bark": "My pylons shield me. Reach them!"
+      "bark": "Fall, leaves, fall!"
      },
      {
       "untilHpPct": 0,
       "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 4,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
        {
         "pattern": "slam",
         "power": 4,
         "speed": 3,
         "element": "none",
         "minion": ""
-       },
-       {
-        "pattern": "spikes",
-        "power": 4,
-        "speed": 3,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "enrage",
-        "power": 3,
-        "speed": 4,
-        "element": "none",
-        "minion": ""
        }
       ],
-      "bark": "Winter comes for us all!"
+      "bark": "The whole orchard comes down!"
      }
     ],
-    "intro": "The harvest is done, and so are you. Come, be gathered.",
-    "defeat": "The last leaf falls. Take the Anvil, and strike down with honest weight.",
+    "intro": "Mind the leaves, tiny one. The harvest is heavy and so am I.",
+    "defeat": "Timber... and thanks. Carry my acorn down to the roots.",
     "drops": [
      {
-      "item": "acorn_anvil",
+      "item": "autumn_acorn",
       "chance": 1
      },
      {
-      "item": "season_seal",
+      "item": "sun_charm",
       "chance": 1
-     },
-     {
-      "item": "spring_water",
-      "chance": 0.5
      }
     ]
    },
    {
-    "id": "rime_marshal",
-    "name": "Rime Marshal",
-    "title": "Commander of the Long Night",
+    "id": "hiemra",
+    "name": "Hiemra",
+    "title": "Queen of the Frostcrown",
     "look": {
-     "tags": "tall ice general, pale blue plate armour, frost cape, crystal halberd",
-     "scale": 1.4
+     "tags": "tall ice queen, pale blue gown of frost, crown of icicles, white hair, crystal scepter",
+     "scale": 1.6,
+     "asset": "bos_frost_dragon"
     },
-    "toughness": 4,
-    "movement": "patrol",
-    "flying": false,
+    "toughness": 5,
+    "movement": "hover",
+    "flying": true,
     "phases": [
      {
       "untilHpPct": 66,
       "attacks": [
        {
-        "pattern": "charge",
+        "pattern": "sweep_melee",
         "power": 3,
         "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
         "element": "ice",
         "minion": ""
        },
@@ -769,16 +787,9 @@
         "speed": 3,
         "element": "ice",
         "minion": ""
-       },
-       {
-        "pattern": "laser_sweep",
-        "power": 4,
-        "speed": 2,
-        "element": "ice",
-        "minion": ""
        }
       ],
-      "bark": "March, and mind the ice."
+      "bark": "Cold steel, warm hands, cold heart."
      },
      {
       "untilHpPct": 33,
@@ -786,26 +797,26 @@
        {
         "pattern": "shield_phase",
         "power": 3,
-        "speed": 2,
+        "speed": 3,
         "element": "ice",
-        "minion": "frost_hound"
+        "minion": "snow_pup"
+       },
+       {
+        "pattern": "rain",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
        },
        {
         "pattern": "summon",
         "power": 3,
         "speed": 3,
         "element": "ice",
-        "minion": "frost_hound"
-       },
-       {
-        "pattern": "charge",
-        "power": 4,
-        "speed": 3,
-        "element": "ice",
-        "minion": ""
+        "minion": "snow_pup"
        }
       ],
-      "bark": "Break the floor, find my pylons."
+      "bark": "Break my ice if you can!"
      },
      {
       "untilHpPct": 0,
@@ -818,181 +829,35 @@
         "minion": ""
        },
        {
-        "pattern": "laser_sweep",
-        "power": 4,
-        "speed": 4,
-        "element": "ice",
-        "minion": ""
-       },
-       {
-        "pattern": "aimed_burst",
-        "power": 4,
-        "speed": 4,
-        "element": "ice",
-        "minion": ""
-       },
-       {
-        "pattern": "enrage",
-        "power": 4,
-        "speed": 4,
-        "element": "ice",
-        "minion": ""
-       }
-      ],
-      "bark": "No retreat. No thaw."
-     }
-    ],
-    "intro": "Halt. The long night is in session, and you are late.",
-    "defeat": "Order breaks... take the Mirror, warden. Turn their anger back on them.",
-    "drops": [
-     {
-      "item": "frost_mirror",
-      "chance": 1
-     },
-     {
-      "item": "season_seal",
-      "chance": 1
-     },
-     {
-      "item": "spring_water",
-      "chance": 0.5
-     }
-    ]
-   },
-   {
-    "id": "the_turning_year",
-    "name": "The Turning Year",
-    "title": "All Seasons at Once",
-    "look": {
-     "tags": "great wheel spirit, four masks pink gold russet blue, floating ring, bright runes",
-     "scale": 2,
-     "asset": "gen:boss:the_turning_year"
-    },
-    "toughness": 5,
-    "movement": "hover",
-    "flying": true,
-    "phases": [
-     {
-      "untilHpPct": 75,
-      "attacks": [
-       {
-        "pattern": "sweep_melee",
-        "power": 3,
-        "speed": 3,
-        "element": "none",
-        "minion": ""
-       },
-       {
         "pattern": "dash_combo",
-        "power": 3,
-        "speed": 3,
-        "element": "none",
+        "power": 4,
+        "speed": 4,
+        "element": "ice",
         "minion": ""
        },
-       {
-        "pattern": "aimed_burst",
-        "power": 3,
-        "speed": 3,
-        "element": "arcane",
-        "minion": ""
-       }
-      ],
-      "bark": "Spring's mask: bow and dance."
-     },
-     {
-      "untilHpPct": 50,
-      "attacks": [
        {
         "pattern": "wall",
         "power": 4,
         "speed": 3,
-        "element": "fire",
-        "minion": ""
-       },
-       {
-        "pattern": "rain",
-        "power": 4,
-        "speed": 3,
-        "element": "fire",
-        "minion": ""
-       },
-       {
-        "pattern": "slam",
-        "power": 4,
-        "speed": 3,
-        "element": "fire",
-        "minion": ""
-       }
-      ],
-      "bark": "Summer's mask: burn and leap."
-     },
-     {
-      "untilHpPct": 25,
-      "attacks": [
-       {
-        "pattern": "spikes",
-        "power": 4,
-        "speed": 4,
-        "element": "poison",
-        "minion": ""
-       },
-       {
-        "pattern": "charge",
-        "power": 4,
-        "speed": 4,
         "element": "ice",
-        "minion": ""
-       },
-       {
-        "pattern": "laser_sweep",
-        "power": 4,
-        "speed": 4,
-        "element": "ice",
-        "minion": ""
-       }
-      ],
-      "bark": "Autumn and Winter, side by side!"
-     },
-     {
-      "untilHpPct": 0,
-      "attacks": [
-       {
-        "pattern": "dash_combo",
-        "power": 5,
-        "speed": 4,
-        "element": "arcane",
-        "minion": ""
-       },
-       {
-        "pattern": "slam",
-        "power": 5,
-        "speed": 4,
-        "element": "arcane",
-        "minion": ""
-       },
-       {
-        "pattern": "aimed_burst",
-        "power": 5,
-        "speed": 5,
-        "element": "arcane",
         "minion": ""
        },
        {
         "pattern": "enrage",
         "power": 4,
-        "speed": 5,
-        "element": "arcane",
+        "speed": 4,
+        "element": "ice",
         "minion": ""
        }
       ],
-      "bark": "All masks, all seasons, all at once!"
+      "bark": "All seasons, one blizzard!"
      }
     ],
-    "intro": "I am every season at once. Turn with me, little warden, or stop.",
-    "defeat": "The wheel turns on. Thank you, Wren. Let the year begin again.",
+    "intro": "I wear every season, Yearwarden. Now bow to the last.",
+    "defeat": "The frost cracks... let the year turn. Spring waits for you.",
     "drops": [
      {
-      "item": "spring_water",
+      "item": "sun_charm",
       "chance": 1
      }
     ]
@@ -1000,201 +865,161 @@
   ],
   "npcs": [
    {
-    "id": "old_almanac",
-    "name": "Old Almanac",
+    "id": "wren_almanac",
+    "name": "Wren Almanac",
     "role": "mentor",
     "look": {
-     "tags": "talking calendar-book, worn green leather cover, gold page edges, ribbon bookmark tongue, tiny stubby legs"
+     "tags": "elderly woman, round spectacles, patchwork shawl of four seasonal colors, flower-crowned grey bun, calendar book",
+     "asset": "chr_druid"
     },
     "bible": {
-     "personality": "Gentle, scholarly and guilt-ridden; hides that he wrote the quarrel between the seasons.",
-     "voice": "Soft and measured, fond of dates and page numbers. Trails off mid-sentence when nervous. Calls the player 'dear Warden'.",
-     "wants": "To see the year turn again and be forgiven for the quarrel he started."
+     "personality": "Cheerful, fussy and warm, hides a guilty secret about the frozen year behind constant gardening talk.",
+     "voice": "Brisk, chatty, hums mid-sentence. Trails off when nervous. Calls the player 'dear sprout'.",
+     "wants": "To keep her blooming garden forever, and to be forgiven for freezing the year."
     },
-    "dialogue": "almanac_talk",
+    "dialogue": "wren_talk",
     "shop": [],
-    "region": "crossroads_green",
-    "at": "almanac_stump"
+    "region": "turning_meadow",
+    "at": "great_sundial"
    },
    {
-    "id": "pip_sundial",
-    "name": "Pip Sundial",
+    "id": "pip",
+    "name": "Pip",
     "role": "comic relief",
     "look": {
-     "tags": "small stone sundial on stubby legs, bronze gnomon nose, moss patches, gold painted numerals, grinning face"
+     "tags": "copper weathervane rooster on an iron post, red comb, spinning arrow tail, proud chest",
+     "asset": "npc_squirrel_courier"
     },
     "bible": {
-     "personality": "Boastful, cheerful and dramatic; secretly afraid of the long dark of winter.",
-     "voice": "Loud, punchy and full of bragging, with a nervous laugh after jokes about shadows. Calls the player 'champ'.",
-     "wants": "To be called the bravest sundial in the land, and to never see the sun vanish."
+     "personality": "Boastful, dramatic and secretly kind. Always points the wrong way first.",
+     "voice": "Loud, crows words for emphasis, brags in threes. Calls the player 'champ'.",
+     "wants": "To be called the finest weathervane in the land and to finally point the right way."
     },
     "dialogue": "pip_talk",
-    "shop": [
-     {
-      "item": "spring_water",
-      "price": 3
-     }
-    ],
-    "region": "crossroads_green",
+    "shop": [],
+    "region": "turning_meadow",
     "at": "four_season_doors"
    }
   ],
   "items": [
    {
-    "id": "blossom_feather",
-    "name": "Blossom Feather",
+    "id": "spring_sprout",
+    "name": "Spring Sprout",
     "kind": "ability",
     "look": {
-     "tags": "pink feather with petal edges, soft glow, floating gently"
+     "tags": "glowing green seedling with two pale leaves, pink bud, floating in light",
+     "asset": "itm_spring_shoes"
     },
-    "desc": "Spring's gift. Grants a second jump in midair and opens the road to Summer.",
-    "ref": "double_jump",
+    "desc": "A green shoot that lets you dash after Verdana falls. Its quick burst slips past charges.",
+    "ref": "dash",
     "n": 0
    },
    {
-    "id": "sun_kite",
-    "name": "Sun Kite",
+    "id": "summer_ember",
+    "name": "Summer Ember",
     "kind": "ability",
     "look": {
-     "tags": "small golden diamond kite, orange ribbon tail, sun emblem"
+     "tags": "small floating golden flame orb with orange sparks",
+     "asset": "itm_spirit_flame",
+     "hue": -100
     },
-    "desc": "Summer's gift. Lets you glide across warm air and opens the road to Autumn.",
+    "desc": "A warm ember that grants glide once Solenne is beaten. Ride the heat across the gaps.",
     "ref": "glide",
     "n": 0
    },
    {
-    "id": "acorn_anvil",
-    "name": "Acorn Anvil",
+    "id": "autumn_acorn",
+    "name": "Autumn Acorn",
     "kind": "ability",
     "look": {
-     "tags": "iron anvil shaped like an acorn, russet cap, heavy and gleaming"
+     "tags": "large russet acorn with amber glow and gold leaf cap",
+     "asset": "itm_golden_acorn"
     },
-    "desc": "Autumn's gift. Grants a ground pound that shatters ice and opens the road to Winter.",
+    "desc": "A heavy acorn that grants ground pound after Rusk falls. Drop it to shatter the ice.",
     "ref": "ground_pound",
     "n": 0
    },
    {
-    "id": "frost_mirror",
-    "name": "Frost Mirror",
-    "kind": "ability",
+    "id": "sun_charm",
+    "name": "Sun Charm",
+    "kind": "upgrade",
     "look": {
-     "tags": "round hand mirror of blue ice, silver frame, snowflake etching"
+     "tags": "round golden sun medallion on a thin cord, tiny rays",
+     "asset": "itm_sun_medallion"
     },
-    "desc": "Winter's gift. Grants a shield that reflects bolts and opens the way to the finale.",
-    "ref": "shield_block",
+    "desc": "A small golden charm that adds a heart or sharpens your blade after each victory.",
+    "ref": "charm_heart",
     "n": 0
    },
    {
-    "id": "spring_water",
-    "name": "Spring Water",
+    "id": "hearthberry",
+    "name": "Hearthberry",
     "kind": "heal",
     "look": {
-     "tags": "small glass vial of sparkling blue water, cork stopper, tiny petal inside"
+     "tags": "plump red berry with a green leaf, warm glow",
+     "asset": "itm_red_heart"
     },
-    "desc": "A cool sip of morning dew dropped by the sprites. Restores a little health.",
+    "desc": "A warm red berry dropped by summoned foes. It mends a little of your health.",
     "ref": "",
-    "n": 35
-   },
-   {
-    "id": "season_seal",
-    "name": "Season Seal",
-    "kind": "collectible",
-    "look": {
-     "tags": "round gold medallion stamped with a leaf, sun, acorn or snowflake"
-    },
-    "desc": "A small wax seal pressed with a season's sign. Four of them open the Heart of the Year.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "vigor_charm",
-    "name": "Spring Vigor",
-    "kind": "upgrade",
-    "look": {
-     "tags": "green clover charm on a cord, glowing softly"
-    },
-    "desc": "",
-    "ref": "hardy_heart",
-    "n": 0
-   },
-   {
-    "id": "edge_charm",
-    "name": "Winter Edge",
-    "kind": "upgrade",
-    "look": {
-     "tags": "shard of pale blue ice shaped like a blade tip, cold mist"
-    },
-    "desc": "",
-    "ref": "keen_edge",
-    "n": 0
-   },
-   {
-    "id": "coin",
-    "name": "Coin",
-    "kind": "currency",
-    "look": {
-     "tags": "small shiny gold coin"
-    },
-    "desc": "",
-    "ref": "",
-    "n": 1
+    "n": 25
    }
   ],
   "upgrades": [
    {
-    "id": "hardy_heart",
-    "name": "Hardy Heart",
-    "desc": "More health to survive one more mistake.",
+    "id": "charm_heart",
+    "name": "Heart of Sun",
+    "desc": "A warm charm. More health.",
     "stat": "max_hp",
     "amount": 1,
-    "maxStacks": 3
+    "maxStacks": 4
    },
    {
-    "id": "keen_edge",
+    "id": "charm_edge",
     "name": "Keen Edge",
-    "desc": "Your blade bites deeper.",
+    "desc": "Your blade bites harder.",
     "stat": "damage",
-    "amount": 20,
+    "amount": 15,
+    "maxStacks": 4
+   },
+   {
+    "id": "charm_tempo",
+    "name": "Quick Hands",
+    "desc": "Swing faster.",
+    "stat": "attack_speed",
+    "amount": 12,
     "maxStacks": 3
    },
    {
-    "id": "quick_hands",
-    "name": "Quick Hands",
-    "desc": "Swing combos come faster.",
-    "stat": "attack_speed",
-    "amount": 15,
-    "maxStacks": 2
-   },
-   {
-    "id": "swift_step",
+    "id": "charm_dash",
     "name": "Swift Step",
     "desc": "Dash returns sooner.",
     "stat": "dash_cooldown",
-    "amount": 20,
-    "maxStacks": 2
+    "amount": 15,
+    "maxStacks": 3
    },
    {
-    "id": "bark_guard",
-    "name": "Bark Guard",
-    "desc": "Hits hurt a little less.",
+    "id": "charm_guard",
+    "name": "Sturdy Scarf",
+    "desc": "Take less damage.",
     "stat": "armor",
-    "amount": 15,
-    "maxStacks": 2
+    "amount": 10,
+    "maxStacks": 3
    }
   ],
   "objects": [
    {
-    "id": "almanac_sign",
-    "type": "sign",
-    "name": "Almanac Notice",
+    "id": "sundial_checkpoint",
+    "type": "checkpoint",
+    "name": "Sundial Rest",
     "look": {
-     "tags": "wooden signpost with a pinned calendar page, green paint, gold trim"
+     "tags": "carved stone sundial base with a small golden flame, meadow flowers around it",
+     "asset": "obj_checkpoint_wood"
     },
-    "region": "crossroads_green",
-    "at": "almanac_stump",
+    "region": "turning_meadow",
+    "at": "great_sundial",
     "item": "",
     "flag": "",
-    "text": "Four doors, four seasons. Win each gift; it opens the next door.",
+    "text": "",
     "hidden": false
    },
    {
@@ -1202,9 +1027,10 @@
     "type": "door",
     "name": "Spring Door",
     "look": {
-     "tags": "arched door of pink blossom wood, green vines, gold hinges"
+     "tags": "arched wooden door covered in pink blossoms and green vines",
+     "asset": "obj_door_wood"
     },
-    "region": "crossroads_green",
+    "region": "turning_meadow",
     "at": "four_season_doors",
     "item": "",
     "flag": "",
@@ -1216,13 +1042,14 @@
     "type": "door",
     "name": "Summer Door",
     "look": {
-     "tags": "arched door of sun-yellow wood, carved sun face, gold hinges"
+     "tags": "arched sandstone door with a golden sun carved into it",
+     "asset": "obj_door_wood"
     },
-    "region": "crossroads_green",
+    "region": "turning_meadow",
     "at": "four_season_doors",
     "gate": {
-     "kind": "ability",
-     "ref": "double_jump",
+     "kind": "boss",
+     "ref": "verdana",
      "n": 1
     },
     "item": "",
@@ -1235,13 +1062,14 @@
     "type": "door",
     "name": "Autumn Door",
     "look": {
-     "tags": "arched door of russet oak, leaf carvings, amber light"
+     "tags": "arched oak door strewn with red and gold leaves",
+     "asset": "obj_door_wood"
     },
-    "region": "crossroads_green",
+    "region": "turning_meadow",
     "at": "four_season_doors",
     "gate": {
-     "kind": "ability",
-     "ref": "glide",
+     "kind": "boss",
+     "ref": "solenne",
      "n": 1
     },
     "item": "",
@@ -1254,13 +1082,14 @@
     "type": "door",
     "name": "Winter Door",
     "look": {
-     "tags": "arched door of pale blue ice, frost patterns, silver hinges"
+     "tags": "arched door of pale blue ice with frosted rime and icicles",
+     "asset": "obj_door_wood"
     },
-    "region": "crossroads_green",
+    "region": "turning_meadow",
     "at": "four_season_doors",
     "gate": {
-     "kind": "ability",
-     "ref": "ground_pound",
+     "kind": "boss",
+     "ref": "rusk",
      "n": 1
     },
     "item": "",
@@ -1269,90 +1098,85 @@
     "hidden": false
    },
    {
-    "id": "heart_gate",
-    "type": "door",
-    "name": "Heart Door",
+    "id": "meadow_sign",
+    "type": "sign",
+    "name": "Meadow Sign",
     "look": {
-     "tags": "great round temple door, four season emblems, glowing gold ring"
+     "tags": "small wooden signpost with a painted rooster arrow",
+     "asset": "prop_meadow_meadow_sign"
     },
-    "region": "crossroads_green",
-    "at": "heart_door",
-    "gate": {
-     "kind": "items",
-     "ref": "season_seal",
-     "n": 4
-    },
+    "region": "turning_meadow",
+    "at": "great_sundial",
     "item": "",
     "flag": "",
-    "text": "",
+    "text": "Four doors, four seasons. Beat each to move the year.",
     "hidden": false
    },
    {
-    "id": "green_camp",
+    "id": "court_checkpoint",
     "type": "checkpoint",
-    "name": "Pip's Rest",
+    "name": "Petal Rest",
     "look": {
-     "tags": "stone sundial with a smiling face, green moss, small flags"
+     "tags": "mossy stone bench with a glowing pink lantern",
+     "asset": "obj_checkpoint_wood"
     },
-    "region": "crossroads_green",
-    "at": "almanac_stump",
+    "region": "blossom_court",
+    "at": "petal_ring",
     "item": "",
     "flag": "",
     "text": "",
     "hidden": false
    },
    {
-    "id": "leaf_pylon",
-    "type": "pylon",
-    "name": "Leaf Pylon",
+    "id": "dunes_checkpoint",
+    "type": "checkpoint",
+    "name": "Dune Rest",
     "look": {
-     "tags": "tall amber crystal pillar wrapped in oak leaves, glowing"
+     "tags": "sandstone pillar with a small bronze brazier",
+     "asset": "obj_checkpoint_wood"
     },
-    "region": "harvest_hollow",
-    "at": "leaf_pylons",
+    "region": "highsun_dunes",
+    "at": "noon_dais",
     "item": "",
     "flag": "",
     "text": "",
     "hidden": false
    },
    {
-    "id": "ice_pylon",
+    "id": "hollow_checkpoint",
+    "type": "checkpoint",
+    "name": "Hollow Rest",
+    "look": {
+     "tags": "hollow log with a lantern and red leaf pile",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "amber_hollow",
+    "at": "harvest_stump",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "peak_pylon",
     "type": "pylon",
     "name": "Ice Pylon",
     "look": {
-     "tags": "blue ice crystal spire beneath a cracked ice floor, pale glow"
+     "tags": "tall jagged blue ice crystal pillar with a pale glow",
+     "asset": "obj_pylon_wood"
     },
-    "region": "rime_bastion",
-    "at": "frozen_parade_ground",
-    "gate": {
-     "kind": "ability",
-     "ref": "ground_pound",
-     "n": 1
-    },
+    "region": "frostcrown_peak",
+    "at": "ice_pylons",
     "item": "",
     "flag": "",
     "text": "",
-    "hidden": false
-   },
-   {
-    "id": "heart_portal",
-    "type": "portal",
-    "name": "Heart Portal",
-    "look": {
-     "tags": "swirling ring of four-coloured light, gold rim"
-    },
-    "region": "crossroads_green",
-    "at": "heart_door",
-    "item": "",
-    "flag": "",
-    "text": "heart_of_the_year",
     "hidden": false
    }
   ],
   "regions": [
    {
-    "id": "crossroads_green",
-    "name": "Crossroads Green",
+    "id": "turning_meadow",
+    "name": "Turning Meadow",
     "biome": "meadow",
     "layout": "side_hub",
     "size": "S",
@@ -1367,31 +1191,27 @@
      },
      {
       "beat": "npc",
-      "ref": "old_almanac"
-     },
-     {
-      "beat": "landmark",
-      "ref": "almanac_stump"
+      "ref": "wren_almanac"
      },
      {
       "beat": "teach",
-      "ref": "dash"
+      "ref": "double_jump"
      },
      {
       "beat": "npc",
-      "ref": "pip_sundial"
+      "ref": "pip"
      },
      {
       "beat": "landmark",
-      "ref": "four_season_doors"
+      "ref": "great_sundial"
      },
      {
       "beat": "rest",
       "ref": ""
      },
      {
-      "beat": "treasure",
-      "ref": "season_seal"
+      "beat": "landmark",
+      "ref": "four_season_doors"
      },
      {
       "beat": "exit",
@@ -1402,19 +1222,14 @@
     "boss": "",
     "landmarks": [
      {
-      "id": "almanac_stump",
-      "name": "Almanac Stump",
-      "tags": "mossy tree stump with a huge open calendar book, ribbon bookmarks, warm gold light"
+      "id": "great_sundial",
+      "name": "Great Sundial",
+      "tags": "huge round stone sundial, gold gnomon, carved sun rays, mossy base, flowers around"
      },
      {
       "id": "four_season_doors",
       "name": "Four Season Doors",
-      "tags": "four arched wooden doors in a ring, carved with blossom, sun, oak leaf and snowflake"
-     },
-     {
-      "id": "heart_door",
-      "name": "Heart Door",
-      "tags": "tall round stone door with four empty seal slots, gold rim, glowing cracks"
+      "tags": "four arched wooden doors in a ring, carved blossom, sun, leaf and snowflake"
      }
     ],
     "connections": [
@@ -1422,44 +1237,36 @@
       "to": "blossom_court"
      },
      {
-      "to": "noon_terrace",
+      "to": "highsun_dunes",
       "gate": {
-       "kind": "ability",
-       "ref": "double_jump",
+       "kind": "boss",
+       "ref": "verdana",
        "n": 1
       }
      },
      {
-      "to": "harvest_hollow",
+      "to": "amber_hollow",
       "gate": {
-       "kind": "ability",
-       "ref": "glide",
+       "kind": "boss",
+       "ref": "solenne",
        "n": 1
       }
      },
      {
-      "to": "rime_bastion",
+      "to": "frostcrown_peak",
       "gate": {
-       "kind": "ability",
-       "ref": "ground_pound",
+       "kind": "boss",
+       "ref": "rusk",
        "n": 1
-      }
-     },
-     {
-      "to": "heart_of_the_year",
-      "gate": {
-       "kind": "items",
-       "ref": "season_seal",
-       "n": 4
       }
      }
     ],
-    "intro": "Crossroads Green: the year has stopped turning."
+    "intro": "The year is stuck in Spring."
    },
    {
     "id": "blossom_court",
     "name": "Blossom Court",
-    "biome": "forest",
+    "biome": "meadow",
     "layout": "side_arena",
     "size": "S",
     "difficulty": 3,
@@ -1472,24 +1279,24 @@
       "ref": ""
      },
      {
-      "beat": "landmark",
-      "ref": "petal_lawn"
-     },
-     {
       "beat": "rest",
       "ref": ""
      },
      {
+      "beat": "landmark",
+      "ref": "petal_ring"
+     },
+     {
       "beat": "boss",
-      "ref": "verdel"
+      "ref": "verdana"
      },
      {
       "beat": "treasure",
-      "ref": "blossom_feather"
+      "ref": "spring_sprout"
      },
      {
       "beat": "teach",
-      "ref": "double_jump"
+      "ref": "dash"
      },
      {
       "beat": "exit",
@@ -1502,56 +1309,43 @@
       "weight": 3
      }
     ],
-    "boss": "verdel",
+    "boss": "verdana",
     "landmarks": [
      {
-      "id": "petal_lawn",
-      "name": "Petal Lawn",
-      "tags": "flat green lawn covered in pink petals, blossoming cherry trees, white stone arches"
+      "id": "petal_ring",
+      "name": "Petal Ring",
+      "tags": "circular arena of pink blossom petals, gnarled roots, white stone edge, cherry trees"
      }
     ],
     "connections": [
      {
-      "to": "crossroads_green",
-      "gate": {
-       "kind": "boss",
-       "ref": "verdel",
-       "n": 1
-      }
+      "to": "turning_meadow"
      }
     ],
-    "intro": "Blossom Court: Spring draws her rapier."
+    "intro": "Spring duels with a rapier of petals."
    },
    {
-    "id": "noon_terrace",
-    "name": "Noon Terrace",
-    "biome": "sky_islands",
+    "id": "highsun_dunes",
+    "name": "Highsun Dunes",
+    "biome": "desert",
     "layout": "side_arena",
     "size": "M",
-    "difficulty": 4,
-    "palette": "sky_blue",
+    "difficulty": 5,
+    "palette": "desert_gold",
     "lighting": "day",
-    "weather": "none",
+    "weather": "dust",
     "beats": [
      {
       "beat": "intro",
       "ref": ""
      },
      {
-      "beat": "teach",
-      "ref": "double_jump"
-     },
-     {
-      "beat": "platforming",
+      "beat": "rest",
       "ref": ""
      },
      {
       "beat": "landmark",
-      "ref": "sunfire_dais"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
+      "ref": "noon_dais"
      },
      {
       "beat": "boss",
@@ -1559,7 +1353,7 @@
      },
      {
       "beat": "treasure",
-      "ref": "sun_kite"
+      "ref": "summer_ember"
      },
      {
       "beat": "teach",
@@ -1572,7 +1366,7 @@
     ],
     "enemies": [
      {
-      "enemy": "ember_moth",
+      "enemy": "cinder_imp",
       "weight": 3
      },
      {
@@ -1583,26 +1377,21 @@
     "boss": "solenne",
     "landmarks": [
      {
-      "id": "sunfire_dais",
-      "name": "Sunfire Dais",
-      "tags": "round golden platform floating in clouds, ring of sun-shaped braziers, orange flames"
+      "id": "noon_dais",
+      "name": "Noon Dais",
+      "tags": "round sandstone platform, gold sun carvings, flame jets, bleached dunes, turquoise sky"
      }
     ],
     "connections": [
      {
-      "to": "crossroads_green",
-      "gate": {
-       "kind": "boss",
-       "ref": "solenne",
-       "n": 1
-      }
+      "to": "turning_meadow"
      }
     ],
-    "intro": "Noon Terrace: Summer burns at full height."
+    "intro": "Summer's noon never ends."
    },
    {
-    "id": "harvest_hollow",
-    "name": "Harvest Hollow",
+    "id": "amber_hollow",
+    "name": "Amber Hollow",
     "biome": "autumn_woods",
     "layout": "side_arena",
     "size": "M",
@@ -1616,32 +1405,24 @@
       "ref": ""
      },
      {
-      "beat": "teach",
-      "ref": "glide"
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "harvest_stump"
      },
      {
       "beat": "platforming",
       "ref": ""
      },
      {
-      "beat": "landmark",
-      "ref": "leaf_pylons"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "old_oak_throne"
-     },
-     {
       "beat": "boss",
-      "ref": "harrowmane"
+      "ref": "rusk"
      },
      {
       "beat": "treasure",
-      "ref": "acorn_anvil"
+      "ref": "autumn_acorn"
      },
      {
       "beat": "teach",
@@ -1654,11 +1435,11 @@
     ],
     "enemies": [
      {
-      "enemy": "acornling",
+      "enemy": "leaf_bat",
       "weight": 3
      },
      {
-      "enemy": "ember_moth",
+      "enemy": "cinder_imp",
       "weight": 1.5
      },
      {
@@ -1666,40 +1447,30 @@
       "weight": 1
      }
     ],
-    "boss": "harrowmane",
+    "boss": "rusk",
     "landmarks": [
      {
-      "id": "leaf_pylons",
-      "name": "Leaf Pylons",
-      "tags": "tall carved wooden totems high on ledges, red and gold leaf crowns, amber glow"
-     },
-     {
-      "id": "old_oak_throne",
-      "name": "Old Oak Throne",
-      "tags": "giant gnarled oak root seat, antler arches, drifting red leaves"
+      "id": "harvest_stump",
+      "name": "Harvest Stump",
+      "tags": "giant tree stump, red and gold leaf piles, hanging acorns, amber mist"
      }
     ],
     "connections": [
      {
-      "to": "crossroads_green",
-      "gate": {
-       "kind": "boss",
-       "ref": "harrowmane",
-       "n": 1
-      }
+      "to": "turning_meadow"
      }
     ],
-    "intro": "Harvest Hollow: Autumn guards the last harvest."
+    "intro": "Autumn's harvest giant stirs."
    },
    {
-    "id": "rime_bastion",
-    "name": "Rime Bastion",
+    "id": "frostcrown_peak",
+    "name": "Frostcrown Peak",
     "biome": "snow",
     "layout": "side_arena",
     "size": "M",
-    "difficulty": 7,
+    "difficulty": 8,
     "palette": "frost_moon",
-    "lighting": "dusk",
+    "lighting": "day",
     "weather": "snow",
     "beats": [
      {
@@ -1707,169 +1478,93 @@
       "ref": ""
      },
      {
-      "beat": "teach",
-      "ref": "ground_pound"
-     },
-     {
-      "beat": "hazards",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "frozen_parade_ground"
-     },
-     {
       "beat": "rest",
       "ref": ""
      },
      {
+      "beat": "landmark",
+      "ref": "ice_pylons"
+     },
+     {
+      "beat": "landmark",
+      "ref": "frozen_throne"
+     },
+     {
       "beat": "boss",
-      "ref": "rime_marshal"
-     },
-     {
-      "beat": "treasure",
-      "ref": "frost_mirror"
-     },
-     {
-      "beat": "teach",
-      "ref": "shield_block"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
+      "ref": "hiemra"
      }
     ],
     "enemies": [
      {
-      "enemy": "frost_hound",
+      "enemy": "snow_pup",
       "weight": 3
      },
      {
-      "enemy": "acornling",
+      "enemy": "leaf_bat",
       "weight": 1.5
      },
      {
-      "enemy": "ember_moth",
-      "weight": 1
+      "enemy": "cinder_imp",
+      "weight": 1.5
      }
     ],
-    "boss": "rime_marshal",
+    "boss": "hiemra",
     "landmarks": [
      {
-      "id": "frozen_parade_ground",
-      "name": "Frozen Parade Ground",
-      "tags": "wide icy courtyard of pale blue tiles, frosted banners, cracked ice floor, snow-capped walls"
+      "id": "frozen_throne",
+      "name": "Frozen Throne",
+      "tags": "tall throne of blue ice, jagged crown spires, frosted pines, pale sky"
+     },
+     {
+      "id": "ice_pylons",
+      "name": "Ice Pylons",
+      "tags": "cracked blue ice pillars with glowing cores, circling the arena"
      }
     ],
     "connections": [
      {
-      "to": "crossroads_green",
+      "to": "turning_meadow",
       "gate": {
-       "kind": "boss",
-       "ref": "rime_marshal",
+       "kind": "ability",
+       "ref": "ground_pound",
        "n": 1
       }
      }
     ],
-    "intro": "Rime Bastion: Winter holds the line."
-   },
-   {
-    "id": "heart_of_the_year",
-    "name": "Heart of the Year",
-    "biome": "temple",
-    "layout": "side_arena",
-    "size": "M",
-    "difficulty": 9,
-    "palette": "starfield",
-    "lighting": "interior",
-    "weather": "none",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "teach",
-      "ref": "shield_block"
-     },
-     {
-      "beat": "landmark",
-      "ref": "turning_wheel"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "boss",
-      "ref": "the_turning_year"
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "frost_hound",
-      "weight": 2
-     },
-     {
-      "enemy": "ember_moth",
-      "weight": 2
-     },
-     {
-      "enemy": "acornling",
-      "weight": 1.5
-     },
-     {
-      "enemy": "petal_sprite",
-      "weight": 1
-     }
-    ],
-    "boss": "the_turning_year",
-    "landmarks": [
-     {
-      "id": "turning_wheel",
-      "name": "Turning Wheel",
-      "tags": "huge golden wheel on temple wall with four season masks, blossom, sun, leaf, frost"
-     }
-    ],
-    "connections": [
-     {
-      "to": "crossroads_green"
-     }
-    ],
-    "intro": "Heart of the Year: all seasons at once."
+    "intro": "Winter waits on her frozen throne."
    }
   ],
-  "start": "crossroads_green",
+  "start": "turning_meadow",
   "quests": [
    {
-    "id": "turning_year",
-    "title": "The Turning Year",
-    "desc": "Win each season's gift and face the whole year.",
+    "id": "turn_the_year",
+    "title": "Turn of the Year",
+    "desc": "Defeat the four seasons to set the year turning again.",
     "main": true,
     "auto": true,
     "stages": [
      {
-      "text": "Speak with Old Almanac",
+      "text": "Speak with Wren at the sundial",
       "objective": {
        "type": "talk",
-       "ref": "old_almanac",
+       "ref": "wren_almanac",
        "to": "",
        "n": 1
       },
       "then": []
      },
      {
-      "text": "Defeat Verdel in Blossom Court",
+      "text": "Defeat Verdana, Duelist of Spring",
       "objective": {
        "type": "defeat",
-       "ref": "verdel",
+       "ref": "verdana",
        "to": "",
        "n": 1
       },
       "then": []
      },
      {
-      "text": "Defeat Solenne at Noon Terrace",
+      "text": "Defeat Solenne, Lord of Summer",
       "objective": {
        "type": "defeat",
        "ref": "solenne",
@@ -1879,111 +1574,92 @@
       "then": []
      },
      {
-      "text": "Defeat Harrowmane in Harvest Hollow",
+      "text": "Defeat Rusk, Giant of Autumn",
       "objective": {
        "type": "defeat",
-       "ref": "harrowmane",
+       "ref": "rusk",
        "to": "",
        "n": 1
       },
       "then": []
      },
      {
-      "text": "Defeat the Rime Marshal",
+      "text": "Defeat Hiemra, Queen of Winter",
       "objective": {
        "type": "defeat",
-       "ref": "rime_marshal",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Defeat The Turning Year",
-      "objective": {
-       "type": "defeat",
-       "ref": "the_turning_year",
+       "ref": "hiemra",
        "to": "",
        "n": 1
       },
       "then": []
      }
     ],
-    "rewards": [],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The year turns again"
+     }
+    ],
     "next": ""
    }
   ],
   "dialogues": [
    {
-    "id": "almanac_talk",
+    "id": "wren_talk",
     "starts": [
      {
-      "node": "after_choice",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "chose_spring_vigor",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "after_choice",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "chose_winter_edge",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "confess",
+      "node": "w_after",
       "if": [
        {
         "test": "quest",
-        "ref": "turning_year",
-        "op": "active",
+        "ref": "turn_the_year",
+        "op": "done",
         "n": 0
-       },
-       {
-        "test": "has_item",
-        "ref": "season_seal",
-        "op": "ge",
-        "n": 3
        }
       ]
      },
      {
-      "node": "repeat",
+      "node": "w_confess",
       "if": [
        {
         "test": "flag",
-        "ref": "met_almanac",
+        "ref": "wren_confessed",
         "op": "is",
         "n": 0
        }
       ]
      },
      {
-      "node": "first",
+      "node": "w_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_wren",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "w_first",
       "if": []
      }
     ],
     "nodes": [
      {
-      "id": "first",
-      "who": "old_almanac",
-      "text": "Ah, dear Warden. Page one, the first thaw... the year has stopped turning. The seasons quarrel, and only a duelist can calm them.",
-      "emote": "worried",
-      "next": "first2",
+      "id": "w_first",
+      "who": "wren_almanac",
+      "text": "Dear sprout! Mind the tulips. Hm hm... the year's gone a little stuck, you see. Forever Spring. Lovely, really. Trails off.",
+      "emote": "happy",
+      "next": "w_ask",
       "choices": [],
       "do": [
        {
         "do": "set_flag",
-        "ref": "met_almanac",
+        "ref": "met_wren",
         "n": 0,
         "at": "",
         "text": ""
@@ -1991,23 +1667,16 @@
       ]
      },
      {
-      "id": "first2",
-      "who": "old_almanac",
-      "text": "Win each season's gift, one by one. Each gift opens the way to the next. Start with Spring, Blossom Court. Dash through the tells.",
-      "emote": "neutral",
-      "next": "end",
+      "id": "w_ask",
+      "who": "wren_almanac",
+      "text": "Go to the sundial, dear sprout. Four doors ring it. Beat each season in turn and the shadow should move. Should.",
+      "emote": "worried",
+      "next": "w_p",
       "choices": [],
       "do": [
        {
         "do": "advance_quest",
-        "ref": "turning_year",
-        "n": 0,
-        "at": "",
-        "text": ""
-       },
-       {
-        "do": "open",
-        "ref": "spring_door",
+        "ref": "turn_the_year",
         "n": 0,
         "at": "",
         "text": ""
@@ -2015,90 +1684,87 @@
       ]
      },
      {
-      "id": "repeat",
-      "who": "old_almanac",
-      "text": "Spring first, dear Warden. Then Summer, Autumn, Winter. It is all written, page... well, somewhere.",
-      "emote": "thinking",
+      "id": "w_p",
+      "who": "player",
+      "text": "I'm Tamsin, and I'll fix the calendar! Which door is Spring?",
+      "emote": "happy",
+      "next": "w_door",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_door",
+      "who": "wren_almanac",
+      "text": "The blossoming one, dear. Hm hm. You can't miss it. Take a sword, a smile, and keep to the left of the roots.",
+      "emote": "happy",
       "next": "end",
       "choices": [],
       "do": []
      },
      {
-      "id": "confess",
-      "who": "old_almanac",
-      "text": "Dear Warden, I must say it. The quarrel... I wrote it. A clever little verse, page ninety. I never thought they would read it aloud...",
-      "emote": "sad",
-      "next": "confess2",
+      "id": "w_repeat",
+      "who": "wren_almanac",
+      "text": "Still here, dear sprout? Sundial, doors, seasons. Don't fuss about my roses. Hm hm.",
+      "emote": "neutral",
+      "next": "end",
       "choices": [],
       "do": []
      },
      {
-      "id": "confess2",
-      "who": "old_almanac",
-      "text": "Winter only obeys. Before the finale, take one gift of mine: Spring's vigour, or Winter's edge. Choose well.",
+      "id": "w_confess",
+      "who": "wren_almanac",
+      "text": "Dear sprout... I stopped the year. My garden was so lovely, I couldn't let it go. Winter waits at the top. Will you end it?",
+      "emote": "sad",
+      "next": "w_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_choice",
+      "who": "wren_almanac",
+      "text": "Can you forgive an old gardener?",
       "emote": "worried",
       "next": "end",
       "choices": [
        {
-        "text": "Spring's vigour. I want to endure.",
-        "next": "gave",
+        "text": "Everything blooms again, Wren. Come on.",
+        "next": "w_kind",
         "if": [],
         "do": [
          {
           "do": "set_flag",
-          "ref": "chose_spring_vigor",
+          "ref": "chose_forgive",
           "n": 0,
           "at": "",
           "text": ""
          },
          {
-          "do": "grant_upgrade",
-          "ref": "hardy_heart",
+          "do": "set_flag",
+          "ref": "wren_confessed",
           "n": 0,
           "at": "",
-          "text": "Spring Vigor"
+          "text": ""
          }
         ]
        },
        {
-        "text": "Winter's edge. I want to strike true.",
-        "next": "gave",
+        "text": "You froze the whole year!",
+        "next": "w_stern",
         "if": [],
         "do": [
          {
           "do": "set_flag",
-          "ref": "chose_winter_edge",
+          "ref": "chose_scold",
           "n": 0,
           "at": "",
           "text": ""
          },
          {
-          "do": "grant_upgrade",
-          "ref": "keen_edge",
-          "n": 0,
-          "at": "",
-          "text": "Winter Edge"
-         }
-        ]
-       },
-       {
-        "text": "You wrote it? ...Later. Give me the gift.",
-        "next": "gave",
-        "if": [],
-        "do": [
-         {
           "do": "set_flag",
-          "ref": "chose_winter_edge",
+          "ref": "wren_confessed",
           "n": 0,
           "at": "",
           "text": ""
-         },
-         {
-          "do": "grant_upgrade",
-          "ref": "keen_edge",
-          "n": 0,
-          "at": "",
-          "text": "Winter Edge"
          }
         ]
        }
@@ -2106,18 +1772,27 @@
       "do": []
      },
      {
-      "id": "gave",
-      "who": "old_almanac",
-      "text": "Forgive an old book, dear Warden. Now go and turn the year.",
+      "id": "w_kind",
+      "who": "wren_almanac",
+      "text": "Oh, dear sprout. Hm. Then go. Let it turn.",
       "emote": "happy",
       "next": "end",
       "choices": [],
       "do": []
      },
      {
-      "id": "after_choice",
-      "who": "old_almanac",
-      "text": "The wheel awaits, dear Warden. Whatever is written, you are the one holding the pen now.",
+      "id": "w_stern",
+      "who": "wren_almanac",
+      "text": "I did. Yes. Hm... Then go and mend it, dear sprout. Please.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_after",
+      "who": "wren_almanac",
+      "text": "Snow's gone, the roses are dropping, and I've never been happier. Thank you, dear sprout. Hm hm.",
       "emote": "happy",
       "next": "end",
       "choices": [],
@@ -2129,18 +1804,18 @@
     "id": "pip_talk",
     "starts": [
      {
-      "node": "late",
+      "node": "p_after",
       "if": [
        {
-        "test": "has_item",
-        "ref": "season_seal",
-        "op": "ge",
-        "n": 3
+        "test": "quest",
+        "ref": "turn_the_year",
+        "op": "done",
+        "n": 0
        }
       ]
      },
      {
-      "node": "repeat",
+      "node": "p_repeat",
       "if": [
        {
         "test": "flag",
@@ -2151,17 +1826,17 @@
       ]
      },
      {
-      "node": "first",
+      "node": "p_first",
       "if": []
      }
     ],
     "nodes": [
      {
-      "id": "first",
-      "who": "pip_sundial",
-      "text": "Champ! Pip Sundial, bravest sundial in the land! I've stared down noon without blinking! Ha! Shadows, though... ha ha. Anyway.",
-      "emote": "happy",
-      "next": "first2",
+      "id": "p_first",
+      "who": "pip",
+      "text": "BEHOLD, champ! Pip! Finest, fastest, fabulous weathervane! The seasons are THAT way! ...No. That way.",
+      "emote": "smug",
+      "next": "p_p",
       "choices": [],
       "do": [
        {
@@ -2174,78 +1849,63 @@
       ]
      },
      {
-      "id": "first2",
-      "who": "pip_sundial",
-      "text": "I'll patch you up before every duel. Spring Water, fresh. Come back anytime!",
-      "emote": "smug",
-      "next": "end",
+      "id": "p_p",
+      "who": "player",
+      "text": "Thanks, Pip. Which way is it really?",
+      "emote": "neutral",
+      "next": "p_b",
       "choices": [],
-      "do": [
-       {
-        "do": "heal",
-        "ref": "",
-        "n": 100,
-        "at": "",
-        "text": ""
-       }
-      ]
+      "do": []
      },
      {
-      "id": "repeat",
-      "who": "pip_sundial",
-      "text": "Back again, champ! Rest, drink, brag about me to the seasons. Say Pip sent you!",
+      "id": "p_b",
+      "who": "pip",
+      "text": "Trust the rooster, champ! Bold, brave, brilliantly right. Eventually. Take the doors around the sundial!",
       "emote": "happy",
       "next": "end",
       "choices": [],
-      "do": [
-       {
-        "do": "heal",
-        "ref": "",
-        "n": 100,
-        "at": "",
-        "text": ""
-       }
-      ]
+      "do": []
      },
      {
-      "id": "late",
-      "who": "pip_sundial",
-      "text": "Winter next, huh? Pfft, easy. Long dark nights, no sun at all... ha ha. Ha. Just... come back, champ. Please.",
-      "emote": "worried",
+      "id": "p_repeat",
+      "who": "pip",
+      "text": "Go west, champ! East! Whichever has a door. I'm never wrong twice in a row. Probably.",
+      "emote": "surprised",
       "next": "end",
       "choices": [],
-      "do": [
-       {
-        "do": "heal",
-        "ref": "",
-        "n": 100,
-        "at": "",
-        "text": ""
-       }
-      ]
+      "do": []
+     },
+     {
+      "id": "p_after",
+      "who": "pip",
+      "text": "The year turns, champ, and I called it first! Fine, fastest, finest. I'm pointing true. Mostly!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
      }
     ]
    }
   ],
   "rules": [
    {
-    "id": "spring_gift",
+    "id": "spring_falls",
     "on": "boss_defeated",
-    "ref": "verdel",
+    "ref": "verdana",
     "n": 0,
     "if": [],
     "do": [
      {
       "do": "grant_ability",
-      "ref": "double_jump",
+      "ref": "dash",
       "n": 0,
       "at": "",
       "text": ""
      },
      {
-      "do": "give_item",
-      "ref": "season_seal",
-      "n": 1,
+      "do": "grant_upgrade",
+      "ref": "charm_heart",
+      "n": 0,
       "at": "",
       "text": ""
      },
@@ -2254,12 +1914,12 @@
       "ref": "",
       "n": 0,
       "at": "",
-      "text": "Spring's gift: Double Jump"
+      "text": "Spring yields: Dash"
      },
      {
-      "do": "open",
-      "ref": "summer_door",
-      "n": 0,
+      "do": "slow_time",
+      "ref": "",
+      "n": 1,
       "at": "",
       "text": ""
      }
@@ -2267,7 +1927,7 @@
     "once": true
    },
    {
-    "id": "summer_gift",
+    "id": "summer_falls",
     "on": "boss_defeated",
     "ref": "solenne",
     "n": 0,
@@ -2281,9 +1941,9 @@
       "text": ""
      },
      {
-      "do": "give_item",
-      "ref": "season_seal",
-      "n": 1,
+      "do": "grant_upgrade",
+      "ref": "charm_edge",
+      "n": 0,
       "at": "",
       "text": ""
      },
@@ -2292,12 +1952,12 @@
       "ref": "",
       "n": 0,
       "at": "",
-      "text": "Summer's gift: Glide"
+      "text": "Summer yields: Glide"
      },
      {
-      "do": "open",
-      "ref": "autumn_door",
-      "n": 0,
+      "do": "slow_time",
+      "ref": "",
+      "n": 1,
       "at": "",
       "text": ""
      }
@@ -2305,9 +1965,9 @@
     "once": true
    },
    {
-    "id": "autumn_gift",
+    "id": "autumn_falls",
     "on": "boss_defeated",
-    "ref": "harrowmane",
+    "ref": "rusk",
     "n": 0,
     "if": [],
     "do": [
@@ -2319,9 +1979,9 @@
       "text": ""
      },
      {
-      "do": "give_item",
-      "ref": "season_seal",
-      "n": 1,
+      "do": "grant_upgrade",
+      "ref": "charm_guard",
+      "n": 0,
       "at": "",
       "text": ""
      },
@@ -2330,12 +1990,12 @@
       "ref": "",
       "n": 0,
       "at": "",
-      "text": "Autumn's gift: Ground Pound"
+      "text": "Autumn yields: Ground Pound"
      },
      {
-      "do": "open",
-      "ref": "winter_door",
-      "n": 0,
+      "do": "slow_time",
+      "ref": "",
+      "n": 1,
       "at": "",
       "text": ""
      }
@@ -2343,63 +2003,18 @@
     "once": true
    },
    {
-    "id": "winter_gift",
-    "on": "boss_defeated",
-    "ref": "rime_marshal",
+    "id": "winter_arrives",
+    "on": "enter_region",
+    "ref": "frostcrown_peak",
     "n": 0,
     "if": [],
     "do": [
      {
-      "do": "grant_ability",
-      "ref": "shield_block",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "give_item",
-      "ref": "season_seal",
-      "n": 1,
-      "at": "",
-      "text": ""
-     },
-     {
       "do": "banner",
       "ref": "",
       "n": 0,
       "at": "",
-      "text": "Winter's gift: Block and Reflect"
-     },
-     {
-      "do": "open",
-      "ref": "heart_gate",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "finale_enter",
-    "on": "enter_region",
-    "ref": "heart_of_the_year",
-    "n": 0,
-    "if": [
-     {
-      "test": "flag",
-      "ref": "chose_vigor",
-      "op": "is",
-      "n": 0
-     }
-    ],
-    "do": [
-     {
-      "do": "give_item",
-      "ref": "vigor_charm",
-      "n": 1,
-      "at": "",
-      "text": ""
+      "text": "Winter knows all your tricks"
      },
      {
       "do": "set_music",
@@ -2409,11 +2024,35 @@
       "text": ""
      },
      {
-      "do": "banner",
+      "do": "set_weather",
+      "ref": "snow",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "winter_shield",
+    "on": "boss_phase",
+    "ref": "hiemra",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "hint",
       "ref": "",
       "n": 0,
       "at": "",
-      "text": "The Year Turns"
+      "text": "Ground pound the ice to break the pylons."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
      }
     ],
     "once": true
@@ -2421,64 +2060,69 @@
   ],
   "behaviors": [],
   "progression": {
-   "currency": "coin",
+   "currency": "",
    "xp": false,
    "draft": []
   },
   "win": {
    "kind": "quest",
-   "ref": "turning_year",
+   "ref": "turn_the_year",
    "n": 0,
-   "text": "The wheel turns, the seasons bow, and Wren finally sees the year move on again."
+   "text": "The sundial's shadow finally moves, Frostcrown melts into blossom, and the year turns again. Tamsin grins, scarf flying."
   },
   "lose": {
    "death": "respawn",
    "timeLimit": 0,
-   "text": "The seasons close around you like a cold wind. Rest at the green and try the turning again."
+   "text": "The petals fall too soon and the sundial stands still. Wren hands you a warm cup. Try again, brave Yearwarden."
   },
   "text": {
    "intro": [
-    "The year has stopped turning, and the seasons are squabbling over who gets the last word.",
-    "Old Almanac, a gentle calendar-book, asks Wren to win each season's gift and mend the wheel.",
-    "Four doors wait at the green. Open them one at a time, and do not let Pip Sundial distract you."
+    "The year has stuck in endless Spring, and the blossoms will not fall.",
+    "Wren Almanac sends you to the Great Sundial with your Dawnblade and a grin.",
+    "Win each season's duel, take its gift, and wind the sundial past Winter."
    ],
    "hints": [
     {
      "about": "move",
-     "text": "Walk the green path lightly; the seasons notice heavy feet."
+     "text": "Step along the meadow path. The sundial will not wait for slow feet."
     },
     {
      "about": "jump",
-     "text": "Hop over the sprites' drifts and keep your balance on the petals."
+     "text": "A hop clears the low roots. Pip says the rooster never needed to, but he did."
+    },
+    {
+     "about": "double_jump",
+     "text": "Tap jump again in the air. Your boots remember every bounce of spring."
     },
     {
      "about": "attack",
-     "text": "Swing the Season Blade in a clean arc, then follow with the thorn lance."
+     "text": "Dawnblade swings in a bright arc. Strike when the petals open, not before."
     },
     {
-     "about": "dash",
-     "text": "Dash through a boss's tell before the blow lands, then strike while it recovers."
+     "about": "lunge",
+     "text": "Solstice Lunge punches straight ahead. Use it to catch a boss mid-step."
     },
     {
      "about": "interact",
-     "text": "Press near a door or stump to hear what the old almanac has to say."
+     "text": "Press to read the sundial or open a season door. Wren says it's worth a look."
     },
     {
-     "about": "blossom_feather",
-     "text": "Blossom Feather lets you leap again in midair, like a petal caught on a breeze."
+     "about": "dash",
+     "text": "Spring Sprout gives a quick burst forward. Slip through a charge that would flatten you."
     },
     {
-     "about": "sun_kite",
-     "text": "Sun Kite lets you glide on warm air, letting you cross the wind gaps above the hollow."
-    },
-    {
-     "about": "acorn_anvil",
-     "text": "Acorn Anvil lets you slam toward the ground, shattering the ice that hides the pylons."
+     "about": "glide",
+     "text": "Summer Ember lets you drift on warm air. Hold to stay aloft over the gaps."
     }
    ]
   }
  },
- "seconds": 90.3,
+ "slots": {
+  "resolved": 119,
+  "generated": 4
+ },
+ "example": "examples/boss_rush_four_seasons",
+ "seconds": 91,
  "calls": [
   {
    "label": "moderation",
@@ -2498,11 +2142,11 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 8.3,
+   "seconds": 3.6,
    "stop": "end_turn",
-   "tokensIn": 7325,
-   "tokensOut": 745,
-   "cachedIn": 7298,
+   "tokensIn": 7486,
+   "tokensOut": 707,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
    "usd": 0.0004
@@ -2512,161 +2156,161 @@
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 39.6,
+   "seconds": 38,
    "stop": "end_turn",
-   "tokensIn": 16208,
-   "tokensOut": 3868,
-   "cachedIn": 12177,
-   "cacheWrite": 3670,
+   "tokensIn": 16377,
+   "tokensOut": 3853,
+   "cachedIn": 0,
+   "cacheWrite": 16008,
    "images": 0,
-   "usd": 0.0996
+   "usd": 0.1586
   },
   {
    "label": "brief_extras",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 4.9,
+   "seconds": 5.5,
    "stop": "end_turn",
-   "tokensIn": 16197,
-   "tokensOut": 453,
-   "cachedIn": 9452,
-   "cacheWrite": 3670,
+   "tokensIn": 15899,
+   "tokensOut": 466,
+   "cachedIn": 0,
+   "cacheWrite": 13283,
    "images": 0,
-   "usd": 0.0416
+   "usd": 0.0862
   },
   {
    "label": "tables",
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 6.5,
+   "seconds": 6,
    "stop": "end_turn",
-   "tokensIn": 7566,
-   "tokensOut": 1175,
+   "tokensIn": 6934,
+   "tokensOut": 1110,
    "cachedIn": 3926,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.001
-  },
-  {
-   "label": "skeleton_fighters",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 9.5,
-   "stop": "end_turn",
-   "tokensIn": 19660,
-   "tokensOut": 1540,
-   "cachedIn": 12020,
-   "cacheWrite": 3670,
-   "images": 0,
-   "usd": 0.0337
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 10.4,
-   "stop": "end_turn",
-   "tokensIn": 20058,
-   "tokensOut": 1671,
-   "cachedIn": 12395,
-   "cacheWrite": 3670,
-   "images": 0,
-   "usd": 0.0351
+   "usd": 0.0009
   },
   {
    "label": "skeleton_people",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 10.6,
+   "seconds": 8.5,
    "stop": "end_turn",
-   "tokensIn": 18600,
-   "tokensOut": 1366,
+   "tokensIn": 17968,
+   "tokensOut": 1076,
    "cachedIn": 10950,
    "cacheWrite": 3670,
    "images": 0,
-   "usd": 0.0319
+   "usd": 0.0277
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 19426,
+   "tokensOut": 1626,
+   "cachedIn": 12395,
+   "cacheWrite": 3670,
+   "images": 0,
+   "usd": 0.0334
   },
   {
    "label": "skeleton_regions",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 12.7,
+   "seconds": 13.2,
    "stop": "end_turn",
-   "tokensIn": 18899,
-   "tokensOut": 2433,
+   "tokensIn": 18267,
+   "tokensOut": 1831,
    "cachedIn": 11222,
    "cacheWrite": 3670,
    "images": 0,
-   "usd": 0.0426
+   "usd": 0.0354
   },
   {
    "label": "encounters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 17.6,
+   "seconds": 14,
    "stop": "end_turn",
-   "tokensIn": 8611,
-   "tokensOut": 3112,
+   "tokensIn": 7979,
+   "tokensOut": 2337,
    "cachedIn": 4964,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0389
+   "usd": 0.0299
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.3,
+   "stop": "end_turn",
+   "tokensIn": 19028,
+   "tokensOut": 1365,
+   "cachedIn": 12020,
+   "cacheWrite": 3670,
+   "images": 0,
+   "usd": 0.0307
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 9970,
+   "tokensOut": 925,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014
   },
   {
    "label": "rules",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.4,
+   "seconds": 6.2,
    "stop": "end_turn",
-   "tokensIn": 17005,
-   "tokensOut": 913,
+   "tokensIn": 16031,
+   "tokensOut": 818,
    "cachedIn": 10796,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0226
+   "usd": 0.0197
   },
   {
-   "label": "narrative",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 12.2,
-   "stop": "end_turn",
-   "tokensIn": 11312,
-   "tokensOut": 1885,
-   "cachedIn": 5241,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0.0315
-  },
-  {
-   "label": "sprite:player",
-   "model": "gpt-image-2.6-sunburst",
+   "label": "sprite:enemy:petal_sprite",
+   "model": "gpt-image-2.6-flare",
    "kind": "image",
    "ok": true,
-   "seconds": 21.3,
-   "tokensIn": 121,
+   "seconds": 7.6,
+   "tokensIn": 115,
    "tokensOut": 1449,
    "cachedIn": 0,
    "cacheWrite": 0,
    "images": 1,
-   "usd": 0.0441
+   "usd": 0.044
   },
   {
-   "label": "sprite:boss:verdel",
-   "model": "gpt-image-2.6-sunburst",
+   "label": "sprite:enemy:cinder_imp",
+   "model": "gpt-image-2.6-flare",
    "kind": "image",
    "ok": true,
-   "seconds": 22.5,
-   "tokensIn": 122,
+   "seconds": 7.8,
+   "tokensIn": 116,
    "tokensOut": 1449,
    "cachedIn": 0,
    "cacheWrite": 0,
@@ -2678,21 +2322,35 @@
    "model": "gpt-image-2.6-sunburst",
    "kind": "image",
    "ok": true,
-   "seconds": 41.1,
-   "tokensIn": 198,
+   "seconds": 32.4,
+   "tokensIn": 191,
    "tokensOut": 1132,
    "cachedIn": 0,
    "cacheWrite": 0,
    "images": 1,
-   "usd": 0.035
+   "usd": 0.0349
   },
   {
-   "label": "sprite:boss:the_turning_year",
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 10338,
+   "tokensOut": 1847,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0292
+  },
+  {
+   "label": "sprite:boss:verdana",
    "model": "gpt-image-2.6-sunburst",
    "kind": "image",
    "ok": true,
-   "seconds": 29.7,
-   "tokensIn": 125,
+   "seconds": 24.5,
+   "tokensIn": 127,
    "tokensOut": 1449,
    "cachedIn": 0,
    "cacheWrite": 0,
@@ -2711,144 +2369,153 @@
    "images": 0
   },
   "anthropic:claude-haiku-5-5": {
-   "calls": 2,
-   "tokensIn": 14891,
-   "tokensOut": 1920,
-   "cachedIn": 11224,
+   "calls": 3,
+   "tokensIn": 24390,
+   "tokensOut": 2742,
+   "cachedIn": 11991,
    "cacheWrite": 0,
-   "usd": 0.0014,
+   "usd": 0.0027,
    "images": 0
   },
   "anthropic:claude-opus-5-5": {
    "calls": 2,
-   "tokensIn": 32405,
-   "tokensOut": 4321,
-   "cachedIn": 21629,
-   "cacheWrite": 7340,
-   "usd": 0.1412,
+   "tokensIn": 32276,
+   "tokensOut": 4319,
+   "cachedIn": 0,
+   "cacheWrite": 29291,
+   "usd": 0.2448,
    "images": 0
   },
   "anthropic:claude-sonnet-5-5": {
    "calls": 7,
-   "tokensIn": 114145,
-   "tokensOut": 12920,
+   "tokensIn": 109037,
+   "tokensOut": 10900,
    "cachedIn": 67588,
    "cacheWrite": 14680,
-   "usd": 0.2363,
+   "usd": 0.206,
    "images": 0
   },
-  "gpt-image-2.6-sunburst": {
-   "calls": 4,
-   "tokensIn": 566,
-   "tokensOut": 5479,
+  "gpt-image-2.6-flare": {
+   "calls": 2,
+   "tokensIn": 231,
+   "tokensOut": 2898,
    "cachedIn": 0,
    "cacheWrite": 0,
-   "usd": 0.1673,
-   "images": 4
+   "usd": 0.088,
+   "images": 2
+  },
+  "gpt-image-2.6-sunburst": {
+   "calls": 2,
+   "tokensIn": 318,
+   "tokensOut": 2581,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0.079,
+   "images": 2
   }
  },
  "meterNotes": [],
- "usd": 0.5462,
+ "usd": 0.6206,
  "progress": [
   {
-   "t": 1,
+   "t": 2,
    "stage": "intake",
    "status": "running",
    "pct": 1
   },
   {
-   "t": 8284,
+   "t": 3645,
    "stage": "intake",
    "status": "done",
    "pct": 5
   },
   {
-   "t": 8284,
+   "t": 3645,
    "stage": "brief",
    "status": "running",
    "pct": 8,
    "note": "Designing the game"
   },
   {
-   "t": 47918,
+   "t": 41667,
    "stage": "brief",
    "status": "done",
    "pct": 20
   },
   {
-   "t": 47920,
+   "t": 41669,
    "stage": "skeleton",
    "status": "running",
    "pct": 22,
    "note": "Building the world"
   },
   {
-   "t": 52865,
+   "t": 47129,
    "stage": "skeleton",
    "status": "running",
    "pct": 23
   },
   {
-   "t": 60588,
+   "t": 61996,
    "stage": "skeleton",
    "status": "done",
    "pct": 45
   },
   {
-   "t": 60588,
+   "t": 61996,
    "stage": "assets",
    "status": "running",
    "pct": 46,
    "note": "Finding art"
   },
   {
-   "t": 60588,
+   "t": 61997,
    "stage": "fill",
    "status": "running",
    "pct": 48,
    "note": "Writing dialogue, encounters and text"
   },
   {
-   "t": 72814,
+   "t": 74035,
+   "stage": "assets",
+   "status": "running",
+   "pct": 50
+  },
+  {
+   "t": 74148,
    "stage": "fill",
    "status": "done",
    "pct": 72
   },
   {
-   "t": 72831,
+   "t": 74165,
    "stage": "verify",
    "status": "running",
    "pct": 80,
    "note": "Checking the game"
   },
   {
-   "t": 72885,
+   "t": 74184,
    "stage": "verify",
    "status": "done",
    "pct": 86,
    "note": "All checks passed"
   },
   {
-   "t": 89038,
-   "stage": "assets",
-   "status": "running",
-   "pct": 86
-  },
-  {
-   "t": 90327,
+   "t": 90995,
    "stage": "assets",
    "status": "done",
    "pct": 95
   },
   {
-   "t": 90327,
+   "t": 90995,
    "stage": "publish",
    "status": "running",
    "pct": 96,
    "note": "Final look"
   },
   {
-   "t": 90327,
+   "t": 90996,
    "stage": "publish",
    "status": "done",
    "pct": 100,

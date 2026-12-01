@@ -1,32 +1,32 @@
 {
  "prompt": "a cosy story adventure about a mole who runs a tiny underground post office",
- "images": false,
+ "images": true,
  "env": {},
- "startedAt": "2026-12-01T05:50:57.854Z",
+ "startedAt": "2026-12-01T06:21:53.487Z",
  "intake": {
   "ok": true,
-  "summary": "A gentle story adventure where a mole runs a tiny underground post office and delivers letters through cosy tunnels.",
+  "summary": "A gentle story adventure where a mole runs a tiny underground post office and delivers letters through cosy burrows.",
   "questions": [
    {
     "id": "view",
-    "text": "How should we look at the burrow and the surface above?",
+    "text": "How should we look at the burrow world?",
     "options": [
      {
       "id": "top",
       "label": "Wander from above",
-      "hint": "Roam freely through tunnels, meadows and the village above."
+      "hint": "Roam freely through tunnels, meadows and the post office from a bird's-eye view."
      },
      {
       "id": "side",
-      "label": "Side-on tunnels",
-      "hint": "Walk and climb along side-on tunnel passages and surface paths."
+      "label": "Side-on burrow scenes",
+      "hint": "Walk the tunnels edge-on, like a storybook page, with jumps between ledges."
      }
     ],
     "default": "top"
    },
    {
     "id": "length",
-    "text": "How long should one round of post deliveries last?",
+    "text": "How long should one delivery season last?",
     "options": [
      {
       "id": "quick",
@@ -35,13 +35,13 @@
      },
      {
       "id": "standard",
-      "label": "A full afternoon",
-      "hint": "About ten to fifteen minutes with a proper ending."
+      "label": "A proper season",
+      "hint": "About ten to fifteen minutes with a full ending."
      },
      {
       "id": "long",
-      "label": "A long sorting day",
-      "hint": "Twenty to thirty minutes with more letters and secrets."
+      "label": "A long winter",
+      "hint": "Twenty to thirty minutes with more neighbours and secrets."
      }
     ],
     "default": "standard"
@@ -49,39 +49,59 @@
   ],
   "cost": {
    "usd": 0.0004,
-   "tokensIn": 7337,
-   "tokensOut": 572,
+   "tokensIn": 7498,
+   "tokensOut": 588,
    "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
   }
  },
  "ok": true,
  "headline": {
-  "title": "Thimble Post",
+  "title": "Lantern Post",
   "view": "top",
   "regions": 5,
-  "enemies": 4,
+  "enemies": 5,
   "bosses": 0,
-  "npcs": 4,
+  "npcs": 5,
   "quests": 3,
-  "dialogueNodes": 21,
-  "rules": 7,
+  "dialogueNodes": 23,
+  "rules": 6,
   "checklist": "7/7"
  },
  "timings": {
-  "brief": 30.5,
-  "encounters": 2.7,
-  "brief_extras": 5.4,
-  "tables": 5.6,
-  "skeleton_regions": 13.3,
-  "skeleton_cast": 14.2,
-  "skeleton_logic": 18.4,
-  "skeleton": 18.5,
-  "narrative": 13.6,
-  "verify": 0.2,
-  "repair_narrative": 32.8,
-  "repair_skeleton": 51.6
+  "brief": 39.4,
+  "encounters": 3.2,
+  "brief_extras": 5.5,
+  "skeleton_fighters": 6.6,
+  "tables": 7.4,
+  "skeleton_people": 12.4,
+  "skeleton_regions": 13.5,
+  "skeleton_logic": 15.8,
+  "skeleton": 15.8,
+  "asset_match": 3.6,
+  "rules": 5.1,
+  "sprites": 39.3,
+  "titlecard": 29,
+  "narrative": 17.1,
+  "verify": 0.4,
+  "repair_skeleton": 61.2
  },
- "pipelineSeconds": 114.4,
+ "pipelineSeconds": 104.5,
  "routing": {
   "small": {
    "provider": "anthropic",
@@ -109,13 +129,11 @@
   "playtests": 0,
   "errors": [],
   "warns": [
-   "ref.npc_elsewhere regions[4].beats[1].ref",
-   "ref.npc_elsewhere regions[4].beats[3].ref",
-   "flag.unused dialogues[0].nodes[4].choices[0].do[0]",
-   "flag.unused dialogues[0].nodes[4].choices[1].do[0]",
-   "flag.unused rules[2].do[1]",
-   "flag.unused objects[10].flag",
-   "win.bypass rules"
+   "flag.unused quests[0].stages[4].then[1]",
+   "flag.unused dialogues[4].nodes[3].choices[0].do[0]",
+   "flag.unused dialogues[4].nodes[3].choices[1].do[0]",
+   "flag.unused rules[1].do[0]",
+   "progress.teach_order regions[1].beats[1]"
   ],
   "checklist": [
    {
@@ -124,9 +142,19 @@
     "note": "1 none weapon the player can use (need 1)"
    },
    {
-    "id": "c_has_item_kind_quest",
+    "id": "c_has_ability_light",
     "pass": true,
-    "note": "3 quest items (need 1)"
+    "note": "light is available"
+   },
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_uses_layout_top_town",
+    "pass": true,
+    "note": "1 top_town region (need 1)"
    },
    {
     "id": "c_min_quests_3",
@@ -134,24 +162,14 @@
     "note": "3 quests (need 3)"
    },
    {
-    "id": "c_has_ability_light",
-    "pass": true,
-    "note": "light is available"
-   },
-   {
-    "id": "c_has_choice_4",
+    "id": "c_has_choice_5",
     "pass": true,
     "note": "1 dialogue node with a choice (need 1)"
    },
    {
-    "id": "c_has_shop_5",
+    "id": "c_has_item_kind_collectible",
     "pass": true,
-    "note": "1 shopkeeper (need 1)"
-   },
-   {
-    "id": "c_min_regions_5",
-    "pass": true,
-    "note": "5 regions (need 5)"
+    "note": "1 collectible item (need 1)"
    }
   ]
  },
@@ -160,82 +178,77 @@
   "visual check skipped: no screenshots"
  ],
  "cost": {
-  "usd": 0.6233,
-  "tokensIn": 212944,
-  "tokensOut": 31520,
-  "images": 0,
-  "notes": [
-   "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used",
-   "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used",
-   "strict schema \"repair_skeleton\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used"
-  ]
+  "usd": 0.7965,
+  "tokensIn": 249012,
+  "tokensOut": 29991,
+  "images": 4
  },
  "spec": {
   "version": 1,
   "meta": {
-   "title": "Thimble Post",
-   "tagline": "One nearly blind postmole, one big satchel, and a burrow waiting for its letters.",
-   "synopsis": "Pip Thimble inherits the village post office and a sack of overdue letters. Deliver each one through dark tunnels, meadow hedges and a crystal sorting room, lighting a lamp at every stop. An unaddressed letter that smells of clover asks one last question: who was it meant for?",
+   "title": "Lantern Post",
+   "tagline": "Every letter you deliver lights one more lantern under the hill.",
+   "synopsis": "Moss, a shy nearsighted mole, inherits the tiniest post office under Tumbledown Hill. Sort the sacks, follow dim tunnels to their owners and nudge past the critters in the way. Each delivery relights the dark, until the Great Root Lantern blazes and the whole hill can read its mail.",
    "seed": 1234,
    "view": "top",
    "render": "2d",
-   "tone": "Warm, gentle and whimsical, full of busy burrow chatter and soft lamplight.",
+   "tone": "Warm, gentle and a little whimsical, with snug burrows, soft mail-bell chimes",
    "minutes": 13,
    "difficulty": "relaxed"
   },
   "brief": {
-   "loop": "Pick up a letter, find the burrow or nest it belongs to, hand it over and hear a little story. Each delivery lights another lamp and opens a new tunnel.",
-   "fantasy": "You are the tiny postmole who keeps an entire underground neighbourhood connected, one letter at a time.",
-   "twist": "Your mole is nearly blind, so the burrow starts dark and every delivered letter lights a lamp along the post routes.",
+   "loop": "Sort a parcel, follow dim tunnels to its owner, nudge past critters and push-block puzzles, then deliver and watch the dark recede.",
+   "fantasy": "You are the small, squinting mole who keeps an underground town connected, one letter at a time.",
+   "twist": "Each delivery lights a lantern, so the tunnels you made kind become the tunnels you can see.",
    "checklist": [
     {
      "id": "c_uses_weapon_kind_none",
-     "text": "Pip never fights; the only weapon is a friendly wave.",
+     "text": "Moss carries no weapon; the game is about delivering, not fighting.",
      "check": "uses_weapon_kind",
      "ref": "none",
      "n": 0
     },
     {
-     "id": "c_has_item_kind_quest",
-     "text": "Letters are carried as quest items and delivered to neighbours.",
-     "check": "has_item_kind",
-     "ref": "quest",
-     "n": 0
-    },
-    {
-     "id": "c_min_quests_3",
-     "text": "At least three delivery errands reveal the burrow's residents.",
-     "check": "min_quests",
-     "ref": "",
-     "n": 3
-    },
-    {
      "id": "c_has_ability_light",
-     "text": "The Glowworm Lantern grants light to read the dark tunnels.",
+     "text": "The Glowworm Lantern grants light to see the dark tunnels.",
      "check": "has_ability",
      "ref": "light",
      "n": 0
     },
     {
-     "id": "c_has_choice_4",
-     "text": "The unaddressed letter offers a choice that changes the ending.",
+     "id": "c_has_ability_swim",
+     "text": "The Reed Snorkel grants swimming for the flooded cellars.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_top_town",
+     "text": "A cosy town hub holds the tiny post office and neighbours.",
+     "check": "uses_layout",
+     "ref": "top_town",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_3",
+     "text": "At least three delivery quests that reveal the town's people.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Choosing to read or keep sealed Hazel's letter changes the ending.",
      "check": "has_choice",
      "ref": "",
      "n": 0
     },
     {
-     "id": "c_has_shop_5",
-     "text": "Nettle's stall sells treats for postage stamps.",
-     "check": "has_shop",
-     "ref": "",
+     "id": "c_has_item_kind_collectible",
+     "text": "Stamps are collected toward the sealed Old Root Hollow.",
+     "check": "has_item_kind",
+     "ref": "collectible",
      "n": 0
-    },
-    {
-     "id": "c_min_regions_5",
-     "text": "The game spans the post office, tunnels, meadow, sorting room and burrow home.",
-     "check": "min_regions",
-     "ref": "",
-     "n": 5
     }
    ]
   },
@@ -249,12 +262,14 @@
     "explore": "cozy",
     "combat": "playful",
     "boss": "epic"
-   }
+   },
+   "titleCard": "gen:titlecard"
   },
   "player": {
-   "name": "Pip Thimble",
+   "name": "Moss",
    "look": {
-    "tags": "small velvety grey mole, round spectacles, oversized blue postal cap, brown leather satchel, pink nose"
+    "tags": "small velvety brown mole, round spectacles, oversized blue postal cap, leather satchel stuffed with letters",
+    "asset": "gen:player"
    },
    "hp": 3,
    "speed": 4,
@@ -263,27 +278,18 @@
    "abilities": [
     "sprint"
    ],
-   "primary": "friendly_wave",
+   "primary": "gentle_paws",
    "secondary": "",
    "special": "",
-   "items": [
-    {
-     "item": "letter_for_wren",
-     "n": 1
-    },
-    {
-     "item": "parcel_for_burdock",
-     "n": 1
-    }
-   ]
+   "items": []
   },
   "weapons": [
    {
-    "id": "friendly_wave",
-    "name": "Friendly Wave",
+    "id": "gentle_paws",
+    "name": "Gentle Paws",
     "kind": "none",
     "look": {
-     "tags": "small grey paw raised in greeting"
+     "tags": "small pink mole paws, soft and padded"
     },
     "damage": 1,
     "speed": 3,
@@ -300,59 +306,35 @@
   ],
   "enemies": [
    {
-    "id": "bumbling_beetle",
-    "name": "Bumbling Beetle",
-    "archetype": "walker",
-    "look": {
-     "tags": "round shiny green-black beetle, tiny legs, glossy shell, dim tunnel glow"
-    },
-    "toughness": 1,
-    "speed": 1,
-    "power": 1,
-    "aggression": 1,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "postage_stamp",
-      "chance": 0.4
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "jumpy_cricket",
-    "name": "Jumpy Cricket",
+    "id": "grub_hopper",
+    "name": "Grub Hopper",
     "archetype": "hopper",
     "look": {
-     "tags": "bright green cricket, long springy legs, wide curious eyes, meadow grass"
+     "tags": "plump cream grub with tiny feet, round pink cheeks, soft segmented body",
+     "asset": "enm_jelly_slime"
     },
     "toughness": 1,
     "speed": 2,
     "power": 1,
-    "aggression": 1,
+    "aggression": 2,
     "element": "none",
     "flying": false,
     "minion": "",
     "drops": [
      {
-      "item": "postage_stamp",
+      "item": "buttons",
       "chance": 0.4
-     },
-     {
-      "item": "acorn_cake",
-      "chance": 0.15
      }
     ],
     "behavior": ""
    },
    {
-    "id": "nosy_moth",
-    "name": "Nosy Moth",
+    "id": "dust_moth",
+    "name": "Dust Moth",
     "archetype": "flyer",
     "look": {
-     "tags": "fluffy dusty-brown moth, wide soft wings, feathery antennae, pale dust trail"
+     "tags": "fluffy grey moth, dusty wings, big dark eyes, glows faintly near light",
+     "asset": "enm_lantern_moth"
     },
     "toughness": 1,
     "speed": 2,
@@ -363,21 +345,72 @@
     "minion": "",
     "drops": [
      {
-      "item": "postage_stamp",
+      "item": "buttons",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bumble_drift",
+    "name": "Bumble Drift",
+    "archetype": "swarm",
+    "look": {
+     "tags": "drifting cloud of tiny sleepy bees, yellow and black fuzz, little zigzag trails",
+     "asset": "enm_bee_soldier"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "buttons",
       "chance": 0.3
      }
     ],
     "behavior": ""
    },
    {
-    "id": "sleepy_earwig",
-    "name": "Sleepy Earwig",
+    "id": "puddle_newt",
+    "name": "Puddle Newt",
+    "archetype": "walker",
+    "look": {
+     "tags": "slippery olive-green newt, orange belly, glossy skin, wet footprints",
+     "asset": "gen:enemy:puddle_newt"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "clover_tea",
+      "chance": 0.3
+     },
+     {
+      "item": "buttons",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "root_spider",
+    "name": "Root Spider",
     "archetype": "ambusher",
     "look": {
-     "tags": "drowsy rust-red earwig, small pincers, curled body, hides in pink crystal cracks"
+     "tags": "shy small brown spider, root-coloured thin legs, hangs from silk threads",
+     "asset": "gen:enemy:root_spider"
     },
-    "toughness": 1,
-    "speed": 2,
+    "toughness": 2,
+    "speed": 3,
     "power": 1,
     "aggression": 2,
     "element": "none",
@@ -385,8 +418,12 @@
     "minion": "",
     "drops": [
      {
-      "item": "acorn_cake",
-      "chance": 0.3
+      "item": "clover_tea",
+      "chance": 0.4
+     },
+     {
+      "item": "buttons",
+      "chance": 0.4
      }
     ],
     "behavior": ""
@@ -395,268 +432,263 @@
   "bosses": [],
   "npcs": [
    {
-    "id": "grandma_mossgrove",
-    "name": "Grandma Mossgrove",
+    "id": "aunt_hazel",
+    "name": "Aunt Hazel",
     "role": "mentor",
     "look": {
-     "tags": "elderly white-whiskered mole, lilac shawl, tiny half-moon glasses, walking stick, old postal badge"
+     "tags": "elderly grey mole, knitted lavender shawl, tiny half-moon glasses, brass post office keys on a ribbon",
+     "asset": "npc_owl_mentor"
     },
     "bible": {
-     "personality": "Warm, wise, a little teasing, carries an old secret and a lingering regret.",
-     "voice": "Soft and unhurried. Says 'mind the corners, dear'. Calls Pip 'little postie'.",
-     "wants": "To see the old unsealed letter finally reach its owner, without having to say it was hers."
+     "personality": "Warm, dry-humoured and retiring. Hides an old regret about a letter she never sent.",
+     "voice": "Short, unhurried sentences. Says 'Hm, stamp it' when she approves. Calls the player 'little postie'.",
+     "wants": "To hand over the post office with a clear conscience and finally let her unsent letter reach Burdock."
     },
-    "dialogue": "dlg_grandma_mossgrove",
+    "dialogue": "aunt_hazel_talk",
     "shop": [],
-    "region": "thimble_post_office",
-    "at": "sorting_counter"
+    "region": "tumbledown_burrow",
+    "at": "tiny_post_office"
    },
    {
-    "id": "nettle",
-    "name": "Nettle",
+    "id": "quill",
+    "name": "Quill",
     "role": "shopkeeper",
     "look": {
-     "tags": "quick brown shrew, striped apron, pointed snout, stall piled with acorn cakes and stamps"
+     "tags": "round hedgehog, striped green apron, button-covered stall, pencil tucked behind ear",
+     "asset": "npc_cat_shopkeeper"
     },
     "bible": {
-     "personality": "Fast-talking, gossipy, generous, hides that she cannot read.",
-     "voice": "Rapid chatter, breathless, many 'ooh' and 'psst'. Calls Pip 'Postie-pie'.",
-     "wants": "Someone to read her labels aloud without making a fuss."
+     "personality": "Chatty, generous and a bit nosy. Secretly writes anonymous fan mail to the whole town.",
+     "voice": "Rapid and chirpy, prices everything aloud in buttons. Calls the player 'dear Moss, my best customer'.",
+     "wants": "To keep the town cheerful and never be caught with his pencil."
     },
-    "dialogue": "dlg_nettle",
+    "dialogue": "quill_talk",
     "shop": [
      {
-      "item": "acorn_cake",
+      "item": "clover_tea",
       "price": 3
+     },
+     {
+      "item": "clover_tea",
+      "price": 5
+     },
+     {
+      "item": "warm_mittens",
+      "price": 12
      }
     ],
-    "region": "thimble_post_office",
-    "at": "nettles_stamp_stall"
+    "region": "tumbledown_burrow",
+    "at": "quills_button_stall"
    },
    {
-    "id": "wren_hollis",
-    "name": "Wren Hollis",
+    "id": "wren",
+    "name": "Wren",
     "role": "quest giver",
     "look": {
-     "tags": "small brown wren, cream speckled chest, red scarf, perched in a woven hedge nest"
+     "tags": "small robin with rust-red chest, tiny courier sash, seed pouch tied to one leg",
+     "asset": "npc_squirrel_courier"
     },
     "bible": {
-     "personality": "Proud and prickly on the surface, secretly lonely for her brother.",
-     "voice": "Clipped and brisk, ends with 'not that I care'. Calls Pip 'Mister Mail'.",
-     "wants": "News of her brother below ground, and not to admit she misses him."
+     "personality": "Breezy, restless and kind. Hates that she cannot fly underground.",
+     "voice": "Quick and sing-song, with trailing 'tweet-ish' laughs. Calls the player 'Tunnel-friend'.",
+     "wants": "To send her meadow seeds to the gardener below, and to find a friend who can go where she cannot."
     },
-    "dialogue": "dlg_wren_hollis",
+    "dialogue": "wren_talk",
     "shop": [],
-    "region": "clover_meadow",
-    "at": "wrens_hedge_nest"
+    "region": "dewdrop_meadow",
+    "at": "wrens_fencepost"
+   },
+   {
+    "id": "fennick",
+    "name": "Fennick",
+    "role": "comic relief",
+    "look": {
+     "tags": "plump green frog, soggy straw hat, mud-streaked waistcoat, tiny watering can",
+     "asset": "npc_frog_sage"
+    },
+    "bible": {
+     "personality": "Dramatic, damp and secretly lonely since the flood cut off his garden.",
+     "voice": "Theatrical sighs and long gloomy metaphors, then sudden delight. Calls the player 'my saviour of the post'.",
+     "wants": "Seeds for his drowned garden and someone to visit."
+    },
+    "dialogue": "fennick_talk",
+    "shop": [],
+    "region": "drowned_cellars",
+    "at": "fennicks_soggy_garden"
    },
    {
     "id": "burdock",
     "name": "Burdock",
-    "role": "comic relief",
+    "role": "mystery",
     "look": {
-     "tags": "stout grumpy old toad, warty olive skin, droopy eyelids, moss-green waistcoat, squinting"
+     "tags": "broad old badger, white-striped face, patched brown cloak, crystal-lit den, worn sealed envelope",
+     "asset": "npc_mole_digger"
     },
     "bible": {
-     "personality": "Cranky, forgetful, secretly sentimental about his grandson.",
-     "voice": "Grumbling and loud, 'Hrmph!' often. Calls Pip 'young squeak'.",
-     "wants": "His spare spectacles, so he can finally read his post."
+     "personality": "Gruff and guarded, soft underneath. Kept Hazel's last reply for forty years.",
+     "voice": "Grunts and clipped phrases, long pauses marked by 'Hmph.' Calls the player 'mail-mole'.",
+     "wants": "To hear what Hazel wrote, and to finally send his own reply."
     },
-    "dialogue": "dlg_burdock",
+    "dialogue": "burdock_talk",
     "shop": [],
-    "region": "rootlamp_tunnels",
-    "at": "burdocks_damp_cellar"
+    "region": "old_root_hollow",
+    "at": "burdocks_den"
    }
   ],
   "items": [
-   {
-    "id": "letter_for_wren",
-    "name": "Letter for Wren",
-    "kind": "quest",
-    "look": {
-     "tags": "small folded note with a pressed blue flower"
-    },
-    "desc": "A pressed-flower note from Wren's brother, still faintly sweet and waiting to be opened.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "parcel_for_burdock",
-    "name": "Parcel for Burdock",
-    "kind": "quest",
-    "look": {
-     "tags": "small brown paper parcel tied with string"
-    },
-    "desc": "Spare spectacles wrapped in brown paper by a worried grandson. Burdock will grumble about it.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "the_unsealed_letter",
-    "name": "The Unsealed Letter",
-    "kind": "quest",
-    "look": {
-     "tags": "yellowed envelope, no address, faint clover sprig"
-    },
-    "desc": "No address, only a faint smell of clover and old ink. It must belong to someone, somewhere.",
-    "ref": "",
-    "n": 0
-   },
    {
     "id": "glowworm_lantern",
     "name": "Glowworm Lantern",
     "kind": "ability",
     "look": {
-     "tags": "tiny glass lantern holding a softly glowing green worm"
+     "tags": "small glass jar lantern, soft green glowing worms, brass handle",
+     "asset": "itm_lantern_charm"
     },
-    "desc": "A jar of soft green light that shows the tunnels and the corners you have been missing.",
+    "desc": "A patient glowworm in a tin case. It lights the dark Rootway tunnels and wakes the sleeping lanterns.",
     "ref": "light",
     "n": 0
    },
    {
-    "id": "reed_flippers",
-    "name": "Reed Flippers",
+    "id": "reed_snorkel",
+    "name": "Reed Snorkel",
     "kind": "ability",
     "look": {
-     "tags": "pair of woven green reed flippers"
+     "tags": "curved green reed tube with a cork mouthpiece and blue ribbon",
+     "asset": "itm_diving_mask"
     },
-    "desc": "Woven reed paddles that turn a nervous mole into a surprisingly good swimmer.",
+    "desc": "A hollow reed with a cork stopper. Breathe through it and the flooded cellars become passable.",
     "ref": "swim",
     "n": 0
    },
    {
-    "id": "postage_stamp",
-    "name": "Postage Stamp",
+    "id": "stamps",
+    "name": "Stamps",
+    "kind": "collectible",
+    "look": {
+     "tags": "tiny colourful postage stamp with scalloped edges, gold border",
+     "asset": "itm_stamp"
+    },
+    "desc": "Little postage stamps, each one a promise kept. Twelve of them open the sealed Old Root Hollow.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "buttons",
+    "name": "Buttons",
     "kind": "currency",
     "look": {
-     "tags": "small colourful perforated stamp"
+     "tags": "small round shiny buttons, mixed colours, two holes",
+     "asset": "itm_copper_coin"
     },
-    "desc": "A small pale stamp, good currency at Nettle's stall for a treat or a bit of gossip.",
+    "desc": "Shiny brass buttons that jingle in the satchel. Quill prices everything in them, very cheerfully.",
     "ref": "",
     "n": 1
    },
    {
-    "id": "acorn_cake",
-    "name": "Acorn Cake",
+    "id": "clover_tea",
+    "name": "Clover Tea",
     "kind": "heal",
     "look": {
-     "tags": "round golden acorn cake with icing"
+     "tags": "little steaming acorn-cap teacup, green clover leaf floating",
+     "asset": "itm_tea_cup"
     },
-    "desc": "A warm, crumbly cake that puts a heart back after a critter bump.",
+    "desc": "A warm cup of clover tea, sweet and steamy. One sip puts a heart back after a bump.",
     "ref": "",
     "n": 34
    },
    {
-    "id": "lost_button",
-    "name": "Lost Button",
-    "kind": "collectible",
+    "id": "hazels_unsent_letter",
+    "name": "Hazel's Unsent Letter",
+    "kind": "quest",
     "look": {
-     "tags": "shiny round brass button with two holes"
+     "tags": "yellowed cream envelope, faded lavender wax seal, curled handwriting",
+     "asset": "itm_sealed_letter",
+     "hue": -20
     },
-    "desc": "A brass button from an old uniform. Five of them open the sorting room door.",
+    "desc": "Sealed forty years, addressed to Burdock in the deep. The wax is still perfectly soft at the edges.",
     "ref": "",
+    "n": 0
+   },
+   {
+    "id": "seed_parcel",
+    "name": "Seed Parcel",
+    "kind": "quest",
+    "look": {
+     "tags": "small brown paper parcel tied with twine, seeds spilling from corner",
+     "asset": "itm_seed_pouch"
+    },
+    "desc": "Wren's meadow seeds, tied with string and a note saying Tunnel-friend, plant these for me.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warm_mittens",
+    "name": "Warm Mittens",
+    "kind": "upgrade",
+    "look": {
+     "tags": "pair of chunky red knitted mittens with white cuffs",
+     "asset": "itm_strength_token"
+    },
+    "desc": "Knitted by grateful neighbours, these mittens make even the coldest tunnel feel like home.",
+    "ref": "cosy_hearts",
     "n": 0
    }
   ],
-  "upgrades": [],
+  "upgrades": [
+   {
+    "id": "cosy_hearts",
+    "name": "Cosy Hearts",
+    "desc": "Warm mittens from grateful neighbours. One more heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
   "objects": [
    {
-    "id": "lamp_one",
-    "type": "torch",
-    "name": "First Tunnel Lamp",
+    "id": "post_office_sign",
+    "type": "sign",
+    "name": "Post Office Sign",
     "look": {
-     "tags": "small brass hanging lamp, unlit, warm amber glass, mossy chain"
+     "tags": "small wooden signboard shaped like an envelope, brass bell, warm brown wood",
+     "asset": "obj_sign_wood"
     },
-    "region": "rootlamp_tunnels",
-    "at": "burdocks_damp_cellar",
+    "region": "tumbledown_burrow",
+    "at": "tiny_post_office",
     "item": "",
-    "flag": "lamp_one_lit",
-    "text": "",
+    "flag": "",
+    "text": "Tumbledown Post Office. Letters in, kindness out.",
     "hidden": false
    },
    {
     "id": "lantern_chest",
     "type": "chest",
-    "name": "Glowworm Chest",
+    "name": "Hazel's Lantern Chest",
     "look": {
-     "tags": "small wooden chest, green glowing moss, brass latch"
+     "tags": "small round-lidded wooden chest, brass hinges, glowing green glowworm jar inside",
+     "asset": "obj_chest_wood"
     },
-    "region": "rootlamp_tunnels",
-    "at": "glowworm_nursery",
+    "region": "tumbledown_burrow",
+    "at": "tiny_post_office",
     "item": "glowworm_lantern",
     "flag": "",
     "text": "",
     "hidden": false
    },
    {
-    "id": "post_sign",
-    "type": "sign",
-    "name": "Post Office Sign",
-    "look": {
-     "tags": "wooden hanging sign, painted blue envelope, tiny brass bell"
-    },
-    "region": "thimble_post_office",
-    "at": "sorting_counter",
-    "item": "",
-    "flag": "",
-    "text": "Thimble Post: every letter finds its door. Mind the corners.",
-    "hidden": false
-   },
-   {
-    "id": "post_checkpoint",
-    "type": "checkpoint",
-    "name": "Mail Sack Cushion",
-    "look": {
-     "tags": "round patchwork cushion, stuffed mail sack, warm lamp beside"
-    },
-    "region": "thimble_post_office",
-    "at": "sorting_counter",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "flipper_chest",
-    "type": "chest",
-    "name": "Reed Chest",
-    "look": {
-     "tags": "woven reed basket chest, green ribbon, wet at the edges"
-    },
-    "region": "clover_meadow",
-    "at": "babbling_brook",
-    "item": "reed_flippers",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "brook_sign",
-    "type": "sign",
-    "name": "Brook Sign",
-    "look": {
-     "tags": "leaning wooden sign, hand-painted wave, clover sprig"
-    },
-    "region": "clover_meadow",
-    "at": "babbling_brook",
-    "item": "",
-    "flag": "",
-    "text": "Brook ahead. Wren's nest is on the far bank.",
-    "hidden": false
-   },
-   {
-    "id": "sorting_door",
+    "id": "rootway_door",
     "type": "door",
-    "name": "Old Sorting Room Door",
+    "name": "Rootway Hatch",
     "look": {
-     "tags": "round oak door, rusty brass hinges, button-sized holes"
+     "tags": "round root-wood door in earth wall, iron ring handle, dark gap beneath",
+     "asset": "obj_door_wood"
     },
-    "region": "clover_meadow",
+    "region": "tumbledown_burrow",
     "at": "",
     "gate": {
-     "kind": "items",
-     "ref": "lost_button",
-     "n": 3
+     "kind": "ability",
+     "ref": "light",
+     "n": 1
     },
     "item": "",
     "flag": "",
@@ -664,72 +696,211 @@
     "hidden": false
    },
    {
-    "id": "button_chest",
+    "id": "junction_torch",
+    "type": "torch",
+    "name": "Junction Lantern",
+    "look": {
+     "tags": "hanging iron lantern, amber glass, cold and unlit until lit",
+     "asset": "obj_torch_wood"
+    },
+    "region": "rootway_tunnels",
+    "at": "lantern_junction",
+    "item": "",
+    "flag": "junction_lit",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "mailbox_stamp_chest",
     "type": "chest",
-    "name": "Button Tin",
+    "name": "Mushroom Mailbox",
     "look": {
-     "tags": "dented tin biscuit box, faded flowers"
+     "tags": "red-capped giant mushroom shaped like a mailbox, white spots, little flap",
+     "asset": "obj_chest_wood"
     },
-    "region": "clover_meadow",
-    "at": "wrens_hedge_nest",
-    "item": "lost_button",
+    "region": "rootway_tunnels",
+    "at": "mushroom_mailbox",
+    "item": "stamps",
     "flag": "",
     "text": "",
     "hidden": false
    },
    {
-    "id": "unsealed_box",
-    "type": "altar",
-    "name": "Dead Letter Box",
+    "id": "meadow_snorkel_chest",
+    "type": "chest",
+    "name": "Wren's Seed Crate",
     "look": {
-     "tags": "old iron letterbox, crystal dust, faint clover scent"
+     "tags": "small wooden crate with a green reed snorkel tied on top, flower stencil",
+     "asset": "obj_chest_wood"
     },
-    "region": "old_sorting_room",
-    "at": "dead_letter_box",
-    "item": "",
-    "flag": "letter_box_used",
+    "region": "dewdrop_meadow",
+    "at": "wrens_fencepost",
+    "gate": {
+     "kind": "flag",
+     "ref": "wren_trusts",
+     "n": 1
+    },
+    "item": "reed_snorkel",
+    "flag": "",
     "text": "",
     "hidden": false
    },
    {
-    "id": "home_portal",
-    "type": "portal",
-    "name": "Lit Tunnel Home",
+    "id": "cellar_gate",
+    "type": "door",
+    "name": "Sluice Gate",
     "look": {
-     "tags": "round burrow doorway, glowing lamps, warm light"
+     "tags": "rusty iron sluice gate over dark water, brick arch, wheel on top",
+     "asset": "obj_door_tech"
     },
-    "region": "old_sorting_room",
-    "at": "crystal_pigeonholes",
+    "region": "drowned_cellars",
+    "at": "sluice_wheel",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
     "item": "",
     "flag": "",
-    "text": "lamplit_burrow",
+    "text": "",
     "hidden": false
    },
    {
-    "id": "armchair_altar",
-    "type": "altar",
-    "name": "Mossgrove's Armchair",
+    "id": "hollow_door",
+    "type": "door",
+    "name": "Sealed Root Door",
     "look": {
-     "tags": "patched green armchair, knitted blanket, reading lamp"
+     "tags": "huge knotted root door, twelve small stamp-shaped carvings, crystal glow in the seams",
+     "asset": "obj_door_wood"
     },
-    "region": "lamplit_burrow",
-    "at": "mossgroves_armchair",
+    "region": "dewdrop_meadow",
+    "at": "molehill_lookout",
+    "gate": {
+     "kind": "items",
+     "ref": "stamps",
+     "n": 12
+    },
     "item": "",
-    "flag": "final_delivery",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "root_lantern",
+    "type": "altar",
+    "name": "Great Root Lantern",
+    "look": {
+     "tags": "giant hanging lantern woven from roots, pale gold glass, crystal sparks",
+     "asset": "obj_altar_crypt"
+    },
+    "region": "old_root_hollow",
+    "at": "the_great_root_lantern",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "burdock_checkpoint",
+    "type": "checkpoint",
+    "name": "Burdock's Cushion",
+    "look": {
+     "tags": "patched round cushion by a small hearth, knitted blanket, warm orange glow",
+     "asset": "obj_checkpoint_crypt"
+    },
+    "region": "old_root_hollow",
+    "at": "burdocks_den",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stamp_pile_rootway",
+    "type": "pickup",
+    "name": "Stamp Bundle",
+    "look": {
+     "tags": "bundle of colourful postage stamps tied with twine",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "rootway_tunnels",
+    "at": "lantern_junction",
+    "item": "stamps",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stamp_pile_meadow_a",
+    "type": "pickup",
+    "name": "Meadow Stamp",
+    "look": {
+     "tags": "postage stamp tucked under a flower",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "dewdrop_meadow",
+    "at": "wrens_fencepost",
+    "item": "stamps",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stamp_pile_meadow_b",
+    "type": "pickup",
+    "name": "Lookout Stamp",
+    "look": {
+     "tags": "postage stamp pinned on a wooden post",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "dewdrop_meadow",
+    "at": "molehill_lookout",
+    "item": "stamps",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stamp_pile_cellar_a",
+    "type": "pickup",
+    "name": "Soggy Stamp Bundle",
+    "look": {
+     "tags": "damp bundle of stamps on a brick ledge",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "drowned_cellars",
+    "at": "sluice_wheel",
+    "item": "stamps",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stamp_pile_cellar_b",
+    "type": "pickup",
+    "name": "Garden Stamp Bundle",
+    "look": {
+     "tags": "stamps pressed in a gardener's notebook",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "drowned_cellars",
+    "at": "fennicks_soggy_garden",
+    "item": "stamps",
+    "flag": "",
     "text": "",
     "hidden": false
    }
   ],
   "regions": [
    {
-    "id": "thimble_post_office",
-    "name": "Thimble Post Office",
+    "id": "tumbledown_burrow",
+    "name": "Tumbledown Burrow",
     "biome": "village",
     "layout": "top_town",
     "size": "S",
     "difficulty": 1,
     "palette": "library_candle",
-    "lighting": "dusk",
+    "lighting": "interior",
     "weather": "none",
     "beats": [
      {
@@ -738,84 +909,11 @@
      },
      {
       "beat": "npc",
-      "ref": "grandma_mossgrove"
+      "ref": "aunt_hazel"
      },
      {
       "beat": "landmark",
-      "ref": "sorting_counter"
-     },
-     {
-      "beat": "teach",
-      "ref": "sprint"
-     },
-     {
-      "beat": "shop",
-      "ref": "nettle"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "sorting_counter",
-      "name": "Sorting Counter",
-      "tags": "wooden counter with pigeonhole shelves, stacked brown letters, brass bell, lamplight"
-     },
-     {
-      "id": "nettles_stamp_stall",
-      "name": "Nettle's Stamp Stall",
-      "tags": "tiny striped market stall, jars of stamps, acorn cakes, red awning"
-     }
-    ],
-    "connections": [
-     {
-      "to": "rootlamp_tunnels"
-     }
-    ],
-    "intro": "Pip inherits a sack of overdue letters."
-   },
-   {
-    "id": "rootlamp_tunnels",
-    "name": "Rootlamp Tunnels",
-    "biome": "cave",
-    "layout": "top_dungeon",
-    "size": "M",
-    "difficulty": 2,
-    "palette": "deep_cave",
-    "lighting": "dark",
-    "weather": "spores",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "hazards",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "burdocks_damp_cellar"
-     },
-     {
-      "beat": "npc",
-      "ref": "burdock"
-     },
-     {
-      "beat": "secret",
-      "ref": "lost_button"
-     },
-     {
-      "beat": "landmark",
-      "ref": "glowworm_nursery"
+      "ref": "tiny_post_office"
      },
      {
       "beat": "treasure",
@@ -826,6 +924,91 @@
       "ref": "light"
      },
      {
+      "beat": "shop",
+      "ref": "quill"
+     },
+     {
+      "beat": "landmark",
+      "ref": "quills_button_stall"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "tiny_post_office",
+      "name": "Tiny Post Office",
+      "tags": "cramped burrow office, wooden pigeonholes, brass mail bell, round door, warm lamp glow"
+     },
+     {
+      "id": "quills_button_stall",
+      "name": "Quill's Button Stall",
+      "tags": "small market stall, striped awning, jars of colourful buttons, teapots, hedgehog sign"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rootway_tunnels",
+      "gate": {
+       "kind": "ability",
+       "ref": "light",
+       "n": 1
+      }
+     },
+     {
+      "to": "dewdrop_meadow"
+     }
+    ],
+    "intro": "Under Tumbledown Hill, the mail bell chimes."
+   },
+   {
+    "id": "rootway_tunnels",
+    "name": "Rootway Tunnels",
+    "biome": "cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "mushroom_mailbox"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lantern_junction"
+     },
+     {
       "beat": "rest",
       "ref": ""
      },
@@ -836,49 +1019,44 @@
     ],
     "enemies": [
      {
-      "enemy": "bumbling_beetle",
-      "weight": 4
+      "enemy": "grub_hopper",
+      "weight": 3
      },
      {
-      "enemy": "nosy_moth",
+      "enemy": "dust_moth",
       "weight": 2
      }
     ],
     "boss": "",
     "landmarks": [
      {
-      "id": "burdocks_damp_cellar",
-      "name": "Burdock's Damp Cellar",
-      "tags": "damp earthen cellar, puddles, old toad armchair, dripping roots, dim lamp"
+      "id": "lantern_junction",
+      "name": "Lantern Junction",
+      "tags": "four-way tunnel crossing, unlit iron lanterns on hooks, mossy roots, packed earth"
      },
      {
-      "id": "glowworm_nursery",
-      "name": "Glowworm Nursery",
-      "tags": "cavern ceiling of glowing green worms, soft mossy beds, pale light"
+      "id": "mushroom_mailbox",
+      "name": "Mushroom Mailbox",
+      "tags": "giant red-capped mushroom with a slot, tiny flag, glowing spores, wooden post"
      }
     ],
     "connections": [
      {
-      "to": "thimble_post_office"
+      "to": "tumbledown_burrow"
      },
      {
-      "to": "clover_meadow",
-      "gate": {
-       "kind": "ability",
-       "ref": "light",
-       "n": 1
-      }
+      "to": "dewdrop_meadow"
      }
     ],
-    "intro": "Dark tunnels. Each letter will light a lamp."
+    "intro": "The tunnels are dark. Every letter will help."
    },
    {
-    "id": "clover_meadow",
-    "name": "Clover Meadow",
+    "id": "dewdrop_meadow",
+    "name": "Dewdrop Meadow",
     "biome": "meadow",
     "layout": "top_overworld",
     "size": "L",
-    "difficulty": 3,
+    "difficulty": 4,
     "palette": "sunny_meadow",
     "lighting": "day",
     "weather": "petals",
@@ -888,38 +1066,38 @@
       "ref": ""
      },
      {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wrens_fencepost"
+     },
+     {
       "beat": "ambush",
       "ref": ""
      },
      {
       "beat": "secret",
-      "ref": "lost_button"
+      "ref": "stamps"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
      },
      {
       "beat": "landmark",
-      "ref": "babbling_brook"
+      "ref": "molehill_lookout"
      },
      {
       "beat": "treasure",
-      "ref": "reed_flippers"
+      "ref": "reed_snorkel"
      },
      {
       "beat": "teach",
       "ref": "swim"
      },
      {
-      "beat": "npc",
-      "ref": "wren_hollis"
-     },
-     {
-      "beat": "landmark",
-      "ref": "wrens_hedge_nest"
-     },
-     {
-      "beat": "secret",
-      "ref": "lost_button"
-     },
-     {
       "beat": "rest",
       "ref": ""
      },
@@ -930,71 +1108,160 @@
     ],
     "enemies": [
      {
-      "enemy": "jumpy_cricket",
+      "enemy": "bumble_drift",
       "weight": 3
      },
      {
-      "enemy": "bumbling_beetle",
-      "weight": 2
+      "enemy": "grub_hopper",
+      "weight": 1.5
      },
      {
-      "enemy": "nosy_moth",
+      "enemy": "dust_moth",
       "weight": 1.5
      }
     ],
     "boss": "",
     "landmarks": [
      {
-      "id": "wrens_hedge_nest",
-      "name": "Wren's Hedge Nest",
-      "tags": "woven nest in a thick green hedge, tiny flowers, brown wren"
+      "id": "wrens_fencepost",
+      "name": "Wren's Fencepost",
+      "tags": "leaning wooden fencepost, tiny robin nest, red ribbon, wildflowers around base"
      },
      {
-      "id": "babbling_brook",
-      "name": "Babbling Brook",
-      "tags": "clear blue brook, stepping stones, reeds, sparkling ripples"
+      "id": "molehill_lookout",
+      "name": "Molehill Lookout",
+      "tags": "tall grassy molehill, small wooden bench, view over green fields and hill"
      }
     ],
     "connections": [
      {
-      "to": "rootlamp_tunnels"
+      "to": "tumbledown_burrow"
      },
      {
-      "to": "old_sorting_room",
-      "gate": {
-       "kind": "items",
-       "ref": "lost_button",
-       "n": 3
-      }
-     },
-     {
-      "to": "lamplit_burrow",
+      "to": "drowned_cellars",
       "gate": {
        "kind": "ability",
        "ref": "swim",
        "n": 1
       }
+     },
+     {
+      "to": "rootway_tunnels"
      }
     ],
-    "intro": "Sunlight at last, and a brook to cross."
+    "intro": "Sunlight at last. Wren waves from the fence."
    },
    {
-    "id": "old_sorting_room",
-    "name": "Old Sorting Room",
-    "biome": "crystal_cave",
+    "id": "drowned_cellars",
+    "name": "Drowned Cellars",
+    "biome": "sewer",
     "layout": "top_dungeon",
     "size": "M",
-    "difficulty": 4,
-    "palette": "crystal_glow",
+    "difficulty": 5,
+    "palette": "toxic_swamp",
     "lighting": "interior",
-    "weather": "none",
+    "weather": "bubbles",
     "beats": [
      {
       "beat": "intro",
       "ref": ""
      },
      {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sluice_wheel"
+     },
+     {
       "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "warm_mittens"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "fennicks_soggy_garden"
+     },
+     {
+      "beat": "npc",
+      "ref": "fennick"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "puddle_newt",
+      "weight": 3
+     },
+     {
+      "enemy": "dust_moth",
+      "weight": 1.5
+     },
+     {
+      "enemy": "grub_hopper",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "fennicks_soggy_garden",
+      "name": "Fennick's Soggy Garden",
+      "tags": "flooded garden beds, sodden flowerpots, drooping sprouts, brick walls, lily pads"
+     },
+     {
+      "id": "sluice_wheel",
+      "name": "Sluice Wheel",
+      "tags": "big rusty iron wheel on a brick wall, dripping pipes, shallow channel"
+     }
+    ],
+    "connections": [
+     {
+      "to": "dewdrop_meadow"
+     },
+     {
+      "to": "old_root_hollow",
+      "gate": {
+       "kind": "items",
+       "ref": "stamps",
+       "n": 7
+      }
+     }
+    ],
+    "intro": "Drip, drip. Someone is lonely down here."
+   },
+   {
+    "id": "old_root_hollow",
+    "name": "Old Root Hollow",
+    "biome": "crystal_cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "maze",
       "ref": ""
      },
      {
@@ -1002,24 +1269,24 @@
       "ref": ""
      },
      {
-      "beat": "landmark",
-      "ref": "crystal_pigeonholes"
-     },
-     {
-      "beat": "puzzle",
-      "ref": ""
-     },
-     {
       "beat": "rest",
       "ref": ""
      },
      {
       "beat": "landmark",
-      "ref": "dead_letter_box"
+      "ref": "the_great_root_lantern"
      },
      {
       "beat": "choice",
       "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "burdock"
+     },
+     {
+      "beat": "landmark",
+      "ref": "burdocks_den"
      },
      {
       "beat": "exit",
@@ -1028,127 +1295,68 @@
     ],
     "enemies": [
      {
-      "enemy": "sleepy_earwig",
+      "enemy": "root_spider",
       "weight": 3
      },
      {
-      "enemy": "nosy_moth",
+      "enemy": "dust_moth",
       "weight": 2
      },
      {
-      "enemy": "bumbling_beetle",
-      "weight": 1.5
+      "enemy": "puddle_newt",
+      "weight": 1
+     },
+     {
+      "enemy": "grub_hopper",
+      "weight": 1
      }
     ],
     "boss": "",
     "landmarks": [
      {
-      "id": "dead_letter_box",
-      "name": "Dead Letter Box",
-      "tags": "dusty iron mailbox, faded labels, glowing crystal behind"
+      "id": "the_great_root_lantern",
+      "name": "The Great Root Lantern",
+      "tags": "enormous unlit lantern woven of roots and crystal, glass panes, hanging chains"
      },
      {
-      "id": "crystal_pigeonholes",
-      "name": "Crystal Pigeonholes",
-      "tags": "wall of crystal cubbies in pink and cyan, ancient letters inside"
+      "id": "burdocks_den",
+      "name": "Burdock's Den",
+      "tags": "cosy badger den, patchwork quilt, stacked old letters, small stove, crystal glow"
      }
     ],
     "connections": [
      {
-      "to": "clover_meadow"
+      "to": "drowned_cellars"
      }
     ],
-    "intro": "An old room of crystal shelves and lost mail."
-   },
-   {
-    "id": "lamplit_burrow",
-    "name": "Lamplit Burrow",
-    "biome": "village",
-    "layout": "top_town",
-    "size": "S",
-    "difficulty": 1,
-    "palette": "golden_hour",
-    "lighting": "night",
-    "weather": "fireflies",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "npc",
-      "ref": "nettle"
-     },
-     {
-      "beat": "landmark",
-      "ref": "mossgroves_armchair"
-     },
-     {
-      "beat": "npc",
-      "ref": "grandma_mossgrove"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     }
-    ],
-    "enemies": [],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "mossgroves_armchair",
-      "name": "Mossgrove's Armchair",
-      "tags": "worn green armchair, knitted blanket, warm lamp, tea cup"
-     }
-    ],
-    "connections": [
-     {
-      "to": "clover_meadow"
-     }
-    ],
-    "intro": "Every lamp glows. Home at last."
+    "intro": "Deep and quiet. One last letter to carry."
    }
   ],
-  "start": "thimble_post_office",
+  "start": "tumbledown_burrow",
   "quests": [
    {
-    "id": "main_post",
-    "title": "The Last Letter",
-    "desc": "Deliver the overdue letters and light the burrow.",
+    "id": "lantern_post",
+    "title": "Lantern Post",
+    "desc": "Keep the hill connected, one letter at a time.",
     "main": true,
     "auto": true,
     "stages": [
      {
-      "text": "Talk to Grandma Mossgrove",
+      "text": "Talk to Aunt Hazel at the post office",
       "objective": {
        "type": "talk",
-       "ref": "grandma_mossgrove",
+       "ref": "aunt_hazel",
        "to": "",
        "n": 1
       },
-      "then": [
-       {
-        "do": "give_item",
-        "ref": "parcel_for_burdock",
-        "n": 1,
-        "at": "",
-        "text": ""
-       },
-       {
-        "do": "give_item",
-        "ref": "letter_for_wren",
-        "n": 1,
-        "at": "",
-        "text": ""
-       }
-      ]
+      "then": []
      },
      {
-      "text": "Deliver the parcel to Burdock",
+      "text": "Take the lantern from Hazel's chest",
       "objective": {
-       "type": "deliver",
-       "ref": "parcel_for_burdock",
-       "to": "burdock",
+       "type": "collect",
+       "ref": "glowworm_lantern",
+       "to": "",
        "n": 1
       },
       "then": [
@@ -1157,64 +1365,78 @@
         "ref": "",
         "n": 0,
         "at": "",
-        "text": "The first lamp flickers on."
+        "text": "You can see in the dark now."
        }
       ]
      },
      {
-      "text": "Deliver Wren's letter",
+      "text": "Collect stamps in the Rootway Tunnels",
+      "objective": {
+       "type": "reach",
+       "ref": "rootway_tunnels",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Fetch Wren's seed parcel in the meadow",
+      "objective": {
+       "type": "collect",
+       "ref": "seed_parcel",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Deliver seeds to Fennick",
       "objective": {
        "type": "deliver",
-       "ref": "letter_for_wren",
-       "to": "wren_hollis",
+       "ref": "seed_parcel",
+       "to": "fennick",
        "n": 1
       },
       "then": [
        {
         "do": "give_item",
-        "ref": "the_unsealed_letter",
+        "ref": "hazels_unsent_letter",
         "n": 1,
         "at": "",
         "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "stamps_needed",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "stamps",
+        "n": 5,
+        "at": "",
+        "text": "Fennick presses a bundle of stamps into your paws."
        }
       ]
      },
      {
-      "text": "Open the old sorting room",
+      "text": "Gather 12 stamps for the Root Door",
       "objective": {
-       "type": "reach",
-       "ref": "old_sorting_room",
+       "type": "collect",
+       "ref": "stamps",
        "to": "",
-       "n": 1
+       "n": 12
       },
       "then": []
      },
      {
-      "text": "Decide the unsealed letter's fate",
+      "text": "Deliver Hazel's letter to Burdock",
       "objective": {
-       "type": "choice",
-       "ref": "letter_choice_made",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Go home to Mossgrove",
-      "objective": {
-       "type": "reach",
-       "ref": "mossgroves_armchair",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Sit with Mossgrove",
-      "objective": {
-       "type": "activate",
-       "ref": "armchair_altar",
-       "to": "",
+       "type": "deliver",
+       "ref": "hazels_unsent_letter",
+       "to": "burdock",
        "n": 1
       },
       "then": []
@@ -1224,25 +1446,81 @@
     "next": ""
    },
    {
-    "id": "side_nettle",
-    "title": "Nettle's Secret",
-    "desc": "Help Nettle with a note she can't read.",
+    "id": "quill_fan_mail",
+    "title": "Quill's Secret",
+    "desc": "Quill has a quiet favour to ask.",
     "main": false,
     "auto": true,
     "stages": [
      {
-      "text": "Talk to Nettle",
+      "text": "Find Quill's note in the tunnels",
+      "objective": {
+       "type": "reach",
+       "ref": "mushroom_mailbox",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the note back to Quill",
       "objective": {
        "type": "talk",
-       "ref": "nettle",
+       "ref": "quill",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "clover_tea",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "buttons",
+      "n": 5,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "wren_favour",
+    "title": "Tunnel-Friend",
+    "desc": "Wren needs help with something for the meadow.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Reach Wren's fencepost",
+      "objective": {
+       "type": "reach",
+       "ref": "wrens_fencepost",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Wren",
+      "objective": {
+       "type": "talk",
+       "ref": "wren",
        "to": "",
        "n": 1
       },
       "then": [
        {
-        "do": "give_item",
-        "ref": "postage_stamp",
-        "n": 3,
+        "do": "set_flag",
+        "ref": "wren_trusts",
+        "n": 0,
         "at": "",
         "text": ""
        }
@@ -1252,45 +1530,8 @@
     "rewards": [
      {
       "do": "give_item",
-      "ref": "acorn_cake",
+      "ref": "warm_mittens",
       "n": 1,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "next": ""
-   },
-   {
-    "id": "side_buttons",
-    "title": "Button Hunt",
-    "desc": "Find lost buttons for the old sorting room door.",
-    "main": false,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Collect 3 Lost Buttons",
-      "objective": {
-       "type": "collect",
-       "ref": "lost_button",
-       "to": "",
-       "n": 3
-      },
-      "then": [
-       {
-        "do": "toast",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "The sorting room door will fit these."
-       }
-      ]
-     }
-    ],
-    "rewards": [
-     {
-      "do": "give_item",
-      "ref": "postage_stamp",
-      "n": 3,
       "at": "",
       "text": ""
      }
@@ -1300,70 +1541,47 @@
   ],
   "dialogues": [
    {
-    "id": "dlg_grandma_mossgrove",
+    "id": "aunt_hazel_talk",
     "starts": [
      {
-      "node": "g_after_choice",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "letter_choice_made",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "g_letter",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "letter_box_used",
-        "op": "is",
-        "n": 0
-       },
-       {
-        "test": "flag",
-        "ref": "letter_choice_made",
-        "op": "not",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "g_repeat",
+      "node": "h_after",
       "if": [
        {
         "test": "quest",
-        "ref": "main_post",
-        "op": "active",
+        "ref": "lantern_post",
+        "op": "done",
         "n": 0
-       },
+       }
+      ]
+     },
+     {
+      "node": "h_repeat",
+      "if": [
        {
         "test": "flag",
-        "ref": "met_grandma",
+        "ref": "met_hazel",
         "op": "is",
         "n": 0
        }
       ]
      },
      {
-      "node": "g_first",
+      "node": "h_first",
       "if": []
      }
     ],
     "nodes": [
      {
-      "id": "g_first",
-      "who": "grandma_mossgrove",
-      "text": "There you are, little postie. The sack is overdue and the tunnels are dark. Mind the corners, dear.",
+      "id": "h_first",
+      "who": "aunt_hazel",
+      "text": "There you are, little postie. The bell rings softer for you than it ever did for me. Hm, stamp it.",
       "emote": "happy",
-      "next": "g_first2",
+      "next": "h_keys",
       "choices": [],
       "do": [
        {
         "do": "set_flag",
-        "ref": "met_grandma",
+        "ref": "met_hazel",
         "n": 0,
         "at": "",
         "text": ""
@@ -1371,16 +1589,25 @@
       ]
      },
      {
-      "id": "g_first2",
-      "who": "grandma_mossgrove",
-      "text": "Burdock's parcel goes first. Down in the cellar. Every letter you carry lights a lamp, you'll see.",
-      "emote": "thinking",
-      "next": "g_first3",
+      "id": "h_keys",
+      "who": "aunt_hazel",
+      "text": "The keys are yours now. Open the chest by the door. A glowworm lantern sleeps in there. Tunnels are kind, once you can see them.",
+      "emote": "neutral",
+      "next": "h_letter",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "h_letter",
+      "who": "aunt_hazel",
+      "text": "One letter stays in my drawer. Forty years. Addressed to Burdock, deep below. Not yet. Deliver the others first.",
+      "emote": "worried",
+      "next": "h_p",
       "choices": [],
       "do": [
        {
         "do": "give_item",
-        "ref": "parcel_for_burdock",
+        "ref": "hazels_unsent_letter",
         "n": 1,
         "at": "",
         "text": ""
@@ -1388,114 +1615,27 @@
       ]
      },
      {
-      "id": "g_first3",
+      "id": "h_p",
       "who": "player",
-      "text": "I won't lose a single one. I promise.",
-      "emote": "worried",
-      "next": "end",
-      "choices": [],
-      "do": [
-       {
-        "do": "advance_quest",
-        "ref": "main_post",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "g_repeat",
-      "who": "grandma_mossgrove",
-      "text": "Off you go, little postie. The tunnels won't light themselves. Mind the corners.",
+      "text": "I will light every lantern, Aunt Hazel.",
       "emote": "happy",
       "next": "end",
       "choices": [],
       "do": []
      },
      {
-      "id": "g_letter",
-      "who": "grandma_mossgrove",
-      "text": "You've been to the old box, haven't you, little postie? The unsealed letter has no address. Will you open it, or keep the postal oath?",
-      "emote": "worried",
-      "next": "end",
-      "choices": [
-       {
-        "text": "Open it and find its owner.",
-        "next": "g_opened",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "letter_opened",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "set_flag",
-          "ref": "letter_choice_made",
-          "n": 0,
-          "at": "",
-          "text": ""
-         }
-        ]
-       },
-       {
-        "text": "Keep the oath. Unsealed it stays.",
-        "next": "g_oath",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "oath_kept",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "set_flag",
-          "ref": "letter_choice_made",
-          "n": 0,
-          "at": "",
-          "text": ""
-         }
-        ]
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "g_opened",
-      "who": "grandma_mossgrove",
-      "text": "Clover and old ink... yes. I wrote it, long ago. Thank you for being brave enough to read it, dear.",
-      "emote": "sad",
+      "id": "h_repeat",
+      "who": "aunt_hazel",
+      "text": "Hm. Off you go, little postie. Lanterns will not light themselves, and neither will my courage.",
+      "emote": "neutral",
       "next": "end",
       "choices": [],
       "do": []
      },
      {
-      "id": "g_oath",
-      "who": "grandma_mossgrove",
-      "text": "The oath held, even against me. I'm proud of you, little postie. Some words are better left sealed.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "g_after_choice",
-      "who": "grandma_mossgrove",
-      "text": "Ah. So you found the old box. Whatever you chose, little postie, I know you carried it carefully.",
-      "emote": "sad",
-      "next": "g_ask",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "g_ask",
-      "who": "grandma_mossgrove",
-      "text": "Some letters wait a long while for the right paws. Come home when the lamps are all lit.",
+      "id": "h_after",
+      "who": "aunt_hazel",
+      "text": "I can hear the whole hill reading. Hm, stamp it. Well done, little postie.",
       "emote": "happy",
       "next": "end",
       "choices": [],
@@ -1504,36 +1644,36 @@
     ]
    },
    {
-    "id": "dlg_nettle",
+    "id": "quill_talk",
     "starts": [
      {
-      "node": "n_again",
+      "node": "q_again",
       "if": [
        {
         "test": "flag",
-        "ref": "met_nettle",
+        "ref": "met_quill",
         "op": "is",
         "n": 0
        }
       ]
      },
      {
-      "node": "n_first",
+      "node": "q_first",
       "if": []
      }
     ],
     "nodes": [
      {
-      "id": "n_first",
-      "who": "nettle",
-      "text": "Ooh, Postie-pie! Psst, fresh acorn cakes, one stamp each! Labels are all smudged today, don't ask.",
+      "id": "q_first",
+      "who": "quill",
+      "text": "Dear Moss, my best customer! Clover tea, two buttons. Mittens, five. Gossip, free. Do you hear the lovely notes people get lately?",
       "emote": "happy",
-      "next": "n_ask",
+      "next": "q_p",
       "choices": [],
       "do": [
        {
         "do": "set_flag",
-        "ref": "met_nettle",
+        "ref": "met_quill",
         "n": 0,
         "at": "",
         "text": ""
@@ -1541,43 +1681,28 @@
       ]
      },
      {
-      "id": "n_ask",
-      "who": "nettle",
-      "text": "Could you read me the jam labels? Quick, quiet, just for, um, checking. Ooh, thanks!",
-      "emote": "worried",
-      "next": "n_choice",
+      "id": "q_p",
+      "who": "player",
+      "text": "Some letters have no name on them. Very neat handwriting.",
+      "emote": "thinking",
+      "next": "q_n",
       "choices": [],
       "do": []
      },
      {
-      "id": "n_choice",
-      "who": "player",
-      "text": "Of course. Strawberry, plum, and... plum again.",
-      "emote": "happy",
+      "id": "q_n",
+      "who": "quill",
+      "text": "Ha! Mysterious! Anyway, tea? One heart's worth, only two buttons. I never owned a pencil in my life.",
+      "emote": "surprised",
       "next": "end",
       "choices": [],
-      "do": [
-       {
-        "do": "advance_quest",
-        "ref": "side_nettle",
-        "n": 0,
-        "at": "",
-        "text": ""
-       },
-       {
-        "do": "toast",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "Nettle trusts you with her secret."
-       }
-      ]
+      "do": []
      },
      {
-      "id": "n_again",
-      "who": "nettle",
-      "text": "Psst, Postie-pie! Cakes for stamps, gossip for free. Ooh, and thank you for the labels.",
-      "emote": "happy",
+      "id": "q_again",
+      "who": "quill",
+      "text": "Dear Moss! Tea is two buttons, mittens five. Please do not look at my pencil. What pencil?",
+      "emote": "worried",
       "next": "end",
       "choices": [],
       "do": []
@@ -1585,14 +1710,14 @@
     ]
    },
    {
-    "id": "dlg_wren_hollis",
+    "id": "wren_talk",
     "starts": [
      {
-      "node": "w_done",
+      "node": "w_again",
       "if": [
        {
         "test": "flag",
-        "ref": "wren_read",
+        "ref": "met_wren",
         "op": "is",
         "n": 0
        }
@@ -1606,24 +1731,22 @@
     "nodes": [
      {
       "id": "w_first",
-      "who": "wren_hollis",
-      "text": "Mister Mail. You're late. Not that I care.",
-      "emote": "angry",
-      "next": "w_give",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "w_give",
-      "who": "player",
-      "text": "A letter from your brother. It has a pressed flower in it.",
+      "who": "wren",
+      "text": "Tunnel-friend! Tweet-ha! Finally, someone who fits where I cannot. My meadow seeds need a garden below.",
       "emote": "happy",
-      "next": "w_cry",
+      "next": "w_2",
       "choices": [],
       "do": [
        {
-        "do": "take_item",
-        "ref": "letter_for_wren",
+        "do": "set_flag",
+        "ref": "met_wren",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "seed_parcel",
         "n": 1,
         "at": "",
         "text": ""
@@ -1631,34 +1754,19 @@
       ]
      },
      {
-      "id": "w_cry",
-      "who": "wren_hollis",
-      "text": "Hm. Clover. He remembered. Something in my eye. Not that I care.",
-      "emote": "sad",
+      "id": "w_2",
+      "who": "wren",
+      "text": "Take this parcel to Fennick in the cellars. And the snorkel in the chest by the lookout is yours. Swim, swim!",
+      "emote": "happy",
       "next": "end",
       "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "wren_read",
-        "n": 0,
-        "at": "",
-        "text": ""
-       },
-       {
-        "do": "advance_quest",
-        "ref": "main_post",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
+      "do": []
      },
      {
-      "id": "w_done",
-      "who": "wren_hollis",
-      "text": "Tell him the nest is fine. Tell him I'm fine. Not that I care, Mister Mail.",
-      "emote": "sad",
+      "id": "w_again",
+      "who": "wren",
+      "text": "Still here, Tunnel-friend! Fennick is down past the water. Tweet, tell him the sun says hello.",
+      "emote": "happy",
       "next": "end",
       "choices": [],
       "do": []
@@ -1666,14 +1774,71 @@
     ]
    },
    {
-    "id": "dlg_burdock",
+    "id": "fennick_talk",
     "starts": [
      {
-      "node": "b_done",
+      "node": "f_after",
       "if": [
        {
         "test": "flag",
-        "ref": "burdock_glasses",
+        "ref": "met_fennick",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "f_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "f_first",
+      "who": "fennick",
+      "text": "Ah, the damp hour comes. My garden is a grave of puddles... wait. Is that a parcel? My saviour of the post!",
+      "emote": "surprised",
+      "next": "f_2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_fennick",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "f_2",
+      "who": "fennick",
+      "text": "Seeds! From the sun itself! Do stay a moment. Nobody has visited since the water came. Not that I counted. Eleven months.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "f_after",
+      "who": "fennick",
+      "text": "Sprouts, my saviour! Tiny green ones! Come back and see them bloom. Bring tea. Or just yourself.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "burdock_talk",
+    "starts": [
+     {
+      "node": "b_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "burdock_done",
         "op": "is",
         "n": 0
        }
@@ -1688,47 +1853,79 @@
      {
       "id": "b_first",
       "who": "burdock",
-      "text": "Hrmph! Who's that blur? Speak up, young squeak!",
-      "emote": "angry",
-      "next": "b_give",
+      "text": "Hmph. Mail-mole. Nobody comes this deep. You carry something. I can smell old paper.",
+      "emote": "neutral",
+      "next": "b_2",
       "choices": [],
       "do": []
      },
      {
-      "id": "b_give",
+      "id": "b_2",
       "who": "player",
-      "text": "Post, Mr. Burdock. A parcel from your grandson.",
-      "emote": "happy",
-      "next": "b_glasses",
+      "text": "A letter from Hazel. Forty years old.",
+      "emote": "worried",
+      "next": "b_3",
       "choices": [],
-      "do": [
-       {
-        "do": "take_item",
-        "ref": "parcel_for_burdock",
-        "n": 1,
-        "at": "",
-        "text": ""
-       }
-      ]
+      "do": []
      },
      {
-      "id": "b_glasses",
+      "id": "b_3",
       "who": "burdock",
-      "text": "Spectacles! Hrmph. The boy worries too much. ...Tell him I kept the drawing he sent. Now go, a lamp wants lighting.",
+      "text": "Hmph. Hazel. ...Well. Out with it.",
+      "emote": "sad",
+      "next": "b_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "b_choice",
+      "who": "player",
+      "text": "What should I do with the letter?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Read it aloud to Burdock.",
+        "next": "b_read",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_read_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Hand it over sealed.",
+        "next": "b_seal",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_sealed",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "b_read",
+      "who": "burdock",
+      "text": "...She says she was afraid. Hmph. So was I. Here, mail-mole. My reply. Carry it up, and read it loud.",
       "emote": "happy",
       "next": "end",
       "choices": [],
       "do": [
        {
         "do": "set_flag",
-        "ref": "burdock_glasses",
-        "n": 0,
-        "at": "",
-        "text": ""
-       },
-       {
-        "do": "advance_quest",
-        "ref": "main_post",
+        "ref": "burdock_done",
         "n": 0,
         "at": "",
         "text": ""
@@ -1736,10 +1933,27 @@
       ]
      },
      {
-      "id": "b_done",
+      "id": "b_seal",
       "who": "burdock",
-      "text": "Hrmph! I can see you now, young squeak. Smaller than expected. Good cap though.",
-      "emote": "smug",
+      "text": "Sealed. Hmph. Some words keep better closed. I will open it by my lantern. Thank you, mail-mole.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "burdock_done",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "b_after",
+      "who": "burdock",
+      "text": "Hmph. Go on, mail-mole. The lantern burns bright. So does an old badger's chest.",
+      "emote": "happy",
       "next": "end",
       "choices": [],
       "do": []
@@ -1749,9 +1963,9 @@
   ],
   "rules": [
    {
-    "id": "r_start",
-    "on": "game_start",
-    "ref": "",
+    "id": "rootway_banner",
+    "on": "enter_region",
+    "ref": "rootway_tunnels",
     "n": 0,
     "if": [],
     "do": [
@@ -1760,83 +1974,8 @@
       "ref": "",
       "n": 0,
       "at": "",
-      "text": "Thimble Post"
+      "text": "The Rootway: dark, but not for long"
      },
-     {
-      "do": "set_music",
-      "ref": "cozy",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "r_tunnels",
-    "on": "enter_region",
-    "ref": "rootlamp_tunnels",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "hint",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Dark tunnels. Deliveries light the lamps."
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "r_lamp",
-    "on": "quest_stage",
-    "ref": "main_post",
-    "n": 2,
-    "if": [],
-    "do": [
-     {
-      "do": "open",
-      "ref": "lamp_one",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "set_flag",
-      "ref": "lamp_one_lit",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "r_sorting",
-    "on": "quest_stage",
-    "ref": "main_post",
-    "n": 3,
-    "if": [],
-    "do": [
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "A second lamp glows. Find five buttons."
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "r_open",
-    "on": "enter_region",
-    "ref": "old_sorting_room",
-    "n": 0,
-    "if": [],
-    "do": [
      {
       "do": "set_music",
       "ref": "mysterious",
@@ -1848,9 +1987,119 @@
     "once": true
    },
    {
-    "id": "r_home",
+    "id": "junction_lantern_lit",
+    "on": "quest_stage",
+    "ref": "lantern_post",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "junction_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "reveal",
+      "ref": "junction_torch",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A lantern glows. The tunnels feel kinder."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "cellars_dusk",
+    "on": "quest_stage",
+    "ref": "lantern_post",
+    "n": 5,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "cozy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Fennick's garden blooms. Lanterns wake below."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "hollow_banner",
     "on": "enter_region",
-    "ref": "lamplit_burrow",
+    "ref": "old_root_hollow",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Old Root Hollow"
+     },
+     {
+      "do": "set_music",
+      "ref": "melancholy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "hollow_choice_start",
+    "on": "interact",
+    "ref": "root_lantern",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_read_aloud",
+      "op": "not",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "chose_read_aloud",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "read_letter_glow",
+    "on": "flag_set",
+    "ref": "chose_read_aloud",
     "n": 0,
     "if": [],
     "do": [
@@ -1862,23 +2111,6 @@
       "text": ""
      },
      {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Every lamp glows"
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "r_win",
-    "on": "interact",
-    "ref": "armchair_altar",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
       "do": "set_music",
       "ref": "triumphant",
       "n": 0,
@@ -1886,11 +2118,18 @@
       "text": ""
      },
      {
-      "do": "win",
+      "do": "banner",
       "ref": "",
       "n": 0,
       "at": "",
-      "text": "The last letter is home, and every lamp in the burrow glows."
+      "text": "Every lantern under the hill wakes"
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
      }
     ],
     "once": true
@@ -1898,59 +2137,73 @@
   ],
   "behaviors": [],
   "progression": {
-   "currency": "postage_stamp",
+   "currency": "buttons",
    "xp": false,
    "draft": []
   },
   "win": {
    "kind": "quest",
-   "ref": "main_post",
+   "ref": "lantern_post",
    "n": 0,
-   "text": "Every lamp glows as Pip sets down the last satchel at home. Grandma Mossgrove smiles and says, well done, dear, the post is open again."
+   "text": "The Great Root Lantern blazes, and every tunnel of Tumbledown Hill glows. Neighbours call out good mornings, and Moss finally sees the whole town's mail."
   },
   "lose": {
    "death": "respawn",
    "timeLimit": 0,
-   "text": "The satchel slips from Pip's paws and the lamps go out one by one. Take a breath, dear, and try the corners again."
+   "text": "Your lantern gutters and the tunnels go quiet. Rest a moment, Moss, and the letters will still be waiting for you."
   },
   "text": {
    "intro": [
-    "The post office is dusty, the sack is heavy, and the burrow is dark.",
-    "Every letter you deliver lights a lamp along the post routes.",
-    "Carry them all home, Pip, and mind the corners."
+    "Aunt Hazel hangs up her postmistress apron and presses a brass key into your paws. Hm, stamp it.",
+    "The tunnels under Tumbledown Hill have gone dim, and the neighbours have stopped writing to each other.",
+    "Sort each parcel, carry it through the dark and light a lantern at every door you reach.",
+    "Deliver every letter you can and the hill will shine again, all the way down to the Hollow."
    ],
    "hints": [
     {
      "about": "move",
-     "text": "Waddle with the satchel bouncing; neighbours here never mind a polite hello."
+     "text": "Waddle with care. Your spectacles only see so far, so trust your paws on the tunnel floor."
+    },
+    {
+     "about": "jump",
+     "text": "A little hop clears roots and puddles, but mind your satchel on the landing."
+    },
+    {
+     "about": "attack",
+     "text": "Gentle Paws never hurt anyone. A firm shove sends a critter back where it came from."
     },
     {
      "about": "interact",
-     "text": "Press near a neighbour to hand over a letter and hear what it says."
+     "text": "Press near a door or mailbox to drop off a letter. The neighbours always wave back."
     },
     {
      "about": "sprint",
-     "text": "Hold to sprint between busy burrow folk before a sleepy beetle wakes."
+     "text": "Hurry along the sunny paths. Your cap might fly off, so don't sprint near the bramble."
     },
     {
      "about": "light",
-     "text": "The Glowworm Lantern lets you read the deep tunnels and reveal the final route."
+     "text": "The Glowworm Lantern shows you the way and makes the dark tunnels yours to read."
     },
     {
      "about": "swim",
-     "text": "Reed Flippers let you paddle across the brook to the wren's hedge nest."
+     "text": "The Reed Snorkel lets you paddle through flooded cellars. Keep your nose up for air."
     }
    ]
   }
  },
- "seconds": 118,
+ "slots": {
+  "resolved": 156,
+  "generated": 5
+ },
+ "example": "examples/cozy_mole_post_office",
+ "seconds": 107.9,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.4,
+   "seconds": 0.2,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -1963,11 +2216,11 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 3.6,
+   "seconds": 3.3,
    "stop": "end_turn",
-   "tokensIn": 7337,
-   "tokensOut": 572,
-   "cachedIn": 7298,
+   "tokensIn": 7498,
+   "tokensOut": 588,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
    "usd": 0.0004
@@ -1977,355 +2230,276 @@
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 30.5,
+   "seconds": 39.4,
    "stop": "end_turn",
-   "tokensIn": 15196,
-   "tokensOut": 2974,
-   "cachedIn": 12004,
+   "tokensIn": 15362,
+   "tokensOut": 3812,
+   "cachedIn": 12165,
    "cacheWrite": 2863,
    "images": 0,
-   "usd": 0.0775
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.2,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV2mSBMHeN8trCs11HN\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.2,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV2mSw1BwfoACVWVf6d\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV2n1AQC9UEY2WK9zTA\"}"
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV2myRL4wju1GcXTkcw\"}"
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV2nXRMnDHVGb7EgXej\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.2,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV2nYf8yjmxate3X4se\"}"
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV2o3vAbhD3fThZm8PX\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV2oaBCGpUtJeC77oXn\"}"
+   "usd": 0.0943
   },
   {
    "label": "encounters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 2.7,
+   "seconds": 3.2,
    "stop": "end_turn",
-   "tokensIn": 8132,
-   "tokensOut": 304,
+   "tokensIn": 8361,
+   "tokensOut": 443,
    "cachedIn": 4964,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0099
+   "usd": 0.0117
   },
   {
    "label": "brief_extras",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.4,
+   "seconds": 5.5,
    "stop": "end_turn",
-   "tokensIn": 14773,
-   "tokensOut": 474,
-   "cachedIn": 9333,
+   "tokensIn": 15139,
+   "tokensOut": 468,
+   "cachedIn": 9494,
    "cacheWrite": 2863,
    "images": 0,
-   "usd": 0.036
+   "usd": 0.0367
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.6,
+   "stop": "end_turn",
+   "tokensIn": 18466,
+   "tokensOut": 941,
+   "cachedIn": 11875,
+   "cacheWrite": 2863,
+   "images": 0,
+   "usd": 0.0252
   },
   {
    "label": "tables",
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.6,
+   "seconds": 7.4,
    "stop": "end_turn",
-   "tokensIn": 7082,
-   "tokensOut": 1098,
+   "tokensIn": 7311,
+   "tokensOut": 1334,
    "cachedIn": 3921,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0009
+   "usd": 0.001
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 17429,
+   "tokensOut": 1762,
+   "cachedIn": 10828,
+   "cacheWrite": 2863,
+   "images": 0,
+   "usd": 0.0333
   },
   {
    "label": "skeleton_regions",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 13.3,
-   "stop": "end_turn",
-   "tokensIn": 17489,
-   "tokensOut": 2213,
-   "cachedIn": 11091,
-   "cacheWrite": 2863,
-   "images": 0,
-   "usd": 0.0375
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
    "seconds": 13.5,
    "stop": "end_turn",
-   "tokensIn": 18174,
-   "tokensOut": 2221,
-   "cachedIn": 9287,
+   "tokensIn": 17724,
+   "tokensOut": 2395,
+   "cachedIn": 11096,
    "cacheWrite": 2863,
    "images": 0,
-   "usd": 0.0423,
-   "instructed": true
+   "usd": 0.0397
   },
   {
    "label": "skeleton_logic",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 17.9,
+   "seconds": 15.8,
    "stop": "end_turn",
-   "tokensIn": 18112,
-   "tokensOut": 2985,
-   "cachedIn": 9287,
+   "tokensIn": 18855,
+   "tokensOut": 2508,
+   "cachedIn": 12241,
    "cacheWrite": 2863,
    "images": 0,
-   "usd": 0.0499,
-   "instructed": true
+   "usd": 0.041
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 8245,
+   "tokensOut": 808,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 16660,
+   "tokensOut": 758,
+   "cachedIn": 10674,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0206
+  },
+  {
+   "label": "sprite:enemy:root_spider",
+   "model": "gpt-image-2.6-flare",
+   "kind": "image",
+   "ok": true,
+   "seconds": 7.4,
+   "tokensIn": 117,
+   "tokensOut": 1449,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 1,
+   "usd": 0.0441
+  },
+  {
+   "label": "sprite:enemy:puddle_newt",
+   "model": "gpt-image-2.6-flare",
+   "kind": "image",
+   "ok": true,
+   "seconds": 9.2,
+   "tokensIn": 116,
+   "tokensOut": 1449,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 1,
+   "usd": 0.0441
+  },
+  {
+   "label": "titlecard",
+   "model": "gpt-image-2.6-sunburst",
+   "kind": "image",
+   "ok": true,
+   "seconds": 29,
+   "tokensIn": 196,
+   "tokensOut": 1132,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 1,
+   "usd": 0.0349
   },
   {
    "label": "narrative",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 13.6,
+   "seconds": 17.1,
    "stop": "end_turn",
-   "tokensIn": 10733,
-   "tokensOut": 2254,
-   "cachedIn": 5214,
+   "tokensIn": 11089,
+   "tokensOut": 2742,
+   "cachedIn": 5241,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0341
-  },
-  {
-   "label": "repair_skeleton",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV58fwDtjZQD1LcQGwP\"}"
-  },
-  {
-   "label": "repair_skeleton",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV59EfMEVKnGGyVEbFN\"}"
-  },
-  {
-   "label": "repair_skeleton",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV59pPYY3eoa8oDckfa\"}"
-  },
-  {
-   "label": "repair_skeleton",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV5APNMcf5Qy5Fmd99H\"}"
-  },
-  {
-   "label": "repair_narrative",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 19.6,
-   "stop": "end_turn",
-   "tokensIn": 18612,
-   "tokensOut": 3405,
-   "cachedIn": 0,
-   "cacheWrite": 10676,
-   "images": 0,
-   "usd": 0.0766
+   "usd": 0.0396
   },
   {
    "label": "repair_skeleton",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 21.7,
+   "seconds": 5.2,
    "stop": "end_turn",
-   "tokensIn": 22263,
-   "tokensOut": 4774,
+   "tokensIn": 16313,
+   "tokensOut": 873,
    "cachedIn": 0,
-   "cacheWrite": 7969,
+   "cacheWrite": 9351,
    "images": 0,
-   "usd": 0.0963,
-   "instructed": true
+   "usd": 0.046
+  },
+  {
+   "label": "sprite:player",
+   "model": "gpt-image-2.6-sunburst",
+   "kind": "image",
+   "ok": true,
+   "seconds": 22.8,
+   "tokensIn": 123,
+   "tokensOut": 1449,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 1,
+   "usd": 0.0441
   },
   {
    "label": "repair_skeleton",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 8.5,
+   "seconds": 12.7,
    "stop": "end_turn",
-   "tokensIn": 21447,
-   "tokensOut": 1408,
-   "cachedIn": 7969,
-   "cacheWrite": 0,
+   "tokensIn": 18736,
+   "tokensOut": 2449,
+   "cachedIn": 0,
+   "cacheWrite": 9742,
    "images": 0,
-   "usd": 0.0418,
-   "instructed": true
-  },
-  {
-   "label": "repair_narrative",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 13.2,
-   "stop": "end_turn",
-   "tokensIn": 19442,
-   "tokensOut": 2797,
-   "cachedIn": 10676,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0.0466
+   "usd": 0.0668
   },
   {
    "label": "repair_skeleton",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 20.9,
+   "seconds": 16,
    "stop": "end_turn",
-   "tokensIn": 21489,
-   "tokensOut": 4613,
-   "cachedIn": 7969,
+   "tokensIn": 19982,
+   "tokensOut": 3115,
+   "cachedIn": 0,
+   "cacheWrite": 10768,
+   "images": 0,
+   "usd": 0.0765
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 18697,
+   "tokensOut": 2449,
+   "cachedIn": 9742,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.074,
-   "instructed": true
+   "usd": 0.0434
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.6,
+   "stop": "end_turn",
+   "tokensIn": 20643,
+   "tokensOut": 3134,
+   "cachedIn": 10768,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0522
   }
  ],
  "byModel": {
@@ -2339,154 +2513,174 @@
    "images": 0
   },
   "anthropic:claude-haiku-5-5": {
-   "calls": 2,
-   "tokensIn": 14419,
-   "tokensOut": 1670,
-   "cachedIn": 11219,
+   "calls": 3,
+   "tokensIn": 23054,
+   "tokensOut": 2730,
+   "cachedIn": 11986,
    "cacheWrite": 0,
-   "usd": 0.0013,
+   "usd": 0.0026,
    "images": 0
   },
   "anthropic:claude-opus-5-5": {
    "calls": 2,
-   "tokensIn": 29969,
-   "tokensOut": 3448,
-   "cachedIn": 21337,
+   "tokensIn": 30501,
+   "tokensOut": 4280,
+   "cachedIn": 21659,
    "cacheWrite": 5726,
-   "usd": 0.1135,
+   "usd": 0.131,
    "images": 0
   },
   "anthropic:claude-sonnet-5-5": {
-   "calls": 22,
-   "tokensIn": 175893,
-   "tokensOut": 26974,
-   "cachedIn": 66457,
-   "cacheWrite": 27234,
-   "usd": 0.509,
+   "calls": 12,
+   "tokensIn": 202955,
+   "tokensOut": 23569,
+   "cachedIn": 87429,
+   "cacheWrite": 41313,
+   "usd": 0.496,
    "images": 0
+  },
+  "gpt-image-2.6-flare": {
+   "calls": 2,
+   "tokensIn": 233,
+   "tokensOut": 2898,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0.0882,
+   "images": 2
+  },
+  "gpt-image-2.6-sunburst": {
+   "calls": 2,
+   "tokensIn": 319,
+   "tokensOut": 2581,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0.079,
+   "images": 2
   }
  },
- "meterNotes": [
-  "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used",
-  "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used",
-  "strict schema \"repair_skeleton\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used"
- ],
- "usd": 0.6236,
+ "meterNotes": [],
+ "usd": 0.7969,
  "progress": [
   {
-   "t": 2,
+   "t": 1,
    "stage": "intake",
    "status": "running",
    "pct": 1
   },
   {
-   "t": 3636,
+   "t": 3294,
    "stage": "intake",
    "status": "done",
    "pct": 5
   },
   {
-   "t": 3637,
+   "t": 3295,
    "stage": "brief",
    "status": "running",
    "pct": 8,
    "note": "Designing the game"
   },
   {
-   "t": 34101,
+   "t": 42684,
    "stage": "brief",
    "status": "done",
    "pct": 20
   },
   {
-   "t": 34102,
+   "t": 42685,
    "stage": "skeleton",
    "status": "running",
    "pct": 22,
    "note": "Building the world"
   },
   {
-   "t": 39501,
+   "t": 48207,
    "stage": "skeleton",
    "status": "running",
    "pct": 23
   },
   {
-   "t": 52579,
+   "t": 58482,
    "stage": "skeleton",
    "status": "done",
    "pct": 45
   },
   {
-   "t": 52579,
+   "t": 58482,
    "stage": "assets",
    "status": "running",
    "pct": 46,
    "note": "Finding art"
   },
   {
-   "t": 52579,
+   "t": 58482,
    "stage": "fill",
    "status": "running",
    "pct": 48,
    "note": "Writing dialogue, encounters and text"
   },
   {
-   "t": 66186,
+   "t": 71658,
+   "stage": "assets",
+   "status": "running",
+   "pct": 50
+  },
+  {
+   "t": 75642,
    "stage": "fill",
    "status": "done",
    "pct": 72
   },
   {
-   "t": 66198,
+   "t": 75655,
    "stage": "verify",
    "status": "running",
    "pct": 80,
    "note": "Checking the game"
   },
   {
-   "t": 66224,
+   "t": 75680,
    "stage": "verify",
    "status": "done",
    "pct": 86,
-   "note": "9 problems found"
+   "note": "6 problems found"
   },
   {
-   "t": 66224,
+   "t": 75680,
    "stage": "repair",
    "status": "running",
    "pct": 89,
-   "note": "Fixing 9 problems (round 1)"
+   "note": "Fixing 6 problems (round 1)"
   },
   {
-   "t": 88510,
+   "t": 91878,
    "stage": "repair",
    "status": "running",
    "pct": 92,
-   "note": "Fixing 4 problems (round 2)"
+   "note": "Fixing 3 problems (round 2)"
   },
   {
-   "t": 118015,
+   "t": 107677,
    "stage": "repair",
    "status": "done",
    "pct": 93,
    "note": "Fixed"
   },
   {
-   "t": 118018,
+   "t": 107830,
    "stage": "assets",
    "status": "done",
    "pct": 95
   },
   {
-   "t": 118019,
+   "t": 107830,
    "stage": "publish",
    "status": "running",
    "pct": 96,
    "note": "Final look"
   },
   {
-   "t": 118019,
+   "t": 107830,
    "stage": "publish",
    "status": "done",
    "pct": 100,

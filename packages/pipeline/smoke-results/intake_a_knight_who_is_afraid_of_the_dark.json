@@ -1,0 +1,167 @@
+{
+ "prompt": "a knight who is afraid of the dark",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:20:30.424Z",
+ "intake": {
+  "ok": true,
+  "summary": "A brave but frightened knight must push through dark places, facing fears and foes to prove courage.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "How should the knight's fear of the dark shape the journey?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Wander dark lands by lantern",
+      "hint": "Roam a village and wilds, with dark dungeons to face."
+     },
+     {
+      "id": "dungeon_crawler",
+      "label": "Delve deeper into the dark",
+      "hint": "Descend through locked, trapped halls, hunting keys and treasure."
+     },
+     {
+      "id": "stealth_puzzle",
+      "label": "Sneak through the shadows",
+      "hint": "Slip past creatures in the dark and solve light-and-switch rooms."
+     }
+    ],
+    "default": "top_down_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "How does the knight stand up to what lurks in the dark?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Sword and shield up close",
+      "hint": "Strike and dodge foes that loom out of the gloom."
+     },
+     {
+      "id": "ranged",
+      "label": "Lantern light and thrown flares",
+      "hint": "Keep distance and drive shadows back with light."
+     },
+     {
+      "id": "mixed",
+      "label": "Blade plus a throwable light",
+      "hint": "Close strikes with a flare or torch for distant threats."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "tone",
+    "text": "Should the dark feel creepy or comforting?",
+    "options": [
+     {
+      "id": "spooky",
+      "label": "Creaking, eerie and tense",
+      "hint": "Lanterns in the dark and things that go bump."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and quietly secret",
+      "hint": "Fog, ruins and hidden places that stir curiosity."
+     },
+     {
+      "id": "heroic",
+      "label": "Brave and bright",
+      "hint": "Dark moments framed as a bold, sunny adventure."
+     }
+    ],
+    "default": "spooky"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7487,
+   "tokensOut": 815,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "close",
+   "structure": "town_and_dungeons",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "seconds": 4.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 7487,
+   "tokensOut": 815,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7487,
+   "tokensOut": 815,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "usd": 0.0005,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0005,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4321,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

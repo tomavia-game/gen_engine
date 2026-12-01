@@ -1,0 +1,41 @@
+{
+ "ok": true,
+ "issues": [
+  {
+   "code": "verify.playtests_skipped",
+   "severity": "info",
+   "path": "",
+   "message": "No playtest stage ran, so ok reflects static checks only."
+  }
+ ],
+ "playtests": [],
+ "balance": {},
+ "checklist": [
+  {
+   "id": "c_deliver",
+   "pass": true,
+   "note": "3 deliver objectives (need 3)"
+  },
+  {
+   "id": "c_shop",
+   "pass": true,
+   "note": "1 shopkeeper (need 1)"
+  },
+  {
+   "id": "c_choice",
+   "pass": true,
+   "note": "2 dialogue node with a choices (need 1)"
+  },
+  {
+   "id": "c_dungeon",
+   "pass": true,
+   "note": "1 top_dungeon region (need 1)"
+  },
+  {
+   "id": "c_boss",
+   "pass": true,
+   "note": "3 phases (need 3)"
+  }
+ ],
+ "ms": 57.127423000000135
+}

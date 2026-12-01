@@ -1,0 +1,162 @@
+{
+ "prompt": "a game about being a lighthouse keeper's cat",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:20:39.263Z",
+ "intake": {
+  "ok": true,
+  "summary": "A cat who keeps watch over a lighthouse at night, roaming the rocky island and its tower to help the keeper.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What should the cat's night on the lighthouse island be like?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Leaping across rocks and rooftops",
+      "hint": "Bouncy jumps and dashes across stages with a boss at the top."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Exploring a connected island",
+      "hint": "Find new moves that open paths you saw earlier."
+     },
+     {
+      "id": "collectathon",
+      "label": "Hunting lost treasures",
+      "hint": "Stages packed with things to find and a full collection to complete."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "Should the cat ever have to fight off anything?",
+    "options": [
+     {
+      "id": "none",
+      "label": "No, just sneak and explore",
+      "hint": "The night is calm; obstacles are puzzles, not enemies."
+     },
+     {
+      "id": "close",
+      "label": "Swat at shadowy creatures",
+      "hint": "Short swipes against small night creatures."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "tone",
+    "text": "Should the night feel calm and wistful or full of eerie mystery?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Foggy and quietly mysterious",
+      "hint": "Fog, ruins and hidden corners with soft lantern light."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and gentle",
+      "hint": "Soft colours and friendly faces all the way through."
+     },
+     {
+      "id": "spooky",
+      "label": "Eerie and creepy",
+      "hint": "Lanterns in the dark and things that go bump."
+     }
+    ],
+    "default": "mysterious"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7491,
+   "tokensOut": 760,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "seconds": 3.9,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 7491,
+   "tokensOut": 760,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7491,
+   "tokensOut": 760,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "usd": 0.0005,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0005,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3907,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

@@ -8,15 +8,18 @@
  *
  * Request file: one prompt per line; blank lines and lines starting with #
  * are ignored; a line starting with "[images]" turns image generation on for
- * that prompt (otherwise images are off). A line "@env KEY=VALUE" sets an env
+ * that prompt (otherwise images are off); "[example] <dir name>: <prompt>"
+ * also turns images on and writes the bundle and its generated assets to
+ * examples/<dir name>/. A line "@env KEY=VALUE" sets an env
  * override for the prompts after it (e.g. "@env MODEL_TOP=anthropic:claude-opus-5-5").
  *
  * Every prompt also emits a GitHub annotation (notice or error) with its
  * headline numbers, so a run can be read from the check-run annotations.
  * Secrets are never printed: only model ids, usage and outputs are written.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { mkdtempSync } from "node:fs";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtempSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { AssetManifest, PipelineHost, ProgressUpdate } from "@gen/spec";
@@ -28,6 +31,10 @@ import { slug } from "../src/util/text";
 interface Job {
   prompt: string;
   images: boolean;
+  /** examples/<dir> to write the finished bundle and generated assets into. */
+  example?: string;
+  /** Run intake only (genre and axis inference checks). */
+  intakeOnly?: boolean;
   env: Record<string, string>;
 }
 
@@ -43,12 +50,22 @@ function parseRequest(text: string): Job[] {
       env = { ...env, [k!.trim()]: v.join("=").trim() };
       continue;
     }
+    const ex = /^\[example\]\s*([a-z0-9_]+):\s*(.+)$/.exec(line);
+    if (ex) {
+      jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env } });
+      continue;
+    }
+    if (line.startsWith("[intake]")) {
+      jobs.push({ prompt: line.slice(8).trim(), images: false, intakeOnly: true, env: { ...env } });
+      continue;
+    }
     const images = line.startsWith("[images]");
     jobs.push({ prompt: images ? line.slice(8).trim() : line, images, env: { ...env } });
   }
   return jobs;
 }
 
+const here = path.dirname(fileURLToPath(import.meta.url));
 const round = (n: number, d = 4) => Math.round(n * 10 ** d) / 10 ** d;
 
 function byModel(calls: CallRecord[]) {
@@ -74,8 +91,8 @@ async function runOne(job: Job, outDir: string) {
   const progress: { t: number; stage: string; status: string; pct: number; note?: string }[] = [];
   const host: PipelineHost = {
     env,
-    cdnBase: "",
-    loadLibrary: async (): Promise<AssetManifest> => ({ version: 1, style: "", generatedAt: "", assets: [] }),
+    cdnBase: process.env.SAMPLE_LIBRARY_BASE ?? "https://d1zhf2wxpvvme5.cloudfront.net/lib",
+    loadLibrary: async (): Promise<AssetManifest> => JSON.parse(await readFile(path.resolve(here, "../../../library/manifest.json"), "utf8")) as AssetManifest,
     putAsset: async (_g, name, bytes) => {
       await writeFile(path.join(assetsDir, name), bytes);
       return `assets/${name}`;
@@ -89,7 +106,11 @@ async function runOne(job: Job, outDir: string) {
   try {
     const intake = await runIntakeWith(job.prompt, host, { meter: intakeMeter });
     result.intake = { ok: intake.ok, refusal: intake.refusal, summary: intake.summary, questions: intake.questions, cost: intake.cost };
-    if (!intake.ok) {
+    const st = intake.state as { axes?: Record<string, unknown>; choice?: Record<string, string> } | null;
+    if (st?.axes) result.axes = { genre: st.axes.genre, view: st.axes.view, combat: st.axes.combat, choice: st.choice };
+    if (job.intakeOnly) {
+      result.ok = intake.ok;
+    } else if (!intake.ok) {
       result.ok = false;
       result.error = `refused: ${intake.refusal}`;
     } else {
@@ -119,6 +140,17 @@ async function runOne(job: Job, outDir: string) {
       result.notes = debug.notes;
       result.cost = output.cost;
       result.spec = s;
+      result.slots = { resolved: Object.keys(output.bundle.assets.slots).length, generated: Object.values(output.bundle.assets.slots).filter((x) => x.url).length };
+      if (job.example) {
+        const dir = path.resolve(here, "../examples", job.example);
+        await rm(dir, { recursive: true, force: true });
+        await mkdir(path.join(dir, "assets"), { recursive: true });
+        for (const f of readdirSync(assetsDir)) await copyFile(path.join(assetsDir, f), path.join(dir, "assets", f));
+        await writeFile(path.join(dir, "bundle.json"), JSON.stringify(output.bundle, null, 1) + "\n");
+        await writeFile(path.join(dir, "report.json"), JSON.stringify(output.report, null, 1) + "\n");
+        await writeFile(path.join(dir, "intake.json"), JSON.stringify(result.intake, null, 1) + "\n");
+        result.example = `examples/${job.example}`;
+      }
     }
   } catch (err) {
     result.ok = false;
@@ -135,10 +167,13 @@ async function runOne(job: Job, outDir: string) {
   result.meterNotes = [...intakeMeter.notes, ...meter.notes];
   result.usd = round(meter.usd + intakeMeter.usd);
   result.progress = progress;
-  const file = path.join(outDir, `${slug(job.prompt).slice(0, 48)}.json`);
+  const file = path.join(outDir, `${job.intakeOnly ? "intake_" : ""}${slug(job.prompt).slice(0, 48)}.json`);
   await writeFile(file, JSON.stringify(result, null, 1) + "\n");
   const head = result.headline as Record<string, unknown> | undefined;
-  const line = result.ok
+  const ax = result.axes as { genre?: string; combat?: string } | undefined;
+  const line = job.intakeOnly
+    ? `${job.prompt.slice(0, 60)}: intake genre ${ax?.genre}, combat ${ax?.combat}, questions ${(result.intake as { questions?: { id: string }[] })?.questions?.map((q) => q.id).join("/")}`
+    : result.ok
     ? `${job.prompt.slice(0, 60)}: ${result.seconds}s, $${result.usd}, ${head?.regions} regions, ${head?.quests} quests, ${head?.dialogueNodes} nodes, checklist ${head?.checklist}, repair rounds ${(result.repair as { rounds: number }).rounds}, verify ok ${(result.verify as { ok: boolean }).ok}`
     : `${job.prompt.slice(0, 60)}: FAILED after ${result.seconds}s: ${String(result.error).split("\n")[0]}`;
   console.log(`::${result.ok ? "notice" : "error"} title=smoke::${line.replace(/\n/g, " ")}`);
@@ -158,7 +193,7 @@ async function main() {
     Array.from({ length: limit }, async () => {
       for (let j = queue.shift(); j; j = queue.shift()) {
         const r = await runOne(j, outDir);
-        summary.push({ prompt: r.prompt, ok: r.ok, seconds: r.seconds, usd: r.usd, timings: r.timings, headline: r.headline, error: r.error ? String(r.error).split("\n")[0] : undefined });
+        summary.push({ prompt: r.prompt, ok: r.ok, seconds: r.seconds, usd: r.usd, axes: r.axes, timings: r.timings, headline: r.headline, error: r.error ? String(r.error).split("\n")[0] : undefined });
       }
     }),
   );
