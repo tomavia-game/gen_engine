@@ -97,7 +97,7 @@ export class Driver {
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d > FETCH) continue;
       const moving = Math.hypot(e.vx, e.vy) > 1;
-      const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0);
+      const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0) + (o.noBike && (def.kind === "heavy" || def.kind === "cart") ? 30 : 0);
       if (score < bs || (score === bs && best && e.id < best.id)) {
         bs = score;
         best = e;

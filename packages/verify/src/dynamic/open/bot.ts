@@ -110,6 +110,10 @@ export class OpenBot {
   private bossT0 = 0;
   private bossDmg0 = 0;
   private dodgePlans = 0;
+  /** Side-step spots tried for an interaction that something nearer would take. */
+  private spotBump = 0;
+  private sideFor = { key: "", t: 0 };
+  private clearing: { until: number } | null = null;
   private nextDodge = 0;
   /** The seal tile the guide last pointed at (see play()). */
   private lastSeal: { area: string; x: number; y: number } | null = null;
@@ -523,9 +527,37 @@ export class OpenBot {
         if (this.opts.debug && st.tick % 120 === 0) this.say(`${g.kind}: target ${e ? `${e.kind} ${e.ref} at ${e.x.toFixed(1)},${e.y.toFixed(1)} flags ${e.flags}` : "not in sight"}, me at ${p.x.toFixed(1)},${p.y.toFixed(1)}, d ${d.toFixed(2)} reach ${reach}, mode ${st.mode}`);
         // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
         // shows on it, not on the target), would take the press. Step to the far side of the target first.
+        // Moving a parked vehicle out of the way (below): drive it off a few tiles, then get out.
+        if (this.clearing && e) {
+          const v = this.driving() ? this.state.entities.find((x) => x.id === this.state.open?.vehicle?.entity) : undefined;
+          if (v && Math.hypot(v.x - e.x, v.y - e.y) < 7 && st.tick < this.clearing.until) {
+            const ax = v.x - e.x;
+            const ay = v.y - e.y;
+            const al = Math.hypot(ax, ay) || 1;
+            // Straight away from the target (reversing when it points behind: the stick picks it).
+            this.step({ ...NO_INPUT, moveX: ax / al, moveY: ay / al });
+            return null;
+          }
+          if (v) {
+            this.driver.getOut();
+            return null;
+          }
+          if (st.tick >= this.clearing.until) this.clearing = null;
+        }
         if (d < reach && e && g.kind !== "board" && !this.driving()) {
           const other = this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
           if (other) {
+            const key = goalKey(g);
+            if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
+            // A parked vehicle in the way for long (the target stands in a nook beside it): move it, as a person
+            // would: get in, drive it off a few tiles, get out.
+            if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing)) {
+              this.sideFor = { key, t: st.tick };
+              this.clearing = { until: st.tick + 6 * 60 };
+              this.say(`moving ${other.ref} out of the way of ${e.ref}`);
+              this.step({ ...NO_INPUT, buttons: Button.Interact });
+              return null;
+            }
             const ax = e.x - other.x;
             const ay = e.y - other.y;
             const al = Math.hypot(ax, ay) || 1;
@@ -533,9 +565,16 @@ export class OpenBot {
             const sy = e.y + (ay / al) * 1.1;
             // Blocked there (a wall behind the target): try the two sides at right angles instead.
             const side = (k: number) => ({ x: e.x + (-ay / al) * 1.1 * k, y: e.y + (ax / al) * 1.1 * k });
-            const spots = [{ x: sx, y: sy }, side(1), side(-1)].filter((q) => !this.sim.solidAt(q.x, q.y));
-            const q = spots[Math.floor(st.tick / 180) % Math.max(1, spots.length)] ?? { x: sx, y: sy };
-            this.walkTo(q.x, q.y);
+            // Close in on the target's far side as well (touching it, the target is nearest whatever stands behind).
+            const touch = { x: e.x + (ax / al) * 0.55, y: e.y + (ay / al) * 0.55 };
+            const spots = [{ x: sx, y: sy }, side(1), side(-1), touch].filter((q) => !this.sim.solidAt(q.x, q.y));
+            // A spot reached where the other thing is still nearer is no good: the next one.
+            const cur = spots[(Math.floor(st.tick / 180) + this.spotBump) % Math.max(1, spots.length)] ?? { x: sx, y: sy };
+            if (Math.hypot(p.x - cur.x, p.y - cur.y) < 0.3) this.spotBump++;
+            const q = spots[(Math.floor(st.tick / 180) + this.spotBump) % Math.max(1, spots.length)] ?? cur;
+            const nr = this.nav().drive(q.x, q.y, 0.2);
+            if (nr.kind === "move") this.step(nr.input);
+            else this.walkTo(q.x, q.y);
             return null;
           }
         }
