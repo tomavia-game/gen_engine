@@ -66,6 +66,8 @@ export interface Job {
   pct: number;
   reveal: Reveal;
   gameId?: string;
+  /** While status is "needs_shots": URL of the draft GameBundle the client should render and screenshot. */
+  draftBundleUrl?: string;
   /** Secret that lets the creator publish. Returned only to the creator. */
   editToken?: string;
   /** Player-facing reason when status is "failed" (including safety refusals). */
