@@ -1,0 +1,145 @@
+/**
+ * Open-world 3D harness: an open-world game bundle (spec, world, library
+ * assets from scripts/build-open3d.ts) drawn by Renderer3D from the scripted
+ * state in dev/openState.ts, or from the real sim with `sim=1` once the open
+ * core can play the world.
+ *
+ *   game=open_saltmarrow|open_sundered_vale
+ *   hour=<0..24>  sweep=<hours per second>  drive=1  chase=1  build=1
+ *   yaw=<degrees> turn the camera   t=<seconds of play first>   quality=low|high
+ *   perf=<frames> measure frame cost and the renderer's counters   freeze=1 stop after pre-roll
+ */
+import type { BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
+import { Renderer3D } from "../src/render3d";
+import { resolveCreateSim } from "../src/player/deps";
+import { scriptedInput } from "../src/player/shots";
+import { MockOpenSim } from "./openState";
+
+declare global {
+  interface Window {
+    __ready?: boolean;
+    __error?: string;
+    __r3?: Renderer3D;
+    __perf3?: Record<string, number>;
+  }
+}
+
+const q = new URLSearchParams(location.search);
+const num = (k: string, d: number) => (q.has(k) ? Number(q.get(k)) : d);
+
+async function main(): Promise<void> {
+  const name = q.get("game") ?? "open_saltmarrow";
+  const bundle = (await (await fetch(`./dist/open3d/${name}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
+  const { spec, world, assets } = bundle;
+  const canvas = document.getElementById("c") as HTMLCanvasElement;
+  const r = new Renderer3D();
+  window.__r3 = r;
+  const quality = (q.get("quality") as "high" | "low") ?? "high";
+  await r.init({ canvas, spec, world, assets, quality });
+  const resize = () => r.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
+  resize();
+  window.addEventListener("resize", resize);
+
+  let step: () => void;
+  let state: () => SimState;
+  let drain: () => SimEvent[];
+  if (q.get("sim") === "1") {
+    const createSim = resolveCreateSim();
+    if (!createSim) throw new Error("createSim is not available");
+    const sim: Sim = createSim({ spec, world, seed: num("seed", 1), autostart: true });
+    let tick = 0;
+    step = () => sim.step(scriptedInput(tick++, sim.state, false));
+    state = () => sim.state;
+    drain = () => sim.drainEvents();
+  } else {
+    const mock = new MockOpenSim(spec, world, {
+      hour: num("hour", spec.open?.clock.startHour ?? 12),
+      sweep: num("sweep", 0),
+      drive: q.get("drive") === "1",
+      chase: q.get("chase") === "1",
+      build: q.get("build") === "1",
+      seed: num("seed", 1),
+    });
+    step = () => mock.step();
+    state = () => mock.state;
+    drain = () => mock.drainEvents();
+  }
+  if (q.has("yaw")) r.turnCamera((num("yaw", 0) * Math.PI) / 180);
+
+  const t = num("t", 2);
+  for (let i = Math.round(t * 60); i > 0; i--) step();
+  const pre = num("pre", 40);
+  for (let i = 0; i < pre; i++) {
+    step();
+    r.frame(state(), drain(), 1, 1 / 60);
+  }
+  // Screenshots wait for streaming to finish around the camera.
+  for (let i = 0; i < 400 && r.open && r.open.pending(r.open.cam.fx, r.open.cam.fy) > 0; i++) r.frame(state(), [], 1, 1 / 60);
+  for (let i = 0; i < 4; i++) r.frame(state(), drain(), 1, 1 / 60);
+
+  if (q.get("perf")) {
+    const n = Number(q.get("perf")) || 240;
+    const times: number[] = [];
+    for (let i = 0; i < n; i++) {
+      step();
+      const ev = drain();
+      const t0 = performance.now();
+      r.frame(state(), ev, 1, 1 / 60);
+      times.push(performance.now() - t0);
+    }
+    const gl = canvas.getContext("webgl2") as WebGL2RenderingContext | null;
+    const g0 = performance.now();
+    for (let i = 0; i < 20; i++) {
+      r.frame(state(), [], 1, 1 / 60);
+      gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    }
+    const synced = (performance.now() - g0) / 20;
+    times.sort((a, b) => a - b);
+    const os = r.open?.stats;
+    window.__perf3 = {
+      cpuAvg: +(times.reduce((s, x) => s + x, 0) / n).toFixed(2),
+      cpuP95: +times[Math.floor(n * 0.95)]!.toFixed(2),
+      syncedFrame: +synced.toFixed(1),
+      calls: r.info.calls,
+      tris: r.info.triangles,
+      textures: r.info.textures,
+      texMB: r.info.texMB,
+      chunks: os?.chunks ?? 0,
+      chunkTris: os?.chunkTris ?? 0,
+      layers: os?.layers ?? 0,
+      layerArt: os?.layerArt ?? 0,
+    };
+  }
+  window.__ready = true;
+  if (q.get("freeze") === "1") return;
+  let last = performance.now();
+  let acc = 0;
+  const loop = (now: number) => {
+    const dt = Math.min(0.25, (now - last) / 1000);
+    last = now;
+    acc += dt;
+    const events: SimEvent[] = [];
+    while (acc >= 1 / 60) {
+      step();
+      events.push(...drain());
+      acc -= 1 / 60;
+    }
+    r.frame(state(), events, acc * 60, dt);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  // Z and X turn the camera in the harness (the game's input layer routes its own bindings).
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "z") r.turnCamera(-0.15);
+    if (e.key === "x") r.turnCamera(0.15);
+  });
+}
+
+main().catch((e: unknown) => {
+  console.error(e);
+  window.__error = String((e as Error)?.stack ?? e);
+  const pre = document.createElement("pre");
+  pre.textContent = window.__error;
+  pre.style.cssText = "position:fixed;inset:0;color:#f88;background:#111;padding:16px;white-space:pre-wrap";
+  document.body.appendChild(pre);
+});
