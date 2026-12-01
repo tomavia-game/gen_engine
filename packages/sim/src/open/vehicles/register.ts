@@ -1,0 +1,26 @@
+/**
+ * Registers the vehicle system (S2): its OpenSystem, the world spawn kind "vehicle",
+ * VEHICLE_KINDS, and its ids in the core trigger, condition, action, gate, item kind
+ * and ability tables.
+ */
+import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "../../logic";
+import { GATE_IMPLS } from "../../logic/gates";
+import { ITEM_KIND_IMPLS } from "../../logic/items";
+import { ABILITY_IMPLS } from "../../player/abilities";
+import { VEHICLE_KIND_IMPLS } from "../impls";
+import { registerOpenSystem } from "../systems";
+import { registerSpawnKind } from "../core";
+import { makeVehicle } from "./entity";
+import { VEHICLE_KINDS_IMPL } from "./kinds";
+import { VEHICLE_ABILITIES, VEHICLE_ACTIONS, VEHICLE_CONDS, VEHICLE_GATES, VEHICLE_ITEMS, VEHICLE_TRIGGERS } from "./logic";
+import { vehicleSystem } from "./system";
+
+registerOpenSystem(vehicleSystem);
+registerSpawnKind("vehicle", (g, sp) => makeVehicle(g, sp.ref, sp.x, sp.y, { dir: sp.props?.dir ?? 0, owned: !!sp.props?.owned }));
+Object.assign(VEHICLE_KIND_IMPLS, VEHICLE_KINDS_IMPL);
+Object.assign(TRIGGER_IMPLS, VEHICLE_TRIGGERS);
+Object.assign(COND_IMPLS, VEHICLE_CONDS);
+Object.assign(ACTION_IMPLS, VEHICLE_ACTIONS);
+Object.assign(GATE_IMPLS, VEHICLE_GATES);
+Object.assign(ITEM_KIND_IMPLS, VEHICLE_ITEMS);
+Object.assign(ABILITY_IMPLS, VEHICLE_ABILITIES);
