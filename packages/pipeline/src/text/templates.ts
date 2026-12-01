@@ -5,7 +5,7 @@
  *
  * Deterministic: the same spec always gets the same rewrites.
  */
-import type { GameSpec } from "@gen/spec";
+import { bossInSentence, inPlace, placeInSentence, type GameSpec } from "@gen/spec";
 import { PLAIN_LIMITS, TIC, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
@@ -18,7 +18,7 @@ const isLandmarkName = (spec: Spec, name: string) => spec.regions.some((r) => r.
 const mid = (name: string) => name.replace(/^The\s/, "the ");
 /** " at the Old Well" / " in Mill Town"; nothing when the place is unknown or is the thing itself ("the Lamp at the Lamp"). */
 const at = (spec: Spec, place: string, self = "") =>
-  !place || place.toLowerCase().replace(/^the /, "") === self.toLowerCase().replace(/^the /, "") ? "" : isLandmarkName(spec, place) ? ` at ${the(place)}` : ` in ${mid(place)}`;
+  !place || place.toLowerCase().replace(/^the /, "") === self.toLowerCase().replace(/^the /, "") ? "" : isLandmarkName(spec, place) ? ` at ${the(place)}` : ` ${inPlace(place)}`;
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
 const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
 const many = (n: number, name: string) => `${n} ${/s$/i.test(name) ? name : `${name}s`}`;
@@ -31,19 +31,19 @@ export function stepPhrase(spec: Spec, o: Objective): string {
   const n = Math.max(1, o.n || 1);
   switch (o.type) {
     case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place, t.name)}` : "Talk to the townsfolk";
-    case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place, t.name)}` : `Reach ${mid(t.name)}`) : "Reach the exit";
+    case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place, t.name)}` : `Reach ${placeInSentence(t.name)}`) : "Reach the exit";
     case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
     case "deliver": {
       const r = recipientOf(spec, o);
       return t.name ? `Bring ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
     }
     case "defeat":
-      if (t.kind === "boss") return `Defeat ${mid(t.name)}${at(spec, t.place, t.name)}`;
+      if (t.kind === "boss") return `Defeat ${bossInSentence(t.name)}${at(spec, t.place, t.name)}`;
       return t.name ? `Defeat ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
     // The count of an activate objective counts uses of objects sharing a tag; the named object is still one thing.
     case "activate": return t.name ? `Use ${the(t.name)}${at(spec, t.place, t.name)}` : "Use the switches";
     case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place, t.name)}` : "Defend your post";
-    case "clear": return t.name ? `Clear the enemies in ${mid(t.name)}` : "Clear the enemies";
+    case "clear": return t.name ? `Clear the enemies ${inPlace(t.name)}` : "Clear the enemies";
     case "survive": return "Survive until the end";
     case "choice": return "Decide what to do";
     default: return "Press on";
@@ -56,11 +56,11 @@ export function goalTemplate(spec: Spec): string {
   if (w.kind === "boss") {
     const b = spec.bosses.find((x) => x.id === w.ref);
     const r = spec.regions.find((x) => x.boss === w.ref);
-    if (b) return `Defeat ${mid(b.name)}${at(spec, r?.name ?? "")}.`;
+    if (b) return `Defeat ${bossInSentence(b.name)}${at(spec, r?.name ?? "")}.`;
   }
   if (w.kind === "survive") {
     const last = spec.regions[spec.regions.length - 1];
-    return `Survive${last ? ` in ${last.name}` : ""} until the end.`;
+    return `Survive${last ? ` ${inPlace(last.name)}` : ""} until the end.`;
   }
   const q = (w.kind === "quest" ? spec.quests.find((x) => x.id === w.ref) : undefined) ?? spec.quests.find((x) => x.main);
   if (!q || !q.stages.length) return `Reach ${the(spec.regions[spec.regions.length - 1]?.name ?? "the end")}.`;
@@ -122,12 +122,12 @@ export function directionLine(spec: Spec, npcId: string): string {
   if (!here) return "";
   if (!next) {
     const boss = spec.bosses.find((b) => b.id === here.boss);
-    return boss ? `${boss.name} waits here in ${here.name}. Be ready.` : `You have come a long way. ${here.name} is the last stop.`;
+    return boss ? `${upperFirst(bossInSentence(boss.name))} waits here ${inPlace(here.name)}. Be ready.` : `You have come a long way. ${upperFirst(placeInSentence(here.name))} is the last stop.`;
   }
   const c = here.connections.find((x) => x.to === next.id);
   const g = c?.gate;
   const need = g?.kind === "key" || g?.kind === "items" ? spec.items.find((it) => it.id === g.ref)?.name : g?.kind === "boss" ? spec.bosses.find((b) => b.id === g.ref)?.name : "";
-  return clip(`Head on to ${next.name} next.${need ? ` ${g?.kind === "boss" ? `Defeat ${need}` : `You need ${the(need)}`} to get through.` : ""}`, PLAIN_LIMITS.dialogue);
+  return clip(`Head on to ${placeInSentence(next.name)} next.${need ? ` ${g?.kind === "boss" ? `Defeat ${need}` : `You need ${the(need)}`} to get through.` : ""}`, PLAIN_LIMITS.dialogue);
 }
 
 /** Remove ellipses and stammers, keeping the words. */

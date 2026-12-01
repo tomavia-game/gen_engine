@@ -2,6 +2,7 @@
  * Names of spec things as they read inside a sentence. Every name comes from
  * the spec (or a readable form of a vocabulary id); nothing is invented.
  */
+import { bossInSentence, placeInSentence } from "@gen/spec";
 import type { Knowledge } from "./knowledge";
 import { count, definite, indefinite, plural, proper } from "./words";
 
@@ -15,7 +16,7 @@ export function npcName(k: Knowledge, id: string): string {
 }
 
 export function bossName(k: Knowledge, id: string): string {
-  return proper(k.bosses.get(id)?.name || readable(id));
+  return bossInSentence(k.bosses.get(id)?.name || readable(id));
 }
 
 export function enemyName(k: Knowledge, id: string): string {
@@ -94,7 +95,7 @@ export function flagOpens(k: Knowledge, flag: string): string {
       if (!r) continue;
       switch (r.on) {
         case "enter_region":
-          return `opens when you reach ${proper(k.regionName(r.ref))}.`;
+          return `opens when you reach ${placeInSentence(k.regionName(r.ref))}.`;
         case "enter_landmark":
           return `opens when you reach ${landmarkName(k, r.ref)}.`;
         case "boss_defeated":
