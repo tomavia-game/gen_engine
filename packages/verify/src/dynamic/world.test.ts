@@ -1,5 +1,12 @@
 /**
  * The world stage: real item counts in built worlds, in progression order.
+ *
+ * The count logic is pinned on the two fixtures with small, controlled edits
+ * (one gate, one objective, one shop at a time), where every copy comes from a
+ * beat or an action the test wrote. The sample game bundles are only smoke
+ * checks: their worlds change whenever the generator does, so they assert that
+ * the stage runs, returns sane structures and agrees with the bot, never exact
+ * counts, paths or messages.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -7,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { buildWorld } from "@gen/worldgen";
+import { buildWorld, checkWorld } from "@gen/worldgen";
 import { CODES } from "../codes";
 import { createVerify, defaultStages, staticStage, checklistStage } from "../pipeline";
 import { staticCheck } from "../static";
@@ -32,81 +39,62 @@ const codes = (issues: Issue[], code: string) => issues.filter((i) => i.code ===
 const seen = new Set<string>();
 const note = (issues: Issue[]) => { for (const i of issues) seen.add(i.code); return issues; };
 
-describe("world stage: sample games", () => {
-  it("the post office's 12-stamp door, with only 5 stamps to be had before it, is an error naming the counts", () => {
-    const spec = sample("cozy_mole_post_office");
-    // The static layer cannot see this: stamps are scattered by the generator, so it defers.
-    expect(staticCheck(spec).issues.filter((i) => i.severity === "error" && !i.fixed)).toEqual([]);
+/** Emberwake with the beacon key made a counted quest item (exactly one copy: its treasure) and both summit gates needing `n`. */
+function beaconGate(n: number): GameSpec {
+  const s = fixture("side_emberwake");
+  s.items[1]!.kind = "quest";
+  s.regions[1]!.connections[0]!.gate = { kind: "items", ref: "beacon_key", n };
+  s.objects[0]!.gate = { kind: "items", ref: "beacon_key", n };
+  return s;
+}
 
-    const r = worldCheck(spec);
-    note(r.issues);
-    const short = codes(r.issues, "world.count_short");
-    expect(short, describeIssues(r.issues)).toHaveLength(1);
-    expect(short[0]).toMatchObject({ path: "objects[7].gate.n", severity: "error" });
-    // The cellar's stamps and Fennick's five lie behind the door; the rootway's secret stamp sits behind
-    // breakable rubble this peaceful player cannot break.
-    expect(short[0]!.message).toMatch(/door hollow_door in dewdrop_meadow needs 12 × stamps; the built world places 10 \(rootway_tunnels 3, dewdrop_meadow 3, drowned_cellars 3, old_root_hollow 1\) and the spec gives 5 more in play, but only 5 can be held \(rootway_tunnels 2, dewdrop_meadow 3\)/);
-    expect(short[0]!.hint).toMatch(/Add 7 treasure beats with ref "stamps" .* or lower the count to 5/);
-    expect(codes(r.issues, "world.count_lowered")).toEqual([]); // 5 of 12 is too far to lower without changing the design
-    expect(r.counts.entered.has("drowned_cellars")).toBe(false);
-    // The generator's own check and a price above all finite money are surfaced too.
-    expect(codes(r.issues, "world.check").length).toBeGreaterThan(0);
-    expect(codes(r.issues, "world.shop_unaffordable")[0]).toMatchObject({ path: "npcs[1].shop[2].price" });
-  });
-
-  it("the post office counts agree with play: at the count the stage names, the bot finishes the game", () => {
-    const spec = staticCheck(sample("cozy_mole_post_office")).spec;
-    spec.objects[7]!.gate!.n = 5;
-    const world = buildWorld(spec, spec.meta.seed);
-    const r = checkWorldCounts(spec, world, { fix: false });
-    expect(codes(r.issues, "world.count_short"), describeIssues(r.issues)).toEqual([]);
-    const { run } = playthrough(spec, world, { seed: spec.meta.seed, hints: planHints({ static: runStatic(spec) }) });
-    expect(run.result.outcome, JSON.stringify(run.result.stuck)).toBe("won");
-  });
-
-  it("the clockwork city's door needing both mainsprings, one of them behind it, is lowered to one", () => {
-    const r = worldCheck(sample("metroidvania_clockwork_city"));
-    note(r.issues);
-    expect(codes(r.issues, "world.count_lowered").map((i) => i.path)).toEqual(["objects[8].gate.n"]);
-    expect(codes(r.issues, "world.count_short")).toEqual([]);
-  });
-
-  it("the boss rush has no count requirements and passes untouched", () => {
-    const r = worldCheck(sample("boss_rush_four_seasons"));
-    expect(r.issues.filter((i) => i.code.startsWith("world.count"))).toEqual([]);
-  });
-
-  for (const name of ["side_emberwake", "top_lanternfox"]) {
-    it(`fixture ${name} has no world issues`, () => {
-      const r = worldCheck(FIXTURES[name]!);
-      expect(r.issues, describeIssues(r.issues)).toEqual([]);
-      expect(r.counts.entered.size).toBe(3);
-    });
-  }
-});
-
-describe("world stage: count mutations", () => {
+describe("world stage: count logic on controlled specs", () => {
   it("too few copies for a gate: a small shortfall is lowered, a large one is an error (and static agrees)", () => {
-    const mk = (n: number) => {
-      const s = fixture("side_emberwake");
-      s.items[1]!.kind = "quest"; // the beacon key becomes a counted quest item: exactly one copy (its treasure)
-      s.regions[1]!.connections[0]!.gate = { kind: "items", ref: "beacon_key", n };
-      s.objects[0]!.gate = { kind: "items", ref: "beacon_key", n };
-      return s;
-    };
-    const small = worldCheck(mk(2));
+    const small = worldCheck(beaconGate(2));
     note(small.issues);
-    expect(codes(small.issues, "world.count_lowered").map((i) => i.path).sort()).toEqual(["objects[0].gate.n"]);
+    // The door and the connection it stands on carry the same gate: both are lowered, in the spec as in the world.
+    expect(codes(small.issues, "world.count_lowered").map((i) => i.path).sort()).toEqual(["objects[0].gate.n", "regions[1].connections[0].gate.n"]);
+    expect(small.spec.objects[0]!.gate!.n).toBe(1);
+    expect(small.spec.regions[1]!.connections[0]!.gate!.n).toBe(1);
+    const rebuilt = buildWorld(small.spec, small.spec.meta.seed);
+    expect(countWorld(small.spec, rebuilt).shortfalls).toEqual([]);
     expect(codes(small.issues, "world.count_short")).toEqual([]);
 
-    const big = worldCheck(mk(3));
+    const big = worldCheck(beaconGate(3));
     note(big.issues);
     const short = codes(big.issues, "world.count_short");
     expect(short.length).toBeGreaterThan(0);
+    expect(short[0]).toMatchObject({ severity: "error" });
+    expect(short[0]!.path).toMatch(/^(objects\[0\]|regions\[1\]\.connections\[0\])\.gate\.n$/);
     expect(short[0]!.message).toMatch(/needs 3 × beacon_key; the built world places 1 \(frozen_stair 1\), but only 1 can be held/);
-    expect(short[0]!.hint).toMatch(/treasure beats with ref "beacon_key"/);
+    expect(short[0]!.hint).toMatch(/Add 2 treasure beats with ref "beacon_key" .* or lower the count to 1/);
+    expect(codes(big.issues, "world.count_lowered")).toEqual([]); // 1 of 3 is too far to lower
+    expect(big.counts.entered.has("summit")).toBe(false);
     // The static layer knows this one without a world: quest items are never scattered.
-    expect(staticCheck(mk(3)).issues.some((i) => i.code === "item.count_short")).toBe(true);
+    expect(staticCheck(beaconGate(3)).issues.some((i) => i.code === "item.count_short")).toBe(true);
+  });
+
+  it("the generator's progression search agrees about a short gate, and the fault is reported once", () => {
+    const s = staticCheck(beaconGate(3)).spec;
+    const world = buildWorld(s, s.meta.seed);
+    // checkWorld counts items too and finds the summit shut behind the same gate ...
+    expect(checkWorld(s, world).issues.some((i) => i.area === "summit"), JSON.stringify(checkWorld(s, world).issues)).toBe(true);
+    // ... which the stage reports as the count error that names the cause, not again as world.check.
+    const r = checkWorldCounts(s, world, { fix: true });
+    expect(codes(r.issues, "world.count_short").length).toBeGreaterThan(0);
+    expect(codes(r.issues, "world.check"), describeIssues(r.issues)).toEqual([]);
+  });
+
+  it("a generator finding no count explains is still surfaced", () => {
+    const s = staticCheck(fixture("side_emberwake")).spec;
+    const world = buildWorld(s, s.meta.seed);
+    // Block the summit with a flag gate something sets, but out of reach: a geometry-style fault, not a count.
+    const summitExit = Object.values(world.areas).flatMap((a) => a.exits).find((e) => e.toArea === "summit")!;
+    summitExit.gate = { kind: "ability", ref: "glide", n: 1 };
+    const r = checkWorldCounts(s, world, { fix: false });
+    note(r.issues);
+    expect(codes(r.issues, "world.check").some((i) => /summit/.test(i.message)), describeIssues(r.issues)).toBe(true);
+    expect(r.issues.filter((i) => i.code.startsWith("world.count"))).toEqual([]);
   });
 
   it("too few copies for a collect objective", () => {
@@ -139,22 +127,112 @@ describe("world stage: count mutations", () => {
     expect(staticCheck(s).issues.filter((i) => i.severity === "error")).toEqual([]);
   });
 
+  it("a shop price above all the finite money is flagged; a price within it is not", () => {
+    const s = fixture("top_lanternfox");
+    for (const e of s.enemies) e.drops = e.drops.filter((d) => d.item !== "glim"); // no renewable glim
+    const r = worldCheck(s);
+    note(r.issues);
+    expect(r.counts.renewable.has("glim")).toBe(false);
+    const peak = r.counts.peak.get("glim")!;
+    expect(peak).toBeGreaterThanOrEqual(10); // the baker's 10, and any glim the world scatters
+    expect(peak).toBeLessThan(20);
+    const shop = codes(r.issues, "world.shop_unaffordable");
+    expect(shop.map((i) => i.path)).toEqual(["npcs[1].shop[1].price"]); // flare kit at 20; the heart bun at 5 is fine
+    expect(shop[0]!.message).toContain(`flare_kit for 20 glim, but the player never holds more than ${peak} glim`);
+    // With glim dropping again, no price is too high.
+    expect(codes(worldCheck(fixture("top_lanternfox")).issues, "world.shop_unaffordable")).toEqual([]);
+  });
+
+  it("copies from one branch of a choice meet a count only for players who pick it: a warning, not an error", () => {
+    const mk = (both: boolean) => {
+      const s = beaconGate(2);
+      // Tamsin's two answers both commit (each sets a flag). One hands over a second key through a rule.
+      const ask = s.dialogues[0]!.nodes.find((n) => n.id === "ask")!;
+      ask.choices[0]!.do.push(make.action({ do: "set_flag", ref: "took_spare_key" }));
+      s.rules.push(make.rule({ id: "spare_key", on: "flag_set", ref: "took_spare_key", do: [make.action({ do: "give_item", ref: "beacon_key", n: 1 })] }));
+      if (both) ask.choices[1]!.do.push(make.action({ do: "give_item", ref: "beacon_key", n: 1 }));
+      return s;
+    };
+    const one = worldCheck(mk(false));
+    note(one.issues);
+    expect(one.issues.filter((i) => i.code === "world.count_short" || i.code === "world.count_lowered"), describeIssues(one.issues)).toEqual([]);
+    const fragile = codes(one.issues, "world.count_fragile");
+    expect(fragile.length).toBeGreaterThan(0);
+    expect(fragile[0]).toMatchObject({ severity: "warn" });
+    expect(fragile[0]!.message).toMatch(/needs 2 × beacon_key.*only 1 can be held.*picks one particular choice/);
+    // Every branch gives a key: the second copy is certain.
+    const both = worldCheck(mk(true));
+    expect(both.issues.filter((i) => i.code.startsWith("world.count")), describeIssues(both.issues)).toEqual([]);
+  });
+
+  it("a delivery the quest asks for before a gate that needs the same copies is a warning", () => {
+    const s = beaconGate(2);
+    s.player.items = [{ item: "beacon_key", n: 1 }];
+    // Tamsin wants one key at once; held back until after the summit, two pass the gate.
+    s.quests[0]!.stages.unshift({ text: "Show Tamsin the key", objective: { type: "deliver", ref: "beacon_key", to: "old_tamsin", n: 1 }, then: [] });
+    const r = worldCheck(s);
+    note(r.issues);
+    expect(r.issues.filter((i) => i.code === "world.count_short"), describeIssues(r.issues)).toEqual([]);
+    expect(codes(r.issues, "world.count_fragile").some((i) => /needs 2 × beacon_key/.test(i.message)), describeIssues(r.issues)).toBe(true);
+    // The generous count holds the delivery back; the strict one hands it over first.
+    expect(countWorld(r.spec, r.world).shortfalls).toEqual([]);
+    expect(countWorld(r.spec, r.world, new Map(), { strict: true }).shortfalls.some((sf) => sf.item === "beacon_key" && sf.have === 1)).toBe(true);
+  });
+
+  for (const name of ["side_emberwake", "top_lanternfox"]) {
+    it(`fixture ${name} has no world issues`, () => {
+      const r = worldCheck(FIXTURES[name]!);
+      expect(r.issues, describeIssues(r.issues)).toEqual([]);
+      expect(r.counts.entered.size).toBe(3);
+    });
+  }
+
   it("covers every world code", () => {
     const missing = Object.keys(CODES).filter((k) => k.startsWith("world.") && !seen.has(k));
     expect(missing).toEqual([]);
   });
 });
 
+describe("world stage: sample games (smoke)", () => {
+  // The bundles do not change, but their worlds change with the generator: no exact counts, paths or text here.
+  for (const name of ["cozy_mole_post_office", "metroidvania_clockwork_city", "boss_rush_four_seasons"]) {
+    it(`${name}: the stage runs, its findings are well formed, and it agrees with the bot`, () => {
+      const r = worldCheck(sample(name));
+      expect(r.counts.entered.has(r.world.startArea)).toBe(true);
+      for (const i of r.issues) {
+        expect(CODES[i.code as keyof typeof CODES], i.code).toBeDefined();
+        expect(i.message.length).toBeGreaterThan(0);
+        if (i.code.startsWith("world.count")) expect(i.path).toMatch(/\.n$/);
+      }
+      // A world the count calls complete has no shortfall; a shortfall names a closed gate or a waiting stage.
+      if (!r.counts.closed.some((c) => / items /.test(c))) expect(codes(r.issues, "world.count_short").filter((i) => /gate/.test(i.path))).toEqual([]);
+
+      const { run } = playthrough(r.spec, r.world, { seed: r.spec.meta.seed, hints: planHints({ static: runStatic(r.spec) }) });
+      const out = run.result;
+      if (out.outcome === "won") {
+        expect(codes(r.issues, "world.count_short"), describeIssues(r.issues)).toEqual([]);
+      } else {
+        // When the bot stalls on a count, the stage has already named that item.
+        const m = /needs (\d+) (\w+)/.exec(out.stuck?.objective ?? "");
+        if (m) expect(r.issues.some((i) => i.code.startsWith("world.count") && i.message.includes(`× ${m[2]}`)), `${JSON.stringify(out.stuck)}\n${describeIssues(r.issues)}`).toBe(true);
+      }
+    }, 60_000);
+  }
+});
+
 describe("world stage in verify", () => {
-  it("runs before playtests, reports the post office's door, and re-runs static checks on a fixed spec", async () => {
+  it("runs before playtests, reports a short gate, and re-runs static checks on a fixed spec", async () => {
     const v = createVerify({ stages: [staticStage(), checklistStage, worldStage] });
-    const cozy = await v(sample("cozy_mole_post_office"));
-    expect(cozy.report.ok).toBe(false);
-    expect(cozy.report.issues.some((i) => i.code === "world.count_short" && i.path === "objects[7].gate.n")).toBe(true);
-    const city = await v(sample("metroidvania_clockwork_city"));
-    expect(city.spec.objects[8]!.gate!.n).toBe(1);
-    expect(city.report.issues.some((i) => i.code === "world.count_lowered" && i.fixed)).toBe(true);
-    expect(city.report.issues.filter((i) => i.severity === "error" && !i.fixed), describeIssues(city.report.issues)).toEqual([]);
+    const short = await v(beaconGate(3));
+    expect(short.report.ok).toBe(false);
+    expect(short.report.issues.some((i) => i.code === "world.count_short" && i.severity === "error")).toBe(true);
+
+    // The static layer flags the two-key gate too (one guaranteed copy); once the world stage lowers it, that finding goes.
+    expect(staticCheck(beaconGate(2)).issues.some((i) => i.code === "item.count_short" && !i.fixed)).toBe(true);
+    const fixed = await v(beaconGate(2));
+    expect(fixed.spec.objects[0]!.gate!.n).toBe(1);
+    expect(fixed.report.issues.some((i) => i.code === "world.count_lowered" && i.fixed)).toBe(true);
+    expect(fixed.report.issues.filter((i) => i.severity === "error" && !i.fixed), describeIssues(fixed.report.issues)).toEqual([]);
     expect(defaultStages().map((s) => s.name).slice(0, 4)).toEqual(["static", "checklist", "world", "playtest"]);
   });
 

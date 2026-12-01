@@ -11,11 +11,21 @@
  * count is re-run. Larger shortfalls are errors with a hint. Content is never
  * added.
  *
+ * A requirement met only when the player holds a delivery back or picks one
+ * particular dialogue choice (short under the strict count, see count.ts) is
+ * a warning: the game can be finished, but a player following the quests may
+ * not manage it, and the playtest bot does not.
+ *
+ * The generator's own progression search (`checkWorld`) runs on the world as
+ * fixed. Its findings that a count shortfall already explains (places behind
+ * a gate the player cannot hold enough copies for) are dropped, so one fault
+ * is reported once, as the count error that names its cause.
+ *
  * It also reconciles the layers: a static count warning about an item the
  * generator scatters is downgraded to info when the built world holds enough.
  */
-import type { BuiltWorld, GameSpec, Issue } from "@gen/spec";
-import { checkWorld } from "@gen/worldgen";
+import type { BuiltWorld, GameSpec, Issue, Spawn } from "@gen/spec";
+import { checkWorld, type CheckIssue } from "@gen/worldgen";
 import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
@@ -40,23 +50,38 @@ function describe(sf: Shortfall, c: CountResult): string {
 const hintFor = (sf: Shortfall) =>
   `Add ${sf.need - sf.have} treasure beats with ref "${sf.item}" (one chest each) in regions reached before ${sf.region || "this point"}, or lower the count to ${sf.have}.`;
 
-/** Set a count in the spec (by path) and in the built world's matching gates. */
-function lower(spec: GameSpec, world: BuiltWorld, sf: Shortfall): boolean {
+/**
+ * Set a count in the spec and in the built world; returns the spec paths changed.
+ *
+ * A gate is often written twice (a door object and the connection it stands on)
+ * and the generator may copy a connection's gate onto a door, so every items
+ * gate in the shortfall's region with the same item and count is lowered, in
+ * the spec and in the world alike: the browser rebuilds the world from the
+ * spec, so a world-only change would not reach players.
+ */
+function lower(spec: GameSpec, world: BuiltWorld, sf: Shortfall): string[] {
   const m = /^(objects\[(\d+)\]\.gate|regions\[(\d+)\]\.connections\[(\d+)\]\.gate|quests\[(\d+)\]\.stages\[(\d+)\]\.objective)\.n$/.exec(sf.path);
-  if (!m) return false;
+  if (!m) return [];
   const target = m[2] !== undefined ? spec.objects[Number(m[2])]!.gate
     : m[3] !== undefined ? spec.regions[Number(m[3])]!.connections[Number(m[4])]!.gate
       : spec.quests[Number(m[5])]!.stages[Number(m[6])]!.objective;
-  if (!target) return false;
+  if (!target) return [];
   const old = target.n;
   target.n = sf.have;
-  if (sf.kind === "gate") {
-    for (const a of Object.values(world.areas)) {
-      for (const s of a.spawns) { const g = s.props?.gate; if (g && g.kind === "items" && g.ref === sf.item && g.n === old) g.n = sf.have; }
-      for (const e of a.exits) if (e.gate && e.gate.kind === "items" && e.gate.ref === sf.item && e.gate.n === old) e.gate.n = sf.have;
-    }
+  const paths = [sf.path];
+  if (sf.kind !== "gate") return paths;
+  const twin = (g: { kind: string; ref: string; n: number } | undefined | null) => !!g && g !== target && g.kind === "items" && g.ref === sf.item && g.n === old;
+  spec.objects.forEach((o, oi) => { if (o.region === sf.region && twin(o.gate)) { o.gate!.n = sf.have; paths.push(`objects[${oi}].gate.n`); } });
+  spec.regions.forEach((r, ri) => {
+    if (r.id !== sf.region) return;
+    r.connections.forEach((c, ci) => { if (twin(c.gate)) { c.gate!.n = sf.have; paths.push(`regions[${ri}].connections[${ci}].gate.n`); } });
+  });
+  for (const a of Object.values(world.areas)) {
+    if (a.regionId !== sf.region) continue;
+    for (const s of a.spawns) { const g = s.props?.gate; if (g && g.kind === "items" && g.ref === sf.item && g.n === old) g.n = sf.have; }
+    for (const e of a.exits) if (e.gate && e.gate.kind === "items" && e.gate.ref === sf.item && e.gate.n === old) e.gate.n = sf.have;
   }
-  return true;
+  return paths;
 }
 
 export interface WorldCheckResult {
@@ -65,20 +90,33 @@ export interface WorldCheckResult {
   ms: { check: number; count: number };
 }
 
+const sameGate = (g: { kind: string; ref: string; n: number } | undefined, sf: Shortfall) => !!g && g.kind === "items" && g.ref === sf.item && g.n === sf.need;
+
+/**
+ * The generator's check on the world as it stands, less what the count shortfalls
+ * explain: a finding that goes away once the short gates are lifted is the same
+ * fault seen from the other side.
+ */
+function generatorCheck(spec: GameSpec, world: BuiltWorld, gates: Shortfall[]): CheckIssue[] {
+  const found = checkWorld(spec, world).issues;
+  if (!found.length || !gates.length) return found;
+  const lifted: BuiltWorld = { ...world, areas: {} };
+  for (const [id, a] of Object.entries(world.areas)) {
+    lifted.areas[id] = {
+      ...a,
+      spawns: a.spawns.map((s): Spawn => (s.props?.gate && gates.some((sf) => sameGate(s.props!.gate, sf)) ? { ...s, props: { ...s.props, gate: undefined } } : s)),
+      exits: a.exits.map((e) => (gates.some((sf) => sameGate(e.gate, sf)) ? { ...e, gate: undefined } : e)),
+    };
+  }
+  const still = new Set(checkWorld(spec, lifted).issues.map((i) => `${i.area}|${i.kind}|${i.what}`));
+  return found.filter((i) => still.has(`${i.area}|${i.kind}|${i.what}`));
+}
+
 /** Check one built world; with `fix`, lower small shortfalls in `spec` and `world` in place. */
 export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix: boolean; label?: string }): WorldCheckResult {
   const issues: Issue[] = [];
   const tag = opts.label ? `${opts.label}: ` : "";
   let t = performance.now();
-  const report = checkWorld(spec, world);
-  const checkMs = performance.now() - t;
-  for (const ci of report.issues) {
-    const ri = spec.regions.findIndex((r) => r.id === world.areas[ci.area]?.regionId || r.id === ci.area);
-    issues.push(issue("world.check", ri >= 0 ? `regions[${ri}]` : "", `${tag}The world check flags ${ci.kind} in ${ci.area}: ${ci.what}.`,
-      `Usually a generator limit; if a playtest also stalls there, simplify the beats of ${ci.area} near that spot.`));
-  }
-
-  t = performance.now();
   const cache: ReachCache = new Map();
   let counts = countWorld(spec, world, cache);
   for (let round = 0; opts.fix && round < MAX_FIX_ROUNDS; round++) {
@@ -90,17 +128,40 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
     let any = false;
     for (const sf of fixable) {
       const msg = describe(sf, counts);
-      if (!lower(spec, world, sf)) continue;
+      const paths = lower(spec, world, sf);
+      if (!paths.length) continue;
       any = true;
-      const i = issue("world.count_lowered", sf.path, `${tag}${msg} Lowered the count from ${sf.need} to ${sf.have}.`,
-        `If ${sf.need} mattered, add ${sf.need - sf.have} treasure beats with ref "${sf.item}" before ${sf.region || "this point"} and restore it.`);
-      i.fixed = true;
-      issues.push(i);
+      for (const path of paths) {
+        const i = issue("world.count_lowered", path, `${tag}${msg} Lowered the count from ${sf.need} to ${sf.have}.`,
+          `If ${sf.need} mattered, add ${sf.need - sf.have} treasure beats with ref "${sf.item}" before ${sf.region || "this point"} and restore it.`);
+        i.fixed = true;
+        issues.push(i);
+      }
     }
     if (!any) break;
     counts = countWorld(spec, world, cache);
   }
   for (const sf of counts.shortfalls) issues.push(issue("world.count_short", sf.path, `${tag}${describe(sf, counts)}`, hintFor(sf)));
+
+  // Met only out of quest order or through one choice: playable, but fragile.
+  const short = new Set(counts.shortfalls.map((sf) => sf.path));
+  const strict = countWorld(spec, world, cache, { strict: true });
+  for (const sf of strict.shortfalls) {
+    if (short.has(sf.path)) continue;
+    short.add(sf.path);
+    issues.push(issue("world.count_fragile", sf.path,
+      `${tag}${describe(sf, strict).replace(/ when the player gets there\.$/, "")} when a player who hands over every delivery as soon as a quest asks, and counts no reward of a dialogue choice, gets there. Enough exist only if the player holds a delivery back or picks one particular choice.`,
+      `${hintFor(sf)} Or give the copies a choice hands out on every branch.`));
+  }
+  const countMs = performance.now() - t;
+
+  t = performance.now();
+  for (const ci of generatorCheck(spec, world, counts.shortfalls.filter((sf) => sf.kind === "gate"))) {
+    const ri = spec.regions.findIndex((r) => r.id === world.areas[ci.area]?.regionId || r.id === ci.area);
+    issues.push(issue("world.check", ri >= 0 ? `regions[${ri}]` : "", `${tag}The world check flags ${ci.kind} in ${ci.area}: ${ci.what}.`,
+      `Usually a generator limit; if a playtest also stalls there, simplify the beats of ${ci.area} near that spot.`));
+  }
+  const checkMs = performance.now() - t;
 
   // Shop prices against finite currency.
   const cur = spec.progression.currency;
@@ -114,7 +175,7 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
       }
     }));
   }
-  return { issues, counts, ms: { check: checkMs, count: performance.now() - t } };
+  return { issues, counts, ms: { check: checkMs, count: countMs } };
 }
 
 /** Static count issues the world contradicts: an item the generator scatters turned out plentiful. */

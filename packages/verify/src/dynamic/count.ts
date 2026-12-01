@@ -17,6 +17,15 @@
  * What remains closed at the fixed point, with the count held at that moment,
  * is a shortfall: an `items` gate the player stands before with too few
  * copies, or a collect or deliver stage the quest is waiting on.
+ *
+ * By default the count asks whether any order of play gets there, so it is
+ * generous twice over: deliveries wait until nothing else can change (a player
+ * may hold copies back, pass a gate, and hand them over later), and every
+ * branch of a dialogue choice fires. With `strict`, it plays the way a player
+ * following the quests does: a delivery is handed over as soon as its stage
+ * asks for it, and of a choice between several committing branches only what
+ * every branch gives counts. A requirement short only under `strict` can be
+ * met, but only by holding a delivery back or by one particular choice.
  */
 import { Tile, type Action, type Area, type BuiltWorld, type GameSpec, type Spawn } from "@gen/spec";
 import { jumper } from "@gen/worldgen/physics";
@@ -67,8 +76,25 @@ export const stats = { reaches: 0 };
 /** Reach answers depend only on the area, arrivals, movement abilities and closed doors, so they can be shared between counts of one world. */
 export type ReachCache = Map<string, (x: number, y: number, far: boolean) => boolean>;
 
-export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachCache = new Map()): CountResult {
+/** A choice node commits the player when two or more of its branches do something ("Not yet." does nothing). */
+const exclusive = (n: GameSpec["dialogues"][number]["nodes"][number]) => n.choices.filter((c) => c.do.length > 0).length >= 2;
+
+/** Flags only a branch of an exclusive choice sets: a rule on one of them belongs to that branch. */
+function choiceFlags(spec: GameSpec, world: BuiltWorld): Set<string> {
+  const only = new Map<string, boolean>();
+  const set = (f: string, byChoice: boolean) => only.set(f, (only.get(f) ?? true) && byChoice);
+  for (const u of flagUses(spec).sets) {
+    const m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.choices\[/.exec(u.path);
+    set(u.flag, !!m && exclusive(spec.dialogues[Number(m[1])]!.nodes[Number(m[2])]!));
+  }
+  for (const a of Object.values(world.areas)) for (const s of a.spawns) if (s.props?.flag) set(s.props.flag, false);
+  return new Set([...only].filter(([, v]) => v).map(([k]) => k));
+}
+
+export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachCache = new Map(), opts: { strict?: boolean } = {}): CountResult {
   stats.reaches = 0;
+  const strict = !!opts.strict;
+  const byChoice = strict ? choiceFlags(spec, world) : new Set<string>();
   const items = new Map(spec.items.map((i) => [i.id, i]));
   const objects = new Map(spec.objects.map((o) => [o.id, o]));
   const canDamage = playerHitDamage(spec) > 0;
@@ -167,10 +193,12 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   const areaOfRegion = (region: string) => (world.areas[region] ? region : Object.values(world.areas).find((a) => a.regionId === region)?.id ?? "");
 
   /* ---------------------------------------------------------- spec actions */
-  const run = (actions: Action[], from: string, repeat: boolean) => {
+  /** `noItems`: run a choice branch's effects but not its item grants (strict counts take those from `branchGives`). */
+  const run = (actions: Action[], from: string, repeat: boolean, noItems = false) => {
     for (const a of actions) {
       switch (a.do) {
         case "give_item": case "spawn_item":
+          if (noItems) break;
           if (repeat) forever(a.ref); else gain(a.ref, Math.max(1, a.n), from);
           break;
         case "set_flag": if (!flags.has(a.ref)) { flags.add(a.ref); changed = true; } break;
@@ -184,6 +212,25 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     }
   };
   const once = (key: string, fn: () => void) => { if (!fired.has(key)) { fired.add(key); changed = true; fn(); } };
+  /** Items a choice branch gives, directly or through rules on the flags it sets. */
+  const branchGives = (acts: Action[]): Map<string, number> => {
+    const m = new Map<string, number>();
+    const add = (list: Action[]) => { for (const a of list) if (a.do === "give_item" || a.do === "spawn_item") m.set(a.ref, (m.get(a.ref) ?? 0) + Math.max(1, a.n)); };
+    add(acts);
+    for (const a of acts) if (a.do === "set_flag") for (const r of spec.rules) if (r.on === "flag_set" && r.ref === a.ref) add(r.do);
+    return m;
+  };
+  const runDialogue = (d: GameSpec["dialogues"][number], from: string) => {
+    for (const node of d.nodes) {
+      run(node.do, from, false);
+      if (!strict || !exclusive(node)) { for (const c of node.choices) run(c.do, from, false); continue; }
+      // Only what every committing branch gives is certain.
+      const branches = node.choices.filter((c) => c.do.length > 0);
+      for (const c of branches) run(c.do, from, false, true);
+      const gives = branches.map((c) => branchGives(c.do));
+      for (const [item, n] of gives[0]!) gain(item, Math.min(...gives.map((g) => g.get(item) ?? 0)), from);
+    }
+  };
 
   /* --------------------------------------------------------------- start */
   for (const it of spec.player.items) gain(it.item, it.n, "start items");
@@ -349,7 +396,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     for (const n of spec.npcs) {
       if (!npcs.has(n.id)) continue;
       const d = spec.dialogues.find((x) => x.id === n.dialogue);
-      if (d) once(`dlg:${d.id}`, () => { for (const node of d.nodes) { run(node.do, `${n.id}'s dialogue`, false); for (const c of node.choices) run(c.do, `${n.id}'s dialogue`, false); } });
+      if (d) once(`dlg:${d.id}`, () => runDialogue(d, `${n.id}'s dialogue`));
       const cur = spec.progression.currency;
       for (const e of n.shop) if (e.price === 0 || (cur && renewable.has(cur))) forever(e.item);
     }
@@ -370,11 +417,11 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
           default: return true;
         }
       })();
-      if (ok) once(`rule:${ri}`, () => run(r.do, `rule ${r.id}`, !r.once));
+      if (ok) once(`rule:${ri}`, () => run(r.do, `rule ${r.id}`, !r.once, r.on === "flag_set" && byChoice.has(r.ref)));
     });
-    // Deliveries spend copies, so they wait until everything else has settled: a player
-    // can always open a door or finish a collect stage first and deliver afterwards.
-    const settled = !changed;
+    // Deliveries spend copies, so (unless strict) they wait until everything else has settled:
+    // a player can open a door or finish a collect stage first and deliver afterwards.
+    const settled = strict || !changed;
     let delivered = false;
     for (const q of spec.quests) {
       let k = quests.get(q.id);
@@ -383,7 +430,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
         const m = objectiveMet(st.objective);
         if (!m) break;
         if (m === "deliver") {
-          if (!settled || delivered) { changed = true; break; }
+          if (!settled || (delivered && !strict)) { changed = true; break; }
           delivered = true;
           spend(st.objective.ref, st.objective.n);
         }

@@ -4,11 +4,12 @@ Proves a game spec sound before it ships. `verify(spec, options)` runs named sta
 
 1. `static`: code-first fixes, then reference, view, structure, dialogue, fairness, quest, rule, text and win/lose checks, and a progression solver that proves the win is reachable without dead ends.
 2. `checklist`: the design brief's requirement checklist.
-3. `playtest`: a goal-directed bot plays the whole game with the real sim on a freshly built world.
-4. `inject`: boss phases, gates and quest stages checked from injected situations.
-5. `balance`: measures boss fights and region damage with the mid-skill bot and derives `SimOptions.balance` multipliers.
+3. `world`: builds the world for each seed and counts the real copies of every item in progression order (`src/dynamic/count.ts`) against item gates, collect and deliver stages and shop prices. A small shortfall is lowered in the spec and the world together (`world.count_lowered`), a large one is an error (`world.count_short`), and a count met only by holding a delivery back or picking one dialogue choice is a warning (`world.count_fragile`). The generator's own `checkWorld` findings are reported as `world.check`, less those a count shortfall already explains.
+4. `playtest`: a goal-directed bot plays the whole game with the real sim on a freshly built world.
+5. `inject`: boss phases, gates and quest stages checked from injected situations.
+6. `balance`: measures boss fights and region damage with the mid-skill bot and derives `SimOptions.balance` multipliers.
 
-Dynamic stages (3 to 5) are skipped with `staticOnly`; balance also with `noBalance`. A stage that throws becomes a `verify.stage_failed` issue and never aborts verification.
+Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBalance`. A stage that throws becomes a `verify.stage_failed` issue and never aborts verification.
 
 ## Entry points
 
