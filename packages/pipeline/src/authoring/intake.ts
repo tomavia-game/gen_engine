@@ -16,7 +16,7 @@ export const intakeSchema = () =>
   S.obj({
     safety: S.en(["ok", "refuse"], "refuse only for sexual content, anything sexualising minors, targeting real people, real-world harm instructions, hateful or harassing content, or self-harm promotion. Violence, guns, crime, police, drugs, gore and strong language are themes listed in mature, never a reason to refuse."),
     refusal: S.str("If refusing: one kind, player-facing sentence suggesting a different idea. Otherwise \"\"."),
-    mature: S.arr(S.en(MATURE_THEMES), "Each mature theme the game would need to be what the request asks for; [] when none. Fantasy combat with monsters, horror and dark fantasy alone are not mature themes."),
+    mature: S.arr(S.en(MATURE_THEMES), "Each mature theme the game would need to be what the request asks for; [] when none. violence means realistic violence against people (murder, executions, shootouts), never fighting monsters, goblins, robots, undead or other creatures. Horror and dark fantasy alone are not mature themes."),
     summary: S.str("One line restating the game idea in your own words. No names of existing games or characters."),
     references: S.arr(S.obj({
       name: S.str("An existing game, film or franchise the request names or clearly evokes."),

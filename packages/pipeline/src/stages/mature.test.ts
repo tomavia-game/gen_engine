@@ -114,6 +114,8 @@ describe("intake: mature themes", () => {
     expect(themesFromKeywords("a drug dealer's last night, gory and brutal")).toEqual(["violence", "drugs", "gore"]);
     expect(themesFromKeywords("a blaster-wielding cat")).toEqual([]);
     expect(themesFromModeration(["harassment"])).toEqual([]);
+    // Moderation flags plain "violence" for fantasy combat; only graphic violence counts.
+    expect(themesFromModeration(["violence"])).toEqual([]);
   });
 });
 

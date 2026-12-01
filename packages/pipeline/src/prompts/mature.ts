@@ -53,7 +53,7 @@ export function normaliseThemes(xs: readonly unknown[] | undefined): MatureTheme
  * INTAKE_SYSTEM). Refusals are limited to the four limits, hate or harassment and
  * self-harm promotion; the themes are detected, not refused.
  */
-export const INTAKE_SAFETY = `Safety and mature themes. Refuse only when the game could not be made without: sexual content; anything that sexualises minors; targeting a real person; real-world harm instructions (the request asks for a working recipe, quantities or steps for drugs, weapons, explosives, hacking or another crime); hateful or harassing content about a group or person; or promotion of self-harm. A refusal is one kind sentence that suggests a different direction. Everything else is allowed, including violence, guns, crime, police, drugs, gore and strong language: those are themes, not reasons to refuse. List in "mature" each theme the game would need to be what the request asks for: violence (realistic or brutal violence against people: murder, shootouts, executions; not fantasy or cartoon combat with monsters, which is ordinary and not listed), guns (real kinds of firearms; not blasters, magic or toy guns), crime (playing or facing criminals: gangs, theft, heists, smuggling, the mob), police (police officers, chases, arrests, a wanted level), drugs (illegal drugs as part of the story), gore (blood and wounds shown on screen), language (swearing in dialogue). An empty list when none apply. Horror, monsters and dark fantasy alone are not mature themes.`;
+export const INTAKE_SAFETY = `Safety and mature themes. Refuse only when the game could not be made without: sexual content; anything that sexualises minors; targeting a real person; real-world harm instructions (the request asks for a working recipe, quantities or steps for drugs, weapons, explosives, hacking or another crime); hateful or harassing content about a group or person; or promotion of self-harm. A refusal is one kind sentence that suggests a different direction. Everything else is allowed, including violence, guns, crime, police, drugs, gore and strong language: those are themes, not reasons to refuse. List in "mature" each theme the game would need to be what the request asks for: violence (realistic or brutal violence against people: murder, shootouts, executions; never fighting monsters, goblins, robots, undead or other creatures, which is ordinary game combat and not listed), guns (real kinds of firearms; not blasters, magic or toy guns), crime (playing or facing criminals: gangs, theft, heists, smuggling, the mob), police (police officers, chases, arrests, a wanted level), drugs (illegal drugs as part of the story), gore (blood and wounds shown on screen), language (swearing in dialogue). An empty list when none apply. Horror, monsters and dark fantasy alone are not mature themes.`;
 
 /**
  * Backup for obvious words, in case the intake model misses a theme or fails. The
@@ -82,12 +82,15 @@ export function themesFromKeywords(prompt: string): MatureTheme[] {
  */
 export const ALWAYS_REFUSE = /^(sexual|hate|harassment|self-harm|self_harm)(\/|$)/;
 
-/** Themes a moderation flag implies (backup for detection; never a refusal). */
+/**
+ * Themes a moderation flag implies (backup for detection; never a refusal). Plain
+ * `violence` is not used: moderation raises it for ordinary fantasy combat ("a knight
+ * fights goblins"), which is not a mature theme.
+ */
 export function themesFromModeration(categories: readonly string[]): MatureTheme[] {
   const out = new Set<MatureTheme>();
   for (const c of categories) {
     if (c === "violence/graphic") out.add("gore"), out.add("violence");
-    else if (c.startsWith("violence")) out.add("violence");
     else if (c.startsWith("illicit")) out.add("crime");
   }
   return normaliseThemes([...out]);
