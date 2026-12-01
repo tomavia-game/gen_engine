@@ -113,6 +113,8 @@ export class OpenBot {
   /** Side-step spots tried for an interaction that something nearer would take. */
   private spotBump = 0;
   private questMark = "";
+  /** Parked vehicles already moved (or tried): never again, so a cart that cannot be taken is not tried forever. */
+  private readonly unmovable = new Set<number>();
   private sideFor = { key: "", t: 0 };
   private clearing: { until: number; x: number; y: number } | null = null;
   private nextDodge = 0;
@@ -563,7 +565,8 @@ export class OpenBot {
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
             // A parked vehicle in the way for long (the target stands in a nook beside it): move it, as a person
             // would: get in, drive it off a few tiles, get out.
-            if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing)) {
+            if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing) && ((other.flags & Flag.Owned) !== 0 || st.player.abilities.includes("hotwire")) && !this.unmovable.has(other.id)) {
+              this.unmovable.add(other.id);
               this.sideFor = { key, t: st.tick };
               this.clearing = { until: st.tick + 6 * 60, x: e.x, y: e.y };
               this.say(`moving ${other.ref} out of the way of ${e.ref}`);
@@ -903,8 +906,11 @@ export class OpenBot {
     }
     if (nav.stuck > 4 && !this.clearing) {
       const p0 = this.me();
-      const blocker = this.state.entities.find((e) => e.kind === "vehicle" && e.hp > 0 && Math.hypot(e.vx, e.vy) < 0.5 && !(e.flags & Flag.Pursuing) && Math.hypot(e.x - p0.x, e.y - p0.y) < Math.max(e.w, e.h) / 2 + 1.2);
+      // Only a vehicle the player may take (theirs, or any with hotwire), and not one already tried in vain.
+      const mayTake = (e: EntityView) => (e.flags & Flag.Owned) !== 0 || this.state.player.abilities.includes("hotwire");
+      const blocker = this.state.entities.find((e) => e.kind === "vehicle" && e.hp > 0 && Math.hypot(e.vx, e.vy) < 0.5 && !(e.flags & Flag.Pursuing) && mayTake(e) && !this.unmovable.has(e.id) && Math.hypot(e.x - p0.x, e.y - p0.y) < Math.max(e.w, e.h) / 2 + 1.2);
       if (blocker) {
+        this.unmovable.add(blocker.id);
         this.clearing = { until: this.tick + 6 * 60, x: blocker.x, y: blocker.y };
         this.say(`moving ${blocker.ref} out of the way`);
         this.step({ ...NO_INPUT, buttons: Button.Interact });
