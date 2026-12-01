@@ -7,3 +7,4 @@ export * from "./tuning";
 export * from "./verify";
 export * from "./api";
 export * from "./slots";
+export * from "./pipeline";

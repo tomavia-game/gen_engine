@@ -1,0 +1,76 @@
+/**
+ * Seam between @gen/pipeline (which runs the stages) and its host
+ * (@gen/server in production, a CLI in development).
+ *
+ * The pipeline exports `runIntake: RunIntake` and `runPipeline: RunPipeline`.
+ * The host supplies storage, progress reporting and configuration.
+ */
+import type { GameBundle, JobCost, OnboardingQuestion, Reveal, Shot, StageId, StageStatus } from "./api";
+import type { AssetManifest } from "./assets";
+import type { VerifyReport } from "./verify";
+
+export interface ProgressUpdate {
+  stage: StageId;
+  status: StageStatus["status"];
+  /** 0..100 overall. */
+  pct: number;
+  note?: string;
+  /** Merged into the job's reveal. */
+  reveal?: Partial<Reveal>;
+  cost?: JobCost;
+}
+
+export interface PipelineHost {
+  /**
+   * Configuration. Keys the pipeline reads:
+   *   ANTHROPIC_API_KEY, OPENAI_API_KEY
+   *   MODEL_SMALL, MODEL_MID, MODEL_TOP   as "<provider>:<model id>", e.g. "anthropic:claude-haiku-5-5"
+   *   MODEL_IMAGE, MODEL_IMAGE_FAST       OpenAI image model ids
+   *   MAX_IMAGES_PER_GAME, MAX_USD_PER_GAME
+   */
+  env: Record<string, string | undefined>;
+  /** Public base URL of the library on the CDN (no trailing slash). */
+  cdnBase: string;
+  loadLibrary(): Promise<AssetManifest>;
+  /** Store an asset generated for one game. Returns its public URL. */
+  putAsset(gameId: string, name: string, bytes: Uint8Array, contentType: string): Promise<string>;
+  progress(update: ProgressUpdate): Promise<void>;
+  /**
+   * Ask the client to render the bundle and send screenshots for the visual
+   * check. Resolves null if the client does not answer in time; the pipeline
+   * then skips the check rather than failing.
+   */
+  requestShots(bundle: GameBundle): Promise<Shot[] | null>;
+}
+
+export interface IntakeOutput {
+  ok: boolean;
+  /** Player-facing reason when ok is false. */
+  refusal?: string;
+  summary: string;
+  questions: OnboardingQuestion[];
+  /** Opaque state (axes, references) stored on the job and passed back to runPipeline. */
+  state: unknown;
+  cost: JobCost;
+}
+
+export interface PipelineInput {
+  jobId: string;
+  gameId: string;
+  prompt: string;
+  /** Question id to chosen option id. */
+  answers: Record<string, string>;
+  intake: unknown;
+  seed: number;
+}
+
+export interface PipelineOutput {
+  bundle: GameBundle;
+  report: VerifyReport;
+  cost: JobCost;
+  /** Title card URL, used as the share thumbnail. */
+  thumbUrl?: string;
+}
+
+export type RunIntake = (prompt: string, host: PipelineHost) => Promise<IntakeOutput>;
+export type RunPipeline = (input: PipelineInput, host: PipelineHost) => Promise<PipelineOutput>;
