@@ -1,0 +1,2450 @@
+{
+ "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+ "images": false,
+ "env": {
+  "PIPELINE_TEXT_PASS": "measure"
+ },
+ "startedAt": "2026-12-01T09:28:55.497Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier crosses a haunted marsh delivering the last letters, making choices that shape who receives them.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "Should the marsh be seen from above or from the side?",
+    "options": [
+     {
+      "id": "top",
+      "label": "From above, roaming the marsh",
+      "hint": "Free movement across boggy paths, villages and ruins."
+     },
+     {
+      "id": "side",
+      "label": "From the side, along a trail",
+      "hint": "Run and jump across stepping stones and reeds in a storybook view."
+     }
+    ],
+    "default": "top"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     }
+    ],
+    "default": "story"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     }
+    ],
+    "default": "rich"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7501,
+   "tokensOut": 757,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:298:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:213:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:210:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Last Post",
+   "tagline": "One fox, one satchel, and letters for those the marsh never gave back.",
+   "synopsis": "Ashby, a young fox courier, takes the last satchel of a drowned marsh and sets out to deliver three letters addressed to the dead. Each delivery lights a grave-lantern and pushes the dark back, until the final address reveals a truth no one wanted to read.",
+   "seed": 143776,
+   "view": "top",
+   "render": "2d",
+   "tone": "Lonely, wistful and lantern-lit, with a soft haunted chill and small warm",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Wade boggy paths, fend off marsh spirits with your staff, find each letter's recipient, and watch the dark lift as every ghost is answered.",
+   "fantasy": "You are the last courier of a drowned marsh, carrying words the living never got to say.",
+   "twist": "Every letter is addressed to someone already dead, and each delivery lights a grave-lantern that pushes the marsh's darkness back.",
+   "checklist": [
+    {
+     "id": "c_has_item_kind_quest",
+     "text": "Letters for the dead are delivered to grave altars as quest items.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_swim",
+     "text": "Ashby earns swim from the Reed Cloak to reach the Sunken Abbey.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Grave Lantern grants light to cross the black mere.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The marsh is a connected world of at least four regions, home to mere.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_the_warden",
+     "text": "The Warden fights in three phases, softened if his letter was kept.",
+     "check": "boss_min_phases",
+     "ref": "the_warden",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Oake's choice to burn or keep the Warden's letter changes the fight and ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least four characters with wants carry the story.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "melancholy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Ashby",
+   "look": {
+    "tags": "slim red fox, patched blue postal coat, brass-buckled satchel, cap, wooden walking staff"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "couriers_staff",
+   "secondary": "",
+   "special": "sealing_wax_flare",
+   "items": [
+    {
+     "item": "letter_for_maud",
+     "n": 1
+    },
+    {
+     "item": "letter_for_little_moth",
+     "n": 1
+    },
+    {
+     "item": "letter_for_the_warden",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "couriers_staff",
+    "name": "Courier's Staff",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long wooden walking staff, brass cap, worn grip, pale swing arc"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "sealing_wax_flare",
+    "name": "Sealing Wax Flare",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "blob of red sealing wax burning with orange flame, small stamped seal"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bog_wisp",
+    "name": "Bog Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale blue-green drifting flame, tiny glowing eyes, wisp tail"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "postage_stamps",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mire_lurker",
+    "name": "Mire Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "reed-tangled muddy hand, dark green sludge, clawed fingers"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "postage_stamps",
+      "chance": 0.4
+     },
+     {
+      "item": "bramble_tea",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drowned_chorister",
+    "name": "Drowned Chorister",
+    "archetype": "shooter",
+    "look": {
+     "tags": "soaked grey-robed ghost, open mouth, dripping hood, glowing violet notes"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "arcane",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "postage_stamps",
+      "chance": 0.4
+     },
+     {
+      "item": "bramble_tea",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gravecandle",
+    "name": "Gravecandle",
+    "archetype": "spawner",
+    "look": {
+     "tags": "cluster of black melted candles, pale green flames, wax drips"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "ash_moth",
+    "drops": [
+     {
+      "item": "bramble_tea",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ash_moth",
+    "name": "Ash Moth",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny grey moth, dusty wings, glowing pinprick eyes"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 1,
+    "aggression": 4,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "hollow_bailiff",
+    "name": "Hollow Bailiff",
+    "archetype": "shielded",
+    "look": {
+     "tags": "hollow dark armour ghost, tall tower shield with ledger crest, green mist inside helm"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "bramble_tea",
+      "chance": 0.35
+     },
+     {
+      "item": "postage_stamps",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_warden",
+    "name": "The Warden",
+    "title": "Postmaster of the Drowned",
+    "look": {
+     "tags": "tall drowned ghost in tattered postmaster coat, lantern head glowing teal, swirling letters around him",
+     "scale": 1.6
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "bog_wisp"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Soggy words for a soggy fool!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Stamped, sorted, sunk. All of it!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Just one more letter... please, stop."
+     }
+    ],
+    "intro": "No post leaves this office, little courier. No one need ever know.",
+    "defeat": "Oh. It was only ever meant for me. Tell her I read it.",
+    "drops": [
+     {
+      "item": "postage_stamps",
+      "chance": 1
+     },
+     {
+      "item": "bramble_tea",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "hollis",
+    "name": "Hollis",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old grey-furred hare postmistress, round spectacles, faded blue postal shawl, brass lantern, stooped"
+    },
+    "bible": {
+     "personality": "Brisk and gruff on the surface, tender underneath. Hides a private grief about a son lost to the marsh.",
+     "voice": "Short, dry sentences. Calls the player 'little runner'. Clears her throat before saying anything true.",
+     "wants": "To see the last satchel emptied, and to learn what became of her drowned son without having to ask."
+    },
+    "dialogue": "hollis_talk",
+    "shop": [],
+    "region": "fenwick_post",
+    "at": "last_post_office"
+   },
+   {
+    "id": "bramble",
+    "name": "Bramble",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round badger tea-seller, striped snout, patched green apron, steaming kettle stall, tin cups"
+    },
+    "bible": {
+     "personality": "Chatty, warm and anxious. Hums constantly to drown out the marsh's whispers and fears he is half ghost himself.",
+     "voice": "Rambling, cheerful, trails off mid-thought into humming. Calls the player 'dear heart'. Asks 'you can see me, yes?'",
+     "wants": "Reassurance that he is still among the living, and a customer who stays for one more cup."
+    },
+    "dialogue": "bramble_talk",
+    "shop": [
+     {
+      "item": "bramble_tea",
+      "price": 3
+     }
+    ],
+    "region": "fenwick_post",
+    "at": "brambles_tea_stall"
+   },
+   {
+    "id": "oake",
+    "name": "Oake",
+    "role": "ferryman and choice giver",
+    "look": {
+     "tags": "tall gaunt heron ferryman, long grey beak, tattered black cloak, mossy punt pole, hooded lantern"
+    },
+    "bible": {
+     "personality": "Weary and guilt-ridden. Ferried the Warden on the night he drowned and has never forgiven himself.",
+     "voice": "Speaks in short sighs and fragments. Pauses with '...'. Calls the player 'small post'.",
+     "wants": "To see the Warden's last words burn bright or be let go, anything to end his guilt."
+    },
+    "dialogue": "oake_talk",
+    "shop": [],
+    "region": "weeping_fen",
+    "at": "oakes_ferry_landing"
+   },
+   {
+    "id": "little_moth",
+    "name": "Little Moth",
+    "role": "lost ghost child",
+    "look": {
+     "tags": "small translucent ghost child, pale blue glow, oversized grey moth-wing cloak, holding a candle stub"
+    },
+    "bible": {
+     "personality": "Playful and shy, forgetful about why she is lingering. Knows every corner of the abbey.",
+     "voice": "Giggles, whispers, and hides mid-sentence. Rhymes sometimes. Calls the player 'Mister Fox'.",
+     "wants": "To hear her mother's lullaby again and remember why she waits."
+    },
+    "dialogue": "moth_talk",
+    "shop": [],
+    "region": "sunken_abbey",
+    "at": "moths_candle_nook"
+   }
+  ],
+  "items": [
+   {
+    "id": "letter_for_maud",
+    "name": "Letter for Maud",
+    "kind": "quest",
+    "look": {
+     "tags": "yellowed folded letter, red wax seal, reed-green ribbon"
+    },
+    "desc": "A widow's apology, sealed with wet wax. Deliver it to the reed grave and it will be answered.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_little_moth",
+    "name": "Letter for Little Moth",
+    "kind": "quest",
+    "look": {
+     "tags": "small cream envelope, lullaby notes inked on it, blue ribbon"
+    },
+    "desc": "A mother's lullaby, written in careful loops. Little Moth should hear it before the candles go out.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_the_warden",
+    "name": "Letter for the Warden",
+    "kind": "quest",
+    "look": {
+     "tags": "water-stained envelope, black wax seal, shaky handwriting"
+    },
+    "desc": "Hollis's last words to her drowned son. Its address is one you will not want to read aloud.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "reed_cloak",
+    "name": "Reed Cloak",
+    "kind": "ability",
+    "look": {
+     "tags": "woven green reed cloak, damp fringe, silver clasp"
+    },
+    "desc": "Woven reeds that keep a courier afloat. Swim through the deep marsh water with it on.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "grave_lantern",
+    "name": "Grave Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern, pale blue flame, cracked glass"
+    },
+    "desc": "A small lantern that burns with a ghost's patience. It shows the way across the black mere.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "postage_stamps",
+    "name": "Postage Stamps",
+    "kind": "currency",
+    "look": {
+     "tags": "small coloured postage stamp, perforated edge, tiny fox print"
+    },
+    "desc": "Faded stamps worth a cup of tea and a kind word at Bramble's stall.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "bramble_tea",
+    "name": "Bramble Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "steaming tin cup of purple tea, bramble leaf floating"
+    },
+    "desc": "Hot, sweet and bitter with bramble leaves. Restores a heart when the cold creeps in.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "heartwood_charm",
+    "name": "Heartwood Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "carved heart-shaped wooden charm, warm brown grain, string loop"
+    },
+    "desc": "A ferryman's thanks, carved from old heartwood. Grants one more heart to carry.",
+    "ref": "heartwood_charm_up",
+    "n": 0
+   },
+   {
+    "id": "sealing_wax_flare",
+    "name": "Sealing Wax Flare",
+    "kind": "weapon",
+    "look": {
+     "tags": "stick of glowing red sealing wax, spark tip, wax drips"
+    },
+    "desc": "",
+    "ref": "sealing_wax_flare",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heartwood_charm_up",
+    "name": "Heartwood Charm",
+    "desc": "Oake's thanks. One more heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   },
+   {
+    "id": "warm_lining",
+    "name": "Warm Lining",
+    "desc": "A thicker coat softens every blow.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "sharp_staff",
+    "name": "Waxed Staff",
+    "desc": "A waxed staff hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "post_checkpoint",
+    "type": "checkpoint",
+    "name": "Post Office Lamp",
+    "look": {
+     "tags": "brass hanging lamp on a wooden post, warm yellow glow, moths circling"
+    },
+    "region": "fenwick_post",
+    "at": "last_post_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tea_campfire",
+    "type": "campfire",
+    "name": "Tea Stall Fire",
+    "look": {
+     "tags": "small stone fire ring with iron kettle, orange flames, wooden stall behind"
+    },
+    "region": "fenwick_post",
+    "at": "brambles_tea_stall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "satchel_chest",
+    "type": "chest",
+    "name": "Last Satchel",
+    "look": {
+     "tags": "worn brown leather satchel with brass buckle on a desk, three sealed envelopes"
+    },
+    "region": "fenwick_post",
+    "at": "last_post_office",
+    "item": "letter_for_maud",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "maud_grave_post",
+    "type": "altar",
+    "name": "Maud's Reed Grave",
+    "look": {
+     "tags": "leaning wooden grave post wrapped in dry reeds, unlit iron lantern on top"
+    },
+    "region": "weeping_fen",
+    "at": "mauds_reed_grave",
+    "item": "reed_cloak",
+    "flag": "maud_delivered",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "maud_lantern",
+    "type": "torch",
+    "name": "Maud's Grave-Lantern",
+    "look": {
+     "tags": "iron grave lantern with pale blue flame, hanging from a reed post"
+    },
+    "region": "weeping_fen",
+    "at": "mauds_reed_grave",
+    "item": "",
+    "flag": "maud_delivered",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fen_checkpoint",
+    "type": "checkpoint",
+    "name": "Ferry Landing Lantern",
+    "look": {
+     "tags": "mossy dock post with a swinging yellow lantern, rotten planks, black water"
+    },
+    "region": "weeping_fen",
+    "at": "oakes_ferry_landing",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "abbey_portal",
+    "type": "portal",
+    "name": "Abbey Ferry Path",
+    "look": {
+     "tags": "narrow flooded stone stair descending into dark water, dripping arch"
+    },
+    "region": "weeping_fen",
+    "at": "oakes_ferry_landing",
+    "item": "",
+    "flag": "",
+    "text": "sunken_abbey",
+    "hidden": false
+   },
+   {
+    "id": "moth_grave_post",
+    "type": "altar",
+    "name": "Moth's Candle Altar",
+    "look": {
+     "tags": "tiny stone altar ringed with melted white candles, child's wooden toy on top"
+    },
+    "region": "sunken_abbey",
+    "at": "moths_candle_nook",
+    "item": "grave_lantern",
+    "flag": "moth_delivered",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "abbey_checkpoint",
+    "type": "checkpoint",
+    "name": "Abbey Candle Shrine",
+    "look": {
+     "tags": "stone shrine with a ring of steady candles, cracked flagstones"
+    },
+    "region": "sunken_abbey",
+    "at": "flooded_nave",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mere_portal",
+    "type": "portal",
+    "name": "Black Mere Gate",
+    "look": {
+     "tags": "rusted iron gate over black water, hanging lantern hooks with no flames"
+    },
+    "region": "sunken_abbey",
+    "at": "moths_candle_nook",
+    "item": "",
+    "flag": "",
+    "text": "wardens_mere",
+    "hidden": false
+   },
+   {
+    "id": "warden_office_door",
+    "type": "door",
+    "name": "Sorting Office Door",
+    "look": {
+     "tags": "swollen wooden double door with a brass mail slot, hanging with wet envelopes"
+    },
+    "region": "wardens_mere",
+    "at": "drowned_sorting_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "fenwick_post",
+    "name": "Fenwick Post",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "last_post_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "hollis"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "shop",
+      "ref": "bramble"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "last_post_office",
+      "name": "Last Post Office",
+      "tags": "small timber post office, crooked chimney, glowing brass lamp, faded postbox, blue shutters"
+     },
+     {
+      "id": "brambles_tea_stall",
+      "name": "Bramble's Tea Stall",
+      "tags": "patched canvas tea stall, steaming kettles, hanging lanterns, stacked cups, warm amber glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "weeping_fen"
+     }
+    ],
+    "intro": "Fenwick Post: The last post office keeps one lamp lit."
+   },
+   {
+    "id": "weeping_fen",
+    "name": "Weeping Fen",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "mauds_reed_grave"
+     },
+     {
+      "beat": "secret",
+      "ref": "postage_stamps"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "oake"
+     },
+     {
+      "beat": "treasure",
+      "ref": "reed_cloak"
+     },
+     {
+      "beat": "landmark",
+      "ref": "oakes_ferry_landing"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_wisp",
+      "weight": 3
+     },
+     {
+      "enemy": "mire_lurker",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "mauds_reed_grave",
+      "name": "Maud's Reed Grave",
+      "tags": "mossy grave post wrapped in tall reeds, unlit iron lantern, murky water, pale flowers"
+     },
+     {
+      "id": "oakes_ferry_landing",
+      "name": "Oake's Ferry Landing",
+      "tags": "rotting wooden jetty, flat-bottomed ferry boat, hanging lamp, mooring ropes, black water"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fenwick_post"
+     },
+     {
+      "to": "sunken_abbey"
+     }
+    ],
+    "intro": "Weeping Fen: The marsh whispers names. Keep walking."
+   },
+   {
+    "id": "sunken_abbey",
+    "name": "Sunken Abbey",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "deep_cave",
+    "lighting": "eerie",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "flooded_nave"
+     },
+     {
+      "beat": "npc",
+      "ref": "little_moth"
+     },
+     {
+      "beat": "landmark",
+      "ref": "moths_candle_nook"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "grave_lantern"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drowned_chorister",
+      "weight": 2.5
+     },
+     {
+      "enemy": "gravecandle",
+      "weight": 1.5
+     },
+     {
+      "enemy": "ash_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "mire_lurker",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "flooded_nave",
+      "name": "Flooded Nave",
+      "tags": "ruined abbey hall, knee-deep dark water, broken pews, cracked arches, drifting candles"
+     },
+     {
+      "id": "moths_candle_nook",
+      "name": "Moth's Candle Nook",
+      "tags": "small alcove ringed with melted candles, child-sized stone altar, ash moths, soft yellow glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "weeping_fen"
+     },
+     {
+      "to": "wardens_mere"
+     }
+    ],
+    "intro": "Sunken Abbey: Candles burn under the water. Someone is giggling."
+   },
+   {
+    "id": "wardens_mere",
+    "name": "Warden's Mere",
+    "biome": "haunted",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lantern_causeway"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "sealing_wax_flare"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "holliss_window"
+     },
+     {
+      "beat": "landmark",
+      "ref": "drowned_sorting_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_warden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "hollow_bailiff",
+      "weight": 2.5
+     },
+     {
+      "enemy": "drowned_chorister",
+      "weight": 2
+     },
+     {
+      "enemy": "bog_wisp",
+      "weight": 2
+     },
+     {
+      "enemy": "ash_moth",
+      "weight": 1
+     }
+    ],
+    "boss": "the_warden",
+    "landmarks": [
+     {
+      "id": "lantern_causeway",
+      "name": "Lantern Causeway",
+      "tags": "narrow stone path over black mere, unlit posts for lanterns, mist, sunken lamp stands"
+     },
+     {
+      "id": "drowned_sorting_office",
+      "name": "Drowned Sorting Office",
+      "tags": "half-sunk brick sorting hall, floating letters, waterlogged pigeonholes, green witch-light"
+     },
+     {
+      "id": "holliss_window",
+      "name": "Hollis's Window",
+      "tags": "lone lit cottage window on far shore, warm yellow glow, lace curtain, empty chair"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunken_abbey"
+     }
+    ],
+    "intro": "Warden's Mere: The mere keeps every letter it ever swallowed."
+   }
+  ],
+  "start": "fenwick_post",
+  "quests": [
+   {
+    "id": "last_post",
+    "title": "The Last Post",
+    "desc": "Empty the satchel. Three letters, all for the dead.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Speak with Hollis at the post office",
+      "objective": {
+       "type": "talk",
+       "ref": "hollis",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_maud",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Deliver Maud's letter to her reed grave",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_maud",
+       "to": "maud_grave_post",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "abbey_portal",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "A path opens past the ferry."
+       }
+      ]
+     },
+     {
+      "text": "Find Little Moth in the Sunken Abbey",
+      "objective": {
+       "type": "reach",
+       "ref": "moths_candle_nook",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_little_moth",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Sing Moth's lullaby: deliver her letter",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_little_moth",
+       "to": "moth_grave_post",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_the_warden",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The last address is read"
+       }
+      ]
+     },
+     {
+      "text": "Cross the Lantern Causeway to the sorting office",
+      "objective": {
+       "type": "reach",
+       "ref": "drowned_sorting_office",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Warden",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Hollis's Window",
+      "objective": {
+       "type": "reach",
+       "ref": "holliss_window",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "hollis_talk",
+    "starts": [
+     {
+      "node": "h_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_post",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "h_again",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_hollis",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "h_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "h_first",
+      "who": "hollis",
+      "text": "There you are, little runner. One satchel left. Three letters. Every one of them for the dead.",
+      "emote": "neutral",
+      "next": "h_2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "h_2",
+      "who": "player",
+      "text": "The dead don't read, Hollis.",
+      "emote": "worried",
+      "next": "h_3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "h_3",
+      "who": "hollis",
+      "text": "They listen. Take the chest by the door. Maud first, out in the fen. Dash if anything grabs you.",
+      "emote": "neutral",
+      "next": "h_4",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_hollis",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "last_post",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "h_4",
+      "who": "hollis",
+      "text": "*clears throat* The third letter. Read the address when you get there. Not before.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "h_again",
+      "who": "hollis",
+      "text": "Still here, little runner? The satchel won't empty itself. Mind the lamps. Keep to them.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "h_after",
+      "who": "hollis",
+      "text": "*clears throat* He's quiet now. I can hear it. Thank you, little runner. Sit. The lamp is lit.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bramble_talk",
+    "starts": [
+     {
+      "node": "b_again",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_bramble",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "b_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "b_first",
+      "who": "bramble",
+      "text": "Dear heart! Tea? Bramble tea, hot as... hmm, hmm, hmm... oh. You can see me, yes?",
+      "emote": "worried",
+      "next": "b_c",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_bramble",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "b_c",
+      "who": "player",
+      "text": "...",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Plain as day, Bramble.",
+        "next": "b_kind",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Barely. Tea first.",
+        "next": "b_tea",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "b_kind",
+      "who": "bramble",
+      "text": "Oh, that's... hmm hmm hmm. Lovely. Stay for a cup, dear heart? Stamps work. Collect a few out in the fen.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "b_tea",
+      "who": "bramble",
+      "text": "Ha! Cheeky. Stamps on the counter, dear heart, and I'll... hmm hmm... what was I saying?",
+      "emote": "surprised",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "b_again",
+      "who": "bramble",
+      "text": "Back, dear heart! Warm hands, good. Ghosts never have warm hands. You can see me, yes? Hmm hmm.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "oake_talk",
+    "starts": [
+     {
+      "node": "o_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_burn_letter",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "o_after2",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "letter_kept",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "o_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "o_first",
+      "who": "oake",
+      "text": "Small post... Ferry's sunk. Not that I'd cross. Not since...",
+      "emote": "sad",
+      "next": "o_2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "o_2",
+      "who": "oake",
+      "text": "I ferried him. The Warden. Last night he lived. Rain... I should've turned back.",
+      "emote": "sad",
+      "next": "o_3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "o_3",
+      "who": "oake",
+      "text": "His letter. Burn it, small post. Wax and flame. Hit him hard. End it... or keep it. Let him rest.",
+      "emote": "worried",
+      "next": "o_c",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "o_c",
+      "who": "player",
+      "text": "...",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "I'll burn it for flare fire.",
+        "next": "o_burn",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_burn_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "I'll keep it. He should rest.",
+        "next": "o_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "letter_kept",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not yet. Let me think.",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "o_burn",
+      "who": "oake",
+      "text": "...Fire. Yes. Bright. Go.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "o_keep",
+      "who": "oake",
+      "text": "...Rest. Yes. Small post... thank you. Take this.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "grant_upgrade",
+        "ref": "heartwood_charm_up",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "o_after",
+      "who": "oake",
+      "text": "Burned bright... I hope that's enough. Go on, small post.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "o_after2",
+      "who": "oake",
+      "text": "Kept. Good... A little lighter. The water's lighter too.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moth_talk",
+    "starts": [
+     {
+      "node": "m_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "moth_delivered",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "m_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "m_first",
+      "who": "little_moth",
+      "text": "Hee! Mister Fox, Mister Fox, behind the wax, I'm hiding where the candles sit.",
+      "emote": "happy",
+      "next": "m_2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_2",
+      "who": "little_moth",
+      "text": "I know every hall. I forget why I wait, though. Something about a song...",
+      "emote": "thinking",
+      "next": "m_3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_3",
+      "who": "player",
+      "text": "I have a letter. A lullaby, from your mother.",
+      "emote": "happy",
+      "next": "m_4",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_4",
+      "who": "little_moth",
+      "text": "Oh. Put it on the post, Mister Fox. Quick, quick, before I hide again.",
+      "emote": "surprised",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_after",
+      "who": "little_moth",
+      "text": "I remember! Mama sang it. Go on, Mister Fox, the light is yours. Hee... bye.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "maud_delivery_lights_fen",
+    "on": "interact",
+    "ref": "maud_grave_post",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "maud_delivered",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Maud's lantern burns"
+     },
+     {
+      "do": "set_lighting",
+      "ref": "night",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The dark pulls back from the reeds."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "moth_delivery_lights_abbey",
+    "on": "interact",
+    "ref": "moth_grave_post",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "moth_delivered",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A lullaby is answered"
+     },
+     {
+      "do": "set_lighting",
+      "ref": "night",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 50,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enter_mere_banner",
+    "on": "enter_region",
+    "ref": "wardens_mere",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Warden's Mere"
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "fog",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_final_phase",
+    "on": "boss_phase",
+    "ref": "the_warden",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "kept_letter_softens_warden",
+    "on": "boss_phase",
+    "ref": "the_warden",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_keep",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Warden slows, listening for his mother's words."
+     },
+     {
+      "do": "slow_time",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 30,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "postage_stamps",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_post",
+   "n": 0,
+   "text": "The last satchel is empty and the mere is quiet. At her window, Hollis finally breathes out, and the lamp burns steady."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The mud closes over the satchel and the lanterns gutter out. Somewhere a letter waits, unread, for another courier."
+  },
+  "text": {
+   "goal": "",
+   "intro": [
+    "The post office lamp is lit, and the satchel is heavy with letters for the dead.",
+    "Old Hollis asked you to empty it. Deliver all three before the marsh swallows the last light.",
+    "Wade the fen, wake the grave-lanterns, and carry each word home."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Your paws know these boggy paths better than the mud does. Keep to the reed tracks."
+    },
+    {
+     "about": "jump",
+     "text": "Hop the black pools; the marsh doesn't forgive a wet fox twice."
+    },
+    {
+     "about": "attack",
+     "text": "Swing the Courier's Staff in a wide arc. Ghosts recoil from honest wood."
+    },
+    {
+     "about": "interact",
+     "text": "Press near a grave-post to leave a letter and watch its candle wake."
+    },
+    {
+     "about": "dash",
+     "text": "A quick dash slips you past lurkers and wisps. Use it before the mud grabs your boots."
+    },
+    {
+     "about": "swim",
+     "text": "The Reed Cloak lets you wade deep water. Hold your satchel high and keep moving."
+    },
+    {
+     "about": "light",
+     "text": "The Grave Lantern pushes back the mere's darkness. Carry it across the causeway."
+    }
+   ]
+  }
+ },
+ "notes": [
+  "comprehension: first FAIL (goal no, first step ok, place ok)",
+  "text checks: 19 problems before (measure only)"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[0].stages[2].text",
+   "text.no_verb quests[1].title",
+   "text.no_verb quests[2].title",
+   "text.no_verb quests[2].stages[0].text",
+   "text.quest_giver_vague dialogues[0]",
+   "text.filler_line dialogues[1].nodes[0].text",
+   "text.filler_line dialogues[1].nodes[2].text",
+   "text.filler_line dialogues[1].nodes[3].text",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[1].text",
+   "text.filler_line dialogues[2].nodes[2].text",
+   "text.filler_line dialogues[2].nodes[4].text",
+   "text.filler_line dialogues[2].nodes[5].text",
+   "text.filler_line dialogues[2].nodes[6].text",
+   "text.filler_line dialogues[2].nodes[7].text",
+   "text.filler_line dialogues[3].nodes[1].text",
+   "text.filler_line dialogues[3].nodes[4].text"
+  ],
+  "issuesAfter": [
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[0].stages[2].text",
+   "text.no_verb quests[1].title",
+   "text.no_verb quests[2].title",
+   "text.no_verb quests[2].stages[0].text",
+   "text.quest_giver_vague dialogues[0]",
+   "text.filler_line dialogues[1].nodes[0].text",
+   "text.filler_line dialogues[1].nodes[2].text",
+   "text.filler_line dialogues[1].nodes[3].text",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[1].text",
+   "text.filler_line dialogues[2].nodes[2].text",
+   "text.filler_line dialogues[2].nodes[4].text",
+   "text.filler_line dialogues[2].nodes[5].text",
+   "text.filler_line dialogues[2].nodes[6].text",
+   "text.filler_line dialogues[2].nodes[7].text",
+   "text.filler_line dialogues[3].nodes[1].text",
+   "text.filler_line dialogues[3].nodes[4].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": false,
+    "goal": false,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Deliver all three letters from the satchel before the marsh swallows the last light.",
+     "firstStep": "Speak with Hollis at the post office.",
+     "where": "The post office",
+     "confusing": "The third letter's address is withheld until you reach it, and the quest log only lists two steps (speak with Hollis, deliver Maud's letter), so the path for the third letter is not shown."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 98.1,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 7501,
+   "tokensOut": 757,
+   "cachedIn": 0,
+   "cacheWrite": 7459,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 42,
+   "stop": "end_turn",
+   "tokensIn": 15782,
+   "tokensOut": 3832,
+   "cachedIn": 0,
+   "cacheWrite": 15396,
+   "images": 0,
+   "usd": 0.1552
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 15502,
+   "tokensOut": 474,
+   "cachedIn": 0,
+   "cacheWrite": 12725,
+   "images": 0,
+   "usd": 0.0842
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 8364,
+   "tokensOut": 891,
+   "cachedIn": 0,
+   "cacheWrite": 5023,
+   "images": 0,
+   "usd": 0.0281
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.2,
+   "stop": "end_turn",
+   "tokensIn": 7231,
+   "tokensOut": 1177,
+   "cachedIn": 0,
+   "cacheWrite": 3897,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 18973,
+   "tokensOut": 1413,
+   "cachedIn": 0,
+   "cacheWrite": 15282,
+   "images": 0,
+   "usd": 0.0597
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 18231,
+   "tokensOut": 1931,
+   "cachedIn": 0,
+   "cacheWrite": 14503,
+   "images": 0,
+   "usd": 0.063
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 17936,
+   "tokensOut": 1781,
+   "cachedIn": 0,
+   "cacheWrite": 14235,
+   "images": 0,
+   "usd": 0.0608
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.3,
+   "stop": "end_turn",
+   "tokensIn": 19362,
+   "tokensOut": 2698,
+   "cachedIn": 0,
+   "cacheWrite": 15648,
+   "images": 0,
+   "usd": 0.0735
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 11155,
+   "tokensOut": 1140,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0017
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 16736,
+   "tokensOut": 869,
+   "cachedIn": 0,
+   "cacheWrite": 10832,
+   "images": 0,
+   "usd": 0.0476
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.2,
+   "stop": "end_turn",
+   "tokensIn": 11007,
+   "tokensOut": 2585,
+   "cachedIn": 0,
+   "cacheWrite": 5241,
+   "images": 0,
+   "usd": 0.0505
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.9,
+   "stop": "end_turn",
+   "tokensIn": 820,
+   "tokensOut": 126,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0001
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9,
+   "stop": "end_turn",
+   "tokensIn": 17150,
+   "tokensOut": 1174,
+   "cachedIn": 0,
+   "cacheWrite": 9814,
+   "images": 0,
+   "usd": 0.0509
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.1,
+   "stop": "end_turn",
+   "tokensIn": 18040,
+   "tokensOut": 1953,
+   "cachedIn": 0,
+   "cacheWrite": 9724,
+   "images": 0,
+   "usd": 0.0605
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 26707,
+   "tokensOut": 3200,
+   "cachedIn": 0,
+   "cacheWrite": 11962,
+   "usd": 0.0045,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 31284,
+   "tokensOut": 4306,
+   "cachedIn": 0,
+   "cacheWrite": 28121,
+   "usd": 0.2394,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 145799,
+   "tokensOut": 15295,
+   "cachedIn": 0,
+   "cacheWrite": 100302,
+   "usd": 0.4946,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: fail",
+  "verification: failed after last resort (playtest.softlock, inject.quest_stage)"
+ ],
+ "usd": 0.7386,
+ "progress": [
+  {
+   "t": 3,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4421,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4422,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 46405,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 46406,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 51830,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 62723,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 62724,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 62724,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 79983,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 79983,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 81865,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 81931,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 83908,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 84844,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 85417,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 85902,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 86303,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 97001,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}
