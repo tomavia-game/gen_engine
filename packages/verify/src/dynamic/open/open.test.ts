@@ -11,7 +11,7 @@ import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import { RoadMap } from "./roads";
 import { Window, windowPath } from "./window";
-import { ladderTools } from "./ladder";
+import { finaleGates, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import { countWorld } from "../count";
 import { missionIssues, openPlaytests, playMission, startInjection, type MissionRun } from "./playtest";
 
@@ -67,6 +67,22 @@ describe("plans and reports", () => {
   it("the survival ladder is the pick tiers its tool gates need", () => {
     expect(ladderTools(fixture("open_sundered_vale"))).toEqual(["wood_pick", "stone_pick", "iron_pick"]);
     expect(ladderTools(fixture("open_saltmarrow"))).toEqual([]);
+    // Gates opened (the repair ladder's sure path removes them): no ladder left to prove, not every tool there is.
+    const open = fixture("open_sundered_vale");
+    for (const r of open.regions) for (const c of r.connections) if (c.gate?.kind === "tool") delete c.gate;
+    expect(ladderTools(open)).toEqual([]);
+  });
+
+  it("a slow ladder blocks only when a missing tool opens a gate on the way to the finale", () => {
+    const spec = fixture("open_sundered_vale");
+    const run: LadderRun = { outcome: "timeout", seconds: 1800, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [], seed: 1, tiers: ["wood_pick", "stone_pick", "iron_pick"], reached: ["wood_pick", "stone_pick"], at: {}, missions: [] };
+    expect(finaleGates(spec).length).toBeGreaterThan(0);
+    expect(ladderIssues(spec, run)[0]).toMatchObject({ code: "playtest.open_ladder", severity: "error" });
+    // The same climb when no gate on the finale's way asks for a pick: a warning.
+    const side = fixture("open_sundered_vale");
+    for (const r of side.regions) for (const c of r.connections) if (c.gate?.kind === "tool") delete c.gate;
+    expect(finaleGates(side)).toEqual([]);
+    expect(ladderIssues(side, run)[0]).toMatchObject({ code: "playtest.open_ladder", severity: "warn" });
   });
 
   it("a mission start holds the keys the plan made from mined materials", () => {
