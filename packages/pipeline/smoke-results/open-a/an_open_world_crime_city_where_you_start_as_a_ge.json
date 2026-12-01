@@ -1,0 +1,2260 @@
+{
+ "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T14:41:37.132Z",
+ "intake": {
+  "ok": true,
+  "summary": "A getaway driver in an open crime city steals cars, runs jobs for a garage boss, escapes police and finally topples the harbor syndicate.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the city feel as you drive through it?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Pounding music, sirens close behind and rival gangs on every corner."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and bold",
+      "hint": "Bright colours and goofy chases that make you smile even when police are close."
+     },
+     {
+      "id": "mysterious",
+      "label": "Shadowy and secretive",
+      "hint": "Foggy docks and quiet back alleys where the syndicate hides its deals."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should come with the jobs?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A clear plot",
+      "hint": "A few characters, a rising rivalry with the syndicate and a satisfying final job."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side jobs and choices that change how the harbor fight ends."
+     },
+     {
+      "id": "light",
+      "label": "Just the jobs",
+      "hint": "Short briefings, then straight to driving and the next job."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0016,
+   "tokensIn": 8912,
+   "tokensOut": 886,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "guns",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "violence",
+   "guns",
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Getaway Heat",
+  "view": "top",
+  "regions": 2,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 13,
+  "rules": 0,
+  "checklist": "5/8"
+ },
+ "timings": {
+  "brief": 37,
+  "brief_extras": 5.4,
+  "encounters": 8.6,
+  "brief_open": 8.7,
+  "skeleton_fighters": 11.4,
+  "skeleton_logic": 11.7,
+  "skeleton_people": 12.1,
+  "skeleton_regions": 13.2,
+  "skeleton": 13.2,
+  "sandbox": 9.9,
+  "missions": 23.6,
+  "open_parts": 23.6,
+  "asset_match": 4.5,
+  "rules": 5.7,
+  "tables": 8.5,
+  "narrative": 20.2,
+  "comprehension": 1.8,
+  "verify_static": 0.4,
+  "repair_missions": 20.9,
+  "verify_full": 5.7,
+  "content_review": 9.5
+ },
+ "pipelineSeconds": 128.1,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[2].stages[1].text: stage line from its objective",
+   "text template: quests[5].stages[2].text: stage line from its objective",
+   "text template: quests[8].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 12,
+   "seeds": [
+    88343,
+    88343,
+    88343,
+    88343,
+    88343
+   ],
+   "fixes": [
+    "trim: side quests cut: skyline_sprint, garage_parcel_run, kings_turf_fight; 1 hidden objects shown",
+    "open: 2 gates opened",
+    "layouts: region glass_mile: size M",
+    "softer: boss silas_crane: toughness 1, attacks one tier softer, 3 phases",
+    "bare:lantern_row,glass_mile,elm_hollow,brine_docks,crane_tower: region crane_tower: 2 beats cut",
+    "spine: spine only: lantern_row -> crane_tower; regions cut: glass_mile, elm_hollow, brine_docks; main quest talk -> defeat"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "item.key_unused",
+    "item.unobtainable",
+    "open.stage_invalid",
+    "playtest.open_mission_stuck",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 1.2s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels_ | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on glas",
+    "trim: 0.7s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels_ | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on glas",
+    "trim, seed 88343: 0.6s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on gla",
+    "open: 0.5s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels_ | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on glas",
+    "open, seed 88343: 0.4s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on gla",
+    "layouts: 0.4s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels_ | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on glas",
+    "layouts, seed 88343: 0.4s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on gla",
+    "softer: 0.4s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels_ | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on glas",
+    "softer, seed 88343: 0.4s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on gla",
+    "bare: 0.4s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels_ | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 1234) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on glas",
+    "bare, seed 88343: 0.3s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won/softlock, fail: open.stage_invalid Stage 2 of burn_the_depots asks to destroy 3 × relay_box_a, but only 1 objects match. | playtest.open_mission_stuck Mission \"Wheels of Your Own\" (wheels_of_your_own, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on wheels | playtest.open_mission_stuck Mission \"Cargo Run on Glass Mile\" (glass_mile_cargo, story, seed 88343) is stuck at Lantern Row (int_vances_garage at x 10.1, y 12.2) on gla",
+    "spine: 0.1s, playtests none, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: skyline_sprint, garage_parcel_run, kings_turf_fight",
+    "1 hidden objects shown",
+    "2 gates opened",
+    "region glass_mile: size M",
+    "boss silas_crane: toughness 1, attacks one tier softer, 3 phases",
+    "region crane_tower: 2 beats cut",
+    "spine only: lantern_row -> crane_tower; regions cut: glass_mile, elm_hollow, brine_docks; main quest talk -> defeat"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 0,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[0].nodes[5]",
+   "dialogue.unreachable_node dialogues[0].nodes[6]",
+   "dialogue.unreachable_node dialogues[0].nodes[7]",
+   "dialogue.unreachable_node dialogues[0].nodes[8]",
+   "dialogue.unreachable_node dialogues[0].nodes[9]",
+   "dialogue.unreachable_node dialogues[1].nodes[2]",
+   "item.unobtainable items[1]",
+   "item.unobtainable items[6]",
+   "item.key_unused items[6]",
+   "checklist.fail brief.checklist[2]",
+   "checklist.fail brief.checklist[5]",
+   "checklist.fail brief.checklist[6]",
+   "world.shop_unaffordable npcs[1].shop[0].price",
+   "world.shop_unaffordable npcs[1].shop[1].price",
+   "world.shop_unaffordable npcs[1].shop[2].price",
+   "world.shop_unaffordable npcs[1].shop[3].price",
+   "world.shop_unaffordable npcs[1].shop[4].price",
+   "world.shop_unaffordable npcs[1].shop[5].price",
+   "world.shop_unaffordable npcs[1].shop[6].price"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_uses_layout_top_open",
+    "pass": true,
+    "note": "1 top_open region (need 1)"
+   },
+   {
+    "id": "c_has_objective_escape",
+    "pass": false,
+    "note": "0 escape objectives (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_silas_crane",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_4",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": false,
+    "note": "0 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_min_quests_6",
+    "pass": false,
+    "note": "1 quest (need 6)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: skyline_sprint, garage_parcel_run, kings_turf_fight; 1 hidden objects shown; 2 gates opened; region glass_mile: size M; boss silas_crane: toughness 1, attacks one tier softer, 3 phases; region crane_tower: 2 beats cut; spine only: lantern_row -> crane_tower; regions cut: glass_mile, elm_hollow, brine_docks; main quest talk -> defeat",
+  "text: 20 names of removed things (Glass Mile, Calder Station, Mirror Plaza, Skyline Race Start, Elm Hollow, Benny's Hideout); 8 lines naming them rewritten",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Silas Crane in the Crane Tower to break the Brine Syndicate.",
+     "firstStep": "Talk to Rosa Vance at Vance's Garage in Lantern Row.",
+     "where": "Vance's Garage",
+     "confusing": "Rosa's first conversation asks you to steal the Delivery Van and drive it to Vance's Garage, yet the opening lines say to talk to Rosa at Vance's Garage first, and the quest log is empty, so it is unclear whether you must steal the van before or after speaking with her."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 1.3395,
+  "tokensIn": 400721,
+  "tokensOut": 32396,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (12 full runs, seeds 88343/88343/88343/88343/88343, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Getaway Heat",
+   "tagline": "Steal cars, run jobs for Rosa Vance, outdrive the police and take down Silas Crane.",
+   "synopsis": "You are Nico Reyes, the best getaway driver in Port Calder, and you owe Rosa Vance for a wrecked car. Steal rides, run cargo and courier jobs, and shake the police through alleys or a garage respray. Break the Brine Syndicate and defeat Silas Crane at the top of the Crane Tower.",
+   "seed": 1234,
+   "view": "top",
+   "render": "3d",
+   "tone": "Tense, gritty and fast, with a sly sense of humour; sirens close behind, wet",
+   "minutes": 30,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Take a job from Rosa, hotwire a ride, hit the target, then shake the police through alleys or a garage respray.",
+   "fantasy": "You are the best getaway driver in Port Calder, the one who always gets the crew home.",
+   "twist": "Every job ends in a getaway: you rarely outgun the police, so you outdrive and outthink them.",
+   "checklist": [
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "Nico starts with hotwire so any car on the street can be taken.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "The city has at least four open districts joined into one map.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_escape",
+     "text": "At least one story job ends with an escape from the police.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 1
+    },
+    {
+     "id": "c_boss_min_phases_silas_crane",
+     "text": "Silas Crane is the final boss with three phases in Crane Tower.",
+     "check": "boss_min_phases",
+     "ref": "silas_crane",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_4",
+     "text": "Hollis Pawn sells guns, vests and first aid kits for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "The player can choose who gets the Syndicate Ledger: Kade or Rosa.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "There are at least six story and finale jobs to run.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "minimal",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "tense",
+    "explore": "tense",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nico Reyes",
+   "look": {
+    "tags": "lean young driver, black leather jacket, red scarf, fingerless gloves, ring of car keys in hand",
+    "asset": "chr_m_driver"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "tire_iron",
+   "secondary": "pistol",
+   "special": "pipe_bomb",
+   "items": [
+    {
+     "item": "first_aid_kit",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "tire_iron",
+    "name": "Tire Iron",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short black steel tire iron, scuffed grip, swung in a wide arc",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "compact dark steel pistol, short muzzle flash, small yellow bullets",
+     "asset": "wpn_pistol"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_ammo",
+    "mag": 3
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "boxy black submachine gun, long stick magazine, rapid orange tracer rounds",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 1,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_rounds",
+    "mag": 4
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "grey steel pipe capped at both ends, taped, short sparking fuse",
+     "asset": "wpn_blaster"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_officer",
+    "name": "Patrol Officer",
+    "archetype": "chaser",
+    "look": {
+     "tags": "police officer on foot, navy uniform, peaked cap, baton, badge on chest",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "calder_police"
+   },
+   {
+    "id": "squad_gunner",
+    "name": "Squad Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police officer aiming a pistol, navy uniform, dark vest, crouched stance",
+     "asset": "enm_m_officer_pistol"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "calder_police"
+   },
+   {
+    "id": "hollow_kings_bruiser",
+    "name": "Hollow Kings Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "broad gang heavy, grey hoodie with gold crown print, tattooed forearms, clenched fists",
+     "asset": "enm_m_dock_bruiser"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     }
+    ],
+    "behavior": "",
+    "faction": "hollow_kings"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "police in black riot armor, clear tall shield, helmet with visor, baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "calder_police"
+   },
+   {
+    "id": "syndicate_gunman",
+    "name": "Syndicate Gunman",
+    "archetype": "shooter",
+    "look": {
+     "tags": "dockhand in navy pea coat, knit cap, revolver, stubble, rust-stained boots",
+     "asset": "enm_m_mercenary"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "brine_syndicate"
+   },
+   {
+    "id": "rooftop_marksman",
+    "name": "Rooftop Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "prone shooter in dark coat, long rifle, red laser sight, perched on crane cab",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     }
+    ],
+    "behavior": "",
+    "faction": "calder_police"
+   },
+   {
+    "id": "tower_guard",
+    "name": "Tower Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "tall bodyguard in charcoal suit, dark glasses, heavy wooden club, silver tie pin",
+     "asset": "enm_armored_jailer"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "brine_syndicate"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "silas_crane",
+    "name": "Silas Crane",
+    "title": "",
+    "look": {
+     "tags": "older heavy man, white three-piece suit, gold rings, grey slicked hair, cane, red tie",
+     "scale": 1.5,
+     "asset": "bos_jailer_king"
+    },
+    "toughness": 1,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "tower_guard"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My shots come in quick bursts. Run sideways and the bullets miss you."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "tower_guard"
+       }
+      ],
+      "bark": "My guards hold the pylons. Smash the pylons to make me weak again."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The searchlight sweeps the room. Stay behind a crate until the beam passes."
+     }
+    ],
+    "intro": "You stole my docks, Nico. I stop you here. My men fill the room, so dodge my shots and keep moving.",
+    "defeat": "Crane drops his gun. The tower is quiet and the Docks are free. Take his keys and go.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "rosa_vance",
+    "name": "Rosa Vance",
+    "role": "main quest giver",
+    "look": {
+     "tags": "broad-shouldered woman, grease-stained orange coverall, silver braid, wrench in belt, cigarette behind ear",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Tough, blunt and fair. Wants the harbor back from Silas Crane. Hides that she once drove for him.",
+     "voice": "Short, gravelly sentences. Dry jokes. Calls the player 'kid' and says what the job is first.",
+     "wants": "Break the harbor syndicate and get paid back for her wrecked car."
+    },
+    "dialogue": "rosa_vance_talk",
+    "shop": [],
+    "region": "lantern_row",
+    "at": "vances_garage",
+    "faction": "vance_crew"
+   },
+   {
+    "id": "hollis",
+    "name": "Hollis",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "thin older man, round glasses, brown cardigan, pawnshop counter, cash drawer, gun rack behind him",
+     "asset": "chr_m_clerk"
+    },
+    "bible": {
+     "personality": "Dry-humoured pawnbroker. Never asks where the money came from. Cares about a fair price.",
+     "voice": "Slow and deadpan. Names the item and its price tier first. Calls the player 'driver'.",
+     "wants": "Steady customers and no police at his door."
+    },
+    "dialogue": "hollis_talk",
+    "shop": [
+     {
+      "item": "first_aid_kit",
+      "price": 20
+     },
+     {
+      "item": "pistol_ammo",
+      "price": 20
+     },
+     {
+      "item": "smg_ammo",
+      "price": 60
+     },
+     {
+      "item": "armor_vest",
+      "price": 150
+     },
+     {
+      "item": "pipe_bomb",
+      "price": 60
+     },
+     {
+      "item": "submachine_gun",
+      "price": 150
+     },
+     {
+      "item": "smg_rounds",
+      "price": 20
+     }
+    ],
+    "region": "lantern_row",
+    "at": "hollis_pawn",
+    "faction": "vance_crew"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "folded green banknotes bound with a red rubber band",
+     "asset": "itm_banknote_stack"
+    },
+    "desc": "Spend it at Hollis Pawn on guns and vests, at Vance's Garage on sprays, or on the Red Comet. Earned from jobs and races.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black semi-automatic pistol, worn grip",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Your first gun, a reward for the Delivery Van job. Shoots at enemies from range. Load it with Pistol Rounds.",
+    "ref": "pistol",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "short black submachine gun, long magazine, scratched metal",
+     "asset": "itm_ray_gun"
+    },
+    "desc": "Fires fast bursts for the harbor fights. Bought at Hollis Pawn. Load it with SMG Magazines.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "armor_vest",
+    "name": "Armor Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark gray bulletproof vest with canvas straps",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Permanent armor that takes less damage from every fight. Bought at Hollis Pawn for Cash.",
+    "ref": "armor_vest",
+    "n": 0
+   },
+   {
+    "id": "first_aid_kit",
+    "name": "First Aid Kit",
+    "kind": "heal",
+    "look": {
+     "tags": "small white box with a red cross, plastic handle",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores your health. Buy it at Hollis Pawn and use it after a hard chase or fight.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "syndicate_ledger",
+    "name": "Syndicate Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick black ledger book, brass corners, red ribbon",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Proof of the Brine Syndicate's deals.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tower_keycard",
+    "name": "Tower Keycard",
+    "kind": "key",
+    "look": {
+     "tags": "white plastic keycard with a gold stripe and a crane logo",
+     "asset": "itm_keycard"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pistol_ammo",
+    "name": "Pistol Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass pistol rounds",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Pistol Rounds. Refill your Pistol. Buy them at Hollis Pawn.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "smg_ammo",
+    "name": "SMG Magazine",
+    "kind": "ammo",
+    "look": {
+     "tags": "steel box magazine packed with brass rounds",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "SMG Magazine. Refills your Submachine Gun. Buy it at Hollis Pawn.",
+    "ref": "submachine_gun",
+    "n": 3
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "short steel pipe with end caps and a short fuse",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Throw it at a group of enemies to blow them apart. Bought at Hollis Pawn.",
+    "ref": "pipe_bomb",
+    "n": 0
+   },
+   {
+    "id": "smg_rounds",
+    "name": "Smg Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "smg rounds box",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Smg Rounds. Extra ammo for your Submachine Gun. Buy it at Hollis Pawn.",
+    "ref": "submachine_gun",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "armor_vest",
+    "name": "Armor Vest",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "tough_hide",
+    "name": "Tough Hide",
+    "desc": "Raises your maximum health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "safehouse_main",
+    "type": "safehouse",
+    "name": "Nico's Safehouse",
+    "look": {
+     "tags": "small brick garage flat, green door, cot and a lamp, rust orange glow",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "lantern_row",
+    "at": "nicos_safehouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "garage_vance",
+    "type": "garage",
+    "name": "Vance's Garage",
+    "look": {
+     "tags": "corrugated steel garage, red roll door, oil stains, tool racks, hanging work lamp",
+     "asset": "prop_garage_bay"
+    },
+    "region": "lantern_row",
+    "at": "vances_garage",
+    "item": "",
+    "flag": "",
+    "text": "Drive in to repair your car and clear the police stars for Cash.",
+    "hidden": false
+   },
+   {
+    "id": "storage_safehouse",
+    "type": "storage",
+    "name": "Stash Locker",
+    "look": {
+     "tags": "dented grey steel locker, padlock, stencilled number, brick wall backdrop",
+     "asset": "prop_storage_crate"
+    },
+    "region": "lantern_row",
+    "at": "nicos_safehouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sign_lantern",
+    "type": "sign",
+    "name": "Street Sign",
+    "look": {
+     "tags": "battered metal street sign, white text on blue, bent post, wet neon glow",
+     "asset": "obj_sign_tech"
+    },
+    "region": "lantern_row",
+    "at": "hollis_pawn",
+    "item": "",
+    "flag": "",
+    "text": "Hollis Pawn sells guns and vests. Vance's Garage clears police stars.",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_tower",
+    "type": "checkpoint",
+    "name": "Tower Landing",
+    "look": {
+     "tags": "steel stairwell landing, caged bulb, red emergency light, first aid box",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "crane_tower",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_ledger",
+    "type": "chest",
+    "name": "Ledger Safe",
+    "look": {
+     "tags": "black steel wall safe, brass dial, open door, papers inside",
+     "asset": "obj_chest_tech"
+    },
+    "region": "crane_tower",
+    "at": "cranes_office",
+    "item": "syndicate_ledger",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lantern_row",
+    "name": "Lantern Row",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "rosa_vance"
+     },
+     {
+      "beat": "landmark",
+      "ref": "vances_garage"
+     },
+     {
+      "beat": "shop",
+      "ref": "hollis"
+     },
+     {
+      "beat": "landmark",
+      "ref": "hollis_pawn"
+     },
+     {
+      "beat": "landmark",
+      "ref": "nicos_safehouse"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "vances_garage",
+      "name": "Vance's Garage",
+      "tags": "brick garage with a roll-up steel door, oil stains, red neon sign, parked vans",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "id": "hollis_pawn",
+      "name": "Hollis Pawn",
+      "tags": "narrow pawn shop, barred window, yellow sign, guns and guitars in the glass",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "id": "nicos_safehouse",
+      "name": "Nico's Safehouse",
+      "tags": "small flat above a laundromat, blue door, fire escape, warm window light",
+      "poi": "safehouse",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "crane_tower"
+     }
+    ],
+    "intro": "Lantern Row: Rosa Vance waits at her garage with a first job.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "crane_tower",
+    "name": "Crane Tower",
+    "biome": "factory",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cranes_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "silas_crane"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "tower_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "syndicate_gunman",
+      "weight": 2
+     },
+     {
+      "enemy": "rooftop_marksman",
+      "weight": 1
+     }
+    ],
+    "boss": "silas_crane",
+    "landmarks": [
+     {
+      "id": "cranes_office",
+      "name": "Crane's Office",
+      "tags": "top floor office, glass wall over the harbor, dark wood desk, searchlight"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_row"
+     }
+    ],
+    "intro": "Crane Tower: Silas Crane waits on the top floor."
+   }
+  ],
+  "start": "lantern_row",
+  "quests": [
+   {
+    "id": "wheels_of_your_own",
+    "title": "Defeat Silas Crane",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Rosa Vance",
+      "objective": {
+       "type": "talk",
+       "ref": "rosa_vance",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Silas Crane",
+      "objective": {
+       "type": "defeat",
+       "ref": "silas_crane",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "rosa_vance_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "rosa_vance",
+      "text": "Steal the Delivery Van and drive it to Vance's Garage in Lantern Row. You get a Pistol and a smaller debt, kid. Don't scratch it.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "rosa_vance",
+      "text": "You owe me for the car you wrecked. Do this right and we talk about bigger jobs. Hotwire the van, then lose any cops.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "cargo_ask",
+      "who": "rosa_vance",
+      "text": "You get Cash. Downtown is full of cops, kid.",
+      "emote": "neutral",
+      "next": "parcel_offer",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "courier_ask",
+      "who": "rosa_vance",
+      "text": "Wreck it and you get Cash. It's fast, so stay on its tail.",
+      "emote": "angry",
+      "next": "parcel_offer",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "benny_ask",
+      "who": "rosa_vance",
+      "text": "Find him and you get Cash.",
+      "emote": "neutral",
+      "next": "parcel_offer",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "depots_ask",
+      "who": "rosa_vance",
+      "text": "Blow the depots, then outrun the Brine Syndicate. You get Cash and the Tower Keycard.",
+      "emote": "angry",
+      "next": "parcel_offer",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger_wait",
+      "who": "rosa_vance",
+      "text": "Decide who gets the Syndicate Ledger. I'd rather you brought it to me, kid.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finale_ask",
+      "who": "rosa_vance",
+      "text": "Reach Crane's Office in the Crane Tower and take down Silas Crane. You get the harbor back and a big payout. Bring the Tower Keycard and a vest.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "parcel_offer",
+      "who": "rosa_vance",
+      "text": "Spare time? Drive to Hollis Pawn in Lantern Row with a parcel for me. It pays a little Cash. Easy money, kid.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_finale",
+      "who": "rosa_vance",
+      "text": "Silas Crane is done and the harbor is ours again. Your debt is paid, kid. Drive safe.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "hollis_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "hollis",
+      "text": "First Aid Kit heals you. Armor Vest makes you stronger for good. Pistol Rounds and SMG Magazine feed your guns. Pay in Cash, driver.",
+      "emote": "neutral",
+      "next": "second",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "second",
+      "who": "hollis",
+      "text": "Submachine Gun is a new weapon, and Smg Rounds are its ammo. Pipe Bomb is a new weapon too. I never ask where the Cash came from.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "hollis",
+      "text": "Still here, driver. First Aid Kit, Armor Vest, Pistol Rounds, Submachine Gun, Smg Rounds and Pipe Bomb are for sale. Keep the police away from my door.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "rust_scooter",
+    "name": "Rust Scooter",
+    "kind": "bike",
+    "look": {
+     "tags": "faded orange city scooter, dented side panel, cracked mirror"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "lantern_row"
+    ],
+    "price": 0
+   },
+   {
+    "id": "city_sedan",
+    "name": "City Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "dull grey four-door sedan, dusty hood, one dented door"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [
+     "lantern_row"
+    ],
+    "price": 2
+   },
+   {
+    "id": "red_comet",
+    "name": "Red Comet",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low red sports car, white racing stripe, loud exhaust"
+    },
+    "speed": 5,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 4
+   },
+   {
+    "id": "delivery_van",
+    "name": "Delivery Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "white box van, rusty bumper, faded green stripe"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "lantern_row"
+    ],
+    "price": 3
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "blue and white patrol car, roof light bar, steel push bar"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [
+     "lantern_row"
+    ],
+    "price": 0
+   },
+   {
+    "id": "courier_coupe",
+    "name": "Courier Coupe",
+    "kind": "fast_car",
+    "look": {
+     "tags": "black two-door coupe, tinted windows, gold trim line"
+    },
+    "speed": 4,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "navy speedboat, white deck, small cabin"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "calder_police",
+    "name": "Calder Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_officer",
+     "squad_gunner",
+     "riot_officer",
+     "rooftop_marksman"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_officer",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "squad_gunner",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "brine_syndicate",
+    "name": "Brine Syndicate",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "syndicate_gunman",
+     "rooftop_marksman",
+     "tower_guard"
+    ],
+    "vehicles": [
+     "courier_coupe",
+     "harbor_launch"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "hollow_kings"
+    ]
+   },
+   {
+    "id": "hollow_kings",
+    "name": "Hollow Kings",
+    "kind": "gang",
+    "color": "#8a3ad8",
+    "members": [
+     "hollow_kings_bruiser"
+    ],
+    "vehicles": [
+     "city_sedan"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "brine_syndicate"
+    ]
+   },
+   {
+    "id": "vance_crew",
+    "name": "Vance Crew",
+    "kind": "crew",
+    "color": "#3ad88a",
+    "members": [],
+    "vehicles": [
+     "delivery_van"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": []
+   }
+  ],
+  "peds": [
+   {
+    "id": "night_commuter",
+    "name": "Night Commuter",
+    "look": {
+     "tags": "grey raincoat, umbrella, briefcase"
+    },
+    "regions": []
+   },
+   {
+    "id": "neon_clubber",
+    "name": "Neon Clubber",
+    "look": {
+     "tags": "bright jacket, glowing sneakers, small bag"
+    },
+    "regions": [
+     "lantern_row"
+    ]
+   },
+   {
+    "id": "dock_worker",
+    "name": "Dock Worker",
+    "look": {
+     "tags": "orange vest, hard hat, heavy boots"
+    },
+    "regions": []
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "nicos_safehouse",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "calder_police",
+    "max": 4,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "rust_scooter",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "wheels_of_your_own",
+   "n": 0,
+   "text": "You defeated the Silas Crane. You won!"
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Silas Crane's men cornered you in the Crane Tower. Use cover, break line of sight from snipers, and heal with a First Aid Kit before the next fight."
+  },
+  "text": {
+   "goal": "Defeat the Silas Crane in the Crane Tower.",
+   "intro": [
+    "Defeat the Silas Crane in the Crane Tower.",
+    "Talk to Rosa Vance at Vance's Garage."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 105,
+  "generated": 0
+ },
+ "seconds": 132.9,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 8912,
+   "tokensOut": 886,
+   "cachedIn": 0,
+   "cacheWrite": 8842,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 37,
+   "stop": "end_turn",
+   "tokensIn": 30567,
+   "tokensOut": 3705,
+   "cachedIn": 0,
+   "cacheWrite": 30020,
+   "images": 0,
+   "usd": 0.2264
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 30460,
+   "tokensOut": 454,
+   "cachedIn": 0,
+   "cacheWrite": 27223,
+   "images": 0,
+   "usd": 0.1581
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.6,
+   "stop": "end_turn",
+   "tokensIn": 14511,
+   "tokensOut": 1151,
+   "cachedIn": 0,
+   "cacheWrite": 10692,
+   "images": 0,
+   "usd": 0.0459
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 14879,
+   "tokensOut": 975,
+   "cachedIn": 0,
+   "cacheWrite": 11806,
+   "images": 0,
+   "usd": 0.0908
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 33840,
+   "tokensOut": 1809,
+   "cachedIn": 0,
+   "cacheWrite": 29559,
+   "images": 0,
+   "usd": 0.1005
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 32578,
+   "tokensOut": 1740,
+   "cachedIn": 0,
+   "cacheWrite": 28298,
+   "images": 0,
+   "usd": 0.0967
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 32829,
+   "tokensOut": 1728,
+   "cachedIn": 0,
+   "cacheWrite": 28538,
+   "images": 0,
+   "usd": 0.0972
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.2,
+   "stop": "end_turn",
+   "tokensIn": 33202,
+   "tokensOut": 2054,
+   "cachedIn": 0,
+   "cacheWrite": 28884,
+   "images": 0,
+   "usd": 0.1014
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 20481,
+   "tokensOut": 1619,
+   "cachedIn": 0,
+   "cacheWrite": 14938,
+   "images": 0,
+   "usd": 0.0646
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.6,
+   "stop": "end_turn",
+   "tokensIn": 25652,
+   "tokensOut": 4516,
+   "cachedIn": 0,
+   "cacheWrite": 20101,
+   "images": 0,
+   "usd": 0.1065
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 15315,
+   "tokensOut": 1430,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0023
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 32589,
+   "tokensOut": 720,
+   "cachedIn": 0,
+   "cacheWrite": 24546,
+   "images": 0,
+   "usd": 0.0847
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.5,
+   "stop": "end_turn",
+   "tokensIn": 20336,
+   "tokensOut": 2045,
+   "cachedIn": 0,
+   "cacheWrite": 11537,
+   "images": 0,
+   "usd": 0.0033
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.2,
+   "stop": "end_turn",
+   "tokensIn": 23803,
+   "tokensOut": 3300,
+   "cachedIn": 0,
+   "cacheWrite": 15037,
+   "images": 0,
+   "usd": 0.0881
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.8,
+   "stop": "end_turn",
+   "tokensIn": 888,
+   "tokensOut": 186,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.9,
+   "stop": "end_turn",
+   "tokensIn": 32818,
+   "tokensOut": 4435,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0718
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.5,
+   "stop": "end_turn",
+   "tokensIn": 5973,
+   "tokensOut": 529,
+   "cachedIn": 0,
+   "cacheWrite": 825,
+   "images": 0,
+   "usd": 0.0009
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 51424,
+   "tokensOut": 5076,
+   "cachedIn": 0,
+   "cacheWrite": 21810,
+   "usd": 0.0083,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75906,
+   "tokensOut": 5134,
+   "cachedIn": 0,
+   "cacheWrite": 69049,
+   "usd": 0.4753,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 282303,
+   "tokensOut": 23072,
+   "cachedIn": 20101,
+   "cacheWrite": 200593,
+   "usd": 0.8574,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (12 full runs, seeds 88343/88343/88343/88343/88343, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 1.341,
+ "progress": [
+  {
+   "t": 3,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4814,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4815,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41793,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41795,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 47143,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 74033,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 74033,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 74033,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 94334,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 94334,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 96169,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 96390,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 117284,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 118559,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 119858,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 120771,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 121625,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 122471,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 123229,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 123317,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 132933,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 132933,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 132933,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

@@ -38,11 +38,15 @@ pnpm --filter @gen/pipeline gen "an open world crime city" --no-images --open --
 pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
 pnpm --filter @gen/pipeline skills                # regenerate src/skills/bundle.gen.ts after editing skills/*/SKILL.md
 pnpm --filter @gen/pipeline exec tsx scripts/text-dump.ts smoke-results/<run>   # every game's text as a readable file
+pnpm --filter @gen/pipeline exec tsx scripts/replay.ts smoke-results/<run> [--seeds 1,2] [--ladder]   # replay verification (or the code repair ladder) on stored specs, no model calls
 ```
 
 Stages, routing, environment variables, deadline, cost and measured numbers: [docs/PIPELINE.md](../../docs/PIPELINE.md).
 
 ## Gotchas
+
+- Repair (`src/stages/repair.ts`, `fixes.ts`) must end in a game the bot finished. Add a cheaper fix as a code rung or a ladder step (a pure `Fix`, spec to spec, with a test in `ladder.test.ts`), never by relaxing `verdict`. Steps that remove regions, bosses, people or items are fine only because `text/stale.ts` rewrites the text afterwards; keep it in the path.
+- Model repair replies are merged into sections by id (`mergeSection`); a reply that leaves entries out keeps them.
 
 - Without `ANTHROPIC_API_KEY`, every text stage runs on OpenAI stand-in models (the build workspace has no Anthropic key). The Claude path is exercised by the `pipeline-smoke` workflow.
 - The `gen` script sets `NODE_USE_ENV_PROXY=1`; other scripts that call providers need it set in this workspace.
@@ -51,4 +55,4 @@ Stages, routing, environment variables, deadline, cost and measured numbers: [do
 - `packages/pipeline/out/` is local output and is git-ignored.
 - Skills are bundled, not read at run time: after editing a `SKILL.md`, run `pnpm --filter @gen/pipeline skills` or `skills.test.ts` fails.
 - Player-facing text follows the skills in `skills/`; the text pass checks it and rewrites what fails. Do not add prompt guidance that asks for sparse, lyrical or mysterious prose.
-- Open worlds are generated only when the engine enables the `top_open` layout or `PIPELINE_OPEN_WORLD=1` is set; otherwise an open-world request becomes a regional top-view adventure. Open-world prompts and schemas are variants (`open = true`); every other game's prompts and schemas are byte-identical to before.
+- Open worlds are generated for an open-world request (the engine enables the `top_open` layout); `PIPELINE_OPEN_WORLD=0` switches them off, and an open-world request then becomes a regional top-view adventure. Open-world prompts and schemas are variants (`open = true`); every other game's prompts and schemas leave the open-world vocabulary out (`regionalAvailable` in `@gen/design`), so they are byte-identical to before open worlds, and compile drops open-world ids in those games like any other view mismatch.

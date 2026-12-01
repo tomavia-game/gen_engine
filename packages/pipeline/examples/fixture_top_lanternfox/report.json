@@ -2,6 +2,62 @@
  "ok": true,
  "issues": [
   {
+   "code": "text.no_verb",
+   "severity": "warn",
+   "path": "quests[0].title",
+   "message": "Quest title \"The Lantern Route\" is not an instruction.",
+   "hint": "Start with a verb and name what the quest is for, e.g. \"Relight the Great Beacon\"."
+  },
+  {
+   "code": "text.no_verb",
+   "severity": "warn",
+   "path": "quests[0].stages[3].text",
+   "message": "Stage line \"Find who the unaddressed letter is for\" does not name its target \"The Mill Cellars\".",
+   "hint": "Name \"The Mill Cellars\"."
+  },
+  {
+   "code": "text.no_verb",
+   "severity": "warn",
+   "path": "quests[0].stages[5].text",
+   "message": "Stage line \"Face what waits below\" does not start with a verb.",
+   "hint": "Start with a verb and name \"The Unread\" and the place \"The Mill Cellars\"."
+  },
+  {
+   "code": "text.quest_giver_vague",
+   "severity": "warn",
+   "path": "dialogues[0]",
+   "message": "Postmaster Ode gives the step \"Deliver Fen's letter\" but never says \"Fen's Bakery\".",
+   "hint": "In Postmaster Ode's first line, say the step plainly with these names: \"Letter for Fen\", \"Fen's Bakery\", \"Fen\"."
+  },
+  {
+   "code": "text.filler_line",
+   "severity": "warn",
+   "path": "dialogues[0].nodes[0].text",
+   "message": "\"Hm. Three letters tonight, Wren. One for Fen, one for old Sedge, and one... with no address at all.\" trails off or stammers.",
+   "hint": "Write it as full, plain sentences without ellipses or stammering."
+  },
+  {
+   "code": "text.filler_line",
+   "severity": "warn",
+   "path": "dialogues[2].nodes[0].text",
+   "message": "\"A courier. Out here. At night. ...Is that for me?\" trails off or stammers.",
+   "hint": "Write it as full, plain sentences without ellipses or stammering."
+  },
+  {
+   "code": "text.filler_line",
+   "severity": "warn",
+   "path": "dialogues[2].nodes[3].text",
+   "message": "\"...That's the first sensible thing anyone's said to me in years. Take the key anyway. Decide at the bottom.\" trails off or stammers.",
+   "hint": "Write it as full, plain sentences without ellipses or stammering."
+  },
+  {
+   "code": "text.filler_line",
+   "severity": "warn",
+   "path": "dialogues[3].nodes[1].text",
+   "message": "\"All the others I never sent... they gathered below. They are angry. Will you give it to me?\" trails off or stammers.",
+   "hint": "Write it as full, plain sentences without ellipses or stammering."
+  },
+  {
    "code": "verify.playtests_skipped",
    "severity": "info",
    "path": "",
@@ -37,5 +93,5 @@
    "note": "3 phases (need 3)"
   }
  ],
- "ms": 57.127423000000135
+ "ms": 151.63218400000005
 }

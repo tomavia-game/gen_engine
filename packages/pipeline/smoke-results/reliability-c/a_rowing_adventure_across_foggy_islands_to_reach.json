@@ -1,0 +1,2437 @@
+{
+ "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:58:57.861Z",
+ "intake": {
+  "ok": true,
+  "summary": "a rowing adventure across foggy islands to reach the last lighthouse",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "How do you want to fight?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance",
+      "hint": "Bows, spells or blasters: keep your distance and aim."
+     },
+     {
+      "id": "mixed",
+      "label": "A bit of both",
+      "hint": "A close-range main attack plus something to throw or shoot."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic",
+      "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic"
+   }
+  ],
+  "cost": {
+   "usd": 0,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Last Light Rowing",
+  "view": "side",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 2,
+  "dialogueNodes": 13,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 35.4,
+  "brief_extras": 4.6,
+  "encounters": 5.9,
+  "skeleton_fighters": 8.8,
+  "skeleton_people": 11.2,
+  "skeleton_regions": 11.7,
+  "skeleton_logic": 14.2,
+  "skeleton": 14.2,
+  "asset_match": 4,
+  "tables": 5.1,
+  "rules": 6.2,
+  "narrative": 11.9,
+  "comprehension": 2.9,
+  "verify_static": 0.5,
+  "repair_skeleton": 30.2,
+  "verify_full": 4
+ },
+ "pipelineSeconds": 84.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "first",
+   "fullRuns": 1,
+   "seeds": [],
+   "fixes": [],
+   "codes": [
+    "flag.unused",
+    "item.unobtainable"
+   ],
+   "runs": [
+    "first: 4s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[1].nodes[2].choices[0].do[0]",
+   "flag.unused dialogues[1].nodes[2].choices[1].do[0]",
+   "item.unobtainable items[8]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_clawback",
+    "pass": true,
+    "note": "2 phases (need 2)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_manual_5",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "10/10 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Clawback in Lighthouse Rock, then use the Lighthouse Lamp.",
+     "firstStep": "Talk to Keeper Wren on Harbor Isle.",
+     "where": "Harbor Dock",
+     "confusing": "The screens never say where Lighthouse Rock or the other two Beacons are, and Keeper Wren's instructions don't mention Clawback."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.4069,
+  "tokensIn": 236624,
+  "tokensOut": 21083,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed full verification first time (1 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Last Light Rowing",
+   "tagline": "Row between foggy islands, light the Beacons and defeat Clawback to relight the Lighthouse Lamp.",
+   "synopsis": "You are Rook, a young harbor rower who has never sailed past the fog. Leap, wall jump and swing your Oar through four islands, lighting each Beacon Torch so the sun breaks through. Earn dash and double jump, then defeat Clawback on Lighthouse Rock and use the Lighthouse Lamp.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Bright and heroic seafaring adventure; sun breaks through fog every time you",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Leap, wall jump and swing your Oar through foggy islands, then light the Beacon so sunshine pours back and your boat can sail on.",
+   "fantasy": "You are a brave young rower who clears the fog and relights the last Lighthouse with an oar in hand.",
+   "twist": "Every island starts drowned in fog, and lighting its Beacon Torch turns it bright and sunny and opens the dock.",
+   "checklist": [
+    {
+     "id": "c_has_ability_dash",
+     "text": "You earn dash from the Sail Charm and use it to reach Cliff Isle.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "You earn double jump from the Gull Feather to cross the Sunken Ruins.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has 4 islands to row between, ending on Lighthouse Rock.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_clawback",
+     "text": "Clawback is the final boss on Lighthouse Rock with 2 phases.",
+     "check": "boss_min_phases",
+     "ref": "clawback",
+     "n": 2
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You fight up close with the Oar, a melee swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_manual_5",
+     "text": "Each island starts in fog and lighting its Beacon Torch brings back the sun.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Old Bram runs a boat shop where you spend Shells.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "adventurous",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rook",
+   "look": {
+    "tags": "young sailor, red knit cap, yellow rain jacket, blue trousers, wooden oar held over shoulder",
+    "asset": "chr_pirate_captain"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump"
+   ],
+   "primary": "oar",
+   "secondary": "boat_hook",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "oar",
+    "name": "Oar",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "wide wooden rowing oar, pale timber shaft, flat blade, swung in a broad arc",
+     "asset": "wpn_mallet"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "boat_hook",
+    "name": "Boat Hook",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long wooden pole with a curved brass hook at the tip",
+     "asset": "wpn_pirate_cutlass"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "fog_crab",
+    "name": "Fog Crab",
+    "archetype": "walker",
+    "look": {
+     "tags": "small grey crab, round shell, stubby claws, pale misty sheen",
+     "asset": "enm_crab_soldier"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.4
+     },
+     {
+      "item": "sea_glass",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fog_gull",
+    "name": "Fog Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale grey-white seagull, wide wings, yellow beak, drifting in mist",
+     "asset": "enm_seagull"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "cliff_ram",
+    "name": "Cliff Ram",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky mountain ram, curled tan horns, thick grey wool, stamping hooves",
+     "asset": "enm_rime_boar"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spit_puffer",
+    "name": "Spit Puffer",
+    "archetype": "shooter",
+    "look": {
+     "tags": "round blue-green puffer fish, spiky fins, wide eyes, sits in a tide pool",
+     "asset": "enm_pufferfish"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.5
+     },
+     {
+      "item": "sea_glass",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shell_knight",
+    "name": "Shell Knight",
+    "archetype": "shielded",
+    "look": {
+     "tags": "hermit crab, huge spiral shell held as shield, orange legs, mossy stone dust",
+     "asset": "enm_crab_soldier"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.6
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "barnacle_brute",
+    "name": "Barnacle Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge hunched hulk covered in white barnacles, mossy green skin, heavy fists",
+     "asset": "enm_factory_mech"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.7
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.35
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "clawback",
+    "name": "Clawback",
+    "title": "Keeper of the Fog",
+    "look": {
+     "tags": "giant grey fog crab, huge barnacled claws, glowing pale eyes, mist trailing from its shell",
+     "scale": 2,
+     "asset": "bos_storm_roc"
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My shots spread like a fan. Run through the gaps, then swing your Oar!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "fog_crab"
+       }
+      ],
+      "bark": "I slam the rocks! Jump when I rise, and dash over the shockwave."
+     }
+    ],
+    "intro": "I am Clawback, Keeper of the Fog. Watch my claws: I swing wide, so jump or back away when I raise them.",
+    "defeat": "The fog lifts from Lighthouse Rock. Climb to the Lighthouse Lamp and light it!",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 1
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "keeper_wren",
+    "name": "Keeper Wren",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old woman, white braided hair, navy coat, brass spyglass, weathered smiling face, lantern in hand",
+     "asset": "npc_mermaid"
+    },
+    "bible": {
+     "personality": "Warm, brave and a little forgetful. She hides that she lost the Lighthouse Key herself.",
+     "voice": "Short, kind sentences. Gives the task first, then a small joke about her old age. Calls the player 'young Rook' or 'rower'.",
+     "wants": "To see the 3 Beacons and the Lighthouse Lamp lit again, and to make up for losing the Lighthouse Key."
+    },
+    "dialogue": "keeper_wren_talk",
+    "shop": [],
+    "region": "harbor_isle",
+    "at": "harbor_dock"
+   },
+   {
+    "id": "old_bram",
+    "name": "Old Bram",
+    "role": "shopkeeper and ferryman",
+    "look": {
+     "tags": "stocky bearded ferryman, green oilskin hat, patched grey sweater, rope belt, small wooden stall with crates",
+     "asset": "npc_baker"
+    },
+    "bible": {
+     "personality": "Grumpy on the outside, caring underneath. He once rowed into the fog and turned back.",
+     "voice": "Gruff and blunt, with short orders. Mentions prices plainly. Calls the player 'kid'.",
+     "wants": "5 Sea Glass for his collection, and to see someone row past the fog."
+    },
+    "dialogue": "old_bram_talk",
+    "shop": [
+     {
+      "item": "fish_pie",
+      "price": 10
+     },
+     {
+      "item": "iron_oarlock",
+      "price": 25
+     },
+     {
+      "item": "cork_vest",
+      "price": 25
+     }
+    ],
+    "region": "harbor_isle",
+    "at": "brams_boat_shop"
+   },
+   {
+    "id": "captain_marla",
+    "name": "Captain Marla",
+    "role": "warning giver",
+    "look": {
+     "tags": "stout woman captain, tricorn hat, torn red coat, eyepatch, brass buttons, sitting by a small campfire",
+     "asset": "npc_pirate"
+    },
+    "bible": {
+     "personality": "Tough and loyal. She is stranded and worried about her crew.",
+     "voice": "Clear, firm, like giving ship orders. Warns first, then encourages. Calls the player 'sailor'.",
+     "wants": "To keep her crew safe and see Clawback beaten."
+    },
+    "dialogue": "captain_marla_talk",
+    "shop": [],
+    "region": "sunken_ruins",
+    "at": "marlas_camp"
+   }
+  ],
+  "items": [
+   {
+    "id": "sail_charm",
+    "name": "Sail Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "small blue cloth charm shaped like a sail, gold thread, glowing softly",
+     "asset": "itm_glider_cape"
+    },
+    "desc": "Grants dash. Use it to reach Cliff Isle. Found on Harbor Isle.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "gull_feather",
+    "name": "Gull Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "large white gull feather with a grey tip, shimmering",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Grants double jump. Use it to cross the Sunken Ruins. Won from the Big Ram on Cliff Isle.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "lighthouse_key",
+    "name": "Lighthouse Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy brass key, ring shaped like a wave, green sea rust",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the Lighthouse Door on Lighthouse Rock. Won in the Sunken Ruins.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sea_glass",
+    "name": "Sea Glass",
+    "kind": "collectible",
+    "look": {
+     "tags": "small frosted teal sea glass shard, smooth edges, glinting",
+     "asset": "itm_marble"
+    },
+    "desc": "Bring 5 to Old Bram on Harbor Isle for a Heart Charm.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "shells",
+    "name": "Shells",
+    "kind": "currency",
+    "look": {
+     "tags": "small pink spiral seashell, shiny",
+     "asset": "itm_seashell_coin"
+    },
+    "desc": "Spend them at Old Bram's boat shop on Harbor Isle.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "fish_pie",
+    "name": "Fish Pie",
+    "kind": "heal",
+    "look": {
+     "tags": "golden round pie with a fish tail sticking out, steaming",
+     "asset": "itm_fish_skewer"
+    },
+    "desc": "Restores your health. Buy it from Old Bram.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "iron_oarlock",
+    "name": "Iron Oarlock",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark iron U-shaped oarlock, heavy, rivets",
+     "asset": "itm_iron_boots"
+    },
+    "desc": "Upgrade from Old Bram. Your Oar hits harder.",
+    "ref": "oarlock_damage",
+    "n": 0
+   },
+   {
+    "id": "cork_vest",
+    "name": "Cork Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "orange life vest made of cork blocks, white straps",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Upgrade from Old Bram. Gives you an extra heart.",
+    "ref": "vest_hp",
+    "n": 0
+   },
+   {
+    "id": "sea_glass_heart",
+    "name": "Heart Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red heart-shaped charm made of sea glass, glowing",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Heart Charm. Given by Old Bram for 5 Sea Glass. Adds one heart.",
+    "ref": "glass_heart",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "oarlock_damage",
+    "name": "Iron Oarlock",
+    "desc": "Your attacks hit harder.",
+    "stat": "damage",
+    "amount": 25,
+    "maxStacks": 1
+   },
+   {
+    "id": "vest_hp",
+    "name": "Cork Vest",
+    "desc": "You get 1 extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   },
+   {
+    "id": "glass_heart",
+    "name": "Glass Heart",
+    "desc": "Old Bram's reward: 1 extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "harbor_sign",
+    "type": "sign",
+    "name": "Harbor Sign",
+    "look": {
+     "tags": "wooden post sign with painted white arrow, weathered planks, rope trim",
+     "asset": "obj_sign_wood"
+    },
+    "region": "harbor_isle",
+    "at": "harbor_dock",
+    "item": "",
+    "flag": "",
+    "text": "East: Harbor Beacon. Light it to open the dock and sail on.",
+    "hidden": false
+   },
+   {
+    "id": "sail_charm_chest",
+    "type": "chest",
+    "name": "Sail Charm Chest",
+    "look": {
+     "tags": "small wooden sea chest, brass corners, blue sail cloth tied on top",
+     "asset": "obj_chest_wood"
+    },
+    "region": "harbor_isle",
+    "at": "",
+    "item": "sail_charm",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "harbor_beacon_torch",
+    "type": "torch",
+    "name": "Harbor Beacon",
+    "look": {
+     "tags": "tall stone brazier on a post, unlit, gold flame when lit, white stone base",
+     "asset": "obj_torch_wood"
+    },
+    "region": "harbor_isle",
+    "at": "harbor_beacon",
+    "item": "",
+    "flag": "harbor_beacon_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "harbor_dock_portal",
+    "type": "portal",
+    "name": "Harbor Dock Boat",
+    "look": {
+     "tags": "small wooden rowboat with two oars, tied to a pier, yellow lantern at bow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "harbor_isle",
+    "at": "harbor_dock",
+    "gate": {
+     "kind": "flag",
+     "ref": "harbor_beacon_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "cliff_isle",
+    "hidden": false
+   },
+   {
+    "id": "harbor_checkpoint",
+    "type": "checkpoint",
+    "name": "Harbor Lantern",
+    "look": {
+     "tags": "hanging yellow lantern on a driftwood pole, warm glow",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "harbor_isle",
+    "at": "brams_boat_shop",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_beacon_torch",
+    "type": "torch",
+    "name": "Cliff Beacon",
+    "look": {
+     "tags": "iron brazier on a rocky ledge, unlit, bright orange flame when lit, grey stone",
+     "asset": "obj_torch_wood"
+    },
+    "region": "cliff_isle",
+    "at": "cliff_beacon",
+    "item": "",
+    "flag": "cliff_beacon_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_dock_portal",
+    "type": "portal",
+    "name": "Cliff Dock Boat",
+    "look": {
+     "tags": "small wooden rowboat with two oars, moored under a cliff, yellow lantern at bow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "cliff_isle",
+    "at": "cliff_beacon",
+    "gate": {
+     "kind": "flag",
+     "ref": "cliff_beacon_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "sunken_ruins",
+    "hidden": false
+   },
+   {
+    "id": "ruins_beacon_torch",
+    "type": "torch",
+    "name": "Ruins Beacon",
+    "look": {
+     "tags": "mossy stone brazier among broken pillars, unlit, golden flame when lit",
+     "asset": "obj_torch_wood"
+    },
+    "region": "sunken_ruins",
+    "at": "ruins_beacon",
+    "item": "",
+    "flag": "ruins_beacon_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ruins_dock_portal",
+    "type": "portal",
+    "name": "Ruins Dock Boat",
+    "look": {
+     "tags": "small wooden rowboat with two oars, floating by flooded stone steps, yellow lantern",
+     "asset": "obj_portal_wood"
+    },
+    "region": "sunken_ruins",
+    "at": "ruins_beacon",
+    "gate": {
+     "kind": "flag",
+     "ref": "ruins_beacon_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "lighthouse_rock",
+    "hidden": false
+   },
+   {
+    "id": "lighthouse_door_obj",
+    "type": "door",
+    "name": "Lighthouse Door",
+    "look": {
+     "tags": "heavy arched oak door with iron bands, red and white striped tower wall",
+     "asset": "obj_door_wood"
+    },
+    "region": "lighthouse_rock",
+    "at": "lighthouse_door",
+    "gate": {
+     "kind": "key",
+     "ref": "lighthouse_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lighthouse_lamp_torch",
+    "type": "torch",
+    "name": "Lighthouse Lamp",
+    "look": {
+     "tags": "giant glass lantern with brass frame at tower top, unlit, brilliant white light when lit",
+     "asset": "obj_torch_wood"
+    },
+    "region": "lighthouse_rock",
+    "at": "lighthouse_lamp",
+    "item": "",
+    "flag": "lamp_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "harbor_isle",
+    "name": "Harbor Isle",
+    "biome": "beach",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "keeper_wren"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "old_bram"
+     },
+     {
+      "beat": "secret",
+      "ref": "sea_glass"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "sail_charm"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "landmark",
+      "ref": "harbor_beacon"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_crab",
+      "weight": 4
+     },
+     {
+      "enemy": "fog_gull",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "harbor_dock",
+      "name": "Harbor Dock",
+      "tags": "wooden pier with moored rowboat, rope coils, lanterns, pale fog over turquoise water"
+     },
+     {
+      "id": "brams_boat_shop",
+      "name": "Bram's Boat Shop",
+      "tags": "small blue shack on stilts, hanging oars, fish crates, striped awning"
+     },
+     {
+      "id": "harbor_beacon",
+      "name": "Harbor Beacon",
+      "tags": "stone brazier tower on a sandy rise, unlit iron torch, gold trim"
+     }
+    ],
+    "connections": [
+     {
+      "to": "cliff_isle",
+      "gate": {
+       "kind": "ability",
+       "ref": "dash",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Harbor Isle: Fog Crabs and Fog Gulls roam here. Find the Sail Charm."
+   },
+   {
+    "id": "cliff_isle",
+    "name": "Cliff Isle",
+    "biome": "mountain",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "autumn_rust",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "moving_platforms",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "sea_glass"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ram_ledge"
+     },
+     {
+      "beat": "treasure",
+      "ref": "gull_feather"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "landmark",
+      "ref": "cliff_beacon"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cliff_ram",
+      "weight": 3
+     },
+     {
+      "enemy": "spit_puffer",
+      "weight": 3
+     },
+     {
+      "enemy": "fog_gull",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ram_ledge",
+      "name": "Ram Ledge",
+      "tags": "wide rocky ledge with scattered horns and hoof marks, grey cliffs, wind-bent grass"
+     },
+     {
+      "id": "cliff_beacon",
+      "name": "Cliff Beacon",
+      "tags": "tall stone brazier at the cliff top, unlit iron torch, windswept banners"
+     }
+    ],
+    "connections": [
+     {
+      "to": "harbor_isle"
+     },
+     {
+      "to": "sunken_ruins",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Cliff Isle: Cliff Rams charge here. Beat the Big Ram for the Gull Feather."
+   },
+   {
+    "id": "sunken_ruins",
+    "name": "Sunken Ruins",
+    "biome": "ruins",
+    "layout": "side_linear",
+    "size": "L",
+    "difficulty": 6,
+    "palette": "ashen_ruin",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "captain_marla"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "sea_glass"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "lighthouse_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ruins_beacon"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "shell_knight",
+      "weight": 3
+     },
+     {
+      "enemy": "barnacle_brute",
+      "weight": 1.5
+     },
+     {
+      "enemy": "spit_puffer",
+      "weight": 2
+     },
+     {
+      "enemy": "fog_crab",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "marlas_camp",
+      "name": "Marla's Camp",
+      "tags": "tattered tent and small fire among flooded pillars, crates, ship lantern"
+     },
+     {
+      "id": "ruins_beacon",
+      "name": "Ruins Beacon",
+      "tags": "mossy stone brazier on broken pillars, unlit iron torch, shallow water around"
+     }
+    ],
+    "connections": [
+     {
+      "to": "cliff_isle"
+     },
+     {
+      "to": "lighthouse_rock"
+     }
+    ],
+    "intro": "Sunken Ruins: Shell Knights and Barnacle Brutes guard the Lighthouse Key."
+   },
+   {
+    "id": "lighthouse_rock",
+    "name": "Lighthouse Rock",
+    "biome": "sky_islands",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "sky_blue",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lighthouse_door"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "clawback"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lighthouse_lamp"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_crab",
+      "weight": 3
+     },
+     {
+      "enemy": "fog_gull",
+      "weight": 2
+     }
+    ],
+    "boss": "clawback",
+    "landmarks": [
+     {
+      "id": "lighthouse_door",
+      "name": "Lighthouse Door",
+      "tags": "heavy oak door with iron bands at the base of a white and red striped tower"
+     },
+     {
+      "id": "lighthouse_lamp",
+      "name": "Lighthouse Lamp",
+      "tags": "large brass lamp with glass lens at the tower top, unlit, gold fittings"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunken_ruins"
+     }
+    ],
+    "intro": "Lighthouse Rock: Clawback guards the Lighthouse Lamp."
+   }
+  ],
+  "start": "harbor_isle",
+  "quests": [
+   {
+    "id": "light_the_way",
+    "title": "Relight the Last Lighthouse",
+    "desc": "Fog covers the islands. Light every Beacon and the Lighthouse Lamp to clear it.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Keeper Wren on Harbor Isle",
+      "objective": {
+       "type": "talk",
+       "ref": "keeper_wren",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Harbor Beacon on Harbor Isle",
+      "objective": {
+       "type": "activate",
+       "ref": "harbor_beacon_torch",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Cliff Beacon on Cliff Isle",
+      "objective": {
+       "type": "activate",
+       "ref": "cliff_beacon_torch",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Ruins Beacon in the Sunken Ruins",
+      "objective": {
+       "type": "activate",
+       "ref": "ruins_beacon_torch",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Clawback on Lighthouse Rock",
+      "objective": {
+       "type": "defeat",
+       "ref": "clawback",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Lighthouse Lamp on Lighthouse Rock",
+      "objective": {
+       "type": "activate",
+       "ref": "lighthouse_lamp_torch",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Lighthouse shines and the fog is gone. Well rowed, Rook!"
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "sea_glass_hunt",
+    "title": "Collect 5 Sea Glass for Old Bram",
+    "desc": "Old Bram trades 5 Sea Glass for an extra heart.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find 5 Sea Glass on the islands",
+      "objective": {
+       "type": "collect",
+       "ref": "sea_glass",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     },
+     {
+      "text": "Bring 5 Sea Glass to Old Bram on Harbor Isle",
+      "objective": {
+       "type": "deliver",
+       "ref": "sea_glass",
+       "to": "old_bram",
+       "n": 5
+      },
+      "then": [
+       {
+        "do": "grant_upgrade",
+        "ref": "vest_hp",
+        "n": 1,
+        "at": "",
+        "text": "Old Bram gave you an extra heart."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Quest done: you have a new heart."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "keeper_wren_talk",
+    "starts": [
+     {
+      "node": "wren_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "light_the_way",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "wren_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "wren_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "wren_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wren_first",
+      "who": "keeper_wren",
+      "text": "Young Rook, use the Harbor Beacon on Harbor Isle. Light it to clear the fog and open the dock. Then light 2 more Beacons and the Lighthouse Lamp.",
+      "emote": "happy",
+      "next": "wren_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "wren_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "light_the_way",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "wren_two",
+      "who": "keeper_wren",
+      "text": "The Sail Charm is in the chest on Harbor Isle. It lets you dash to Cliff Isle. I am old, but I still remember that much!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_repeat",
+      "who": "keeper_wren",
+      "text": "Rower, light the Harbor Beacon on Harbor Isle first. Grab the Sail Charm from the chest, then dash to Cliff Isle.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_done",
+      "who": "keeper_wren",
+      "text": "The fog is gone and the Lighthouse shines. Well done, young Rook. My knees thank you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "old_bram_talk",
+    "starts": [
+     {
+      "node": "bram_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "bram_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "bram_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "bram_first",
+      "who": "old_bram",
+      "text": "Kid, I sell Fish Pie, Iron Oarlock and Cork Vest. Pie heals you. The Oarlock makes your Oar hit harder. The Vest gives you an extra heart. Pay in Shells.",
+      "emote": "neutral",
+      "next": "bram_sg",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "bram_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "bram_sg",
+      "who": "old_bram",
+      "text": "Bring me 5 Sea Glass and I give you a Heart Charm for an extra heart. Look around every island for it.",
+      "emote": "thinking",
+      "next": "bram_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bram_choice",
+      "who": "old_bram",
+      "text": "Want to pick an upgrade now? You can only take one: the Oarlock or the Vest.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take the Iron Oarlock (Oar does more damage)",
+        "next": "bram_oar",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_oarlock",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "oarlock_damage",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Take the Cork Vest (extra heart)",
+        "next": "bram_vest",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_cork_vest",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "vest_hp",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not now",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "bram_oar",
+      "who": "old_bram",
+      "text": "Iron Oarlock it is. Your Oar hits harder now. Go on, kid.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bram_vest",
+      "who": "old_bram",
+      "text": "Cork Vest it is. You have an extra heart now. Don't waste it, kid.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bram_repeat",
+      "who": "old_bram",
+      "text": "Kid, Fish Pie heals you. Iron Oarlock or Cork Vest, pick one. Bring 5 Sea Glass for an extra heart. Light the Harbor Beacon, then row on.",
+      "emote": "neutral",
+      "next": "bram_choice",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "captain_marla_talk",
+    "starts": [
+     {
+      "node": "marla_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "marla_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "marla_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "marla_first",
+      "who": "captain_marla",
+      "text": "Sailor, head on to Lighthouse Rock next. You need the Lighthouse Key to get through. Light the Ruins Beacon too.",
+      "emote": "neutral",
+      "next": "marla_warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "marla_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "marla_warn",
+      "who": "captain_marla",
+      "text": "Clawback slams the ground and calls Fog Crabs. Jump over the slam, then swing your Oar at the crabs. Keep my crew safe!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "marla_repeat",
+      "who": "captain_marla",
+      "text": "Sailor, find the Lighthouse Key, then go to Lighthouse Rock. Jump over Clawback's slam and clear the Fog Crabs.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "harbor_beacon_lit_rule",
+    "on": "flag_set",
+    "ref": "harbor_beacon_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "day",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "harbor_dock_portal",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Harbor Beacon lit. The dock is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "cliff_beacon_lit_rule",
+    "on": "flag_set",
+    "ref": "cliff_beacon_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "day",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "cliff_dock_portal",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Cliff Beacon lit. Take the dock to Sunken Ruins."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ruins_beacon_lit_rule",
+    "on": "flag_set",
+    "ref": "ruins_beacon_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "day",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "ruins_dock_portal",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Ruins Beacon lit. Row on to Lighthouse Rock."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "clawback_enrage_rule",
+    "on": "boss_phase",
+    "ref": "clawback",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Clawback is enraged. Dodge its slams and Fog Crabs."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lamp_lit_rule",
+    "on": "flag_set",
+    "ref": "lamp_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "day",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Lighthouse Lamp is lit. The fog is gone."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "shells",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "light_the_way",
+   "n": 0,
+   "text": "You defeated Clawback and used the Lighthouse Lamp. The fog lifts from every island and the sea is clear."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Clawback knocked you out. Watch for its slam and dash through the Fog Crabs it calls, then try again."
+  },
+  "text": {
+   "goal": "Defeat Clawback in Lighthouse Rock, then use the Lighthouse Lamp.",
+   "intro": [
+    "The Lighthouse Lamp is out. Defeat Clawback in Lighthouse Rock, then use the Lighthouse Lamp.",
+    "Start on Harbor Isle. Talk to Keeper Wren at the Harbor Dock.",
+    "Each Beacon you light clears the fog from its island."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 129,
+  "generated": 0
+ },
+ "seconds": 151.2,
+ "calls": [
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 66.7,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 35.4,
+   "stop": "end_turn",
+   "tokensIn": 18417,
+   "tokensOut": 3660,
+   "cachedIn": 15052,
+   "cacheWrite": 2983,
+   "images": 0,
+   "usd": 0.0927
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 18009,
+   "tokensOut": 486,
+   "cachedIn": 12313,
+   "cacheWrite": 2983,
+   "images": 0,
+   "usd": 0.0379
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 11444,
+   "tokensOut": 849,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0157
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.8,
+   "stop": "end_turn",
+   "tokensIn": 22140,
+   "tokensOut": 1356,
+   "cachedIn": 15648,
+   "cacheWrite": 2983,
+   "images": 0,
+   "usd": 0.0296
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 21080,
+   "tokensOut": 1537,
+   "cachedIn": 14578,
+   "cacheWrite": 2983,
+   "images": 0,
+   "usd": 0.0313
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 21406,
+   "tokensOut": 1954,
+   "cachedIn": 14877,
+   "cacheWrite": 2983,
+   "images": 0,
+   "usd": 0.0356
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.2,
+   "stop": "end_turn",
+   "tokensIn": 22626,
+   "tokensOut": 2452,
+   "cachedIn": 16111,
+   "cacheWrite": 2983,
+   "images": 0,
+   "usd": 0.0407
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 10289,
+   "tokensOut": 1002,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 14056,
+   "tokensOut": 980,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.2,
+   "stop": "end_turn",
+   "tokensIn": 20064,
+   "tokensOut": 1060,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0233
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.9,
+   "stop": "end_turn",
+   "tokensIn": 15059,
+   "tokensOut": 1972,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0322
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 924,
+   "tokensOut": 436,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.1,
+   "stop": "end_turn",
+   "tokensIn": 19220,
+   "tokensOut": 975,
+   "cachedIn": 12673,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0241
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.1,
+   "stop": "end_turn",
+   "tokensIn": 21890,
+   "tokensOut": 2364,
+   "cachedIn": 13966,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0409
+  }
+ ],
+ "byModel": {
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 25269,
+   "tokensOut": 2418,
+   "cachedIn": 8680,
+   "cacheWrite": 0,
+   "usd": 0.003,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36426,
+   "tokensOut": 4146,
+   "cachedIn": 27365,
+   "cacheWrite": 5966,
+   "usd": 0.1306,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 174929,
+   "tokensOut": 14519,
+   "cachedIn": 119828,
+   "cacheWrite": 11932,
+   "usd": 0.2734,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed full verification first time (1 full runs)"
+ ],
+ "usd": 0.4069,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 66722,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 66722,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 102083,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 102084,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 106676,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 116312,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 116312,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 116312,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 128244,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 128244,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 131153,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 131514,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 146730,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 150694,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 151211,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 151211,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 151211,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

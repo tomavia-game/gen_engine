@@ -1,0 +1,200 @@
+{
+ "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:44:34.352Z",
+ "intake": {
+  "ok": true,
+  "summary": "A tough precision platformer where a paper bird must escape a burning library by hopping through falling pages and tight gaps.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the burning library feel as you escape?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Urgent and fiery",
+      "hint": "Flames rise fast, and the music pounds while you race the fire."
+     },
+     {
+      "id": "mysterious",
+      "label": "Smoky and eerie",
+      "hint": "Slow smoke drifts through ruined halls, with quiet moments between dangers."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A gentle, sad mood as you fly toward the open sky."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "progression",
+    "text": "How should your paper bird get better over the escape?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "Find new flight moves",
+      "hint": "Pick up feathers or wind gusts that add a glide or extra hop."
+     },
+     {
+      "id": "collection",
+      "label": "Collect loose pages",
+      "hint": "Gather pages to unlock hidden shortcuts through the stages."
+     },
+     {
+      "id": "story",
+      "label": "Help trapped books",
+      "hint": "Free other paper creatures, and their help changes the route."
+     }
+    ],
+    "default": "abilities"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should frame the escape?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the escape",
+      "hint": "A line or two sets the scene, then straight into the flames."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few lines about why the bird must leave and where the exit is."
+     }
+    ],
+    "default": "light"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7595,
+   "tokensOut": 745,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "precision_platformer",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "precision_platformer",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "tough"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: The game designer ran out of time. Please try again.\n    at required (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:183:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:93:17)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:214:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:211:3)",
+ "seconds": 126.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 7595,
+   "tokensOut": 745,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 122,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7595,
+   "tokensOut": 745,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "usd": 0.0005,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0005,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4641,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4641,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 126642,
+   "stage": "brief",
+   "status": "failed",
+   "pct": 100,
+   "note": "Out of time"
+  }
+ ]
+}

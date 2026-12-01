@@ -1,0 +1,1880 @@
+{
+ "prompt": "a twin-stick shooter where a tiny robot defends a greenhouse from bugs",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T11:58:00.720Z",
+ "intake": {
+  "ok": true,
+  "summary": "A tiny robot aims and shoots while moving, holding off waves of bugs that try to break into a greenhouse.",
+  "questions": [
+   {
+    "id": "difficulty",
+    "text": "How tough should the bug swarms be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle buzzing",
+      "hint": "Slow bugs and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Fair fight",
+      "hint": "A balanced challenge most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Full swarm",
+      "hint": "Fast bugs in big numbers for practised aim."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "tone",
+    "text": "What should the greenhouse feel like while the bugs attack?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and leafy",
+      "hint": "Soft green colours and gentle music, with cheerful bugs that are easy to shrug off."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and buzzing",
+      "hint": "Dark glass, pounding music and bug swarms that test your aim."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and bouncy",
+      "hint": "Bold colours and wobbly bugs that make you smile when they fall."
+     }
+    ],
+    "default": "cozy"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     }
+    ],
+    "default": "level_ups"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7602,
+   "tokensOut": 632,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "twin_stick_shooter",
+  "view": "top",
+  "combat": "ranged",
+  "choice": {
+   "view": "top",
+   "genre": "twin_stick_shooter",
+   "combat": "ranged",
+   "structure": "arena",
+   "progression": "level_ups",
+   "narrative": "light",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Sprout Guard",
+  "view": "top",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 8,
+  "rules": 0,
+  "checklist": "8/9"
+ },
+ "timings": {
+  "brief": 27,
+  "brief_extras": 5.6,
+  "encounters": 5.7,
+  "skeleton_regions": 6.4,
+  "skeleton_fighters": 9,
+  "skeleton_logic": 11.4,
+  "skeleton_people": 11.9,
+  "skeleton": 11.9,
+  "asset_match": 4.1,
+  "rules": 5.5,
+  "narrative": 6.9,
+  "tables": 7.2,
+  "comprehension": 2.9,
+  "verify_static": 0,
+  "verify_full": 12.5
+ },
+ "pipelineSeconds": 61.7,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 17,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "simplify:seedling_rows: region seedling_rows: top_arena, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: 1 hidden objects shown",
+    "open: 3 gates opened",
+    "layouts: region seedling_rows: size M; region glass_dome: size M",
+    "softer: boss queen_weevil: toughness 2, attacks one tier softer, 3 phases",
+    "bare:seedling_rows: region seedling_rows: 1 beats cut",
+    "spine: spine only: seedling_rows -> glass_dome; main quest talk -> defeat"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.softlock",
+    "text.quest_giver_vague"
+   ],
+   "runs": [
+    "first: 1.1s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region seedling_rows at x 37.2, y 64.5 while working on \"save_the_greenhouse stage 2: Defend the Mo",
+    "seed+1: 0.8s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region seedling_rows at x 37.2, y 64.5 while working on \"save_the_greenhouse stage 2: Defend the Mo",
+    "simplify:seedling_rows: 0.6s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region seedling_rows at x 37.2, y 64.5 while working on \"save_the_greenhouse stage 2: Defend the Mo",
+    "seed+2: 0.6s, playtests softlock, fail: playtest.softlock Playtest (seed 24991) made no progress at region seedling_rows at x 37.2, y 64.5 while working on \"save_the_greenhouse stage 2: Defend the M",
+    "seed+3: 0.7s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region seedling_rows at x 37.2, y 64.4 while working on \"save_the_greenhouse stage 2: Defend the M",
+    "trim: 0.6s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region seedling_rows at x 37.2, y 64.4 while working on \"save_the_greenhouse stage 2: Defend the M",
+    "trim, seed 135857: 0.7s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region seedling_rows at x 37.2, y 64.5 while working on \"save_the_greenhouse stage 2: Defend the ",
+    "open: 0.6s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region seedling_rows at x 36.2, y 64.5 while working on \"save_the_greenhouse stage 2: Defend the M",
+    "open, seed 135857: 0.7s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region seedling_rows at x 36.2, y 64.5 while working on \"save_the_greenhouse stage 2: Defend the ",
+    "layouts: 0.6s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region seedling_rows at x 29.2, y 54.5 while working on \"save_the_greenhouse stage 2: Defend the M",
+    "layouts, seed 135857: 0.6s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region seedling_rows at x 29.2, y 54.5 while working on \"save_the_greenhouse stage 2: Defend the ",
+    "softer: 0.4s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region seedling_rows at x 29.2, y 54.5 while working on \"save_the_greenhouse stage 2: Defend the M",
+    "softer, seed 135857: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region seedling_rows at x 29.2, y 54.5 while working on \"save_the_greenhouse stage 2: Defend the ",
+    "bare: 0.4s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region seedling_rows at x 29.2, y 54.5 while working on \"save_the_greenhouse stage 2: Defend the M",
+    "bare, seed 135857: 0.4s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region seedling_rows at x 29.2, y 54.5 while working on \"save_the_greenhouse stage 2: Defend the ",
+    "spine: 0.8s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region seedling_rows (waves beat) at x 31.7, y 5.3 while working on \"save_the_greenhouse stage 2: ",
+    "spine, seed 135857: 2.3s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "1 hidden objects shown",
+    "3 gates opened",
+    "region seedling_rows: size M",
+    "region glass_dome: size M",
+    "boss queen_weevil: toughness 2, attacks one tier softer, 3 phases",
+    "region seedling_rows: 1 beats cut",
+    "spine only: seedling_rows -> glass_dome; main quest talk -> defeat"
+   ],
+   "authoredRegions": 2
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[1].nodes[2]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[4]",
+   "item.key_unused items[5]",
+   "checklist.fail brief.checklist[2]",
+   "text.quest_giver_vague dialogues[0]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_waves_1",
+    "pass": true,
+    "note": "2 region with wavess (need 1)"
+   },
+   {
+    "id": "c_has_objective_defend",
+    "pass": false,
+    "note": "0 defend objectives (need 1)"
+   },
+   {
+    "id": "c_has_upgrades_3",
+    "pass": true,
+    "note": "12 upgrade sources (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_swarm",
+    "pass": true,
+    "note": "1 swarm enemy (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_queen_weevil",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_weapon_kind_thrown_bomb",
+    "pass": true,
+    "note": "1 thrown_bomb weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "5/5 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: 1 hidden objects shown; 3 gates opened; region seedling_rows: size M; region glass_dome: size M; boss queen_weevil: toughness 2, attacks one tier softer, 3 phases; region seedling_rows: 1 beats cut; spine only: seedling_rows -> glass_dome; main quest talk -> defeat",
+  "text: 1 removed names (Glass Dome Door) rewritten out of 0 lines",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Queen Weevil in the Glass Dome to save the greenhouse",
+     "firstStep": "Talk to Grandma Fern in Seedling Rows",
+     "where": "Potting Bench",
+     "confusing": "The screens never say how to get from Seedling Rows to the Glass Dome, or how to reach Queen Weevil."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.2892,
+  "tokensIn": 188500,
+  "tokensOut": 14823,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Sprout Guard",
+   "tagline": "Blast swarms of greedy bugs with twin-stick aim to keep the Mother Bloom alive.",
+   "synopsis": "You are Bolt, a tiny copper watering robot defending the greenhouse. Aim and fire the Seed Shooter, dash away from danger, and grab Dew Drops to level up and pick power-ups. Survive the bug waves, then beat Queen Weevil in the Glass Dome.",
+   "seed": 135857,
+   "view": "top",
+   "render": "2d",
+   "tone": "Warm, leafy and cheerful, with a scrappy little robot who never backs down.",
+   "minutes": 12,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Strafe and blast bugs with twin-stick aim, grab Dew Drops to level up, and pick one of three power-ups.",
+   "fantasy": "You are Bolt, a tiny garden robot who single-handedly saves the greenhouse from a bug invasion.",
+   "twist": "Every wave you survive, the Mother Bloom grows and hands you a new gadget to fight with.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "Bolt aims and fires the Seed Shooter freely with twin-stick aim.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_waves_1",
+     "text": "Seedling Rows is an open arena with timed bug waves.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_defend",
+     "text": "Defend the Mother Bloom from bugs during the waves.",
+     "check": "has_objective",
+     "ref": "defend",
+     "n": 1
+    },
+    {
+     "id": "c_has_upgrades_3",
+     "text": "Level-ups offer a draft of power-up choices.",
+     "check": "has_upgrades",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_swarm",
+     "text": "Aphid Swarms flock at you in big groups.",
+     "check": "uses_archetype",
+     "ref": "swarm",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_queen_weevil",
+     "text": "Queen Weevil fights in three phases in the Glass Dome.",
+     "check": "boss_min_phases",
+     "ref": "queen_weevil",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_thrown_bomb",
+     "text": "The Mother Bloom gifts a Pollen Bomb as Bolt's second gun.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "serene",
+    "combat": "adventurous",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Bolt",
+   "look": {
+    "tags": "tiny round copper robot, green leaf antenna, watering-can body, seed blaster arm, warm brass and moss green",
+    "asset": "chr_robot_scout"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "seed_shooter",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "seed_shooter",
+    "name": "Seed Shooter",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small green seed pellets fired from a brass blaster arm",
+     "asset": "wpn_blaster"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pollen_bomb",
+    "name": "Pollen Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round yellow pollen ball puffing golden dust, lobbed in an arc",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 3,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "poison",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "sun_cannon",
+    "name": "Sun Cannon",
+    "kind": "ranged_charge",
+    "look": {
+     "tags": "glowing orange sunbeam orb from a brass sunflower-shaped cannon",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 5,
+    "speed": 2,
+    "range": 4,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 3,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "aphid_swarm",
+    "name": "Aphid Swarm",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny bright green aphids, round bodies, flocking in a cloud",
+     "asset": "enm_bee_soldier"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dew_drop",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "beetle",
+    "name": "Beetle",
+    "archetype": "chaser",
+    "look": {
+     "tags": "round shiny blue-black beetle, short legs, glossy shell",
+     "asset": "enm_acorn_beetle"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dew_drop",
+      "chance": 0.35
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.05
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "puff_mite",
+    "name": "Puff Mite",
+    "archetype": "exploder",
+    "look": {
+     "tags": "fluffy pale yellow mite, round puffball body, tiny red eyes",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dew_drop",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spitbug",
+    "name": "Spitbug",
+    "archetype": "shooter",
+    "look": {
+     "tags": "slim olive bug with a swollen orange sap sac, perched on leaves",
+     "asset": "enm_bramble_archer"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dew_drop",
+      "chance": 0.4
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snail_tank",
+    "name": "Snail Tank",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge brown snail, thick spiral shell with iron-like ridges, mossy back",
+     "asset": "enm_angry_stump"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "glass_dome_key",
+      "chance": 1
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.6
+     },
+     {
+      "item": "dew_drop",
+      "chance": 1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "hive_pod",
+    "name": "Hive Pod",
+    "archetype": "spawner",
+    "look": {
+     "tags": "papery grey hanging nest, round with dark holes, buzzing",
+     "asset": "enm_beehive_nest"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "aphid_swarm",
+    "drops": [
+     {
+      "item": "dew_drop",
+      "chance": 0.8
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "queen_weevil",
+    "name": "Queen Weevil",
+    "title": "Empress of the Leaf Pile",
+    "look": {
+     "tags": "giant brown weevil queen, long curved snout, leaf-green crown, glossy armored back",
+     "scale": 1.8,
+     "asset": "bos_alien_queen",
+     "hue": -10
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my wings. When I fire a fan of seeds, dash through the gaps."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "aphid_swarm"
+       }
+      ],
+      "bark": "Come, my Aphid Swarms! Blast them fast before they nibble you."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spiral",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "No more games! Move away from my beam when it glows."
+     }
+    ],
+    "intro": "I am Queen Weevil! The Mother Bloom is mine. Dodge my shots by dashing sideways!",
+    "defeat": "The Queen falls. The bugs run away and the greenhouse is safe. Well done, Bolt!",
+    "drops": [
+     {
+      "item": "honey_drop",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "grandma_fern",
+    "name": "Grandma Fern",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly gardener, round glasses, straw hat with daisies, moss green apron, muddy gloves, small watering can",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Warm, patient and stubborn. Loves her plants and secretly misses her late husband.",
+     "voice": "Slow, kind sentences. Gives the instruction first, then a gentle joke. Calls the player 'little sprout'.",
+     "wants": "Keep the Mother Bloom alive, because she grew it from her late husband's seed."
+    },
+    "dialogue": "grandma_fern_talk",
+    "shop": [],
+    "region": "seedling_rows",
+    "at": "potting_bench"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "comic relief",
+    "look": {
+     "tags": "small round red ladybug, black spots, big white eyes, tiny green scarf, hovering by a leaf",
+     "asset": "npc_farmer"
+    },
+    "bible": {
+     "personality": "Chatty, nervous and loyal. Knows every bug and is scared of Puff Mites.",
+     "voice": "Quick, short lines. Warns first, then jokes. Calls the player 'boss'.",
+     "wants": "Keep Bolt safe and stop the greedy bugs from eating the greenhouse."
+    },
+    "dialogue": "pip_talk",
+    "shop": [],
+    "region": "seedling_rows",
+    "at": "sprinkler_fountain"
+   }
+  ],
+  "items": [
+   {
+    "id": "dew_drop",
+    "name": "Dew Drop",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing blue water droplet, bright highlight, tiny sparkle",
+     "asset": "itm_soul_orb",
+     "hue": -160
+    },
+    "desc": "Dropped by bugs. Collect them to fill your level-up meter and pick a power-up.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "honey_drop",
+    "name": "Honey Drop",
+    "kind": "heal",
+    "look": {
+     "tags": "golden amber honey blob, glossy, small heart shaped drip",
+     "asset": "itm_honey_jar"
+    },
+    "desc": "Restores some health when you pick it up. Grab one from the Sprinkler Fountain.",
+    "ref": "",
+    "n": 25
+   },
+   {
+    "id": "pollen_bomb",
+    "name": "Pollen Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "round yellow pollen ball, fuzzy dust, green fuse stem",
+     "asset": "itm_magic_dust"
+    },
+    "desc": "Lobbed bomb for bug crowds. The Mother Bloom gives it to you at wave 3.",
+    "ref": "pollen_bomb",
+    "n": 0
+   },
+   {
+    "id": "pollen_magnet",
+    "name": "Pollen Magnet",
+    "kind": "ability",
+    "look": {
+     "tags": "small horseshoe magnet, golden pollen coating, green ribbon",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Pulls Dew Drops to you. The Mother Bloom gives it to you at wave 6.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "sun_cannon",
+    "name": "Sun Cannon",
+    "kind": "weapon",
+    "look": {
+     "tags": "brass cannon barrel, glowing orange sunflower muzzle, leaf handle",
+     "asset": "itm_golden_leaf"
+    },
+    "desc": "Charged shot that breaks big bugs. The Mother Bloom gives it to you at wave 9.",
+    "ref": "sun_cannon",
+    "n": 0
+   },
+   {
+    "id": "glass_dome_key",
+    "name": "Glass Dome Key",
+    "kind": "key",
+    "look": {
+     "tags": "brass key, leaf shaped handle, green glass bead, small chain",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the Glass Dome. Find it in Seedling Rows after the Snail Tank falls.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "thicker_seeds",
+    "name": "Thicker Seeds",
+    "desc": "Your shots hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 5
+   },
+   {
+    "id": "double_sprout",
+    "name": "Double Sprout",
+    "desc": "Fire 1 extra seed with each shot.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_thorns",
+    "name": "Sharp Thorns",
+    "desc": "Shots pass through 1 more bug.",
+    "stat": "pierce",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_trigger",
+    "name": "Quick Trigger",
+    "desc": "You shoot faster.",
+    "stat": "attack_speed",
+    "amount": 12,
+    "maxStacks": 5
+   },
+   {
+    "id": "pollen_blast",
+    "name": "Pollen Blast",
+    "desc": "Bombs and cannon blasts are bigger.",
+    "stat": "area",
+    "amount": 15,
+    "maxStacks": 4
+   },
+   {
+    "id": "spring_legs",
+    "name": "Spring Legs",
+    "desc": "You move faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 4
+   },
+   {
+    "id": "quick_roll",
+    "name": "Quick Roll",
+    "desc": "Your dash comes back sooner.",
+    "stat": "dash_cooldown",
+    "amount": 12,
+    "maxStacks": 4
+   },
+   {
+    "id": "copper_plating",
+    "name": "Copper Plating",
+    "desc": "You have more health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 4
+   },
+   {
+    "id": "leaf_shield",
+    "name": "Leaf Shield",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "sunny_regrowth",
+    "name": "Sunny Regrowth",
+    "desc": "You slowly heal over time.",
+    "stat": "regen",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "lucky_clover",
+    "name": "Lucky Clover",
+    "desc": "Bugs drop more Dew Drops and Honey Drops.",
+    "stat": "luck",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "sweet_dew",
+    "name": "Sweet Dew",
+    "desc": "You gain more Dew from bugs.",
+    "stat": "xp_gain",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "mother_bloom_pylon",
+    "type": "pylon",
+    "name": "Mother Bloom",
+    "look": {
+     "tags": "giant glowing pink blossom on a green stem in a clay pot, golden pollen sparkles",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "seedling_rows",
+    "at": "mother_bloom",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "potting_bench_sign",
+    "type": "sign",
+    "name": "Potting Bench Sign",
+    "look": {
+     "tags": "small wooden sign on a stake, chalk letters, moss green trim",
+     "asset": "obj_sign_wood"
+    },
+    "region": "seedling_rows",
+    "at": "potting_bench",
+    "item": "",
+    "flag": "",
+    "text": "Protect the Mother Bloom. Defeat the Snail Tank to get the Glass Dome Key.",
+    "hidden": false
+   },
+   {
+    "id": "fountain_honey",
+    "type": "pickup",
+    "name": "Honey Drop",
+    "look": {
+     "tags": "golden honey droplet, glossy amber, small leaf cap",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "seedling_rows",
+    "at": "sprinkler_fountain",
+    "item": "honey_drop",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "seedling_checkpoint",
+    "type": "checkpoint",
+    "name": "Potting Bench Rest",
+    "look": {
+     "tags": "wooden potting bench with small lantern and tiny seed packets",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "seedling_rows",
+    "at": "potting_bench",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "key_reward",
+    "type": "pickup",
+    "name": "Glass Dome Key",
+    "look": {
+     "tags": "brass key with leaf-shaped handle, glowing green, slimy snail trail",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "seedling_rows",
+    "at": "mother_bloom",
+    "item": "glass_dome_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "dome_portal",
+    "type": "portal",
+    "name": "Glass Dome Path",
+    "look": {
+     "tags": "round glowing green archway of leaves behind the glass door",
+     "asset": "obj_portal_wood"
+    },
+    "region": "seedling_rows",
+    "at": "sprinkler_fountain",
+    "item": "",
+    "flag": "",
+    "text": "glass_dome",
+    "hidden": false
+   },
+   {
+    "id": "warm_lamp_camp",
+    "type": "campfire",
+    "name": "Warm Lamp",
+    "look": {
+     "tags": "brass hanging lamp with warm yellow glow, ferns around base",
+     "asset": "obj_campfire_wood"
+    },
+    "region": "glass_dome",
+    "at": "warm_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "nest_checkpoint",
+    "type": "checkpoint",
+    "name": "Nest Edge Checkpoint",
+    "look": {
+     "tags": "mossy stone slab with glowing green lantern",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "glass_dome",
+    "at": "warm_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "seedling_rows",
+    "name": "Seedling Rows",
+    "biome": "farm",
+    "layout": "top_arena",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "grandma_fern"
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mother_bloom"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "pollen_bomb"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "glass_dome_key"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "aphid_swarm",
+      "weight": 3
+     },
+     {
+      "enemy": "beetle",
+      "weight": 3
+     },
+     {
+      "enemy": "puff_mite",
+      "weight": 2
+     },
+     {
+      "enemy": "spitbug",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "mother_bloom",
+      "name": "Mother Bloom",
+      "tags": "giant glowing pink flower bud in a clay pot, green vines, soft golden light"
+     },
+     {
+      "id": "potting_bench",
+      "name": "Potting Bench",
+      "tags": "wooden workbench with clay pots, small trowels, seed packets, watering cans"
+     },
+     {
+      "id": "sprinkler_fountain",
+      "name": "Sprinkler Fountain",
+      "tags": "round stone basin with brass sprinkler heads, sparkling water, mossy rim"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_dome"
+     }
+    ],
+    "waves": {
+     "count": 9,
+     "seconds": 40
+    },
+    "intro": "Seedling Rows: Beetles and Puff Mites attack the Mother Bloom."
+   },
+   {
+    "id": "glass_dome",
+    "name": "Glass Dome",
+    "biome": "jungle",
+    "layout": "top_arena",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "jungle_canopy",
+    "lighting": "day",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "warm_lamp"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "queens_nest"
+     },
+     {
+      "beat": "boss",
+      "ref": "queen_weevil"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "hive_pod",
+      "weight": 1
+     },
+     {
+      "enemy": "beetle",
+      "weight": 2.5
+     },
+     {
+      "enemy": "spitbug",
+      "weight": 2
+     },
+     {
+      "enemy": "puff_mite",
+      "weight": 2
+     },
+     {
+      "enemy": "snail_tank",
+      "weight": 1
+     }
+    ],
+    "boss": "queen_weevil",
+    "landmarks": [
+     {
+      "id": "warm_lamp",
+      "name": "Warm Lamp",
+      "tags": "tall brass lamp with amber glow, vines wrapped around the pole, mossy base"
+     },
+     {
+      "id": "queens_nest",
+      "name": "Queen's Nest",
+      "tags": "huge papery brown nest of chewed leaves under a curved glass roof"
+     }
+    ],
+    "connections": [
+     {
+      "to": "seedling_rows"
+     }
+    ],
+    "waves": {
+     "count": 7,
+     "seconds": 30
+    },
+    "intro": "Glass Dome: Queen Weevil and her Hive Pods wait here."
+   }
+  ],
+  "start": "seedling_rows",
+  "quests": [
+   {
+    "id": "save_the_greenhouse",
+    "title": "Defeat Queen Weevil",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Grandma Fern",
+      "objective": {
+       "type": "talk",
+       "ref": "grandma_fern",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Queen Weevil",
+      "objective": {
+       "type": "defeat",
+       "ref": "queen_weevil",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The bugs are gone and the Mother Bloom is safe."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "grandma_fern_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "grandma_fern",
+      "text": "Defeat Queen Weevil in the Glass Dome. Defend the Mother Bloom in Seedling Rows, little sprout. Blast every bug that comes near it. She is my husband's seed, so guard her well.",
+      "emote": "worried",
+      "next": "p1",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "p1",
+      "who": "player",
+      "text": "I will guard her. Bring on the bugs!",
+      "emote": "happy",
+      "next": "tip",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tip",
+      "who": "grandma_fern",
+      "text": "Grab Dew Drops to level up. Every few waves, the Mother Bloom gives you a new gadget. She likes a brave sprout.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "grandma_fern",
+      "text": "Keep defending the Mother Bloom in Seedling Rows, little sprout. Beat the waves and she will grow stronger.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "grandma_fern",
+      "text": "Thank you, little sprout. The greenhouse is safe now. My husband would be proud of you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Head on to the Glass Dome next, boss. You need the Glass Dome Key to get through. The Snail Tank drops it.",
+      "emote": "worried",
+      "next": "warn",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "warn",
+      "who": "pip",
+      "text": "Also, Puff Mites pop when they get close. Back away and shoot them from far off. I hate those fluffy things!",
+      "emote": "surprised",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "pip",
+      "text": "Remember, boss: beat the Snail Tank to get the Glass Dome Key, then go to the Glass Dome. Keep away from Puff Mites!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "dew_drop",
+   "xp": true,
+   "draft": [
+    "thicker_seeds",
+    "double_sprout",
+    "sharp_thorns",
+    "quick_trigger",
+    "pollen_blast",
+    "spring_legs",
+    "quick_roll",
+    "copper_plating",
+    "leaf_shield",
+    "sunny_regrowth",
+    "lucky_clover",
+    "sweet_dew"
+   ]
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_greenhouse",
+   "n": 0,
+   "text": "You defeated Queen Weevil in the Glass Dome. The Mother Bloom is safe and the greenhouse blooms again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Queen Weevil overwhelmed you. Keep your distance from Puff Mites and pick up Honey Drops to heal."
+  },
+  "text": {
+   "goal": "Defeat Queen Weevil in the Glass Dome to save the greenhouse.",
+   "intro": [
+    "Defeat Queen Weevil in the Glass Dome to save the greenhouse.",
+    "Start in Seedling Rows. Talk to Grandma Fern at the Potting Bench.",
+    "Bugs are coming for the Mother Bloom, and it keeps the greenhouse alive."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 74,
+  "generated": 0
+ },
+ "seconds": 64.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.1,
+   "stop": "end_turn",
+   "tokensIn": 7602,
+   "tokensOut": 632,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 27,
+   "stop": "end_turn",
+   "tokensIn": 18375,
+   "tokensOut": 2798,
+   "cachedIn": 14879,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.076
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 17678,
+   "tokensOut": 493,
+   "cachedIn": 12194,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0373
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 10919,
+   "tokensOut": 769,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0138
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.4,
+   "stop": "end_turn",
+   "tokensIn": 20872,
+   "tokensOut": 911,
+   "cachedIn": 14751,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0244
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9,
+   "stop": "end_turn",
+   "tokensIn": 21587,
+   "tokensOut": 1492,
+   "cachedIn": 15503,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0302
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 22064,
+   "tokensOut": 1876,
+   "cachedIn": 15957,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0341
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.9,
+   "stop": "end_turn",
+   "tokensIn": 20550,
+   "tokensOut": 1717,
+   "cachedIn": 14456,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0323
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 10095,
+   "tokensOut": 1030,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 18796,
+   "tokensOut": 805,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0185
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 13826,
+   "tokensOut": 958,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0196
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.2,
+   "stop": "end_turn",
+   "tokensIn": 12829,
+   "tokensOut": 1545,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 909,
+   "tokensOut": 429,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 31435,
+   "tokensOut": 3636,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0035,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36053,
+   "tokensOut": 3291,
+   "cachedIn": 27073,
+   "cacheWrite": 6116,
+   "usd": 0.1133,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 128614,
+   "tokensOut": 8528,
+   "cachedIn": 92520,
+   "cacheWrite": 12232,
+   "usd": 0.1729,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 0.2896,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3140,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3140,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 30108,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 30109,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 35666,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 42004,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 42004,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 42004,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 49256,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 49256,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 52219,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 52229,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 53330,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 54103,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 54702,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 55346,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 56059,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 57387,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 58770,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 60041,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 60864,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 61726,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 64782,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 64835,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 64835,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 64835,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

@@ -564,6 +564,10 @@ export const secret: Chunk = (c) => {
     for (let i = 0; i < mw; i++) heights.push(Math.min(h, r * (i + 1), r * (mw - i)));
     for (let i = 0; i < mw; i++) L.kit.column(L.x++, y - heights[i]!);
     const ent = heights[0]! >= 2 ? 0 : 1;
+    // When the face is the mound's first step, smashing it would leave a climb
+    // of h (beyond the envelope when h > r): a one-way ledge in front keeps a
+    // step of r up onto the mound either way.
+    if (ent === 0 && h > r) L.kit.platform(mx - 2, y - r, 2);
     for (let yy = y - 2; yy < y; yy++) L.b.set(mx + ent, yy, Tile.Breakable);
     for (let x = mx + ent + 1; x < mx + ent + 5; x++) for (let yy = y - 2; yy < y; yy++) L.b.set(x, yy, Tile.Empty);
     const px = mx + ent + 3.5;

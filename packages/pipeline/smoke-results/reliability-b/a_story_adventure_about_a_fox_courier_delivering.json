@@ -1,0 +1,2437 @@
+{
+ "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:36:14.662Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier crosses a haunted marsh to deliver the last letters, making choices that shape the ending.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "Should the marsh feel calm and eerie, or truly frightening?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Quiet and mysterious",
+      "hint": "Fog, old ruins and secrets to uncover, with a gentle mood."
+     },
+     {
+      "id": "spooky",
+      "label": "Creepy and spooky",
+      "hint": "Lanterns in the dark and things that go bump in the night."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet journey with a bright, hopeful ending."
+     }
+    ],
+    "default": "mysterious"
+   },
+   {
+    "id": "length",
+    "text": "How long should one trip across the marsh take?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "Quick coffee break",
+      "hint": "About five to eight minutes of delivering."
+     },
+     {
+      "id": "standard",
+      "label": "Evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Long deep trek",
+      "hint": "Twenty to thirty minutes with more letters and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7600,
+   "tokensOut": 785,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Last Post at Hushfen",
+  "view": "top",
+  "regions": 4,
+  "enemies": 5,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 1,
+  "dialogueNodes": 16,
+  "rules": 5,
+  "checklist": "8/9"
+ },
+ "timings": {
+  "brief": 32.4,
+  "brief_extras": 5.4,
+  "encounters": 6.9,
+  "skeleton_fighters": 8.4,
+  "skeleton_people": 10.6,
+  "skeleton_regions": 11.4,
+  "skeleton_logic": 15.2,
+  "skeleton": 15.2,
+  "asset_match": 3.9,
+  "tables": 4.6,
+  "rules": 4.6,
+  "narrative": 11.4,
+  "comprehension": 3,
+  "verify_static": 0.2,
+  "repair_narrative": 17.6,
+  "verify_full": 22.8,
+  "repair_skeleton": 108.9
+ },
+ "pipelineSeconds": 157.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 6,
+   "seeds": [
+    9153,
+    24991,
+    48748
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:stillwater_bell,old_chapel: region old_chapel: top_dungeon, 0 optional beats dropped, soft gates opened; region stillwater_bell: top_dungeon, 2 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: moss_letter, wick_buns; 1 optional beats cut; 1 hidden objects shown"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "checklist.fail",
+    "flag.never_set",
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "playtest.softlock",
+    "playtest.timeout",
+    "progress.teach_order",
+    "rule.never_fires"
+   ],
+   "runs": [
+    "first: 5.8s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region stillwater_bell (landmark beat) at x 25.2, y 21.5 while working on \"last_post stage 6: Ring  | inject.gate_leaks The ability gate (swim) door old_chapel_door_o1 in old_chapel let the player through without swim. | inject.quest_stage From the situation where it begins, stage 6 of last_post (\"Ring the Stillwater Bell at the Drowned Bell Tower\") did not complete: time; the ",
+    "seed+1+counts: 3.6s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region stillwater_bell (hazards beat) at x 34.0, y 49.1, while working on: last | inject.gate_leaks The ability gate (swim) door old_chapel_door_o1 in old_chapel let the player through without swim. | inject.quest_stage From the situation where it begins, stage 5 of last_post (\"Defeat Aldous at the Drowned Bell Tower\") did not complete: time; the player ende",
+    "simplify:stillwater_bell,old_chapel: 2.9s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region stillwater_bell (hazards beat) at x 29.6, y 48.4, while working on: last | inject.quest_stage From the situation where it begins, stage 5 of last_post (\"Defeat Aldous at the Drowned Bell Tower\") did not complete: time; the player ende",
+    "seed+2: 2.7s, playtests timeout, fail: playtest.timeout Playtest (seed 24991) ran out of time after 1260s of play, at region old_chapel (teach beat) at x 38.3, y 35.2, while working on: last_post  | inject.quest_stage From the situation where it begins, stage 4 of last_post (\"Find the Letter for Aldous in the Old Chapel\") did not complete: time; the player",
+    "seed+3: 2.7s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region stillwater_bell (landmark beat) at x 60.2, y 6.5 while working on \"last_post stage 6: Ring  | inject.quest_stage From the situation where it begins, stage 6 of last_post (\"Ring the Stillwater Bell at the Drowned Bell Tower\") did not complete: time; the ",
+    "trim: 5.2s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim"
+   ],
+   "cut": [
+    "side quests cut: moss_letter, wick_buns",
+    "1 optional beats cut",
+    "1 hidden objects shown"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.never_set rules[4].if[0]",
+   "flag.unused dialogues[3].nodes[3].choices[0].do[0]",
+   "flag.unused dialogues[3].nodes[3].choices[1].do[0]",
+   "flag.unused objects[5].flag",
+   "flag.unused objects[11].flag",
+   "rule.never_fires rules[4]",
+   "progress.teach_order regions[2].beats[3]",
+   "checklist.fail brief.checklist[5]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_aldous",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "4 NPCs (need 4)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": false,
+    "note": "0 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "5 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "9/9 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: moss_letter, wick_buns; 1 optional beats cut; 1 hidden objects shown",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Aldous in Stillwater Bell, then use the Stillwater Bell at the Drowned Bell Tower.",
+     "firstStep": "Talk to Postmistress Tansy in Willowby.",
+     "where": "Willowby Post Office",
+     "confusing": "Stillwater Bell is named both as a place where you defeat Aldous and as an object you use at the Drowned Bell Tower, and the screens don't explain how those connect. The quest log's steps (talk to Tansy, reach the Ferry Dock) also don't mention Aldous or the bell."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.7656,
+  "tokensIn": 217297,
+  "tokensOut": 20103,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (6 full runs, seeds 9153/24991/48748, ladder trim)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Last Post at Hushfen",
+   "tagline": "Carry the last letters across a foggy marsh and hand them to the ghosts who wait.",
+   "synopsis": "You are Juniper, a fox courier on her final route before the Willowby Post Office closes. Carry letters through the fog of Hushfen Marsh, light your Ghost Lantern to find the ghosts waiting for them, and deliver each one.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Quiet, lonely and mysterious, with a warm, hopeful heart under the fog.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Explore the fog for letters and coins, fend off marsh creatures, then light your lantern to find each ghost recipient and deliver.",
+   "fantasy": "You are Juniper, a brave fox courier who finishes the deliveries nobody else dares to make.",
+   "twist": "Most letters are for ghosts, and ghosts only appear in the light of your Ghost Lantern.",
+   "checklist": [
+    {
+     "id": "c_has_ability_light",
+     "text": "The player earns the Ghost Lantern, which grants light to reveal ghosts.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Juniper delivers the 5 Last Letters, counted as collectibles.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The marsh is one connected world of at least 4 regions.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_aldous",
+     "text": "Aldous, Warden of Unsent Mail, is the final boss with 3 phases.",
+     "check": "boss_min_phases",
+     "ref": "aldous",
+     "n": 3
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least 4 characters, including ghost recipients, give asks and warnings.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "A deliver objective carries letters to the ghosts who wait for them.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "You choose to read the Letter for Aldous or keep it, changing the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "melancholy",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Juniper",
+   "look": {
+    "tags": "slim red fox, blue courier cap, patched satchel of letters, hazel staff, warm amber lantern at hip",
+    "asset": "chr_fox_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "hazel_staff",
+   "secondary": "stamp_sling",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "hazel_staff",
+    "name": "Hazel Staff",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long hazel wood walking staff with a green ribbon, pale wood swing arc",
+     "asset": "wpn_oak_staff"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "stamp_sling",
+    "name": "Stamp Sling",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small leather sling firing square paper stamps, red and cream, with a tiny glow",
+     "asset": "wpn_crossbow"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bog_hopper",
+    "name": "Bog Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "round muddy olive toad, yellow eyes, wet brown spots, splashing mud",
+     "asset": "enm_poison_toad",
+     "hue": -25
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.4
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "reed_lurker",
+    "name": "Reed Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "thin green-brown reed creature, tangled reed fur, pale slit eyes, long claws",
+     "asset": "enm_vine_lurker"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "wisp",
+    "name": "Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small floating pale blue flame orb, wispy tail, faint glow",
+     "asset": "enm_ghost_flicker"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "electric",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "candle_wraith",
+    "name": "Candle Wraith",
+    "archetype": "shooter",
+    "look": {
+     "tags": "hooded grey ghost, melting candle on its head, dripping wax, orange flame",
+     "asset": "enm_necro_acolyte"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fog_nest",
+    "name": "Fog Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "swirling grey mist knot, tangled fog ropes, glowing blue core",
+     "asset": "enm_bone_pile"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "wisp",
+    "drops": [
+     {
+      "item": "honey_bun",
+      "chance": 0.5
+     },
+     {
+      "item": "moth_coin",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "aldous",
+    "name": "Aldous",
+    "title": "Warden of Unsent Mail",
+    "look": {
+     "tags": "tall ghostly postmaster, pale teal glow, torn coat, tall cap, cloak of floating letters",
+     "scale": 1.6,
+     "asset": "bos_witch_queen",
+     "hue": 60
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": "wisp"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My letters fly in a fan. Dash through the gaps, or step to the side."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Marked spots on the ground mean letters are about to fall. Move off them."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "Read my wife's letter to me, or fight on. A wall of paper comes. Find the gap and slip through."
+     }
+    ],
+    "intro": "I am Aldous, Warden of Unsent Mail. Every letter stays with me. Dash sideways to dodge my shots, Juniper.",
+    "defeat": "The fog is thinning. The Stillwater Bell is free to ring. Ring it to finish your route.",
+    "drops": [
+     {
+      "item": "heart_locket",
+      "chance": 1
+     },
+     {
+      "item": "moth_coin",
+      "chance": 0.8
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "postmistress_tansy",
+    "name": "Postmistress Tansy",
+    "role": "mentor",
+    "look": {
+     "tags": "stout grey badger, round spectacles, green postal apron, brass bell at belt",
+     "asset": "npc_baker"
+    },
+    "bible": {
+     "personality": "Kind, tired and proud of the post office. Hides an old sorrow about a letter she never sent.",
+     "voice": "Warm, short sentences. Calls the player 'dear Juniper'. Says the ask first, then a gentle remark.",
+     "wants": "To see the last 5 letters delivered before the Willowby post office closes."
+    },
+    "dialogue": "tansy_talk",
+    "shop": [],
+    "region": "willowby",
+    "at": "willowby_post_office"
+   },
+   {
+    "id": "wick",
+    "name": "Wick",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small round moth, dusty cream wings, tiny patched scarf, lantern on a pole",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Chatty and nervous. Afraid of the fog but loves a good deal.",
+     "voice": "Fast, cheerful talker. Calls the player 'courier'. Names the price right away.",
+     "wants": "Enough Moth Coins to move his stall out of the fog."
+    },
+    "dialogue": "wick_talk",
+    "shop": [
+     {
+      "item": "honey_bun",
+      "price": 3
+     },
+     {
+      "item": "stamp_sling_pickup",
+      "price": 8
+     }
+    ],
+    "region": "willowby",
+    "at": "wicks_stall"
+   },
+   {
+    "id": "ferrier_moss",
+    "name": "Ferrier Moss",
+    "role": "quest giver",
+    "look": {
+     "tags": "tall grey heron, long beak, moss-green cloak, wooden ferry pole",
+     "asset": "npc_frog_sage"
+    },
+    "bible": {
+     "personality": "Slow, careful and dry-humoured. Misses the people he once rowed across.",
+     "voice": "Calm, plain and slow. Calls the player 'little fox'. Gives warnings as facts.",
+     "wants": "His letter delivered, and the Reed Lurkers kept away from his dock."
+    },
+    "dialogue": "moss_talk",
+    "shop": [],
+    "region": "hushfen_marsh",
+    "at": "ferry_dock"
+   },
+   {
+    "id": "pell",
+    "name": "Pell",
+    "role": "mystery",
+    "look": {
+     "tags": "small pale ghost girl, glowing blue-white, long braid, faded yellow dress",
+     "asset": "npc_ghost_lady"
+    },
+    "bible": {
+     "personality": "Gentle and patient. Lonely, but hopeful her mother's letter will come.",
+     "voice": "Soft, clear, simple words. Calls the player 'Miss Fox'. Asks directly for what she needs.",
+     "wants": "Her mother's letter, and to see someone who can see her."
+    },
+    "dialogue": "pell_talk",
+    "shop": [],
+    "region": "old_chapel",
+    "at": "pells_pew"
+   }
+  ],
+  "items": [
+   {
+    "id": "last_letter",
+    "name": "Last Letter",
+    "kind": "collectible",
+    "look": {
+     "tags": "cream envelope, red wax seal, small blue stamp",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Deliver 5 Last Letters to ghosts to warm the fog. Collect all 5 to open the Stillwater Bell.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ghost_lantern",
+    "name": "Ghost Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern, soft blue-white flame, glass panes",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "Lets you see ghosts and dark paths. Light your lantern in the Old Chapel to find hidden recipients.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "reed_boots",
+    "name": "Reed Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "green woven reed boots, waxed soles, tied with twine",
+     "asset": "itm_iron_boots",
+     "hue": 60
+    },
+    "desc": "Lets you swim across the Stillwater lake. Found in the Old Chapel.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "chapel_key",
+    "name": "Chapel Key",
+    "kind": "key",
+    "look": {
+     "tags": "old iron key, bat-shaped handle, rusty",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the Crypt Door in the Old Chapel. Found in a chest in the crypt.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "moth_coin",
+    "name": "Moth Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small round silver coin, moth stamped on face",
+     "asset": "itm_silver_coin"
+    },
+    "desc": "Spend it at Wick's Stall in Willowby on Honey Buns and the Stamp Sling.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "honey_bun",
+    "name": "Honey Bun",
+    "kind": "heal",
+    "look": {
+     "tags": "golden sticky bun, honey glaze, paper wrap",
+     "asset": "itm_honey_jar"
+    },
+    "desc": "Restores your health when you pick it up. Buy one from Wick in Willowby.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "heart_locket",
+    "name": "Heart Locket",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small silver heart locket, red gem, thin chain",
+     "asset": "itm_locket"
+    },
+    "desc": "Permanently raises your maximum health. Found in a chest in Hushfen Marsh.",
+    "ref": "locket_hp",
+    "n": 0
+   },
+   {
+    "id": "letter_for_aldous",
+    "name": "Letter for Aldous",
+    "kind": "quest",
+    "look": {
+     "tags": "yellowed envelope, faded ink, pressed violet under the seal",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "An unsent letter from Aldous's late wife. Read it to Aldous or keep it to change the ending.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "stamp_sling_pickup",
+    "name": "Stamp Sling",
+    "kind": "weapon",
+    "look": {
+     "tags": "wooden slingshot, blue stamp-patterned strap",
+     "asset": "itm_slingshot"
+    },
+    "desc": "Fires shots at range to hit enemies from afar. Buy it from Wick in Willowby.",
+    "ref": "stamp_sling",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "locket_hp",
+    "name": "Heart Locket",
+    "desc": "Adds 1 heart to your health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "willowby_sign",
+    "type": "sign",
+    "name": "Willowby Road Sign",
+    "look": {
+     "tags": "wooden signpost with a painted arrow, mossy post, lantern hook",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "willowby",
+    "at": "willowby_post_office",
+    "item": "",
+    "flag": "",
+    "text": "North: Hushfen Marsh. Bring the Last Letters to the ghosts who wait.",
+    "hidden": false
+   },
+   {
+    "id": "willowby_bun_chest",
+    "type": "chest",
+    "name": "Post Office Chest",
+    "look": {
+     "tags": "small oak chest with brass corners, behind a mail counter",
+     "asset": "obj_chest_wood"
+    },
+    "region": "willowby",
+    "at": "willowby_post_office",
+    "item": "honey_bun",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "marsh_checkpoint",
+    "type": "checkpoint",
+    "name": "Dock Lamp",
+    "look": {
+     "tags": "iron lamp post with a warm amber flame, wet planks, hanging fog",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "hushfen_marsh",
+    "at": "ferry_dock",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "marsh_signpost",
+    "type": "sign",
+    "name": "Leaning Signpost",
+    "look": {
+     "tags": "crooked grey wooden post with two peeling arrows, reeds around base",
+     "asset": "obj_sign_wood"
+    },
+    "region": "hushfen_marsh",
+    "at": "leaning_signpost",
+    "item": "",
+    "flag": "",
+    "text": "East: Ferry Dock. Beyond it is the Old Chapel. Reed Lurkers hide in the tall reeds.",
+    "hidden": false
+   },
+   {
+    "id": "marsh_locket_chest",
+    "type": "chest",
+    "name": "Sunken Chest",
+    "look": {
+     "tags": "mud-caked chest with rusty bands, half buried in reeds",
+     "asset": "obj_chest_wood"
+    },
+    "region": "hushfen_marsh",
+    "at": "leaning_signpost",
+    "item": "heart_locket",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chapel_torch",
+    "type": "torch",
+    "name": "Pew Torch",
+    "look": {
+     "tags": "black iron wall torch with pale blue flame, crypt stone",
+     "asset": "obj_torch_crypt"
+    },
+    "region": "old_chapel",
+    "at": "pells_pew",
+    "item": "",
+    "flag": "chapel_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pell_ghost",
+    "type": "pickup",
+    "name": "Pell's Lantern Spot",
+    "look": {
+     "tags": "small glowing paper lantern on a stone pew, pale blue light",
+     "asset": "obj_pickup_crypt"
+    },
+    "region": "old_chapel",
+    "at": "pells_pew",
+    "item": "ghost_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crypt_door_obj",
+    "type": "door",
+    "name": "Crypt Door",
+    "look": {
+     "tags": "heavy arched stone door with iron bands and a keyhole",
+     "asset": "obj_door_crypt"
+    },
+    "region": "old_chapel",
+    "at": "crypt_door",
+    "gate": {
+     "kind": "key",
+     "ref": "chapel_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crypt_key_chest",
+    "type": "chest",
+    "name": "Candle Chest",
+    "look": {
+     "tags": "dusty coffin-shaped chest wrapped in cobwebs, melted candles on top",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "old_chapel",
+    "at": "pells_pew",
+    "item": "chapel_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "aldous_letter_chest",
+    "type": "chest",
+    "name": "Crypt Letter Box",
+    "look": {
+     "tags": "small tin mail box with a faded blue ribbon, in a tomb alcove",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "old_chapel",
+    "at": "crypt_door",
+    "item": "letter_for_aldous",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lake_campfire",
+    "type": "campfire",
+    "name": "Lakeside Campfire",
+    "look": {
+     "tags": "small stone ring fire with orange flames, driftwood seats, lake shore",
+     "asset": "obj_campfire_crypt"
+    },
+    "region": "stillwater_bell",
+    "at": "lakeside_campfire",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bell_altar",
+    "type": "altar",
+    "name": "Stillwater Bell",
+    "look": {
+     "tags": "huge green-bronze bell hanging in a ruined tower, wet stone, rope",
+     "asset": "obj_altar_crypt"
+    },
+    "region": "stillwater_bell",
+    "at": "drowned_bell_tower",
+    "item": "",
+    "flag": "bell_rung",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "willowby",
+    "name": "Willowby",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "willowby_post_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "postmistress_tansy"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wicks_stall"
+     },
+     {
+      "beat": "shop",
+      "ref": "wick"
+     },
+     {
+      "beat": "secret",
+      "ref": "heart_locket"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "last_letter"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "willowby_post_office",
+      "name": "Willowby Post Office",
+      "tags": "small timber post office, red door, brass bell, dark windows, stacked mail sacks"
+     },
+     {
+      "id": "wicks_stall",
+      "name": "Wick's Stall",
+      "tags": "tiny market stall, striped patched awning, hanging paper lanterns, honey buns on a tray"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hushfen_marsh"
+     }
+    ],
+    "intro": "Willowby: Postmistress Tansy hands you the last 5 letters."
+   },
+   {
+    "id": "hushfen_marsh",
+    "name": "Hushfen Marsh",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "landmark",
+      "ref": "leaning_signpost"
+     },
+     {
+      "beat": "treasure",
+      "ref": "honey_bun"
+     },
+     {
+      "beat": "secret",
+      "ref": "moth_coin"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ferry_dock"
+     },
+     {
+      "beat": "npc",
+      "ref": "ferrier_moss"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_hopper",
+      "weight": 3
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ferry_dock",
+      "name": "Ferry Dock",
+      "tags": "rotting wooden pier, moored flat ferry, hanging green lantern, grey heron silhouette"
+     },
+     {
+      "id": "leaning_signpost",
+      "name": "Leaning Signpost",
+      "tags": "tilted wooden signpost, peeling arrows, wrapped in reeds, half sunk in mud"
+     }
+    ],
+    "connections": [
+     {
+      "to": "willowby"
+     },
+     {
+      "to": "old_chapel"
+     }
+    ],
+    "intro": "Hushfen Marsh: Bog Hoppers and Reed Lurkers hide in the fog."
+   },
+   {
+    "id": "old_chapel",
+    "name": "Old Chapel",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pells_pew"
+     },
+     {
+      "beat": "npc",
+      "ref": "pell"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "reed_boots"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "key_door",
+      "ref": "crypt_door_obj"
+     },
+     {
+      "beat": "treasure",
+      "ref": "letter_for_aldous"
+     },
+     {
+      "beat": "secret",
+      "ref": "stamp_sling_pickup"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "wisp",
+      "weight": 3
+     },
+     {
+      "enemy": "candle_wraith",
+      "weight": 2
+     },
+     {
+      "enemy": "bog_hopper",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pells_pew",
+      "name": "Pell's Pew",
+      "tags": "cracked wooden pew, single flickering candle, faint pale ghost glow, dusty hymn book"
+     },
+     {
+      "id": "crypt_door",
+      "name": "Crypt Door",
+      "tags": "heavy iron-banded stone door, carved moth emblem, rusted keyhole, cobwebs"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hushfen_marsh"
+     },
+     {
+      "to": "stillwater_bell"
+     }
+    ],
+    "intro": "Old Chapel: Pell waits here with the Ghost Lantern."
+   },
+   {
+    "id": "stillwater_bell",
+    "name": "Stillwater Bell",
+    "biome": "haunted",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "storm_teal",
+    "lighting": "night",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lakeside_campfire"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "drowned_bell_tower"
+     },
+     {
+      "beat": "boss",
+      "ref": "aldous"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_nest",
+      "weight": 1.5
+     },
+     {
+      "enemy": "wisp",
+      "weight": 3
+     },
+     {
+      "enemy": "candle_wraith",
+      "weight": 2
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 1
+     }
+    ],
+    "boss": "aldous",
+    "landmarks": [
+     {
+      "id": "lakeside_campfire",
+      "name": "Lakeside Campfire",
+      "tags": "small warm campfire on a shingle shore, stacked driftwood, black still lake behind"
+     },
+     {
+      "id": "drowned_bell_tower",
+      "name": "Drowned Bell Tower",
+      "tags": "half-sunken stone bell tower, tarnished bronze bell, ghostly mail drifting around, green mist"
+     }
+    ],
+    "connections": [
+     {
+      "to": "old_chapel"
+     }
+    ],
+    "intro": "Stillwater Bell: Aldous guards the Drowned Bell Tower."
+   }
+  ],
+  "start": "willowby",
+  "quests": [
+   {
+    "id": "last_post",
+    "title": "Ring the Stillwater Bell",
+    "desc": "Deliver the last letters so the fog lifts over Hushfen.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Postmistress Tansy in Willowby",
+      "objective": {
+       "type": "talk",
+       "ref": "postmistress_tansy",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Ferry Dock in Hushfen Marsh",
+      "objective": {
+       "type": "reach",
+       "ref": "ferry_dock",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Pell's Pew in the Old Chapel",
+      "objective": {
+       "type": "reach",
+       "ref": "pells_pew",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Letter for Aldous in the Old Chapel",
+      "objective": {
+       "type": "collect",
+       "ref": "letter_for_aldous",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Aldous at the Drowned Bell Tower",
+      "objective": {
+       "type": "defeat",
+       "ref": "aldous",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Ring the Stillwater Bell at the Drowned Bell Tower",
+      "objective": {
+       "type": "activate",
+       "ref": "bell_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The fog lifts over Hushfen."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "tansy_talk",
+    "starts": [
+     {
+      "node": "tansy_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_post",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tansy_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tansy",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tansy_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tansy_first",
+      "who": "postmistress_tansy",
+      "text": "Reach the Ferry Dock in the Hushfen Marsh and deliver the last letters, dear Juniper. The post office closes soon, and I am proud of you.",
+      "emote": "happy",
+      "next": "tansy_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tansy",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "last_post",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "tansy_two",
+      "who": "postmistress_tansy",
+      "text": "Take the satchel with the Last Letters. Wick sells Honey Buns at his stall if you need them. Stay safe in the fog.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tansy_repeat",
+      "who": "postmistress_tansy",
+      "text": "Reach the Ferry Dock in the Hushfen Marsh, dear Juniper. Ferrier Moss waits there for his letter.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tansy_after",
+      "who": "postmistress_tansy",
+      "text": "The bell is rung and the fog is lifting, dear Juniper. The Willowby post office closes proud, thanks to you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wick_talk",
+    "starts": [
+     {
+      "node": "wick_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_wick",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "wick_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wick_first",
+      "who": "wick",
+      "text": "Courier! I sell Honey Buns, which heal you, and the Stamp Sling, a new weapon that shoots stamps from far away. Pay in Moth Coins.",
+      "emote": "happy",
+      "next": "wick_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_wick",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "wick_two",
+      "who": "wick",
+      "text": "Find Moth Coins in the marsh and bring them to me. I want to move my stall out of the fog!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wick_repeat",
+      "who": "wick",
+      "text": "Find Moth Coins in the marsh, courier. Honey Buns heal you and the Stamp Sling shoots from far away.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moss_talk",
+    "starts": [
+     {
+      "node": "moss_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_moss",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "moss_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "moss_first",
+      "who": "ferrier_moss",
+      "text": "Head on to the Old Chapel next, little fox. Wisps float there and swoop at you in the dark. Dash aside, then hit them with your staff.",
+      "emote": "neutral",
+      "next": "moss_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_moss",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "moss_two",
+      "who": "ferrier_moss",
+      "text": "Give me my letter and I will trade you Reed Boots. Keep away from Reed Lurkers in the tall reeds. They lunge when you pass.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "moss_repeat",
+      "who": "ferrier_moss",
+      "text": "Head on to the Old Chapel, little fox. Dash away from Wisps when they swoop, then hit them.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pell_talk",
+    "starts": [
+     {
+      "node": "pell_letter",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "letter_for_aldous",
+        "op": "ge",
+        "n": 1
+       },
+       {
+        "test": "flag",
+        "ref": "aldous_choice_made",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pell_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pell_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pell_first",
+      "who": "pell",
+      "text": "Head on to Stillwater Bell next, Miss Fox. Bog Hoppers leap and make a splash wave when they land. Dash away, then hit them.",
+      "emote": "happy",
+      "next": "pell_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pell_two",
+      "who": "pell",
+      "text": "Take the Ghost Lantern. Its light shows ghosts like me. I wait for my mother's letter.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "ghost_lantern",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pell_repeat",
+      "who": "pell",
+      "text": "Head on to Stillwater Bell, Miss Fox. Dash away from Bog Hoppers when they leap, then hit them.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_letter",
+      "who": "pell",
+      "text": "You have the Letter for Aldous, Miss Fox. Read it to him at the Stillwater Bell and he will calm down. Or keep it. You decide.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Read it to Aldous (he calms, gentle ending)",
+        "next": "pell_read",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "read_aldous_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "aldous_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the letter (harder fight)",
+        "next": "pell_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "kept_aldous_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "aldous_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "pell_read",
+      "who": "pell",
+      "text": "Thank you, Miss Fox. Take the letter to Aldous at the Drowned Bell Tower in Stillwater Bell.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_keep",
+      "who": "pell",
+      "text": "Then keep it safe, Miss Fox. Aldous will fight hard at the Drowned Bell Tower in Stillwater Bell.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "lantern_gained",
+    "on": "item_collected",
+    "ref": "ghost_lantern",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "light",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Ghost Lantern. Ghosts now appear in its light."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "boots_gained",
+    "on": "item_collected",
+    "ref": "reed_boots",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "swim",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got Reed Boots. You can swim to Stillwater Bell now."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "aldous_phase_two",
+    "on": "boss_phase",
+    "ref": "aldous",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Aldous hurls letters. Dash through the gaps."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "aldous_phase_three",
+    "on": "boss_phase",
+    "ref": "aldous",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Aldous is enraged. Watch for his teleport strikes."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "aldous_calmed",
+    "on": "boss_phase",
+    "ref": "aldous",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_read_letter",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 30,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Letter calms Aldous. You heal a little."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "moth_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_post",
+   "n": 0,
+   "text": "You defeated Aldous and rang the Stillwater Bell at the Drowned Bell Tower. The fog lifts over Hushfen Marsh."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Aldous and the fog drove you back. Light your Ghost Lantern to see Wisps coming, and keep Honey Buns ready."
+  },
+  "text": {
+   "goal": "Defeat Aldous in Stillwater Bell, then use the Stillwater Bell at the Drowned Bell Tower.",
+   "intro": [
+    "Defeat Aldous in Stillwater Bell, then use the Stillwater Bell at the Drowned Bell Tower.",
+    "Start in Willowby. Talk to Postmistress Tansy at the Willowby Post Office.",
+    "The post office closes at dawn, so the last letters must go out today."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 129,
+  "generated": 0
+ },
+ "seconds": 161.9,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 7600,
+   "tokensOut": 785,
+   "cachedIn": 0,
+   "cacheWrite": 7558,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 32.4,
+   "stop": "end_turn",
+   "tokensIn": 18222,
+   "tokensOut": 3294,
+   "cachedIn": 0,
+   "cacheWrite": 17830,
+   "images": 0,
+   "usd": 0.1566
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 17846,
+   "tokensOut": 525,
+   "cachedIn": 0,
+   "cacheWrite": 15145,
+   "images": 0,
+   "usd": 0.097
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 11420,
+   "tokensOut": 937,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0363
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 21969,
+   "tokensOut": 1239,
+   "cachedIn": 0,
+   "cacheWrite": 18454,
+   "images": 0,
+   "usd": 0.0656
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 20932,
+   "tokensOut": 1482,
+   "cachedIn": 0,
+   "cacheWrite": 17407,
+   "images": 0,
+   "usd": 0.0654
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 21254,
+   "tokensOut": 1856,
+   "cachedIn": 0,
+   "cacheWrite": 17702,
+   "images": 0,
+   "usd": 0.0699
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.2,
+   "stop": "end_turn",
+   "tokensIn": 22446,
+   "tokensOut": 2606,
+   "cachedIn": 0,
+   "cacheWrite": 18908,
+   "images": 0,
+   "usd": 0.0804
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 10415,
+   "tokensOut": 1055,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 14170,
+   "tokensOut": 1007,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0021
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 20020,
+   "tokensOut": 695,
+   "cachedIn": 0,
+   "cacheWrite": 14302,
+   "images": 0,
+   "usd": 0.0541
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 15191,
+   "tokensOut": 1827,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0533
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3,
+   "stop": "end_turn",
+   "tokensIn": 917,
+   "tokensOut": 530,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.6,
+   "stop": "end_turn",
+   "tokensIn": 22495,
+   "tokensOut": 3050,
+   "cachedIn": 0,
+   "cacheWrite": 14776,
+   "images": 0,
+   "usd": 0.0829
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 54.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Connection error."
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 54.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 33102,
+   "tokensOut": 3377,
+   "cachedIn": 0,
+   "cacheWrite": 16238,
+   "usd": 0.0054,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36068,
+   "tokensOut": 3819,
+   "cachedIn": 0,
+   "cacheWrite": 32975,
+   "usd": 0.2536,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 155727,
+   "tokensOut": 13692,
+   "cachedIn": 0,
+   "cacheWrite": 119100,
+   "usd": 0.5079,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (6 full runs, seeds 9153/24991/48748, ladder trim)"
+ ],
+ "usd": 0.767,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4300,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4300,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 36721,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 36723,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 42098,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 51989,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 51989,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 51989,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 63496,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 63496,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 66582,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 66653,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 84485,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 90320,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 93874,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 96747,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 99427,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 102122,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 156566,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 161804,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 161856,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 161856,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 161856,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

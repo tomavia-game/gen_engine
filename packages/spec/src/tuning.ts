@@ -209,7 +209,7 @@ export const OPEN = {
   streamEvery: 15,
   /** S1: chunks within this many tiles of the player are marked explored. */
   exploreRadius: 40,
-  /** S1: half the size of the largest screen in tiles: nothing hostile appears inside this box around the player. */
+  /** S1: half the size of the largest screen in tiles. Superseded by OPEN_FAIR.view (the 3D orbit camera sees a circle); kept for stored callers. */
   screen: { x: 24, y: 16 },
   /** S1: seconds of play between automatic save points. */
   autosaveSeconds: 120,
@@ -346,8 +346,8 @@ export const AMBIENT = {
 
 /** Wanted level (S3). One star is 1.0 heat. */
 export const WANTED = {
-  /** Heat per crime the law sees, by crime kind ("law" is attacking the law itself). */
-  heat: { assault: 0.5, theft: 0.35, vandalism: 0.2, murder: 1.2, vehicle: 0.6, trespass: 0.3, law: 1.5 },
+  /** Heat per crime the law sees, by crime kind ("law" is attacking the law itself). A car stolen in view is one star at the standard heat tier. */
+  heat: { assault: 0.5, theft: 1, vandalism: 0.2, murder: 1.2, vehicle: 0.6, trespass: 0.3, law: 1.5 },
   /** Heat multiplier by spec.open.wanted.heat tier. */
   heatMul: [0.6, 0.8, 1, 1.25, 1.5],
   /** A pedestrian witness reports after this many seconds unless the player is out of sight by then. */
@@ -359,11 +359,19 @@ export const WANTED = {
   /** Max live pursuers on foot and in vehicles, indexed 0..5 by stars. */
   foot: [0, 2, 4, 6, 7, 8],
   cars: [0, 0, 1, 2, 3, 4],
-  /** Pursuers spawn this far away and never on screen. */
-  spawnMin: 28,
-  spawnMax: 44,
+  /** Pursuers spawn this far away (just past what the player sees on foot, OPEN_FAIR.view; further while driving) and never on screen. */
+  spawnMin: 30,
+  spawnMax: 46,
   /** After respawning, crimes do not count for this many seconds. */
   respawnGrace: 5,
+  /** A law member or witness sees a crime or the player within this many tiles (with line of sight). */
+  sight: 20,
+  /** Heat below one star cools by this much per second. */
+  cool: 0.04,
+  /** Seconds between pursuer spawns while below the cap. */
+  spawnEvery: 1.2,
+  /** Law members walking a beat around the player at zero stars (they witness crimes). */
+  patrols: 2,
 } as const;
 
 /** Factions and reputation (S3). */
@@ -375,6 +383,10 @@ export const FACTION = {
   /** Reputation lost for hurting or defeating a member. */
   assault: -3,
   kill: -8,
+  /** Starting reputation by the faction's attitude. */
+  start: { hostile: -50, neutral: 0, friendly: 50 },
+  /** Hitting a member turns the members of its faction within this many tiles hostile too. */
+  alertRadius: 12,
 } as const;
 
 /** Arsenal (S3). */
@@ -401,6 +413,8 @@ export const ECONOMY = {
   deathCost: [0, 5, 10, 15, 20, 30],
   /** Money dropped by a defeated enemy by toughness tier 1..5 (index 0 unused). */
   drop: [0, 2, 5, 9, 15, 25],
+  /** Price tier of a garage visit (repair and clearing the wanted level). */
+  garage: 2,
 } as const;
 
 /** Blocks, tools and crafting (S4). */
@@ -456,6 +470,14 @@ export const MISSION = {
 export const OPEN_FAIR = {
   /** Nothing hostile spawns closer than this, and never on screen. */
   minSpawnDistance: 24,
+  /**
+   * What the player can see, as a radius in tiles around them: the 3D orbit camera shows
+   * about 17 tiles ahead, 6 behind and 21 to each side on foot, and up to 45 ahead and 49
+   * to each side when driving fast. Nothing appears inside it. While driving, every spawn
+   * ring and streaming radius grows by (drive - foot), so what was off screen on foot stays
+   * off screen at speed.
+   */
+  view: { foot: 28, drive: 66 },
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */

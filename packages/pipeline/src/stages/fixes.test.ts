@@ -24,6 +24,10 @@ describe("issue classes and verdicts", () => {
     expect(verdict(rep([], ["softlock"])).pass).toBe(false);
     expect(verdict(rep([iss("checklist.fail")], ["won"])).pass).toBe(true);
     expect(verdict(rep([iss("playtest.timeout")], ["won"])).pass).toBe(false);
+    // A stage replay that timed out does not block a game the bot won in full; other injection checks do.
+    expect(verdict(rep([iss("inject.quest_stage")], ["won"])).pass).toBe(true);
+    expect(verdict(rep([iss("inject.quest_stage")], ["softlock"])).pass).toBe(false);
+    expect(verdict(rep([iss("inject.gate_leaks")], ["won"])).pass).toBe(false);
     expect(verdict(rep([])).pass).toBe(true);
     expect(blocking(rep([iss("checklist.fail"), { ...iss("x"), fixed: true }]))).toEqual([]);
   });

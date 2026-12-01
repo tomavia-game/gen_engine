@@ -183,6 +183,36 @@ describe("kernel", () => {
     expect(door.obj!.open).toBe(true);
   });
 
+  it("a room's foe that left the room does not keep it sealed", () => {
+    const g = game(bareSpec("top"), world({
+      map: `
+        ##############################
+        #.......#....................#
+        #...P...D..........c.........#
+        #.......#....................#
+        ##############################`,
+      legend: { c: { spawn: { kind: "enemy", ref: "mill_rat" } }, D: { spawn: { kind: "object", ref: "door", objectType: "door" } } },
+      rooms: [
+        { id: "r1", rect: { x: 0, y: 0, w: 8, h: 5 }, beat: "intro", lock: false, seal: false },
+        { id: "r2", rect: { x: 9, y: 0, w: 21, h: 5 }, beat: "combat_room", lock: true, seal: true },
+      ],
+    }, "top"));
+    g.d.pl.godMode = true;
+    run(g, 3);
+    const door = (g.state.entities as Entity[]).find((x) => x.variant === "door")!;
+    until(g, () => g.player.x > 6.8, 120, { moveX: 1 });
+    run(g, 1, { buttons: Button.Interact });
+    run(g, 80, { moveX: 1 });
+    expect(g.d.sealed).toContain("r2");
+    // The room's only foe ends up outside it (fled through the doorway before the seal, say).
+    const rat = (g.state.entities as Entity[]).find((x) => x.kind === "enemy")!;
+    rat.x = 3.5;
+    rat.y = 1.5;
+    run(g, 3);
+    expect(g.d.sealed).not.toContain("r2");
+    expect(door.obj!.open).toBe(true);
+  });
+
   it("a gateless door with a room starts open and seals only while that room has live enemies", () => {
     const g = game(bareSpec("top"), world({
       map: `

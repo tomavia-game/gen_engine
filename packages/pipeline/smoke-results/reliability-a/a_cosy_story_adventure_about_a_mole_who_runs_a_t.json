@@ -1,0 +1,2389 @@
+{
+ "prompt": "a cosy story adventure about a mole who runs a tiny post office under the hill",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T11:59:05.561Z",
+ "intake": {
+  "ok": true,
+  "summary": "A gentle story where a mole runs a tiny underground post office and delivers letters to neighbours beneath the hill.",
+  "questions": [
+   {
+    "id": "length",
+    "text": "How long should one trip under the hill take?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "Short afternoon round",
+      "hint": "A few quick deliveries and one lovely ending, about five to eight minutes."
+     },
+     {
+      "id": "standard",
+      "label": "Full post round",
+      "hint": "Several neighbours, a few choices and a proper ending, about ten to fifteen minutes."
+     },
+     {
+      "id": "long",
+      "label": "Big winter mail sack",
+      "hint": "Many more letters, places and secrets, about twenty to thirty minutes."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0003,
+   "tokensIn": 7599,
+   "tokensOut": 481,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Burrow Post",
+  "view": "top",
+  "regions": 5,
+  "enemies": 5,
+  "bosses": 0,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 15,
+  "rules": 5,
+  "checklist": "7/8"
+ },
+ "timings": {
+  "brief": 40.7,
+  "encounters": 3.3,
+  "brief_extras": 5.9,
+  "skeleton_fighters": 6.3,
+  "skeleton_people": 66.9,
+  "skeleton_regions": 66.9,
+  "skeleton_logic": 67,
+  "skeleton": 67,
+  "tables": 4.6,
+  "rules": 5.8,
+  "asset_match": 9.1,
+  "narrative": 13.3,
+  "comprehension": 1.9,
+  "verify_static": 0,
+  "verify_full": 7
+ },
+ "pipelineSeconds": 130,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [
+   "text template: dialogues[2].nodes[3].text: filler line replaced with a useful one"
+  ],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 5,
+   "seeds": [
+    9153,
+    24991
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "simplify:rootway_tunnels: region rootway_tunnels: top_overworld, 1 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "simplify:rootway_tunnels,dripstone_grotto: region rootway_tunnels: top_overworld, 0 optional beats dropped, soft gates opened; region dripstone_grotto: top_dungeon, 1 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991"
+   ],
+   "codes": [
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "playtest.softlock",
+    "playtest.timeout",
+    "progress.difficulty_curve",
+    "ref.npc_elsewhere",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 0.5s, playtests won, fail: inject.gate_leaks The ability gate (swim) door rootway_tunnels_door_o1 in rootway_tunnels let the player through without swim.",
+    "seed+1: 2.4s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region long_burrow (landmark beat) at x 29.3, y 62.8, while working on: main_bu | inject.gate_leaks The ability gate (swim) door rootway_tunnels_door_o1 in rootway_tunnels let the player through without swim. | inject.gate_leaks The ability gate (light) door dripstone_grotto_door_o1 in dripstone_grotto let the player through without light.",
+    "simplify:rootway_tunnels+counts: 2.5s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region rootway_tunnels at x 54.8, y 25.4, while working on: main_burrow_post st | inject.gate_leaks The ability gate (light) door dripstone_grotto_door_o1 in dripstone_grotto let the player through without light. | inject.quest_stage From the situation where it begins, stage 5 of main_burrow_post (\"Reach Hollis's Door in the Long Burrow\") did not complete: time; the playe",
+    "simplify:rootway_tunnels,dripstone_grotto: 1s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region dripstone_grotto (landmark beat) at x 83.4, y 47.4 while working on \"main_burrow_post stage  | inject.quest_stage From the situation where it begins, stage 3 of main_burrow_post (\"Talk to Wick in Dripstone Grotto\") did not complete: time; the player ende",
+    "seed+2: 0.6s, playtests won/won, pass: inject.quest_stage From the situation where it begins, stage 5 of main_burrow_post (\"Reach Hollis's Door in the Long Burrow\") did not complete: time; the playe"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "ref.npc_elsewhere regions[3].beats[3].ref",
+   "ref.npc_elsewhere regions[3].beats[5].ref",
+   "flag.unused dialogues[2].nodes[1].choices[1].do[0]",
+   "flag.unused rules[0].do[1]",
+   "flag.unused rules[1].do[1]",
+   "flag.unused rules[2].do[1]",
+   "progress.difficulty_curve regions[3].difficulty",
+   "world.shop_unaffordable npcs[0].shop[1].price",
+   "inject.quest_stage quests[0].stages[4]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "1 none weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "5 regions (need 4)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "4 NPCs (need 4)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "2 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "8/9 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "custom sprites skipped: behind schedule",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.filler_line dialogues[2].nodes[3].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Deliver the Unsigned Letter to Old Hollis at Hollis's Door in the Long Burrow.",
+     "firstStep": "Take the Letter for Gran Burdock from the Hillroot Post Office in Hillroot Village.",
+     "where": "Hillroot Post Office",
+     "confusing": "The Unsigned Letter must reach Old Hollis, but the quest log step 2 sends you to Gran Burdock in Rootway Tunnels first, and it is unclear how the Letter for Gran Burdock relates to the Unsigned Letter."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "cost": {
+  "usd": 0.3527,
+  "tokensIn": 193878,
+  "tokensOut": 19172,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after code repair (5 full runs, seeds 9153/24991)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Burrow Post",
+   "tagline": "Deliver letters through dark tunnels as a mole postmaster under the hill.",
+   "synopsis": "You are Pip, a kind mole who runs the Hillroot Post Office. Carry letters through cosy tunnels, dodge Bumble Beetles and Root Snappers, and hand each one to its neighbour. Every delivery lights a lamp in the Long Burrow, so you can reach Old Hollis's Door.",
+   "seed": 24991,
+   "view": "top",
+   "render": "2d",
+   "tone": "Warm, gentle and a little whimsical, with lamplit underground charm and one",
+   "minutes": 14,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "You carry a letter through cosy tunnels, slip past bumbling critters and dripping hazards, then hand it over and hear someone's story. Each delivery earns a Post Stamp and lights a new lamp in the Long Burrow.",
+   "fantasy": "You are Pip, the kind little mole postmaster who keeps every neighbour under the hill connected.",
+   "twist": "Every letter you deliver makes that neighbour light a lamp along the dark Long Burrow, so kindness literally lights your final route.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "The player has no attack; Pip delivers letters instead of fighting.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "Pip earns the light ability to walk the dark Long Burrow.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has at least four regions, from Hillroot Village to the Long Burrow.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least four neighbours to talk to and deliver to.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Delivery quests use the deliver objective to bring letters to neighbours.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Pip chooses whether to tell Old Hollis the letter is from Wick.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Nettle's Shop sells Warm Tea and the Sorting Magnet for Acorn Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "melancholy"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "small round brown mole, red postal cap, blue satchel full of letters, tiny round spectacles, pink paws",
+    "asset": "chr_fox_courier"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "no_attack",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_attack",
+    "name": "No Attack",
+    "kind": "none",
+    "look": {
+     "tags": "empty paws, no weapon"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bumble_beetle",
+    "name": "Bumble Beetle",
+    "archetype": "walker",
+    "look": {
+     "tags": "round sleepy beetle, fuzzy yellow and brown stripes, tiny wings, droopy eyes",
+     "asset": "enm_acorn_beetle",
+     "hue": 15
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "acorn_coin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "hop_toad",
+    "name": "Hop Toad",
+    "archetype": "hopper",
+    "look": {
+     "tags": "puffy green cave toad, pale belly, big round eyes, damp skin",
+     "asset": "enm_cave_troll"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "acorn_coin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drip_moth",
+    "name": "Drip Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "dusty grey moth, soft wide wings, glowing blue speckles, fluffy antennae",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "acorn_coin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dust_bunny",
+    "name": "Dust Bunny",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny fluffy grey dust puffs, two black dot eyes, rolling in a flock",
+     "asset": "enm_cloud_puff"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "acorn_coin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "root_snapper",
+    "name": "Root Snapper",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "twisted brown root with small snapping jaws, dark bark, hidden in dirt",
+     "asset": "enm_glow_worm"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "nettle",
+    "name": "Nettle",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round hedgehog, cream apron, tiny knitted scarf, brown quills, basket of tea tins",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Chatty, warm and curious. Secretly writes birthday cards for every neighbour.",
+     "voice": "Quick, friendly sentences. Calls the player 'postie'. Gives the facts first, then a short joke.",
+     "wants": "Wants someone to deliver her secret birthday cards without telling anyone they are from her."
+    },
+    "dialogue": "nettle_talk",
+    "shop": [
+     {
+      "item": "warm_tea",
+      "price": 3
+     },
+     {
+      "item": "sorting_magnet",
+      "price": 8
+     }
+    ],
+    "region": "hillroot_village",
+    "at": "nettles_shop"
+   },
+   {
+    "id": "gran_burdock",
+    "name": "Gran Burdock",
+    "role": "quest giver",
+    "look": {
+     "tags": "old grey vole, lilac shawl, round glasses, walking stick, tiny knitted slippers",
+     "asset": "npc_village_elder"
+    },
+    "bible": {
+     "personality": "Proud, kind and a little stubborn. Misses her grandson and warns others about danger.",
+     "voice": "Slow, clear sentences. Calls the player 'dear Pip'. Ends with a short bit of gentle advice.",
+     "wants": "Wants to hear from her grandson and keep Pip safe from Root Snappers."
+    },
+    "dialogue": "gran_burdock_talk",
+    "shop": [],
+    "region": "rootway_tunnels",
+    "at": "burdock_burrow"
+   },
+   {
+    "id": "wick",
+    "name": "Wick",
+    "role": "mystery",
+    "look": {
+     "tags": "small glowworm, soft yellow glow, tiny blue scarf, curled tail, big shy eyes",
+     "asset": "npc_miner"
+    },
+    "bible": {
+     "personality": "Shy and gentle. Tends the Grotto lights and fears her father is still angry.",
+     "voice": "Soft, short sentences that say the point plainly. Calls the player 'Mr Pip' politely.",
+     "wants": "Wants her father Old Hollis to know she misses him, without facing his anger."
+    },
+    "dialogue": "wick_talk",
+    "shop": [],
+    "region": "dripstone_grotto",
+    "at": "wicks_lamp_room"
+   },
+   {
+    "id": "old_hollis",
+    "name": "Old Hollis",
+    "role": "final recipient",
+    "look": {
+     "tags": "large grey badger, white stripe, patched brown waistcoat, hanging lantern, tired eyes",
+     "asset": "npc_hermit"
+    },
+    "bible": {
+     "personality": "Gruff on the outside, lonely and soft inside. Stopped writing letters years ago.",
+     "voice": "Low, plain, short sentences. Calls the player 'young postmaster'. Warms up as the talk goes on.",
+     "wants": "Wants to hear from his daughter Wick again."
+    },
+    "dialogue": "old_hollis_talk",
+    "shop": [],
+    "region": "long_burrow",
+    "at": "holliss_door"
+   }
+  ],
+  "items": [
+   {
+    "id": "post_stamp",
+    "name": "Post Stamp",
+    "kind": "collectible",
+    "look": {
+     "tags": "small square stamp, cream paper, red wax seal, zigzag edge",
+     "asset": "itm_stamp"
+    },
+    "desc": "Earned per delivery. Find 3 Post Stamps to open the Long Burrow. Flavour: each one is slightly warm from the post bag.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_gran_burdock",
+    "name": "Letter for Gran Burdock",
+    "kind": "quest",
+    "look": {
+     "tags": "cream envelope, blue ribbon, pencil handwriting, small heart seal",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Bring it to Gran Burdock at the Burdock Burrow in the Rootway Tunnels. It is from her grandson.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "swim_fins",
+    "name": "Swim Fins",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of green rubber fins, worn edges, tied with string",
+     "asset": "itm_swim_flippers",
+     "hue": -88
+    },
+    "desc": "Lets you swim into the Dripstone Grotto. Gran Burdock gives them to you.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "glow_lantern",
+    "name": "Glow Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern, warm yellow glow, glass sides, curled handle",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Lights dark tunnels so you can walk the Long Burrow. Wick gives it to you.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "unsigned_letter",
+    "name": "Unsigned Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "folded pale yellow letter, no name, glowing smudge, string tie",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Bring it to Old Hollis at Hollis's Door in the Long Burrow. Wick wrote it for her father.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "acorn_coin",
+    "name": "Acorn Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "tiny golden acorn, shiny cap, round coin shape",
+     "asset": "itm_acorn_coin"
+    },
+    "desc": "Spend it at Nettle's Shop in Hillroot Village on Warm Tea or the Sorting Magnet.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "warm_tea",
+    "name": "Warm Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "small teacup, rising steam, brown tea, blue painted rim",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Restores a heart after a critter bump. Buy it at Nettle's Shop.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "sorting_magnet",
+    "name": "Sorting Magnet",
+    "kind": "ability",
+    "look": {
+     "tags": "red horseshoe magnet, silver tips, small brass tag",
+     "asset": "itm_magnet_charm"
+    },
+    "desc": "Pulls nearby coins and Post Stamps to you. Buy it at Nettle's Shop for Acorn Coins.",
+    "ref": "magnet",
+    "n": 0
+   }
+  ],
+  "upgrades": [],
+  "objects": [
+   {
+    "id": "post_office_letter",
+    "type": "pickup",
+    "name": "Letter for Gran Burdock",
+    "look": {
+     "tags": "small cream envelope with red wax seal and blue ribbon, lying on a wooden counter",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "hillroot_village",
+    "at": "hillroot_post_office",
+    "item": "letter_for_gran_burdock",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "village_sign",
+    "type": "sign",
+    "name": "Village Signpost",
+    "look": {
+     "tags": "wooden signpost with arrow boards, painted white letters, tied with a small red ribbon",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "hillroot_village",
+    "at": "mushroom_square",
+    "item": "",
+    "flag": "",
+    "text": "East: Rootway Tunnels. Take the letter to Gran Burdock.",
+    "hidden": false
+   },
+   {
+    "id": "village_checkpoint",
+    "type": "checkpoint",
+    "name": "Cosy Lamp",
+    "look": {
+     "tags": "small brass lamp with warm yellow flame on a mossy stump",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "hillroot_village",
+    "at": "nettles_shop",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "rootway_coin_chest",
+    "type": "chest",
+    "name": "Acorn Chest",
+    "look": {
+     "tags": "small round wooden chest with iron bands and acorn carving, mossy lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "rootway_tunnels",
+    "at": "root_bridge",
+    "item": "acorn_coin",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grotto_portal",
+    "type": "portal",
+    "name": "Grotto Pool Entrance",
+    "look": {
+     "tags": "glowing blue pool edge with crystal shards and pale mist",
+     "asset": "obj_portal_wood"
+    },
+    "region": "rootway_tunnels",
+    "at": "burdock_burrow",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "dripstone_grotto",
+    "hidden": false
+   },
+   {
+    "id": "grotto_plate_a",
+    "type": "pressure_plate",
+    "name": "Crystal Plate",
+    "look": {
+     "tags": "round stone plate with glowing cyan crystal inlay",
+     "asset": "obj_pressure_plate_crypt"
+    },
+    "region": "dripstone_grotto",
+    "at": "glow_pool",
+    "item": "",
+    "flag": "grotto_plate_a_down",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grotto_block",
+    "type": "push_block",
+    "name": "Mossy Block",
+    "look": {
+     "tags": "square grey stone block covered in green moss",
+     "asset": "obj_push_block_crypt"
+    },
+    "region": "dripstone_grotto",
+    "at": "glow_pool",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lamp_room_door",
+    "type": "door",
+    "name": "Lamp Room Door",
+    "look": {
+     "tags": "round wooden door with brass hinges and a glowing crystal knob",
+     "asset": "obj_door_crypt"
+    },
+    "region": "dripstone_grotto",
+    "at": "wicks_lamp_room",
+    "gate": {
+     "kind": "flag",
+     "ref": "grotto_plate_a_down",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "wick_lantern_chest",
+    "type": "chest",
+    "name": "Wick's Lantern Box",
+    "look": {
+     "tags": "small glass-front box holding a green glowing lantern, brass handle",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "dripstone_grotto",
+    "at": "wicks_lamp_room",
+    "item": "glow_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "return_stamp_pickup",
+    "type": "pickup",
+    "name": "Third Post Stamp",
+    "look": {
+     "tags": "small square stamp with a golden acorn print, pink edges",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "mushroom_square_return",
+    "at": "sunny_hilltop",
+    "item": "post_stamp",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "long_burrow_door",
+    "type": "door",
+    "name": "Long Burrow Gate",
+    "look": {
+     "tags": "heavy round oak door set in earth wall, three stamp-shaped slots, dark iron ring",
+     "asset": "obj_door_wood"
+    },
+    "region": "mushroom_square_return",
+    "at": "sunny_hilltop",
+    "gate": {
+     "kind": "items",
+     "ref": "post_stamp",
+     "n": 3
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "burrow_torch_1",
+    "type": "torch",
+    "name": "First Neighbour Lamp",
+    "look": {
+     "tags": "hanging iron lantern with orange flame on a tunnel wall",
+     "asset": "obj_torch_wood"
+    },
+    "region": "long_burrow",
+    "at": "lamp_path",
+    "item": "",
+    "flag": "lamp_one_lit",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "burrow_torch_2",
+    "type": "torch",
+    "name": "Second Neighbour Lamp",
+    "look": {
+     "tags": "hanging iron lantern with orange flame on a tunnel wall",
+     "asset": "obj_torch_wood"
+    },
+    "region": "long_burrow",
+    "at": "lamp_path",
+    "item": "",
+    "flag": "lamp_two_lit",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "burrow_torch_3",
+    "type": "torch",
+    "name": "Third Neighbour Lamp",
+    "look": {
+     "tags": "hanging iron lantern with orange flame on a tunnel wall",
+     "asset": "obj_torch_wood"
+    },
+    "region": "long_burrow",
+    "at": "lamp_path",
+    "item": "",
+    "flag": "lamp_three_lit",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "hollis_door_altar",
+    "type": "altar",
+    "name": "Hollis's Mailbox",
+    "look": {
+     "tags": "small round door with brass mail slot, lit by a warm lamp, badger paw marks",
+     "asset": "obj_altar_wood"
+    },
+    "region": "long_burrow",
+    "at": "holliss_door",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "hillroot_village",
+    "name": "Hillroot Village",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "hillroot_post_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "nettle"
+     },
+     {
+      "beat": "shop",
+      "ref": "nettle"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mushroom_square"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "hillroot_post_office",
+      "name": "Hillroot Post Office",
+      "tags": "tiny round wooden door in a grassy hill, red mailbox, brass bell, warm lamp"
+     },
+     {
+      "id": "nettles_shop",
+      "name": "Nettle's Shop",
+      "tags": "cosy burrow stall with striped awning, tea tins, hanging acorn strings"
+     },
+     {
+      "id": "mushroom_square",
+      "name": "Mushroom Square",
+      "tags": "round square of giant red spotted mushrooms, lanterns, small wooden benches"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rootway_tunnels"
+     }
+    ],
+    "intro": "Hillroot Village: Pick up your first letter at the Post Office."
+   },
+   {
+    "id": "rootway_tunnels",
+    "name": "Rootway Tunnels",
+    "biome": "cave",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "root_bridge"
+     },
+     {
+      "beat": "secret",
+      "ref": "acorn_coin"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "burdock_burrow"
+     },
+     {
+      "beat": "npc",
+      "ref": "gran_burdock"
+     },
+     {
+      "beat": "treasure",
+      "ref": "swim_fins"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bumble_beetle",
+      "weight": 3
+     },
+     {
+      "enemy": "hop_toad",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "burdock_burrow",
+      "name": "Burdock Burrow",
+      "tags": "round root-framed doorway, patchwork curtain, lantern, tiny rocking chair"
+     },
+     {
+      "id": "root_bridge",
+      "name": "Root Bridge",
+      "tags": "thick twisted tree roots arching over a dark stream, hanging moss"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hillroot_village"
+     },
+     {
+      "to": "dripstone_grotto"
+     }
+    ],
+    "intro": "Rootway Tunnels: Bumble Beetles and Hop Toads roam here. Find Gran Burdock."
+   },
+   {
+    "id": "dripstone_grotto",
+    "name": "Dripstone Grotto",
+    "biome": "crystal_cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "glow_pool"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "wicks_lamp_room"
+     },
+     {
+      "beat": "npc",
+      "ref": "wick"
+     },
+     {
+      "beat": "treasure",
+      "ref": "glow_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drip_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "bumble_beetle",
+      "weight": 1.5
+     },
+     {
+      "enemy": "hop_toad",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "glow_pool",
+      "name": "Glow Pool",
+      "tags": "wide turquoise pool ringed by magenta and cyan crystals, stepping stones"
+     },
+     {
+      "id": "wicks_lamp_room",
+      "name": "Wick's Lamp Room",
+      "tags": "small crystal chamber, rows of hanging glass lamps, glowing worm threads"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rootway_tunnels"
+     },
+     {
+      "to": "mushroom_square_return"
+     }
+    ],
+    "intro": "Dripstone Grotto: Swim to Wick's Lamp Room. Drip Moths fly overhead."
+   },
+   {
+    "id": "mushroom_square_return",
+    "name": "Mushroom Square Return",
+    "biome": "meadow",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunny_hilltop"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "nettle"
+     },
+     {
+      "beat": "landmark",
+      "ref": "nettles_stall"
+     },
+     {
+      "beat": "shop",
+      "ref": "nettle"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dust_bunny",
+      "weight": 3
+     },
+     {
+      "enemy": "bumble_beetle",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sunny_hilltop",
+      "name": "Sunny Hilltop",
+      "tags": "grassy hill top with wildflowers, a stone bench, a view of golden sky"
+     },
+     {
+      "id": "nettles_stall",
+      "name": "Nettle's Stall",
+      "tags": "wooden market cart with striped cloth, teapots, birthday cards on string"
+     }
+    ],
+    "connections": [
+     {
+      "to": "dripstone_grotto"
+     },
+     {
+      "to": "long_burrow",
+      "gate": {
+       "kind": "items",
+       "ref": "post_stamp",
+       "n": 3
+      }
+     }
+    ],
+    "intro": "Mushroom Square Return"
+   },
+   {
+    "id": "long_burrow",
+    "name": "Long Burrow",
+    "biome": "cave",
+    "layout": "top_dungeon",
+    "size": "L",
+    "difficulty": 6,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lamp_path"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "maze",
+      "ref": ""
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "holliss_door"
+     },
+     {
+      "beat": "npc",
+      "ref": "old_hollis"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "root_snapper",
+      "weight": 3
+     },
+     {
+      "enemy": "drip_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "hop_toad",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "lamp_path",
+      "name": "Lamp Path",
+      "tags": "long earthen tunnel lined with small hanging lamps lighting one by one"
+     },
+     {
+      "id": "holliss_door",
+      "name": "Hollis's Door",
+      "tags": "round dark wooden door with brass knocker, worn doormat, dim lantern"
+     }
+    ],
+    "connections": [
+     {
+      "to": "mushroom_square_return"
+     }
+    ],
+    "intro": "Long Burrow: Follow the lit lamps to Hollis's Door. Root Snappers hide here."
+   }
+  ],
+  "start": "hillroot_village",
+  "quests": [
+   {
+    "id": "main_burrow_post",
+    "title": "Deliver the Unsigned Letter to Hollis",
+    "desc": "Wick's letter must reach her father at the end of the Long Burrow.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Take the Letter from the Hillroot Post Office",
+      "objective": {
+       "type": "collect",
+       "ref": "letter_for_gran_burdock",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Letter to Gran Burdock in Rootway Tunnels",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_gran_burdock",
+       "to": "gran_burdock",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "post_stamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "swim_fins",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got Swim Fins. Swim into Dripstone Grotto."
+       }
+      ]
+     },
+     {
+      "text": "Talk to Wick in Dripstone Grotto",
+      "objective": {
+       "type": "talk",
+       "ref": "wick",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "unsigned_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "post_stamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "reveal",
+        "ref": "return_stamp_pickup",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Find the third Post Stamp on Sunny Hilltop",
+      "objective": {
+       "type": "collect",
+       "ref": "post_stamp",
+       "to": "",
+       "n": 3
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You have 3 Post Stamps. Open the Long Burrow Gate."
+       }
+      ]
+     },
+     {
+      "text": "Reach Hollis's Door in the Long Burrow",
+      "objective": {
+       "type": "reach",
+       "ref": "holliss_door",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Unsigned Letter to Old Hollis",
+      "objective": {
+       "type": "deliver",
+       "ref": "unsigned_letter",
+       "to": "old_hollis",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Letter delivered. The hill gathers in Mushroom Square."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_nettle_cards",
+    "title": "Help Nettle with Birthday Cards",
+    "desc": "Nettle needs a card taken to the stall on the hilltop.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Nettle at Nettle's Stall",
+      "objective": {
+       "type": "talk",
+       "ref": "nettle",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "acorn_coin",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Nettle paid you 3 Acorn Coins."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "nettle_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_nettle",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "nettle",
+      "text": "Hi postie! I sell Warm Tea, which heals you, and the Sorting Magnet, which pulls coins and stamps to you. Pay in Acorn Coins. Tea is my best joke.",
+      "emote": "happy",
+      "next": "step",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_nettle",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "step",
+      "who": "nettle",
+      "text": "Pick up the Letter for Gran Burdock at the Hillroot Post Office. Then walk east to Rootway Tunnels.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "nettle",
+      "text": "Warm Tea heals you and the Sorting Magnet pulls coins and stamps to you. Bring Acorn Coins. Your next step is the letter for Gran Burdock in Rootway Tunnels.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "gran_burdock_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "swim_fins",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "letter_for_gran_burdock",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "gran_burdock",
+      "text": "Dear Pip, is that a letter from my grandson? Thank you. Take my old Swim Fins. Careful, Bumble Beetles walk slowly in straight lines, so step around them.",
+      "emote": "happy",
+      "next": "gift",
+      "choices": [],
+      "do": [
+       {
+        "do": "take_item",
+        "ref": "letter_for_gran_burdock",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "swim_fins",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "post_stamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "gift",
+      "who": "gran_burdock",
+      "text": "Head on to the Dripstone Grotto next. The Swim Fins let you swim there. Watch for the Root Snappers later, dear Pip, and keep to the lamps.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "gran_burdock",
+      "text": "Dear Pip, I am waiting for the letter from my grandson. Pick it up at the Hillroot Post Office and bring it here. Take your time.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "gran_burdock",
+      "text": "Head on to the Dripstone Grotto, dear Pip. Swim from the Rootway Tunnels pool. Stay away from Bumble Beetles.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wick_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "wick_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "wick",
+      "text": "Mr Pip, I have a letter for my father, Old Hollis, at the end of the Long Burrow. First find 3 Post Stamps; the last is at the Sunny Hilltop.",
+      "emote": "worried",
+      "next": "choice",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "wick_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "unsigned_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "choice",
+      "who": "wick",
+      "text": "Should you tell him the letter is from me? I am afraid he is still angry.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Tell Hollis it is from Wick (extra lamps, and both come to the party)",
+        "next": "tell",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_tell_hollis",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep her secret (the letter stays unsigned)",
+        "next": "secret",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_secret",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "tell",
+      "who": "wick",
+      "text": "Thank you, Mr Pip. Take the Glow Lantern from the chest here. It lights the dark Long Burrow.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "secret",
+      "who": "wick",
+      "text": "Find 3 Post Stamps at the Sunny Hilltop.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "wick",
+      "text": "Mr Pip, find 3 Post Stamps, with the last at the Sunny Hilltop. Then take the Unsigned Letter to Old Hollis in the Long Burrow.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "old_hollis_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "hollis_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_hollis",
+      "text": "You have come a long way, young postmaster. Long Burrow is the last stop. Root Snappers pop up from roots, so walk past before they bite.",
+      "emote": "neutral",
+      "next": "ask",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "hollis_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "who": "old_hollis",
+      "text": "Is that letter for me? Hand it over. I stopped writing long ago.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_hollis",
+      "text": "Give me the Unsigned Letter, young postmaster. Mind the Root Snappers on your way.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "lamp_one_on_gran_delivery",
+    "on": "quest_stage",
+    "ref": "main_burrow_post",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "burrow_torch_1",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "lamp_one_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "post_stamp",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Gran Burdock lit a lamp in the Long Burrow. You got a Post Stamp."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lamp_two_on_wick_talk",
+    "on": "quest_stage",
+    "ref": "main_burrow_post",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "burrow_torch_2",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "lamp_two_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "post_stamp",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Wick lit a lamp in the Long Burrow. You got a Post Stamp."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lamp_three_on_stamp",
+    "on": "item_collected",
+    "ref": "post_stamp",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "post_stamp",
+      "op": "ge",
+      "n": 3
+     }
+    ],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "burrow_torch_3",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "lamp_three_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You have 3 Post Stamps. The Long Burrow is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "burrow_entry_banner",
+    "on": "enter_region",
+    "ref": "long_burrow",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Follow the lit lamps to Hollis's Door. Root Snappers hide in the dark."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "told_hollis_extra_lamps",
+    "on": "flag_set",
+    "ref": "chose_tell_hollis",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "interior",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Extra lamps glow in the Long Burrow. Wick will come to the party."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "acorn_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_burrow_post",
+   "n": 0,
+   "text": "You delivered the Unsigned Letter to Old Hollis at Hollis's Door. The hill gathers in Mushroom Square to celebrate."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "A Root Snapper caught you in the Long Burrow. Stay on the lit lamp path and watch for roots that pop up, then try again."
+  },
+  "text": {
+   "goal": "Bring the Unsigned Letter to Old Hollis at Hollis's Door in the Long Burrow.",
+   "intro": [
+    "The Unsigned Letter must reach Old Hollis at Hollis's Door, deep in the Long Burrow.",
+    "Start in Hillroot Village. Find the Letter for Gran Burdock at the Hillroot Post Office.",
+    "Each delivery lights a lamp along the dark tunnels below the hill."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 134,
+  "generated": 0
+ },
+ "seconds": 135.2,
+ "calls": [
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 7599,
+   "tokensOut": 481,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 5.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.7,
+   "stop": "end_turn",
+   "tokensIn": 18163,
+   "tokensOut": 3990,
+   "cachedIn": 14879,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0989
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.3,
+   "stop": "end_turn",
+   "tokensIn": 11640,
+   "tokensOut": 405,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0116
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 17921,
+   "tokensOut": 503,
+   "cachedIn": 12194,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0384
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 22182,
+   "tokensOut": 915,
+   "cachedIn": 15503,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0255
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 66.9,
+   "stop": "end_turn",
+   "tokensIn": 21145,
+   "tokensOut": 1440,
+   "cachedIn": 14456,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0307
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 66.9,
+   "stop": "end_turn",
+   "tokensIn": 21467,
+   "tokensOut": 2321,
+   "cachedIn": 14751,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0396
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 67,
+   "stop": "end_turn",
+   "tokensIn": 22659,
+   "tokensOut": 3063,
+   "cachedIn": 15957,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0471
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 14344,
+   "tokensOut": 1051,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 20212,
+   "tokensOut": 931,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0226
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.1,
+   "stop": "end_turn",
+   "tokensIn": 7837,
+   "tokensOut": 2174,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "end_turn",
+   "tokensIn": 15393,
+   "tokensOut": 2190,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0351
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.9,
+   "stop": "end_turn",
+   "tokensIn": 915,
+   "tokensOut": 189,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  }
+ ],
+ "byModel": {
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 30695,
+   "tokensOut": 3895,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0035,
+   "images": 0
+  },
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36084,
+   "tokensOut": 4493,
+   "cachedIn": 27073,
+   "cacheWrite": 5920,
+   "usd": 0.1373,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 134698,
+   "tokensOut": 11265,
+   "cachedIn": 92520,
+   "cacheWrite": 11840,
+   "usd": 0.2122,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after code repair (5 full runs, seeds 9153/24991)"
+ ],
+ "usd": 0.353,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 5186,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 5186,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 45865,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 45866,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 51756,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 112836,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 112836,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 112836,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 126148,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 126148,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 128049,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 128077,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 128549,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 130981,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 133517,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 134487,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 135102,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 135157,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 135157,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 135157,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

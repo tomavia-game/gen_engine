@@ -236,11 +236,23 @@ function isTarget(t: Entity, team: number): boolean {
   return t.kind === "player";
 }
 
+/**
+ * Open worlds: a hostile shot reaching a player who is driving hits the vehicle instead
+ * (S2 registers it). Return true when the shot was dealt with (hit the vehicle or
+ * missed it); the player's own box is then not tested.
+ */
+export type DriverShield = (g: Game, shot: Entity, p: NonNullable<Entity["proj"]>) => boolean;
+let driverShield: DriverShield | null = null;
+export function registerDriverShield(f: DriverShield | null): void {
+  driverShield = f;
+}
+
 function hitTargets(g: Game, e: Entity, p: NonNullable<Entity["proj"]>): void {
   const x = e.x;
   const y = cy(g, e);
   if (p.team !== Team.Player) {
     const pl = g.player;
+    if (driverShield && pl.flags & Flag.Driving && driverShield(g, e, p)) return;
     if (!pl.alive || !boxHit(g, x, y, p.r, pl)) return;
     const P = g.d.pl;
     if (P.blockT >= 0) {

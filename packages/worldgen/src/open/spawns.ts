@@ -96,6 +96,12 @@ function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
     if (kind === "water" && g.tile[i] !== Tile.Water) return false;
     return !placed.some((p) => dist(p.x, p.y, x, y) < 6);
   };
+  const openWater = (x: number, y: number) => {
+    for (let yy = Math.floor(y) - 1; yy <= Math.floor(y) + 1; yy++) for (let xx = Math.floor(x) - 1; xx <= Math.floor(x) + 1; xx++) {
+      if (!g.inner(xx, yy) || g.tile[yy * N + xx] !== Tile.Water) return false;
+    }
+    return true;
+  };
   const put = (v: Vehicle, x: number, y: number, dir: number, owned = false) => {
     placed.push({ x, y });
     used.add(Math.floor(y) * N + Math.floor(x));
@@ -137,13 +143,18 @@ function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
     // Boats moored beside the piers of their districts.
     const boats = vehicles.filter((v) => v.kind === "boat" && (!v.regions.length || v.regions.includes(d.id)));
     for (const v of boats) {
+      let moored = false;
       for (const p of g.piers.filter((x) => x.d === d.idx)) {
-        const sx = p.dy !== 0 ? 2 : 0, sy = p.dx !== 0 ? 2 : 0;
-        const mx = (p.rx + p.ex) / 2 + sx + 0.5, my = (p.ry + p.ey) / 2 + sy + 0.5;
-        if (!free(mx, my, "water")) continue;
-        const dir = p.dx > 0 ? 0 : p.dx < 0 ? Math.PI : p.dy > 0 ? HALF_PI : -HALF_PI;
-        put(v, mx, my, dir);
-        break;
+        // Beside the pier, far enough out that the boat's whole collider (up to 3 tiles) sits on open water.
+        for (let off = 2; off <= 4 && !moored; off++) {
+          const sx = p.dy !== 0 ? off : 0, sy = p.dx !== 0 ? off : 0;
+          const mx = (p.rx + p.ex) / 2 + sx + 0.5, my = (p.ry + p.ey) / 2 + sy + 0.5;
+          if (!free(mx, my, "water") || !openWater(mx, my)) continue;
+          const dir = p.dx > 0 ? 0 : p.dx < 0 ? Math.PI : p.dy > 0 ? HALF_PI : -HALF_PI;
+          put(v, mx, my, dir);
+          moored = true;
+        }
+        if (moored) break;
       }
     }
   }

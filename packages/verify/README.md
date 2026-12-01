@@ -5,7 +5,7 @@ Proves a game spec sound before it ships. `verify(spec, options)` runs named sta
 1. `static`: code-first fixes, then reference, view, structure, dialogue, fairness, quest, rule, text and win/lose checks, and a progression solver that proves the win is reachable without dead ends.
 2. `checklist`: the design brief's requirement checklist.
 3. `world`: builds the world for each seed and counts the real copies of every item in progression order (`src/dynamic/count.ts`) against item gates, collect and deliver stages and shop prices. A small shortfall is lowered in the spec and the world together (`world.count_lowered`), a large one is an error (`world.count_short`), and a count met only by holding a delivery back or picking one dialogue choice is a warning (`world.count_fragile`). The generator's own `checkWorld` findings are reported as `world.check`, less those a count shortfall already explains.
-4. `playtest`: a goal-directed bot plays the whole game with the real sim on a freshly built world.
+4. `playtest`: a goal-directed bot plays the whole game with the real sim on a freshly built world. In side view it jumps, wall-jumps, dashes, double-jumps, climbs ladders, swims up water columns and ground-pounds through weak floors; when no route exists it plans again with each ability the game can grant and fetches that ability first; it leaves a foe it cannot bring lower for 8 s, and clears a sealed room before a boss beyond its walls.
 5. `inject`: boss phases, gates and quest stages checked from injected situations.
 6. `balance`: measures boss fights and region damage with the mid-skill bot and derives `SimOptions.balance` multipliers.
 
@@ -38,7 +38,39 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 | `open/limits.ts` | `contentLimitHits(text)` and the `text.limit` pass (every game) |
 | `open/model.ts`, `open/refs.ts`, `open/presence.ts` | The open part of the solver model, reference sites, enemies and sources the older checks count |
 
-Solver assumptions are documented at the top of `open/model.ts`. The open fixtures use vocabulary that is still `enabled: false`; tests switch it on with `enableOpenVocab()` (`open/testkit.ts`).
+Solver assumptions are documented at the top of `open/model.ts`.
+
+`open/integration.test.ts` takes both reference games end to end on the real engine: static verification with no errors, warnings or fixes; world generation and `checkOpenWorldAll` on seeds 1 to 5; every mission stage described and located on the generated world; a car can drive into every garage; 10,000 ticks of scripted play (walking the guide's route, fighting, taking a mission, driving, weapon keys, day and night) with nothing in the sim's log.
+
+`scripts/perf-open.ts` measures the sim's tick cost on the generated reference worlds (standing, walking, driving, day and night, wanted and not; CPU time after a warm-up): `node --import tsx packages/verify/scripts/perf-open.ts [fixture] [--ticks N]`, `CASE=wanted` to pick cases, `--cpu-prof` to profile.
+
+## Open-world playtests (V2)
+
+`src/dynamic/open/` plays open-world games (docs/OPENWORLD.md, "Playtest bots" and "Proving completable within the time budget"). The "playtest" stage calls `openPlaytestStage` (its one open-world line in `dynamic/playtest.ts`) instead of the regional full playthrough. It sets no main playthrough, so the inject and balance stages skip open worlds.
+
+- **Per-mission runs.** For each mission on the static solver's winning path (`missionPlan`), story missions and the finale first, then side missions and activities while the budget lasts: inject the plan's start (items, tools, flags, missions done, money, hour 10; plus renewable keys, see `startInjection`), put the bot beside the giver, take the offer and play until the mission passes, within `OPEN_CAPS` simulated seconds (240, finale 360). A story mission whose predecessor passed **continues from that run's end state** (mined seals, leftovers, placed stations carry over, as for a player); after a failure the next one starts from its injection, so one failure never hides the rest.
+- **Survival ladder.** In games with blocks the chain of story missions from the first mission is the ladder run: tiers (`ladderTools`: the tool items up to the highest tool gate) are timed as they are first held; cap 1,800 s. `runLadder` plays it on its own from a fresh start (CLI).
+- **Budget.** `OPEN_BUDGET_MS` (60 s wall) for all runs of one verify call; missions not reached are reported as `playtest.open_static_only` (info).
+- **Issues** (`codes.ts`, V2 section): `playtest.open_mission_stuck`, `_timeout`, `_failed` (failed again after one retry), `_lost` (two lost boss fights: open worlds are not auto-balanced; the path is the boss), `playtest.open_ladder`, `playtest.open_bot_error`. Messages name the mission, the stage, what the bot was doing, the district and position, and a shut crossing when one is in the way. Side missions and activities report as warnings.
+
+| File | Holds |
+|---|---|
+| `open/bot.ts` | `OpenBot`: the body (the regional `Bot` for stepping, events, combat, dialogue and shop modes) driven by its own loop: offer, failed (one retry), menu, sleep modes; goals; progress and softlock detection; boss-fight forward-model dodges; seal breakthrough |
+| `open/director.ts` | `guideGoal` (follow `state.guide`: talk, board, smash, mine, hunt, go, leave) and `missionDirector` (take the offer, then the guide, the bot's own skills where the guide has no single place, shopping before a boss) |
+| `open/nav.ts`, `window.ts`, `roads.ts` | On foot: road-graph A* for the long way (district-aware ends, no doubling back), grid A* in a 96-tile window over the live collision, string-pulled steering, stuck recovery |
+| `open/drive.ts` | Boarding (owned, parked, then traffic with `hotwire`), steering along the car route, easing off for sharp turns, reversing when stuck, getting out near targets, escaping pursuit (away from the pursuers along roads, avoiding dead ends) |
+| `open/survival.ts`, `skills.ts` | Gathering (nearest minable source with a reachable face), recipe trees, stations placed at home, building on a sparse grid around home (never walls itself in), seals |
+| `open/arms.ts` | Best wheel weapon that can fire; a shopping list (gun, rounds, heals) before boss stages |
+| `open/playtest.ts`, `ladder.ts`, `stage.ts` | Orchestration, the ladder, issues, the stage entry |
+
+The bot acts only through inputs and UI commands and reads only what a player sees (state, the built world's map and blocks, the spec's names); it uses no sim internals.
+
+```bash
+pnpm --filter @gen/verify exec tsx scripts/open-playtest.ts open_saltmarrow 1 all --chain --log   # every mission, chained, with logs of failures
+pnpm --filter @gen/verify exec tsx scripts/open-playtest.ts open_sundered_vale 1 ladder            # the ladder alone from a fresh start
+pnpm --filter @gen/verify exec tsx scripts/open-verify.ts open_saltmarrow 1                         # full verify() and the bare tick cost
+GEN_OPEN_ACCEPTANCE=1 pnpm vitest run packages/verify/src/dynamic/open                              # also the long acceptance runs (seeds 1 to 3, both fixtures)
+```
 
 ## Commands
 
@@ -49,6 +81,10 @@ pnpm --filter @gen/verify playtest side_emberwake --seed 1 --log      # one play
 pnpm --filter @gen/verify playtest path/to/spec.json --verify          # the whole verify() pipeline
 pnpm --filter @gen/verify exec tsx scripts/acceptance.ts side_emberwake 1,2,3   # full verification on several seeds
 ```
+
+## Stale names
+
+`goneNames(authored, final)` and `staleNameIssues(final, gone)` (in `src/text.ts`, code `text.stale_name`) find player-facing lines that name something the authored game had and the final game lost. They are not part of `verify()` (it sees one spec); the pipeline runs them after structural repair and rewrites what they find.
 
 ## Gotchas
 

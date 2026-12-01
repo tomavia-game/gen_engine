@@ -180,12 +180,18 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   L.run(6 + Math.max(0, forward.length - 1) * 5);
   L.wp();
   // Extra forward exits are doorways on the final stretch; the main one is the right edge.
+  // A doorway stands on a ledge one step above the floor, so walking past it
+  // along the floor (arriving back from a later region, say) never takes it by
+  // accident: the player steps up into the doorway on purpose.
+  const step = Math.max(1, Math.min(2, L.rise));
   forward.forEach((e, k) => {
     const last = k === forward.length - 1;
     const ex = last ? L.x - 1 : x0 + 3 + k * 5;
-    b.exit(e.to, { x: ex, y: L.gy - 4, w: 1, h: 4 }, exitGateFor(e.gate));
-    b.anchor(`to:${e.to}`, ex - 1 + 0.5, L.gy);
-    if (!last) b.decoKey(`objtype:door:${region.biome}`, ex + 0.5, L.gy, "back");
+    const fy = last ? L.gy : L.gy - step;
+    if (!last) kit.platform(ex - 1, fy, 3);
+    b.exit(e.to, { x: ex, y: fy - 4, w: 1, h: 4 }, exitGateFor(e.gate));
+    b.anchor(`to:${e.to}`, ex - 1 + 0.5, fy);
+    if (!last) b.decoKey(`objtype:door:${region.biome}`, ex + 0.5, fy, "back");
   });
   // Arrivals from later regions land at this end.
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, L.x - 3.5, L.gy);

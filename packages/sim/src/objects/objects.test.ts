@@ -145,6 +145,31 @@ describe("object types", () => {
     expect(g.d.used.altar).toBe(1);
   });
 
+  it("altar receives a quest delivery of another item, several times, then sets its flag", () => {
+    const g = topWith([{ ...obj("shelf", "altar", 9.5, 3.5, { flag: "shelf_full" }), ref: "shelf" }], (s) => {
+      s.quests = [{
+        id: "books", title: "Bring 2 books", desc: "", main: true, auto: true, rewards: [], next: "",
+        stages: [{ text: "Bring 2 books to the shelf", objective: { type: "deliver", ref: "last_letter", to: "shelf", n: 2 }, then: [] }],
+      }];
+    });
+    run(g, 2);
+    giveItem(g, "last_letter", 1);
+    useAt(g, 9.5);
+    expect(g.state.player.inventory.last_letter).toBeUndefined();
+    expect(g.d.delivered["last_letter>shelf"]).toBe(1);
+    // Half delivered: the altar's own use (and its flag) waits for the rest, even when pressed empty-handed.
+    expect(g.state.flags.shelf_full).toBeFalsy();
+    run(g, 1, { buttons: Button.Interact });
+    run(g, 4);
+    expect(g.state.flags.shelf_full).toBeFalsy();
+    giveItem(g, "last_letter", 1);
+    run(g, 1, { buttons: Button.Interact });
+    run(g, 4);
+    expect(g.d.delivered["last_letter>shelf"]).toBe(2);
+    expect(g.state.quests.find((q) => q.id === "books")!.state).toBe("done");
+    expect(g.state.flags.shelf_full).toBe(true);
+  });
+
   it("torch with a flag starts unlit and lights on interact or fire", () => {
     const g = topWith([obj("t", "torch", 9.5, 3.5, { flag: "lit" })]);
     expect(find(g, "torch").light).toBe(0);
@@ -390,8 +415,8 @@ describe("gates", () => {
   it("each gate kind opens on its condition", () => {
     const x = topWith([]);
     const open = (kind: string, ref: string, n = 1) => gateOpen(x, { kind, ref, n });
-    // The seven core gates plus the open-world tool (S4) and vehicle (S2) gates.
-    expect(Object.keys(GATE_IMPLS).length).toBe(9);
+    // The seven core gates plus the open-world tool (S4), vehicle (S2) and rep (S3) gates.
+    expect(Object.keys(GATE_IMPLS).length).toBe(10);
     expect(open("key", "cellar_key")).toBe(false);
     giveItem(x, "cellar_key", 1);
     expect(open("key", "cellar_key")).toBe(true);

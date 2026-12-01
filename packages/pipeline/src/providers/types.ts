@@ -27,6 +27,8 @@ export interface JsonRequest {
   effort?: Effort;
   maxTokens?: number;
   timeoutMs: number;
+  /** Skip the provider-level retry (the caller has a faster fallback of its own). */
+  noRetry?: boolean;
 }
 
 export interface ImageInput {
