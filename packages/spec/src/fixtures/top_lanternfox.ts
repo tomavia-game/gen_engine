@@ -264,7 +264,7 @@ export const topLanternfox: z.input<typeof GameSpec> = {
           who: "hermit_sedge",
           text: "You've another letter. Black seal. I know that seal. It belongs under the mill, and so does the thing that wants it. What will you do with it?",
           choices: [
-            { text: "Deliver it. That's the job.", next: "key", do: [{ do: "set_flag", ref: "chose_deliver" }] },
+            { text: "Deliver it. That's the job.", next: "key" },
             { text: "Maybe some letters shouldn't arrive.", next: "key_doubt", do: [{ do: "set_flag", ref: "chose_doubt" }] },
           ],
         },
