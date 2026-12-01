@@ -187,7 +187,9 @@ export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hin
   }
   let recheck: PlaytestRun | undefined;
   const changed = Object.keys(balance).length > 0;
-  if (changed || main.run.result.outcome === "lost") {
+  // A playthrough stuck on navigation or a missing piece cannot be fixed by numbers: no re-check then.
+  const fixable = main.run.result.outcome === "won" || main.run.result.outcome === "lost";
+  if (fixable && (changed || main.run.result.outcome === "lost")) {
     // Only boss numbers changed: replay from the first boss fight's situation to the end (cheaper, same check).
     const bossOnly = Object.keys(balance).every((k) => spec.bosses.some((b) => k.startsWith(`${b.id}.`)));
     const first = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds)[0];
