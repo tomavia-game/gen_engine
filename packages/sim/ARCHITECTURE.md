@@ -38,7 +38,7 @@ import { asciiWorld, run } from "@gen/sim/testing";
 
 ## Per-tick order (`Game.step`)
 
-1. `tick++`, then `handleModes` (`src/modes.ts`): title, intro, dialogue,
+1. `tick++`, the open-world `modes` hook (open worlds only), then `handleModes` (`src/modes.ts`): title, intro, dialogue,
    level-up, shop, transition (area loads happen here, never mid-world-tick),
    dead/respawn, won/lost. UI commands are consumed here.
 2. If mode is `playing`, `worldTick`:
@@ -76,6 +76,7 @@ Events are pushed with `g.emit` and returned by `drainEvents()`.
 | World | `objects/index.ts` (every OBJECT_TYPES id), `logic/gates.ts`, `logic/items.ts` |
 | Logic | `logic/index.ts` (rules: triggers, conditions, actions; logicTick), `logic/quests.ts`, `logic/dialogue.ts`, `logic/shop.ts`, `logic/progression.ts`, `logic/waves.ts`, `logic/behaviors.ts`, `modes.ts`, `inject.ts` |
 | Wayfinding | `guide/index.ts` (refresh, quest instructions, the guide, no-progress hint), `guide/plan.ts` (the planner), `guide/places.ts` (liveness, routes, exits, door flood), `guide/knowledge.ts` (static index), `guide/names.ts`, `guide/words.ts`, `guide/hints.ts` |
+| Open world | `open/systems.ts` (seam), `open/impls.ts`, `open/register.ts`, `open/core/*` (S1: streaming, districts, clock, ambient, map, respawn, saves); other systems in `open/<system>/` |
 | Testing | `testing.ts` (`@gen/sim/testing`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` |
 
 Every vocabulary id is implemented through a table keyed by id, which the

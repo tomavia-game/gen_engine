@@ -528,7 +528,8 @@ phase 1 W1 ─┬─ S1 ─┬─ S2 ─┬─ S3 ─┐                       A
 | Package | State |
 |---|---|
 | Contracts and fixtures | done on `openworld-arch` |
-| W1, S1 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
+| S1 | core done on `openworld-s1` (`packages/sim/src/open/core`): streaming with a hard cap, districts, clock and sleep, ambient enemies, map and markers, respawn and death cost, save points, injection. Tested on a hand-built world (`openTestWorld`); to re-check on W1's worlds. `safehouse` and `bed` implemented but disabled until their art exists. Hooks for S2 to S5 in `packages/sim/ARCHITECTURE.md`, "Open-world core" |
+| W1, S2 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
 
 ## Risks and what to cut
 

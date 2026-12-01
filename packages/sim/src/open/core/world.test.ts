@@ -126,3 +126,30 @@ describe("menus", () => {
     expect(g.state.open!.menu).toBeNull();
   });
 });
+
+describe("interiors", () => {
+  it("time keeps running inside, the interior keeps its lighting, and the world streams back on return", () => {
+    const g = openGame(openSpec("open_saltmarrow", true));
+    const o = g.area.open!;
+    const poi = o.pois.find((p) => p.interior)!;
+    g.inject({ hour: 22 });
+    run(g, OPEN.streamEvery + 1);
+    expect(g.state.lighting).toBe("night");
+    const outside = new Set(g.state.entities.filter((e) => e.uid).map((e) => e.uid));
+    g.inject({ area: poi.interior!, anchor: "from:open" });
+    expect(g.area.id).toBe(poi.interior);
+    expect(g.state.open!.region).toBe(g.area.regionId);
+    const h = core(g).hour;
+    run(g, 120);
+    expect(core(g).hour).toBeGreaterThan(h);
+    expect(g.state.lighting).toBe(g.area.lighting);
+    expect(g.state.open!.markers.some((m) => m.area === "open")).toBe(true);
+    g.inject({ area: "open", anchor: `door:${poi.id}` });
+    run(g, 2);
+    expect(g.area.id).toBe("open");
+    expect(g.state.lighting).toBe("night");
+    const uids = g.state.entities.filter((e) => e.uid).map((e) => e.uid);
+    expect(new Set(uids).size).toBe(uids.length);
+    expect(uids.some((u) => outside.has(u))).toBe(true);
+  });
+});
