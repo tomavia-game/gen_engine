@@ -202,6 +202,26 @@ function breakAhead(g: Game, e: Entity, vx: number, vy: number): void {
   const y = cy(g, e);
   if (vx) breakTile(g, Math.floor(e.x + Math.sign(vx) * r), Math.floor(y));
   if (vy) breakTile(g, Math.floor(e.x), Math.floor(y + Math.sign(vy) * r));
+  if (vx) hitObjectIn(g, e, Math.floor(e.x + Math.sign(vx) * r), Math.floor(y));
+  if (vy) hitObjectIn(g, e, Math.floor(e.x), Math.floor(y + Math.sign(vy) * r));
+}
+
+/**
+ * A hittable object (a crate, a relay box) fills its cell with Solid, so a shot stops at the cell's edge
+ * before its box touches the object: the shot hits the object there, as a swing would.
+ */
+function hitObjectIn(g: Game, e: Entity, cx: number, cyy: number): void {
+  const p = e.proj!;
+  const near = g.spatial.query(cx - 1, cyy - 1, cx + 2, cyy + 2, q);
+  for (let i = 0; i < near.length; i++) {
+    const t = near[i]!;
+    if (t.kind !== "object" || !t.obj?.hittable || !t.alive || p.hits.includes(t.id)) continue;
+    const ty = g.side ? t.y - t.h / 2 : t.y;
+    if (Math.abs(t.x - (cx + 0.5)) > t.w / 2 || Math.abs(ty - (cyy + 0.5)) > t.h / 2) continue;
+    p.hits.push(t.id);
+    hitObject(g, t, p.dmg, p.element, p.owner);
+    return;
+  }
 }
 
 function steerHoming(g: Game, e: Entity, p: NonNullable<Entity["proj"]>): void {

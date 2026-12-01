@@ -97,6 +97,13 @@ describe("object types", () => {
     expect(g.state.player.inventory.glim).toBe(1);
   });
 
+  it("a shot breaks a breakable object (its cell is solid, so the shot stops at the cell's edge)", () => {
+    const g = topWith([obj("x", "breakable", 10.5, 3.5)], (s) => void (s.player.primary = "spark_toss"));
+    const ev = run(g, 1, { aimX: 1, aimY: 0, buttons: Button.Attack }).concat(run(g, 90));
+    expect(ev.some((e) => e.t === "object" && e.state === "break")).toBe(true);
+    expect(g.grid.at(10, 3)).toBe(Tile.Empty);
+  });
+
   it("checkpoint saves the respawn point and heals", () => {
     const g = topWith([obj("k", "checkpoint", 9.5, 3.5)]);
     g.player.hp = 10;
