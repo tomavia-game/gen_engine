@@ -39,6 +39,8 @@ export interface ChunkEnv {
   biomeAt(x: number, y: number): string;
   /** Whether a block draws as a cube (else as a card). */
   asCube(def: Block): boolean;
+  /** Tiles of a raised bridge: open water between stone quays instead of the deck (gates.ts). */
+  gap?(i: number): boolean;
 }
 
 export interface BlockCard {
@@ -188,6 +190,26 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
       const c = cls(x, y);
       if (c === TC.Building) continue;
       const h00 = H.c(x, y), h10 = H.c(x + 1, y), h01 = H.c(x, y + 1), h11 = H.c(x + 1, y + 1);
+      if (env.gap?.(i)) {
+        // A raised bridge: the deck is up, so the gap shows water below stone quay walls.
+        const lo = Math.min(h00, h10, h01, h11) - 1.1;
+        const L = rockLayer(i, x, y);
+        const gapAt = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < W && ty < area.h && !!env.gap?.(ty * W + tx);
+        const wall = (nx: number, ny: number, ax: number, ay: number, bx: number, by: number, ta: number, tb: number) => {
+          if (gapAt(x + nx, y + ny)) return;
+          // Facing into the gap (toward this tile's centre).
+          g.quad([bx, lo, by, 0, 0], [ax, lo, ay, 1, 0], [ax, ta, ay, 1, (ta - lo) / 2], [bx, tb, by, 0, (tb - lo) / 2], L, K.Rock, 0);
+        };
+        wall(0, 1, x, y + 1, x + 1, y + 1, h01, h11);
+        wall(1, 0, x + 1, y + 1, x + 1, y, h11, h10);
+        wall(0, -1, x + 1, y, x, y, h10, h00);
+        wall(-1, 0, x, y, x, y + 1, h00, h01);
+        g.quad([x, lo - 0.4, y, 0, 0], [x, lo - 0.4, y + 1, 0, 1], [x + 1, lo - 0.4, y + 1, 1, 1], [x + 1, lo - 0.4, y, 1, 0], L, K.Rock, 0);
+        const s = lo + 0.55;
+        wat.quad([x, s, y, 0.5, 0], [x, s, y + 1, 0.5, 0], [x + 1, s, y + 1, 0.5, 0], [x + 1, s, y, 0.5, 0], 0, 0, 0);
+        span(lo - 0.4);
+        continue;
+      }
       if (c === TC.Rock) {
         // Cliff or border rock: a raised, slightly ragged box with walls where it meets lower ground.
         const L = rockLayer(i, x, y);
@@ -230,7 +252,10 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
       span(h00);
       if (c === TC.Water) {
         const s = H.waterAt(x, y);
-        wat.quad([x, s, y, x / 8, y / 8], [x, s, y + 1, x / 8, (y + 1) / 8], [x + 1, s, y + 1, (x + 1) / 8, (y + 1) / 8], [x + 1, s, y, (x + 1) / 8, y / 8], 0, 0, 0);
+        // u carries the distance to the shore at each corner (0 at the bank, 1 four tiles out) for the
+        // water shader's depth tint and shore foam.
+        const sh = (qx: number, qy: number) => shoreAt(H, qx, qy);
+        wat.quad([x, s, y, sh(x, y), 0], [x, s, y + 1, sh(x, y + 1), 0], [x + 1, s, y + 1, sh(x + 1, y + 1), 0], [x + 1, s, y, sh(x + 1, y), 0], 0, 0, 0);
         span(s);
         continue;
       }
@@ -241,9 +266,25 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
       else cards.push({ i, x: x + 0.5, y: y + 0.5, z: H.at(x + 0.5, y + 0.5), def });
     }
 
-  for (const b of buildings) building(g, env, b, span);
+  // A building belongs to the chunk of its centre but may reach into its neighbours, whose ground
+  // leaves its tiles to it: the chunk's culling box must cover the whole footprint, or the building
+  // (and the floor under it) is culled while the neighbour shows a hole to the sky where it stood.
+  let bx0 = x0, bx1 = x1, by0 = y0, by1 = y1;
+  for (const b of buildings) {
+    building(g, env, b, span);
+    bx0 = Math.min(bx0, b.rect.x - 1);
+    by0 = Math.min(by0, b.rect.y - 1);
+    bx1 = Math.max(bx1, b.rect.x + b.rect.w + 1);
+    by1 = Math.max(by1, b.rect.y + b.rect.h + 1);
+  }
 
   for (const d of decals) {
+    for (const [px, py] of d.p) {
+      bx0 = Math.min(bx0, px);
+      bx1 = Math.max(bx1, px);
+      by0 = Math.min(by0, py);
+      by1 = Math.max(by1, py);
+    }
     const q = d.p.map(([px, py], k) => [px, H.at(px, py) + 0.035, py, d.uv[k]![0], d.uv[k]![1]]);
     g.quad(q[0]!, q[1]!, q[2]!, q[3]!, env.layer(d.layer), K.Decal, 0);
   }
@@ -252,8 +293,28 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
     opaque: g.arrays(),
     water: wat.n ? wat.arrays() : null,
     cards,
-    box: { x0, x1, y0, y1, z0: Number.isFinite(zlo) ? zlo : 0, z1: Number.isFinite(zhi) ? zhi : 1 },
+    box: { x0: bx0, x1: bx1, y0: by0, y1: by1, z0: Number.isFinite(zlo) ? zlo : 0, z1: Number.isFinite(zhi) ? zhi : 1 },
   };
+}
+
+/** Tiles of open water over which the shore shading fades out. */
+export const SHORE_TILES = 4;
+
+/**
+ * Distance from a tile corner to the nearest tile that is not water, as 0 (on the bank) to 1
+ * (SHORE_TILES or more out). Outside the area counts as water (the sea runs on into the skirt).
+ */
+export function shoreAt(H: OpenHeights, cx: number, cy: number): number {
+  const R = SHORE_TILES;
+  let best = R;
+  for (let ty = cy - R - 1; ty <= cy + R; ty++)
+    for (let tx = cx - R - 1; tx <= cx + R; tx++) {
+      if (tx < 0 || ty < 0 || tx >= H.w || ty >= H.h || H.cls[ty * H.w + tx] === TC.Water) continue;
+      const dx = Math.max(tx - cx, cx - (tx + 1), 0), dy = Math.max(ty - cy, cy - (ty + 1), 0);
+      const d = Math.hypot(dx, dy);
+      if (d < best) best = d;
+    }
+  return best / R;
 }
 
 /** Per-corner jitter shared by neighbouring rocks, in [-0.5, 0.5]. */
@@ -290,6 +351,15 @@ function cube(g: Geo, env: ChunkEnv, x: number, y: number, def: Block, cls: (x: 
   span(bot);
 }
 
+/** Biomes of sheds, warehouses, works and ruins: no lit windows where their art shows none. */
+const UNLIT_BIOMES = new Set(["factory", "harbor", "lab", "volcano", "cave", "ruins"]);
+
+/** Storeys from which a building lights at night as an office tower, floor by floor. */
+export const TOWER_FLOORS = 7;
+
+/** Whether a building is lived or shopped in, so its windows light at night even if its art has no glass. */
+export const litWithoutGlass = (b: Building): boolean => !b.facade.startsWith("prop:") && !UNLIT_BIOMES.has(b.facade.split(":")[1] ?? "");
+
 /** Biomes whose buildings are flat-roofed blocks whatever their height (towers, warehouses, sheds). */
 const FLAT_BIOMES = new Set(["downtown", "factory", "harbor", "lab", "city"]);
 
@@ -314,8 +384,11 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
   const trim = env.layer("trim");
   const top = hi + Math.max(1, b.floors) * FLOOR_H;
   const x0 = x, x1 = x + w, z0 = y, z1 = y + h;
+  // Homes and shops light a window rhythm of their own at night when their art shows no glass (1.25);
+  // towers light whole office floors, split into panes (1.4).
+  const fk = K.Facade + (b.floors >= TOWER_FLOORS ? 0.4 : litWithoutGlass(b) ? 0.25 : 0);
   // A floor inside the walls: hidden while the building stands, it is what a cut-away building shows.
-  g.quad([x0, lo + 0.02, z0, 0, 0], [x0, lo + 0.02, z1, 0, h / 2], [x1, lo + 0.02, z1, w / 2, h / 2], [x1, lo + 0.02, z0, w / 2, 0], trim, K.Rock, seed);
+  g.quad([x0, lo + 0.02, z0, 0, 0], [x0, lo + 0.02, z1, 0, h / 2], [x1, lo + 0.02, z1, w / 2, h / 2], [x1, lo + 0.02, z0, w / 2, 0], trim, K.Floor, seed);
   // Walls go around counter-clockwise from above: south, east, north, west.
   const ring: [number, number][] = [[x0, z1], [x1, z1], [x1, z0], [x0, z0], [x0, z1]];
   let along = 0;
@@ -325,7 +398,7 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
     const u0 = along / FACADE_W, u1 = (along + len) / FACADE_W;
     // Plinth from below ground to the first storey, then the storeys (v counts storeys down from the top of the image).
     g.quad([ax, lo - 0.6, az, u0 * 2, 0], [bx, lo - 0.6, bz, u1 * 2, 0], [bx, hi, bz, u1 * 2, 0.3], [ax, hi, az, u0 * 2, 0.3], trim, K.Trim, seed);
-    g.quad([ax, hi, az, u0, 0], [bx, hi, bz, u1, 0], [bx, top, bz, u1, -b.floors], [ax, top, az, u0, -b.floors], facade, K.Facade, seed);
+    g.quad([ax, hi, az, u0, 0], [bx, hi, bz, u1, 0], [bx, top, bz, u1, -b.floors], [ax, top, az, u0, -b.floors], facade, fk, seed);
     along += len;
   }
   const rise = roofRise(b);

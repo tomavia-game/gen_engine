@@ -19,6 +19,8 @@ export const K = {
   Trim: 5,
   /** Rock, cliffs and solid blocks. */
   Rock: 6,
+  /** The floor inside a building: hidden while it stands, an interior floor when it is cut away. */
+  Floor: 7,
 } as const;
 
 export class Geo {

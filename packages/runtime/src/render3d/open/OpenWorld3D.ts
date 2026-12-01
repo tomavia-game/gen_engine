@@ -37,6 +37,7 @@ import { DynCards, Peds3 } from "./crowd";
 import { PoiFronts, planFronts } from "./poiFronts";
 import { dayLight, type DayLight } from "./daynight";
 import { FACADE_W, blockCanvas, facadeCanvas, groundCanvas, markingCanvas, openLook, roofCanvas, trimCanvas, zebraCanvas } from "./fallbackArt";
+import { Gates3 } from "./gates";
 import { GlowBatch } from "./glows";
 import { OpenHeights } from "./heights";
 import { LayerSet, type LayerSpec } from "./layers";
@@ -90,6 +91,9 @@ export class OpenWorld3D {
   readonly heights: OpenHeights;
   readonly vehicles: Vehicles3;
   readonly glows: GlowBatch;
+  /** Barriers with one crossing: raised bridges, padlock beacons over locked crossings (gates.ts). */
+  private gates: Gates3;
+  private gatesSeen = false;
   /** Pedestrians as batched cards (crowd.ts): one draw per look. */
   private pedCards: DynCards;
   private peds: Peds3;
@@ -147,8 +151,8 @@ export class OpenWorld3D {
     const look = openLook(area.biome);
     this.water = {
       uTime: { value: 0 },
-      uDeep: { value: new THREE.Color(mix(look.water, 0x0a1a2a, 0.45)) },
-      uShallow: { value: new THREE.Color(mix(look.water, 0xffffff, 0.1)) },
+      uDeep: { value: new THREE.Color(mix(look.water, 0x06121e, 0.55)) },
+      uShallow: { value: new THREE.Color(mix(look.water, 0x7fd6c8, 0.3)) },
       uSky: { value: new THREE.Color(0xc0d8f0) },
       uLight: { value: 1 },
       uSun: { value: new THREE.Vector3(0, 1, 0) },
@@ -179,6 +183,8 @@ export class OpenWorld3D {
       (this.buildingIdx.get(k) ?? this.buildingIdx.set(k, []).get(k)!).push(bi);
     });
     this.glows = new GlowBatch(o.glowTex, o.shared, o.quality === "high" ? 900 : 400);
+    this.gates = new Gates3(area, (b) => this.blockDefs[b], this.heights, this.glows);
+    this.chunkEnv.gap = (i) => this.gates.gapTiles().has(i);
     this.vehicles = new Vehicles3({
       spec, lib: o.lib, tex: o.tex, shared: o.shared, blobs: o.blobs, glows: this.glows, lights: o.lighting, fx: o.fx,
       ground: (x, y) => this.heights.at(x, y), stand: (x, y) => this.heights.stand(x, y), quality: o.quality,
@@ -189,9 +195,9 @@ export class OpenWorld3D {
     this.cam.ground = (x, y) => this.heights.stand(x, y);
     this.cam.pickYaw = (x, y) => this.bestYaw(x, y);
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
-    this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area);
+    this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area, o.shared);
     this.frontDecor = this.fronts.replaced;
-    this.group.add(this.sky.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group);
+    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group);
     this.buildSkirt();
     // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
     this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`), "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike"]);
@@ -306,6 +312,8 @@ export class OpenWorld3D {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
+    // The open sea beyond the edge is deep water (the water shader reads the shore distance from aUvw.x).
+    g.setAttribute("aUvw", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2).fill(1), 2));
     const m = sea ? new THREE.Mesh(g, this.waterMat) : new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: mix(look.floor, 0x3a3a30, 0.2) }));
     m.position.y = sea ? this.heights.waterAt(0, 0) : this.heights.at(1, 1) - 0.3;
     m.renderOrder = sea ? 2 : 0;
@@ -559,7 +567,11 @@ export class OpenWorld3D {
   /** Sim events the open world reacts to (mining cracks, placements). */
   handle(ev: SimEvent): void {
     if (ev.t === "block") {
-      if (ev.state === "hit") this.build.hit(ev.x, ev.y, ev.block, ev.progress);
+      if (ev.state === "hit") {
+        this.build.hit(ev.x, ev.y, ev.block, ev.progress);
+        // Chips fly from every hit, so a swing that lands always shows.
+        this.o.fx.dust(ev.x + 0.5, ev.y + 0.5, 4, 0.4, 1.4, 0.22);
+      }
       else {
         this.build.clearAt(ev.x, ev.y);
         this.o.fx.dust(ev.x + 0.5, ev.y + 0.5, ev.state === "mined" ? 12 : 6, 0.6, 1.2);
@@ -569,7 +581,7 @@ export class OpenWorld3D {
 
   /** The entity list Entities3 should draw: no vehicles or pedestrians (batched here) and no walker while driving. */
   filterEntities(list: readonly EntityView[], playerId: number): EntityView[] {
-    return list.filter((e) => e.kind !== "vehicle" && e.kind !== "ped" && !(e.id === playerId && e.flags & Flag.Driving));
+    return list.filter((e) => e.kind !== "vehicle" && e.kind !== "ped" && !(e.id === playerId && e.flags & Flag.Driving) && !this.gates.covers(e));
   }
 
   /** The vehicle the player is in, if any. */
@@ -614,6 +626,17 @@ export class OpenWorld3D {
   finish(state: SimState, dt: number, px = this.cam.fx, py = this.cam.fy): void {
     const fx = this.cam.fx, fy = this.cam.fy;
     this.updateCutaway(dt, px, py);
+    // Gates: a bridge that opened or closed rebuilds the chunks around its gap.
+    const W = this.o.area.w, C = this.o.area.open!.chunk, cols = this.streamer.cols;
+    const changed = this.gates.update(dt, state.entities, state.flags ?? {}, (i) => this.blockDefs[this.chunkEnv.blockAt(i)]?.kind === "seal", W, this.light.night, !this.gatesSeen);
+    this.gatesSeen = true;
+    for (const i of changed) {
+      const x = i % W, y = Math.floor(i / W);
+      for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && ny >= 0 && nx < W && ny < this.o.area.h) this.streamer.markDirty(Math.floor(ny / C) * cols + Math.floor(nx / C));
+      }
+    }
     this.stream(fx, fy);
     this.rebuildCards(dt);
     const l = this.light;
@@ -633,7 +656,7 @@ export class OpenWorld3D {
       }
     this.glows.end();
     this.build.update(dt, state.open?.build ?? null);
-    this.fronts.update(dt, fx, fy, this.radius, l.night);
+    this.fronts.update(dt, fx, fy, this.radius, l.night, this.cam.cam.position);
     this.sky.update(this.cam.cam.position);
     this.stats.texBytes = this.layers.bytes;
   }
@@ -742,6 +765,7 @@ export class OpenWorld3D {
     this.fronts.dispose();
     this.peds.clear();
     this.glows.dispose();
+    this.gates.dispose();
     this.build.dispose();
     this.sky.dispose();
     this.layers.dispose();

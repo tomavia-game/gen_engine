@@ -38,6 +38,8 @@ const OPEN_CSS = css`
 .gx-ow-fails li{display:flex;align-items:flex-start;gap:.4em;font-size:.84em;font-weight:600;line-height:1.25}
 .gx-ow-fails .gx-icon{color:var(--gx-ow-warn);margin-top:.1em}
 .gx-ow-tipline{font-size:.78em;color:var(--gx-ink-dim);margin-top:.3em;line-height:1.3}
+.gx-ow-wayout{display:flex;gap:.45em;align-items:flex-start;font-size:.82em;line-height:1.3;border-color:#ffd23f}
+.gx-ow-wayout svg{flex:none;color:#ffd23f;width:1.2em;height:1.2em}
 
 /* minimap cluster */
 .gx-ow-cluster{position:absolute;left:var(--gx-el);bottom:var(--gx-eb);display:flex;flex-direction:column;align-items:flex-start;gap:.4em;width:16em}
@@ -51,6 +53,8 @@ const OPEN_CSS = css`
 .gx-ow-place{position:absolute;left:50%;bottom:-.55em;transform:translateX(-50%);white-space:nowrap;max-width:15em;overflow:hidden;text-overflow:ellipsis;
   padding:.1em .6em;border-radius:99px;font-size:.72em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
   background:rgba(10,12,20,.86);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+/* Long generated names ("Inside Lamp Row Safehouse") wrap onto two lines rather than lose their end. */
+.gx-ow-place.is-long{white-space:normal;text-align:center;width:max-content;line-height:1.15;border-radius:.7em;letter-spacing:.04em}
 .gx-ow-route{display:flex;align-items:center;gap:.35em;max-width:100%;margin-top:.6em;padding:.15em .55em;border-radius:99px;font-size:.8em;font-weight:700;
   background:rgba(10,12,20,.78);color:#fff;box-shadow:0 0 0 1.5px rgba(255,210,63,.75)}
 .gx-ow-route .gx-icon{color:#ffd23f}
@@ -80,12 +84,13 @@ const OPEN_CSS = css`
 .gx-ow-stars{display:flex;gap:.12em;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 .gx-ow-star{width:1.25em;height:1.25em;color:rgba(255,255,255,.4)}
 .gx-ow-star .gx-icon{width:100%;height:100%}
-.gx-ow-star.is-lit{color:var(--gx-ow-star)}
+.gx-ow-star.is-lit{color:var(--gx-ow-star);animation:gx-ow-starpop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes gx-ow-starpop{0%{transform:scale(2.4);filter:drop-shadow(0 0 .6em var(--gx-ow-star))}100%{transform:scale(1);filter:none}}
 .gx-ow-wanted:not(.is-on){opacity:.55}
 .gx-ow-wanted.is-searching .gx-ow-star.is-lit{animation:gx-blink .7s ease-in-out infinite}
 .gx-ow-escape{height:.3em;width:8em;border-radius:99px;background:rgba(0,0,0,.5);overflow:hidden}
 .gx-ow-escape i{display:block;height:100%;background:var(--gx-ow-star);transition:width .3s ease}
-.gx-ow-wanted-tip{font-size:.76em;font-weight:700;line-height:1.25;color:var(--gx-float-ink);text-shadow:var(--gx-float-shadow)}
+.gx-ow-wanted-tip{font-size:.76em;font-weight:700;line-height:1.25;color:#fff;background:rgba(10,12,20,.72);border-radius:.45em;padding:.3em .5em;text-shadow:none}
 
 /* right column: vehicle and weapon */
 .gx-ow-right{position:absolute;right:var(--gx-er);bottom:calc(var(--gx-eb) + 5.2em);display:flex;flex-direction:column;align-items:flex-end;gap:.45em}
@@ -295,6 +300,9 @@ const OPEN_CSS = css`
   .gx-ow-entry small{display:none}
   .gx-ow-items{grid-template-columns:minmax(0,1fr) 11em}
   .gx-ow-wanted-tip{font-size:.7em}
+  /* A phone held sideways: the build bar sits in the top band between the minimap and the mission
+     card, clear of the player, the ghost and the thumbs. */
+  .gx-ow[data-kind="touch"] .gx-ow-build{top:var(--gx-et);max-width:min(46cqw,26em);font-size:.86em}
 }
 @container (max-width:700px){
   .gx-ow-mapbody{grid-template-columns:minmax(0,1fr) 12.5em}
