@@ -168,6 +168,16 @@ describe("city fixture", () => {
     expect(Math.hypot(scooter!.x - home.door!.x, scooter!.y - home.door!.y)).toBeLessThan(16);
   });
 
+  it("a boat as the start vehicle waits on the water at a pier, never on the street outside home", () => {
+    const s = structuredClone(spec);
+    s.open!.startVehicle = "harbor_skiff";
+    const w = buildWorld(s, 1);
+    const a = w.areas.open!;
+    const boat = a.spawns.find((x) => x.kind === "vehicle" && x.ref === "harbor_skiff" && x.props?.owned);
+    expect(boat).toBeDefined();
+    expect(a.tiles[Math.floor(boat!.y) * a.w + Math.floor(boat!.x)]).toBe(Tile.Water);
+  });
+
   it("puts interiors behind landmarks that ask for one, with doors both ways", () => {
     for (const id of ["safehouse_loft", "dix_armory"]) {
       const p = o.pois.find((x) => x.id === id)!;
