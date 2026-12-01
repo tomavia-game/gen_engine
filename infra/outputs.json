@@ -1,0 +1,12 @@
+{
+  "stack": "gen-engine",
+  "region": "us-east-2",
+  "apiUrl": "https://r56wazuhisytr7ny7mgjeygy2m0whvur.lambda-url.us-east-2.on.aws/",
+  "cdnBase": "https://d1zhf2wxpvvme5.cloudfront.net",
+  "cdnDomain": "d1zhf2wxpvvme5.cloudfront.net",
+  "distributionId": "E35C6PHUDXFB51",
+  "bucket": "gen-engine-bucket-efcat4wjohiu",
+  "table": "gen-engine-Table-195NML931QTXS",
+  "apiFunction": "gen-engine-ApiFunction-IKeCvO0mFHqU",
+  "workerFunction": "gen-engine-WorkerFunction-xo0jOOeZkj8Z"
+}
