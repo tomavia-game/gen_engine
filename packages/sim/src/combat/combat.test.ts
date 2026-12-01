@@ -190,7 +190,7 @@ describe("weapon kinds", () => {
   });
 
   it("every weapon kind is in the table", () => {
-    expect(Object.keys(WEAPON_IMPLS).length).toBe(12);
+    expect(Object.keys(WEAPON_IMPLS).length).toBe(14);
   });
 });
 

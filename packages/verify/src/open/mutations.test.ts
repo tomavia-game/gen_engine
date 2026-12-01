@@ -209,7 +209,7 @@ const cases: Case[] = [
       quest(s, "m2_hot_cargo").stages[0]!.begin = [];
       s.npcs.find((n) => n.id === "dix_halloran")!.shop.push({ item: "gull_crate", price: 500 });
     },
-    want: [{ code: "open.unaffordable", path: "npcs[1].shop[6].price", message: /pays 90/ }],
+    want: [{ code: "open.unaffordable", path: "npcs[1].shop[7].price", message: /pays 90/ }],
   },
   {
     name: "the law sends nobody at one star", fixture: S,
