@@ -154,8 +154,12 @@ export class Planner {
 
   /* ----------------------------------------------------------- blockers */
 
-  /** Make sure the way to a plan's spot is open; otherwise plan what opens it. */
-  private go(plan: Plan): Plan {
+  /**
+   * Make sure the way to a plan's spot is open; otherwise plan what opens it.
+   * Null when something shut stands in the way and nothing can be found that opens it:
+   * the caller then tries another source, and the guide falls back to the stage.
+   */
+  private go(plan: Plan): Plan | null {
     if (!this.guiding || !plan.spot) return plan;
     const c = this.c;
     const s = plan.spot;
@@ -168,8 +172,7 @@ export class Planner {
         for (const ex of any) {
           if (!c.exitOpen(from, ex) && ex.gate) {
             const what = `the way to ${this.k.regionName(this.k.regionOf(ex.toArea)).replace(/^The /, "the ")}`;
-            const fix = this.need(ex.gate as GateSpec, what);
-            return fix ?? plan;
+            return this.need(ex.gate as GateSpec, what);
           }
           from = ex.toArea;
         }
@@ -179,19 +182,22 @@ export class Planner {
       let area = c.area;
       let at = { x: c.px, y: c.py };
       for (const ex of open) {
-        const fix = this.doorFix(area, at, { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 });
-        if (fix) return fix;
+        const r = this.doorFix(area, at, { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 });
+        if (r !== undefined) return r;
         area = ex.toArea;
         at = c.arrival(area, ex);
       }
-      return this.doorFix(area, at, s) ?? plan;
+      const r = this.doorFix(area, at, s);
+      return r === undefined ? plan : r;
     }
-    return this.doorFix(c.area, { x: c.px, y: c.py }, s) ?? plan;
+    const r = this.doorFix(c.area, { x: c.px, y: c.py }, s);
+    return r === undefined ? plan : r;
   }
 
-  private doorFix(area: string, from: { x: number; y: number }, to: { x: number; y: number }): Plan | null {
+  /** undefined: no locked door on the way. Otherwise the plan that opens the first one (null if none is known). */
+  private doorFix(area: string, from: { x: number; y: number }, to: { x: number; y: number }): Plan | null | undefined {
     const r = this.c.doorBetween(area, from, to);
-    if (!r.door || !r.gate) return null;
+    if (!r.door || !r.gate) return undefined;
     const name = this.k.objects.get(r.door.spawn.ref)?.name;
     const what = name ? doorPhrase(this.k, r.door) : area === this.c.area ? "a door on the way" : `a door ${this.c.where(area)}`;
     return this.need(r.gate, what);
@@ -372,7 +378,9 @@ export class Planner {
     const p = loose ? undefined : c.nearest(spots);
     if (loose || (p && (p.type === "pickup" || p.spawn.kind === "pickup"))) {
       const area = loose ? c.area : p!.area;
-      const sameRegion = spots.filter((q) => k.regionOf(q.area) === k.regionOf(area)).length + (loose ? 1 : 0);
+      // Copies in the same region: live ones here (drops included), spawns in its other areas.
+      let sameRegion = spots.filter((q) => q.area !== c.area && k.regionOf(q.area) === k.regionOf(area)).length;
+      if (k.regionOf(area) === c.region) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "pickup" && e.ref === item && e.alive && !e.gone) sameRegion++;
       const text = need === 1 ? `Pick up ${one} ${c.where(area)}` : sameRegion >= need ? `Collect ${need} more ${itemPlural(k, item)} ${c.where(area)}` : `Collect ${need} more ${itemPlural(k, item)}. ${thereAre(sameRegion)} ${c.where(area)}`;
       const spot: Spot = loose ? { area, x: loose.x, y: loose.y, entity: loose.id, label: one } : this.spot(p!, one);
       return this.go({ text: sentence(text), reason: "", spot });
