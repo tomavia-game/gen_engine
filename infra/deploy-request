@@ -4,3 +4,4 @@
 2026-12-01 deploy with the real pipeline (Claude) and first library sync
 2026-12-01 retry with failure diagnostics (previous deploy exited 255 with no detail)
 2026-12-01 retry after fixing a dangling .bin link in the Lambda bundle
+2026-12-01 deploy pipeline with real worldgen/library adapters and playtest verification
