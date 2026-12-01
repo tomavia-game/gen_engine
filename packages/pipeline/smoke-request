@@ -1,2 +1,2 @@
-# Smoke run 3: probe which schemas Claude's strict decoding accepts (no games).
+# Smoke run 3b: probe which schemas Claude strict decoding accepts (no games).
 @probe claude-sonnet-5-5

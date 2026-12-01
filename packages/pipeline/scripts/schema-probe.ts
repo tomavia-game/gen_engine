@@ -21,19 +21,13 @@ async function probe(name: string, schema: JsonSchema): Promise<{ name: string; 
   const size = schemaSize(schema);
   const chars = JSON.stringify(schema).length;
   try {
-    const stream = client.messages.stream({
-      model, max_tokens: 64,
+    // A 400 (schema rejected) throws here; an accepted schema starts streaming and is cut off at the first event.
+    const stream = await client.messages.create({
+      model, max_tokens: 64, stream: true,
       messages: [{ role: "user", content: "Reply with any JSON matching the schema." }],
       output_config: { effort: "low", format: { type: "json_schema", schema: schema as unknown as Record<string, unknown> } },
     });
-    await new Promise<void>((resolve, reject) => {
-      stream.on("streamEvent", () => {
-        stream.abort();
-        resolve();
-      });
-      stream.on("error", reject);
-      stream.on("end", () => resolve());
-    });
+    for await (const _ev of stream) break;
     return { name, size, chars, ok: true };
   } catch (err) {
     const msg = String((err as Error).message);
@@ -41,6 +35,8 @@ async function probe(name: string, schema: JsonSchema): Promise<{ name: string; 
     return { name, size, chars, ok: false, error: msg.slice(0, 200) };
   }
 }
+
+process.on("unhandledRejection", (e) => console.log(`::warning title=probe::unhandled ${String((e as Error)?.message ?? e).slice(0, 200)}`));
 
 const sk = skeletonSchema("side").json;
 const keys = Object.keys(sk.properties!);
@@ -73,8 +69,9 @@ const candidates: [string, JsonSchema][] = [
 
 const results = [];
 for (const [name, schema] of candidates) {
-  const r = await probe(name, schema);
+  const r = await probe(name, schema).catch((e) => ({ name, size: 0, chars: 0, ok: false, error: `probe crashed: ${String(e)}` }));
   results.push(r);
   console.log(`${r.ok ? "ok  " : "FAIL"} ${name} size=${r.size} chars=${r.chars}${r.error ? ` ${r.error.slice(0, 90)}` : ""}`);
 }
 await writeFile(path.join(outDir, "_probe.json"), JSON.stringify({ model, at: new Date().toISOString(), results }, null, 1) + "\n");
+console.log(`::notice title=probe::${results.filter((r) => r.ok).length}/${results.length} schemas accepted by ${model}; rejected: ${results.filter((r) => !r.ok).map((r) => r.name).join(", ")}`);
