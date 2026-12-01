@@ -22,6 +22,11 @@ function tables(spec: GameSpec): Table[] {
     { path: "dialogues", rows: spec.dialogues }, { path: "rules", rows: spec.rules },
     { path: "behaviors", rows: spec.behaviors }, { path: "brief.checklist", rows: spec.brief.checklist },
   ];
+  // Open-world tables (absent in every other game).
+  for (const key of ["vehicles", "factions", "peds", "blocks", "recipes"] as const) {
+    const rows = spec[key];
+    if (rows) t.push({ path: key, rows });
+  }
   spec.dialogues.forEach((d, i) => t.push({ path: `dialogues[${i}].nodes`, rows: d.nodes }));
   spec.behaviors.forEach((b, i) => t.push({ path: `behaviors[${i}].states`, rows: b.states }));
   return t;

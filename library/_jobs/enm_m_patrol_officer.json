@@ -1,0 +1,120 @@
+{
+ "job": "enm_m_patrol_officer",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_patrol_officer",
+   "kind": "enemy",
+   "name": "Patrol Officer",
+   "tags": [
+    "patrol",
+    "officer",
+    "enemy",
+    "modern",
+    "chaser",
+    "guard",
+    "law",
+    "police",
+    "adult",
+    "navy"
+   ],
+   "desc": "A modern enemy, an adult police patrol officer in a navy uniform and cap holding a baton; suits the chaser, guard archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_patrol_officer.webp",
+   "w": 1236,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 114,
+      "h": 304,
+      "px": 59,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 116,
+      "y": 14,
+      "w": 176,
+      "h": 298,
+      "px": 80,
+      "py": 298
+     },
+     {
+      "x": 294,
+      "y": 18,
+      "w": 175,
+      "h": 294,
+      "px": 95,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 471,
+      "y": 0,
+      "w": 205,
+      "h": 312,
+      "px": 92,
+      "py": 312
+     }
+    ],
+    "attack": [
+     {
+      "x": 678,
+      "y": 25,
+      "w": 333,
+      "h": 287,
+      "px": 96,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1013,
+      "y": 17,
+      "w": 223,
+      "h": 295,
+      "px": 137,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.351,
+   "colors": [
+    "#474758",
+    "#28140b",
+    "#f6c697",
+    "#686474",
+    "#48342b"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_patrol_officer#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:40:50.197Z"
+}

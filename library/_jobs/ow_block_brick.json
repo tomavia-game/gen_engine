@@ -1,0 +1,67 @@
+{
+ "job": "ow_block_brick",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_brick",
+   "kind": "texture",
+   "name": "Brick Block",
+   "tags": [
+    "brick",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "red",
+    "pale",
+    "clay",
+    "bricks",
+    "running",
+    "bond"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: red clay bricks in a running bond with pale mortar.",
+   "biomes": [],
+   "file": "texture/tex_blk_brick.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 1,
+   "colors": [
+    "#d6593a",
+    "#cb9578",
+    "#eab995",
+    "#a84735",
+    "#e67955"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "brick"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_brick#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:39.640Z"
+}

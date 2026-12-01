@@ -1,0 +1,127 @@
+{
+ "job": "enm_m_gloom_wolf",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_gloom_wolf",
+   "kind": "enemy",
+   "name": "Gloom Wolf",
+   "tags": [
+    "gloom",
+    "wolf",
+    "enemy",
+    "night",
+    "chaser",
+    "charger",
+    "quadruped",
+    "yellow",
+    "grey",
+    "pale",
+    "dark",
+    "glowing"
+   ],
+   "desc": "A night enemy, a dark grey wolf with glowing pale yellow eyes and smoky fur; suits the chaser, charger archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "swamp",
+    "mountain",
+    "farm",
+    "suburbs",
+    "autumn_woods"
+   ],
+   "file": "enemy/enm_m_gloom_wolf.webp",
+   "w": 2022,
+   "h": 557,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 389,
+      "h": 268,
+      "px": 188,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 391,
+      "y": 5,
+      "w": 391,
+      "h": 264,
+      "px": 171,
+      "py": 264
+     },
+     {
+      "x": 784,
+      "y": 3,
+      "w": 400,
+      "h": 266,
+      "px": 197,
+      "py": 266
+     }
+    ],
+    "tell": [
+     {
+      "x": 1186,
+      "y": 4,
+      "w": 394,
+      "h": 265,
+      "px": 207,
+      "py": 265
+     }
+    ],
+    "attack": [
+     {
+      "x": 1582,
+      "y": 0,
+      "w": 440,
+      "h": 269,
+      "px": 57,
+      "py": 269
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 271,
+      "w": 330,
+      "h": 286,
+      "px": 171,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.28,
+   "colors": [
+    "#564948",
+    "#776767",
+    "#372a28",
+    "#988786",
+    "#faebaa"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#d0e0ff"
+   },
+   "roles": [
+    "quadruped",
+    "night",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_gloom_wolf#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:42:36.289Z"
+}

@@ -1,0 +1,260 @@
+{
+ "job": "ow_stations_lit",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_furnace",
+   "kind": "prop",
+   "name": "Furnace",
+   "tags": [
+    "furnace",
+    "station",
+    "block",
+    "crafting",
+    "smelting",
+    "off",
+    "on",
+    "fire",
+    "orange",
+    "glowing"
+   ],
+   "desc": "Furnace station, unlit (off) and lit (on): a squat round stone furnace with a dark empty mouth.",
+   "biomes": [],
+   "file": "prop/prop_furnace.webp",
+   "w": 644,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 320,
+      "px": 161,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 323,
+      "y": 1,
+      "w": 321,
+      "h": 319,
+      "px": 161,
+      "py": 319
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 320,
+      "px": 161,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.885,
+   "colors": [
+    "#37271b",
+    "#685549",
+    "#987559",
+    "#b79778",
+    "#d7b896"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "furnace",
+    "smelting"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_lit#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_forge",
+   "kind": "prop",
+   "name": "Forge",
+   "tags": [
+    "forge",
+    "station",
+    "block",
+    "crafting",
+    "smithing",
+    "off",
+    "on",
+    "fire",
+    "orange",
+    "glowing"
+   ],
+   "desc": "Forge station, unlit (off) and lit (on): a stone blacksmith forge with cold coals and a bellows.",
+   "biomes": [],
+   "file": "prop/prop_forge.webp",
+   "w": 706,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 320,
+      "px": 176,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 354,
+      "y": 1,
+      "w": 352,
+      "h": 319,
+      "px": 176,
+      "py": 319
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 320,
+      "px": 176,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.771,
+   "colors": [
+    "#382419",
+    "#774929",
+    "#675957",
+    "#463a38",
+    "#a66937"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "forge",
+    "smithing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_lit#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_cooking_pot",
+   "kind": "prop",
+   "name": "Cooking Pot",
+   "tags": [
+    "cooking",
+    "pot",
+    "station",
+    "block",
+    "crafting",
+    "food",
+    "off",
+    "on",
+    "fire"
+   ],
+   "desc": "Cooking Pot station, unlit (off) and lit (on): an iron cooking pot on a tripod over unlit logs.",
+   "biomes": [],
+   "file": "prop/prop_cooking_pot.webp",
+   "w": 605,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 304,
+      "y": 0,
+      "w": 301,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.883,
+   "colors": [
+    "#774829",
+    "#462918",
+    "#9a6438",
+    "#584945",
+    "#76635b"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "cooking",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_lit#0",
+    "batch": "ow_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:55:30.930Z"
+}

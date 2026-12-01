@@ -3,6 +3,7 @@
  * compass words. Everything here is pure string work on names from the spec, so
  * the sentences built from it can only ever say what the spec and world say.
  */
+import { placeInSentence } from "@gen/spec";
 
 const PREPOSITIONS = [" of ", " for ", " from ", " to ", " in ", " with ", " on ", " at ", " under "];
 
@@ -104,21 +105,12 @@ export function listOf(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-const ON_WORDS = /\b(road|path|trail|bridge|route|street|way|shore|shores|beach|coast|isle|island|islet|islands|ridge|ridges|cliff|cliffs|deck|decks|plain|plains|rooftops|roofs|plateau|slope|slopes|causeway|walk|boardwalk|ramparts|wall|walls)$/i;
-const AT_WORDS = /\b(summit|crown|peak|top|gate|gates|door|dais|spire|pinnacle|crest|brink|edge|threshold)$/i;
-
 /** The right preposition and name for being somewhere: "in Lowmarsh Village", "on the Marsh Road", "at Beacon Summit". */
-export function inPlace(regionName: string): string {
-  const name = proper(regionName);
-  const base = name.replace(/\s*\(.*\)$/, "");
-  if (ON_WORDS.test(base)) return `on ${name}`;
-  if (AT_WORDS.test(base)) return `at ${name}`;
-  return `in ${name}`;
-}
+export { inPlace } from "@gen/spec";
 
 /** The preposition alone for leaving a place: "from the Pinewood". */
 export function fromPlace(regionName: string): string {
-  return `from ${proper(regionName)}`;
+  return `from ${placeInSentence(regionName)}`;
 }
 
 /** Compass word for a direction vector in world tiles (y grows down). */

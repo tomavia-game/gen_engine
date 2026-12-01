@@ -1,0 +1,66 @@
+{
+ "job": "harbor_tex_sidewalk",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_harbor_sidewalk",
+   "kind": "texture",
+   "name": "Harbor Sidewalk",
+   "tags": [
+    "harbor",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "weathered",
+    "concrete",
+    "quay",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for harbor: weathered grey concrete quay slabs with rusty iron edges.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.371,
+   "colors": [
+    "#a69989",
+    "#867969",
+    "#c5b7a5",
+    "#675748",
+    "#966946"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_sidewalk#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:26.294Z"
+}

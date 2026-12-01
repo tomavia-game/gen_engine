@@ -1,0 +1,108 @@
+{
+ "job": "bos_m_police_chief",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_m_police_chief",
+   "kind": "boss",
+   "name": "Corrupt Police Chief",
+   "tags": [
+    "corrupt",
+    "police",
+    "chief",
+    "boss",
+    "modern",
+    "humanoid",
+    "law",
+    "summon",
+    "aimed burst",
+    "charge",
+    "heavy",
+    "set",
+    "adult",
+    "giant"
+   ],
+   "desc": "A modern boss, a heavy-set adult police chief in a long navy coat and peaked cap with a megaphone; suits summon, aimed_burst, charge attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_m_police_chief.webp",
+   "w": 1696,
+   "h": 989,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 432,
+      "h": 512,
+      "px": 188,
+      "py": 512
+     }
+    ],
+    "tell": [
+     {
+      "x": 434,
+      "y": 0,
+      "w": 542,
+      "h": 514,
+      "px": 247,
+      "py": 514
+     }
+    ],
+    "attack": [
+     {
+      "x": 978,
+      "y": 55,
+      "w": 718,
+      "h": 459,
+      "px": 255,
+      "py": 459
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 516,
+      "w": 519,
+      "h": 473,
+      "px": 325,
+      "py": 473
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.531,
+   "colors": [
+    "#453b49",
+    "#675964",
+    "#281a16",
+    "#f5a779",
+    "#d6845b"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "summon",
+    "aimed_burst",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_police_chief#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:43:20.954Z"
+}

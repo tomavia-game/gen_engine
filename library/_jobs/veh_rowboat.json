@@ -1,0 +1,122 @@
+{
+ "job": "veh_rowboat",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 455/442/270/438/452 differ by more than 30%"
+ ],
+ "assets": [
+  {
+   "id": "veh_rowboat",
+   "kind": "vehicle",
+   "name": "Rowboat",
+   "tags": [
+    "rowboat",
+    "vehicle",
+    "boat",
+    "water",
+    "rustic",
+    "fantasy",
+    "small",
+    "wooden",
+    "oars",
+    "resting",
+    "inside",
+    "plank",
+    "directional"
+   ],
+   "desc": "Vehicle: small wooden rowboat with two oars resting inside and a plank seat. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_rowboat.webp",
+   "w": 1755,
+   "h": 329,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 329,
+      "px": 112,
+      "py": 329
+     },
+     {
+      "x": 225,
+      "y": 9,
+      "w": 258,
+      "h": 320,
+      "px": 129,
+      "py": 320
+     },
+     {
+      "x": 485,
+      "y": 134,
+      "w": 374,
+      "h": 195,
+      "px": 187,
+      "py": 195
+     },
+     {
+      "x": 861,
+      "y": 12,
+      "w": 281,
+      "h": 317,
+      "px": 141,
+      "py": 317
+     },
+     {
+      "x": 1144,
+      "y": 2,
+      "w": 225,
+      "h": 327,
+      "px": 113,
+      "py": 327
+     }
+    ],
+    "top": [
+     {
+      "x": 1371,
+      "y": 110,
+      "w": 384,
+      "h": 219,
+      "px": 192,
+      "py": 110
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 329,
+      "px": 112,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.996,
+   "colors": [
+    "#864b2a",
+    "#e89858",
+    "#48281a",
+    "#a96437",
+    "#f9b975"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_rowboat#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:31:35.703Z"
+}

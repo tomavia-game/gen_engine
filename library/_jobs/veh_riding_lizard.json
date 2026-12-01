@@ -1,0 +1,121 @@
+{
+ "job": "veh_riding_lizard",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 479/471/324/510/509 differ by more than 30%"
+ ],
+ "assets": [
+  {
+   "id": "veh_riding_lizard",
+   "kind": "vehicle",
+   "name": "Riding Lizard",
+   "tags": [
+    "riding",
+    "lizard",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "animal",
+    "exotic",
+    "green",
+    "giant",
+    "frilled",
+    "neck",
+    "directional"
+   ],
+   "desc": "Mount: giant green riding lizard with a frilled neck, a leather saddle and reins, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_riding_lizard.webp",
+   "w": 1478,
+   "h": 295,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 155,
+      "h": 277,
+      "px": 78,
+      "py": 277
+     },
+     {
+      "x": 157,
+      "y": 23,
+      "w": 208,
+      "h": 272,
+      "px": 104,
+      "py": 272
+     },
+     {
+      "x": 367,
+      "y": 108,
+      "w": 355,
+      "h": 187,
+      "px": 178,
+      "py": 187
+     },
+     {
+      "x": 724,
+      "y": 0,
+      "w": 204,
+      "h": 295,
+      "px": 102,
+      "py": 295
+     },
+     {
+      "x": 930,
+      "y": 0,
+      "w": 162,
+      "h": 295,
+      "px": 81,
+      "py": 295
+     }
+    ],
+    "top": [
+     {
+      "x": 1094,
+      "y": 124,
+      "w": 384,
+      "h": 171,
+      "px": 192,
+      "py": 86
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 155,
+      "h": 277,
+      "px": 78,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.581,
+   "colors": [
+    "#372719",
+    "#565936",
+    "#a69849",
+    "#867939",
+    "#a65639"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_riding_lizard#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:33:21.147Z"
+}

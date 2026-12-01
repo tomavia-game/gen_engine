@@ -528,7 +528,11 @@ phase 1 W1 ─┬─ S1 ─┬─ S2 ─┬─ S3 ─┐                       A
 | Package | State |
 |---|---|
 | Contracts and fixtures | done on `openworld-arch` |
-| W1, S1 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
+| S1 | core done on `openworld-s1` (`packages/sim/src/open/core`): streaming with a hard cap, districts, clock and sleep, ambient enemies, map and markers, respawn and death cost, save points, injection. Tested on a hand-built world (`openTestWorld`); to re-check on W1's worlds. `safehouse` and `bed` implemented but disabled until their art exists. Hooks for S2 to S5 in `packages/sim/ARCHITECTURE.md`, "Open-world core" |
+| V1 | done on `openworld-v1`: `open.*` codes and `text.limit`, open reference sites, solver (tools, mining, crafting, missions, money, rep, vehicles), mission plan for V2 (`missionPlan`), supply estimate (`supplyEstimate`); both fixtures pass statically with the open vocabulary enabled. See `packages/verify/README.md` |
+| M1 | done on `openworld-m1`: intake detection and refusals, the prompt hook and `mature-themes` skill, the content review, job confirmation and record fields, the checkbox, content notice and gallery tag. Image refusals fall back to the library (no softer retry; see docs/PIPELINE.md "Mature content"). Spec: `MatureInfo.confirmedAt` |
+| A1 | done on `openworld-a1`: 193 jobs, 396 assets, $9.25 (28 vehicles and mounts as directional sets plus wrecks, 42 modern characters, guns, ammo, money, tools, materials, effects, 20 block textures, street textures for four biomes, the downtown, suburbs and harbor sets, enabled, POI set pieces, stations, furniture). Every slot of both reference games resolves (`slot-coverage --fixtures`). Not made: held rocket launcher, flamethrower and taser, and gun inventory icons (declined by the image provider). |
+| W1, S2, S3, S4, S5, V2, R1, R2, U1, P1 | not started |
 
 ## Risks and what to cut
 

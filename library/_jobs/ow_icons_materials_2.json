@@ -1,0 +1,669 @@
+{
+ "job": "ow_icons_materials_2",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_clay_ball",
+   "kind": "item",
+   "name": "Clay Ball",
+   "tags": [
+    "clay",
+    "ball",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "orange",
+    "brown",
+    "wet"
+   ],
+   "desc": "A ball of wet orange-brown clay, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_clay_ball.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.987,
+   "colors": [
+    "#e98647",
+    "#d4682d",
+    "#873a16",
+    "#a95325",
+    "#471806"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "clay"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_brick",
+   "kind": "item",
+   "name": "Brick",
+   "tags": [
+    "brick",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "block",
+    "red",
+    "single",
+    "clay"
+   ],
+   "desc": "A single red clay brick, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_brick.webp",
+   "w": 192,
+   "h": 164,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 164,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 15,
+   "hueShare": 0.966,
+   "colors": [
+    "#da6637",
+    "#88331b",
+    "#b64b26",
+    "#270a02",
+    "#ea8555"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "brick",
+    "block"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_glass_pane",
+   "kind": "item",
+   "name": "Glass Pane",
+   "tags": [
+    "glass",
+    "pane",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "block",
+    "blue",
+    "pale",
+    "square"
+   ],
+   "desc": "A small square pane of pale blue glass, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_glass_pane.webp",
+   "w": 192,
+   "h": 172,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 172,
+      "px": 96,
+      "py": 86
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 189,
+   "hueShare": 0.476,
+   "colors": [
+    "#a7c5ca",
+    "#85adb6",
+    "#d8e6e6",
+    "#f7f9f7",
+    "#375a57"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "glass",
+    "block"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_rope",
+   "kind": "item",
+   "name": "Rope",
+   "tags": [
+    "rope",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "brown",
+    "coil",
+    "storybook"
+   ],
+   "desc": "A coil of brown rope, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_rope.webp",
+   "w": 167,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 192,
+      "px": 84,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.893,
+   "colors": [
+    "#291507",
+    "#583818",
+    "#865829",
+    "#b98547",
+    "#d9a765"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "rope"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_cloth",
+   "kind": "item",
+   "name": "Cloth",
+   "tags": [
+    "cloth",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "fabric",
+    "folded",
+    "bolt",
+    "cream"
+   ],
+   "desc": "A folded bolt of cream cloth, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_cloth.webp",
+   "w": 192,
+   "h": 178,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 178,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.877,
+   "colors": [
+    "#f2dbba",
+    "#d8b589",
+    "#b99569",
+    "#98744b",
+    "#452b15"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "cloth",
+    "fabric"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_leather",
+   "kind": "item",
+   "name": "Leather",
+   "tags": [
+    "leather",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "hide",
+    "brown",
+    "folded",
+    "piece"
+   ],
+   "desc": "A folded piece of brown leather, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_leather.webp",
+   "w": 192,
+   "h": 184,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 184,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.9,
+   "colors": [
+    "#883a16",
+    "#280a02",
+    "#a85428",
+    "#561c07",
+    "#d67936"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "leather",
+    "hide"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_bone",
+   "kind": "item",
+   "name": "Bone",
+   "tags": [
+    "bone",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "white",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A white bone, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_bone.webp",
+   "w": 192,
+   "h": 174,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 174,
+      "px": 96,
+      "py": 87
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.885,
+   "colors": [
+    "#e9c798",
+    "#f8e6c7",
+    "#a57a49",
+    "#d4ac76",
+    "#291407"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "bone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_seed_pouch_2",
+   "kind": "item",
+   "name": "Seed Pouch",
+   "tags": [
+    "seed",
+    "pouch",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "seeds",
+    "farming",
+    "cloth",
+    "spilling"
+   ],
+   "desc": "A small cloth pouch spilling seeds, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_seed_pouch_2.webp",
+   "w": 192,
+   "h": 174,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 174,
+      "px": 96,
+      "py": 87
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.905,
+   "colors": [
+    "#281608",
+    "#a67a47",
+    "#573718",
+    "#e9c897",
+    "#785837"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "seeds",
+    "farming"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunkey",
+   "kind": "item",
+   "name": "Sunkey",
+   "tags": [
+    "sunkey",
+    "item",
+    "icon",
+    "inventory",
+    "key",
+    "quest",
+    "sunstone",
+    "iron",
+    "orange",
+    "dark",
+    "set",
+    "blazing"
+   ],
+   "desc": "A key of dark iron set with a blazing orange sunstone, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunkey.webp",
+   "w": 165,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.738,
+   "colors": [
+    "#080301",
+    "#372719",
+    "#f96801",
+    "#594636",
+    "#866748"
+   ],
+   "roles": [
+    "item",
+    "key",
+    "quest",
+    "sunstone",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_blueprint_scroll",
+   "kind": "item",
+   "name": "Blueprint Scroll",
+   "tags": [
+    "blueprint",
+    "scroll",
+    "item",
+    "icon",
+    "inventory",
+    "recipe",
+    "blue",
+    "rolled",
+    "tied"
+   ],
+   "desc": "A rolled blue blueprint scroll tied with string, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_blueprint_scroll.webp",
+   "w": 192,
+   "h": 184,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 184,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 213,
+   "hueShare": 0.582,
+   "colors": [
+    "#060506",
+    "#193857",
+    "#4975b7",
+    "#375888",
+    "#0c2337"
+   ],
+   "roles": [
+    "item",
+    "blueprint",
+    "scroll",
+    "recipe"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_gear",
+   "kind": "item",
+   "name": "Gear",
+   "tags": [
+    "gear",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "metal",
+    "brass",
+    "cog"
+   ],
+   "desc": "A brass gear cog, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_gear.webp",
+   "w": 192,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 183,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.894,
+   "colors": [
+    "#a97528",
+    "#472909",
+    "#190901",
+    "#c99646",
+    "#895818"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "gear",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_oil_flask",
+   "kind": "item",
+   "name": "Oil Flask",
+   "tags": [
+    "oil",
+    "flask",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "fuel",
+    "amber",
+    "glass"
+   ],
+   "desc": "A small glass flask of amber oil, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_oil_flask.webp",
+   "w": 129,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 129,
+      "h": 192,
+      "px": 65,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.885,
+   "colors": [
+    "#a85702",
+    "#873901",
+    "#c97503",
+    "#180802",
+    "#e79606"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "oil",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_2#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:46:14.265Z"
+}

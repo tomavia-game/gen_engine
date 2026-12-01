@@ -1,5 +1,6 @@
 import type { ServerDeps } from "../deps";
 import type { StoredGame } from "../storage/types";
+import { isConfirmedMature } from "../mature";
 import { JobHost, writeDraft } from "./host";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
@@ -25,7 +26,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
   const started = Date.now();
   try {
     const out = await pipeline.runPipeline(
-      { jobId, gameId, prompt: job.prompt, answers: job.answers ?? {}, intake: job.intake, seed: job.seed ?? 1 },
+      { jobId, gameId, prompt: job.prompt, answers: job.answers ?? {}, intake: job.intake, seed: job.seed ?? 1, ...(isConfirmedMature(job.mature) ? { mature: true } : {}) },
       host,
     );
     await host.setPipelineCost(out.cost);
@@ -44,6 +45,9 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       thumbUrl: out.thumbUrl ?? host.job.reveal.titleCardUrl ?? "",
       published: false,
       createdAt: Date.now(),
+      // Content notice and gallery tag: set only for a game made with the creator's 18+ confirmation.
+      ...(isConfirmedMature(job.mature) ? { mature: true, themes: meta.themes?.length ? meta.themes : job.mature!.themes } : {}),
+      ...(out.bundle.spec.open ? { open: true } : {}),
       editTokenHash: job.editTokenHash,
       jobId,
       draftKey: keys.bundle,

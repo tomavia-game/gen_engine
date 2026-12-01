@@ -1,0 +1,140 @@
+{
+ "job": "ow_poi_3",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_diner",
+   "kind": "prop",
+   "name": "Diner",
+   "tags": [
+    "diner",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "hangout",
+    "shop",
+    "food",
+    "glowing",
+    "chrome",
+    "roadside",
+    "neon"
+   ],
+   "desc": "A chrome roadside diner with a glowing neon sign shaped like a coffee cup.",
+   "biomes": [],
+   "file": "prop/prop_diner.webp",
+   "w": 512,
+   "h": 439,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 439,
+      "px": 256,
+      "py": 439
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.765,
+   "colors": [
+    "#b83b26",
+    "#a88669",
+    "#885828",
+    "#382618",
+    "#a89697"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "hangout",
+    "shop",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_3#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_gas_station",
+   "kind": "prop",
+   "name": "Gas Station",
+   "tags": [
+    "gas",
+    "station",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "shop",
+    "garage",
+    "fuel",
+    "pumps",
+    "flat"
+   ],
+   "desc": "A small gas station with two fuel pumps under a flat canopy.",
+   "biomes": [],
+   "file": "prop/prop_gas_station.webp",
+   "w": 512,
+   "h": 431,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 431,
+      "px": 256,
+      "py": 431
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.78,
+   "colors": [
+    "#c84935",
+    "#78573a",
+    "#a78768",
+    "#e8c9a5",
+    "#382617"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "shop",
+    "garage",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_3#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:55:55.579Z"
+}

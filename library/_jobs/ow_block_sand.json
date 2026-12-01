@@ -1,0 +1,66 @@
+{
+ "job": "ow_block_sand",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_sand",
+   "kind": "texture",
+   "name": "Sand Block",
+   "tags": [
+    "sand",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "soil",
+    "gold",
+    "pale",
+    "fine",
+    "golden",
+    "soft"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: fine pale golden sand with soft ripples.",
+   "biomes": [],
+   "file": "texture/tex_blk_sand.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 1,
+   "colors": [
+    "#f6c877",
+    "#daa75a",
+    "#fde3a7",
+    "#b98949",
+    "#c6ac84"
+   ],
+   "roles": [
+    "block",
+    "soil",
+    "sand"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_sand#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:26.122Z"
+}

@@ -1,0 +1,123 @@
+{
+ "job": "veh_covered_wagon",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 495/452/310/442/492 differ by more than 30%"
+ ],
+ "assets": [
+  {
+   "id": "veh_covered_wagon",
+   "kind": "vehicle",
+   "name": "Covered Wagon",
+   "tags": [
+    "covered",
+    "wagon",
+    "vehicle",
+    "cart",
+    "fantasy",
+    "rural",
+    "western",
+    "cargo",
+    "brown",
+    "cream",
+    "canvas",
+    "wooden",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: covered wagon with a cream canvas top and wooden wheels, pulled by one brown horse in harness, no driver. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_covered_wagon.webp",
+   "w": 1522,
+   "h": 320,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 320,
+      "px": 71,
+      "py": 320
+     },
+     {
+      "x": 144,
+      "y": 28,
+      "w": 228,
+      "h": 292,
+      "px": 114,
+      "py": 292
+     },
+     {
+      "x": 374,
+      "y": 121,
+      "w": 369,
+      "h": 199,
+      "px": 185,
+      "py": 199
+     },
+     {
+      "x": 745,
+      "y": 35,
+      "w": 232,
+      "h": 285,
+      "px": 116,
+      "py": 285
+     },
+     {
+      "x": 979,
+      "y": 3,
+      "w": 157,
+      "h": 317,
+      "px": 79,
+      "py": 317
+     }
+    ],
+    "top": [
+     {
+      "x": 1138,
+      "y": 168,
+      "w": 384,
+      "h": 152,
+      "px": 192,
+      "py": 76
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 320,
+      "px": 71,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.978,
+   "colors": [
+    "#f6d7a9",
+    "#462b1a",
+    "#a86838",
+    "#694429",
+    "#d9b48a"
+   ],
+   "roles": [
+    "cart",
+    "vehicle",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_covered_wagon#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:33:39.403Z"
+}
