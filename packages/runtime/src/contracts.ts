@@ -108,6 +108,16 @@ export interface HudProps {
   world?: BuiltWorld;
   /** Open world: the renderer's camera heading, so the minimap can turn with it. */
   view?(): { yaw: number };
+  /** Open world (U1): the browser save of this game, for Continue on the title screen. Absent without saves. */
+  saves?: SaveAccess;
+}
+
+/** What the title screen needs from the shell's save slot (`player/saves.ts`). */
+export interface SaveAccess {
+  /** The save Continue would load, or null when this game (same spec and seed) has none. */
+  peek(): { label: string; savedAt: number } | null;
+  /** Load the save into the running game. False when it could not be loaded; the game stays on the title screen. */
+  continueGame(): boolean;
 }
 
 export interface GamePlayerProps {
@@ -124,4 +134,10 @@ export interface GamePlayerProps {
    */
   onShots?(shots: { label: string; blob: Blob }[]): void;
   className?: string;
+  /**
+   * Open world: the published game's id and version ("draft" before publishing), which name
+   * its browser save (`gen:save:<gameId>`). Without it the save is keyed by the game's title.
+   */
+  gameId?: string;
+  version?: string;
 }
