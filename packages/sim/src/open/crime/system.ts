@@ -18,6 +18,8 @@ import { dropMoney, moneySeen, money, settleMoney } from "./economy";
 import { changeRep, classify, faction, factionOf, FACTION_KINDS_IMPL, lawFaction, provoke, setRep } from "./factions";
 import { dropPursuers, tickPursuit } from "./pursuit";
 import { clearWanted, hasWanted, reportCrime, setStars, tickWanted, wantedView } from "./wanted";
+import { adoptCrew, tickGarageDriveIn } from "./vehicles";
+import { isDriving, playerVehicle } from "../vehicles";
 
 /** Where reading the event list stopped (per Game, never saved: a save is taken between steps). */
 const cursors = new WeakMap<Game, { list: SimEvent[]; i: number }>();
@@ -34,6 +36,7 @@ function scanEvents(g: Game): void {
 
 function byPlayer(g: Game, source: number): boolean {
   if (source === g.player.id) return true;
+  if (source === playerVehicle(g)?.id) return true;
   const s = g.byId.get(source);
   return !!s && s.team === Team.Player;
 }
@@ -46,7 +49,13 @@ function onEvent(g: Game, ev: SimEvent): void {
     case "hit": {
       if (!byPlayer(g, ev.source)) return;
       const t = g.byId.get(ev.target);
-      if (t && t.kind === "enemy") onAssault(g, t, ev.killed, ev.x, ev.y);
+      if (!t) return;
+      if (t.kind === "enemy") onAssault(g, t, ev.killed, ev.x, ev.y);
+      else if (t.kind === "ped") onBystander(g, t, ev.killed, ev.x, ev.y);
+      else if (t.kind === "vehicle" && isLawVehicle(g, t) && !t.ai.owHit) {
+        t.ai.owHit = true;
+        reportCrime(g, "law", ev.x, ev.y);
+      }
       return;
     }
     case "object":
@@ -76,6 +85,20 @@ function onAssault(g: Game, e: Entity, killed: boolean, x: number, y: number): v
   }
 }
 
+/** The player hurt (or killed) a pedestrian: assault, or with a vehicle a vehicle crime; a kill is murder. */
+function onBystander(g: Game, e: Entity, killed: boolean, x: number, y: number): void {
+  if (!e.ai.owHit) {
+    e.ai.owHit = true;
+    reportCrime(g, isDriving(g) ? "vehicle" : "assault", x, y);
+  }
+  if (killed) reportCrime(g, "murder", x, y);
+}
+
+function isLawVehicle(g: Game, v: Entity): boolean {
+  if (v.ai.owPur || v.ai.owRet) return true;
+  return !!lawFaction(g)?.vehicles.includes(v.ref) && !playerVehicle(g);
+}
+
 /** Respawn: the slate is wiped (core.respawns moved). */
 function checkRespawn(g: Game): void {
   const c = crime(g);
@@ -101,8 +124,13 @@ export const crimeSystem: OpenSystem = {
     scanEvents(g);
     checkRespawn(g);
     tickWanted(g);
-    for (const e of g.d.state.entities as Entity[]) if (e.kind === "enemy" && e.alive && !e.gone) classify(g, e);
+    for (const e of g.d.state.entities as Entity[]) {
+      if (e.kind !== "enemy" || !e.alive || e.gone) continue;
+      adoptCrew(g, e);
+      classify(g, e);
+    }
     tickPursuit(g);
+    tickGarageDriveIn(g);
     tickArsenal(g);
   },
 

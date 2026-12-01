@@ -17,6 +17,7 @@ import { GARAGE_OBJECT, crimePoiKinds } from "./economy";
 import { FACTION_KINDS_IMPL, enemyGate } from "./factions";
 import { CRIME_ACTIONS, CRIME_CONDS, CRIME_GATES, CRIME_TRIGGERS } from "./logic";
 import { crimeSystem } from "./system";
+import { wireVehicles } from "./vehicles";
 
 registerOpenSystem(crimeSystem);
 Object.assign(TRIGGER_IMPLS, CRIME_TRIGGERS);
@@ -30,4 +31,5 @@ Object.assign(ITEM_KIND_IMPLS, { ammo: AMMO_ITEM, weapon: weaponItemKind(baseWea
 Object.assign(FACTION_KIND_IMPLS, FACTION_KINDS_IMPL);
 Object.assign(POI_KIND_IMPLS, crimePoiKinds());
 setEnemyGate(enemyGate);
+wireVehicles();
 setAmmoHook(ARSENAL_AMMO);

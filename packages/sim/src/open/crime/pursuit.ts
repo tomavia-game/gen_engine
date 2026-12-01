@@ -10,9 +10,8 @@
  * At zero stars a few law members walk a beat around the player (WANTED.patrols): they
  * are neutral, and they are the eyes that see crimes.
  *
- * Pursuit cars (WANTED.cars[stars]) need the vehicle entity of S2. Until it is merged,
- * `registerPursuitCars` is the integration point: S2 (or this package, once S2 lands)
- * registers a function that keeps the car pursuit topped up.
+ * Pursuit cars (WANTED.cars[stars]) are kept by crime/vehicles.ts through
+ * `registerPursuitCars`, on the same cadence (with want 0 at zero stars, to retire them).
  */
 import { AMBIENT, Flag, OPEN, WANTED, type Faction } from "@gen/spec";
 import { setFlag, type Entity } from "../../entity";
@@ -39,9 +38,9 @@ function beatEnemy(f: Faction): string {
 
 /**
  * Keeps WANTED.cars[stars] pursuit vehicles with crews of `rank.enemy` around the player.
- * Registered by the vehicle system; until then, foot units only.
+ * Registered by crime/vehicles.ts; called with want 0 at zero stars so the cars retire.
  */
-export type PursuitCars = (g: Game, law: Faction, rank: Faction["ranks"][number], want: number) => void;
+export type PursuitCars = (g: Game, law: Faction, rank: Faction["ranks"][number] | undefined, want: number) => void;
 let pursuitCars: PursuitCars | null = null;
 export function registerPursuitCars(fn: PursuitCars | null): void {
   pursuitCars = fn;
@@ -50,7 +49,7 @@ export function registerPursuitCars(fn: PursuitCars | null): void {
 export const isPursuer = (e: Entity) => !!e.ai.owPur;
 export const isPatrol = (e: Entity) => !!e.ai.owPat;
 
-function pursuitSpawnOk(g: Game, x: number, y: number): boolean {
+export function pursuitSpawnOk(g: Game, x: number, y: number): boolean {
   const p = g.player;
   if ((x - p.x) ** 2 + (y - p.y) ** 2 < WANTED.spawnMin * WANTED.spawnMin) return false;
   // Never ahead of a player who is running: the law comes from behind and the sides, so fleeing works.
@@ -123,11 +122,12 @@ export function tickPursuit(g: Game): void {
   c.spawnT -= g.dt;
   if (c.spawnT > 0) return;
   c.spawnT = WANTED.spawnEvery;
+  const rank = c.stars > 0 ? rankFor(law, c.stars) : undefined;
+  // Cars are kept (and retired at zero stars) by the vehicle side; see crime/vehicles.ts.
+  if (pursuitCars) pursuitCars(g, law, rank, rank ? WANTED.cars[c.stars]! : 0);
   if (room(g) <= 0) return;
   if (c.stars > 0) {
-    const rank = rankFor(law, c.stars);
     if (!rank) return;
-    if (pursuitCars) pursuitCars(g, law, rank, WANTED.cars[c.stars]!);
     if (foot >= WANTED.foot[c.stars]!) return;
     const e = spawnLaw(g, rank.enemy, WANTED.spawnMin, WANTED.spawnMax, (x, y) => pursuitSpawnOk(g, x, y));
     if (!e) return;

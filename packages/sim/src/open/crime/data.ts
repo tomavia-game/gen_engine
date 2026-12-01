@@ -49,6 +49,8 @@ export interface CrimeData {
   loaded: string[];
   /** Seconds before another "empty" click is reported. */
   emptyT: number;
+  /** The player's car is inside a garage's reach (the drive-in service is used once per visit). */
+  inGarage: boolean;
   /** Money last accounted for, to emit `money` for changes nobody announced (shops). */
   money: number;
 }
@@ -67,7 +69,7 @@ export function freshCrime(g: Game): CrimeData {
   const cur = g.spec.progression.currency;
   return {
     v: CRIME_VERSION, heat: 0, stars: 0, lastX: 0, lastY: 0, seen: false, escapeT: 0, spawnT: 0, witnesses: [],
-    respawns: 0, rep, wheel: [], cur: 0, mags: {}, reload: {}, loaded: [], emptyT: 0,
+    respawns: 0, rep, wheel: [], cur: 0, mags: {}, reload: {}, loaded: [], emptyT: 0, inGarage: false,
     money: cur ? g.d.state.player.inventory[cur] ?? 0 : 0,
   };
 }

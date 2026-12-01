@@ -24,6 +24,7 @@ import type { Game } from "../../game";
 import type { ItemKindImpl } from "../../logic/items";
 import type { AmmoHook } from "../../combat/weapons";
 import { crime, type CrimeData } from "./data";
+import { drivingPrimary } from "./vehicles";
 
 const MELEE = new Set(["melee_swing", "melee_thrust", "melee_spin"]);
 
@@ -108,6 +109,8 @@ export function applyPrimary(g: Game): void {
   const cur = currentWeapon(g);
   let id = cur?.id ?? g.d.state.player.weapons.primary;
   if (cur && dry(g, cur)) id = fallbackMelee(g) || cur.id;
+  const driving = drivingPrimary(g, id, (w) => isMelee(weaponDef(g, w)));
+  if (driving !== null) id = driving;
   const wv = g.d.state.player.weapons;
   if (wv.primary !== id) {
     wv.primary = id;

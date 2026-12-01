@@ -346,8 +346,8 @@ export const AMBIENT = {
 
 /** Wanted level (S3). One star is 1.0 heat. */
 export const WANTED = {
-  /** Heat per crime the law sees, by crime kind ("law" is attacking the law itself). */
-  heat: { assault: 0.5, theft: 0.35, vandalism: 0.2, murder: 1.2, vehicle: 0.6, trespass: 0.3, law: 1.5 },
+  /** Heat per crime the law sees, by crime kind ("law" is attacking the law itself). A car stolen in view is one star at the standard heat tier. */
+  heat: { assault: 0.5, theft: 1, vandalism: 0.2, murder: 1.2, vehicle: 0.6, trespass: 0.3, law: 1.5 },
   /** Heat multiplier by spec.open.wanted.heat tier. */
   heatMul: [0.6, 0.8, 1, 1.25, 1.5],
   /** A pedestrian witness reports after this many seconds unless the player is out of sight by then. */

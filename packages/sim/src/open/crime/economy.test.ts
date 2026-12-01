@@ -81,11 +81,11 @@ describe("the city on foot", () => {
   it("a theft in front of the law, an escape out of sight and the circle, then a gun bought at the armory", () => {
     const g = city();
     g.inject({ godMode: true });
-    // S2 reports thefts of vehicles; on foot the crime system takes the report directly.
+    // The vehicle system reports thefts of cars (vehicles.test.ts); here the report is direct.
     onRoad(g, 120.5);
     put(g, "watch_officer", 128.5);
     run(g, 2);
-    for (let i = 0; i < 3; i++) reportCrime(g, "theft", g.player.x, g.player.y);
+    reportCrime(g, "theft", g.player.x, g.player.y);
     run(g, 1);
     expect(crime(g).stars).toBe(1);
     crime(g).spawnT = 0;

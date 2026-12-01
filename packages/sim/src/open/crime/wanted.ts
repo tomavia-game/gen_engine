@@ -64,11 +64,15 @@ export function sees(g: Game, e: Entity, x: number, y: number, range: number = W
   return g.grid.los(e.x, e.y, x, y, MASK.projectile);
 }
 
-/** Does any live law member see the player right now? */
+/** Pursuit vehicles that still carry a crew are eyes of the law too. */
+const crewedPursuer = (e: Entity) => e.kind === "vehicle" && e.alive && !e.gone && !!e.ai.owPur && !!(e.ai.crew as string[] | undefined)?.length;
+
+/** Does any live law member (or crewed pursuit car) see the player right now? */
 export function lawSeesPlayer(g: Game): boolean {
   const p = g.player;
   if (!p.alive || !g.area.open) return false;
   for (const e of lawMembers(g, scratch)) if (sees(g, e, p.x, p.y)) return true;
+  for (const e of g.d.state.entities as Entity[]) if (crewedPursuer(e) && sees(g, e, p.x, p.y)) return true;
   return false;
 }
 
@@ -140,6 +144,12 @@ export function reportCrime(g: Game, kind: CrimeKind, x: number, y: number): voi
   const p = g.player;
   for (const e of lawMembers(g, scratch)) {
     if (sees(g, e, x, y) || sees(g, e, p.x, p.y)) {
+      addHeat(g, kind, x, y);
+      return;
+    }
+  }
+  for (const e of g.d.state.entities as Entity[]) {
+    if (crewedPursuer(e) && (sees(g, e, x, y) || sees(g, e, p.x, p.y))) {
       addHeat(g, kind, x, y);
       return;
     }
