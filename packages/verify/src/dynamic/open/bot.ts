@@ -809,6 +809,7 @@ export class OpenBot {
   }
 
   private travelFailed(note: string, now = false): string | null {
+    if (this.opts.debug && this.tick % 30 === 0) this.say(`travel failed: ${note}`);
     if (this.unreachableSince < 0) this.unreachableSince = this.tick;
     if (now) this.failed.set(goalKey(this.goal), this.tick);
     this.failNote = note;
@@ -839,6 +840,13 @@ export class OpenBot {
     if (this.tick - this.unreachableSince > 25 * 60) return `cannot reach the goal: ${note}`;
     this.idle();
     return null;
+  }
+
+  /** The next exit toward the open world from a building or a special region, or null when already outside. */
+  wayOut(): { x: number; y: number } | null {
+    const open = Object.values(this.real.world.areas).find((a) => a.open);
+    if (!open || this.state.areaId === open.id) return null;
+    return this.exitToward(open.id);
   }
 
   /** The centre of the next exit on the way to another area (gated exits only when open). */

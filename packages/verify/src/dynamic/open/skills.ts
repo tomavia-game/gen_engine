@@ -20,6 +20,12 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
   const qv = st.quests.find((q) => q.id === quest);
   const left = qv ? Math.max(1, qv.goal - qv.progress) : Math.max(1, o.n);
   const s = bot.survival;
+  // Blocks, stations and building exist only in the open world: from inside a building or a special region
+  // (the stage began there), go back outside first.
+  if (s && (o.type === "gather" || o.type === "craft" || o.type === "build" || (o.type === "collect" && s.have(o.ref) < Math.max(1, o.n)))) {
+    const out = bot.wayOut();
+    if (out) return { kind: "go", area: st.areaId, x: out.x, y: out.y, r: 0, why: `back outside to ${o.type} ${o.ref}`, exit: true };
+  }
   switch (o.type) {
     case "escape":
       if ((st.open?.wanted?.level ?? 0) > 0) return { kind: "escape", why: "lose the wanted level" };

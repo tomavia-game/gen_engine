@@ -157,8 +157,16 @@ function simplify(spec: GameSpec, q: Quest, k: number): string | null {
     default:
       break;
   }
+  // Nothing simpler of the same kind: a stage whose result nothing later needs is dropped (the mission keeps
+  // its other stages). Collect, deliver and talk stay: later stages and the story hang on them.
+  if (q.stages.length > 1 && DROPPABLE.has(o.type)) {
+    q.stages.splice(k, 1);
+    return `${o.type} stage dropped`;
+  }
   return null;
 }
+
+const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal"]);
 
 /** Step 5: cut a story mission from the chain; the missions that required it require what it required. */
 function cutStory(spec: GameSpec, q: Quest): void {
