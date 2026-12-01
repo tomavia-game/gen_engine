@@ -45,6 +45,9 @@ export class OpenNav {
   private avoid = new Map<number, number>();
   private sig = "";
   private failT = -1;
+  private roadUntil = -1;
+  private progress: { route: Route | null; at: number } = { route: null, at: 0 };
+  private roadGoal = { x: 0, y: 0 };
   lastNote = "";
   /** Last local goal (for logs). */
   sub = { x: 0, y: 0 };
@@ -112,7 +115,13 @@ export class OpenNav {
     const p = this.host.me();
     const route = this.routeTo(x, y);
     if (!route) return { x, y, final: false };
-    const at = project(route.points, p.x, p.y).at;
+    // Progress along the route only moves forward a little per plan: a route that doubles back (out to a junction
+    // and back down a parallel road) passes close to the walker twice, and projecting onto whichever leg is nearer
+    // flips the aim between them, so the walker paces between two subgoals.
+    // A fresh route starts where the walker stands.
+    const prev = this.progress.route === route ? this.progress.at : 0;
+    const at = Math.max(prev, project(route.points, p.x, p.y, prev + 12).at);
+    this.progress = { route, at };
     for (let ahead = LOOKAHEAD; ahead >= 6; ahead -= 4) {
       const q = along(route.points, at + ahead);
       if (win.inside(q.x, q.y, 3)) return { ...q, final: false };
@@ -124,7 +133,9 @@ export class OpenNav {
     const p = this.host.me();
     const t = this.host.tick;
     const win = this.window(p, t);
-    const lg = this.localGoal(x, y, win);
+    // Following the roads round an obstacle (below): keep doing so for a while, or the straight attempt and the
+    // road detour take turns and the walker paces between them.
+    const lg = t < this.roadUntil && Math.hypot(x - this.roadGoal.x, y - this.roadGoal.y) < 3 ? this.localGoal(x, y, win, true) : this.localGoal(x, y, win);
     this.sub = { x: lg.x, y: lg.y };
     this.doors = this.doorsBut(x, y);
     const extra = (i: number) => {
@@ -143,6 +154,8 @@ export class OpenNav {
       const rg = this.localGoal(x, y, win, true);
       const alt = windowPath(win, p.x, p.y, rg.x, rg.y, 2.5, extra);
       if (alt && (alt.complete || !res)) {
+        this.roadUntil = t + 12 * 60;
+        this.roadGoal = { x, y };
         this.sub = { x: rg.x, y: rg.y };
         res = alt;
         this.planT = t;

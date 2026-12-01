@@ -4,7 +4,7 @@ import { ECONOMY, parseSpec, type Block, type GameSpec } from "@gen/spec";
 import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
-import { settleRecipeInputs } from "./open/missions";
+import { settleRecipeInputs, settleStages } from "./open/missions";
 import { decompile } from "./decompile";
 import { collectRefs, refExists } from "./refs";
 import { arbitrary, schemaSize } from "../schema/builder";
@@ -277,6 +277,44 @@ describe("open-world compile fills what the design says code owns", () => {
     // Nothing to do when every input has a source.
     settleRecipeInputs(s, (m) => fixes.push(m));
     expect(fixes).toHaveLength(3);
+  });
+
+  it("stages V1 would reject are repaired at the stage: impossible fails dropped, a yield given, dead stages dropped", () => {
+    const s = {
+      player: { items: [] }, objects: [], enemies: [], bosses: [],
+      npcs: [{ id: "rosa", region: "dry_wells" }, { id: "cady", region: "dry_wells" }],
+      regions: [{ id: "dry_wells", landmarks: [{ id: "old_mine" }] }, { id: "ridge", landmarks: [] }],
+      factions: [],
+      dialogues: [],
+      blocks: [
+        { id: "granite", kind: "rock", abundance: 3, drops: [{ item: "stone", n: 1 }], regions: ["ridge"] },
+        { id: "copper_vein", kind: "ore", abundance: 2, drops: [{ item: "copper", n: 1 }], regions: ["dry_wells"] },
+      ],
+      recipes: [],
+      quests: [
+        { id: "m5", mission: { kind: "story", giver: "cady", at: "" }, stages: [
+          { text: "", objective: { type: "reach", ref: "old_mine", to: "", n: 1 }, fail: [{ kind: "npc_dies", ref: "rosa", n: 0 }, { kind: "time_out", ref: "", n: 0 }] },
+          { text: "", objective: { type: "escort", ref: "rosa", to: "old_mine", n: 1 }, fail: [{ kind: "npc_dies", ref: "rosa", n: 0 }] },
+        ] },
+        { id: "m6", mission: { kind: "story", giver: "cady", at: "" }, stages: [
+          { text: "", objective: { type: "gather", ref: "glacier_ore", to: "", n: 3 } },
+          { text: "", objective: { type: "craft", ref: "lantern", to: "", n: 1 } },
+        ] },
+        { id: "m4", mission: { kind: "story", giver: "", at: "old_mine" }, stages: [{ text: "", objective: { type: "choice", ref: "ledger_choice_made", to: "", n: 1 } }] },
+      ],
+    } as unknown as Parameters<typeof settleStages>[0];
+    const fixes: string[] = [];
+    settleStages(s, (m) => fixes.push(m));
+    const [m5, m6, m4] = s.quests;
+    // Rosa dying cannot fail the stage before she joins; a time_out with no timer cannot happen. The escort keeps its own.
+    expect(m5!.stages[0]!.fail).toBeUndefined();
+    expect(m5!.stages[1]!.fail).toEqual([{ kind: "npc_dies", ref: "rosa", n: 0 }]);
+    // Nothing yields glacier ore: the ore of the giver's district does now. Nothing makes a lantern: that stage goes.
+    expect(s.blocks!.find((b) => b.id === "copper_vein")!.drops).toContainEqual({ item: "glacier_ore", n: 1 });
+    expect(m6!.stages.map((x) => x.objective.type)).toEqual(["gather"]);
+    // A lone choice nobody can be asked: reaching the mission's place.
+    expect(m4!.stages[0]!.objective).toMatchObject({ type: "reach", ref: "old_mine" });
+    expect(fixes).toHaveLength(4);
   });
 
   it("what the main chain must have can be had: put down what nothing gives, price low what only shops sell", () => {

@@ -138,6 +138,16 @@ export function missionDirector(quest: string): Director {
       bot.shopping = [];
       bot.prepped.add(quest);
     }
+    // Before a boss, hurt: rest at the nearest safehouse or bed first (it heals), as a person would rather than
+    // walk into the fight at a third of their health. Once per mission.
+    if (bossNext && !st.boss && !bot.rested.has(quest) && st.player.hp < st.player.maxHp * 0.6) {
+      const rest = restPlace(bot);
+      const since = bot.restSince.get(quest) ?? st.tick;
+      bot.restSince.set(quest, since);
+      // A rest place too far or refused (an enemy near): no more than a minute and a half on it.
+      if (!rest || st.tick - since > 90 * 60) bot.rested.add(quest);
+      else return { goal: { kind: "sleep", area: rest.area, x: rest.x, y: rest.y, why: `rest before the fight (health ${Math.round(st.player.hp)} of ${st.player.maxHp})` }, label };
+    }
     const own = so ? skillGoal(bot, quest, so.o) : null;
     if (own) return { goal: own, label };
     const g = guideGoal(bot);
@@ -175,6 +185,20 @@ export function missionDirector(quest: string): Director {
     const me = bot.me();
     return { goal: { kind: "hold", area: st.areaId, x: me.x, y: me.y, why: qv?.instruction || "nothing to point at" }, label };
   };
+}
+
+/** The nearest safehouse or bed of the world (by straight distance in the bot's area, else the first found). */
+function restPlace(bot: OpenBot): { area: string; x: number; y: number } | null {
+  const me = bot.me();
+  let best: { area: string; x: number; y: number; d: number } | null = null;
+  for (const a of Object.values(bot.sim.world.areas)) {
+    for (const s of a.spawns) {
+      if (s.kind !== "object" || (s.objectType !== "safehouse" && s.objectType !== "bed")) continue;
+      const d = a.id === bot.state.areaId ? Math.hypot(s.x - me.x, s.y - me.y) : 1e6;
+      if (!best || d < best.d) best = { area: a.id, x: s.x, y: s.y, d };
+    }
+  }
+  return best && { area: best.area, x: best.x, y: best.y };
 }
 
 /** Is any hostile pursuing the player? */

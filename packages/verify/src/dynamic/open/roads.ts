@@ -127,14 +127,19 @@ export class RoadMap {
     if (!starts.length || !goals.length) return null;
     const offRoad = mover === "foot" ? 1.3 : 2.5;
     const goalCost = new Map<number, number>();
-    for (const g of goals) goalCost.set(g, Math.hypot(this.nodes[g]!.x - bx, this.nodes[g]!.y - by) * offRoad * this.blockedMul(this.nodes[g]!.x, this.nodes[g]!.y, bx, by));
+    const goalVia = new Map<number, Vec2 | undefined>();
+    for (const g of goals) {
+      const acc = this.access(bx, by, g, offRoad, mover);
+      goalCost.set(g, acc.cost);
+      goalVia.set(g, acc.via);
+    }
     // A virtual start: node costs are seeded through a first relax from a dummy index.
     const n = this.nodes.length;
-    let best: { path: number[]; cost: number } | null = null;
+    let best: { path: number[]; cost: number; sVia?: Vec2; gVia?: Vec2 } | null = null;
     // Every start and goal pair: the cheapest total (access, road, walk off) wins, not the first goal reached.
     for (const s of starts) {
-      const sNode = this.nodes[s]!;
-      const access = Math.hypot(sNode.x - ax, sNode.y - ay) * offRoad * this.blockedMul(ax, ay, sNode.x, sNode.y);
+      const sAcc = this.access(ax, ay, s, offRoad, mover);
+      const access = sAcc.cost;
       for (const [gi, gc] of goalCost) {
         if (best && access + gc >= best.cost) continue;
         const gx = this.nodes[gi]!.x;
@@ -147,14 +152,43 @@ export class RoadMap {
         }, (i) => Math.hypot(this.nodes[i]!.x - gx, this.nodes[i]!.y - gy) * 0.85, n * 4);
         if (!path) continue;
         const cost = access + this.astar.cost(gi) + gc;
-        if (!best || cost < best.cost) best = { path, cost };
+        if (!best || cost < best.cost) best = { path, cost, sVia: sAcc.via, gVia: goalVia.get(gi) };
       }
     }
     if (!best) return null;
     void direct;
-    const points: Vec2[] = [{ x: ax, y: ay }, ...best.path.map((i) => ({ ...this.nodes[i]! })), { x: bx, y: by }];
+    const mid = best.path.map((i) => ({ ...this.nodes[i]! }));
+    // Joined an edge part-way and the road then runs back along it: skip the node behind.
+    const behind = (v: Vec2, a: Vec2, b: Vec2) => (a.x - v.x) * (b.x - a.x) + (a.y - v.y) * (b.y - a.y) < 0;
+    if (best.sVia && mid.length > 1 && behind(best.sVia, mid[0]!, mid[1]!)) mid.shift();
+    if (best.gVia && mid.length > 1 && behind(best.gVia, mid[mid.length - 1]!, mid[mid.length - 2]!)) mid.pop();
+    const points: Vec2[] = [{ x: ax, y: ay }, ...(best.sVia ? [best.sVia] : []), ...mid, ...(best.gVia ? [best.gVia] : []), { x: bx, y: by }];
     const pts = unbacktrack(simplify(points));
     return { points: pts, length: polyLength(pts) };
+  }
+
+  /**
+   * The cost of getting from an off-road point onto the road graph at node i: straight to the node, or square
+   * onto one of its edges and along that edge to it. A car parked in the gap between two blocks reaches the
+   * street at the gap's end, not the junction behind a building. `via` is the foot point on the edge, if used.
+   */
+  private access(x: number, y: number, i: number, offRoad: number, mover: Mover): { cost: number; via?: Vec2 } {
+    const n = this.nodes[i]!;
+    let best: { cost: number; via?: Vec2 } = { cost: Math.hypot(n.x - x, n.y - y) * offRoad * this.blockedMul(x, y, n.x, n.y) };
+    for (const a of this.adj[i]!) {
+      if (!usable(a.kind, mover)) continue;
+      const m = this.nodes[a.to]!;
+      const dx = m.x - n.x;
+      const dy = m.y - n.y;
+      const l2 = dx * dx + dy * dy;
+      if (l2 < 1) continue;
+      const t = ((x - n.x) * dx + (y - n.y) * dy) / l2;
+      if (t <= 0 || t >= 1) continue;
+      const q = { x: n.x + dx * t, y: n.y + dy * t };
+      const cost = Math.hypot(q.x - x, q.y - y) * offRoad * this.blockedMul(x, y, q.x, q.y) + Math.sqrt(l2) * t * edgeCost(a, mover);
+      if (cost < best.cost) best = { cost, via: q };
+    }
+    return best;
   }
 
   /**
@@ -254,16 +288,18 @@ export function along(p: readonly Vec2[], dist: number): Vec2 {
 }
 
 /** Distance along a polyline of the point on it nearest to (x, y), and how far off it that point is. */
-export function project(p: readonly Vec2[], x: number, y: number): { at: number; off: number } {
+export function project(p: readonly Vec2[], x: number, y: number, maxAt = Infinity): { at: number; off: number } {
   let best = { at: 0, off: Infinity };
   let acc = 0;
-  for (let i = 1; i < p.length; i++) {
+  for (let i = 1; i < p.length && acc <= maxAt; i++) {
     const a = p[i - 1]!;
     const b = p[i]!;
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const l2 = dx * dx + dy * dy;
-    const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2)) : 0;
+    const len = Math.sqrt(l2);
+    const tMax = len > 0 ? Math.min(1, (maxAt - acc) / len) : 0;
+    const t = l2 > 0 ? Math.max(0, Math.min(tMax, ((x - a.x) * dx + (y - a.y) * dy) / l2)) : 0;
     const off = Math.hypot(a.x + dx * t - x, a.y + dy * t - y);
     if (off < best.off) best = { at: acc + Math.sqrt(l2) * t, off };
     acc += Math.sqrt(l2);

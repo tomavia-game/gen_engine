@@ -15,7 +15,7 @@
  * The sim's driving model is direction steering: the stick is a world direction and
  * its magnitude the throttle; pointing far behind reverses (packages/sim, vehicles).
  */
-import { Button, ECONOMY, Flag, NO_INPUT, WANTED, type EntityView, type InputFrame } from "@gen/spec";
+import { Button, ECONOMY, Flag, NO_INPUT, Tile, WANTED, type EntityView, type InputFrame } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import { along, project, RoadMap, type Route } from "./roads";
 
@@ -204,7 +204,15 @@ export class Driver {
     if (this.headway(v, !!o.stay) === "out") return "out";
     const speed = Math.hypot(v.vx, v.vy);
     const at = project(route.points, v.x, v.y).at;
-    const look = along(route.points, at + 6 + speed * 0.35);
+    // The look-ahead cuts corners; where the cut runs over water or a wall (a pond on the inside of a bend),
+    // aim nearer along the route instead, or the vehicle noses into the bank and wedges there.
+    const hover = bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind === "hover";
+    let ahead = 6 + speed * 0.35;
+    let look = along(route.points, at + ahead);
+    while (ahead > 1.5 && !this.lineDry(v, look, hover)) {
+      ahead *= 0.6;
+      look = along(route.points, at + ahead);
+    }
     let dx = look.x - v.x;
     let dy = look.y - v.y;
     let mag = 1;
@@ -233,6 +241,25 @@ export class Driver {
     }
     const n = Math.hypot(dx, dy) || 1;
     return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
+  }
+
+  /** Is the straight run from the vehicle to p clear of tiles that stop it (for its width)? */
+  private lineDry(v: EntityView, p: { x: number; y: number }, hover: boolean): boolean {
+    const a = this.bot.area();
+    const half = Math.max(v.w, v.h) / 2;
+    const d = Math.hypot(p.x - v.x, p.y - v.y);
+    const n = Math.ceil(d / 0.4);
+    for (let i = 1; i <= n; i++) {
+      const cx = v.x + ((p.x - v.x) * i) / n;
+      const cy = v.y + ((p.y - v.y) * i) / n;
+      for (const [ox, oy] of [[-half, -half], [half, -half], [-half, half], [half, half]] as const) {
+        const x = Math.floor(cx + ox);
+        const y = Math.floor(cy + oy);
+        const t = x < 0 || y < 0 || x >= a.w || y >= a.h ? Tile.Solid : a.tiles[y * a.w + x]!;
+        if (t === Tile.Solid || t === Tile.Pit || t === Tile.Low || (t === Tile.Water && !hover)) return false;
+      }
+    }
+    return true;
   }
 
   /**

@@ -385,6 +385,83 @@ export function settleChoices(s: Pick<GameSpec, "quests" | "npcs" | "dialogues">
   }
 }
 
+/**
+ * Mission stages V1 would reject (`open.stage_invalid`, `open.fail_invalid`, a choice no dialogue and no person
+ * can settle) are repaired at the stage, so the ladder never has to cut a story mission for them:
+ * - a fail condition that cannot happen or names the wrong thing is dropped (a chase's escape names its target);
+ * - gathering an item no natural block drops (and no recipe makes: closeMissions turned those into crafts) gives
+ *   that drop to an ore or rock block of the mission's district (any natural block when it has none);
+ * - a craft nothing makes, or a choice nobody can be asked, is dropped when the mission has other stages; a
+ *   lone choice becomes reaching the mission's place.
+ */
+export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; vehicles?: GameSpec["vehicles"]; dialogues?: GameSpec["dialogues"] }, fix: (m: string) => void): void {
+  const blocks = s.blocks ?? [];
+  const recipes = s.recipes ?? [];
+  const crew = new Set((s.factions ?? []).filter((f) => f.kind === "crew").map((f) => f.id));
+  const offered = new Set<string>();
+  for (const d of s.dialogues ?? []) for (const n of d.nodes) for (const c of n.choices) for (const a of c.do) if (a.do === "set_flag") offered.add(a.ref);
+  const natural = (b: (typeof blocks)[number]) => b.abundance > 0 && b.kind !== "built" && b.kind !== "station" && b.kind !== "light" && b.kind !== "seal";
+  const regionOf = (q: Quest): string => {
+    const giver = s.npcs.find((n) => n.id === q.mission?.giver);
+    if (giver) return giver.region;
+    const at = q.mission?.at ?? "";
+    return s.regions.find((r) => r.id === at || r.landmarks.some((l) => l.id === at))?.id ?? "";
+  };
+  for (const q of s.quests) {
+    if (!q.mission) continue;
+    for (let si = 0; si < q.stages.length; si++) {
+      const st = q.stages[si]!;
+      const o = st.objective;
+      const begin = st.begin ?? [];
+      // Fail conditions (the same tests as V1's checkFails).
+      const vehicleStage = ["drive", "race", "steal"].includes(o.type) || begin.some((a) => a.do === "give_vehicle");
+      const spawns = (id: string) => begin.some((a) => (a.do === "spawn_vehicle" || a.do === "give_vehicle") && a.ref === id);
+      const keep = (st.fail ?? []).filter((f) => {
+        if (f.kind === "time_out") return !!st.timer;
+        if (f.kind === "npc_dies") {
+          const n = s.npcs.find((x) => x.id === f.ref);
+          return !n || (o.type === "escort" && o.ref === f.ref) || (!!n.faction && crew.has(n.faction));
+        }
+        if (f.kind === "target_escapes") {
+          if (o.type !== "chase") return false;
+          if (f.ref && f.ref !== o.ref) f.ref = o.ref;
+          return true;
+        }
+        if (f.kind === "vehicle_wrecked") {
+          if (!f.ref) return vehicleStage || begin.some((a) => a.do === "spawn_vehicle");
+          return (o.type === "steal" && o.ref === f.ref) || spawns(f.ref) || (o.type === "chase" && o.ref === f.ref) || f.ref === (s as { open?: { startVehicle?: string } }).open?.startVehicle;
+        }
+        return true;
+      });
+      if (keep.length !== (st.fail ?? []).length) {
+        fix(`mission ${q.id} stage ${si + 1}: fail conditions that cannot happen there dropped (${(st.fail ?? []).filter((f) => !keep.includes(f)).map((f) => `${f.kind}${f.ref ? ` ${f.ref}` : ""}`).join(", ")})`);
+        if (keep.length) st.fail = keep;
+        else delete st.fail;
+      }
+      // Gathering what nothing yields: an ore or rock block of the district yields it.
+      if (o.type === "gather" && o.ref && blocks.length && !blocks.some((b) => natural(b) && b.drops.some((d) => d.item === o.ref)) && !recipes.some((r) => r.item === o.ref)) {
+        const region = regionOf(q);
+        const rank = (b: (typeof blocks)[number]) => (b.kind === "ore" ? 0 : b.kind === "rock" ? 1 : 2) + ((b.regions ?? []).includes(region) ? 0 : 3);
+        const b = blocks.filter(natural).sort((a, c) => rank(a) - rank(c))[0];
+        if (b) {
+          b.drops = [...b.drops, { item: o.ref, n: 1 }];
+          fix(`mission ${q.id} stage ${si + 1}: nothing yielded ${o.ref}; ${b.id} now drops it`);
+        }
+      }
+      const dead = (o.type === "craft" && o.ref && !recipes.some((r) => r.item === o.ref)) || (o.type === "choice" && o.ref && !offered.has(o.ref));
+      if (!dead) continue;
+      if (q.stages.length > 1) {
+        q.stages.splice(si, 1);
+        si--;
+        fix(`mission ${q.id} stage ${si + 2}: ${o.type} ${o.ref} could never finish; dropped`);
+      } else if (o.type === "choice" && q.mission.at) {
+        st.objective = { type: "reach", ref: q.mission.at, to: "", n: 1 };
+        fix(`mission ${q.id}: a choice nobody offers became reaching ${q.mission.at}`);
+      }
+    }
+  }
+}
+
 /** Object types whose use sets their flag in the sim (objects/index.ts in @gen/sim). */
 const FLAG_OBJECTS = new Set(["switch", "pressure_plate", "altar", "torch", "campfire"]);
 

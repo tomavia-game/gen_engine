@@ -7,7 +7,7 @@
  * A mission never softlocks: every failure offers Retry, and Abandon puts the mission
  * back on the map.
  */
-import { ECONOMY, TOP, missionTimer, type Action, type QuestStage } from "@gen/spec";
+import { ECONOMY, Flag, TOP, missionTimer, type Action, type QuestStage } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -22,6 +22,7 @@ import { missions, questDef, stageDef, stageOf, type StageData } from "./data";
 import { missionDeps, tierOf, vehicleSpeed } from "./deps";
 import { beginEscort, endEscort } from "./escort";
 import { removeSpawned } from "./connect";
+import { flee, orders } from "../vehicles";
 import { checkFails, deathFails, missionVehicle } from "./fails";
 import { initCounters, respawnedSince, tickObjective } from "./objectives";
 import { beginOf, destroyObjects, destination, landmarkPoint, tagged } from "./places";
@@ -281,6 +282,9 @@ function passMission(g: Game, quest: string): void {
   for (const e of tagged(g, quest)) {
     if (e.kind === "object" && e.variant === "race_gate") g.remove(e);
     else {
+      // A crewed car the mission sent after the player stands down once it is won: it drives off, so it does
+      // not ram the player at the next giver. (Cars chasing for the wanted level carry Flag.Pursuing: theirs.)
+      if (e.kind === "vehicle" && e.flags & Flag.Hostile && !(e.flags & Flag.Pursuing) && orders(e).m === "pursue") flee(e, g.player.id);
       unpin(e);
       delete e.ai.owMission;
       delete e.ai.owStage;

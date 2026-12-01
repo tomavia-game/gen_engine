@@ -108,6 +108,23 @@ describe("open-world ladder steps", () => {
     expect(r.spec.regions.length).toBe(s.regions.length);
   });
 
+  it("the sure path strips what blocking static errors point at before it cuts: a fail condition, a stage", () => {
+    const s = city();
+    const m3 = s.quests.findIndex((q) => q.id === "m3_runner");
+    const m4 = s.quests.findIndex((q) => q.id === "m4_witness");
+    const failN = s.quests[m3]!.stages[0]!.fail!.length;
+    const stagesN = s.quests[m4]!.stages.length;
+    const errs: Issue[] = [
+      { code: "open.fail_invalid", severity: "error", path: `quests[${m3}].stages[0].fail[0].ref`, message: "" },
+      { code: "quest.choice_flag_unset", severity: "error", path: `quests[${m4}].stages[0].objective.ref`, message: "" },
+    ];
+    // Every story mission won: nothing is cut, the lines that cannot happen go.
+    const r = surePath(s, report(story(s).map((q) => row(q)), errs));
+    expect(r.spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!.fail?.length ?? 0).toBe(failN - 1);
+    expect(r.spec.quests.find((q) => q.id === "m4_witness")!.stages.length).toBe(stagesN - 1);
+    expect(story(r.spec)).toEqual(story(s));
+  });
+
   it("the sure path softens a boss the bot lost to", () => {
     const s = city();
     const qi = s.quests.findIndex((q) => q.id === "m6_finale");
