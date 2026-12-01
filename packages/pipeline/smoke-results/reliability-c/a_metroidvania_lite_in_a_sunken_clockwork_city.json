@@ -1,0 +1,2580 @@
+{
+ "prompt": "a metroidvania-lite in a sunken clockwork city",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:55:13.351Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small connected world of a sunken clockwork city where new tools unlock old paths.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your hero deal with the clockwork guardians?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close with a tool",
+      "hint": "Strike and dodge at short range."
+     },
+     {
+      "id": "mixed",
+      "label": "Close attack plus throws",
+      "hint": "A main strike plus something to throw or shoot."
+     },
+     {
+      "id": "none",
+      "label": "Mostly sneaking past",
+      "hint": "Few fights; you slip by and solve the way forward."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the city tell?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two of setup, then straight to exploring."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters and a goal worth caring about."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a story choice."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "tone",
+    "text": "What mood should the sunken clockwork city have?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Quiet and mysterious",
+      "hint": "Fog, flooded halls and hidden corners with secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Creepy and spooky",
+      "hint": "Dim lanterns, creaking gears and things that go bump."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Brassy retro sci-fi",
+      "hint": "Glowing gears, steam and bright synth-style music."
+     }
+    ],
+    "default": "mysterious"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7593,
+   "tokensOut": 746,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Brassdeep",
+  "view": "side",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 14,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 34.3,
+  "brief_extras": 5.1,
+  "encounters": 7.1,
+  "skeleton_fighters": 9.3,
+  "skeleton_people": 11.2,
+  "skeleton_regions": 11.9,
+  "skeleton_logic": 14,
+  "skeleton": 14,
+  "asset_match": 3.4,
+  "tables": 10.4,
+  "narrative": 11.3,
+  "rules": 11.6,
+  "comprehension": 2,
+  "text_repair": 25.4,
+  "verify_static": 0.1,
+  "repair_skeleton": 70.2,
+  "verify_full": 13.4
+ },
+ "pipelineSeconds": 131.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "text template: quests[0].title: quest title as an instruction"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 8,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857
+   ],
+   "fixes": [
+    "simplify:gearwater_plaza: region gearwater_plaza: side_linear, 0 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "seed+1: world seed 1234 -> 9153",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: pearl_cog_hunt; 2 optional beats cut",
+    "open: 6 gates opened"
+   ],
+   "codes": [
+    "flag.never_set",
+    "inject.gate_leaks",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "item.key_unused",
+    "playtest.region_hard",
+    "playtest.timeout",
+    "playtest.unreachable",
+    "rule.never_fires",
+    "world.check"
+   ],
+   "runs": [
+    "first: 3.9s, playtests timeout, fail: playtest.timeout Playtest (seed 1234) ran out of time after 1260s of play, at region gearwater_plaza at x 99.5, y 12.7, while working on: restart_the_clock s | inject.gate_leaks The flag gate (gearwater_plaza_short_0) door gearwater_plaza_door_o1 in gearwater_plaza let the player through without gearwater_plaza_short | inject.gate_open Holding swim, the player could not take the ability gate (swim) on the exit from gearwater_plaza to sunken_stacks.",
+    "simplify:gearwater_plaza+counts: 1.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region gearwater_plaza at x 36.7, y 22.0 the bot cannot reach the next goal of \"restart_the_clock stage 3: Find t | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Find the Pump Key in Sunken Stacks\") did not complete: cannot reach gearw",
+    "seed+1: 1.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region gearwater_plaza at x 38.7, y 22.0 the bot cannot reach the next goal of \"restart_the_clock stage 3: Find t | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Find the Pump Key in Sunken Stacks\") did not complete: cannot reach gearw",
+    "seed+2: 1.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region gearwater_plaza at x 44.8, y 29.0 the bot cannot reach the next goal of \"restart_the_clock stage 3: Find  | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Find the Pump Key in Sunken Stacks\") did not complete: cannot reach gearw",
+    "seed+3: 1s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region gearwater_plaza at x 45.2, y 26.0 the bot cannot reach the next goal of \"restart_the_clock stage 3: Find  | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Find the Pump Key in Sunken Stacks\") did not complete: cannot reach gearw",
+    "trim: 1s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region gearwater_plaza at x 45.2, y 26.0 the bot cannot reach the next goal of \"restart_the_clock stage 3: Find  | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Find the Pump Key in Sunken Stacks\") did not complete: cannot reach gearw",
+    "trim, seed 135857: 1.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region gearwater_plaza at x 37.0, y 29.0 the bot cannot reach the next goal of \"restart_the_clock stage 3: Find | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Find the Pump Key in Sunken Stacks\") did not complete: cannot reach gearw",
+    "open: 2.8s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open"
+   ],
+   "cut": [
+    "side quests cut: pearl_cog_hunt",
+    "2 optional beats cut",
+    "6 gates opened"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.never_set rules[2].if[0]",
+   "rule.never_fires rules[2]",
+   "item.key_unused items[3]",
+   "playtest.region_hard regions[3]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_ground_pound",
+    "pass": true,
+    "note": "ground_pound is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "5 regions (need 4)"
+   },
+   {
+    "id": "c_uses_layout_side_hub",
+    "pass": true,
+    "note": "2 side_hub regions (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_boomerang",
+    "pass": true,
+    "note": "1 boomerang weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_tidewarden",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "14/14 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: pearl_cog_hunt; 2 optional beats cut; 6 gates opened",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Tidewarden in Clock Heart and restart the drowned Clock of Brassdeep.",
+     "firstStep": "Talk to Tinker Ossa in Gearwater Plaza.",
+     "where": "Gearwater Plaza (Ossa's Workshop)",
+     "confusing": "Quest log step 2 says to take the Brass Fins in Rusted Foundry, but the title/goal and opening lines never mention Rusted Foundry or Clock Heart's location, and Tinker Ossa's dialogue says to beat the Piston Brute there without explaining how to reach Clock Heart."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.994,
+  "tokensIn": 292611,
+  "tokensOut": 25816,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (8 full runs, seeds 9153/24991/48748/135857, ladder trim > open)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Brassdeep",
+   "tagline": "Dash, swim and smash through a flooded clockwork city to restart its Clock.",
+   "synopsis": "You are Rivet, a small brass diver robot woken by Tinker Ossa in a flooded clockwork city. Swing your Wrench, throw Cog Throws, and dash across ledges. Earn the Brass Fins and Piston Boots to open flooded halls, then defeat the Tidewarden to restart the Clock.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Quiet and mysterious, with brassy, rusty, flooded charm.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Swing and throw at clockwork guardians while dashing between ledges; each new move opens flooded halls you saw earlier.",
+   "fantasy": "You are a lone brass diver who wakes a drowned clockwork city one gear at a time.",
+   "twist": "Flooded halls are walls until you earn swim, then become hidden routes through the whole city.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "Rivet earns swim from the Brass Fins to enter flooded halls.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_ground_pound",
+     "text": "Rivet earns ground pound from the Piston Boots to break rusted floors.",
+     "check": "has_ability",
+     "ref": "ground_pound",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The city is a connected world of at least 4 regions.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_uses_layout_side_hub",
+     "text": "Gearwater Plaza is a hub with gated paths to explore.",
+     "check": "uses_layout",
+     "ref": "side_hub",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_boomerang",
+     "text": "Rivet fights with a Wrench swing and a thrown Cog.",
+     "check": "uses_weapon_kind",
+     "ref": "boomerang",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_tidewarden",
+     "text": "The Tidewarden fight has 3 phases in the Clock Heart.",
+     "check": "boss_min_phases",
+     "ref": "tidewarden",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Marlo runs a shop selling Oil Flasks and the Spring Core.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rivet",
+   "look": {
+    "tags": "small round brass robot diver, porthole face, teal glow, rusty copper boots, wrench in hand",
+    "asset": "chr_robot_scout",
+    "hue": 10
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "wrench",
+   "secondary": "cog_throw",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "wrench",
+    "name": "Wrench",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "heavy rusty iron wrench, brass jaw, teal spark on swing",
+     "asset": "wpn_wrench"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "cog_throw",
+    "name": "Cog Throw",
+    "kind": "boomerang",
+    "look": {
+     "tags": "spinning brass cog with sharp teeth, golden glint",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "cog_crawler",
+    "name": "Cog Crawler",
+    "archetype": "walker",
+    "look": {
+     "tags": "round rusty gear body on four stubby copper legs, one red eye",
+     "asset": "enm_acorn_beetle"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cog_coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rivet_gull",
+    "name": "Rivet Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "tin seabird with riveted grey wings, brass beak, small teal eye",
+     "asset": "enm_drone"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cog_coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "piston_brute",
+    "name": "Piston Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge hunched press robot, rusty iron body, piston fists, orange glowing vents",
+     "asset": "enm_factory_mech"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "oil_flask",
+      "chance": 0.5
+     },
+     {
+      "item": "cog_coins",
+      "chance": 0.8
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bubble_eel",
+    "name": "Bubble Eel",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "long green-brass mechanical eel, glowing teal fins, sharp teeth, kelp-draped",
+     "asset": "enm_angler_fish"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "electric",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cog_coins",
+      "chance": 0.5
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "plate_guard",
+    "name": "Plate Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "stocky sentry robot, large tarnished brass shield, narrow visor, sewer slime stains",
+     "asset": "enm_shield_bot"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cog_coins",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "steam_lobber",
+    "name": "Steam Lobber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "squat boiler robot with steaming copper tank, short mortar arm, rusty rivets",
+     "asset": "enm_ufo"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cog_coins",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "tidewarden",
+    "name": "Tidewarden",
+    "title": "Keeper of the Drowned Clock",
+    "look": {
+     "tags": "giant diving-suit automaton, green-brass riveted hull, round glass helmet with teal glow, dripping hoses",
+     "scale": 2,
+     "asset": "bos_mech_titan",
+     "hue": -20
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I charge in a straight line. Dash sideways when my lamp glows!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "cog_crawler"
+       }
+      ],
+      "bark": "My slam shakes the floor. Jump or dash over the waves!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The beam sweeps slowly. Jump over it and keep hitting me!"
+     }
+    ],
+    "intro": "I flooded this city to keep the Clock still. Turn back, Rivet, or I will stop you.",
+    "defeat": "The water drains and the Clock starts to tick. The city is awake again.",
+    "drops": [
+     {
+      "item": "cog_coins",
+      "chance": 1
+     },
+     {
+      "item": "pearl_cog",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "tinker_ossa",
+    "name": "Tinker Ossa",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly woman tinker, brass goggles on forehead, patched teal apron, copper wrench belt, grey hair bun",
+     "asset": "npc_wizard_elder"
+    },
+    "bible": {
+     "personality": "Kind and patient, carries a secret guilt about flooding the city to trap the Tidewarden.",
+     "voice": "Calm, short sentences. Gives the instruction first, then a warm word. Calls the player 'little diver'.",
+     "wants": "Wants Rivet to restart the Clock and defeat the Tidewarden, and to be forgiven for the flood."
+    },
+    "dialogue": "ossa_talk",
+    "shop": [],
+    "region": "gearwater_plaza",
+    "at": "ossas_workshop"
+   },
+   {
+    "id": "marlo",
+    "name": "Marlo",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "stocky trader with crab-shell backpack, orange shell plates, brass monocle, striped awning stall",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty and honest. Loves a good deal and shiny coins.",
+     "voice": "Bouncy and friendly. Names his prices out loud. Calls the player 'friend'.",
+     "wants": "Wants Cog Coins and a dry stall once the water is gone."
+    },
+    "dialogue": "marlo_talk",
+    "shop": [
+     {
+      "item": "oil_flask",
+      "price": 10
+     },
+     {
+      "item": "spring_core",
+      "price": 30
+     }
+    ],
+    "region": "gearwater_plaza",
+    "at": "marlos_stall"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "wandering diver",
+    "look": {
+     "tags": "small young diver, oversized copper helmet, yellow rubber suit, rusty oxygen tank, lantern on a pole",
+     "asset": "npc_fisherman"
+    },
+    "bible": {
+     "personality": "Nervous but brave. Scouts ahead and warns about danger. Grateful for kindness.",
+     "voice": "Quick and worried, but speaks in full sentences. Warns first. Calls the player 'Rivet'.",
+     "wants": "Wants to stay safe and help find the Pump Key."
+    },
+    "dialogue": "pip_talk",
+    "shop": [],
+    "region": "sunken_stacks",
+    "at": "drowned_reading_room"
+   }
+  ],
+  "items": [
+   {
+    "id": "brass_fins",
+    "name": "Brass Fins",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of brass swim fins, teal glow, copper rivets",
+     "asset": "itm_swim_flippers",
+     "hue": -150
+    },
+    "desc": "Lets you swim through flooded halls, such as the Drowned Reading Room in Sunken Stacks. Found in the Rusted Foundry.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "piston_boots",
+    "name": "Piston Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "heavy copper boots with steel pistons, rusty plates, steam puffs",
+     "asset": "itm_stomp_boots"
+    },
+    "desc": "Lets you ground pound to break rusted floors in Pump Works. Found in the Boot Vault in Sunken Stacks.",
+    "ref": "ground_pound",
+    "n": 0
+   },
+   {
+    "id": "brass_gear",
+    "name": "Brass Gear",
+    "kind": "quest",
+    "look": {
+     "tags": "shiny brass gear, large teeth, golden glow",
+     "asset": "itm_ancient_gear"
+    },
+    "desc": "Quest item. Bring 3 Brass Gears to the Clock Heart door in Pump Works to open it.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pump_key",
+    "name": "Pump Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key with a round valve-wheel handle, green corrosion",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the Pump Works gate in Sunken Stacks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "cog_coins",
+    "name": "Cog Coins",
+    "kind": "currency",
+    "look": {
+     "tags": "small round brass coin with a gear hole in the middle",
+     "asset": "itm_gear_token"
+    },
+    "desc": "Spend them at Marlo's Stall in Gearwater Plaza on Oil Flasks and the Spring Core.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "oil_flask",
+    "name": "Oil Flask",
+    "kind": "heal",
+    "look": {
+     "tags": "small glass flask of amber oil, cork stopper, brass cap",
+     "asset": "itm_red_potion",
+     "hue": 30
+    },
+    "desc": "Restores health when used. Buy more from Marlo in Gearwater Plaza.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "pearl_cog",
+    "name": "Pearl Cog",
+    "kind": "collectible",
+    "look": {
+     "tags": "tiny pearly white gear, pink shimmer, silver rim",
+     "asset": "itm_cog_collectible"
+    },
+    "desc": "Find 5 Pearl Cogs to earn an extra heart. Some are hidden in side rooms.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "spring_core",
+    "name": "Spring Core",
+    "kind": "upgrade",
+    "look": {
+     "tags": "coiled brass spring in a glass sphere, glowing orange",
+     "asset": "itm_power_core"
+    },
+    "desc": "Permanently adds damage to your attacks. Buy it from Marlo for Cog Coins.",
+    "ref": "spring_core_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "spring_core_up",
+    "name": "Spring Core",
+    "desc": "Your attacks deal more damage.",
+    "stat": "damage",
+    "amount": 20,
+    "maxStacks": 1
+   },
+   {
+    "id": "heart_plating",
+    "name": "Heart Plating",
+    "desc": "You gain an extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 2
+   },
+   {
+    "id": "quick_dash",
+    "name": "Quick Dash",
+    "desc": "Your dash is ready sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "thick_plating",
+    "name": "Thick Plating",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "flooded_door_plaza",
+    "type": "door",
+    "name": "Flooded Hall Door",
+    "look": {
+     "tags": "round brass hatch door half under green water, rivets, rust streaks",
+     "asset": "obj_door_tech"
+    },
+    "region": "gearwater_plaza",
+    "at": "silent_clock_tower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "plaza_sign",
+    "type": "sign",
+    "name": "Plaza Sign",
+    "look": {
+     "tags": "weathered brass signpost with arrow plates, rusty copper",
+     "asset": "prop_city_street_sign"
+    },
+    "region": "gearwater_plaza",
+    "at": "ossas_workshop",
+    "item": "",
+    "flag": "",
+    "text": "East: Rusted Foundry. The flooded door needs the Brass Fins to swim.",
+    "hidden": false
+   },
+   {
+    "id": "plaza_portal",
+    "type": "portal",
+    "name": "Foundry Lift",
+    "look": {
+     "tags": "brass elevator cage with teal lamp, chains, rust",
+     "asset": "obj_portal_tech"
+    },
+    "region": "gearwater_plaza",
+    "at": "silent_clock_tower",
+    "item": "",
+    "flag": "",
+    "text": "rusted_foundry",
+    "hidden": false
+   },
+   {
+    "id": "fin_chest",
+    "type": "chest",
+    "name": "Fin Locker Chest",
+    "look": {
+     "tags": "large brass locker with fin emblem, teal glow, rust",
+     "asset": "obj_chest_tech"
+    },
+    "region": "rusted_foundry",
+    "at": "fin_locker",
+    "item": "brass_fins",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "boot_chest",
+    "type": "chest",
+    "name": "Boot Vault Chest",
+    "look": {
+     "tags": "waterlogged copper chest with piston boots inside, kelp, teal glow",
+     "asset": "obj_chest_tech"
+    },
+    "region": "sunken_stacks",
+    "at": "boot_vault",
+    "item": "piston_boots",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_pump_key",
+    "type": "pickup",
+    "name": "Pump Key",
+    "look": {
+     "tags": "small brass key with valve wheel head, teal glow",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "sunken_stacks",
+    "at": "drowned_reading_room",
+    "item": "pump_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pump_gate",
+    "type": "door",
+    "name": "Pump Works Gate",
+    "look": {
+     "tags": "heavy riveted iron gate with valve wheel, green slime stains",
+     "asset": "obj_door_tech"
+    },
+    "region": "sunken_stacks",
+    "at": "boot_vault",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shortcut_hatch_door",
+    "type": "door",
+    "name": "Shortcut Hatch",
+    "look": {
+     "tags": "round brass floor hatch with wheel lock, rust, steam",
+     "asset": "obj_door_tech"
+    },
+    "region": "pump_works",
+    "at": "shortcut_hatch",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "great_valve_gear",
+    "type": "chest",
+    "name": "Great Valve Chest",
+    "look": {
+     "tags": "brass chest bolted beside giant valve wheel, steam, green slime",
+     "asset": "obj_chest_tech"
+    },
+    "region": "pump_works",
+    "at": "great_valve",
+    "item": "brass_gear",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "clock_heart_door",
+    "type": "door",
+    "name": "Clock Heart Door",
+    "look": {
+     "tags": "giant round brass door with three gear sockets, gold glow",
+     "asset": "obj_door_tech"
+    },
+    "region": "pump_works",
+    "at": "great_valve",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mainspring_checkpoint",
+    "type": "checkpoint",
+    "name": "Mainspring Rest",
+    "look": {
+     "tags": "small brass lantern on a stand, warm gold light",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "clock_heart",
+    "at": "mainspring_chamber",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_brass_gear",
+    "type": "pickup",
+    "name": "Brass Gear",
+    "look": {
+     "tags": "large brass gear with teal glow, kelp wrapped around it",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "sunken_stacks",
+    "at": "drowned_reading_room",
+    "item": "brass_gear",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "gearwater_plaza",
+    "name": "Gearwater Plaza",
+    "biome": "city",
+    "layout": "side_linear",
+    "size": "L",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "tinker_ossa"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "marlo"
+     },
+     {
+      "beat": "secret",
+      "ref": "pearl_cog"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "silent_clock_tower"
+     },
+     {
+      "beat": "treasure",
+      "ref": "oil_flask"
+     },
+     {
+      "beat": "treasure",
+      "ref": "pearl_cog"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cog_crawler",
+      "weight": 4
+     },
+     {
+      "enemy": "rivet_gull",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ossas_workshop",
+      "name": "Ossa's Workshop",
+      "tags": "small brass workshop, round porthole windows, hanging tools, warm lamp glow"
+     },
+     {
+      "id": "silent_clock_tower",
+      "name": "Silent Clock Tower",
+      "tags": "tall stopped clock tower, green verdigris copper, huge frozen hands"
+     },
+     {
+      "id": "marlos_stall",
+      "name": "Marlo's Stall",
+      "tags": "crab-shell market stall, striped canvas, shelves of oil flasks"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rusted_foundry"
+     },
+     {
+      "to": "sunken_stacks"
+     },
+     {
+      "to": "pump_works"
+     }
+    ],
+    "intro": "Gearwater Plaza: Tinker Ossa and Marlo's shop are here."
+   },
+   {
+    "id": "rusted_foundry",
+    "name": "Rusted Foundry",
+    "biome": "factory",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "furnace_lift"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_fins"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "secret",
+      "ref": "brass_gear"
+     },
+     {
+      "beat": "treasure",
+      "ref": "pearl_cog"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cog_crawler",
+      "weight": 3
+     },
+     {
+      "enemy": "rivet_gull",
+      "weight": 2
+     },
+     {
+      "enemy": "piston_brute",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "furnace_lift",
+      "name": "Furnace Lift",
+      "tags": "rusty iron elevator cage, glowing furnace below, chains and steam"
+     },
+     {
+      "id": "fin_locker",
+      "name": "Fin Locker",
+      "tags": "dented copper locker, brass fins inside, teal glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gearwater_plaza"
+     }
+    ],
+    "intro": "Rusted Foundry: The Piston Brute guards the Brass Fins."
+   },
+   {
+    "id": "sunken_stacks",
+    "name": "Sunken Stacks",
+    "biome": "underwater",
+    "layout": "side_hub",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "deep_cave",
+    "lighting": "eerie",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "drowned_reading_room"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "piston_boots"
+     },
+     {
+      "beat": "teach",
+      "ref": "ground_pound"
+     },
+     {
+      "beat": "secret",
+      "ref": "spring_core"
+     },
+     {
+      "beat": "treasure",
+      "ref": "pump_key"
+     },
+     {
+      "beat": "treasure",
+      "ref": "pearl_cog"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bubble_eel",
+      "weight": 4
+     },
+     {
+      "enemy": "rivet_gull",
+      "weight": 1.5
+     },
+     {
+      "enemy": "cog_crawler",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "drowned_reading_room",
+      "name": "Drowned Reading Room",
+      "tags": "flooded library, floating books, kelp-covered shelves, drifting bubbles"
+     },
+     {
+      "id": "boot_vault",
+      "name": "Boot Vault",
+      "tags": "round brass vault door, barnacles, piston boots on a pedestal"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gearwater_plaza"
+     },
+     {
+      "to": "pump_works"
+     }
+    ],
+    "intro": "Sunken Stacks: Bubble Eels lunge from the kelp. Pip is nearby."
+   },
+   {
+    "id": "pump_works",
+    "name": "Pump Works",
+    "biome": "sewer",
+    "layout": "side_hub",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "toxic_swamp",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_valve"
+     },
+     {
+      "beat": "secret",
+      "ref": "pearl_cog"
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_gear"
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_gear"
+     },
+     {
+      "beat": "landmark",
+      "ref": "shortcut_hatch"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "plate_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "steam_lobber",
+      "weight": 3
+     },
+     {
+      "enemy": "bubble_eel",
+      "weight": 1.5
+     },
+     {
+      "enemy": "piston_brute",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "great_valve",
+      "name": "Great Valve",
+      "tags": "huge rusty wheel valve, dripping pipes, green slime"
+     },
+     {
+      "id": "shortcut_hatch",
+      "name": "Shortcut Hatch",
+      "tags": "round iron hatch in the floor, brass hinges, ladder below"
+     }
+    ],
+    "connections": [
+     {
+      "to": "clock_heart"
+     },
+     {
+      "to": "gearwater_plaza"
+     },
+     {
+      "to": "sunken_stacks"
+     }
+    ],
+    "intro": "Pump Works: Plate Guards and Steam Lobbers hold the last Brass Gears."
+   },
+   {
+    "id": "clock_heart",
+    "name": "Clock Heart",
+    "biome": "castle",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "royal_hall",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "mainspring_chamber"
+     },
+     {
+      "beat": "boss",
+      "ref": "tidewarden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cog_crawler",
+      "weight": 2
+     },
+     {
+      "enemy": "plate_guard",
+      "weight": 1.5
+     }
+    ],
+    "boss": "tidewarden",
+    "landmarks": [
+     {
+      "id": "mainspring_chamber",
+      "name": "Mainspring Chamber",
+      "tags": "giant coiled brass spring, huge gears, golden light, flooded floor edges"
+     }
+    ],
+    "connections": [
+     {
+      "to": "pump_works"
+     }
+    ],
+    "intro": "Clock Heart: The Tidewarden waits at the Clock."
+   }
+  ],
+  "start": "gearwater_plaza",
+  "quests": [
+   {
+    "id": "restart_the_clock",
+    "title": "Defeat Tidewarden and restart the Clock",
+    "desc": "The city is drowned and silent until its Clock runs again.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Tinker Ossa in Gearwater Plaza",
+      "objective": {
+       "type": "talk",
+       "ref": "tinker_ossa",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Take the Brass Fins in Rusted Foundry",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_fins",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You can swim now. Flooded halls are open."
+       }
+      ]
+     },
+     {
+      "text": "Find the Pump Key in Sunken Stacks",
+      "objective": {
+       "type": "collect",
+       "ref": "pump_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Take the Piston Boots in the Boot Vault",
+      "objective": {
+       "type": "collect",
+       "ref": "piston_boots",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You can ground pound. Break rusted floors."
+       }
+      ]
+     },
+     {
+      "text": "Find 3 Brass Gears in Brassdeep",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_gear",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Tidewarden in Clock Heart",
+      "objective": {
+       "type": "defeat",
+       "ref": "tidewarden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Clock ticks again. Brassdeep wakes."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "ossa_talk",
+    "starts": [
+     {
+      "node": "after_flood",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "ossa_confessed",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "brass_fins",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tinker_ossa",
+      "text": "Little diver, find the Brass Fins in the Rusted Foundry. They let you swim through the flooded halls. Then we can restart the Clock.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "restart_the_clock",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first_b",
+      "who": "tinker_ossa",
+      "text": "Beat the Piston Brute there. Dash over its slam wave. I built you well, little diver.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tinker_ossa",
+      "text": "Swim the Sunken Stacks next, little diver. Go through the flooded door in Gearwater Plaza. You need the Pump Key and the Piston Boots there.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_flood",
+      "who": "tinker_ossa",
+      "text": "I must tell you something, little diver. I flooded the city to trap the Tidewarden. Beat it in the Clock Heart. I hope you forgive me.",
+      "emote": "sad",
+      "next": "forgive",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "forgive",
+      "who": "player",
+      "text": "I understand.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "ossa_confessed",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "marlo_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_marlo",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "marlo",
+      "text": "Welcome, friend! I sell Oil Flasks for Cog Coins. An Oil Flask heals you. The Spring Core makes you hit harder for good.",
+      "emote": "happy",
+      "next": "first_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_marlo",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first_b",
+      "who": "marlo",
+      "text": "Collect Cog Coins from defeated enemies. I hope the water drains soon, my stall is soggy!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "marlo",
+      "text": "Still selling Oil Flasks to heal you and the Spring Core for more damage, friend. Pay in Cog Coins. Next, find the Brass Fins in the Rusted Foundry.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_give_flask",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "after_refuse",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_keep_flask",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Head on to the Pump Works next, Rivet. You need the Pump Key to get through. It is in the Sunken Stacks. Watch out for Bubble Eels!",
+      "emote": "worried",
+      "next": "ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ask",
+      "who": "pip",
+      "text": "I am very scared. Can you spare an Oil Flask for me?",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give Pip an Oil Flask (he opens the Shortcut Hatch)",
+        "next": "gave",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "oil_flask",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "oil_flask",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_give_flask",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Refuse (you keep the Oil Flask)",
+        "next": "refused",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_flask",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gave",
+      "who": "pip",
+      "text": "Thank you, Rivet. I feel calm now. I will open the Shortcut Hatch in the Pump Works for you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "open",
+        "ref": "shortcut_hatch_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "refused",
+      "who": "pip",
+      "text": "Okay, Rivet. I will stay careful. The Pump Key is still in the Sunken Stacks.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "pip",
+      "text": "Rivet, the Shortcut Hatch in the Pump Works is open. Plate Guards have front shields, so ground pound them from above.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_refuse",
+      "who": "pip",
+      "text": "Rivet, find the Pump Key here, then go to the Pump Works. Plate Guards block the front, so hit them from above.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "fins_learned",
+    "on": "item_collected",
+    "ref": "brass_fins",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You can swim now. Flooded halls are open. Try the door in Gearwater Plaza."
+     },
+     {
+      "do": "open",
+      "ref": "flooded_door_plaza",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "boots_learned",
+    "on": "item_collected",
+    "ref": "piston_boots",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Ground Pound. Slam rusted floors to break them."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "pip_flask_choice",
+    "on": "dialogue_ended",
+    "ref": "pip_talk",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_give_oil_flask",
+      "op": "is",
+      "n": 0
+     },
+     {
+      "test": "has_item",
+      "ref": "oil_flask",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "oil_flask",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "shortcut_hatch_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pip opened the Shortcut Hatch in Pump Works."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_two",
+    "on": "boss_phase",
+    "ref": "tidewarden",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Tidewarden slams the floor. Dash over the shockwaves."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_three",
+    "on": "boss_phase",
+    "ref": "tidewarden",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Tidewarden is enraged: its attacks come faster."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "cog_coins",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "restart_the_clock",
+   "n": 0,
+   "text": "You defeated the Tidewarden in Clock Heart and restarted the Clock of Brassdeep. Its gears are turning again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Tidewarden sank you in Clock Heart. Dash over its sweeps and slams, then attack when it stops moving."
+  },
+  "text": {
+   "goal": "Defeat Tidewarden in Clock Heart and restart the drowned Clock of Brassdeep.",
+   "intro": [
+    "The city's great Clock has stopped underwater. Defeat Tidewarden in Clock Heart to restart it.",
+    "Start in Gearwater Plaza. Talk to Tinker Ossa at Ossa's Workshop.",
+    "Flooded halls stay closed until you find the right gear."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 150,
+  "generated": 0
+ },
+ "seconds": 136.1,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 7593,
+   "tokensOut": 746,
+   "cachedIn": 0,
+   "cacheWrite": 7558,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.3,
+   "stop": "end_turn",
+   "tokensIn": 18968,
+   "tokensOut": 3470,
+   "cachedIn": 0,
+   "cacheWrite": 18555,
+   "images": 0,
+   "usd": 0.1638
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 18513,
+   "tokensOut": 511,
+   "cachedIn": 0,
+   "cacheWrite": 15816,
+   "images": 0,
+   "usd": 0.1001
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 11471,
+   "tokensOut": 1043,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0375
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 22714,
+   "tokensOut": 1359,
+   "cachedIn": 0,
+   "cacheWrite": 19151,
+   "images": 0,
+   "usd": 0.0686
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 21654,
+   "tokensOut": 1459,
+   "cachedIn": 0,
+   "cacheWrite": 18081,
+   "images": 0,
+   "usd": 0.0669
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.9,
+   "stop": "end_turn",
+   "tokensIn": 21980,
+   "tokensOut": 2198,
+   "cachedIn": 0,
+   "cacheWrite": 18380,
+   "images": 0,
+   "usd": 0.0751
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14,
+   "stop": "end_turn",
+   "tokensIn": 23200,
+   "tokensOut": 2216,
+   "cachedIn": 0,
+   "cacheWrite": 19614,
+   "images": 0,
+   "usd": 0.0784
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.4,
+   "stop": "end_turn",
+   "tokensIn": 10203,
+   "tokensOut": 996,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.4,
+   "stop": "end_turn",
+   "tokensIn": 14003,
+   "tokensOut": 2607,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0029
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 15007,
+   "tokensOut": 1910,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0538
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 20033,
+   "tokensOut": 725,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0545
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2,
+   "stop": "end_turn",
+   "tokensIn": 882,
+   "tokensOut": 208,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 25.4,
+   "stop": "end_turn",
+   "tokensIn": 9235,
+   "tokensOut": 47,
+   "cachedIn": 0,
+   "cacheWrite": 7955,
+   "images": 0,
+   "usd": 0.0229
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 20062,
+   "tokensOut": 784,
+   "cachedIn": 0,
+   "cacheWrite": 13544,
+   "images": 0,
+   "usd": 0.0547
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 19059,
+   "tokensOut": 724,
+   "cachedIn": 0,
+   "cacheWrite": 12673,
+   "images": 0,
+   "usd": 0.0517
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 30,
+   "stop": "end_turn",
+   "tokensIn": 23274,
+   "tokensOut": 2684,
+   "cachedIn": 0,
+   "cacheWrite": 15081,
+   "images": 0,
+   "usd": 0.0809
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 30,
+   "stop": "end_turn",
+   "tokensIn": 22353,
+   "tokensOut": 2875,
+   "cachedIn": 0,
+   "cacheWrite": 13966,
+   "images": 0,
+   "usd": 0.0804
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 32681,
+   "tokensOut": 4557,
+   "cachedIn": 606,
+   "cacheWrite": 15632,
+   "usd": 0.0059,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37481,
+   "tokensOut": 3981,
+   "cachedIn": 0,
+   "cacheWrite": 34371,
+   "usd": 0.2639,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 12,
+   "tokensIn": 230042,
+   "tokensOut": 18024,
+   "cachedIn": 0,
+   "cacheWrite": 170420,
+   "usd": 0.7254,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (8 full runs, seeds 9153/24991/48748/135857, ladder trim > open)"
+ ],
+ "usd": 0.9953,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4504,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4504,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 38804,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 38805,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 43926,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 52767,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 52767,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 52767,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 64399,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 64399,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 91764,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 91776,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 5 problems (round 1)"
+  },
+  {
+   "t": 121757,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 126070,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 127149,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 128312,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 129720,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 130773,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 132905,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 135665,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 136096,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 136096,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 136096,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

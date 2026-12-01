@@ -1,0 +1,672 @@
+{
+ "at": "2026-12-01T13:05:01.388Z",
+ "runs": [
+  {
+   "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+   "ok": true,
+   "seconds": 121.7,
+   "usd": 0.8167,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 31.9,
+    "brief_extras": 5.6,
+    "encounters": 6.9,
+    "skeleton_fighters": 8,
+    "skeleton_regions": 11.1,
+    "skeleton_people": 11.1,
+    "skeleton_logic": 15.2,
+    "skeleton": 15.2,
+    "asset_match": 4.1,
+    "tables": 4.4,
+    "rules": 6,
+    "narrative": 11.8,
+    "comprehension": 3.8,
+    "verify_static": 16.1,
+    "verify_full": 25.7,
+    "repair_skeleton": 21.4
+   },
+   "headline": {
+    "title": "Last Post Fen",
+    "view": "top",
+    "regions": 4,
+    "enemies": 5,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 1,
+    "dialogueNodes": 13,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Gray Warden in the Sunken Chapel and deliver the last letters",
+      "firstStep": "Talk to Hazel at the Post Office",
+      "where": "Post Office",
+      "confusing": "The title goal asks you to defeat The Gray Warden, but the quest log and Hazel only mention delivering the Last Letters to Gill at the Ferry Dock, and the screens don't say how the Warden fight connects to the delivery."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "ok": true,
+   "seconds": 136.1,
+   "usd": 0.9953,
+   "axes": {
+    "genre": "metroidvania_lite",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "metroidvania_lite",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 34.3,
+    "brief_extras": 5.1,
+    "encounters": 7.1,
+    "skeleton_fighters": 9.3,
+    "skeleton_people": 11.2,
+    "skeleton_regions": 11.9,
+    "skeleton_logic": 14,
+    "skeleton": 14,
+    "asset_match": 3.4,
+    "tables": 10.4,
+    "narrative": 11.3,
+    "rules": 11.6,
+    "comprehension": 2,
+    "text_repair": 25.4,
+    "verify_static": 0.1,
+    "repair_skeleton": 70.2,
+    "verify_full": 13.4
+   },
+   "headline": {
+    "title": "Brassdeep",
+    "view": "side",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 1,
+    "dialogueNodes": 14,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Tidewarden in Clock Heart and restart the drowned Clock of Brassdeep.",
+      "firstStep": "Talk to Tinker Ossa in Gearwater Plaza.",
+      "where": "Gearwater Plaza (Ossa's Workshop)",
+      "confusing": "Quest log step 2 says to take the Brass Fins in Rusted Foundry, but the title/goal and opening lines never mention Rusted Foundry or Clock Heart's location, and Tinker Ossa's dialogue says to beat the Piston Brute there without explaining how to reach Clock Heart."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+   "ok": true,
+   "seconds": 102.8,
+   "usd": 0.3505,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "hands_free",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "hands_free",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 37.6,
+    "brief_extras": 5,
+    "encounters": 6.9,
+    "skeleton_fighters": 8.3,
+    "skeleton_regions": 10.6,
+    "skeleton_people": 12.3,
+    "skeleton_logic": 14.4,
+    "skeleton": 14.4,
+    "tables": 4.7,
+    "asset_match": 5.3,
+    "rules": 5.5,
+    "narrative": 11.3,
+    "comprehension": 2,
+    "verify_static": 1.8,
+    "verify_full": 14.7
+   },
+   "headline": {
+    "title": "Ember Climb",
+    "view": "side",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 14,
+    "rules": 5,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Frost Warden at Beacon Peak, then use the Great Beacon.",
+      "firstStep": "Talk to Old Brann at Brann's Cottage.",
+      "where": "Brann's Cottage",
+      "confusing": "Old Brann says to use the First Way Torch in Pinehollow, but the quest log's step 2 says to light it, and the quest log step 1 is to talk to Old Brann in Pinehollow while the opening lines say to talk to him at Brann's Cottage."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a paper boat saves the books of a library that is slowly flooding",
+   "ok": true,
+   "seconds": 155.1,
+   "usd": 0.3553,
+   "axes": {
+    "genre": "collectathon",
+    "view": "side",
+    "combat": "none",
+    "choice": {
+     "view": "side",
+     "genre": "collectathon",
+     "combat": "none",
+     "structure": "stages",
+     "progression": "collection",
+     "narrative": "some",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
+   "timings": {
+    "brief": 37.2,
+    "brief_extras": 5,
+    "encounters": 5.7,
+    "skeleton_fighters": 6.9,
+    "skeleton_people": 10,
+    "skeleton_regions": 10.6,
+    "skeleton_logic": 13,
+    "skeleton": 13,
+    "asset_match": 3.1,
+    "rules": 4.7,
+    "tables": 9.4,
+    "narrative": 11.3,
+    "comprehension": 2.5,
+    "verify_static": 13.7,
+    "repair_skeleton": 20.2,
+    "verify_full": 52.8
+   },
+   "headline": {
+    "title": "The Paper Boat",
+    "view": "side",
+    "regions": 2,
+    "enemies": 5,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 6,
+    "rules": 0,
+    "checklist": "6/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Old Gush in the Clock Tower",
+      "firstStep": "Talk to Hazel at Hazel's Desk",
+      "where": "Reading Room",
+      "confusing": "Every Lost Book brought to the Dry Shelf raises the water, yet the goal is to stop the flood, and the title says to save 12 Lost Books while Hazel asks for only 3."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+   "ok": true,
+   "seconds": 79.9,
+   "usd": 0.3361,
+   "axes": {
+    "genre": "dungeon_crawler",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "dungeon_crawler",
+     "combat": "mixed",
+     "structure": "town_and_dungeons",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 32.5,
+    "brief_extras": 5.3,
+    "encounters": 6.2,
+    "skeleton_fighters": 9.6,
+    "skeleton_regions": 10.7,
+    "skeleton_people": 12.1,
+    "skeleton_logic": 13.5,
+    "skeleton": 13.5,
+    "asset_match": 4,
+    "tables": 4.1,
+    "rules": 4.3,
+    "narrative": 17,
+    "comprehension": 2.3,
+    "verify_static": 0.1,
+    "verify_full": 10.1
+   },
+   "headline": {
+    "title": "Hoard Audit",
+    "view": "top",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 16,
+    "rules": 5,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Skim in Hoard Hall, then talk to Grizzle at Grizzle's Perch.",
+      "firstStep": "Talk to Grizzle at Grizzle's Perch in Coinward.",
+      "where": "Grizzle's Perch",
+      "confusing": "The title says to find 9 Missing Gems, but Grizzle and the quest log say 6 Missing Gems."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+   "ok": true,
+   "seconds": 151.2,
+   "usd": 0.4069,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "close",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35.4,
+    "brief_extras": 4.6,
+    "encounters": 5.9,
+    "skeleton_fighters": 8.8,
+    "skeleton_people": 11.2,
+    "skeleton_regions": 11.7,
+    "skeleton_logic": 14.2,
+    "skeleton": 14.2,
+    "asset_match": 4,
+    "tables": 5.1,
+    "rules": 6.2,
+    "narrative": 11.9,
+    "comprehension": 2.9,
+    "verify_static": 0.5,
+    "repair_skeleton": 30.2,
+    "verify_full": 4
+   },
+   "headline": {
+    "title": "Last Light Rowing",
+    "view": "side",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 2,
+    "dialogueNodes": 13,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Clawback in Lighthouse Rock, then use the Lighthouse Lamp.",
+      "firstStep": "Talk to Keeper Wren on Harbor Isle.",
+      "where": "Harbor Dock",
+      "confusing": "The screens never say where Lighthouse Rock or the other two Beacons are, and Keeper Wren's instructions don't mention Clawback."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a twin-stick shooter where a tiny robot defends a greenhouse from bugs",
+   "ok": true,
+   "seconds": 62.7,
+   "usd": 0.3491,
+   "axes": {
+    "genre": "twin_stick_shooter",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "twin_stick_shooter",
+     "combat": "ranged",
+     "structure": "arena",
+     "progression": "level_ups",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 24.6,
+    "brief_extras": 5.6,
+    "encounters": 6.3,
+    "skeleton_regions": 6.5,
+    "skeleton_fighters": 9.3,
+    "skeleton_logic": 12.6,
+    "skeleton_people": 12.8,
+    "skeleton": 12.8,
+    "rules": 5.6,
+    "tables": 7.1,
+    "narrative": 9.2,
+    "comprehension": 3.4,
+    "verify_static": 0,
+    "asset_match": 16.5,
+    "repair_skeleton": 4.9,
+    "verify_full": 4.2
+   },
+   "headline": {
+    "title": "Sprout Guard",
+    "view": "top",
+    "regions": 2,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 2,
+    "dialogueNodes": 10,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Queen Munch in the Compost Pit to save the Mother Sunflower",
+      "firstStep": "Survive 10 bug waves in the Sunny Glasshouse",
+      "where": "Sunny Glasshouse",
+      "confusing": "Professor Moss says to head to the Compost Pit next, but the quest log says to find the Compost Key at the Mother Sunflower first, and it is unclear where the key is or how to get it."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a boss rush against the four seasons",
+   "ok": true,
+   "seconds": 92,
+   "usd": 0.379,
+   "axes": {
+    "genre": "boss_rush",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "boss_rush",
+     "combat": "mixed",
+     "structure": "bosses",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 42.3,
+    "brief_extras": 5.1,
+    "skeleton_fighters": 9.3,
+    "skeleton_regions": 11.2,
+    "skeleton_people": 11.4,
+    "skeleton_logic": 11.7,
+    "skeleton": 11.7,
+    "encounters": 14.2,
+    "asset_match": 8.4,
+    "tables": 8.4,
+    "rules": 8.4,
+    "narrative": 8.6,
+    "comprehension": 3,
+    "verify_static": 0.1,
+    "verify_full": 21.3
+   },
+   "headline": {
+    "title": "Four Crowns",
+    "view": "side",
+    "regions": 5,
+    "enemies": 4,
+    "bosses": 4,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 9,
+    "rules": 5,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Queen Rime in the Winter Throne and win back the Four Seasons",
+      "firstStep": "Talk to Old Calla",
+      "where": "Great Sundial",
+      "confusing": "The screens place Old Calla at both the Solstice Gate (quest log) and the Great Sundial (opening lines), and it is unclear whether those are the same spot."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+   "ok": true,
+   "seconds": 146,
+   "usd": 0.3727,
+   "axes": {
+    "genre": "precision_platformer",
+    "view": "side",
+    "combat": "none",
+    "choice": {
+     "view": "side",
+     "genre": "precision_platformer",
+     "combat": "none",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "tough"
+    }
+   },
+   "timings": {
+    "brief": 38.1,
+    "brief_extras": 5.1,
+    "skeleton_fighters": 5.4,
+    "encounters": 6.4,
+    "skeleton_people": 8.3,
+    "skeleton_logic": 11.3,
+    "skeleton_regions": 12.4,
+    "skeleton": 12.4,
+    "asset_match": 3,
+    "rules": 4.4,
+    "tables": 4.5,
+    "narrative": 8.4,
+    "comprehension": 2.4,
+    "verify_static": 0.1,
+    "repair_skeleton": 4.5,
+    "verify_full": 54.8
+   },
+   "headline": {
+    "title": "Paper Wings Burning",
+    "view": "side",
+    "regions": 2,
+    "enemies": 4,
+    "bosses": 1,
+    "npcs": 1,
+    "quests": 1,
+    "dialogueNodes": 3,
+    "rules": 0,
+    "checklist": "4/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Ashmaw in Skylight and escape the Burning Library",
+      "firstStep": "Find the Glide Feather in the Reading Room, past Pell's Lamp",
+      "where": "Reading Room",
+      "confusing": "Pell says to head on to the Rolling Stacks next, but the quest log and opening lines say to find the Glide Feather in the Reading Room first."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a cosy story adventure about a mole who runs a tiny post office under the hill",
+   "ok": true,
+   "seconds": 124.9,
+   "usd": 0.3359,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "none",
+     "structure": "town_and_dungeons",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
+   "timings": {
+    "brief": 36.1,
+    "encounters": 2.9,
+    "brief_extras": 5.3,
+    "skeleton_fighters": 5.6,
+    "skeleton_regions": 10.9,
+    "skeleton_people": 14,
+    "skeleton_logic": 15.9,
+    "skeleton": 15.9,
+    "asset_match": 2.8,
+    "rules": 4.8,
+    "tables": 9.9,
+    "narrative": 66.4,
+    "comprehension": 2,
+    "verify_static": 0.3,
+    "verify_full": 1.2
+   },
+   "headline": {
+    "title": "Under the Hill",
+    "view": "top",
+    "regions": 4,
+    "enemies": 4,
+    "bosses": 0,
+    "npcs": 5,
+    "quests": 1,
+    "dialogueNodes": 21,
+    "rules": 4,
+    "checklist": "6/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Finish Today's Post Round and use the Great Post Lamp in Old Root Hall.",
+      "firstStep": "Talk to Grandpa Thimble at the Post Office.",
+      "where": "Post Office",
+      "confusing": "The quest log says to bring the Wool Parcel to Wick in Rootway Tunnels, but Grandpa Thimble says Wick is at Wick's Roost. The Seed Letter for Fen at Glowpond Cavern is also not in the quest log."
+     }
+    }
+   ]
+  }
+ ]
+}
