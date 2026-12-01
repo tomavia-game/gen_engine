@@ -21,6 +21,11 @@ export interface FailImpl {
   text(g: Game, f: MissionFailRef, st: QuestStage, s?: StageData): string;
   /** Why the stage failed, when it did just now; "" otherwise. */
   check(g: Game, f: MissionFailRef, st: QuestStage, s: StageData): string;
+  /**
+   * Whether a false check arms the condition now (default yes). A chase target out of
+   * sight (another area loaded) or out of reach has not been "near" yet.
+   */
+  arms?(g: Game, f: MissionFailRef, st: QuestStage, s: StageData): boolean;
 }
 
 /** The vehicle a stage is about: the one named, the one it hands out or spawns, the one to steal, the one the player started in. */
@@ -66,6 +71,11 @@ export const MISSION_FAILS_IMPL: Record<string, FailImpl> = {
         if (far || home) return `${capitalize(definite(thingName(g.spec, ref)))} got away.`;
       }
       return "";
+    },
+    arms: (g, f, st, s) => {
+      const ref = f.ref || st.objective.ref;
+      const p = g.player;
+      return tagged(g, s.quest).some((e) => e.ref === ref && e.alive && Math.hypot(e.x - p.x, e.y - p.y) <= MISSION.chaseEscape);
     },
   },
   vehicle_wrecked: {
@@ -160,16 +170,19 @@ export function failTexts(g: Game, st: QuestStage, s?: StageData): string[] {
  * out of reach, stars the player already had, an area the stage starts outside of, an
  * ally who died before) would otherwise fail it on its first tick, and again on every
  * retry, which is a softlock. Arming state lives in the stage counters, so a retry
- * starts unarmed.
+ * starts unarmed, and so does a stage whose begin actions run again (their spawns
+ * came back after the player left their area).
  */
 export function checkFails(g: Game, st: QuestStage, s: StageData): string {
   const list = st.fail ?? [];
   for (let i = 0; i < list.length; i++) {
     const f = list[i]!;
-    const why = MISSION_FAILS_IMPL[f.kind]?.check(g, f, st, s) ?? "";
+    const impl = MISSION_FAILS_IMPL[f.kind];
+    const why = impl?.check(g, f, st, s) ?? "";
     const key = `arm${i}`;
-    if (!why) s.c[key] = 1;
-    else if (s.c[key]) return why;
+    if (!why) {
+      if (impl?.arms?.(g, f, st, s) ?? true) s.c[key] = 1;
+    } else if (s.c[key]) return why;
   }
   if (s.limit > 0 && s.t >= s.limit) return "Time ran out.";
   return "";

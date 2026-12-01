@@ -263,8 +263,10 @@ describe("chase", () => {
     run(g, 5);
     expect(qstate(g, "m").stage).toBe(0);
     expect(missions(g).stages.m!.c.caught ?? 0).toBe(0);
-    g.inject({ area: "open", pos: { x: plaza.x + 6, y: plaza.y } });
+    // Back outside far from the plaza: the target is there again, and its escape condition is not armed.
+    g.inject({ area: "open", pos: { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y } });
     run(g, 5);
+    expect(g.state.open!.failed).toBeFalsy();
     expect(qstate(g, "m").state).toBe("active");
     expect(live(g).some((x) => x.ref === "syndicate_driver" && x.ai.owMission === "m")).toBe(true);
   });

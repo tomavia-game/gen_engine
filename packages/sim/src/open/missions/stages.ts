@@ -75,6 +75,10 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
   }
   if (st.begin?.length) runActions(g, st.begin);
   const o = st.objective;
+  // Spawns made anew (a retry, or the player came back to their area): fail conditions arm again
+  // and a chase target waits to be approached again.
+  for (const k of Object.keys(s.c)) if (k.startsWith("arm")) delete s.c[k];
+  if (o.type === "chase") s.c.go = 0;
   if (o.type === "race") beginRace(g, s, o);
   if (o.type === "escort") beginEscort(g, s, o, !!s.c.retry);
   let live = 0;
