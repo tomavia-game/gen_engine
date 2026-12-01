@@ -1,0 +1,140 @@
+{
+ "job": "ow_poi_7",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_ruined_watchtower",
+   "kind": "prop",
+   "name": "Ruined Watchtower",
+   "tags": [
+    "ruined",
+    "watchtower",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "ruin",
+    "tower",
+    "crumbling",
+    "stone",
+    "ivy"
+   ],
+   "desc": "A crumbling stone watchtower with ivy.",
+   "biomes": [],
+   "file": "prop/prop_ruined_watchtower.webp",
+   "w": 364,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 364,
+      "h": 512,
+      "px": 182,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.832,
+   "colors": [
+    "#473628",
+    "#695548",
+    "#e7b888",
+    "#c79977",
+    "#977768"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "ruin",
+    "tower"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_7#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_black_spire_gate",
+   "kind": "prop",
+   "name": "Black Spire Gate",
+   "tags": [
+    "black",
+    "spire",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "lair",
+    "orange",
+    "glowing",
+    "great",
+    "sealed",
+    "door",
+    "foot"
+   ],
+   "desc": "A great sealed door at the foot of a black stone spire with glowing orange cracks.",
+   "biomes": [],
+   "file": "prop/prop_black_spire_gate.webp",
+   "w": 402,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 512,
+      "px": 201,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 7,
+   "hueShare": 0.744,
+   "colors": [
+    "#483538",
+    "#785857",
+    "#281916",
+    "#a67768",
+    "#97573a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "lair",
+    "gate"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_7#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:56:20.923Z"
+}

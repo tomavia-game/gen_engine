@@ -1,0 +1,119 @@
+{
+ "job": "chr_m_captain",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_captain",
+   "kind": "character",
+   "name": "Harbour Captain",
+   "tags": [
+    "harbour",
+    "captain",
+    "npc",
+    "modern",
+    "adult",
+    "harbor",
+    "sea",
+    "humanoid",
+    "white",
+    "weathered",
+    "beard",
+    "navy",
+    "character"
+   ],
+   "desc": "NPC: a weathered harbour captain with a white beard, a navy peacoat and a captain's cap.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_captain.webp",
+   "w": 1035,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 107,
+      "h": 320,
+      "px": 56,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 109,
+      "y": 22,
+      "w": 192,
+      "h": 310,
+      "px": 98,
+      "py": 310
+     },
+     {
+      "x": 303,
+      "y": 17,
+      "w": 191,
+      "h": 315,
+      "px": 89,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 496,
+      "y": 0,
+      "w": 182,
+      "h": 332,
+      "px": 57,
+      "py": 332
+     },
+     {
+      "x": 680,
+      "y": 0,
+      "w": 166,
+      "h": 332,
+      "px": 62,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 848,
+      "y": 8,
+      "w": 187,
+      "h": 324,
+      "px": 100,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.605,
+   "colors": [
+    "#494647",
+    "#67462c",
+    "#382617",
+    "#a5784a",
+    "#e8a976"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_captain#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:28.956Z"
+}

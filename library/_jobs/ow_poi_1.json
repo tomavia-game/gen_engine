@@ -1,0 +1,128 @@
+{
+ "job": "ow_poi_1",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_garage",
+   "kind": "prop",
+   "name": "Garage",
+   "tags": [
+    "garage",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "shop",
+    "auto",
+    "repair",
+    "roll",
+    "door"
+   ],
+   "desc": "A small auto repair garage with a roll-up door and a wrench-shaped sign.",
+   "biomes": [],
+   "file": "prop/prop_garage.webp",
+   "w": 512,
+   "h": 440,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 440,
+      "px": 256,
+      "py": 440
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.679,
+   "colors": [
+    "#a89889",
+    "#eb9877",
+    "#f2dab8",
+    "#a85746",
+    "#867669"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "garage",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_1#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_clinic",
+   "kind": "prop",
+   "name": "Clinic",
+   "tags": [
+    "clinic",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "green",
+    "white",
+    "cross"
+   ],
+   "desc": "A small white clinic building with a green cross sign and glass doors.",
+   "biomes": [],
+   "file": "prop/prop_clinic.webp",
+   "w": 512,
+   "h": 426,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 426,
+      "px": 256,
+      "py": 426
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.373,
+   "colors": [
+    "#f5e3ca",
+    "#658a57",
+    "#d8ba97",
+    "#98b478",
+    "#66838c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "clinic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_1#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:55:48.963Z"
+}

@@ -1,0 +1,78 @@
+{
+ "job": "ow_facade_stucco_house",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_facade_stucco_house",
+   "kind": "texture",
+   "name": "Stucco House Facade",
+   "tags": [
+    "stucco",
+    "house",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "suburbs",
+    "beach",
+    "desert",
+    "wall",
+    "building",
+    "residential",
+    "warm",
+    "cream",
+    "front view"
+   ],
+   "desc": "Seamless facade texture: a warm cream stucco house wall: one storey with two arched windows with terracotta sills and a plinth along the bottom.",
+   "biomes": [
+    "suburbs",
+    "beach",
+    "desert"
+   ],
+   "file": "texture/tex_facade_stucco_house.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.922,
+   "colors": [
+    "#eaca99",
+    "#d7a977",
+    "#b98758",
+    "#868978",
+    "#aaa575"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "stucco",
+    "house",
+    "residential"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_stucco_house#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:07.118Z"
+}

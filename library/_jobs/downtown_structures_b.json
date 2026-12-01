@@ -1,0 +1,135 @@
+{
+ "job": "downtown_structures_b",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_downtown_newsstand_kiosk",
+   "kind": "prop",
+   "name": "Newsstand Kiosk",
+   "tags": [
+    "newsstand",
+    "kiosk",
+    "downtown",
+    "structure",
+    "city",
+    "urban",
+    "modern",
+    "green",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "magazines"
+   ],
+   "desc": "A small green newsstand kiosk with magazines, a structure prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_newsstand_kiosk.webp",
+   "w": 526,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 526,
+      "h": 640,
+      "px": 263,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.4,
+   "colors": [
+    "#566949",
+    "#382615",
+    "#3a4934",
+    "#76865a",
+    "#98a56a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_structures_b#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_corner_shop",
+   "kind": "prop",
+   "name": "Corner Shop",
+   "tags": [
+    "corner",
+    "shop",
+    "downtown",
+    "structure",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "striped",
+    "awning"
+   ],
+   "desc": "A corner shop with a striped awning and big windows, a structure prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_corner_shop.webp",
+   "w": 543,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 543,
+      "h": 640,
+      "px": 272,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.638,
+   "colors": [
+    "#ebc6a5",
+    "#c9a487",
+    "#565758",
+    "#363639",
+    "#d6644b"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_structures_b#0",
+    "batch": "biome:downtown"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:34.151Z"
+}

@@ -7,12 +7,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { Asset, AssetManifest } from "@gen/spec";
+import type { AnimName, Asset, AssetManifest } from "@gen/spec";
 import { packAtlas } from "./atlas";
 import { BudgetExceeded, type ImageClient } from "./client";
 import { buildManifest, validateManifest } from "./manifest";
-import { assetFrom, pivotOf, processRaster } from "./process";
-import { type Raster, alphaBox, crop, decode, encodeWebp, fit, resize } from "./raster";
+import { MAX_SIZE, assetFrom, pivotOf, processRaster } from "./process";
+import { type Raster, alphaBox, crop, decode, encodeWebp, fit, resize, trim } from "./raster";
 import { calm, checkSeams, repairAxis } from "./seams";
 import { describeProblems, sliceSheet } from "./slice";
 import type { Entry, Job } from "./taxonomy/jobs";
@@ -73,11 +73,54 @@ async function processSheet(img: Raster, job: Job, attempt: number): Promise<Pro
   if (sprites.length !== job.entries.length) return { outputs: [], hard, soft };
   const outputs = await Promise.all(
     sprites.map(async (s, i) => {
-      const r = await processRaster(s.img, meta(job.entries[i], job, attempt));
+      const e = job.entries[i];
+      const r = await processRaster(s.img, meta(e, job, attempt));
+      for (const a of e.alias ?? []) r.asset.frames[a] = r.asset.frames.idle;
       return { asset: r.asset, file: r.file };
     }),
   );
   return { outputs, hard, soft };
+}
+
+/** The five angled views of a directional sheet may differ in height by at most this share of the tallest. */
+export const DIR_HEIGHT_SPREAD = 0.3;
+/** The side view (cell 3) may be this much lower than the tallest view. */
+export const DIR_SIDE_SPREAD = 0.45;
+
+/**
+ * A directional sheet (`dirPrompt`): six views of one vehicle in a three by two
+ * grid. Cells 1 to 5 become `frames.dir` (south, south-east, east, north-east,
+ * north; pivot bottom centre), cell 6 `frames.top` (straight down, facing east;
+ * pivot centre). All six keep one common scale, as drawn, so a renderer scales
+ * every frame by the same factor.
+ */
+export async function processDirs(img: Raster, job: Job, attempt: number): Promise<Processed> {
+  const { sprites, problems } = sliceSheet(img, { count: 6, cols: 3, rows: 2 });
+  const hard = problems.filter((p) => p.kind !== "rows").map((p) => describeProblems([p]));
+  const soft = problems.filter((p) => p.kind === "rows").map((p) => describeProblems([p]));
+  if (sprites.length !== 6) return { outputs: [], hard: hard.length ? hard : [`found ${sprites.length} views`], soft };
+  // Each view must sit in its own cell: two drawings in one cell mean another cell is empty or the order is off.
+  sprites.forEach((s, i) => {
+    const col = Math.min(2, Math.floor(((s.box.x + s.box.w / 2) / img.w) * 3));
+    const row = Math.min(1, Math.floor(((s.box.y + s.box.h / 2) / img.h) * 2));
+    if (row * 3 + col !== i) hard.push(`view ${i + 1} is not in its cell`);
+  });
+  // Heights against the tallest view. The side view (cell 3) of a long, low vehicle seen from
+  // above is naturally lower than its front and back views, so it gets a wider allowance.
+  const hs = sprites.slice(0, 5).map((s) => s.box.h);
+  const tallest = Math.max(...hs);
+  const off = hs.some((h, i) => h < tallest * (1 - (i === 2 ? DIR_SIDE_SPREAD : DIR_HEIGHT_SPREAD)));
+  if (off) hard.push(`view heights ${hs.join("/")} differ too much`);
+  const e = job.entries[0];
+  const cells = sprites.map((s) => trim(s.img, 1));
+  const scale = Math.min(1, (e.maxSize ?? MAX_SIZE.vehicle) / Math.max(...cells.flatMap((c) => [c.w, c.h])));
+  const poses = cells.map((c, i) => ({ anim: (i < 5 ? "dir" : "top") as AnimName, img: c }));
+  const { img: atlas, frames } = await packAtlas(poses, { height: Math.max(1, Math.round(cells[0].h * scale)), pivot: "bottom" });
+  const top = frames.top![0];
+  frames.top = [{ ...top, px: Math.round(top.w / 2), py: Math.round(top.h / 2) }];
+  frames.idle = [frames.dir![0]];
+  const asset = assetFrom(meta(e, job, attempt), atlas, frames, { dirs: 5 });
+  return { outputs: [{ asset, file: await encodeWebp(atlas, 72) }], hard, soft };
 }
 
 async function processPoses(img: Raster, job: Job, attempt: number): Promise<Processed> {
@@ -185,6 +228,7 @@ export async function processJobImage(png: Uint8Array, job: Job, attempt: number
     case "texture": return processTexture(img, job, attempt);
     case "strip": return processStrip(img, job, attempt);
     case "backdrop": return processBackdrop(img, job, attempt);
+    case "dirs": return processDirs(img, job, attempt);
   }
 }
 
@@ -228,6 +272,9 @@ function nextAttempt(p: RunPaths, jobId: string): number {
   return all.length ? Math.max(...all) + 1 : 0;
 }
 
+/** The image provider declined the prompt (content policy), as opposed to a transient failure. */
+export const isRefusal = (e: unknown): boolean => /HTTP 400/.test(String((e as Error)?.message)) && /safety|policy|rejected/i.test(String((e as Error)?.message));
+
 /** Runs one job and writes its files and record. Returns null when every attempt failed. */
 export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opts: RunOptions = {}): Promise<JobRecord | null> {
   const log = opts.log ?? (() => {});
@@ -246,6 +293,8 @@ export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opt
         if (e instanceof BudgetExceeded) throw e;
         log(`${job.id}: generation failed: ${(e as Error).message}`);
         addRejected(paths, job.id, [attempt]);
+        // A refused prompt is refused again: stop, so a person can rewrite it plainly or drop it.
+        if (isRefusal(e)) break;
         continue;
       }
       mkdirSync(dirname(rp), { recursive: true });

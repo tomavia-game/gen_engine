@@ -93,6 +93,18 @@ Sofa, television on a stand, shop counter with a till, gun rack wall, garage too
 
 Map and HUD icons (drawn in code as SVG); minimap and map imagery (rendered from the world); lane lines on roads in 2D (drawn from the marking texture); portraits (none exist today either).
 
+### As generated (A1)
+
+Everything above was generated and reviewed, with these differences:
+
+- **Declined by the image provider, not made**: held guns B (rocket launcher, flamethrower, taser) and the gun inventory icons, in the original and in a plainer wording. The melee part of the icon sheet (bat, crowbar, baton) was made on its own. Held guns A went through in a plainer wording.
+- **Facades** are seamless `xy` textures (one storey per tile, repeated along the wall and once per floor), not transparent strips, so a 3D wall has no holes.
+- **Wrecks** are reached through the slot keys `vehicle:_wreck_car`, `vehicle:_wreck_heavy`, `vehicle:_wreck_bike`.
+- **Added**: generic looks for the open-world object types that had none (`safehouse` door, `garage` bay, `race_gate`), roles `object` plus the type, so those types can be enabled.
+- Held tools are drawn in one sheet per tool kind (picks on a three by two grid).
+
+Details for renderers (frame order, pivots, sizes): "Open-world art" in [ASSETS.md](ASSETS.md).
+
 ## How the new art maps to slots
 
 | Slot key | Resolves to | Matching |

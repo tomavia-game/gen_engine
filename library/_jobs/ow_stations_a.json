@@ -1,0 +1,365 @@
+{
+ "job": "ow_stations_a",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_workbench",
+   "kind": "prop",
+   "name": "Workbench",
+   "tags": [
+    "workbench",
+    "station",
+    "block",
+    "crafting",
+    "sturdy",
+    "wooden",
+    "saw",
+    "hammer"
+   ],
+   "desc": "A sturdy wooden workbench with a saw and a hammer on it.",
+   "biomes": [],
+   "file": "prop/prop_workbench.webp",
+   "w": 512,
+   "h": 379,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 379,
+      "px": 256,
+      "py": 379
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.96,
+   "colors": [
+    "#985728",
+    "#ba7437",
+    "#67381b",
+    "#d8944b",
+    "#371c0c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "workbench",
+    "crafting"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_anvil",
+   "kind": "prop",
+   "name": "Anvil",
+   "tags": [
+    "anvil",
+    "station",
+    "block",
+    "crafting",
+    "smithing",
+    "dark",
+    "iron",
+    "tree",
+    "stump"
+   ],
+   "desc": "A dark iron anvil on a tree stump.",
+   "biomes": [],
+   "file": "prop/prop_anvil.webp",
+   "w": 393,
+   "h": 403,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 403,
+      "px": 197,
+      "py": 403
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.966,
+   "colors": [
+    "#685547",
+    "#996636",
+    "#462b16",
+    "#c78748",
+    "#b79878"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "anvil",
+    "smithing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_sawhorse",
+   "kind": "prop",
+   "name": "Sawhorse",
+   "tags": [
+    "sawhorse",
+    "station",
+    "block",
+    "crafting",
+    "woodworking",
+    "wooden",
+    "plank",
+    "hand",
+    "saw"
+   ],
+   "desc": "A wooden sawhorse with a plank and a hand saw.",
+   "biomes": [],
+   "file": "prop/prop_sawhorse.webp",
+   "w": 494,
+   "h": 420,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 494,
+      "h": 420,
+      "px": 247,
+      "py": 420
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.958,
+   "colors": [
+    "#ba7537",
+    "#784625",
+    "#482814",
+    "#eab46a",
+    "#d6954b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "sawhorse",
+    "woodworking"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_alchemy_table",
+   "kind": "prop",
+   "name": "Alchemy Table",
+   "tags": [
+    "alchemy",
+    "table",
+    "station",
+    "block",
+    "crafting",
+    "potions",
+    "wooden",
+    "glass",
+    "flasks",
+    "mortar"
+   ],
+   "desc": "A wooden table with glass flasks, a mortar and coloured potions.",
+   "biomes": [],
+   "file": "prop/prop_alchemy_table.webp",
+   "w": 492,
+   "h": 465,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 492,
+      "h": 465,
+      "px": 246,
+      "py": 465
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.811,
+   "colors": [
+    "#985827",
+    "#ba7438",
+    "#472915",
+    "#d7944b",
+    "#6a4327"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "alchemy",
+    "potions"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_loom",
+   "kind": "prop",
+   "name": "Loom",
+   "tags": [
+    "loom",
+    "station",
+    "block",
+    "crafting",
+    "weaving",
+    "wooden",
+    "cream",
+    "threads"
+   ],
+   "desc": "A wooden weaving loom with cream threads.",
+   "biomes": [],
+   "file": "prop/prop_loom.webp",
+   "w": 476,
+   "h": 478,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 476,
+      "h": 478,
+      "px": 238,
+      "py": 478
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.973,
+   "colors": [
+    "#ba7437",
+    "#f5d8a8",
+    "#975828",
+    "#593519",
+    "#d8954b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "loom",
+    "weaving"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_quilt_bed",
+   "kind": "prop",
+   "name": "Quilt Bed",
+   "tags": [
+    "quilt",
+    "bed",
+    "station",
+    "block",
+    "crafting",
+    "built",
+    "object",
+    "furniture",
+    "simple",
+    "wooden",
+    "patchwork"
+   ],
+   "desc": "A simple wooden bed with a patchwork quilt and a pillow.",
+   "biomes": [],
+   "file": "prop/objects/prop_quilt_bed.webp",
+   "w": 495,
+   "h": 460,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 495,
+      "h": 460,
+      "px": 248,
+      "py": 460
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.91,
+   "colors": [
+    "#985829",
+    "#f5d9a7",
+    "#b87439",
+    "#878679",
+    "#f3b849"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "bed",
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:55:30.618Z"
+}

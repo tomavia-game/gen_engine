@@ -1,0 +1,120 @@
+{
+ "job": "chr_m_doctor",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_doctor",
+   "kind": "character",
+   "name": "Doctor",
+   "tags": [
+    "doctor",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "medical",
+    "clinic",
+    "humanoid",
+    "civilian",
+    "teal",
+    "scrubs",
+    "stethoscope",
+    "character"
+   ],
+   "desc": "NPC: an adult doctor in teal scrubs with a stethoscope.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_doctor.webp",
+   "w": 889,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 97,
+      "h": 320,
+      "px": 58,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 99,
+      "y": 13,
+      "w": 159,
+      "h": 313,
+      "px": 78,
+      "py": 313
+     },
+     {
+      "x": 260,
+      "y": 8,
+      "w": 168,
+      "h": 318,
+      "px": 79,
+      "py": 318
+     }
+    ],
+    "cast": [
+     {
+      "x": 430,
+      "y": 2,
+      "w": 148,
+      "h": 324,
+      "px": 53,
+      "py": 324
+     },
+     {
+      "x": 580,
+      "y": 0,
+      "w": 143,
+      "h": 326,
+      "px": 61,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 725,
+      "y": 4,
+      "w": 164,
+      "h": 322,
+      "px": 96,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 167,
+   "hueShare": 0.492,
+   "colors": [
+    "#47877a",
+    "#ebb785",
+    "#38655b",
+    "#382517",
+    "#573928"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_doctor#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:40:18.715Z"
+}

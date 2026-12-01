@@ -1,0 +1,118 @@
+{
+ "job": "veh_dirt_bike",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_dirt_bike",
+   "kind": "vehicle",
+   "name": "Dirt Bike",
+   "tags": [
+    "dirt",
+    "bike",
+    "vehicle",
+    "modern",
+    "offroad",
+    "rural",
+    "orange",
+    "plastic",
+    "panels",
+    "high",
+    "directional"
+   ],
+   "desc": "Vehicle: dirt bike with orange plastic panels, a high front mudguard and knobbly tyres, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_dirt_bike.webp",
+   "w": 1527,
+   "h": 318,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 162,
+      "h": 315,
+      "px": 81,
+      "py": 315
+     },
+     {
+      "x": 164,
+      "y": 51,
+      "w": 231,
+      "h": 267,
+      "px": 116,
+      "py": 267
+     },
+     {
+      "x": 397,
+      "y": 83,
+      "w": 349,
+      "h": 235,
+      "px": 175,
+      "py": 235
+     },
+     {
+      "x": 748,
+      "y": 20,
+      "w": 227,
+      "h": 298,
+      "px": 114,
+      "py": 298
+     },
+     {
+      "x": 977,
+      "y": 0,
+      "w": 164,
+      "h": 318,
+      "px": 82,
+      "py": 318
+     }
+    ],
+    "top": [
+     {
+      "x": 1143,
+      "y": 140,
+      "w": 384,
+      "h": 178,
+      "px": 192,
+      "py": 89
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 162,
+      "h": 315,
+      "px": 81,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.916,
+   "colors": [
+    "#483627",
+    "#291609",
+    "#786459",
+    "#f7751a",
+    "#a5876a"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_dirt_bike#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:29:56.475Z"
+}

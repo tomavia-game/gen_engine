@@ -1,0 +1,66 @@
+{
+ "job": "ow_block_coal_ore",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_coal_ore",
+   "kind": "texture",
+   "name": "Coal Ore Block",
+   "tags": [
+    "coal",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "stone",
+    "black",
+    "grey",
+    "lumps"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone with black coal lumps.",
+   "biomes": [],
+   "file": "texture/tex_blk_coal_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#6a6765",
+    "#88827c",
+    "#484747",
+    "#a39c94",
+    "#2a2a2a"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "coal",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_coal_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:37:08.122Z"
+}

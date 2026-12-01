@@ -1,0 +1,532 @@
+{
+ "job": "suburbs_clutter",
+ "group": "biome:suburbs",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_suburbs_porch_lamp",
+   "kind": "prop",
+   "name": "Porch Lamp",
+   "tags": [
+    "porch",
+    "lamp",
+    "suburbs",
+    "light",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "glowing",
+    "short",
+    "post"
+   ],
+   "desc": "A porch lamp on a short post with a warm glow, a light prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_porch_lamp.webp",
+   "w": 145,
+   "h": 298,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 145,
+      "h": 298,
+      "px": 73,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.966,
+   "colors": [
+    "#c59969",
+    "#361b0b",
+    "#966a47",
+    "#583825",
+    "#dbb483"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe8a8"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garden_lights",
+   "kind": "prop",
+   "name": "Garden Lights",
+   "tags": [
+    "garden",
+    "lights",
+    "suburbs",
+    "light",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "glowing",
+    "sunny",
+    "row",
+    "path"
+   ],
+   "desc": "A row of small glowing garden path lights, a light prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garden_lights.webp",
+   "w": 260,
+   "h": 155,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 260,
+      "h": 155,
+      "px": 130,
+      "py": 155
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.946,
+   "colors": [
+    "#34190b",
+    "#674937",
+    "#f6b758",
+    "#89634a",
+    "#fdd787"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe8a8"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_lamp_post",
+   "kind": "prop",
+   "name": "Lamp Post",
+   "tags": [
+    "lamp",
+    "post",
+    "suburbs",
+    "light",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "black",
+    "glowing",
+    "sunny",
+    "iron"
+   ],
+   "desc": "A black iron lamp post with a round glowing globe, a light prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_lamp_post.webp",
+   "w": 96,
+   "h": 318,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 318,
+      "px": 48,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.699,
+   "colors": [
+    "#564b46",
+    "#fcd788",
+    "#fceab7",
+    "#76655a",
+    "#362b28"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe8a8"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_mailbox",
+   "kind": "prop",
+   "name": "Mailbox",
+   "tags": [
+    "mailbox",
+    "suburbs",
+    "container",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "breakable",
+    "wooden",
+    "post"
+   ],
+   "desc": "A mailbox on a wooden post, a container prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_mailbox.webp",
+   "w": 197,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 197,
+      "h": 288,
+      "px": 99,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.468,
+   "colors": [
+    "#8a8589",
+    "#c5b5a9",
+    "#36190b",
+    "#a56938",
+    "#784725"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_toy_box",
+   "kind": "prop",
+   "name": "Toy Box",
+   "tags": [
+    "toy",
+    "box",
+    "suburbs",
+    "container",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "breakable",
+    "plastic",
+    "chest",
+    "ball"
+   ],
+   "desc": "A plastic toy chest with a ball on top, a container prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_toy_box.webp",
+   "w": 283,
+   "h": 252,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 283,
+      "h": 252,
+      "px": 142,
+      "py": 252
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 208,
+   "hueShare": 0.516,
+   "colors": [
+    "#4a7ba4",
+    "#f5b739",
+    "#345b86",
+    "#e3971c",
+    "#6597b8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_flower_pots",
+   "kind": "prop",
+   "name": "Flower Pots",
+   "tags": [
+    "flower",
+    "pots",
+    "suburbs",
+    "container",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "breakable",
+    "terracotta"
+   ],
+   "desc": "Three terracotta flower pots, a container prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_flower_pots.webp",
+   "w": 320,
+   "h": 240,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "px": 160,
+      "py": 240
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.604,
+   "colors": [
+    "#da8546",
+    "#974a25",
+    "#576828",
+    "#371809",
+    "#c4672d"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_street_name_sign",
+   "kind": "prop",
+   "name": "Street Name Sign",
+   "tags": [
+    "street",
+    "name",
+    "sign",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "marker",
+    "post"
+   ],
+   "desc": "A street name sign on a post with blank plates, a sign prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_street_name_sign.webp",
+   "w": 202,
+   "h": 343,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 343,
+      "px": 101,
+      "py": 343
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 158,
+   "hueShare": 0.414,
+   "colors": [
+    "#35584b",
+    "#382517",
+    "#5a6555",
+    "#e5c69a",
+    "#85856b"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_yard_sign",
+   "kind": "prop",
+   "name": "Yard Sign",
+   "tags": [
+    "yard",
+    "sign",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "marker",
+    "blank",
+    "stake"
+   ],
+   "desc": "A small blank yard sign on a stake, a sign prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_yard_sign.webp",
+   "w": 213,
+   "h": 286,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 286,
+      "px": 107,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.985,
+   "colors": [
+    "#f5dbb6",
+    "#c74a2b",
+    "#371808",
+    "#c38b56",
+    "#996539"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_wind_chime",
+   "kind": "prop",
+   "name": "Wind Chime",
+   "tags": [
+    "wind",
+    "chime",
+    "suburbs",
+    "hanging",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "ceiling"
+   ],
+   "desc": "A small hanging wind chime, a hanging prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_wind_chime.webp",
+   "w": 104,
+   "h": 346,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 104,
+      "h": 346,
+      "px": 52,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.624,
+   "colors": [
+    "#37190b",
+    "#d78847",
+    "#7b7675",
+    "#b8a798",
+    "#e9dac7"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_clutter#1",
+    "batch": "biome:suburbs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:51:50.032Z"
+}

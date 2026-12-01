@@ -1,0 +1,121 @@
+{
+ "job": "veh_scooter",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_scooter",
+   "kind": "vehicle",
+   "name": "Motor Scooter",
+   "tags": [
+    "motor",
+    "scooter",
+    "vehicle",
+    "bike",
+    "modern",
+    "city",
+    "civilian",
+    "small",
+    "green",
+    "mint",
+    "panels",
+    "round",
+    "directional"
+   ],
+   "desc": "Vehicle: small motor scooter with mint green panels, a round headlight and a little seat, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_scooter.webp",
+   "w": 1685,
+   "h": 361,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 202,
+      "h": 349,
+      "px": 101,
+      "py": 349
+     },
+     {
+      "x": 204,
+      "y": 25,
+      "w": 282,
+      "h": 336,
+      "px": 141,
+      "py": 336
+     },
+     {
+      "x": 488,
+      "y": 47,
+      "w": 360,
+      "h": 314,
+      "px": 180,
+      "py": 314
+     },
+     {
+      "x": 850,
+      "y": 4,
+      "w": 255,
+      "h": 357,
+      "px": 128,
+      "py": 357
+     },
+     {
+      "x": 1107,
+      "y": 0,
+      "w": 193,
+      "h": 361,
+      "px": 97,
+      "py": 361
+     }
+    ],
+    "top": [
+     {
+      "x": 1302,
+      "y": 110,
+      "w": 383,
+      "h": 251,
+      "px": 192,
+      "py": 126
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 202,
+      "h": 349,
+      "px": 101,
+      "py": 349
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.582,
+   "colors": [
+    "#37271a",
+    "#ba744c",
+    "#97b58b",
+    "#657858",
+    "#574638"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_scooter#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:29:27.222Z"
+}

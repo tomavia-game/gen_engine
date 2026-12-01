@@ -1,0 +1,122 @@
+{
+ "job": "chr_m_food_vendor",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_food_vendor",
+   "kind": "character",
+   "name": "Food Vendor",
+   "tags": [
+    "food",
+    "vendor",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "shop",
+    "humanoid",
+    "merchant",
+    "civilian",
+    "cheerful",
+    "street",
+    "apron",
+    "character"
+   ],
+   "desc": "NPC: a cheerful adult street food vendor in an apron and a paper hat holding a tray.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_food_vendor.webp",
+   "w": 1095,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 151,
+      "h": 320,
+      "px": 49,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 153,
+      "y": 7,
+      "w": 190,
+      "h": 315,
+      "px": 100,
+      "py": 315
+     },
+     {
+      "x": 345,
+      "y": 3,
+      "w": 192,
+      "h": 319,
+      "px": 93,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 539,
+      "y": 0,
+      "w": 159,
+      "h": 322,
+      "px": 51,
+      "py": 322
+     },
+     {
+      "x": 700,
+      "y": 0,
+      "w": 208,
+      "h": 322,
+      "px": 98,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 910,
+      "y": 2,
+      "w": 185,
+      "h": 320,
+      "px": 104,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.98,
+   "colors": [
+    "#b85535",
+    "#e8a668",
+    "#764825",
+    "#f2d7a8",
+    "#492715"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_food_vendor#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:40:13.391Z"
+}

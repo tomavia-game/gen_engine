@@ -1,0 +1,133 @@
+{
+ "job": "ow_poi_5",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crane_pier",
+   "kind": "prop",
+   "name": "Crane Pier",
+   "tags": [
+    "crane",
+    "pier",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "dock",
+    "harbor",
+    "yellow",
+    "wooden"
+   ],
+   "desc": "A wooden pier with a yellow dock crane and stacked shipping containers.",
+   "biomes": [],
+   "file": "prop/prop_crane_pier.webp",
+   "w": 485,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 485,
+      "h": 512,
+      "px": 243,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.872,
+   "colors": [
+    "#472a15",
+    "#774726",
+    "#b97539",
+    "#d89856",
+    "#f7b528"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "dock",
+    "harbor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_5#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_lighthouse",
+   "kind": "prop",
+   "name": "Lighthouse",
+   "tags": [
+    "lighthouse",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "tower",
+    "harbor",
+    "red",
+    "white",
+    "striped",
+    "rocky"
+   ],
+   "desc": "A red and white striped lighthouse on a rocky base.",
+   "biomes": [],
+   "file": "prop/prop_lighthouse.webp",
+   "w": 312,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 512,
+      "px": 156,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.919,
+   "colors": [
+    "#e66838",
+    "#fbe8c6",
+    "#876848",
+    "#c74927",
+    "#e8c59a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tower",
+    "landmark",
+    "harbor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_5#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:56:13.761Z"
+}

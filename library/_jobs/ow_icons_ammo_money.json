@@ -1,0 +1,910 @@
+{
+ "job": "ow_icons_ammo_money",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_pistol_ammo",
+   "kind": "item",
+   "name": "Pistol Ammo",
+   "tags": [
+    "pistol",
+    "ammo",
+    "item",
+    "icon",
+    "inventory",
+    "brass",
+    "cardboard",
+    "box",
+    "bullets"
+   ],
+   "desc": "A small cardboard box of brass pistol bullets, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_pistol_ammo.webp",
+   "w": 180,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.907,
+   "colors": [
+    "#986426",
+    "#c58736",
+    "#070200",
+    "#774a19",
+    "#482809"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "pistol"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_machine_pistol_magazine",
+   "kind": "item",
+   "name": "Machine Pistol Magazine",
+   "tags": [
+    "machine",
+    "pistol",
+    "magazine",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "smg",
+    "black",
+    "long",
+    "bullets"
+   ],
+   "desc": "A long black magazine full of bullets, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_machine_pistol_magazine.webp",
+   "w": 124,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 124,
+      "h": 192,
+      "px": 62,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.205,
+   "colors": [
+    "#292627",
+    "#070403",
+    "#4a4644",
+    "#6a635b",
+    "#968878"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "smg",
+    "magazine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_shotgun_shells",
+   "kind": "item",
+   "name": "Shotgun Shells",
+   "tags": [
+    "shotgun",
+    "shells",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "red",
+    "brass",
+    "ends"
+   ],
+   "desc": "A few red shotgun shells with brass ends, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_shotgun_shells.webp",
+   "w": 159,
+   "h": 180,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 159,
+      "h": 180,
+      "px": 80,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 5,
+   "hueShare": 0.515,
+   "colors": [
+    "#090201",
+    "#771b15",
+    "#a7241c",
+    "#d4362c",
+    "#b88737"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "shotgun",
+    "shells"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_rifle_magazine",
+   "kind": "item",
+   "name": "Rifle Magazine",
+   "tags": [
+    "rifle",
+    "magazine",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "grey",
+    "dark",
+    "curved"
+   ],
+   "desc": "A curved dark grey rifle magazine, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_rifle_magazine.webp",
+   "w": 149,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 192,
+      "px": 75,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.053,
+   "colors": [
+    "#292728",
+    "#595657",
+    "#080404",
+    "#797574",
+    "#958c87"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "rifle",
+    "magazine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sniper_rounds",
+   "kind": "item",
+   "name": "Sniper Rounds",
+   "tags": [
+    "sniper",
+    "rounds",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "rifle",
+    "brass",
+    "long"
+   ],
+   "desc": "Three long brass rifle rounds, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sniper_rounds.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.855,
+   "colors": [
+    "#060200",
+    "#76490b",
+    "#d99628",
+    "#986417",
+    "#472907"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "sniper",
+    "rifle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_rockets",
+   "kind": "item",
+   "name": "Rockets",
+   "tags": [
+    "rockets",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "rocket",
+    "explosive",
+    "green",
+    "fins"
+   ],
+   "desc": "Two small green rockets with fins, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_rockets.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 54,
+   "hueShare": 0.779,
+   "colors": [
+    "#060400",
+    "#3b340a",
+    "#787727",
+    "#595517",
+    "#989539"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "rocket",
+    "explosive"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_fuel_canister",
+   "kind": "item",
+   "name": "Fuel Canister",
+   "tags": [
+    "fuel",
+    "canister",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "fire",
+    "red",
+    "nozzle"
+   ],
+   "desc": "A small red fuel canister with a nozzle, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_fuel_canister.webp",
+   "w": 171,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 171,
+      "h": 192,
+      "px": 86,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 6,
+   "hueShare": 0.822,
+   "colors": [
+    "#882317",
+    "#b6281a",
+    "#070201",
+    "#292725",
+    "#58140c"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "fuel",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_firebomb",
+   "kind": "item",
+   "name": "Firebomb",
+   "tags": [
+    "firebomb",
+    "item",
+    "icon",
+    "inventory",
+    "ammo",
+    "fire",
+    "bottle",
+    "glass",
+    "rag",
+    "stuffed",
+    "neck"
+   ],
+   "desc": "A glass bottle with a rag stuffed in its neck, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_firebomb.webp",
+   "w": 100,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 192,
+      "px": 50,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.5,
+   "colors": [
+    "#060402",
+    "#777857",
+    "#889776",
+    "#675639",
+    "#c6ab87"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "fire",
+    "bottle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_banknote_roll",
+   "kind": "item",
+   "name": "Banknote Roll",
+   "tags": [
+    "banknote",
+    "roll",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "cash",
+    "notes",
+    "green",
+    "paper",
+    "banknotes",
+    "rubber"
+   ],
+   "desc": "A roll of green paper banknotes with a rubber band, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_banknote_roll.webp",
+   "w": 124,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 124,
+      "h": 189,
+      "px": 62,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 63,
+   "hueShare": 0.709,
+   "colors": [
+    "#070602",
+    "#565a36",
+    "#777748",
+    "#d7ca97",
+    "#36371b"
+   ],
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "cash",
+    "notes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_banknote_stack",
+   "kind": "item",
+   "name": "Banknote Stack",
+   "tags": [
+    "banknote",
+    "stack",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "cash",
+    "notes",
+    "green",
+    "neat",
+    "paper",
+    "banknotes"
+   ],
+   "desc": "A neat stack of green paper banknotes, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_banknote_stack.webp",
+   "w": 192,
+   "h": 144,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "px": 96,
+      "py": 72
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 52,
+   "hueShare": 0.816,
+   "colors": [
+    "#6a6437",
+    "#060401",
+    "#e9d9a5",
+    "#3a3518",
+    "#979769"
+   ],
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "cash",
+    "notes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_credit_chip_2",
+   "kind": "item",
+   "name": "Credit Chip",
+   "tags": [
+    "credit",
+    "chip",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "scifi",
+    "blue",
+    "glowing"
+   ],
+   "desc": "A small glowing blue credit chip, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_credit_chip_2.webp",
+   "w": 177,
+   "h": 140,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 177,
+      "h": 140,
+      "px": 89,
+      "py": 70
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 200,
+   "hueShare": 0.812,
+   "colors": [
+    "#184767",
+    "#071828",
+    "#03e8fd",
+    "#0289e7",
+    "#03b8fa"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "scifi",
+    "chip"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_gold_bar_2",
+   "kind": "item",
+   "name": "Gold Bar",
+   "tags": [
+    "gold",
+    "bar",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "treasure",
+    "shiny"
+   ],
+   "desc": "A shiny gold bar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_gold_bar_2.webp",
+   "w": 192,
+   "h": 142,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 142,
+      "px": 96,
+      "py": 71
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.915,
+   "colors": [
+    "#e99709",
+    "#b56a03",
+    "#060300",
+    "#884901",
+    "#fcd738"
+   ],
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "gold",
+    "treasure"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_car_keys_red",
+   "kind": "item",
+   "name": "Car Keys Red",
+   "tags": [
+    "car",
+    "keys",
+    "red",
+    "item",
+    "icon",
+    "inventory",
+    "vehicle",
+    "key",
+    "ring"
+   ],
+   "desc": "Car keys on a red key ring with a fob, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_car_keys_red.webp",
+   "w": 192,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 8,
+   "hueShare": 0.148,
+   "colors": [
+    "#393835",
+    "#070403",
+    "#231d18",
+    "#585349",
+    "#480905"
+   ],
+   "roles": [
+    "item",
+    "vehicle",
+    "keys",
+    "car"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_car_keys_plain",
+   "kind": "item",
+   "name": "Car Keys Plain",
+   "tags": [
+    "car",
+    "keys",
+    "plain",
+    "item",
+    "icon",
+    "inventory",
+    "vehicle",
+    "steel",
+    "ring"
+   ],
+   "desc": "Car keys on a plain steel ring, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_car_keys_plain.webp",
+   "w": 161,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 161,
+      "h": 192,
+      "px": 81,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.362,
+   "colors": [
+    "#3a3834",
+    "#070504",
+    "#baa587",
+    "#231d17",
+    "#9a8568"
+   ],
+   "roles": [
+    "item",
+    "vehicle",
+    "keys",
+    "car"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_keycard",
+   "kind": "item",
+   "name": "Keycard",
+   "tags": [
+    "keycard",
+    "item",
+    "icon",
+    "inventory",
+    "key",
+    "access",
+    "white",
+    "plastic",
+    "chip"
+   ],
+   "desc": "A white plastic keycard with a chip, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_keycard.webp",
+   "w": 192,
+   "h": 156,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 156,
+      "px": 96,
+      "py": 78
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.062,
+   "colors": [
+    "#dcd4d4",
+    "#060302",
+    "#fcfaf7",
+    "#847b78",
+    "#2c2623"
+   ],
+   "roles": [
+    "item",
+    "key",
+    "keycard",
+    "access"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_wrench",
+   "kind": "item",
+   "name": "Wrench",
+   "tags": [
+    "wrench",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "quest",
+    "repair",
+    "steel"
+   ],
+   "desc": "A big steel wrench, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wrench.webp",
+   "w": 188,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 188,
+      "h": 192,
+      "px": 94,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.255,
+   "colors": [
+    "#95877a",
+    "#090402",
+    "#453b35",
+    "#b5a798",
+    "#796c63"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "wrench",
+    "quest",
+    "repair"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_ammo_money#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:44:43.125Z"
+}

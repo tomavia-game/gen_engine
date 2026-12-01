@@ -1,0 +1,135 @@
+{
+ "job": "suburbs_structures_a",
+ "group": "biome:suburbs",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_suburbs_porch_house",
+   "kind": "prop",
+   "name": "Porch House",
+   "tags": [
+    "porch",
+    "house",
+    "suburbs",
+    "structure",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "building",
+    "landmark",
+    "large",
+    "storey",
+    "pitched"
+   ],
+   "desc": "A two-storey house with a porch and a pitched roof, a structure prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_porch_house.webp",
+   "w": 552,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 552,
+      "h": 640,
+      "px": 276,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.624,
+   "colors": [
+    "#f7dbb5",
+    "#a78569",
+    "#666979",
+    "#462917",
+    "#d9b997"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_structures_a#1",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garage",
+   "kind": "prop",
+   "name": "Garage",
+   "tags": [
+    "garage",
+    "suburbs",
+    "structure",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "white",
+    "sunny",
+    "building",
+    "landmark",
+    "large",
+    "detached",
+    "door"
+   ],
+   "desc": "A detached garage with a white door, a structure prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garage.webp",
+   "w": 640,
+   "h": 559,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 559,
+      "px": 320,
+      "py": 559
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.507,
+   "colors": [
+    "#f8e4c6",
+    "#a9a573",
+    "#e6c9a8",
+    "#777957",
+    "#c8ab95"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_structures_a#1",
+    "batch": "biome:suburbs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:52:04.755Z"
+}

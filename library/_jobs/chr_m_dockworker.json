@@ -1,0 +1,120 @@
+{
+ "job": "chr_m_dockworker",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_dockworker",
+   "kind": "character",
+   "name": "Dockworker",
+   "tags": [
+    "dockworker",
+    "npc",
+    "modern",
+    "adult",
+    "harbor",
+    "worker",
+    "humanoid",
+    "civilian",
+    "orange",
+    "nervous",
+    "young",
+    "bright",
+    "character"
+   ],
+   "desc": "NPC: a nervous young adult dockworker in a bright orange hi-vis vest and a knit beanie.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_dockworker.webp",
+   "w": 859,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 83,
+      "h": 320,
+      "px": 39,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 85,
+      "y": 18,
+      "w": 172,
+      "h": 314,
+      "px": 84,
+      "py": 314
+     },
+     {
+      "x": 259,
+      "y": 18,
+      "w": 187,
+      "h": 314,
+      "px": 90,
+      "py": 314
+     }
+    ],
+    "cast": [
+     {
+      "x": 448,
+      "y": 7,
+      "w": 140,
+      "h": 325,
+      "px": 44,
+      "py": 325
+     },
+     {
+      "x": 590,
+      "y": 0,
+      "w": 130,
+      "h": 332,
+      "px": 46,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 722,
+      "y": 16,
+      "w": 137,
+      "h": 316,
+      "px": 67,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.683,
+   "colors": [
+    "#595657",
+    "#472816",
+    "#e9a968",
+    "#76482a",
+    "#e8c997"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_dockworker#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:29.320Z"
+}

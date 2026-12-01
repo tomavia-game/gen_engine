@@ -1,0 +1,66 @@
+{
+ "job": "downtown_marking",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_downtown_marking",
+   "kind": "texture",
+   "name": "Downtown Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "downtown",
+    "white",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for downtown roads, tiles along the road: a single row of evenly spaced short white painted road dashes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_marking.webp",
+   "w": 1024,
+   "h": 19,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 19,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.41,
+   "colors": [
+    "#f9f5ea",
+    "#c8c5bb",
+    "#543c28",
+    "#695748",
+    "#b5a89a"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_marking#0",
+    "batch": "ow_textures"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:18.536Z"
+}
