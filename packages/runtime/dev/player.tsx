@@ -6,6 +6,9 @@
  *   ?scene=<harness scene> (scripted engine only)
  *   ?shots=1           verification mode: run onShots and show the captured images
  *   ?assets=none       no art, placeholders only
+ *   ?seed=<n>          world seed (default: the spec's)
+ *   ?renderer=auto|2d|3d  open worlds: force a renderer (3d also turns off the slow-frame fallback)
+ *   ?quality=low|high  rendering quality (default: guessed from the device)
  */
 import { createRoot } from "react-dom/client";
 import { StrictMode, useState } from "react";
@@ -83,6 +86,9 @@ function App() {
       <GamePlayer
         spec={spec}
         assets={assets}
+        seed={q.has("seed") ? Number(q.get("seed")) : undefined}
+        renderer={(q.get("renderer") as "auto" | "2d" | "3d" | null) ?? undefined}
+        quality={(q.get("quality") as "low" | "high" | null) ?? undefined}
         onEnd={(r) => (window.__ended = r)}
         onShots={
           verify
