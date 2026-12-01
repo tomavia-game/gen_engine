@@ -83,6 +83,9 @@ export function tickObjective(g: Game, s: StageData, o: Objective): void {
       s.c.gathered = Math.max(0, gathered(g, o.ref) - (s.inv[o.ref] ?? 0));
       break;
     case "chase": {
+      // The target lives in the area the stage spawned it in: elsewhere (an interior) it is
+      // only out of sight, not caught.
+      if (s.spawnArea && g.area.id !== s.spawnArea) break;
       const list = tagged(g, s.quest).filter((e) => e.ref === o.ref);
       const alive = list.filter((e) => !deps.wrecked(g, e) && e.alive);
       if (list.length) s.c.seen = 1;

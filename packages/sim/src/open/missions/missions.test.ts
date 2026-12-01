@@ -254,6 +254,21 @@ describe("chase", () => {
     expect(g.state.open!.failed?.why).toBe("The Syndicate Driver got away.");
   });
 
+  it("stepping into an interior does not count as catching the target; back outside the chase goes on", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x + 6, y: plaza.y });
+    expect(missions(g).stages.m!.c.seen).toBe(1);
+    g.inject({ area: "nightjar_tower" });
+    run(g, 5);
+    expect(qstate(g, "m").stage).toBe(0);
+    expect(missions(g).stages.m!.c.caught ?? 0).toBe(0);
+    g.inject({ area: "open", pos: { x: plaza.x + 6, y: plaza.y } });
+    run(g, 5);
+    expect(qstate(g, "m").state).toBe("active");
+    expect(live(g).some((x) => x.ref === "syndicate_driver" && x.ai.owMission === "m")).toBe(true);
+  });
+
   it("taken far from the target, the chase does not fail before the player has been near it (also on retry)", () => {
     const g = game(CITY, [chase()]);
     const plaza = lm(g, "glass_plaza");
