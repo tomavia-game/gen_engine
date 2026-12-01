@@ -154,6 +154,19 @@ describe("terrain by kind", () => {
     expect(v.x).toBeGreaterThan(LAKE.x + LAKE.w);
   });
 
+  it("a van shoved half into the water drives back out instead of freezing", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    // Facing west on the lake's west shore with its rear over the water (as a collision push leaves it).
+    const v = rideAt(g, "courier_van", LAKE.x - 4, LAKE.y + 12, Math.PI);
+    v.x = LAKE.x - 0.4;
+    g.player.x = v.x;
+    const st = statsOf(g, v);
+    expect(boxBlocked(g, st, v.x, v.y)).toBe(true);
+    hold(g, 1.5, -1, 0);
+    expect(boxBlocked(g, st, v.x, v.y)).toBe(false);
+    expect(v.x).toBeLessThan(LAKE.x - st.size / 2);
+  });
+
   it("a car stops at the water's edge", () => {
     const g = vehicleGame(cityVehicleSpec());
     const v = rideAt(g, "sedan", 162, LAKE.y + 12, 0);

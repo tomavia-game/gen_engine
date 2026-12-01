@@ -136,6 +136,14 @@ export function boxBlocked(g: Game, st: VehStats, x: number, y: number, size = s
   return false;
 }
 
+/** Tiles the collider overlaps that the kind cannot enter. */
+function overlap(g: Game, st: VehStats, x: number, y: number): number {
+  const r = st.size / 2 - 1e-4;
+  let n = 0;
+  for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) if (st.impl.blocks(g.grid.at(tx, ty))) n++;
+  return n;
+}
+
 export const HIT_X = 1;
 export const HIT_Y = 2;
 
@@ -150,6 +158,22 @@ export function moveVehicle(g: Game, v: Entity, dx: number, dy: number): number 
   let sx = dx / n;
   let sy = dy / n;
   let hits = 0;
+  // Already overlapping a tile it cannot enter (shoved there in a collision): any step that
+  // overlaps no more is allowed, so the vehicle can always be driven out instead of freezing.
+  const stuck = overlap(g, st, v.x, v.y);
+  if (stuck > 0) {
+    for (let i = 0; i < n; i++) {
+      if (overlap(g, st, v.x + sx, v.y) <= overlap(g, st, v.x, v.y)) v.x += sx;
+      else hits |= HIT_X;
+      if (overlap(g, st, v.x, v.y + sy) <= overlap(g, st, v.x, v.y)) v.y += sy;
+      else hits |= HIT_Y;
+      if (overlap(g, st, v.x, v.y) === 0) {
+        const rest = n - i - 1;
+        return hits | (rest > 0 ? moveVehicle(g, v, sx * rest, sy * rest) : 0);
+      }
+    }
+    return hits;
+  }
   for (let i = 0; i < n && (sx !== 0 || sy !== 0); i++) {
     if (sx !== 0) {
       if (!boxBlocked(g, st, v.x + sx, v.y)) v.x += sx;
