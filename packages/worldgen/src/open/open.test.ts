@@ -25,7 +25,7 @@ function worldHash(json: string): string {
  * prints the new value); an accidental one, or a platform difference, fails here.
  */
 const GOLDEN: Record<string, Record<number, string>> = {
-  open_saltmarrow: { 1: "e269d86d", 7307: "49e0f229" },
+  open_saltmarrow: { 1: "298bc8be", 7307: "f8a0517a" },
   open_sundered_vale: { 1: "24c3de4f", 4242: "48464216" },
 };
 
@@ -89,6 +89,17 @@ describe.each(fixtures)("%s", (name, spec) => {
       // On the first giver's side of the door, when the giver is further out than the start.
       const giver = a.spawns.find((sp) => sp.kind === "npc" && sp.ref === first.mission!.giver);
       if (giver && (giver.x - h.door!.x) ** 2 + (giver.y - h.door!.y) ** 2 > 64) expect(d2(giver), where).toBeLessThan((giver.x - h.door!.x) ** 2 + (giver.y - h.door!.y) ** 2 + 1e-9);
+    }
+  });
+
+  it("interiors keep their doorway clear: no door card and no decor in the walk from the door in", () => {
+    for (const p of o.pois) {
+      if (!p.interior) continue;
+      const inner = world.areas[p.interior]!;
+      const ex = inner.exits.find((e) => e.toArea === "open")!;
+      expect(inner.decor.filter((d) => d.key.startsWith("objtype:door")), p.interior).toEqual([]);
+      const inWay = inner.decor.filter((d) => d.x >= ex.rect.x - 1 && d.x <= ex.rect.x + ex.rect.w + 1 && d.y >= inner.h - 4);
+      expect(inWay, p.interior).toEqual([]);
     }
   });
 
