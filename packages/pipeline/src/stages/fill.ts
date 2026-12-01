@@ -68,12 +68,20 @@ export async function stageTables(run: Run, brief: BriefOut, preview: GameSpec):
   );
 }
 
+/**
+ * The narrative normally takes 15 to 40 s. A call that hangs is cut here, not at the
+ * fill timeout, so the model layer's single retry still fits before the deadline: the
+ * fallback for a failed narrative is one template line per character, which is the
+ * weakest text a game can ship with.
+ */
+export const NARRATIVE_CAP_MS = 50_000;
+
 export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpec): Promise<NarrativeOut | null> {
   if (!preview.npcs.length) return { dialogues: [] };
   return optional(run, "narrative", () =>
     run.models.json<NarrativeOut>({
       role: "mid", label: "narrative", system: narrativeSystem(run.axes.view, !!run.open), user: narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview)),
-      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: fillTimeout(run),
+      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS),
     }),
   );
 }
