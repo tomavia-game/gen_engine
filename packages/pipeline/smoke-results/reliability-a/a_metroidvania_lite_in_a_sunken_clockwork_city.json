@@ -1,0 +1,2655 @@
+{
+ "prompt": "a metroidvania-lite in a sunken clockwork city",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T11:50:05.407Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small connected world of a sunken clockwork city where new powers open paths you saw earlier.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your hero fight the clockwork machines in the sunken city?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Melee plus a throwable",
+      "hint": "A close-range strike plus a gear you can throw at distant machines."
+     },
+     {
+      "id": "close",
+      "label": "Up close only",
+      "hint": "Strike and dodge at short range, like a wind-up blade."
+     },
+     {
+      "id": "ranged",
+      "label": "Keep your distance",
+      "hint": "Shoot springs and gears from afar and keep away from danger."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the city tell you?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters and a goal worth reaching."
+     },
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then play."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters and side quests with a choice."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "tone",
+    "text": "Should the sunken city feel calm and mysterious or tense and dangerous?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Quiet and hidden secrets",
+      "hint": "Fog, ruins and still water that hide clues."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Pounding ticking sounds and machines that test you."
+     },
+     {
+      "id": "spooky",
+      "label": "Eerie and creepy",
+      "hint": "Lanterns in the dark and things that creak and move."
+     }
+    ],
+    "default": "mysterious"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7593,
+   "tokensOut": 769,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Drowned Mainspring",
+  "view": "side",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 14,
+  "rules": 5,
+  "checklist": "7/9"
+ },
+ "timings": {
+  "brief": 42.7,
+  "brief_extras": 5.7,
+  "encounters": 7.4,
+  "skeleton_fighters": 10,
+  "skeleton_people": 10.5,
+  "skeleton_regions": 12.6,
+  "skeleton_logic": 13.7,
+  "skeleton": 13.7,
+  "asset_match": 3.6,
+  "tables": 4.7,
+  "rules": 5,
+  "narrative": 7.6,
+  "comprehension": 2.7,
+  "text_repair": 1.5,
+  "verify_static": 0,
+  "repair_narrative": 22.6,
+  "verify_full": 58.9
+ },
+ "pipelineSeconds": 150.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "text template: quests[0].title: quest title as an instruction"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 12,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:drowned_foundry: region drowned_foundry: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: 1 optional beats cut; 1 hidden objects shown",
+    "open: 5 gates opened; 1 lock and puzzle beats cut",
+    "layouts: region brasshush_square: side_hub -> side_linear; region brasshush_square: size M; region tidewater_stacks: side_vertical -> side_linear; region undercog_vault: side_hub -> side_linear",
+    "softer: boss drowned_regulator: toughness 1, attacks one tier softer, 3 phases"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "checklist.fail",
+    "flag.never_set",
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.region_hard",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "progress.teach_order",
+    "rule.never_fires"
+   ],
+   "runs": [
+    "first: 2.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region drowned_foundry at x 3.5, y 39.0 the bot cannot reach the next goal of \"restart_mainspring stage 2: Defeat | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: cannot",
+    "seed+1+counts: 12.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region tidewater_stacks (ambush beat) at x 22.9, y 68.0 the bot cannot reach the next goal of \"restart_mainspring | inject.gate_leaks The ability gate (swim) door drowned_foundry_door_o8 in drowned_foundry let the player through without swim. | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: cannot",
+    "simplify:drowned_foundry: 2.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region drowned_foundry at x 6.6, y 28.0 the bot cannot reach the next goal of \"restart_mainspring stage 2: Defeat | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: cannot",
+    "seed+2: 2.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region drowned_foundry at x 3.5, y 28.0 the bot cannot reach the next goal of \"restart_mainspring stage 2: Defea | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: cannot",
+    "seed+3: 2.6s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region brasshush_square at x 13.2, y 39.0 while working on \"restart_mainspring stage 2: Defeat the | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: time; ",
+    "trim: 2.3s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region brasshush_square at x 13.2, y 39.0 while working on \"restart_mainspring stage 2: Defeat the | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: time; ",
+    "trim, seed 135857: 1.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region drowned_foundry at x 3.5, y 28.0 the bot cannot reach the next goal of \"restart_mainspring stage 2: Defe | inject.gate_leaks The flag gate (brasshush_square_short_2) door brasshush_square_door_o5 in brasshush_square let the player through without brasshush_square_s | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: cannot",
+    "open: 2.3s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region brasshush_square at x 13.2, y 39.0 while working on \"restart_mainspring stage 2: Defeat the | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: time; ",
+    "open, seed 135857: 1.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region tidewater_stacks at x 29.5, y 110.0 the bot cannot reach the next goal of \"restart_mainspring stage 2: D | inject.gate_leaks The flag gate (brasshush_square_short_2) door brasshush_square_door_o5 in brasshush_square let the player through without brasshush_square_s | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: cannot",
+    "layouts: 4.5s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region mainspring_hall (boss beat) at x 54.7, y 23.0 while working on \"restart_mainspring stage 3: | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: time;  | inject.quest_stage From the situation where it begins, stage 3 of restart_mainspring (\"Bring the Swim Cog to the Mainspring Altar\") did not complete: time; the",
+    "layouts, seed 135857: 19.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region drowned_foundry (miniboss beat) at x 156.3, y 32.0 the bot cannot reach the next goal of \"restart_mainsp | inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: time; ",
+    "softer: 5.7s, playtests won/won, pass: inject.quest_stage From the situation where it begins, stage 2 of restart_mainspring (\"Defeat the Piston Brute in the Undercog Vault\") did not complete: time;  | inject.quest_stage From the situation where it begins, stage 3 of restart_mainspring (\"Bring the Swim Cog to the Mainspring Altar\") did not complete: time; the | inject.quest_stage From the situation where it begins, stage 5 of restart_mainspring (\"Bring the Slam Cog to the Mainspring Altar\") did not complete: time; the"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer"
+   ],
+   "cut": [
+    "1 optional beats cut",
+    "1 hidden objects shown",
+    "5 gates opened",
+    "1 lock and puzzle beats cut",
+    "region brasshush_square: side_hub -> side_linear",
+    "region brasshush_square: size M",
+    "region tidewater_stacks: side_vertical -> side_linear",
+    "region undercog_vault: side_hub -> side_linear",
+    "boss drowned_regulator: toughness 1, attacks one tier softer, 3 phases"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.never_set rules[4].if[0]",
+   "flag.unused quests[0].stages[2].then[1]",
+   "flag.unused dialogues[0].nodes[3].choices[0].do[0]",
+   "flag.unused dialogues[0].nodes[3].choices[1].do[0]",
+   "rule.never_fires rules[4]",
+   "item.unobtainable items[8]",
+   "item.key_unused items[3]",
+   "progress.teach_order regions[3].beats[8]",
+   "checklist.fail brief.checklist[2]",
+   "playtest.region_hard regions[3]",
+   "inject.quest_stage quests[0].stages[1]",
+   "inject.quest_stage quests[0].stages[2]",
+   "inject.quest_stage quests[0].stages[4]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_ground_pound",
+    "pass": true,
+    "note": "ground_pound is available"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_uses_layout_side_hub",
+    "pass": false,
+    "note": "0 side_hub regions (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_drowned_regulator",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_weapon_kind_boomerang",
+    "pass": true,
+    "note": "1 boomerang weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "3 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "4/7 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: 1 optional beats cut; 1 hidden objects shown; 5 gates opened; 1 lock and puzzle beats cut; region brasshush_square: side_hub -> side_linear; region brasshush_square: size M; region tidewater_stacks: side_vertical -> side_linear; region undercog_vault: side_hub -> side_linear; boss drowned_regulator: toughness 1, attacks one tier softer, 3 phases",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Drowned Regulator in Mainspring Hall",
+     "firstStep": "Talk to Old Moll in Brasshush Square",
+     "where": "Moll's Clock Shop",
+     "confusing": "Old Moll says to start in the Drowned Foundry, but the opening says to start in Brasshush Square, and she tells you to defeat the Piston Brute before the quest log's step 1 says to talk to her."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.8226,
+  "tokensIn": 234274,
+  "tokensOut": 20584,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (12 full runs, seeds 9153/24991/48748/135857/135857/135857, ladder trim > open > layouts > softer)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Drowned Mainspring",
+   "tagline": "Wind up a brass diver, dive a sunken clock city, and deliver 3 Cogs to the Mainspring Altar.",
+   "synopsis": "You are Tock, a small brass diver wound up by Old Moll to restart the drowned Mainspring. Swing your Wrench, throw your Throwing Gear, and explore flooded rooms to find 3 Cogs. Bring each Cog to the Mainspring Altar, then defeat the Drowned Regulator in Mainspring Hall.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Quiet, mysterious and mechanical: brass ticking under still green water, fog",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Swing your Wrench and throw your Gear at machines while exploring fogged chambers; each Cog you return opens new paths you already saw.",
+   "fantasy": "You are Tock, a small wind-up diver who brings a drowned clockwork city back to life.",
+   "twist": "Each Cog you set in the Mainspring Altar winds you and the city: you gain a move and a floodgate drains.",
+   "checklist": [
+    {
+     "id": "c_has_ability_ground_pound",
+     "text": "Tock earns swim, wall jump and ground pound from the Cogs set in the Mainspring Altar.",
+     "check": "has_ability",
+     "ref": "ground_pound",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The sunken city has 5 connected regions, starting at Brasshush Square.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_layout_side_hub",
+     "text": "Regions use side_hub layouts so earlier blocked paths open later.",
+     "check": "uses_layout",
+     "ref": "side_hub",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_drowned_regulator",
+     "text": "The Drowned Regulator fights in 3 phases in Mainspring Hall.",
+     "check": "boss_min_phases",
+     "ref": "drowned_regulator",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_boomerang",
+     "text": "Tock throws the Throwing Gear as a boomerang at distant machines.",
+     "check": "uses_weapon_kind",
+     "ref": "boomerang",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Cogs are delivered to the Mainspring Altar to progress.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Before the final fight, you choose to restart the Mainspring or let the city sleep.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Tock",
+   "look": {
+    "tags": "small round brass automaton, glass diving helmet, wind-up key on back, green-teal glow, holds a big wrench",
+    "asset": "chr_diver"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "wrench",
+   "secondary": "throwing_gear",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "wrench",
+    "name": "Wrench",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "big brass wrench with a teal-glow head, swung in a wide arc",
+     "asset": "wpn_wrench"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 3,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "throwing_gear",
+    "name": "Throwing Gear",
+    "kind": "boomerang",
+    "look": {
+     "tags": "spinning brass cog with sharp teeth, small teal sparks",
+     "asset": "wpn_crossbow"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "tick_crab",
+    "name": "Tick Crab",
+    "archetype": "walker",
+    "look": {
+     "tags": "small brass crab, riveted shell, dull copper claws, tiny ticking key",
+     "asset": "enm_crab_soldier",
+     "hue": -10
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_coins",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rivet_fly",
+    "name": "Rivet Fly",
+    "archetype": "flyer",
+    "look": {
+     "tags": "tiny clockwork fly, brass body, glassy spinning wings, red rivet eyes",
+     "asset": "enm_drone"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "valve_guard",
+    "name": "Valve Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "plated sentry robot, big round iron shield, rusty green armor, steam pipes",
+     "asset": "enm_shield_bot"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_coins",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "steam_lobber",
+    "name": "Steam Lobber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "squat kettle-shaped turret, copper body, white steam from spout, bolt in barrel",
+     "asset": "enm_bomb_bot"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_coins",
+      "chance": 0.5
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lamp_lurker",
+    "name": "Lamp Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "deep sea anglerfish, dark green scales, glowing yellow lantern lure, sharp teeth",
+     "asset": "enm_angler_fish"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_coins",
+      "chance": 0.5
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "piston_brute",
+    "name": "Piston Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "hulking piston golem, rusted iron body, huge hydraulic fists, glowing orange joints",
+     "asset": "enm_armored_jailer"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_coins",
+      "chance": 0.8
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "drowned_regulator",
+    "name": "Drowned Regulator",
+    "title": "Keeper of the Stopped Clock",
+    "look": {
+     "tags": "giant brass clock-faced governor, cracked glass dial, long iron arms, barnacles, green glow",
+     "scale": 2,
+     "asset": "bos_jailer_king"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my arm swing. Dash through the charge, or jump the ring of my sweep."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "rivet_fly"
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 2,
+        "speed": 1,
+        "element": "electric",
+        "minion": ""
+       }
+      ],
+      "bark": "Rivet Flies, wake up! Wall jump high when the floor spikes rise."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Time runs out! Ground pound me when I land from a leap."
+     }
+    ],
+    "intro": "I am the Drowned Regulator. The Mainspring stays stopped. Dash through my charge and jump my spikes!",
+    "defeat": "The Regulator falls silent. The Mainspring turns again. Now the city's fate is yours.",
+    "drops": [
+     {
+      "item": "pressure_valve",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_moll",
+    "name": "Old Moll",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "elderly woman clockmaker, brass spectacles, grey bun, oily green apron, cane with a gear handle",
+     "asset": "npc_wizard_elder"
+    },
+    "bible": {
+     "personality": "Warm and patient, but guarded. Hides that she flooded the city herself.",
+     "voice": "Slow, calm, short sentences. Calls the player 'little diver'. Gives the task first, then a gentle remark.",
+     "wants": "Wants Tock to bring 3 Cogs to the Mainspring Altar and restart the city's heart."
+    },
+    "dialogue": "old_moll_talk",
+    "shop": [],
+    "region": "brasshush_square",
+    "at": "molls_clock_shop"
+   },
+   {
+    "id": "brine",
+    "name": "Brine",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "orange crab merchant, brass monocle, tiny awning stall, coin purse on one claw",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty and honest about prices. Loves shiny things.",
+     "voice": "Quick and bouncy. Clicks his claws. Calls the player 'friend'. Says what an item does before its price.",
+     "wants": "Wants Brass Coins and customers to keep his stall busy."
+    },
+    "dialogue": "brine_talk",
+    "shop": [
+     {
+      "item": "oil_flask",
+      "price": 10
+     },
+     {
+      "item": "pressure_valve",
+      "price": 40
+     }
+    ],
+    "region": "brasshush_square",
+    "at": "brines_stall"
+   },
+   {
+    "id": "finn",
+    "name": "Finn",
+    "role": "wandering guide",
+    "look": {
+     "tags": "rusty diver in a dented copper helmet, patched canvas suit, lantern on a pole",
+     "asset": "npc_astronaut"
+    },
+    "bible": {
+     "personality": "Nervous but kind. Notices details and shares what he sees in each place.",
+     "voice": "Plain and friendly, full sentences. Calls the player 'small one'. Always names the danger, then where a secret hides.",
+     "wants": "Wants to find out why the city flooded and to see the lamps lit again."
+    },
+    "dialogue": "finn_talk",
+    "shop": [],
+    "region": "drowned_foundry",
+    "at": "dry_furnace"
+   }
+  ],
+  "items": [
+   {
+    "id": "swim_cog",
+    "name": "Swim Cog",
+    "kind": "quest",
+    "look": {
+     "tags": "brass cog with a blue glass center, wave marks on the teeth",
+     "asset": "itm_cog_wheel"
+    },
+    "desc": "Set it in the Mainspring Altar to gain swim and drain the Foundry gate. Found in the Drowned Foundry.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "climb_cog",
+    "name": "Climb Cog",
+    "kind": "quest",
+    "look": {
+     "tags": "brass cog with grip-like ridges, green tint, rusty bolts",
+     "asset": "itm_cog_collectible",
+     "hue": -10
+    },
+    "desc": "Set it in the Mainspring Altar to gain wall jump. Found at the top of the Tidewater Stacks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "slam_cog",
+    "name": "Slam Cog",
+    "kind": "quest",
+    "look": {
+     "tags": "heavy dark brass cog, thick teeth, orange glow in the middle",
+     "asset": "itm_ancient_gear"
+    },
+    "desc": "Set it in the Mainspring Altar to gain ground pound and open Mainspring Hall. Taken from the Undercog Vault.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "vault_key",
+    "name": "Vault Key",
+    "kind": "key",
+    "look": {
+     "tags": "long brass key with a round gear head, green corrosion",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the inner door of the Undercog Vault. Found in the Undercog Vault.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_coins",
+    "name": "Brass Coins",
+    "kind": "currency",
+    "look": {
+     "tags": "small round brass coins with a gear stamp, shiny",
+     "asset": "itm_gear_token"
+    },
+    "desc": "Spend them at Brine's stall in Brasshush Square. Found in the city.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "oil_flask",
+    "name": "Oil Flask",
+    "kind": "heal",
+    "look": {
+     "tags": "small glass flask of golden oil, cork stopper, brass cap",
+     "asset": "itm_golden_heart"
+    },
+    "desc": "Restores your health. Buy it from Brine in Brasshush Square.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "pressure_valve",
+    "name": "Pressure Valve",
+    "kind": "upgrade",
+    "look": {
+     "tags": "round brass valve wheel with a small pressure dial, teal glow",
+     "asset": "itm_cog_wheel"
+    },
+    "desc": "Raises your max health. Hidden behind ability gates. Brine sells one too.",
+    "ref": "max_hp_up",
+    "n": 0
+   },
+   {
+    "id": "swim_ability",
+    "name": "Swim Gift",
+    "kind": "ability",
+    "look": {
+     "tags": "small blue glowing bubble with a brass ring",
+     "asset": "itm_glider_cape"
+    },
+    "desc": "Gives you swim. Lets you enter the Tidewater Stacks.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "sharp_gear",
+    "name": "Sharp Gear",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small silver gear with razor teeth, glints",
+     "asset": "itm_silver_star"
+    },
+    "desc": "Raises your damage. Makes Wrench and Throwing Gear hit harder.",
+    "ref": "damage_up",
+    "n": 0
+   },
+   {
+    "id": "wall_jump_relic",
+    "name": "Climbing Claws",
+    "kind": "ability",
+    "look": {
+     "tags": "climbing claws, glowing relic",
+     "asset": "itm_wall_claws"
+    },
+    "desc": "Gives you wall jump. Lets you climb into the Undercog Vault.",
+    "ref": "wall_jump",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "max_hp_up",
+    "name": "Pressure Valve",
+    "desc": "Raises your max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "damage_up",
+    "name": "Sharp Gear",
+    "desc": "Your Wrench and Gear hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "dash_fast",
+    "name": "Quick Spring",
+    "desc": "Your dash recharges faster.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "armor_plate",
+    "name": "Brass Plate",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "mainspring_altar_obj",
+    "type": "altar",
+    "name": "Mainspring Altar",
+    "look": {
+     "tags": "brass altar with a big empty gear socket, green-teal glow, wet stone base",
+     "asset": "obj_altar_tech"
+    },
+    "region": "brasshush_square",
+    "at": "mainspring_altar",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "square_sign",
+    "type": "sign",
+    "name": "Square Sign",
+    "look": {
+     "tags": "weathered brass signpost, green patina, arrow plates",
+     "asset": "prop_city_street_sign"
+    },
+    "region": "brasshush_square",
+    "at": "molls_clock_shop",
+    "item": "",
+    "flag": "",
+    "text": "East: Drowned Foundry. Set a Cog in the Mainspring Altar to gain a new move.",
+    "hidden": false
+   },
+   {
+    "id": "square_checkpoint",
+    "type": "checkpoint",
+    "name": "Square Lamp",
+    "look": {
+     "tags": "brass street lamp with a soft green flame",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "brasshush_square",
+    "at": "brines_stall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "square_valve_chest",
+    "type": "chest",
+    "name": "Valve Chest",
+    "look": {
+     "tags": "small brass-bound chest, barnacles, green glow",
+     "asset": "obj_chest_tech"
+    },
+    "region": "brasshush_square",
+    "at": "",
+    "item": "pressure_valve",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "foundry_gate",
+    "type": "door",
+    "name": "Foundry Floodgate",
+    "look": {
+     "tags": "huge round brass floodgate, rivets, water streaks",
+     "asset": "obj_door_tech"
+    },
+    "region": "drowned_foundry",
+    "at": "dry_furnace",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "foundry_checkpoint",
+    "type": "checkpoint",
+    "name": "Boiler Lamp",
+    "look": {
+     "tags": "brass lamp beside a steaming pipe, warm glow",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "drowned_foundry",
+    "at": "boiler_room",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "swim_cog_chest",
+    "type": "chest",
+    "name": "Swim Cog Chest",
+    "look": {
+     "tags": "heavy brass chest with a gear emblem, steam stained",
+     "asset": "obj_chest_tech"
+    },
+    "region": "drowned_foundry",
+    "at": "boiler_room",
+    "gate": {
+     "kind": "boss",
+     "ref": "drowned_regulator",
+     "n": 1
+    },
+    "item": "swim_cog",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_sign",
+    "type": "sign",
+    "name": "Stacks Sign",
+    "look": {
+     "tags": "rusted plate sign hanging in kelp",
+     "asset": "obj_sign_tech"
+    },
+    "region": "tidewater_stacks",
+    "at": "kelp_belltower",
+    "item": "",
+    "flag": "",
+    "text": "Swim up to the Kelp Belltower. The Climb Cog is at the top.",
+    "hidden": false
+   },
+   {
+    "id": "climb_cog_pickup",
+    "type": "pickup",
+    "name": "Climb Cog",
+    "look": {
+     "tags": "glowing brass cog with claw-like teeth, green shimmer",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "tidewater_stacks",
+    "at": "bubble_gallery",
+    "item": "climb_cog",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "vault_door",
+    "type": "door",
+    "name": "Vault Inner Door",
+    "look": {
+     "tags": "thick iron vault door with a brass keyhole",
+     "asset": "obj_door_crypt"
+    },
+    "region": "undercog_vault",
+    "at": "slam_cog_chamber",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "vault_key_chest",
+    "type": "chest",
+    "name": "Vault Key Chest",
+    "look": {
+     "tags": "dented iron chest, chains, dull brass lock",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "undercog_vault",
+    "at": "crusher_shaft",
+    "item": "vault_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "slam_cog_chest",
+    "type": "chest",
+    "name": "Slam Cog Chest",
+    "look": {
+     "tags": "heavy brass chest with a fist emblem, green glow",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "undercog_vault",
+    "at": "slam_cog_chamber",
+    "item": "slam_cog",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "brasshush_square",
+    "name": "Brasshush Square",
+    "biome": "city",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_moll"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "brine"
+     },
+     {
+      "beat": "secret",
+      "ref": "oil_flask"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "mainspring_altar"
+     },
+     {
+      "beat": "secret",
+      "ref": "pressure_valve"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "tick_crab",
+      "weight": 3
+     },
+     {
+      "enemy": "rivet_fly",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "mainspring_altar",
+      "name": "Mainspring Altar",
+      "tags": "round brass altar with a large empty gear socket, green glow, cracked stone steps"
+     },
+     {
+      "id": "molls_clock_shop",
+      "name": "Moll's Clock Shop",
+      "tags": "small crooked shop with a big round clock face, brass pipes, warm window light"
+     },
+     {
+      "id": "brines_stall",
+      "name": "Brine's Stall",
+      "tags": "coral-covered market stall, striped teal awning, hanging flasks and brass coins"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_foundry"
+     }
+    ],
+    "intro": "Brasshush Square: Old Moll waits here. Tick Crabs and Rivet Flies roam."
+   },
+   {
+    "id": "drowned_foundry",
+    "name": "Drowned Foundry",
+    "biome": "factory",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "finn"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "boiler_room"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "swim_cog"
+     },
+     {
+      "beat": "treasure",
+      "ref": "swim_ability"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "tick_crab",
+      "weight": 1
+     },
+     {
+      "enemy": "valve_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "steam_lobber",
+      "weight": 2.5
+     },
+     {
+      "enemy": "rivet_fly",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "boiler_room",
+      "name": "Boiler Room",
+      "tags": "huge rusted boiler tanks, steam vents, orange sodium lamps, brass pipes"
+     },
+     {
+      "id": "dry_furnace",
+      "name": "Dry Furnace",
+      "tags": "cold iron furnace with a wide open door, soot-black walls, a flooded pipe below"
+     }
+    ],
+    "connections": [
+     {
+      "to": "brasshush_square"
+     },
+     {
+      "to": "tidewater_stacks"
+     }
+    ],
+    "intro": "Drowned Foundry: Valve Guards and Steam Lobbers guard the Swim Cog."
+   },
+   {
+    "id": "tidewater_stacks",
+    "name": "Tidewater Stacks",
+    "biome": "underwater",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "storm_teal",
+    "lighting": "dark",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bubble_gallery"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "kelp_belltower"
+     },
+     {
+      "beat": "treasure",
+      "ref": "climb_cog"
+     },
+     {
+      "beat": "treasure",
+      "ref": "wall_jump_relic"
+     },
+     {
+      "beat": "teach",
+      "ref": "wall_jump"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "lamp_lurker",
+      "weight": 3
+     },
+     {
+      "enemy": "rivet_fly",
+      "weight": 2
+     },
+     {
+      "enemy": "steam_lobber",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "kelp_belltower",
+      "name": "Kelp Belltower",
+      "tags": "tall drowned tower wrapped in green kelp, tarnished bronze bell on top"
+     },
+     {
+      "id": "bubble_gallery",
+      "name": "Bubble Gallery",
+      "tags": "long hall of glass windows, rising silver bubbles, sunken brass statues"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_foundry"
+     },
+     {
+      "to": "undercog_vault"
+     }
+    ],
+    "intro": "Tidewater Stacks: Lamp Lurkers hide in the kelp. The Climb Cog is at the top."
+   },
+   {
+    "id": "undercog_vault",
+    "name": "Undercog Vault",
+    "biome": "dungeon",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crusher_shaft"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "vault_key"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "slam_cog_chamber"
+     },
+     {
+      "beat": "treasure",
+      "ref": "slam_cog"
+     },
+     {
+      "beat": "teach",
+      "ref": "ground_pound"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "piston_brute",
+      "weight": 2.5
+     },
+     {
+      "enemy": "valve_guard",
+      "weight": 2.5
+     },
+     {
+      "enemy": "steam_lobber",
+      "weight": 2
+     },
+     {
+      "enemy": "lamp_lurker",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "crusher_shaft",
+      "name": "Crusher Shaft",
+      "tags": "narrow brick shaft with heavy brass crushers and slick walls"
+     },
+     {
+      "id": "slam_cog_chamber",
+      "name": "Slam Cog Chamber",
+      "tags": "round vault room, cracked floor, glowing cog on a pedestal"
+     }
+    ],
+    "connections": [
+     {
+      "to": "tidewater_stacks"
+     },
+     {
+      "to": "mainspring_hall"
+     }
+    ],
+    "intro": "Undercog Vault: Find the Vault Key. A Piston Brute guards the Slam Cog."
+   },
+   {
+    "id": "mainspring_hall",
+    "name": "Mainspring Hall",
+    "biome": "temple",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "crystal_glow",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_mainspring"
+     },
+     {
+      "beat": "boss",
+      "ref": "drowned_regulator"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "rivet_fly",
+      "weight": 3
+     },
+     {
+      "enemy": "valve_guard",
+      "weight": 1
+     }
+    ],
+    "boss": "drowned_regulator",
+    "landmarks": [
+     {
+      "id": "the_mainspring",
+      "name": "The Mainspring",
+      "tags": "giant coiled brass spring in the center, stopped clock gears, green water glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "undercog_vault"
+     }
+    ],
+    "intro": "Mainspring Hall: The Drowned Regulator waits by the Mainspring."
+   }
+  ],
+  "start": "brasshush_square",
+  "quests": [
+   {
+    "id": "restart_mainspring",
+    "title": "Defeat the Drowned Regulator in Mainspring",
+    "desc": "The city is silent until the Mainspring ticks again.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Moll in Brasshush Square",
+      "objective": {
+       "type": "talk",
+       "ref": "old_moll",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Piston Brute in the Undercog Vault",
+      "objective": {
+       "type": "defeat",
+       "ref": "piston_brute",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Take the Swim Cog from the chest in Drowned Foundry."
+       }
+      ]
+     },
+     {
+      "text": "Bring the Swim Cog to the Mainspring Altar",
+      "objective": {
+       "type": "deliver",
+       "ref": "swim_cog",
+       "to": "mainspring_altar_obj",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "grant_ability",
+        "ref": "swim",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "foundry_drained",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Swim. Go to Tidewater Stacks."
+       }
+      ]
+     },
+     {
+      "text": "Bring the Climb Cog to the Mainspring Altar",
+      "objective": {
+       "type": "deliver",
+       "ref": "climb_cog",
+       "to": "mainspring_altar_obj",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "grant_ability",
+        "ref": "wall_jump",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Wall Jump. Go to Undercog Vault."
+       }
+      ]
+     },
+     {
+      "text": "Bring the Slam Cog to the Mainspring Altar",
+      "objective": {
+       "type": "deliver",
+       "ref": "slam_cog",
+       "to": "mainspring_altar_obj",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "grant_ability",
+        "ref": "ground_pound",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Ground Pound. Mainspring Hall is open."
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Drowned Regulator in Mainspring Hall",
+      "objective": {
+       "type": "defeat",
+       "ref": "drowned_regulator",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Mainspring ticks again."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_moll_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "restart_mainspring",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "decided",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "moll_choice_made",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ask",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "ground_pound",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_moll",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_moll",
+      "text": "Defeat the Piston Brute in the Undercog Vault, little diver. Then bring me 3 Cogs for the Mainspring Altar here.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_moll",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "old_moll",
+      "text": "Each Cog you set in the Altar gives you a new move. Start in the Drowned Foundry. The city has been quiet a long time.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_moll",
+      "text": "Defeat the Piston Brute in the Undercog Vault, little diver. Set each Cog in the Mainspring Altar here.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ask",
+      "who": "old_moll",
+      "text": "You have all the moves, little diver. Choose now: restart the Mainspring, or let the city sleep?",
+      "emote": "sad",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Restart the Mainspring (every lamp will light)",
+        "next": "restart_reply",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "choice_restart",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "moll_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Let the city sleep (the quiet fog stays)",
+        "next": "sleep_reply",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "choice_sleep",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "moll_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "restart_reply",
+      "who": "old_moll",
+      "text": "Then go to Mainspring Hall and face the Drowned Regulator. I flooded the city to stop it. Forgive me.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sleep_reply",
+      "who": "old_moll",
+      "text": "Then go to Mainspring Hall and face the Drowned Regulator. The city stays quiet. I flooded it to keep it safe.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "decided",
+      "who": "old_moll",
+      "text": "Your choice is made, little diver. Go to Mainspring Hall and face the Drowned Regulator.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "old_moll",
+      "text": "The Mainspring is yours to decide, little diver. Go to the Mainspring Hall and face the Drowned Regulator.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "brine_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_brine",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "brine",
+      "text": "Welcome, friend! Oil Flask heals you. Pressure Valve raises your max health. Pay in Brass Coins at Brine's Stall.",
+      "emote": "happy",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_brine",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "brine",
+      "text": "Collect Brass Coins from fallen enemies. A Valve is worth saving for!",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "brine",
+      "text": "Friend, Oil Flask heals you and Pressure Valve raises your max health. Pay in Brass Coins. Defeat enemies to earn more.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "finn_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_finn",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "finn",
+      "text": "Head on to the Tidewater Stacks next, small one. You need the Swim Gift from the Boiler Room first.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_finn",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "finn",
+      "text": "Valve Guards block hits from the front. Dash behind them and strike their back. Look near the Dry Furnace for a secret.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "finn",
+      "text": "Head on to the Tidewater Stacks, small one. Valve Guards guard the front, so dash behind them to hit.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "swim_cog_set",
+    "on": "quest_stage",
+    "ref": "restart_mainspring",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "swim",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "foundry_drained",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "foundry_gate",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Swim. The Foundry gate is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "climb_cog_set",
+    "on": "quest_stage",
+    "ref": "restart_mainspring",
+    "n": 4,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "wall_jump",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "vault_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Wall Jump. The Vault path is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "slam_cog_set",
+    "on": "quest_stage",
+    "ref": "restart_mainspring",
+    "n": 5,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "ground_pound",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Ground Pound. Mainspring Hall is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "regulator_enrage",
+    "on": "boss_phase",
+    "ref": "drowned_regulator",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Regulator is enraged. Ground pound when it lands."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "regulator_end_lights",
+    "on": "boss_defeated",
+    "ref": "drowned_regulator",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_restart",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "day",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Mainspring turns. Every lamp in the city is lit."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "brass_coins",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "restart_mainspring",
+   "n": 0,
+   "text": "You defeated the Drowned Regulator in Mainspring Hall. The Mainspring ticks again and the city's lamps glow."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Drowned Regulator stopped you in Mainspring Hall. Watch for its charge, jump over it, then strike back. Try again."
+  },
+  "text": {
+   "goal": "Defeat the Drowned Regulator in Mainspring Hall.",
+   "intro": [
+    "The city's Mainspring has stopped. Defeat the Drowned Regulator in Mainspring Hall to restart it.",
+    "Start in Brasshush Square. Talk to Old Moll at Moll's Clock Shop.",
+    "Moll says the city flooded, and she needs your help to fix it."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 152,
+  "generated": 0
+ },
+ "seconds": 154.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 7593,
+   "tokensOut": 769,
+   "cachedIn": 0,
+   "cacheWrite": 7558,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 42.7,
+   "stop": "end_turn",
+   "tokensIn": 19061,
+   "tokensOut": 4217,
+   "cachedIn": 0,
+   "cacheWrite": 18624,
+   "images": 0,
+   "usd": 0.1792
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 18879,
+   "tokensOut": 560,
+   "cachedIn": 0,
+   "cacheWrite": 15885,
+   "images": 0,
+   "usd": 0.1026
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.4,
+   "stop": "end_turn",
+   "tokensIn": 11742,
+   "tokensOut": 1106,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0387
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 23058,
+   "tokensOut": 1375,
+   "cachedIn": 0,
+   "cacheWrite": 19220,
+   "images": 0,
+   "usd": 0.0695
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.5,
+   "stop": "end_turn",
+   "tokensIn": 21998,
+   "tokensOut": 1493,
+   "cachedIn": 0,
+   "cacheWrite": 18150,
+   "images": 0,
+   "usd": 0.068
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 22324,
+   "tokensOut": 2259,
+   "cachedIn": 0,
+   "cacheWrite": 18449,
+   "images": 0,
+   "usd": 0.0765
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 23544,
+   "tokensOut": 2414,
+   "cachedIn": 0,
+   "cacheWrite": 19683,
+   "images": 0,
+   "usd": 0.0811
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 10833,
+   "tokensOut": 1050,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 14463,
+   "tokensOut": 1077,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0022
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 20435,
+   "tokensOut": 843,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0565
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.6,
+   "stop": "end_turn",
+   "tokensIn": 15396,
+   "tokensOut": 1249,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0479
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.7,
+   "stop": "end_turn",
+   "tokensIn": 891,
+   "tokensOut": 558,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.5,
+   "stop": "end_turn",
+   "tokensIn": 9254,
+   "tokensOut": 45,
+   "cachedIn": 0,
+   "cacheWrite": 7955,
+   "images": 0,
+   "usd": 0.0229
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.6,
+   "stop": "end_turn",
+   "tokensIn": 22396,
+   "tokensOut": 2338,
+   "cachedIn": 0,
+   "cacheWrite": 14895,
+   "images": 0,
+   "usd": 0.0756
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 33780,
+   "tokensOut": 3454,
+   "cachedIn": 606,
+   "cacheWrite": 15632,
+   "usd": 0.0055,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37940,
+   "tokensOut": 4777,
+   "cachedIn": 0,
+   "cacheWrite": 34509,
+   "usd": 0.2818,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 170147,
+   "tokensOut": 13122,
+   "cachedIn": 0,
+   "cacheWrite": 130327,
+   "usd": 0.5367,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (12 full runs, seeds 9153/24991/48748/135857/135857/135857, ladder trim > open > layouts > softer)"
+ ],
+ "usd": 0.8239,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4263,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4263,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 46981,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 46982,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 52647,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 60669,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 60669,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 60669,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 68385,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 68385,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 72624,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 72636,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 95261,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 98185,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 110587,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 112699,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 114752,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 117370,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 121455,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 125232,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 148938,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 154662,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 154744,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 154744,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 154744,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
