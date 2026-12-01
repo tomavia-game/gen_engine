@@ -5,7 +5,7 @@ import { memory } from "../../area";
 import { input, run } from "../../testing";
 import { core } from "./data";
 import { decodeBits, encodeBits, isExplored } from "./map";
-import { openGame, openSpec, place, quest, rule } from "./test-helpers";
+import { live, openGame, openSpec, place, quest, rule } from "./test-helpers";
 
 describe("districts", () => {
   it("entering a district shows its banner once, fires enter_region and counts for reach and in_region", () => {
@@ -135,7 +135,7 @@ describe("interiors", () => {
     g.inject({ hour: 22 });
     run(g, OPEN.streamEvery + 1);
     expect(g.state.lighting).toBe("night");
-    const outside = new Set(g.state.entities.filter((e) => e.uid).map((e) => e.uid));
+    const outside = new Set(live(g).filter((e) => e.uid).map((e) => e.uid));
     g.inject({ area: poi.interior!, anchor: "from:open" });
     expect(g.area.id).toBe(poi.interior);
     expect(g.state.open!.region).toBe(g.area.regionId);
@@ -148,7 +148,7 @@ describe("interiors", () => {
     run(g, 2);
     expect(g.area.id).toBe("open");
     expect(g.state.lighting).toBe("night");
-    const uids = g.state.entities.filter((e) => e.uid).map((e) => e.uid);
+    const uids = live(g).filter((e) => e.uid).map((e) => e.uid);
     expect(new Set(uids).size).toBe(uids.length);
     expect(uids.some((u) => outside.has(u))).toBe(true);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Button, type Action, type GameSpec, type Rule, type SimEvent } from "@gen/spec";
+import { ACTIONS, Button, type Action, type GameSpec, type Rule, type SimEvent } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { damage, hurtPlayer, kill } from "../combat/damage";
@@ -8,6 +8,9 @@ import { asciiWorld, run } from "../testing";
 import { bareSpec, game, OPEN_TOP, world } from "../test-utils";
 import { ACTION_IMPLS, COND_IMPLS, runActions } from "./index";
 import { grantXp } from "./progression";
+
+/** The 11 open-world actions (docs/OPENWORLD.md, "Contracts"): implemented by the open-world systems, not the core. */
+const OPEN_ACTION_IDS = new Set(["add_wanted", "clear_wanted", "add_rep", "give_money", "give_vehicle", "spawn_vehicle", "set_time", "unlock_recipe", "fail_quest", "mark", "unmark"]);
 import { giveItem } from "./items";
 import { FIXTURES } from "@gen/spec/fixtures";
 
@@ -282,7 +285,9 @@ describe("rules: actions", () => {
     const g = topGame();
     runActions(g, [{ do: "lose", ref: "", n: 0, at: "", text: "" }]);
     expect(g.state.mode).toBe("lost");
-    expect(Object.keys(ACTION_IMPLS).length).toBe(31);
+    // The 31 core actions; open-world systems add theirs (docs/OPENWORLD.md), all from the vocabulary.
+    expect(Object.keys(ACTION_IMPLS).filter((id) => !OPEN_ACTION_IDS.has(id)).length).toBe(31);
+    for (const id of Object.keys(ACTION_IMPLS)) expect(ACTIONS[id as keyof typeof ACTIONS], id).toBeDefined();
   });
 });
 
