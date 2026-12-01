@@ -18,9 +18,15 @@ function findRoom(g: Game, id: string): Room | undefined {
 }
 
 export function hostilesIn(g: Game, roomId: string): number {
+  // Only the room's foes still inside it count: one that wandered or fled out
+  // through a doorway before the room sealed is beyond reach of a player shut
+  // in, and would keep the room sealed for good.
+  const r = g.area.rooms.find((x) => x.id === roomId)?.rect;
   let n = 0;
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.alive && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss") && e.room === roomId) n++;
+    if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss") || e.room !== roomId) continue;
+    if (r && (e.x < r.x - 1 || e.x > r.x + r.w + 1 || e.y < r.y - 1 || e.y > r.y + r.h + 1)) continue;
+    n++;
   }
   return n;
 }

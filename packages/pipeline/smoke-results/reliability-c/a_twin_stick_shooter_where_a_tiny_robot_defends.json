@@ -1,0 +1,2194 @@
+{
+ "prompt": "a twin-stick shooter where a tiny robot defends a greenhouse from bugs",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T13:01:29.079Z",
+ "intake": {
+  "ok": true,
+  "summary": "A tiny robot aims and shoots while dodging bullet patterns to defend a greenhouse from waves of bugs.",
+  "questions": [
+   {
+    "id": "difficulty",
+    "text": "How tough should the bug swarms be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle swarms",
+      "hint": "Slow bugs and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced swarms",
+      "hint": "A fair challenge most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Relentless swarms",
+      "hint": "Fast bugs and dense bullet patterns."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "tone",
+    "text": "What should the greenhouse feel like?",
+    "options": [
+     {
+      "id": "playful",
+      "label": "Bouncy and silly",
+      "hint": "Bold colours and bug noises that make you smile."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Pounding music and fast, hard waves."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and gentle",
+      "hint": "Soft colours and friendly faces, with light bugs."
+     }
+    ],
+    "default": "playful"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     }
+    ],
+    "default": "level_ups"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7602,
+   "tokensOut": 714,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "twin_stick_shooter",
+  "view": "top",
+  "combat": "ranged",
+  "choice": {
+   "view": "top",
+   "genre": "twin_stick_shooter",
+   "combat": "ranged",
+   "structure": "arena",
+   "progression": "level_ups",
+   "narrative": "light",
+   "tone": "playful",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Sprout Guard",
+  "view": "top",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 2,
+  "dialogueNodes": 10,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 24.6,
+  "brief_extras": 5.6,
+  "encounters": 6.3,
+  "skeleton_regions": 6.5,
+  "skeleton_fighters": 9.3,
+  "skeleton_logic": 12.6,
+  "skeleton_people": 12.8,
+  "skeleton": 12.8,
+  "rules": 5.6,
+  "tables": 7.1,
+  "narrative": 9.2,
+  "comprehension": 3.4,
+  "verify_static": 0,
+  "asset_match": 16.5,
+  "repair_skeleton": 4.9,
+  "verify_full": 4.2
+ },
+ "pipelineSeconds": 59.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "first",
+   "fullRuns": 1,
+   "seeds": [],
+   "fixes": [],
+   "codes": [],
+   "runs": [
+    "first: 4.2s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 2
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_waves_1",
+    "pass": true,
+    "note": "2 region with wavess (need 1)"
+   },
+   {
+    "id": "c_has_objective_defend",
+    "pass": true,
+    "note": "1 defend objective (need 1)"
+   },
+   {
+    "id": "c_has_upgrades_3",
+    "pass": true,
+    "note": "15 upgrade sources (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_swarm",
+    "pass": true,
+    "note": "1 swarm enemy (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_queen_munch",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "8/8 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Queen Munch in the Compost Pit to save the Mother Sunflower",
+     "firstStep": "Survive 10 bug waves in the Sunny Glasshouse",
+     "where": "Sunny Glasshouse",
+     "confusing": "Professor Moss says to head to the Compost Pit next, but the quest log says to find the Compost Key at the Mother Sunflower first, and it is unclear where the key is or how to get it."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3486,
+  "tokensIn": 207715,
+  "tokensOut": 19248,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed full verification first time (1 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Sprout Guard",
+   "tagline": "Blast bug swarms to keep the Mother Sunflower alive, then defeat Queen Munch in the Compost Pit.",
+   "synopsis": "You are Pip, a tiny watering robot with a seed cannon. Survive 10 bug waves around the Mother Sunflower in the Sunny Glasshouse, collect Pollen to level up and pick power-ups. Then find the Compost Key and beat Queen Munch in the Compost Pit.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Silly, bright and cheeky, with a little tension, like a garden under siege.",
+   "minutes": 12,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Circle, aim and blast bug swarms, scoop up Pollen to level up, and pick a power-up from three choices.",
+   "fantasy": "You are Pip, a tiny watering robot who becomes the bravest bug blaster in the greenhouse.",
+   "twist": "The Mother Sunflower stands in the arena center; you must keep it alive, and it heals you every wave.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You aim and fire the Seed Shooter freely with twin-stick controls.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_waves_1",
+     "text": "The Sunny Glasshouse is one big arena with timed bug waves.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_defend",
+     "text": "You must keep the Mother Sunflower alive during the waves.",
+     "check": "has_objective",
+     "ref": "defend",
+     "n": 1
+    },
+    {
+     "id": "c_has_upgrades_3",
+     "text": "Level-ups offer three-choice power-up drafts.",
+     "check": "has_upgrades",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_swarm",
+     "text": "Bug swarms like Aphids flood the arena.",
+     "check": "uses_archetype",
+     "ref": "swarm",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_queen_munch",
+     "text": "Queen Munch fights in three phases of bullet patterns.",
+     "check": "boss_min_phases",
+     "ref": "queen_munch",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Bud offers a choice: the Bomb Pouch or the Brass Gear.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "playful",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "tiny round white robot, green watering-can spout head, orange boots, leaf antenna, holding a seed blaster",
+    "asset": "chr_robot_scout"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "seed_shooter",
+   "secondary": "sun_beam",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "seed_shooter",
+    "name": "Seed Shooter",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small orange blaster firing round green seeds with leafy trails",
+     "asset": "wpn_blaster"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "sun_beam",
+    "name": "Sun Beam",
+    "kind": "ranged_charge",
+    "look": {
+     "tags": "glowing yellow sunflower-gold energy ball with warm rays",
+     "asset": "wpn_ray_gun"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 4,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 3,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "fertilizer_bomb",
+    "name": "Fertilizer Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round brown sack bomb with green sprouts and a lit string fuse",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 3,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "poison",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "aphid",
+    "name": "Aphid",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny bright green round bug dots with small black eyes and thin legs",
+     "asset": "enm_bee_soldier",
+     "hue": 75
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "beetle",
+    "name": "Beetle",
+    "archetype": "chaser",
+    "look": {
+     "tags": "shiny round blue-black beetle with red spots and stubby legs",
+     "asset": "enm_bomb_beetle"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.4
+     },
+     {
+      "item": "sugar_drop",
+      "chance": 0.05
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "stinkbug",
+    "name": "Stinkbug",
+    "archetype": "exploder",
+    "look": {
+     "tags": "puffy olive-green shield bug with a bloated body and yellow stink clouds",
+     "asset": "enm_cherry_bomb"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spit_wasp",
+    "name": "Spit Wasp",
+    "archetype": "shooter",
+    "look": {
+     "tags": "yellow and black striped wasp with clear wings and a dripping pink goo stinger",
+     "asset": "enm_lollipop_wizard"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.5
+     },
+     {
+      "item": "sugar_drop",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rhino_beetle",
+    "name": "Rhino Beetle",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge dark brown beetle with a big curved horn and armored shell",
+     "asset": "enm_acorn_beetle"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.9
+     },
+     {
+      "item": "sugar_drop",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ant_hill",
+    "name": "Ant Hill",
+    "archetype": "spawner",
+    "look": {
+     "tags": "brown dirt mound with a dark hole on top and tiny ants crawling around",
+     "asset": "enm_beehive_nest"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "aphid",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.8
+     },
+     {
+      "item": "sugar_drop",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "queen_munch",
+    "name": "Queen Munch",
+    "title": "Devourer of Greens",
+    "look": {
+     "tags": "giant pale green grub queen with a round striped body, big jaws, tiny crown made of leaves",
+     "scale": 2,
+     "asset": "bos_alien_queen",
+     "hue": 110
+    },
+    "toughness": 3,
+    "movement": "hover",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": "aphid"
+       }
+      ],
+      "bark": "My goo fans aim at you. Dash sideways to slip through the gaps!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Ring and wall time! Walk through the gap in the wall."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spiral",
+        "power": 3,
+        "speed": 3,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "No more games! My beam sweeps slowly. Run the other way and keep blasting!"
+     }
+    ],
+    "intro": "I am Queen Munch, and I'm hungry! Dodge my glob fans by moving sideways, Pip. Then I eat your sunflower!",
+    "defeat": "Queen Munch falls. The Compost Pit goes quiet and the greenhouse blooms again. The Mother Sunflower is safe!",
+    "drops": [
+     {
+      "item": "sugar_drop",
+      "chance": 1
+     },
+     {
+      "item": "brass_gear",
+      "chance": 0.3
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "professor_moss",
+    "name": "Professor Moss",
+    "role": "mentor",
+    "look": {
+     "tags": "sleepy old gardener, round glasses, mossy green apron, straw hat, white beard, holding a trowel",
+     "asset": "npc_village_elder"
+    },
+    "bible": {
+     "personality": "Sleepy and kind, secretly afraid of bugs, hides in the shed but cheers Pip on.",
+     "voice": "Slow, yawning, short sentences. Calls the player 'little Pip'. Adds one nervous remark at the end.",
+     "wants": "Keep the Mother Sunflower safe without leaving the Potting Shed."
+    },
+    "dialogue": "professor_moss_talk",
+    "shop": [],
+    "region": "sunny_glasshouse",
+    "at": "potting_shed"
+   },
+   {
+    "id": "bud",
+    "name": "Bud",
+    "role": "helper",
+    "look": {
+     "tags": "chubby bumblebee, yellow and black stripes, tiny goggles, blurry clear wings, carries a small satchel",
+     "asset": "npc_candy_vendor"
+    },
+    "bible": {
+     "personality": "Chatty, excitable and cheeky. Warns about new bugs and loves a bargain.",
+     "voice": "Fast and bouncy, buzzes words like 'bzzz' only after the useful part. Calls the player 'boss'.",
+     "wants": "Collect Pollen and see the greenhouse saved."
+    },
+    "dialogue": "bud_talk",
+    "shop": [
+     {
+      "item": "sugar_drop",
+      "price": 5
+     },
+     {
+      "item": "bomb_pouch",
+      "price": 15
+     },
+     {
+      "item": "brass_gear",
+      "price": 20
+     }
+    ],
+    "region": "sunny_glasshouse",
+    "at": "sprinkler_ring"
+   }
+  ],
+  "items": [
+   {
+    "id": "pollen",
+    "name": "Pollen",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing yellow pollen puff, fuzzy round, golden sparkles",
+     "asset": "itm_acorn_coin"
+    },
+    "desc": "Dropped by bugs. Collect it to fill your level-up bar and draft a new power-up.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "sugar_drop",
+    "name": "Sugar Drop",
+    "kind": "heal",
+    "look": {
+     "tags": "pink candy drop, glossy teardrop shape, white sugar crystals",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores one heart. Bud sells it, and it helps you survive the waves.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "magnet_petal",
+    "name": "Magnet Petal",
+    "kind": "ability",
+    "look": {
+     "tags": "large pink flower petal, glowing edge, tiny blue sparkles",
+     "asset": "itm_flower_pressing"
+    },
+    "desc": "Lets you magnet Pollen to you from across the arena. Found in Sunny Glasshouse at wave 4.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "bomb_pouch",
+    "name": "Bomb Pouch",
+    "kind": "weapon",
+    "look": {
+     "tags": "small brown cloth pouch, green drawstring, round bomb peeking out",
+     "asset": "itm_smoke_bomb"
+    },
+    "desc": "Equips the Fertilizer Bomb, which you throw into crowds of bugs. Bud sells it.",
+    "ref": "fertilizer_bomb",
+    "n": 0
+   },
+   {
+    "id": "brass_gear",
+    "name": "Brass Gear",
+    "kind": "upgrade",
+    "look": {
+     "tags": "shiny brass cog, round teeth, bright gold, small centre hole",
+     "asset": "itm_cog_collectible"
+    },
+    "desc": "Adds one max heart, so you can take more hits. Bud sells it before the Compost Pit.",
+    "ref": "heart_gear",
+    "n": 0
+   },
+   {
+    "id": "compost_key",
+    "name": "Compost Key",
+    "kind": "key",
+    "look": {
+     "tags": "rusty brown key, leaf-shaped handle, dirt crumbs, green moss",
+     "asset": "itm_leaf_key"
+    },
+    "desc": "Opens the gate to the Compost Pit. Find it at the Mother Sunflower after wave 10.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heart_gear",
+    "name": "Brass Gear",
+    "desc": "Adds one max heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "twin_seeds",
+    "name": "Twin Seeds",
+    "desc": "Your cannon fires one extra seed.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "spiky_seeds",
+    "name": "Spiky Seeds",
+    "desc": "Seeds pass through one more bug.",
+    "stat": "pierce",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_trigger",
+    "name": "Quick Trigger",
+    "desc": "Shoot faster.",
+    "stat": "attack_speed",
+    "amount": 12,
+    "maxStacks": 5
+   },
+   {
+    "id": "strong_fertilizer",
+    "name": "Strong Fertilizer",
+    "desc": "Your shots hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 5
+   },
+   {
+    "id": "lucky_clover",
+    "name": "Lucky Clover",
+    "desc": "Bugs drop better items.",
+    "stat": "crit",
+    "amount": 8,
+    "maxStacks": 4
+   },
+   {
+    "id": "zippy_boots",
+    "name": "Zippy Boots",
+    "desc": "Run faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 4
+   },
+   {
+    "id": "slick_roll",
+    "name": "Slick Roll",
+    "desc": "Dash again sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "big_splash",
+    "name": "Big Splash",
+    "desc": "Bombs and blasts cover a larger area.",
+    "stat": "area",
+    "amount": 15,
+    "maxStacks": 4
+   },
+   {
+    "id": "leafy_armor",
+    "name": "Leafy Armor",
+    "desc": "Take less damage from bugs.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "sweet_nectar",
+    "name": "Sweet Nectar",
+    "desc": "Heal a little for each bug you defeat.",
+    "stat": "lifesteal",
+    "amount": 2,
+    "maxStacks": 3
+   },
+   {
+    "id": "pollen_lover",
+    "name": "Pollen Lover",
+    "desc": "Pollen gives more experience.",
+    "stat": "xp_gain",
+    "amount": 15,
+    "maxStacks": 4
+   },
+   {
+    "id": "sticky_pads",
+    "name": "Sticky Pads",
+    "desc": "Pollen is drawn to you from farther away.",
+    "stat": "pickup_range",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "morning_dew",
+    "name": "Morning Dew",
+    "desc": "Slowly regain health.",
+    "stat": "regen",
+    "amount": 1,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "mother_sunflower_pylon",
+    "type": "pylon",
+    "name": "Mother Sunflower",
+    "look": {
+     "tags": "giant yellow sunflower in a big terracotta pot, smiling face, green leaves, glowing petals",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "sunny_glasshouse",
+    "at": "mother_sunflower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shed_checkpoint",
+    "type": "checkpoint",
+    "name": "Potting Shed Bench",
+    "look": {
+     "tags": "small wooden potting bench with clay pots, red watering can, little green lamp",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "sunny_glasshouse",
+    "at": "potting_shed",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "magnet_petal_pickup",
+    "type": "pickup",
+    "name": "Magnet Petal",
+    "look": {
+     "tags": "glowing pink flower petal shaped like a horseshoe, sparkling dust",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "sunny_glasshouse",
+    "at": "sprinkler_ring",
+    "item": "magnet_petal",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "compost_key_pickup",
+    "type": "pickup",
+    "name": "Compost Key",
+    "look": {
+     "tags": "small brown key with a leaf-shaped handle, mossy and muddy",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "sunny_glasshouse",
+    "at": "mother_sunflower",
+    "item": "compost_key",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "compost_gate_portal",
+    "type": "portal",
+    "name": "Compost Pit Gate",
+    "look": {
+     "tags": "round wooden hatch in the greenhouse floor, dark soil below, rusty hinges",
+     "asset": "obj_portal_wood"
+    },
+    "region": "sunny_glasshouse",
+    "at": "potting_shed",
+    "gate": {
+     "kind": "key",
+     "ref": "compost_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "compost_pit",
+    "hidden": false
+   },
+   {
+    "id": "bomb_pouch_chest",
+    "type": "chest",
+    "name": "Bomb Pouch Chest",
+    "look": {
+     "tags": "small green wooden crate with a leaf latch, tied with twine",
+     "asset": "obj_chest_wood"
+    },
+    "region": "sunny_glasshouse",
+    "at": "potting_shed",
+    "item": "bomb_pouch",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "gear_chest",
+    "type": "chest",
+    "name": "Brass Gear Chest",
+    "look": {
+     "tags": "small brass-bound crate with gear emblem, shiny gold hinges",
+     "asset": "obj_chest_wood"
+    },
+    "region": "sunny_glasshouse",
+    "at": "potting_shed",
+    "item": "brass_gear",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "glasshouse_sign",
+    "type": "sign",
+    "name": "Garden Sign",
+    "look": {
+     "tags": "wooden stake sign with painted yellow flower, hand-written letters",
+     "asset": "obj_sign_wood"
+    },
+    "region": "sunny_glasshouse",
+    "at": "sprinkler_ring",
+    "item": "",
+    "flag": "",
+    "text": "Protect the Mother Sunflower. Bugs hurt her. Pollen levels you up and she heals you each wave.",
+    "hidden": false
+   },
+   {
+    "id": "pit_checkpoint",
+    "type": "checkpoint",
+    "name": "Worm Hole Rest",
+    "look": {
+     "tags": "mound of dark soil with a tiny green sprout and a glowing lantern",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "compost_pit",
+    "at": "worm_hole",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "sunny_glasshouse",
+    "name": "Sunny Glasshouse",
+    "biome": "candyland",
+    "layout": "top_arena",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "candy_pop",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "professor_moss"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "bud"
+     },
+     {
+      "beat": "treasure",
+      "ref": "magnet_petal"
+     },
+     {
+      "beat": "teach",
+      "ref": "magnet"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mother_sunflower"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "choice",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "aphid",
+      "weight": 4
+     },
+     {
+      "enemy": "beetle",
+      "weight": 3
+     },
+     {
+      "enemy": "stinkbug",
+      "weight": 2
+     },
+     {
+      "enemy": "spit_wasp",
+      "weight": 1.5
+     },
+     {
+      "enemy": "ant_hill",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "mother_sunflower",
+      "name": "Mother Sunflower",
+      "tags": "giant golden sunflower with a smiling face, thick green stem, big leaves, in a round pink pot"
+     },
+     {
+      "id": "potting_shed",
+      "name": "Potting Shed",
+      "tags": "small wooden shed with a crooked tin roof, stacked clay pots, a round window"
+     },
+     {
+      "id": "sprinkler_ring",
+      "name": "Sprinkler Ring",
+      "tags": "ring of brass sprinklers on the mint floor, spraying blue water arcs"
+     }
+    ],
+    "connections": [
+     {
+      "to": "compost_pit",
+      "gate": {
+       "kind": "key",
+       "ref": "compost_key",
+       "n": 1
+      }
+     }
+    ],
+    "waves": {
+     "count": 10,
+     "seconds": 35
+    },
+    "intro": "Sunny Glasshouse: Defend the Mother Sunflower from waves of bugs."
+   },
+   {
+    "id": "compost_pit",
+    "name": "Compost Pit",
+    "biome": "farm",
+    "layout": "top_arena",
+    "size": "L",
+    "difficulty": 7,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "worm_hole"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "rotten_throne"
+     },
+     {
+      "beat": "boss",
+      "ref": "queen_munch"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "aphid",
+      "weight": 3
+     },
+     {
+      "enemy": "beetle",
+      "weight": 2
+     },
+     {
+      "enemy": "rhino_beetle",
+      "weight": 1
+     }
+    ],
+    "boss": "queen_munch",
+    "landmarks": [
+     {
+      "id": "rotten_throne",
+      "name": "Rotten Throne",
+      "tags": "heap of brown mulch and rotten vegetables shaped like a throne, flies buzzing around"
+     },
+     {
+      "id": "worm_hole",
+      "name": "Worm Hole",
+      "tags": "dark round hole in dark soil, ringed by pink worms and small stones"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunny_glasshouse"
+     }
+    ],
+    "waves": {
+     "count": 7,
+     "seconds": 30
+    },
+    "intro": "Compost Pit: Queen Munch waits on the Rotten Throne."
+   }
+  ],
+  "start": "sunny_glasshouse",
+  "quests": [
+   {
+    "id": "defend_greenhouse",
+    "title": "Protect the Mother Sunflower",
+    "desc": "Bugs want to eat the Mother Sunflower, and Pip is the only guard.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Defend the Mother Sunflower from 10 bug waves",
+      "objective": {
+       "type": "defend",
+       "ref": "mother_sunflower_pylon",
+       "to": "",
+       "n": 30
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "compost_key_pickup",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Wave 10 done. Grab the Compost Key."
+       }
+      ]
+     },
+     {
+      "text": "Find the Compost Key at the Mother Sunflower",
+      "objective": {
+       "type": "collect",
+       "ref": "compost_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Take the Compost Key to the Compost Pit Gate."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Rotten Throne in the Compost Pit",
+      "objective": {
+       "type": "reach",
+       "ref": "rotten_throne",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Queen Munch in the Compost Pit",
+      "objective": {
+       "type": "defeat",
+       "ref": "queen_munch",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The greenhouse blooms again!"
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "bud_prize",
+    "title": "Visit Bud in the Glasshouse",
+    "desc": "Bud has one prize for you before the boss.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Bud in the Sunny Glasshouse",
+      "objective": {
+       "type": "talk",
+       "ref": "bud",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "bomb_pouch_chest",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "reveal",
+        "ref": "gear_chest",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Open one chest at the Potting Shed."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "professor_moss_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "compost_key",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_moss",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "professor_moss",
+      "text": "Head on to the Compost Pit next. You need the Compost Key to get through. Keep the Mother Sunflower alive, little Pip. I will stay here. Safely.",
+      "emote": "worried",
+      "next": "tip",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_moss",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "tip",
+      "who": "professor_moss",
+      "text": "Beetles run straight at you. Dash sideways and shoot them as they pass. Eek, they are so shiny.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "professor_moss",
+      "text": "Survive the bug waves in the Sunny Glasshouse. The Compost Key is how you reach the Compost Pit, little Pip. Is it safe out there?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "professor_moss",
+      "text": "You have the Compost Key. Go to the Compost Pit and beat Queen Munch, little Pip. I will hold the shed door. Very bravely.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bud_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_bomb_pouch",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_brass_gear",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "bud",
+      "text": "I have a prize before the boss, boss. Sugar Drop heals you. Bomb Pouch is a new weapon that blasts crowds. Brass Gear gives you one more heart. Bzzz!",
+      "emote": "happy",
+      "next": "pick",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pick",
+      "who": "bud",
+      "text": "You can take only one prize. Which one do you want?",
+      "emote": "smug",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Bomb Pouch (new weapon, hits crowds)",
+        "next": "gotbomb",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_bomb_pouch",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "bomb_pouch",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Brass Gear (one extra max heart)",
+        "next": "gotgear",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_brass_gear",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "brass_gear",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Sugar Drop (heals you now)",
+        "next": "gotsugar",
+        "if": [],
+        "do": [
+         {
+          "do": "give_item",
+          "ref": "sugar_drop",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_brass_gear",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gotbomb",
+      "who": "bud",
+      "text": "Bomb Pouch is yours, boss. Throw Fertilizer Bombs at swarms. Bzzz!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gotgear",
+      "who": "bud",
+      "text": "Brass Gear is yours, boss. You now have one more heart. Bzzz!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gotsugar",
+      "who": "bud",
+      "text": "Sugar Drop is yours, boss. Use it to heal when you are hurt. Bzzz!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "bud",
+      "text": "You have your prize, boss. Keep the Mother Sunflower alive, then take the Compost Key to the Compost Pit. Bzzz!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "wave_heal_sunflower",
+    "on": "wave_cleared",
+    "ref": "",
+    "n": 0,
+    "if": [
+     {
+      "test": "in_region",
+      "ref": "sunny_glasshouse",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 20,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Mother Sunflower healed you. Get ready for the next wave."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "sunflower_broken_lose",
+    "on": "interact",
+    "ref": "mother_sunflower_pylon",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "lose",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Mother Sunflower fell. The bugs ate the greenhouse."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "rhino_arrives",
+    "on": "wave_cleared",
+    "ref": "",
+    "n": 4,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A Rhino Beetle is coming. Dash away when it slams."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "wave_ten_key",
+    "on": "wave_cleared",
+    "ref": "",
+    "n": 10,
+    "if": [],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "compost_key",
+      "n": 1,
+      "at": "mother_sunflower",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Queen Munch dropped the Compost Key. Pick it up and enter the Compost Pit."
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "queen_enrage_banner",
+    "on": "boss_phase",
+    "ref": "queen_munch",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Queen Munch is enraged. Dodge the spirals and keep blasting."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "pollen",
+   "xp": true,
+   "draft": [
+    "twin_seeds",
+    "spiky_seeds",
+    "quick_trigger",
+    "strong_fertilizer",
+    "lucky_clover",
+    "zippy_boots",
+    "slick_roll",
+    "big_splash",
+    "leafy_armor",
+    "sweet_nectar",
+    "pollen_lover",
+    "sticky_pads",
+    "morning_dew",
+    "heart_gear"
+   ]
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "defend_greenhouse",
+   "n": 0,
+   "text": "You defeated Queen Munch in the Compost Pit. The Mother Sunflower is safe and the greenhouse blooms again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Mother Sunflower broke or you fell in the waves. Stay near her to heal, and dash away when a Rhino Beetle rears up."
+  },
+  "text": {
+   "goal": "Defeat Queen Munch in the Compost Pit to save the Mother Sunflower.",
+   "intro": [
+    "Bugs are attacking the Mother Sunflower. Stop them and defeat Queen Munch in the Compost Pit.",
+    "Survive until the end. Start in Sunny Glasshouse and keep the Mother Sunflower alive through each bug wave.",
+    "Professor Moss is hiding in the Potting Shed, and Bud is buzzing nearby with tips."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 75,
+  "generated": 0
+ },
+ "seconds": 62.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.6,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.2,
+   "stop": "end_turn",
+   "tokensIn": 7602,
+   "tokensOut": 714,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.6,
+   "stop": "end_turn",
+   "tokensIn": 18354,
+   "tokensOut": 2631,
+   "cachedIn": 14879,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0726
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 17590,
+   "tokensOut": 507,
+   "cachedIn": 12194,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0372
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 10852,
+   "tokensOut": 843,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0144
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.5,
+   "stop": "end_turn",
+   "tokensIn": 20803,
+   "tokensOut": 915,
+   "cachedIn": 14751,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0243
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 21518,
+   "tokensOut": 1455,
+   "cachedIn": 15503,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0297
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 21995,
+   "tokensOut": 2032,
+   "cachedIn": 15957,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0355
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.8,
+   "stop": "end_turn",
+   "tokensIn": 20481,
+   "tokensOut": 1895,
+   "cachedIn": 14456,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.034
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 18860,
+   "tokensOut": 735,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0179
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 12828,
+   "tokensOut": 1638,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.2,
+   "stop": "end_turn",
+   "tokensIn": 13883,
+   "tokensOut": 1491,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0251
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.4,
+   "stop": "end_turn",
+   "tokensIn": 924,
+   "tokensOut": 404,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.5,
+   "stop": "end_turn",
+   "tokensIn": 10154,
+   "tokensOut": 3950,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0029
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 19473,
+   "tokensOut": 752,
+   "cachedIn": 0,
+   "cacheWrite": 13994,
+   "images": 0,
+   "usd": 0.0535
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 31508,
+   "tokensOut": 6706,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.005,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 35944,
+   "tokensOut": 3138,
+   "cachedIn": 27073,
+   "cacheWrite": 6116,
+   "usd": 0.1098,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 147865,
+   "tokensOut": 10118,
+   "cachedIn": 92520,
+   "cacheWrite": 26226,
+   "usd": 0.2344,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed full verification first time (1 full runs)"
+ ],
+ "usd": 0.3491,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3201,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3201,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 27848,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 27849,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 33438,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 40701,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 40701,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 40701,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 49969,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 49969,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 53388,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 53406,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 58344,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 62583,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 62697,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 62697,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 62697,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

@@ -1,0 +1,2507 @@
+{
+ "prompt": "a cosy story adventure about a mole who runs a tiny post office under the hill",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:46:40.999Z",
+ "intake": {
+  "ok": true,
+  "summary": "A gentle story adventure where a mole runs a tiny underground post office and delivers letters to neighbours beneath a hill.",
+  "questions": [
+   {
+    "id": "length",
+    "text": "How long should a delivery round under the hill take?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "Short round, about five minutes",
+      "hint": "Fewer letters and a small burrow to explore."
+     },
+     {
+      "id": "standard",
+      "label": "Full round, about ten to fifteen minutes",
+      "hint": "A proper set of deliveries and a warm ending."
+     },
+     {
+      "id": "long",
+      "label": "Long round, twenty minutes or more",
+      "hint": "Many more neighbours, letters and hidden nooks."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0003,
+   "tokensIn": 7599,
+   "tokensOut": 476,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Under the Hill Post",
+  "view": "top",
+  "regions": 4,
+  "enemies": 5,
+  "bosses": 0,
+  "npcs": 5,
+  "quests": 3,
+  "dialogueNodes": 16,
+  "rules": 5,
+  "checklist": "7/8"
+ },
+ "timings": {
+  "brief": 39,
+  "encounters": 2.9,
+  "skeleton_fighters": 5.7,
+  "brief_extras": 5.9,
+  "skeleton_regions": 11,
+  "skeleton_people": 12.9,
+  "skeleton_logic": 16.3,
+  "skeleton": 16.3,
+  "asset_match": 3.6,
+  "rules": 4.7,
+  "tables": 8,
+  "narrative": 14,
+  "comprehension": 1.5,
+  "verify_static": 0.2,
+  "repair_skeleton": 28.6,
+  "verify_full": 7.5
+ },
+ "pipelineSeconds": 100.4,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "model",
+   "fullRuns": 7,
+   "seeds": [
+    9153,
+    24991,
+    48748
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:glowworm_deep: region glowworm_deep: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "simplify:glowworm_deep,rootway_tunnels: region rootway_tunnels: top_overworld, 1 optional beats dropped, soft gates opened; region glowworm_deep: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "seed+3: world seed 24991 -> 48748"
+   ],
+   "codes": [
+    "checklist.fail",
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.timeout",
+    "playtest.unreachable",
+    "progress.difficulty_curve",
+    "ref.npc_elsewhere",
+    "rule.never_fires"
+   ],
+   "runs": [
+    "first: 1.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region glowworm_deep (intro beat) at x 81.5, y 51.5 the bot cannot reach the next goal of \"main_lost_letter stage | inject.quest_stage From the situation where it begins, stage 4 of main_lost_letter (\"Bring the Lost Letter to Bram in Bram's Den\") did not complete: cannot rea",
+    "seed+1+counts: 0.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region glowworm_deep (intro beat) at x 26.5, y 52.5 the bot cannot reach the next goal of \"main_lost_letter stage | inject.gate_leaks The ability gate (light) door rootway_tunnels_door_o1 in rootway_tunnels let the player through without light. | inject.quest_stage From the situation where it begins, stage 4 of main_lost_letter (\"Bring the Lost Letter to Bram in Bram's Den\") did not complete: cannot rea",
+    "simplify:glowworm_deep: 0.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region glowworm_deep (intro beat) at x 26.5, y 52.5 the bot cannot reach the next goal of \"main_lost_letter stage | inject.quest_stage From the situation where it begins, stage 4 of main_lost_letter (\"Bring the Lost Letter to Bram in Bram's Den\") did not complete: cannot rea",
+    "seed+2: 1.6s, playtests timeout, fail: playtest.timeout Playtest (seed 24991) ran out of time after 1170s of play, at region rootway_tunnels at x 50.9, y 33.2, while working on: main_lost_letter s | inject.quest_stage From the situation where it begins, stage 4 of main_lost_letter (\"Bring the Lost Letter to Bram in Bram's Den\") did not complete: time; the ",
+    "simplify:glowworm_deep,rootway_tunnels: 2.6s, playtests timeout, fail: playtest.timeout Playtest (seed 24991) ran out of time after 1170s of play, at region rootway_tunnels at x 29.5, y 6.9, while working on: main_lost_letter st | inject.quest_stage From the situation where it begins, stage 4 of main_lost_letter (\"Bring the Lost Letter to Bram in Bram's Den\") did not complete: time; the ",
+    "seed+3: 0.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region glowworm_deep (intro beat) at x 26.5, y 51.5 the bot cannot reach the next goal of \"main_lost_letter stag | inject.quest_stage From the situation where it begins, stage 4 of main_lost_letter (\"Bring the Lost Letter to Bram in Bram's Den\") did not complete: cannot rea",
+    "model repair: 0.2s, playtests won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 1,
+  "errors": [],
+  "warns": [
+   "ref.npc_elsewhere regions[3].beats[2].ref",
+   "flag.unused quests[0].stages[3].then[0]",
+   "flag.unused quests[1].stages[1].then[1]",
+   "flag.unused dialogues[0].nodes[1].choices[0].do[0]",
+   "flag.unused dialogues[0].nodes[1].choices[1].do[0]",
+   "flag.unused rules[0].do[0]",
+   "flag.unused rules[1].do[0]",
+   "flag.unused rules[3].do[0]",
+   "flag.unused rules[4].do[0]",
+   "progress.difficulty_curve regions[3].difficulty",
+   "rule.never_fires rules[3]",
+   "rule.never_fires rules[4]",
+   "item.unobtainable items[7]",
+   "checklist.fail brief.checklist[6]"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_quests_3",
+    "pass": true,
+    "note": "3 quests (need 3)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "2 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_uses_layout_top_town",
+    "pass": true,
+    "note": "1 top_town region (need 1)"
+   },
+   {
+    "id": "c_has_shop_4",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": false,
+    "note": "0 collectible items (need 1)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "9/9 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Deliver the Lost Letter to Bram in Glowworm Deep and use the Old Postbox on Hilltop.",
+     "firstStep": "Talk to Ma Thimble in Burrow Town (at the Post Office).",
+     "where": "Burrow Town, the Post Office",
+     "confusing": "Ma Thimble's dialogue says to reach the Rootway Tunnels before going to Bram, yet the choice about reading or keeping the letter sealed is offered before she says to go, and her reply to the choice is given even though it's unclear what the choice changes beyond a shortcut door versus an extra heart. The screens also never explain what the Old Postbox on Hilltop does or why it must be used."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.5034,
+  "tokensIn": 272097,
+  "tokensOut": 22452,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after model repair (7 full runs, seeds 9153/24991/48748)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Under the Hill Post",
+   "tagline": "Run a mole's post office and deliver letters through dark tunnels under Hollow Hill.",
+   "synopsis": "You are Pip, a small mole who has just taken over the post office in Burrow Town. Deliver the Lost Letter from Ma Thimble to Bram, deep under the hill, and collect Post Stamps to open the way up to Hilltop. Sprint through the tunnels, use the Glow Lamp to see in the dark, and step around the grumpy critters on the way.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Warm, gentle and homely, with a little burrow-deep mystery and a soft, happy",
+   "minutes": 13,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Pick up a parcel, find a route through cosy tunnels, dodge clumsy critters, and hand it over to hear a little story.",
+   "fantasy": "You are the kind little postmole who keeps every burrow under Hollow Hill connected.",
+   "twist": "Each delivery lights a lamp on the tunnel map, opening a new path deeper under the hill.",
+   "checklist": [
+    {
+     "id": "c_min_quests_3",
+     "text": "You deliver parcels to villagers with deliver quests, at least three errands in total.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "A deliver objective drives the main story: bring the Lost Letter to Bram.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "You earn the Glow Lamp to light the dark tunnels of Glowworm Deep.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_top_town",
+     "text": "Burrow Town is a safe home town with the Post Office and Clove's Shop.",
+     "check": "uses_layout",
+     "ref": "top_town",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_4",
+     "text": "Clove's Shop sells Tea Cakes for Post Stamps.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You choose to read the Lost Letter or keep it sealed, and it changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Five Post Stamps are collected to open the Hilltop gate.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "adventurous",
+    "combat": "playful",
+    "boss": "serene"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "small round mole, velvet brown fur, tiny round glasses, blue postal cap, leather mail satchel",
+    "asset": "chr_fox_courier",
+    "hue": -10
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "no_attack",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_attack",
+    "name": "No Attack",
+    "kind": "none",
+    "look": {
+     "tags": "empty paws, no weapon, leather mail satchel"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "dirt_beetle",
+    "name": "Dirt Beetle",
+    "archetype": "walker",
+    "look": {
+     "tags": "plump round beetle, glossy brown shell, tiny stubby legs, small antennae",
+     "asset": "enm_acorn_beetle",
+     "hue": 5
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "post_stamp",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "pebble_toad",
+    "name": "Pebble Toad",
+    "archetype": "hopper",
+    "look": {
+     "tags": "round grey-green toad, pebble-textured skin, big yellow eyes, squat body",
+     "asset": "enm_moss_slime"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "tea_cake",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "root_snapper",
+    "name": "Root Snapper",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "twisted brown root with small snapping jaws, dirt-covered, cave wall",
+     "asset": "enm_glow_worm"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "tea_cake",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drip_stone",
+    "name": "Drip Stone",
+    "archetype": "turret",
+    "look": {
+     "tags": "pale stalactite with sleepy face, glowing blue water drops, grey stone",
+     "asset": "enm_snowball_golem"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "dust_moth",
+    "name": "Dust Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "fluffy cream moth, dusty wings, big soft antennae, glowing pale eyes",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "post_stamp",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "ma_thimble",
+    "name": "Ma Thimble",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old hedgehog, grey-brown spines, round spectacles, lilac shawl, tiny brass bell on a string",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Warm, proud and a little secretive. She misses the post office and one old friend.",
+     "voice": "Short, kind sentences. Calls the player 'dear Pip'. Hums when she is thinking.",
+     "wants": "To have her Lost Letter reach Bram, the friend she never wrote to again."
+    },
+    "dialogue": "ma_thimble_talk",
+    "shop": [],
+    "region": "burrow_town",
+    "at": "post_office"
+   },
+   {
+    "id": "clove",
+    "name": "Clove",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small grey shrew, striped green apron, wide eyes, basket of cakes on one arm",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Chatty, cheerful and nosy. Worries about the tunnels.",
+     "voice": "Talks fast in long happy runs. Calls the player 'postmole'. Always names the price first.",
+     "wants": "To sell out of Tea Cakes and hear every delivery story."
+    },
+    "dialogue": "clove_talk",
+    "shop": [
+     {
+      "item": "tea_cake",
+      "price": 1
+     },
+     {
+      "item": "tea_cake",
+      "price": 2
+     }
+    ],
+    "region": "burrow_town",
+    "at": "cloves_shop"
+   },
+   {
+    "id": "fern",
+    "name": "Fern",
+    "role": "side errand",
+    "look": {
+     "tags": "small tan vole, straw hat, mud-stained green gloves, watering can",
+     "asset": "npc_mole_digger"
+    },
+    "bible": {
+     "personality": "Shy and gentle. Loves her garden and opens up once she gets a gift.",
+     "voice": "Soft, quiet sentences. Says 'please' and 'thank you' a lot. Calls the player 'Mr. Pip'.",
+     "wants": "To get her Seed Parcel so her glow garden can bloom."
+    },
+    "dialogue": "fern_talk",
+    "shop": [],
+    "region": "rootway_tunnels",
+    "at": "ferns_garden"
+   },
+   {
+    "id": "otto",
+    "name": "Otto",
+    "role": "side errand",
+    "look": {
+     "tags": "large green frog, crooked reed hat, mossy patches, sitting on a flat rock by a pool",
+     "asset": "npc_frog_sage"
+    },
+    "bible": {
+     "personality": "Grumpy on the outside, kind underneath. Cannot read without his glasses.",
+     "voice": "Gruff and blunt. Grumbles first, then says thanks. Calls the player 'little digger'.",
+     "wants": "To get his Spectacles Parcel back and read his mail again."
+    },
+    "dialogue": "otto_talk",
+    "shop": [],
+    "region": "rootway_tunnels",
+    "at": "drip_pools"
+   },
+   {
+    "id": "bram",
+    "name": "Bram",
+    "role": "mystery recipient",
+    "look": {
+     "tags": "old badger, white stripe fading to grey, patched brown waistcoat, lantern on a hook, crystal glow around him",
+     "asset": "npc_wizard_elder"
+    },
+    "bible": {
+     "personality": "Lonely, slow to speak and deeply touched by kindness.",
+     "voice": "Slow, plain sentences. Calls the player 'young postmole'. Pauses by naming what he sees.",
+     "wants": "A letter from an old friend, and a chance to see her again."
+    },
+    "dialogue": "bram_talk",
+    "shop": [],
+    "region": "glowworm_deep",
+    "at": "brams_den"
+   }
+  ],
+  "items": [
+   {
+    "id": "seed_parcel",
+    "name": "Seed Parcel",
+    "kind": "quest",
+    "look": {
+     "tags": "small brown paper parcel tied with green string, seed packet stamp",
+     "asset": "itm_seed_pouch"
+    },
+    "desc": "Deliver to Fern in Rootway Tunnels. She gives you the Glow Lamp in return.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "glow_lamp",
+    "name": "Glow Lamp",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern, warm yellow glow, little handle ring",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Lets you see in dark rooms. Needed to enter Glowworm Deep. Fern's garden still glows at dusk.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "swim_fins",
+    "name": "Swim Fins",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of blue rubber flippers, yellow trim, tied with a cord",
+     "asset": "itm_swim_flippers"
+    },
+    "desc": "Lets you swim across the Drip Pools in Rootway Tunnels. Otto gives them to you for his parcel.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "lost_letter",
+    "name": "Lost Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "old cream envelope, red wax seal, faded blue ink address",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Deliver to Bram at Bram's Den in Glowworm Deep. Read it or keep it sealed.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "post_stamp",
+    "name": "Post Stamp",
+    "kind": "currency",
+    "look": {
+     "tags": "tiny square stamp, red border, little mole face, perforated edges",
+     "asset": "itm_stamp"
+    },
+    "desc": "Find 5 to open the gate to Hilltop. Spend them at Clove's Shop in Burrow Town for Tea Cakes.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "tea_cake",
+    "name": "Tea Cake",
+    "kind": "heal",
+    "look": {
+     "tags": "small round cake, pink icing, cherry on top, paper wrapper",
+     "asset": "itm_cake_slice"
+    },
+    "desc": "Restores 1 heart. Buy it from Clove in Burrow Town for Post Stamps.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "postbox_key",
+    "name": "Postbox Key",
+    "kind": "key",
+    "look": {
+     "tags": "small brass key, round head shaped like a letter envelope, red ribbon",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the locked door in Glowworm Deep. Bram's Den is behind it.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "spectacles_parcel",
+    "name": "Spectacles Parcel",
+    "kind": "quest",
+    "look": {
+     "tags": "flat brown parcel, string bow, round glasses drawn on label",
+     "asset": "itm_ancient_tablet"
+    },
+    "desc": "Deliver to Otto at the Drip Pools in Rootway Tunnels so he can read his mail again.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "quick_paws",
+    "name": "Quick Paws",
+    "desc": "Run a little faster through the tunnels.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "cosy_heart",
+    "name": "Cosy Heart",
+    "desc": "Gain one extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "post_office_sign",
+    "type": "sign",
+    "name": "Post Office Sign",
+    "look": {
+     "tags": "small wooden signpost, round burrow door, brass bell, warm lantern glow",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "burrow_town",
+    "at": "post_office",
+    "item": "",
+    "flag": "",
+    "text": "Rootway Tunnels are east. Deliver parcels there to light the tunnel lamps.",
+    "hidden": false
+   },
+   {
+    "id": "town_checkpoint",
+    "type": "checkpoint",
+    "name": "Sorting Room Cushion",
+    "look": {
+     "tags": "round red cushion, wooden pigeonholes, warm lamp, stacked letters",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "burrow_town",
+    "at": "sorting_room",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "town_stamp_chest",
+    "type": "chest",
+    "name": "Stamp Tin",
+    "look": {
+     "tags": "small round tin box, painted flowers, brass latch, on a shelf",
+     "asset": "obj_chest_wood"
+    },
+    "region": "burrow_town",
+    "at": "cloves_shop",
+    "item": "post_stamp",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "seed_parcel_pickup",
+    "type": "pickup",
+    "name": "Seed Parcel",
+    "look": {
+     "tags": "brown paper parcel, green twine, tiny seed packets peeking out",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "burrow_town",
+    "at": "sorting_room",
+    "item": "seed_parcel",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tunnel_stamp_chest",
+    "type": "chest",
+    "name": "Root Chest",
+    "look": {
+     "tags": "small wooden chest wrapped in tree roots, brass lock, mossy lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "rootway_tunnels",
+    "at": "ferns_garden",
+    "item": "post_stamp",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pools_stamp_pickup",
+    "type": "pickup",
+    "name": "Post Stamp",
+    "look": {
+     "tags": "small square stamp, red and gold, tiny flower print, glowing faintly",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "rootway_tunnels",
+    "at": "drip_pools",
+    "item": "post_stamp",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "deep_lamp_torch",
+    "type": "torch",
+    "name": "Bridge Lamp",
+    "look": {
+     "tags": "iron lantern on a post, soft amber flame, crystal glints around it",
+     "asset": "obj_torch_crypt"
+    },
+    "region": "glowworm_deep",
+    "at": "crystal_bridge",
+    "item": "",
+    "flag": "bridge_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "deep_stamp_chest",
+    "type": "chest",
+    "name": "Crystal Chest",
+    "look": {
+     "tags": "small chest of blue crystal and wood, silver latch, faint glow",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "glowworm_deep",
+    "at": "crystal_bridge",
+    "gate": {
+     "kind": "flag",
+     "ref": "bridge_lit",
+     "n": 1
+    },
+    "item": "post_stamp",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "deep_key_chest",
+    "type": "chest",
+    "name": "Postbox Chest",
+    "look": {
+     "tags": "little red postbox shaped chest, brass slot, crystal dust",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "glowworm_deep",
+    "at": "crystal_bridge",
+    "item": "postbox_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "den_door",
+    "type": "door",
+    "name": "Den Door",
+    "look": {
+     "tags": "round wooden burrow door, brass keyhole, glowing worms above",
+     "asset": "obj_door_crypt"
+    },
+    "region": "glowworm_deep",
+    "at": "brams_den",
+    "gate": {
+     "kind": "key",
+     "ref": "postbox_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hilltop_gate",
+    "type": "door",
+    "name": "Hilltop Gate",
+    "look": {
+     "tags": "arched stone gate, ivy, five stamp-shaped slots, warm light behind",
+     "asset": "obj_door_crypt"
+    },
+    "region": "glowworm_deep",
+    "at": "brams_den",
+    "gate": {
+     "kind": "items",
+     "ref": "post_stamp",
+     "n": 5
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "old_postbox_altar",
+    "type": "altar",
+    "name": "Old Postbox",
+    "look": {
+     "tags": "old red postbox, weathered paint, flower vines, brass slot, sunset glow",
+     "asset": "obj_altar_wood"
+    },
+    "region": "hilltop",
+    "at": "old_postbox",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "burrow_town",
+    "name": "Burrow Town",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "verdant_dawn",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "post_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "ma_thimble"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sorting_room"
+     },
+     {
+      "beat": "shop",
+      "ref": "clove"
+     },
+     {
+      "beat": "landmark",
+      "ref": "cloves_shop"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "post_office",
+      "name": "Post Office",
+      "tags": "tiny round-door burrow shop, blue awning, brass mail slot, wooden counter, lanterns"
+     },
+     {
+      "id": "sorting_room",
+      "name": "Sorting Room",
+      "tags": "cosy back room, wall of pigeonholes, stacked parcels, string and wax seals"
+     },
+     {
+      "id": "cloves_shop",
+      "name": "Clove's Shop",
+      "tags": "small market stall in a burrow, striped canopy, jars of tea cakes, hanging herbs"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rootway_tunnels"
+     }
+    ],
+    "intro": "Burrow Town: Ma Thimble has a Lost Letter for you to deliver."
+   },
+   {
+    "id": "rootway_tunnels",
+    "name": "Rootway Tunnels",
+    "biome": "cave",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "autumn_rust",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "fern"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ferns_garden"
+     },
+     {
+      "beat": "treasure",
+      "ref": "glow_lamp"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "drip_pools"
+     },
+     {
+      "beat": "npc",
+      "ref": "otto"
+     },
+     {
+      "beat": "treasure",
+      "ref": "swim_fins"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dirt_beetle",
+      "weight": 3
+     },
+     {
+      "enemy": "pebble_toad",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ferns_garden",
+      "name": "Fern's Garden",
+      "tags": "underground garden, glowing mushrooms, root vegetables in neat rows, tiny watering can"
+     },
+     {
+      "id": "drip_pools",
+      "name": "Drip Pools",
+      "tags": "shallow blue pools under dripping stalactites, lily pads, wet stepping stones"
+     }
+    ],
+    "connections": [
+     {
+      "to": "burrow_town"
+     },
+     {
+      "to": "glowworm_deep"
+     }
+    ],
+    "intro": "Rootway Tunnels: Fern and Otto wait for parcels; Dirt Beetles roam here."
+   },
+   {
+    "id": "glowworm_deep",
+    "name": "Glowworm Deep",
+    "biome": "crystal_cave",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 5,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "postbox_key"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crystal_bridge"
+     },
+     {
+      "beat": "key_door",
+      "ref": "den_door"
+     },
+     {
+      "beat": "secret",
+      "ref": "post_stamp"
+     },
+     {
+      "beat": "landmark",
+      "ref": "brams_den"
+     },
+     {
+      "beat": "npc",
+      "ref": "bram"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dirt_beetle",
+      "weight": 1
+     },
+     {
+      "enemy": "root_snapper",
+      "weight": 2
+     },
+     {
+      "enemy": "drip_stone",
+      "weight": 2
+     },
+     {
+      "enemy": "dust_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "crystal_bridge",
+      "name": "Crystal Bridge",
+      "tags": "narrow glowing crystal bridge over dark water, cyan and violet shards"
+     },
+     {
+      "id": "brams_den",
+      "name": "Bram's Den",
+      "tags": "snug badger den, patchwork rug, tiny stove, dusty armchair, glowworm ceiling"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rootway_tunnels"
+     },
+     {
+      "to": "hilltop"
+     }
+    ],
+    "intro": "Glowworm Deep: Bram lives deep inside. Root Snappers hide in the walls."
+   },
+   {
+    "id": "hilltop",
+    "name": "Hilltop",
+    "biome": "meadow",
+    "layout": "top_overworld",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "ma_thimble"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_postbox"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dust_moth",
+      "weight": 1
+     },
+     {
+      "enemy": "pebble_toad",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "old_postbox",
+      "name": "Old Postbox",
+      "tags": "weathered red postbox on a grassy hill, wildflowers, sunset sky, stone bench"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glowworm_deep"
+     }
+    ],
+    "intro": "Hilltop: Take Bram to the Old Postbox to meet Ma Thimble."
+   }
+  ],
+  "start": "burrow_town",
+  "quests": [
+   {
+    "id": "main_lost_letter",
+    "title": "Deliver the Lost Letter to Bram",
+    "desc": "Ma Thimble wants her old friend Bram to finally get her letter.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Ma Thimble in Burrow Town",
+      "objective": {
+       "type": "talk",
+       "ref": "ma_thimble",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "lost_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Reach Rootway Tunnels",
+      "objective": {
+       "type": "reach",
+       "ref": "rootway_tunnels",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Glowworm Deep through the dark tunnel",
+      "objective": {
+       "type": "reach",
+       "ref": "glowworm_deep",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "open",
+        "ref": "den_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "teleport",
+        "ref": "glowworm_deep",
+        "n": 0,
+        "at": "brams_den",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Crystal Bridge glows and carries you to Bram's Den."
+       }
+      ]
+     },
+     {
+      "text": "Bring the Lost Letter to Bram in Bram's Den",
+      "objective": {
+       "type": "deliver",
+       "ref": "lost_letter",
+       "to": "bram",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "letter_delivered",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Bram read the letter. Take 5 Post Stamps to Hilltop."
+       }
+      ]
+     },
+     {
+      "text": "Collect 5 Post Stamps",
+      "objective": {
+       "type": "collect",
+       "ref": "post_stamp",
+       "to": "",
+       "n": 5
+      },
+      "then": [
+       {
+        "do": "open",
+        "ref": "hilltop_gate",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Reach the Old Postbox on Hilltop",
+      "objective": {
+       "type": "reach",
+       "ref": "old_postbox",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Use the Old Postbox on Hilltop",
+      "objective": {
+       "type": "activate",
+       "ref": "old_postbox_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Bram and Ma Thimble meet again."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_seed_parcel",
+    "title": "Deliver the Seed Parcel to Fern",
+    "desc": "Fern is waiting for seeds for her garden.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find the Seed Parcel in the Sorting Room",
+      "objective": {
+       "type": "collect",
+       "ref": "seed_parcel",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Seed Parcel to Fern in Fern's Garden",
+      "objective": {
+       "type": "deliver",
+       "ref": "seed_parcel",
+       "to": "fern",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "glow_lamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "fern_delivered",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got the Glow Lamp. You can see in the dark."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "post_stamp",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_otto_parcel",
+    "title": "Help Otto at the Drip Pools",
+    "desc": "Otto lost his spectacles parcel and wants it back.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Otto at the Drip Pools",
+      "objective": {
+       "type": "talk",
+       "ref": "otto",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "swim_fins",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got Swim Fins. You can swim across water."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "tea_cake",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "ma_thimble_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "main_lost_letter",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "got_lost_letter",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ma_thimble",
+      "text": "Dear Pip, take this Lost Letter. Reach the Rootway Tunnels first, then go on to Bram in Glowworm Deep. I'll tell you why later.",
+      "emote": "happy",
+      "next": "choice",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "lost_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "got_lost_letter",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "main_lost_letter",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "choice",
+      "who": "ma_thimble",
+      "text": "One more thing, dear Pip. The letter is sealed. Will you read it or keep it sealed?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Read it on the way (you find a shortcut door)",
+        "next": "read",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_read_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it sealed (Bram gives you an extra heart)",
+        "next": "sealed",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_sealed",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "read",
+      "who": "ma_thimble",
+      "text": "Oh, you may. It is only fair to know what you carry. Now go to the Rootway Tunnels, dear Pip.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sealed",
+      "who": "ma_thimble",
+      "text": "Thank you, dear Pip. Now go to the Rootway Tunnels. Mind the beetles.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "ma_thimble",
+      "text": "Reach the Rootway Tunnels, dear Pip, then take the Lost Letter on to Bram in Glowworm Deep. Hum, hum.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "ma_thimble",
+      "text": "Meet me at the Old Postbox on Hilltop, dear Pip. The post office is yours now, and I am proud.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "clove_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_clove",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "clove",
+      "text": "One Post Stamp per Tea Cake, postmole! A Tea Cake heals you, so buy a few before the tunnels. I want every delivery story!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_clove",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "clove",
+      "text": "Tea Cakes are one Post Stamp each, postmole. Each one heals you. Next, take the Lost Letter to the Rootway Tunnels.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Buy a Tea Cake (costs 1 Post Stamp)",
+        "next": "bought",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "post_stamp",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "post_stamp",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "tea_cake",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not now",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "bought",
+      "who": "clove",
+      "text": "Lovely! Eat it when you are hurt, postmole. Root Snappers in Glowworm Deep bite hard.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "fern_talk",
+    "starts": [
+     {
+      "node": "done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "side_seed_parcel",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "fern",
+      "text": "Please, Mr. Pip, bring my Seed Parcel from Burrow Town. I will give you the Glow Lamp for it, and you will need it for Glowworm Deep.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done",
+      "who": "fern",
+      "text": "Thank you, Mr. Pip. Head on to Glowworm Deep next. Root Snappers hide in the walls, so step back when the soil twitches.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "otto_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_otto",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "otto",
+      "text": "Head on to Glowworm Deep next, little digger. Root Snappers lunge from the walls, so step away when the soil twitches. Hmph, take these Swim Fins.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "swim_fins",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "met_otto",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "side_otto_parcel",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "otto",
+      "text": "Head on to Glowworm Deep, little digger. Watch for twitching soil, that is a Root Snapper. Use the Swim Fins to cross the Drip Pools.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bram_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "bram_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "bram",
+      "text": "Head on to Hilltop next. You need the Post Stamp to get through. Young postmole, I see a letter in your hands.",
+      "emote": "surprised",
+      "next": "letter",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "bram_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "letter",
+      "who": "bram",
+      "text": "It is from Ma Thimble. Thank you, young postmole. Take me to the Old Postbox at sunset.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "take_item",
+        "ref": "lost_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "main_lost_letter",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "bram",
+      "text": "Head on to Hilltop, young postmole. You need the Post Stamp to get through. Ma Thimble waits at the Old Postbox.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "seed_delivered_lamp",
+    "on": "quest_done",
+    "ref": "side_seed_parcel",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "fern_lamp_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A lamp is lit on the tunnel map. Go on to the Drip Pools."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "otto_delivered_lamp",
+    "on": "quest_done",
+    "ref": "side_otto_parcel",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "otto_lamp_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A new lamp is lit. Glowworm Deep is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enter_deep_music",
+    "on": "enter_region",
+    "ref": "glowworm_deep",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Light the Torch on the Crystal Bridge. Step around the Root Snappers."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "chose_read_letter",
+    "on": "enter_landmark",
+    "ref": "crystal_bridge",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "lost_letter",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "chose_read",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "den_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A gap in the seal shows the Lost Letter. The door to Bram's Den is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "chose_sealed_letter",
+    "on": "enter_landmark",
+    "ref": "brams_den",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "lost_letter",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "chose_sealed",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Lost Letter is still sealed. Give it to Bram."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "post_stamp",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_lost_letter",
+   "n": 0,
+   "text": "You delivered the Lost Letter to Bram and used the Old Postbox on Hilltop. Ma Thimble and Bram met again at sunset."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "You were knocked out before the letter arrived. Step around Dirt Beetles and Root Snappers, and eat a Tea Cake when your hearts run low."
+  },
+  "text": {
+   "goal": "Deliver the Lost Letter to Bram in Glowworm Deep and use the Old Postbox on Hilltop.",
+   "intro": [
+    "Deliver the Lost Letter to Bram in Glowworm Deep, then use the Old Postbox on Hilltop.",
+    "Start in Burrow Town. Talk to Ma Thimble at the Post Office.",
+    "Bram has waited years for a letter, and the tunnels are dark and wet."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 124,
+  "generated": 0
+ },
+ "seconds": 103.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 7599,
+   "tokensOut": 476,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 39,
+   "stop": "end_turn",
+   "tokensIn": 18161,
+   "tokensOut": 3734,
+   "cachedIn": 14879,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0937
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 11204,
+   "tokensOut": 319,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0099
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 21745,
+   "tokensOut": 890,
+   "cachedIn": 15503,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0244
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 17667,
+   "tokensOut": 519,
+   "cachedIn": 12194,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0377
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 21030,
+   "tokensOut": 1811,
+   "cachedIn": 14751,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0336
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.9,
+   "stop": "end_turn",
+   "tokensIn": 20708,
+   "tokensOut": 1675,
+   "cachedIn": 14456,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0322
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.3,
+   "stop": "end_turn",
+   "tokensIn": 22222,
+   "tokensOut": 2900,
+   "cachedIn": 15957,
+   "cacheWrite": 2960,
+   "images": 0,
+   "usd": 0.0446
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 8443,
+   "tokensOut": 840,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 19798,
+   "tokensOut": 682,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0192
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "end_turn",
+   "tokensIn": 13839,
+   "tokensOut": 1846,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14,
+   "stop": "end_turn",
+   "tokensIn": 15009,
+   "tokensOut": 2557,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.038
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.5,
+   "stop": "end_turn",
+   "tokensIn": 990,
+   "tokensOut": 236,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 18794,
+   "tokensOut": 546,
+   "cachedIn": 0,
+   "cacheWrite": 12554,
+   "images": 0,
+   "usd": 0.0493
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 19872,
+   "tokensOut": 1423,
+   "cachedIn": 0,
+   "cacheWrite": 13425,
+   "images": 0,
+   "usd": 0.0607
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.3,
+   "stop": "end_turn",
+   "tokensIn": 21532,
+   "tokensOut": 503,
+   "cachedIn": 13843,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0218
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 21083,
+   "tokensOut": 1971,
+   "cachedIn": 13994,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0353
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 30871,
+   "tokensOut": 3398,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0033,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 35828,
+   "tokensOut": 4253,
+   "cachedIn": 27073,
+   "cacheWrite": 5920,
+   "usd": 0.1314,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 212997,
+   "tokensOut": 15277,
+   "cachedIn": 120357,
+   "cacheWrite": 37819,
+   "usd": 0.369,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after model repair (7 full runs, seeds 9153/24991/48748)"
+ ],
+ "usd": 0.5037,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 2890,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 2890,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41848,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41849,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 47788,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 58157,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 58157,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 58157,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 72235,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 72235,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 73801,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 73888,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 83877,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 85080,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 85938,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 86435,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 88038,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 90676,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 91181,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 103230,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 103274,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 103274,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 103274,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

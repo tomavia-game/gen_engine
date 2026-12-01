@@ -1,0 +1,2534 @@
+{
+ "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:40:18.549Z",
+ "intake": {
+  "ok": true,
+  "summary": "Row a small boat through foggy islands to reach the last lighthouse.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "top_down_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "Should the fog hold anything that fights you?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
+      "id": "none",
+      "label": "No fighting, just sailing",
+      "hint": "Focus on finding routes, helping islanders and reaching the light."
+     },
+     {
+      "id": "hands_free",
+      "label": "Fend off fog creatures",
+      "hint": "Your boat fires warning flares automatically while you steer."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "view",
+    "text": "How should we see the foggy sea as you row?",
+    "options": [
+     {
+      "id": "top",
+      "label": "Looking down on the water",
+      "hint": "You steer freely across islands and open water from above."
+     },
+     {
+      "id": "side",
+      "label": "Sideways along the shore",
+      "hint": "You glide left and right across layered islands with jumps between rocks."
+     }
+    ],
+    "default": "top"
+   }
+  ],
+  "cost": {
+   "usd": 0.0003,
+   "tokensIn": 7597,
+   "tokensOut": 509,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "close",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Lantern Oar",
+  "view": "top",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 13,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 44.7,
+  "brief_extras": 5.1,
+  "encounters": 6.1,
+  "skeleton_fighters": 8.4,
+  "skeleton_regions": 10.9,
+  "skeleton_people": 11,
+  "skeleton_logic": 14.1,
+  "skeleton": 14.1,
+  "asset_match": 3.4,
+  "tables": 4.8,
+  "rules": 5.4,
+  "narrative": 12.6,
+  "comprehension": 1.4,
+  "text_repair": 1.5,
+  "verify_static": 3.4,
+  "verify_full": 32.5,
+  "repair_skeleton": 15.2
+ },
+ "pipelineSeconds": 120.3,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 10,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:fog_isles: region fog_isles: top_overworld, 1 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "simplify:fog_isles,sunken_grotto: region fog_isles: top_overworld, 0 optional beats dropped, soft gates opened; region sunken_grotto: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "trim: side quests cut: letter_for_ida_quest; 1 optional beats cut",
+    "open: 5 gates opened; 2 lock and puzzle beats cut"
+   ],
+   "codes": [
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "item.key_unused",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "progress.teach_order",
+    "world.check",
+    "world.count_short"
+   ],
+   "runs": [
+    "first: 3s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key from Ida at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1  | playtest.softlock Playtest (seed 1234) made no progress at region fog_isles at x 28.3, y 57.4 while working on \"relight_last_lighthouse stage 3: Light the 3 B | inject.quest_stage From the situation where it begins, stage 3 of relight_last_lighthouse (\"Light the 3 Beacon Buoys in the Fog Isles\") did not complete: time;",
+    "seed+1+counts: 2.4s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key from Ida at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1  | playtest.softlock Playtest (seed 9153) made no progress at region fog_isles at x 32.3, y 57.6 while working on \"relight_last_lighthouse stage 3: Light the 3 B | inject.quest_stage From the situation where it begins, stage 3 of relight_last_lighthouse (\"Light the 3 Beacon Buoys in the Fog Isles\") did not complete: time;",
+    "simplify:fog_isles: 2.1s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key from Ida at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1  | playtest.softlock Playtest (seed 9153) made no progress at region fog_isles at x 79.5, y 64.8 while working on \"relight_last_lighthouse stage 3: Light the 3 B | inject.quest_stage From the situation where it begins, stage 3 of relight_last_lighthouse (\"Light the 3 Beacon Buoys in the Fog Isles\") did not complete: time;",
+    "seed+2: 2.3s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key from Ida at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1  | playtest.softlock Playtest (seed 24991) made no progress at region fog_isles at x 64.3, y 64.3 while working on \"relight_last_lighthouse stage 3: Light the 3  | inject.gate_leaks The ability gate (light) door sunken_grotto_door_o1 in sunken_grotto let the player through without light.",
+    "seed+3: 2.2s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key from Ida at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1  | playtest.softlock Playtest (seed 48748) made no progress at region fog_isles at x 75.1, y 65.0 while working on \"relight_last_lighthouse stage 3: Light the 3  | inject.gate_leaks The ability gate (light) door sunken_grotto_door_o1 in sunken_grotto let the player through without light.",
+    "simplify:fog_isles,sunken_grotto: 2.1s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key from Ida at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1  | playtest.softlock Playtest (seed 48748) made no progress at region fog_isles at x 75.1, y 65.0 while working on \"relight_last_lighthouse stage 3: Light the 3  | inject.quest_stage From the situation where it begins, stage 3 of relight_last_lighthouse (\"Light the 3 Beacon Buoys in the Fog Isles\") did not complete: time;",
+    "model repair: 2.1s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1 (fog_isle | playtest.unreachable Playtest (seed 48748): from region fog_isles at x 27.1, y 53.9 the bot cannot reach the next goal of \"relight_last_lighthouse stage 4: Find  | inject.quest_stage From the situation where it begins, stage 4 of relight_last_lighthouse (\"Find the Grotto Key at the Drowned Chapel\") did not complete: canno",
+    "trim: 3.2s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1 (fog_isle | playtest.unreachable Playtest (seed 48748): from region fog_isles at x 27.1, y 53.9 the bot cannot reach the next goal of \"relight_last_lighthouse stage 4: Find  | inject.quest_stage From the situation where it begins, stage 4 of relight_last_lighthouse (\"Find the Grotto Key at the Drowned Chapel\") did not complete: canno",
+    "trim, seed 135857: 3.4s, playtests softlock, fail: world.count_short Quest relight_last_lighthouse stage 4 (\"Find the Grotto Key at the Drowned Chapel\") needs 1 × grotto_key; the built world places 1 (fog_isle | playtest.unreachable Playtest (seed 135857): from region fog_isles at x 78.8, y 59.6 the bot cannot reach the next goal of \"relight_last_lighthouse stage 4: Find | inject.gate_leaks The flag gate (lighthouse_rock_seal_4) door lighthouse_rock_door_o12 in lighthouse_rock let the player through without lighthouse_rock_seal_",
+    "open: 9.7s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open"
+   ],
+   "cut": [
+    "side quests cut: letter_for_ida_quest",
+    "1 optional beats cut",
+    "5 gates opened",
+    "2 lock and puzzle beats cut"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[2].nodes[1].choices[0].do[1]",
+   "flag.unused objects[1].flag",
+   "flag.unused objects[8].flag",
+   "item.key_unused items[2]",
+   "progress.teach_order regions[1].beats[1]",
+   "progress.teach_order regions[3].beats[1]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_fog_mother",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_manual_6",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "9/9 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: letter_for_ida_quest; 1 optional beats cut; 5 gates opened; 2 lock and puzzle beats cut",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].stages[6].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Fog Mother in Lighthouse Rock, then bring the Lamp Wick to Great Lamp.",
+     "firstStep": "Start in Saltmoor and talk to Old Bram at Bram's Dock.",
+     "where": "Bram's Dock in Saltmoor",
+     "confusing": "Old Bram's instructions mention relighting the Last Lighthouse, Ferry Oars, Beacon Buoys, and Letter for Ida, but the screens do not explain how these connect to the Fog Mother or the Lamp Wick."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.4661,
+  "tokensIn": 250257,
+  "tokensOut": 21292,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (10 full runs, seeds 9153/24991/48748/135857, ladder trim > open)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Lantern Oar",
+   "tagline": "Row through the fog, light the Beacon Buoys, and bring the Lamp Wick to the Great Lamp.",
+   "synopsis": "You are Wren, a young ferryhand from Saltmoor who has never rowed past the harbour buoy. Take the Ferry Oars, row through the fog to the Beacon Buoys, and light them to open the sea lanes. Then climb Lighthouse Rock by lantern light, defeat the Fog Mother, and relight the Last Lighthouse.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Quiet, misty and hopeful, with a lonely sense of journey and warm lights in the",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Row between misty islands, swing your oar at things in the reeds, and light Beacon Buoys to push the fog back and open the next sea lane.",
+   "fantasy": "You are a young ferryhand rowing alone into the fog to bring back the last light at sea.",
+   "twist": "The fog is the map: each Beacon Buoy you light clears the fog and opens the next lane of water.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "You earn swim from the Ferry Oars to row across the water.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "You earn light from the Storm Lantern to see inside Lighthouse Rock.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The world has 4 regions: Saltmoor, Fog Isles, Sunken Grotto and Lighthouse Rock.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You fight up close with the Oar Swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_fog_mother",
+     "text": "The Fog Mother fights in 3 phases at the Great Lamp.",
+     "check": "boss_min_phases",
+     "ref": "fog_mother",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You choose to send Ida home to Bram or ask her to guard Lighthouse Rock.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_manual_6",
+     "text": "Lighting 3 Beacon Buoys clears the fog and opens the sea lanes.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "serene",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wren",
+   "look": {
+    "tags": "small young rower, yellow oilskin coat, knit grey cap, wooden oar over shoulder, brass lantern at belt",
+    "asset": "chr_ranger_girl",
+    "hue": -30
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "oar_swing",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "oar_swing",
+    "name": "Oar Swing",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "wide wooden oar blade swinging in a pale arc, salt-worn grey planks",
+     "asset": "wpn_wooden_sword"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "boat_hook",
+    "name": "Boat Hook",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long wooden pole with a curved brass hook tip, rope-wrapped grip",
+     "asset": "wpn_lantern_on_pole"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "mud_hopper",
+    "name": "Mud Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "fat grey-brown toad, wide yellow eyes, muddy wet skin, reed bits on back",
+     "asset": "enm_bog_frog"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "reed_lurker",
+    "name": "Reed Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "pale white eel with sharp teeth, lurking in green reeds, glassy eyes",
+     "asset": "enm_jungle_snake"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drowned_sailor",
+    "name": "Drowned Sailor",
+    "archetype": "chaser",
+    "look": {
+     "tags": "soggy blue-green sailor ghost, torn striped shirt, dripping seaweed, faint glow",
+     "asset": "enm_zombie_shambler"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "coral_nest",
+    "name": "Coral Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "glowing pink coral lump, cyan tips, stuck with shells, pulsing light",
+     "asset": "enm_glow_worm"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "mud_hopper",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.7
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shell_guard",
+    "name": "Shell Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "crab knight, red-orange shell armour, big front claw shield, stone ruin dust",
+     "asset": "enm_crab_soldier"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.6
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fog_wisp",
+    "name": "Fog Wisp",
+    "archetype": "teleporter",
+    "look": {
+     "tags": "cold white mist puff, two pale blue eyes, trailing wispy tail",
+     "asset": "enm_ghost_flicker"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 4,
+    "aggression": 4,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "fog_mother",
+    "name": "Fog Mother",
+    "title": "Keeper of the Dark Lamp",
+    "look": {
+     "tags": "huge grey fog spirit shaped like a robed woman, glowing white eyes, drifting mist hair, dark lamp in chest",
+     "scale": 1.8,
+     "asset": "bos_void_eye"
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "fog_wisp"
+       }
+      ],
+      "bark": "Slip through the gaps in my rings. Wisps, hide her from the light!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": "fog_wisp"
+       },
+       {
+        "pattern": "spiral",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Smash my 3 Fog Bells to hurt me. Dodge the falling drops!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Run to the gap in my wall. Dash away when I vanish!"
+     }
+    ],
+    "intro": "I am the Fog Mother. Dash sideways when my lights fan out. Dash through the gaps in my rings!",
+    "defeat": "The fog breaks. The Great Lamp is free. Place the Lamp Wick to light it.",
+    "drops": [
+     {
+      "item": "shell_heart",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_bram",
+    "name": "Old Bram",
+    "role": "Dockmaster, mentor and quest giver",
+    "look": {
+     "tags": "elderly dockmaster, white beard, blue peacoat, brass whistle, walking stick, weathered face",
+     "asset": "npc_village_elder"
+    },
+    "bible": {
+     "personality": "Gruff but kind. Worried sick about his sister Ida. Believes the sea owes him one more good day.",
+     "voice": "Short, steady sentences. Calls the player 'ferryhand'. Says 'tide willing' when he hopes for something.",
+     "wants": "To see the Last Lighthouse lit again and to find his sister Ida, lost in the fog years ago."
+    },
+    "dialogue": "old_bram_talk",
+    "shop": [],
+    "region": "saltmoor",
+    "at": "brams_dock"
+   },
+   {
+    "id": "marla",
+    "name": "Marla",
+    "role": "Pie seller and shopkeeper",
+    "look": {
+     "tags": "round cheerful woman, red scarf, flour-dusted apron, market stall with pies, basket of sea glass",
+     "asset": "npc_innkeeper"
+    },
+    "bible": {
+     "personality": "Warm, chatty and practical. Feeds everyone. Scared of eels but hides it with jokes.",
+     "voice": "Bright and quick. Calls the player 'love'. Ends offers with a friendly tip.",
+     "wants": "Sea Glass for her window, and for the fog to lift so her pie boats can sail again."
+    },
+    "dialogue": "marla_talk",
+    "shop": [
+     {
+      "item": "fish_pie",
+      "price": 3
+     },
+     {
+      "item": "shell_heart",
+      "price": 8
+     }
+    ],
+    "region": "saltmoor",
+    "at": "marlas_pie_stall"
+   },
+   {
+    "id": "ida",
+    "name": "Ida",
+    "role": "Hermit on Fog Isles, side quest and mystery",
+    "look": {
+     "tags": "thin older woman, grey braid, patched green shawl, small bell on a cord, lantern in hand",
+     "asset": "npc_hermit"
+    },
+    "bible": {
+     "personality": "Calm, dry and watchful. Lonely but proud. Knows the Fog Mother's bells by sound.",
+     "voice": "Quiet, plain and measured. Calls the player 'little rower'. Speaks of Bram as 'my brother'.",
+     "wants": "News of her brother Bram, and a reason to leave the Drowned Chapel or to guard the lighthouse."
+    },
+    "dialogue": "ida_talk",
+    "shop": [],
+    "region": "fog_isles",
+    "at": "drowned_chapel"
+   }
+  ],
+  "items": [
+   {
+    "id": "ferry_oars",
+    "name": "Ferry Oars",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of long wooden oars, brass tips, worn handles, blue paint",
+     "asset": "itm_magic_staff"
+    },
+    "desc": "Lets you swim, so you can row across water to the Fog Isles. Ferry Oars from Old Bram.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "storm_lantern",
+    "name": "Storm Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "brass ship lantern, glass globe, warm yellow flame, ring handle",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Lets you see in the dark Lighthouse Rock. Find it in the Sunken Grotto.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "grotto_key",
+    "name": "Grotto Key",
+    "kind": "key",
+    "look": {
+     "tags": "small teal key crusted with barnacles, round bow, salt-rusted",
+     "asset": "itm_silver_key",
+     "hue": -30
+    },
+    "desc": "Opens the Sunken Grotto gate on the Fog Isles. Ida has it at the Drowned Chapel.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lamp_wick",
+    "name": "Lamp Wick",
+    "kind": "quest",
+    "look": {
+     "tags": "coil of thick white braided wick, tied with red thread",
+     "asset": "itm_rope_coil"
+    },
+    "desc": "Bring it to Great Lamp in Lighthouse Rock to relight the lighthouse.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_ida",
+    "name": "Letter for Ida",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream letter, red wax seal, salt-stained corners",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Deliver it to Ida on the Fog Isles. It is from her brother Bram.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sea_glass",
+    "name": "Sea Glass",
+    "kind": "currency",
+    "look": {
+     "tags": "small frosted green glass shard, smooth edges, glints softly",
+     "asset": "itm_green_gem"
+    },
+    "desc": "Currency. Spend it at Marla's Pie Stall in Saltmoor.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "fish_pie",
+    "name": "Fish Pie",
+    "kind": "consumable",
+    "look": {
+     "tags": "golden pastry pie, crimped edge, steam rising, tiny fish tail poking out",
+     "asset": "itm_fish_skewer"
+    },
+    "desc": "Heals you when eaten. Buy it from Marla in Saltmoor.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "shell_heart",
+    "name": "Shell Heart",
+    "kind": "upgrade",
+    "look": {
+     "tags": "pink heart-shaped spiral shell, pearly shine",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Adds one heart of max health. Buy it from Marla in Saltmoor.",
+    "ref": "shell_heart_up",
+    "n": 0
+   },
+   {
+    "id": "boat_hook",
+    "name": "Boat Hook",
+    "kind": "weapon",
+    "look": {
+     "tags": "long wooden pole, curved iron hook tip, rope grip",
+     "asset": "itm_spear"
+    },
+    "desc": "A thrusting weapon you find in the Sunken Grotto. Use it to reach past Shell Guards.",
+    "ref": "boat_hook",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "shell_heart_up",
+    "name": "Shell Heart",
+    "desc": "Adds one heart of max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "beacon_buoy_1",
+    "type": "torch",
+    "name": "Beacon Buoy",
+    "look": {
+     "tags": "floating red buoy with an unlit brass lamp on top, chained in grey water",
+     "asset": "obj_torch_wood"
+    },
+    "region": "fog_isles",
+    "at": "beacon_buoys",
+    "item": "",
+    "flag": "buoy_1_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "beacon_buoy_2",
+    "type": "torch",
+    "name": "Beacon Buoy",
+    "look": {
+     "tags": "floating red buoy with an unlit brass lamp on top, chained in grey water",
+     "asset": "obj_torch_wood"
+    },
+    "region": "fog_isles",
+    "at": "beacon_buoys",
+    "item": "",
+    "flag": "buoy_2_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "beacon_buoy_3",
+    "type": "torch",
+    "name": "Beacon Buoy",
+    "look": {
+     "tags": "floating red buoy with an unlit brass lamp on top, chained in grey water",
+     "asset": "obj_torch_wood"
+    },
+    "region": "fog_isles",
+    "at": "gull_rock",
+    "item": "",
+    "flag": "buoy_3_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sea_lane_door",
+    "type": "door",
+    "name": "Sea Lane Gate",
+    "look": {
+     "tags": "pair of weathered wooden posts with a rope barrier over dark water, fog behind",
+     "asset": "obj_door_wood"
+    },
+    "region": "fog_isles",
+    "at": "gull_rock",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grotto_gate",
+    "type": "door",
+    "name": "Grotto Gate",
+    "look": {
+     "tags": "arched stone gate with barnacles and a rusty iron lock, wet green stone",
+     "asset": "obj_door_wood"
+    },
+    "region": "fog_isles",
+    "at": "drowned_chapel",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ida_letter_pickup",
+    "type": "pickup",
+    "name": "Letter for Ida",
+    "look": {
+     "tags": "folded cream letter tied with blue string, salt-stained",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "saltmoor",
+    "at": "brams_dock",
+    "item": "letter_for_ida",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Lantern Chest",
+    "look": {
+     "tags": "small brass-bound sea chest with a glowing glass lantern inside, teal crystal light",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "sunken_grotto",
+    "at": "lantern_shrine",
+    "item": "storm_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "wick_chest",
+    "type": "chest",
+    "name": "Wick Chest",
+    "look": {
+     "tags": "dark iron chest at the tower base, braided white wick coiled inside",
+     "asset": "obj_chest_wood"
+    },
+    "region": "lighthouse_rock",
+    "at": "tower_stair",
+    "item": "lamp_wick",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "great_lamp_altar",
+    "type": "altar",
+    "name": "Great Lamp",
+    "look": {
+     "tags": "huge unlit brass lamp with a cracked glass lens on a round stone base",
+     "asset": "obj_altar_wood"
+    },
+    "region": "lighthouse_rock",
+    "at": "great_lamp",
+    "item": "lamp_wick",
+    "flag": "lamp_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fog_bell_1",
+    "type": "pylon",
+    "name": "Fog Bell",
+    "look": {
+     "tags": "green tarnished bell on an iron post, pale mist curling around it",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "lighthouse_rock",
+    "at": "great_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "saltmoor_sign",
+    "type": "sign",
+    "name": "Dock Sign",
+    "look": {
+     "tags": "weathered wooden signpost with a painted blue arrow, salt crust",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "saltmoor",
+    "at": "brams_dock",
+    "item": "",
+    "flag": "",
+    "text": "Talk to Old Bram at the dock. He has the Ferry Oars.",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "saltmoor",
+    "name": "Saltmoor",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "npc",
+      "ref": "old_bram"
+     },
+     {
+      "beat": "landmark",
+      "ref": "brams_dock"
+     },
+     {
+      "beat": "shop",
+      "ref": "marla"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "ferry_oars"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "brams_dock",
+      "name": "Bram's Dock",
+      "tags": "wooden pier with moored rowboat, hanging lanterns, coiled rope, grey planks"
+     },
+     {
+      "id": "marlas_pie_stall",
+      "name": "Marla's Pie Stall",
+      "tags": "small striped awning stall, pie trays, warm lamp, blue crates"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fog_isles"
+     }
+    ],
+    "intro": "Saltmoor: Talk to Old Bram at Bram's Dock to get the Ferry Oars."
+   },
+   {
+    "id": "fog_isles",
+    "name": "Fog Isles",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "landmark",
+      "ref": "beacon_buoys"
+     },
+     {
+      "beat": "secret",
+      "ref": "shell_heart"
+     },
+     {
+      "beat": "landmark",
+      "ref": "gull_rock"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "ida"
+     },
+     {
+      "beat": "landmark",
+      "ref": "drowned_chapel"
+     },
+     {
+      "beat": "treasure",
+      "ref": "grotto_key"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "mud_hopper",
+      "weight": 3
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "drowned_chapel",
+      "name": "Drowned Chapel",
+      "tags": "half-sunk stone chapel, broken bell tower, green moss, candle in window"
+     },
+     {
+      "id": "beacon_buoys",
+      "name": "Beacon Buoys",
+      "tags": "three red buoys with unlit iron lamps floating among reeds"
+     },
+     {
+      "id": "gull_rock",
+      "name": "Gull Rock",
+      "tags": "tall grey rock covered in white gulls, mossy top, driftwood"
+     }
+    ],
+    "connections": [
+     {
+      "to": "saltmoor"
+     },
+     {
+      "to": "sunken_grotto"
+     }
+    ],
+    "intro": "Fog Isles: Light 3 Beacon Buoys and find Ida at the Drowned Chapel."
+   },
+   {
+    "id": "sunken_grotto",
+    "name": "Sunken Grotto",
+    "biome": "crystal_cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "crystal_glow",
+    "lighting": "interior",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "boat_hook"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crystal_pool"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lantern_shrine"
+     },
+     {
+      "beat": "treasure",
+      "ref": "storm_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drowned_sailor",
+      "weight": 3
+     },
+     {
+      "enemy": "mud_hopper",
+      "weight": 1.5
+     },
+     {
+      "enemy": "coral_nest",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "crystal_pool",
+      "name": "Crystal Pool",
+      "tags": "round pool of glowing cyan water ringed by pink crystals"
+     },
+     {
+      "id": "lantern_shrine",
+      "name": "Lantern Shrine",
+      "tags": "stone altar with an old brass storm lantern, crystal arch, blue glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fog_isles"
+     },
+     {
+      "to": "lighthouse_rock"
+     }
+    ],
+    "intro": "Sunken Grotto: Drowned Sailors chase you through flooded halls."
+   },
+   {
+    "id": "lighthouse_rock",
+    "name": "Lighthouse Rock",
+    "biome": "ruins",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "tower_stair"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "lamp_wick"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_lamp"
+     },
+     {
+      "beat": "boss",
+      "ref": "fog_mother"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "shell_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "fog_wisp",
+      "weight": 2
+     },
+     {
+      "enemy": "drowned_sailor",
+      "weight": 1.5
+     }
+    ],
+    "boss": "fog_mother",
+    "landmarks": [
+     {
+      "id": "tower_stair",
+      "name": "Tower Stair",
+      "tags": "spiral stone stair inside a cracked tower, dark, damp, iron rail"
+     },
+     {
+      "id": "great_lamp",
+      "name": "Great Lamp",
+      "tags": "huge dark glass lamp with brass frame, wrapped in grey fog"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunken_grotto"
+     }
+    ],
+    "intro": "Lighthouse Rock: Shell Guards block you and the Fog Mother waits."
+   }
+  ],
+  "start": "saltmoor",
+  "quests": [
+   {
+    "id": "relight_last_lighthouse",
+    "title": "Relight the Last Lighthouse",
+    "desc": "The sea is lost in fog until the Last Lighthouse burns again.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Bram at Bram's Dock in Saltmoor",
+      "objective": {
+       "type": "talk",
+       "ref": "old_bram",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Fog Isles by rowing",
+      "objective": {
+       "type": "reach",
+       "ref": "fog_isles",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light a Beacon Buoy in the Fog Isles",
+      "objective": {
+       "type": "activate",
+       "ref": "beacon_buoy_1",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The fog thins. Find Ida at the Drowned Chapel."
+       }
+      ]
+     },
+     {
+      "text": "Find the Grotto Key at the Drowned Chapel",
+      "objective": {
+       "type": "collect",
+       "ref": "grotto_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Storm Lantern in the Sunken Grotto",
+      "objective": {
+       "type": "collect",
+       "ref": "storm_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Fog Mother at Lighthouse Rock",
+      "objective": {
+       "type": "defeat",
+       "ref": "fog_mother",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Lamp Wick to the Great Lamp in Lighthouse Rock",
+      "objective": {
+       "type": "deliver",
+       "ref": "lamp_wick",
+       "to": "great_lamp_altar",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Last Lighthouse burns. The fog lifts."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_bram_talk",
+    "starts": [
+     {
+      "node": "bram_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "relight_last_lighthouse",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "bram_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "bram_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "bram_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "bram_first",
+      "who": "old_bram",
+      "text": "Take the Ferry Oars, ferryhand. Reach the Fog Isles and light the Beacon Buoys. Then relight the Last Lighthouse. Tide willing, you come back.",
+      "emote": "neutral",
+      "next": "bram_ida",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "ferry_oars",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "bram_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "relight_last_lighthouse",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "bram_ida",
+      "who": "old_bram",
+      "text": "My sister Ida was lost in the fog years ago. If you find her, give her my Letter for Ida. It is on the dock.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "reveal",
+        "ref": "ida_letter_pickup",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "bram_repeat",
+      "who": "old_bram",
+      "text": "Row to the Fog Isles and light the Beacon Buoys. Take the Letter for Ida with you. Tide willing, the fog lifts.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bram_done",
+      "who": "old_bram",
+      "text": "The lighthouse burns again, ferryhand. Thank you. The sea paid me one more good day.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "marla_talk",
+    "starts": [
+     {
+      "node": "marla_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "marla_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "marla_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "marla_first",
+      "who": "marla",
+      "text": "Love, I sell Fish Pie and a Shell Heart. Fish Pie heals you in a pinch. Shell Heart adds one heart of health. Pay in Sea Glass. Mind the Reed Lurkers!",
+      "emote": "happy",
+      "next": "marla_shop",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "marla_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "marla_shop",
+      "who": "marla",
+      "text": "What will it be, love? Eat a pie before a tough fight.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Buy Fish Pie (heals you, 1 Sea Glass)",
+        "next": "marla_thanks",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "sea_glass",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "sea_glass",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "fish_pie",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Buy Shell Heart (more max health, 5 Sea Glass)",
+        "next": "marla_thanks",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "sea_glass",
+          "op": "ge",
+          "n": 5
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "sea_glass",
+          "n": 5,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "shell_heart",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Leave",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "marla_thanks",
+      "who": "marla",
+      "text": "Thank you, love! Reed Lurkers hide in reeds, so row wide around them.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "marla_repeat",
+      "who": "marla",
+      "text": "Fish Pie heals you. Shell Heart adds a heart. Bring Sea Glass, love. Row wide around reeds.",
+      "emote": "happy",
+      "next": "marla_shop",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ida_talk",
+    "starts": [
+     {
+      "node": "ida_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "ida_helped",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ida_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "ida_first",
+      "who": "ida",
+      "text": "Head on to the Sunken Grotto next, little rower. You need the Grotto Key to get through. Take mine. Drowned Sailors chase you, so dash away and strike from behind.",
+      "emote": "neutral",
+      "next": "ida_letter",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "grotto_key",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ida_letter",
+      "who": "ida",
+      "text": "You carry word from my brother?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give her the letter (she goes home to Bram)",
+        "next": "ida_home",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "letter_for_ida",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "letter_for_ida",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_send_ida_home",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ida_helped",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Give the letter, ask her to guard Lighthouse Rock (opens a shortcut)",
+        "next": "ida_guard",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "letter_for_ida",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "letter_for_ida",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_guard_lighthouse",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ida_helped",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not yet",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "ida_home",
+      "who": "ida",
+      "text": "I will go home to my brother. Thank you, little rower.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ida_guard",
+      "who": "ida",
+      "text": "I will guard Lighthouse Rock and open a shortcut for you. Go well, little rower.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ida_after",
+      "who": "ida",
+      "text": "Go to the Sunken Grotto with the Grotto Key. Dash away from Drowned Sailors, then hit them from behind.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "buoy_1_clears_fog",
+    "on": "flag_set",
+    "ref": "buoy_1_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Buoy 1 is lit. The fog is thinner. Light 2 more Beacon Buoys."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "buoy_3_opens_lane",
+    "on": "flag_set",
+    "ref": "buoy_3_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "sea_lane_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "All 3 Beacon Buoys are lit. The sea lane is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ida_guards_shortcut",
+    "on": "flag_set",
+    "ref": "chose_guard_lighthouse",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "grotto_gate",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Ida will guard Lighthouse Rock. The Grotto gate is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "fog_mother_enrage_phase",
+    "on": "boss_phase",
+    "ref": "fog_mother",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Fog Mother is enraged. Dash through her attacks."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "fog_mother_defeated",
+    "on": "boss_defeated",
+    "ref": "fog_mother",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Fog Mother is beaten. Take the Lamp Wick to the Great Lamp."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "sea_glass",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_last_lighthouse",
+   "n": 0,
+   "text": "You defeated the Fog Mother in Lighthouse Rock and placed the Lamp Wick at Great Lamp. The fog lifts and the boats come home."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Fog Mother drove you back to Saltmoor. Dash out of her wide fan attacks, then strike when she stops to gather fog."
+  },
+  "text": {
+   "goal": "Defeat the Fog Mother in Lighthouse Rock, then bring the Lamp Wick to Great Lamp.",
+   "intro": [
+    "The Last Lighthouse has gone dark. Defeat the Fog Mother in Lighthouse Rock, then bring the Lamp Wick to Great Lamp.",
+    "Start in Saltmoor. Talk to Old Bram at Bram's Dock.",
+    "Without the light, the boats cannot find their way home."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 126,
+  "generated": 0
+ },
+ "seconds": 123.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 7597,
+   "tokensOut": 509,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 44.7,
+   "stop": "end_turn",
+   "tokensIn": 18516,
+   "tokensOut": 4391,
+   "cachedIn": 14879,
+   "cacheWrite": 3224,
+   "images": 0,
+   "usd": 0.1086
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 18308,
+   "tokensOut": 507,
+   "cachedIn": 12194,
+   "cacheWrite": 3224,
+   "images": 0,
+   "usd": 0.0403
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 11628,
+   "tokensOut": 937,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0169
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 22438,
+   "tokensOut": 1402,
+   "cachedIn": 15503,
+   "cacheWrite": 3224,
+   "images": 0,
+   "usd": 0.0311
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 21723,
+   "tokensOut": 1917,
+   "cachedIn": 14751,
+   "cacheWrite": 3224,
+   "images": 0,
+   "usd": 0.0362
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 21401,
+   "tokensOut": 1430,
+   "cachedIn": 14456,
+   "cacheWrite": 3224,
+   "images": 0,
+   "usd": 0.0312
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 22915,
+   "tokensOut": 2394,
+   "cachedIn": 15957,
+   "cacheWrite": 3224,
+   "images": 0,
+   "usd": 0.0411
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.4,
+   "stop": "end_turn",
+   "tokensIn": 10074,
+   "tokensOut": 971,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 14297,
+   "tokensOut": 1047,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 20143,
+   "tokensOut": 860,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0217
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 15243,
+   "tokensOut": 2344,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0363
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 920,
+   "tokensOut": 191,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.5,
+   "stop": "end_turn",
+   "tokensIn": 9300,
+   "tokensOut": 61,
+   "cachedIn": 7955,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0041
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 21196,
+   "tokensOut": 880,
+   "cachedIn": 0,
+   "cacheWrite": 13994,
+   "images": 0,
+   "usd": 0.0582
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 22155,
+   "tokensOut": 1960,
+   "cachedIn": 13843,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0376
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 32888,
+   "tokensOut": 2718,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0031,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36824,
+   "tokensOut": 4898,
+   "cachedIn": 27073,
+   "cacheWrite": 6448,
+   "usd": 0.1489,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 188142,
+   "tokensOut": 14185,
+   "cachedIn": 114318,
+   "cacheWrite": 26890,
+   "usd": 0.3144,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (10 full runs, seeds 9153/24991/48748/135857, ladder trim > open)"
+ ],
+ "usd": 0.4664,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 2914,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 2914,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 47583,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 47584,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 52690,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 61704,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 61704,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 61704,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 74380,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 74380,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 77290,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 79036,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 82049,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 84470,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 86615,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 88951,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 91126,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 93197,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 106822,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 113452,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 123175,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 123223,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 123223,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 123223,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

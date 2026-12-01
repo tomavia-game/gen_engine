@@ -1,0 +1,1479 @@
+{
+ "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T11:58:28.908Z",
+ "intake": {
+  "ok": true,
+  "summary": "A tough precision platformer where a paper bird flees a burning library, with tight jumps and instant retries.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "Should the burning library feel urgent and fierce, or eerie and smoky?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Fierce and urgent",
+      "hint": "Roaring flames, pounding music and fast-rising fire."
+     },
+     {
+      "id": "mysterious",
+      "label": "Smoky and eerie",
+      "hint": "Thick haze, dim glowing embers and quiet, hidden corners."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A soft, sad mood with a gentle, hopeful ending."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "progression",
+    "text": "How should the paper bird grow stronger as it escapes?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "Find new flight moves",
+      "hint": "Pick up wings, gusts or glides that open new paths."
+     },
+     {
+      "id": "collection",
+      "label": "Collect loose pages",
+      "hint": "Hidden pages unlock the way forward through the library."
+     },
+     {
+      "id": "story",
+      "label": "Help rescued books",
+      "hint": "Freeing trapped books and choosing whom to save opens paths."
+     }
+    ],
+    "default": "abilities"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "light"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7595,
+   "tokensOut": 633,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "precision_platformer",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "precision_platformer",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "tough"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Folio Takes Flight",
+  "view": "side",
+  "regions": 2,
+  "enemies": 4,
+  "bosses": 1,
+  "npcs": 1,
+  "quests": 1,
+  "dialogueNodes": 3,
+  "rules": 0,
+  "checklist": "6/8"
+ },
+ "timings": {
+  "brief": 32.8,
+  "brief_extras": 5.8,
+  "skeleton_fighters": 5.8,
+  "encounters": 5.9,
+  "skeleton_people": 8.7,
+  "skeleton_regions": 10.2,
+  "skeleton_logic": 12.7,
+  "skeleton": 12.7,
+  "asset_match": 2.8,
+  "tables": 3.6,
+  "rules": 4.2,
+  "narrative": 7.7,
+  "comprehension": 2.9,
+  "verify_static": 0,
+  "verify_full": 78.8,
+  "repair_skeleton": 14.4
+ },
+ "pipelineSeconds": 145.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 17,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "static: weapon no_attack: melee_swing",
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "bosses:the_blaze: boss the_blaze: toughness 2, attacks one tier softer, 3 phases",
+    "simplify:reading_room: region reading_room: side_linear, 0 optional beats dropped, soft gates opened",
+    "bosses:the_blaze: boss the_blaze: toughness 1, attacks one tier softer, 3 phases",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: find_quills; 2 optional beats cut",
+    "open: 2 gates opened",
+    "layouts: region ash_chimney: side_vertical -> side_linear",
+    "softer: boss the_blaze: toughness 1, attacks one tier softer, 3 phases",
+    "bare:reading_room: region reading_room: 3 beats cut",
+    "spine: spine only: reading_room -> bell_roof; regions cut: map_hall, ash_chimney; main quest talk -> defeat"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "boss.too_tough",
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "inject.boss_phase",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.lost",
+    "playtest.timeout",
+    "playtest.unreachable",
+    "progress.teach_order",
+    "text.quest_giver_vague",
+    "world.check"
+   ],
+   "runs": [
+    "first: 5.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region reading_room at x 193.2, y 24.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the G | inject.boss_phase Started at phase 1, the fight with the_blaze was not won within 120s (time; boss at 85% health, phase 1) even with the player invulnerable. | inject.boss_phase Started at phase 2, the fight with the_blaze was not won within 120s (time; boss at 55% health, phase 2) even with the player invulnerable.",
+    "seed+1+counts+bosses:the_blaze: 3.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region reading_room at x 205.7, y 26.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the G | inject.boss_phase Started at phase 1, the fight with the_blaze was not won within 120s (time; boss at 0% health, phase 3) even with the player invulnerable. | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "simplify:reading_room+bosses:the_blaze: 4.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region map_hall at x 45.2, y 27.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the Great  | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "seed+2: 3.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region reading_room at x 173.0, y 28.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the  | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "seed+3: 4.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region reading_room at x 235.2, y 24.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the  | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "model repair: 4.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region reading_room at x 235.2, y 24.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the  | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read",
+    "trim: 4.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region reading_room at x 235.2, y 24.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the  | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read",
+    "trim, seed 135857: 5.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region reading_room at x 239.5, y 24.0 the bot cannot reach the next goal of \"escape_library stage 3: Reach the | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read | inject.quest_stage From the situation where it begins, stage 3 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "open: 4.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region reading_room at x 235.2, y 24.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the  | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read",
+    "open, seed 135857: 5.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region reading_room at x 239.5, y 24.0 the bot cannot reach the next goal of \"escape_library stage 3: Reach the | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read | inject.quest_stage From the situation where it begins, stage 3 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "layouts: 3.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region reading_room at x 235.2, y 24.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the  | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read",
+    "layouts, seed 135857: 4.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region reading_room at x 239.5, y 24.0 the bot cannot reach the next goal of \"escape_library stage 3: Reach the | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read | inject.quest_stage From the situation where it begins, stage 3 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "softer: 3.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region reading_room at x 235.2, y 24.0 the bot cannot reach the next goal of \"escape_library stage 2: Reach the  | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read",
+    "softer, seed 135857: 4.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region reading_room at x 239.5, y 24.0 the bot cannot reach the next goal of \"escape_library stage 3: Reach the | inject.quest_stage From the situation where it begins, stage 2 of escape_library (\"Reach the Map Hall\") did not complete: time; the player ended at region read | inject.quest_stage From the situation where it begins, stage 3 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "bare: 3.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region bell_roof at x 48.2, y 23.0 the bot cannot reach the next goal of \"escape_library stage 6: Defeat The Bla | inject.quest_stage From the situation where it begins, stage 3 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended | inject.quest_stage From the situation where it begins, stage 6 of escape_library (\"Defeat The Blaze on the Bell Roof\") did not complete: time; the player ended",
+    "bare, seed 135857: 8.9s, playtests timeout, fail: playtest.timeout Playtest (seed 135857) ran out of time after 1080s of play, at region map_hall at x 59.1, y 30.0, while working on: escape_library stage 3:  | inject.quest_stage From the situation where it begins, stage 3 of escape_library (\"Reach the Great Globe in Map Hall\") did not complete: time; the player ended",
+    "spine: 5s, playtests lost/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: find_quills",
+    "2 optional beats cut",
+    "2 gates opened",
+    "region ash_chimney: side_vertical -> side_linear",
+    "boss the_blaze: toughness 1, attacks one tier softer, 3 phases",
+    "region reading_room: 3 beats cut",
+    "spine only: reading_room -> bell_roof; regions cut: map_hall, ash_chimney; main quest talk -> defeat"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[1]",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "item.unobtainable items[1]",
+   "item.unobtainable items[2]",
+   "checklist.fail brief.checklist[3]",
+   "checklist.fail brief.checklist[4]",
+   "text.quest_giver_vague dialogues[0]",
+   "playtest.lost regions[1].beats[4]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_has_ability_glide",
+    "pass": true,
+    "note": "glide is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": false,
+    "note": "2 regions (need 4)"
+   },
+   {
+    "id": "c_uses_layout_side_vertical",
+    "pass": false,
+    "note": "0 side_vertical regions (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_the_blaze",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_manual_6",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "5/5 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: find_quills; 2 optional beats cut; 2 gates opened; region ash_chimney: side_vertical -> side_linear; boss the_blaze: toughness 1, attacks one tier softer, 3 phases; region reading_room: 3 beats cut; spine only: reading_room -> bell_roof; regions cut: map_hall, ash_chimney; main quest talk -> defeat",
+  "text: 14 removed names (Map Hall, Great Globe, Ribbon Rail, Ash Chimney, Soot Ledge, Wing Nest) rewritten out of 4 lines",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Blaze in Bell Roof, then reach the Open Sky in Bell Roof",
+     "firstStep": "Find the Glide Fold in the chest in the Reading Room",
+     "where": "Reading Room",
+     "confusing": "The quest log's step 2 sends you to the Great Globe in Map Hall, but the title goal only names Bell Roof and The Blaze, and it is unclear how Map Hall fits in."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3521,
+  "tokensIn": 229723,
+  "tokensOut": 16208,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Folio Takes Flight",
+   "tagline": "Fly a paper bird through a burning library and dodge the flames to escape through the roof.",
+   "synopsis": "You are Folio, a tiny paper bird folded from a library map. Wall jump and dash through burning rooms, catch hot air from vents to climb higher, and win the Glide Fold and the Second Wing. Then outfly The Blaze on Bell Roof and reach the Open Sky.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Fierce and urgent, with roaring fire, pounding drums and a fragile, papery",
+   "minutes": 12,
+   "difficulty": "tough"
+  },
+  "brief": {
+   "loop": "Dash and wall jump through short fiery rooms, reach the next checkpoint, then learn a new flight move.",
+   "fantasy": "You are a tiny folded paper bird, quick and brave, outflying a fire that wants to eat you.",
+   "twist": "The fire is also your lift: hot air vents throw you upward, so heat is both danger and ladder.",
+   "checklist": [
+    {
+     "id": "c_has_ability_dash",
+     "text": "Folio starts with wall jump and dash.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_glide",
+     "text": "Folio earns glide from the Glide Fold to ride hot air vents.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Folio earns double jump from the Second Wing before the Bell Roof.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has four regions in play order.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "The Ash Chimney is a vertical climb.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_blaze",
+     "text": "The Blaze on the Bell Roof has three phases dodged by movement only.",
+     "check": "boss_min_phases",
+     "ref": "the_blaze",
+     "n": 3
+    },
+    {
+     "id": "c_manual_6",
+     "text": "Hot air vents beside flame jets launch you upward as a ladder of heat.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "tense",
+    "explore": "adventurous",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Folio",
+   "look": {
+    "tags": "small origami bird, cream map paper with faded ink lines, red scorch on one wingtip, bright amber eye",
+    "asset": "chr_robot_scout",
+    "hue": -20
+   },
+   "hp": 1,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump",
+    "dash"
+   ],
+   "primary": "no_attack",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_attack",
+    "name": "No Attack",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "No Attack",
+     "asset": "wpn_battle_axe"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "cinder_page",
+    "name": "Cinder Page",
+    "archetype": "flyer",
+    "look": {
+     "tags": "burning paper page, curled charred edges, orange flame rim, drifting sheet with glowing ink lines",
+     "asset": "enm_flame_skull"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lamp_turret",
+    "name": "Lamp Turret",
+    "archetype": "turret",
+    "look": {
+     "tags": "cracked brass oil lamp on a bracket, glowing orange glass, small ember sparks, soot stains",
+     "asset": "enm_cinder_turret"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "spark_swarm",
+    "name": "Spark Swarm",
+    "archetype": "swarm",
+    "look": {
+     "tags": "cloud of tiny bright yellow sparks, glowing specks, trailing orange smoke wisps",
+     "asset": "enm_ember_bat"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "coal_chute",
+    "name": "Coal Chute",
+    "archetype": "lobber",
+    "look": {
+     "tags": "rusty iron roof gutter spout, glowing red coals, black soot, dented copper rim",
+     "asset": "enm_cannon_turret"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_blaze",
+    "name": "The Blaze",
+    "title": "Hunger of the Stacks",
+    "look": {
+     "tags": "towering wall of living flame, orange and white core, burning book pages swirling, glowing yellow eyes",
+     "scale": 2,
+     "asset": "bos_dragon"
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my rush. When I glow and lean back, dash through me."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "My beam sweeps low. Double jump over it, then slip through the gap in my wall."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Embers fall on marked spots. Move off the marks and dash to the Open Sky!"
+     }
+    ],
+    "intro": "I am the Blaze, Hunger of the Stacks. Flame lines rise from the floor after a warning glow. Jump them!",
+    "defeat": "The Blaze fades to smoke. The Open Sky is clear, so fly out, Folio!",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_index",
+    "name": "Old Index",
+    "role": "mentor",
+    "look": {
+     "tags": "tall wooden card catalog, many small brass-handled drawers, scorched corners, two tiny lantern eyes",
+     "asset": "npc_librarian"
+    },
+    "bible": {
+     "personality": "Calm, dry and stubborn. He cannot leave his spot, so he sends others to safety. Cares about the books more than himself.",
+     "voice": "Slow, creaky, short sentences. Says 'little folio' to the player. Gives one clear instruction at a time.",
+     "wants": "Folio to escape through the Bell Roof so one page survives the fire."
+    },
+    "dialogue": "old_index_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": "index_desk"
+   }
+  ],
+  "items": [
+   {
+    "id": "glide_fold",
+    "name": "Glide Fold",
+    "kind": "ability",
+    "look": {
+     "tags": "glowing cream paper wing fold with blue crease lines",
+     "asset": "itm_winged_boots"
+    },
+    "desc": "Lets you glide.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "second_wing",
+    "name": "Second Wing",
+    "kind": "ability",
+    "look": {
+     "tags": "extra folded paper wing, pale gold edges, faint shimmer",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Lets you double jump. Needed to reach Bell Roof.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "swift_crease",
+    "name": "Swift Crease",
+    "kind": "upgrade",
+    "look": {
+     "tags": "sharp folded paper arrow, teal ink streak, small sparkle",
+     "asset": "itm_stat_scroll"
+    },
+    "desc": "Shortens your dash cooldown so you can dash again sooner.",
+    "ref": "swift_crease_up",
+    "n": 0
+   },
+   {
+    "id": "lost_quill",
+    "name": "Lost Quill",
+    "kind": "collectible",
+    "look": {
+     "tags": "white feather quill with ink-dipped tip, faint glow",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "Hidden in secret spots. Find all 4 for a bonus line at the end.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ink_drop",
+    "name": "Ink Drop",
+    "kind": "heal",
+    "look": {
+     "tags": "round drop of dark blue ink, glossy highlight",
+     "asset": "itm_bandage_roll"
+    },
+    "desc": "Restores one heart when you collect it.",
+    "ref": "",
+    "n": 100
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "swift_crease_up",
+    "name": "Swift Crease",
+    "desc": "Your dash recharges faster.",
+    "stat": "dash_cooldown",
+    "amount": 20,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "index_sign",
+    "type": "sign",
+    "name": "Index Desk Sign",
+    "look": {
+     "tags": "wooden card catalog label, brass frame, scorched edges",
+     "asset": "obj_sign_wood"
+    },
+    "region": "reading_room",
+    "at": "index_desk",
+    "item": "",
+    "flag": "",
+    "text": "Wall jump up walls and dash across gaps. Reach the Burning Shelf and open the chest.",
+    "hidden": false
+   },
+   {
+    "id": "glide_chest",
+    "type": "chest",
+    "name": "Glide Chest",
+    "look": {
+     "tags": "small oak book chest, brass clasp, charred corners, faint gold glow",
+     "asset": "obj_chest_wood"
+    },
+    "region": "reading_room",
+    "at": "burning_shelf",
+    "item": "glide_fold",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roof_checkpoint",
+    "type": "checkpoint",
+    "name": "Bell Checkpoint",
+    "look": {
+     "tags": "small bronze bell on a stone ledge, calm blue glow",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "bell_roof",
+    "at": "bell_tower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "reading_room",
+    "name": "Reading Room",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_index"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "glide_fold"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cinder_page",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "index_desk",
+      "name": "Index Desk",
+      "tags": "wooden card catalog desk with small drawers, brass handles, scorched edges"
+     },
+     {
+      "id": "burning_shelf",
+      "name": "Burning Shelf",
+      "tags": "tall oak bookshelf wrapped in orange flames, falling charred books"
+     }
+    ],
+    "connections": [
+     {
+      "to": "bell_roof"
+     }
+    ],
+    "intro": "Reading Room: Cinder Pages drift over the burning desks."
+   },
+   {
+    "id": "bell_roof",
+    "name": "Bell Roof",
+    "biome": "castle",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "frost_moon",
+    "lighting": "dusk",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_tower"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "the_blaze"
+     },
+     {
+      "beat": "landmark",
+      "ref": "open_sky"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "coal_chute",
+      "weight": 3
+     },
+     {
+      "enemy": "cinder_page",
+      "weight": 1
+     },
+     {
+      "enemy": "spark_swarm",
+      "weight": 1
+     }
+    ],
+    "boss": "the_blaze",
+    "landmarks": [
+     {
+      "id": "bell_tower",
+      "name": "Bell Tower",
+      "tags": "stone belfry with a huge bronze bell, slate roof tiles, orange glow behind"
+     },
+     {
+      "id": "open_sky",
+      "name": "Open Sky",
+      "tags": "wide dusk sky with drifting clouds above the roof edge, first stars"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reading_room"
+     }
+    ],
+    "intro": "Bell Roof: The Blaze rises here. Coal Chutes lob hot coals."
+   }
+  ],
+  "start": "reading_room",
+  "quests": [
+   {
+    "id": "escape_library",
+    "title": "Defeat The Blaze",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Index",
+      "objective": {
+       "type": "talk",
+       "ref": "old_index",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat The Blaze",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_blaze",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_index_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_index",
+      "text": "Defeat the Blaze in Bell Roof. Find the Glide Fold in the chest here first; it lets you glide. I cannot leave, so you must.",
+      "emote": "neutral",
+      "next": "second",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "second",
+      "who": "old_index",
+      "text": "Wall jump up the Burning Shelf and dash over gaps. The Bell Roof is your way out. Save one page for me.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "old_index",
+      "text": "You have the Glide Fold, little folio. Glide over the hot air vents to rise.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "escape_library",
+   "n": 0,
+   "text": "You defeated The Blaze and reached the Open Sky in Bell Roof. The library fire is behind you, little folio."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The flames caught Folio. Ride the hot air vents to climb, and dodge The Blaze's charge by dashing through it."
+  },
+  "text": {
+   "goal": "Defeat The Blaze in Bell Roof, then reach the Open Sky in Bell Roof.",
+   "intro": [
+    "The library is burning. Reach the Open Sky in Bell Roof to escape.",
+    "Start in Reading Room. Find the Glide Fold in the chest there.",
+    "Old Index says the way out is up. The fire is closing in."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 61,
+  "generated": 0
+ },
+ "seconds": 149.4,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 7595,
+   "tokensOut": 633,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 32.8,
+   "stop": "end_turn",
+   "tokensIn": 19116,
+   "tokensOut": 3000,
+   "cachedIn": 15052,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0829
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 18247,
+   "tokensOut": 490,
+   "cachedIn": 12313,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0397
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 22119,
+   "tokensOut": 771,
+   "cachedIn": 15648,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0241
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 10743,
+   "tokensOut": 870,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0145
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 21059,
+   "tokensOut": 1003,
+   "cachedIn": 14578,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0263
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.2,
+   "stop": "end_turn",
+   "tokensIn": 21385,
+   "tokensOut": 1773,
+   "cachedIn": 14877,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0341
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.7,
+   "stop": "end_turn",
+   "tokensIn": 22605,
+   "tokensOut": 2033,
+   "cachedIn": 16111,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0368
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.8,
+   "stop": "end_turn",
+   "tokensIn": 7463,
+   "tokensOut": 709,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 12916,
+   "tokensOut": 726,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 19014,
+   "tokensOut": 688,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0175
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 13917,
+   "tokensOut": 1079,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.021
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 848,
+   "tokensOut": 483,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 19599,
+   "tokensOut": 762,
+   "cachedIn": 14113,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.02
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 20692,
+   "tokensOut": 1821,
+   "cachedIn": 13966,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0331
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 28822,
+   "tokensOut": 2551,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0026,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37363,
+   "tokensOut": 3490,
+   "cachedIn": 27365,
+   "cacheWrite": 7336,
+   "usd": 0.1226,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 171133,
+   "tokensOut": 10800,
+   "cachedIn": 121268,
+   "cacheWrite": 14672,
+   "usd": 0.2274,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 0.3525,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3854,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3855,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 36670,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 36671,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 42464,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 49338,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 49338,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 49338,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 57104,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 57104,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 60031,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 60056,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 65822,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts, bosses)"
+  },
+  {
+   "t": 68887,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, bosses)"
+  },
+  {
+   "t": 73828,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 77172,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 81602,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 95990,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 105681,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 115017,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 123386,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 131778,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 144384,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 149385,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 149410,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 149410,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 149410,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

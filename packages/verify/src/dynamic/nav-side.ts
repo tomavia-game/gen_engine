@@ -53,9 +53,13 @@ interface Macro {
   ladder: number;
   /** Ride a platform: hop toward the live platform. */
   plat: string;
+  /** Swim up this water column (stroke with jump) to the landing; -1 when not swimming. */
+  swim: number;
+  /** Ground-pound through a weak floor at this column on the way down; -1 when not. */
+  pound: number;
 }
 
-const BASE: Macro = { takeoff: NaN, jump: true, hold: 40, steer: "toward", dir: 0, delay: 0, dashAt: -1, doubleAt: -1, wall: false, drop: false, wait: 0, ladder: -1, plat: "" };
+const BASE: Macro = { takeoff: NaN, jump: true, hold: 40, steer: "toward", dir: 0, delay: 0, dashAt: -1, doubleAt: -1, wall: false, drop: false, wait: 0, ladder: -1, plat: "", swim: -1, pound: -1 };
 const HW = SIDE.bodyW / 2;
 
 export class SideNav {
@@ -72,6 +76,7 @@ export class SideNav {
   clearFirst = 0;
   private deferT = 0;
   private wallCol = new Map<string, number>();
+  private swimCol = new Map<string, number>();
   private ladderCol = new Map<string, number>();
   private ladders: { c: number; top: number; bottom: number }[] = [];
   private shaft = new Uint8Array(0);
@@ -92,8 +97,13 @@ export class SideNav {
 
   private envKey = "";
   private envCache!: ReturnType<typeof sideEnvelope>;
+  /** Abilities assumed held while asking what route an ability would open (see `blockers`). */
+  private extra: string[] = [];
+  private has(a: string): boolean {
+    return this.bot.hasAbility(a) || this.extra.includes(a);
+  }
   private get env() {
-    const ab = this.bot.state.player.abilities;
+    const ab = [...this.bot.state.player.abilities, ...this.extra];
     const k = ab.join(",");
     if (k !== this.envKey) {
       this.envKey = k;
@@ -129,11 +139,12 @@ export class SideNav {
     }
     const w = a.w;
     const h = a.h;
-    const swim = bot.hasAbility("swim");
+    const swim = this.has("swim");
+    const pound = this.has("ground_pound");
     const support = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) {
       const t = g.t[i]!;
-      if (t === Tile.Solid || t === Tile.Breakable) support[i] = 1;
+      if (t === Tile.Solid || (t === Tile.Breakable && !(pound && this.floorBreak(i % w, Math.floor(i / w))))) support[i] = 1;
       else if (t === Tile.OneWay) support[i] = 2;
       else if (t === Tile.Ladder && (i < w || g.t[i - w] !== Tile.Ladder)) support[i] = 2;
     }
@@ -156,10 +167,12 @@ export class SideNav {
     }
     // A breakable wall is a way through for a player who can hit it (the navigator swings at it).
     const smash = bot.canFight();
+    // A breakable floor (open below) gives way only to a ground pound; a sideways swing does not reach it.
     const free = (x: number, y: number) => {
       if (y < 0) return true;
       const t = g.at(x, y);
-      return t !== Tile.Solid && (t !== Tile.Breakable || smash) && t !== Tile.Hazard && (t !== Tile.Water || swim);
+      if (t === Tile.Breakable) return this.floorBreak(x, y) ? pound : smash;
+      return t !== Tile.Solid && t !== Tile.Hazard && (t !== Tile.Water || swim);
     };
     this.segs = [];
     this.byRow.clear();
@@ -203,6 +216,7 @@ export class SideNav {
       }
     }
     this.wallCol.clear();
+    this.swimCol.clear();
     this.ladderCol.clear();
     this.ladders = [];
     for (let x = 0; x < w; x++) {
@@ -268,9 +282,50 @@ export class SideNav {
     return -1;
   }
 
+  /**
+   * A column to swim up from A to the higher B: open from A's floor to above
+   * B, with water reaching B's height (strokes lift the swimmer to the surface,
+   * from where B is a step). -1 when none or the player cannot swim.
+   */
+  private swimColumn(A: Seg, B: Seg): number {
+    if (!this.has("swim")) return -1;
+    const x0 = Math.max(0, A.x0, B.x0 - 3);
+    const x1 = Math.min(this.grid.w - 1, A.x1, B.x1 + 3);
+    let best = -1;
+    for (let c = x0; c <= x1; c++) {
+      let ok = true;
+      let wTop = Infinity;
+      for (let y = B.y - 2; y <= A.y - 1 && ok; y++) {
+        const t = this.grid.at(c, y);
+        if (t === Tile.Solid || t === Tile.Breakable || t === Tile.Hazard) ok = false;
+        else if (t === Tile.Water) wTop = Math.min(wTop, y);
+      }
+      if (!ok || wTop > B.y + 1) continue;
+      const mid = (B.x0 + B.x1 + 1) / 2;
+      if (best < 0 || Math.abs(c + 0.5 - mid) < Math.abs(best + 0.5 - mid)) best = c;
+    }
+    return best;
+  }
+
+  /** A breakable tile with open space under it: a weak floor to pound through. */
+  private floorBreak(x: number, y: number): boolean {
+    if (this.grid.at(x, y) !== Tile.Breakable) return false;
+    const below = this.grid.at(x, y + 1);
+    return below !== Tile.Solid && below !== Tile.Breakable && below !== Tile.OneWay;
+  }
+
+  /** A weak-floor column between A and the lower B to pound through, or -1. */
+  private poundCol(A: Seg, B: Seg): number {
+    if (!this.has("ground_pound") || B.y <= A.y) return -1;
+    const x0 = Math.max(0, Math.max(A.x0, B.x0) - 4);
+    const x1 = Math.min(this.grid.w - 1, Math.min(A.x1, B.x1) + 4);
+    for (let c = x0; c <= x1; c++) for (let y = A.y - 1; y < B.y; y++) if (this.floorBreak(c, y)) return c;
+    return -1;
+  }
+
   private solidCell(x: number, y: number): boolean {
     const t = this.grid.at(x, y);
-    return t === Tile.Solid || t === Tile.Breakable;
+    return t === Tile.Solid || (t === Tile.Breakable && !(this.has("ground_pound") && this.floorBreak(x, y)));
   }
 
   /**
@@ -340,7 +395,7 @@ export class SideNav {
     const env = this.env;
     if (!this.isPlat(id)) {
       const A = this.segs[id]!;
-      const wall = this.bot.hasAbility("wall_jump");
+      const wall = this.has("wall_jump");
       for (let y = A.y - (wall ? 40 : 14); y <= A.y + 16; y++) {
         for (const B of this.byRow.get(y) ?? []) {
           if (B.id === A.id) continue;
@@ -348,7 +403,15 @@ export class SideNav {
           const rise = A.y - B.y;
           if (gap > 16) continue;
           if (!this.canHop(rise, gap)) {
-            // Too high for a jump: a wall or a narrow shaft to wall-jump up.
+            // Too high for a jump: a water column to swim up, a wall or a narrow shaft to wall-jump up.
+            if (rise > 0 && gap <= 4) {
+              const sc = this.swimColumn(A, B);
+              if (sc >= 0) {
+                this.swimCol.set(`${A.id}>${B.id}`, sc);
+                add(B.id, 5 + rise * 1.5 + gap);
+                continue;
+              }
+            }
             if (!wall || rise <= 0 || gap > 4) continue;
             const c = this.wallColumn(A, B);
             if (c < 0) continue;
@@ -448,8 +511,46 @@ export class SideNav {
     }, 20_000);
   }
 
-  /** Gates of closed doors standing in the way, found by planning as if every door were open. */
+  /**
+   * What stands in the way when no route exists: gates of closed doors (found
+   * by planning as if every door were open), else an ability the player does
+   * not hold yet but the game can grant (found by planning with it), such as
+   * swimming under a wall or wall-jumping up a shaft. A player who sees the
+   * ability's chest nearby fetches it first; so does the bot.
+   */
   private blockers(from: number, tx: number, ty: number, r: number, exit: boolean): GateRef[] {
+    const doors = this.doorBlockers(from, tx, ty, r, exit);
+    return doors.length ? doors : this.abilityBlockers(from, tx, ty, r, exit);
+  }
+
+  private abilityBlockers(from: number, tx: number, ty: number, r: number, exit: boolean): GateRef[] {
+    const bot = this.bot;
+    const old = this.node(from);
+    if ("path" in old) return [];
+    const grantable = [...new Set([
+      ...bot.spec.items.filter((i) => i.kind === "ability" && i.ref).map((i) => i.ref),
+      ...bot.brain.model.abilitySources.keys(),
+    ])].filter((a) => !bot.hasAbility(a)).sort();
+    if (!grantable.length) return [];
+    const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
+    let found = "";
+    for (const a of grantable) {
+      this.extra = [a];
+      this.edgeCache.clear();
+      this.build();
+      const start = this.segAt[old.y * this.grid.w + old.x0] ?? -1;
+      if (start >= 0 && this.plan(start, tx, ty, r, exit)) {
+        found = a;
+        break;
+      }
+    }
+    this.extra = [];
+    Object.assign(this, saved);
+    this.edgeCache.clear();
+    return found ? [{ kind: "ability", ref: found, n: 1 }] : [];
+  }
+
+  private doorBlockers(from: number, tx: number, ty: number, r: number, exit: boolean): GateRef[] {
     const bot = this.bot;
     const doors = [...bot.doorCells().entries()].filter(([c, d]) => d.gate && !bot.canPassGate(d.gate) && this.grid.t[c] === Tile.Solid);
     if (!doors.length) return [];
@@ -734,6 +835,21 @@ export class SideNav {
       add({ ladder: lcol, takeoff: lcol + 0.5, jump: false });
       add({ ladder: lcol, takeoff: lcol + 0.5, jump: false, wait: 20 });
     }
+    const pc = this.poundCol(A, B);
+    if (pc >= 0) {
+      const tk = Math.max(A.x0 + 0.4, Math.min(A.x1 + 0.6, pc + 0.5));
+      add({ pound: pc, takeoff: tk });
+      add({ pound: pc, takeoff: tk, hold: 12 });
+      add({ pound: pc });
+    }
+    const sc = this.swimCol.get(`${A.id}>${to}`);
+    if (sc !== undefined) {
+      const tk = Math.max(A.x0 + 0.4, Math.min(A.x1 + 0.6, sc + 0.5));
+      add({ swim: sc, takeoff: tk });
+      add({ swim: sc, takeoff: tk, hold: 20 });
+      add({ swim: sc, takeoff: tk, wait: 30 });
+      return out;
+    }
     const wc = this.wallCol.get(`${A.id}>${to}`);
     if (wc !== undefined) {
       const tk = Math.max(A.x0 + 0.4, Math.min(A.x1 + 0.6, wc + 0.5));
@@ -915,6 +1031,24 @@ export class SideNav {
           input.buttons |= Button.Dash;
           input.moveX = Math.sign(steerX - me.x) || m.dir;
         }
+        if (m.pound >= 0 && airT >= 8) {
+          // Over the weak floor (or once falling): hold down and strike to slam through it.
+          const over = Math.abs(me.x - (m.pound + 0.5)) < 1.2;
+          if (over || me.vy > 0) {
+            input.moveY = 1;
+            if (airT % 4 === 0) input.buttons |= Button.Attack;
+          }
+          if (!over) input.moveX = Math.sign(m.pound + 0.5 - me.x);
+        }
+        if (m.swim >= 0) {
+          // Stroke whenever the body is in water (release between strokes); steer up the column, then onto the landing.
+          const inWater = this.grid.at(Math.floor(me.x), Math.floor(me.y - SIDE.bodyH / 2)) === Tile.Water;
+          if (inWater && airT % 12 === 0) input.buttons |= Button.Jump;
+          else if (inWater && airT % 12 > m.hold / 2) input.buttons &= ~Button.Jump;
+          const high = me.y - this.nodeY(to) < 1.2;
+          const dx = (high ? gx : m.swim + 0.5) - me.x;
+          input.moveX = Math.abs(dx) < 0.2 ? 0 : Math.sign(dx);
+        }
         if (m.wall && !grounded) {
           const side = this.wallSide(me);
           if (wallLock > 0) {
@@ -941,6 +1075,13 @@ export class SideNav {
         if (grounded && airT > 2) {
           const node = this.current();
           if (node === to || later.has(node)) return bot.state.stats.deaths === startDeaths;
+          if (m.pound >= 0 && node < 0 && airT < 200) {
+            // Standing on the weak floor itself: hop and slam again.
+            input.buttons |= Button.Jump;
+            bot.step(input);
+            t++;
+            continue;
+          }
           if (node === from && airT < 6) {
             phase = "approach";
             airT = 0;

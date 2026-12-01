@@ -1425,6 +1425,7 @@
    "text": "The dark keeps the mail tonight."
   },
   "text": {
+   "goal": "Deliver tonight's three letters across Lowmarsh, then defeat the Unread in the Mill Cellars so the lamps stay lit.",
    "intro": [
     "Lowmarsh has one road, one post office, and one courier.",
     "Tonight there are three letters, and the lamps are going out."
@@ -1995,13 +1996,6 @@
     "alts": [
      "prop_village_porch_lantern",
      "prop_village_street_lamp"
-    ]
-   },
-   "prop:village:rock": {
-    "asset": "prop_village_hay_cart",
-    "alts": [
-     "prop_village_millstone",
-     "prop_village_woodpile"
     ]
    },
    "prop:village:sign": {
@@ -16693,185 +16687,6 @@
     "source": {
      "model": "gpt-image-2.6-sunburst",
      "sheet": "village_clutter#1",
-     "batch": "biome:village"
-    }
-   },
-   "prop_village_hay_cart": {
-    "id": "prop_village_hay_cart",
-    "kind": "prop",
-    "name": "Hay Cart",
-    "tags": [
-     "hay",
-     "cart",
-     "village",
-     "rock",
-     "town",
-     "cozy",
-     "rustic",
-     "homely",
-     "obstacle",
-     "solid",
-     "wooden"
-    ],
-    "desc": "A wooden hay cart, a rock prop for village scenes.",
-    "biomes": [
-     "village"
-    ],
-    "file": "prop/village/prop_village_hay_cart.webp",
-    "w": 322,
-    "h": 266,
-    "frames": {
-     "idle": [
-      {
-       "x": 0,
-       "y": 0,
-       "w": 322,
-       "h": 266,
-       "px": 161,
-       "py": 266
-      }
-     ]
-    },
-    "tiles": 1.2,
-    "facing": "front",
-    "hue": 30,
-    "hueShare": 0.999,
-    "colors": [
-     "#975928",
-     "#b87539",
-     "#49250b",
-     "#fac549",
-     "#78441b"
-    ],
-    "solid": {
-     "w": 0.85,
-     "h": 0.6
-    },
-    "roles": [
-     "rock"
-    ],
-    "source": {
-     "model": "gpt-image-2.6-sunburst",
-     "sheet": "village_ground#0",
-     "batch": "biome:village"
-    }
-   },
-   "prop_village_millstone": {
-    "id": "prop_village_millstone",
-    "kind": "prop",
-    "name": "Millstone",
-    "tags": [
-     "millstone",
-     "village",
-     "rock",
-     "town",
-     "cozy",
-     "rustic",
-     "homely",
-     "obstacle",
-     "solid",
-     "round",
-     "leaning"
-    ],
-    "desc": "A round millstone leaning on a rock, a rock prop for village scenes.",
-    "biomes": [
-     "village"
-    ],
-    "file": "prop/village/prop_village_millstone.webp",
-    "w": 320,
-    "h": 247,
-    "frames": {
-     "idle": [
-      {
-       "x": 0,
-       "y": 0,
-       "w": 320,
-       "h": 247,
-       "px": 160,
-       "py": 247
-      }
-     ]
-    },
-    "tiles": 1.2,
-    "facing": "front",
-    "hue": 33,
-    "hueShare": 0.959,
-    "colors": [
-     "#caa479",
-     "#796449",
-     "#e8c697",
-     "#a98966",
-     "#664829"
-    ],
-    "solid": {
-     "w": 0.85,
-     "h": 0.6
-    },
-    "roles": [
-     "rock"
-    ],
-    "source": {
-     "model": "gpt-image-2.6-sunburst",
-     "sheet": "village_ground#0",
-     "batch": "biome:village"
-    }
-   },
-   "prop_village_woodpile": {
-    "id": "prop_village_woodpile",
-    "kind": "prop",
-    "name": "Woodpile",
-    "tags": [
-     "woodpile",
-     "village",
-     "rock",
-     "town",
-     "cozy",
-     "rustic",
-     "homely",
-     "obstacle",
-     "solid",
-     "stacked"
-    ],
-    "desc": "A stacked woodpile, a rock prop for village scenes.",
-    "biomes": [
-     "village"
-    ],
-    "file": "prop/village/prop_village_woodpile.webp",
-    "w": 316,
-    "h": 251,
-    "frames": {
-     "idle": [
-      {
-       "x": 0,
-       "y": 0,
-       "w": 316,
-       "h": 251,
-       "px": 158,
-       "py": 251
-      }
-     ]
-    },
-    "tiles": 1.2,
-    "facing": "front",
-    "hue": 28,
-    "hueShare": 0.997,
-    "colors": [
-     "#e9a658",
-     "#482914",
-     "#c57a39",
-     "#975829",
-     "#753c17"
-    ],
-    "solid": {
-     "w": 0.85,
-     "h": 0.6
-    },
-    "roles": [
-     "rock"
-    ],
-    "source": {
-     "model": "gpt-image-2.6-sunburst",
-     "sheet": "village_ground#0",
      "batch": "biome:village"
     }
    },

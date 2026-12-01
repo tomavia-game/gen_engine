@@ -708,6 +708,8 @@ describe("mutation suite", () => {
     // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
     // World-stage codes are exercised in dynamic/world.test.ts.
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
+      // Raised by the pipeline after structural repair (it compares the final game with the authored one).
+      "text.stale_name",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       // Open-world codes and the content limits are exercised by open/mutations.test.ts on the open fixtures.
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k === "text.limit")]);

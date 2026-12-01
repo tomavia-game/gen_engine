@@ -1,0 +1,2550 @@
+{
+ "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T11:50:05.408Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier crosses a haunted marsh to deliver the last letters, making choices and facing the dangers of the mist.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we see the marsh as the fox travels?",
+    "options": [
+     {
+      "id": "top",
+      "label": "Wander from above",
+      "hint": "Roam freely through reeds, paths and ruined villages."
+     },
+     {
+      "id": "side",
+      "label": "Walk from the side",
+      "hint": "Travel along a winding path of stages seen edge-on."
+     }
+    ],
+    "default": "top"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     }
+    ],
+    "default": "story"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     }
+    ],
+    "default": "rich"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7600,
+   "tokensOut": 683,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Last Letters",
+  "view": "top",
+  "regions": 4,
+  "enemies": 5,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 3,
+  "dialogueNodes": 14,
+  "rules": 5,
+  "checklist": "8/9"
+ },
+ "timings": {
+  "brief": 34.8,
+  "brief_extras": 5.5,
+  "encounters": 6.8,
+  "skeleton_fighters": 7.7,
+  "skeleton_people": 10.6,
+  "skeleton_regions": 11.6,
+  "skeleton_logic": 17.6,
+  "skeleton": 17.6,
+  "asset_match": 3.7,
+  "tables": 4.4,
+  "rules": 5.1,
+  "narrative": 10.8,
+  "comprehension": 1.3,
+  "verify_static": 0.1,
+  "repair_narrative": 15.7,
+  "verify_full": 11
+ },
+ "pipelineSeconds": 91.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 3,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "simplify:drowned_hamlet: region drowned_hamlet: top_overworld, 1 optional beats dropped, soft gates opened"
+   ],
+   "codes": [
+    "flag.never_set",
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "rule.never_fires"
+   ],
+   "runs": [
+    "first: 5.6s, playtests won/won, fail: inject.gate_leaks The items gate (thank_you_stamp) door drowned_hamlet_door_o1 in drowned_hamlet let the player through without thank_you_stamp.",
+    "seed+1: 2.2s, playtests won/won, fail: inject.gate_leaks The items gate (thank_you_stamp) door drowned_hamlet_door_o1 in drowned_hamlet let the player through without thank_you_stamp.",
+    "simplify:drowned_hamlet: 3.2s, playtests won/won, pass: inject.quest_stage From the situation where it begins, stage 5 of last_letters (\"Reach the Tower Brazier in Lantern Tower\") did not complete: time; the player "
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.never_set rules[3].if[0]",
+   "flag.never_set rules[4].if[0]",
+   "flag.unused dialogues[3].nodes[2].choices[0].do[0]",
+   "flag.unused dialogues[3].nodes[2].choices[1].do[0]",
+   "rule.never_fires rules[3]",
+   "rule.never_fires rules[4]",
+   "inject.quest_stage quests[1].stages[4]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "3 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_grell",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "4 NPCs (need 4)"
+   },
+   {
+    "id": "c_has_choice_4",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "5 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "9/10 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Grell in the Lantern Tower to finish the last route.",
+     "firstStep": "Talk to Hazel at the Mossbridge Post.",
+     "where": "Mossbridge Post",
+     "confusing": "The title screen says to deliver letters to ghosts, but the stated goal is defeating Grell in the Lantern Tower, and the screens never explain how Grell relates to the deliveries or where the Lantern Tower is."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.778,
+  "tokensIn": 219442,
+  "tokensOut": 20040,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after code repair (3 full runs, seeds 9153)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Last Letters",
+   "tagline": "Carry letters through a haunted marsh and deliver them to the ghosts who wait.",
+   "synopsis": "You are Pip, a young fox courier on her first big route. Deliver the Letter for Ada and the Letter for Tallow to the ghosts in the marsh, then climb the Lantern Tower and defeat Grell. Use your Walking Stick, dash past danger and light the dark with the Brass Lantern.",
+   "seed": 9153,
+   "view": "top",
+   "render": "2d",
+   "tone": "Lonely and eerie with a warm, hopeful heart; lantern light against purple fog.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Roam foggy paths, fight off marsh creatures, and find each letter's ghost. Every delivery frees a ghost and lights the way onward.",
+   "fantasy": "You are the brave little courier who carries the last kind words to the lost and lonely.",
+   "twist": "Every letter you deliver frees a ghost, and freed ghosts light the Lantern Tower and weaken the final boss.",
+   "checklist": [
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Pip delivers letters to ghosts through a deliver quest chain.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The haunted marsh spans at least 4 connected regions.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_grell",
+     "text": "Grell, Warden of Unsent Mail, fights in 3 phases.",
+     "check": "boss_min_phases",
+     "ref": "grell",
+     "n": 3
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "Hazel, Bram, Ada and Tallow give asks, wares and warnings.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_choice_4",
+     "text": "You choose to keep or burn Grell's letter, changing the fight and ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Brass Lantern grants light to enter the dark Drowned Hamlet.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Bram's Stall sells pies and Flare Bombs for Post Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "spooky",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "eerie",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "small red fox, blue courier cap and scarf, leather satchel of letters, wooden walking stick",
+    "asset": "chr_fox_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "walking_stick",
+   "secondary": "flare_bomb",
+   "special": "",
+   "items": [
+    {
+     "item": "letter_for_ada",
+     "n": 1
+    },
+    {
+     "item": "blackberry_pie",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "walking_stick",
+    "name": "Walking Stick",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short wooden walking stick with a knobbed top, pale brown",
+     "asset": "wpn_mallet"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "flare_bomb",
+    "name": "Flare Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round clay pot with a lit fuse, glowing orange flare light",
+     "asset": "wpn_crossbow"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bog_hopper",
+    "name": "Bog Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "fat olive green frog, yellow belly, big round eyes, muddy spots",
+     "asset": "enm_bog_frog"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "post_coin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "reed_lurker",
+    "name": "Reed Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "long dark green eel with sharp teeth, hides in tall brown reeds",
+     "asset": "enm_jungle_snake"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "post_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "blackberry_pie",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "wisp",
+    "name": "Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale blue floating flame, small glowing face, wispy trailing tail",
+     "asset": "enm_ghost_flicker",
+     "hue": 180
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "post_coin",
+      "chance": 0.4
+     },
+     {
+      "item": "blackberry_pie",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drowned_postman",
+    "name": "Drowned Postman",
+    "archetype": "shielded",
+    "look": {
+     "tags": "grey ghost postman, soggy blue cap, holds a big mail sack in front, dripping",
+     "asset": "enm_ghost_flicker"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "post_coin",
+      "chance": 0.6
+     },
+     {
+      "item": "blackberry_pie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ink_spitter",
+    "name": "Ink Spitter",
+    "archetype": "shooter",
+    "look": {
+     "tags": "round black ink blob with two white eyes, small stubby legs, purple drips",
+     "asset": "enm_cultist"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "post_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "blackberry_pie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "grell",
+    "name": "Grell",
+    "title": "Warden of Unsent Mail",
+    "look": {
+     "tags": "tall ghost postman, tattered grey coat, glowing yellow eyes, floating letters swirl around him",
+     "scale": 1.5,
+     "asset": "bos_void_eye"
+    },
+    "toughness": 3,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ink_spitter"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "My ink fans out toward you. Move sideways between the shots to dodge."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 3,
+        "element": "poison",
+        "minion": ""
+       }
+      ],
+      "bark": "Rings of ink have gaps that move. Watch the gap and slip through it!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "Stay with me! A wall of letters is coming. Run to the gap in it."
+     }
+    ],
+    "intro": "I am Grell, Warden of Unsent Mail. Nobody leaves my hall. Watch my fans of ink and dodge between the shots!",
+    "defeat": "The mail is free. Grell lets go, the Lantern Tower glows, and the fog starts to lift.",
+    "drops": [
+     {
+      "item": "post_coin",
+      "chance": 1
+     },
+     {
+      "item": "blackberry_pie",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "hazel",
+    "name": "Hazel",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old badger postmistress, round spectacles, grey apron, green post cap, brass bell at belt",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Kind, firm and a little guilty. She secretly wrote Grell's wife's letter and hopes you will deliver it.",
+     "voice": "Short warm sentences. Gives the task first, then a small worry. Calls the player 'little courier'.",
+     "wants": "Wants the last three letters delivered and Grell to find peace."
+    },
+    "dialogue": "hazel_talk",
+    "shop": [],
+    "region": "mossbridge",
+    "at": "mossbridge_post"
+   },
+   {
+    "id": "bram",
+    "name": "Bram",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "fat green toad, striped apron, wide grin, market stall with pies and round bombs",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty and nervous about the fog. Loves a good sale.",
+     "voice": "Upbeat, with a joke at the end of each line. Calls the player 'friend'.",
+     "wants": "Wants Post Coins and a safe road so the marsh folk can visit his stall again."
+    },
+    "dialogue": "bram_talk",
+    "shop": [
+     {
+      "item": "blackberry_pie",
+      "price": 5
+     },
+     {
+      "item": "flare_bomb_item",
+      "price": 15
+     }
+    ],
+    "region": "mossbridge",
+    "at": "brams_stall"
+   },
+   {
+    "id": "ada",
+    "name": "Ada",
+    "role": "side quest ghost",
+    "look": {
+     "tags": "pale blue ghost woman, long flowing shawl, soft glow, faded lantern in hand",
+     "asset": "npc_ghost_lady"
+    },
+    "bible": {
+     "personality": "Gentle, patient and sad. Has waited a long time for news of her son.",
+     "voice": "Slow, soft and plain. Thanks you often. Calls the player 'dear one'.",
+     "wants": "Wants her son's letter read so she can rest."
+    },
+    "dialogue": "ada_talk",
+    "shop": [],
+    "region": "gloamfen",
+    "at": "willow_grave"
+   },
+   {
+    "id": "tallow",
+    "name": "Tallow",
+    "role": "side quest ghost",
+    "look": {
+     "tags": "tall grey ghost miller, flour-dusted apron, torn hat, glowing white eyes",
+     "asset": "npc_ghost_sailor"
+    },
+    "bible": {
+     "personality": "Gruff but kind. Knows the marsh well and fears Grell.",
+     "voice": "Blunt, practical lines with dry humour. Calls the player 'young one'.",
+     "wants": "Wants his letter delivered and Grell stopped from hoarding mail."
+    },
+    "dialogue": "tallow_talk",
+    "shop": [],
+    "region": "drowned_hamlet",
+    "at": "drowned_mill"
+   }
+  ],
+  "items": [
+   {
+    "id": "letter_for_ada",
+    "name": "Letter for Ada",
+    "kind": "quest",
+    "look": {
+     "tags": "cream envelope, blue wax seal, child's handwriting",
+     "asset": "itm_sealed_letter",
+     "hue": -30
+    },
+    "desc": "Deliver it to Ada at the Willow Grave in Gloamfen. Ada gives you the Brass Lantern.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_tallow",
+    "name": "Letter for Tallow",
+    "kind": "quest",
+    "look": {
+     "tags": "flour-stained envelope, brown string tie",
+     "asset": "itm_sealed_letter",
+     "hue": -30
+    },
+    "desc": "Deliver it to Tallow at the Drowned Mill in the Drowned Hamlet.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_grell",
+    "name": "Letter for Grell",
+    "kind": "quest",
+    "look": {
+     "tags": "old yellow envelope, red heart seal, neat looping writing",
+     "asset": "itm_sealed_letter",
+     "hue": -30
+    },
+    "desc": "Find it in the Drowned Hamlet. Give it to Grell or burn it at the Tower Brazier.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_lantern",
+    "name": "Brass Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern, warm gold flame, curved handle",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "Lets you see in the dark Drowned Hamlet. Ada gives it to you after you free her.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "thank_you_stamp",
+    "name": "Thank-You Stamp",
+    "kind": "collectible",
+    "look": {
+     "tags": "round gold postage stamp with a tiny paw print",
+     "asset": "itm_stamp"
+    },
+    "desc": "Freed ghosts give you these. Bring 3 to the Lantern Tower gate to open it.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "post_coin",
+    "name": "Post Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small bronze coin stamped with an envelope",
+     "asset": "itm_copper_coin"
+    },
+    "desc": "Spend it at Bram's Stall in Mossbridge on pies and Flare Bombs.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "blackberry_pie",
+    "name": "Blackberry Pie",
+    "kind": "heal",
+    "look": {
+     "tags": "small round pie, purple filling, golden crust",
+     "asset": "itm_pie"
+    },
+    "desc": "Restores your health when you eat it. Buy it from Bram.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "flare_bomb_item",
+    "name": "Flare Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "round black bomb with orange fuse and red flare stripe",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Throw it to hurt enemies from range. Buy it from Bram for Post Coins.",
+    "ref": "flare_bomb",
+    "n": 0
+   },
+   {
+    "id": "hearts_charm",
+    "name": "Heart Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red heart charm on a thread",
+     "asset": "itm_red_heart"
+    },
+    "desc": "Gives you more maximum health. Good for surviving Grell.",
+    "ref": "tough_heart",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "tough_heart",
+    "name": "Tough Heart",
+    "desc": "You have more max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_stick",
+    "name": "Sharp Stick",
+    "desc": "Your attacks hit harder.",
+    "stat": "damage",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "thick_scarf",
+    "name": "Thick Scarf",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "mossbridge_checkpoint",
+    "type": "checkpoint",
+    "name": "Mossbridge Lamp",
+    "look": {
+     "tags": "iron lamp post with warm yellow flame, mossy stone base",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "mossbridge",
+    "at": "mossbridge_post",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mossbridge_sign",
+    "type": "sign",
+    "name": "Marsh Road Sign",
+    "look": {
+     "tags": "wooden signpost with chipped paint, arrow pointing into purple fog",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "mossbridge",
+    "at": "brams_stall",
+    "item": "",
+    "flag": "",
+    "text": "East: Gloamfen. Bog Hoppers jump there, so watch the ripples and dash away.",
+    "hidden": false
+   },
+   {
+    "id": "mossbridge_portal",
+    "type": "portal",
+    "name": "Marsh Path",
+    "look": {
+     "tags": "narrow plank path vanishing into violet fog, hanging lantern",
+     "asset": "obj_portal_wood"
+    },
+    "region": "mossbridge",
+    "at": "",
+    "gate": {
+     "kind": "quest",
+     "ref": "meet_hazel",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "gloamfen",
+    "hidden": false
+   },
+   {
+    "id": "ada_letter_chest",
+    "type": "chest",
+    "name": "Satchel Crate",
+    "look": {
+     "tags": "small wooden post crate with brass latch and blue ribbon",
+     "asset": "obj_chest_wood"
+    },
+    "region": "mossbridge",
+    "at": "mossbridge_post",
+    "item": "letter_for_ada",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "willow_checkpoint",
+    "type": "checkpoint",
+    "name": "Willow Lamp",
+    "look": {
+     "tags": "hanging green lantern on a willow branch, soft glow",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "gloamfen",
+    "at": "broken_bridge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tallow_letter_pickup",
+    "type": "pickup",
+    "name": "Letter for Tallow",
+    "look": {
+     "tags": "damp cream envelope tied with blue string, floating on reeds",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "gloamfen",
+    "at": "broken_bridge",
+    "item": "letter_for_tallow",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hamlet_portal",
+    "type": "portal",
+    "name": "Hamlet Gate",
+    "look": {
+     "tags": "rotten wooden gate in a dark fog bank, faint blue glow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "gloamfen",
+    "at": "willow_grave",
+    "gate": {
+     "kind": "ability",
+     "ref": "light",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "drowned_hamlet",
+    "hidden": false
+   },
+   {
+    "id": "bell_well_torch",
+    "type": "torch",
+    "name": "Bell Well Torch",
+    "look": {
+     "tags": "stone well with iron torch bracket, cold black wick",
+     "asset": "obj_torch_crypt"
+    },
+    "region": "drowned_hamlet",
+    "at": "bell_well",
+    "item": "",
+    "flag": "well_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hamlet_checkpoint",
+    "type": "checkpoint",
+    "name": "Mill Lamp",
+    "look": {
+     "tags": "blue-flame lantern hung on a broken mill wheel",
+     "asset": "obj_checkpoint_crypt"
+    },
+    "region": "drowned_hamlet",
+    "at": "drowned_mill",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grell_letter_chest",
+    "type": "chest",
+    "name": "Grell's Mail Chest",
+    "look": {
+     "tags": "old dark chest stacked with yellowed envelopes, rusty lock",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "drowned_hamlet",
+    "at": "bell_well",
+    "gate": {
+     "kind": "flag",
+     "ref": "well_lit",
+     "n": 1
+    },
+    "item": "letter_for_grell",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_portal",
+    "type": "portal",
+    "name": "Tower Door",
+    "look": {
+     "tags": "tall arched stone door with a carved lantern, pale light seams",
+     "asset": "obj_portal_crypt"
+    },
+    "region": "drowned_hamlet",
+    "at": "",
+    "gate": {
+     "kind": "items",
+     "ref": "thank_you_stamp",
+     "n": 3
+    },
+    "item": "",
+    "flag": "",
+    "text": "lantern_tower",
+    "hidden": false
+   },
+   {
+    "id": "tower_brazier_altar",
+    "type": "altar",
+    "name": "Tower Brazier",
+    "look": {
+     "tags": "stone brazier bowl with cold ash, carved envelopes on the rim",
+     "asset": "obj_altar_wood"
+    },
+    "region": "lantern_tower",
+    "at": "tower_brazier",
+    "item": "letter_for_grell",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_checkpoint",
+    "type": "checkpoint",
+    "name": "Tower Lamp",
+    "look": {
+     "tags": "tall candle lamp with white flame on a ruined pillar",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "lantern_tower",
+    "at": "sorting_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "mossbridge",
+    "name": "Mossbridge",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "hazel"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mossbridge_post"
+     },
+     {
+      "beat": "shop",
+      "ref": "bram"
+     },
+     {
+      "beat": "landmark",
+      "ref": "brams_stall"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "mossbridge_post",
+      "name": "Mossbridge Post",
+      "tags": "small timber post office, green roof, glowing lantern, brass mailbox, mossy stone steps"
+     },
+     {
+      "id": "brams_stall",
+      "name": "Bram's Stall",
+      "tags": "striped market awning, pie crates, hanging lanterns, wooden counter, warm yellow light"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gloamfen"
+     }
+    ],
+    "intro": "Mossbridge: Talk to Hazel at the post office, then visit Bram's stall."
+   },
+   {
+    "id": "gloamfen",
+    "name": "Gloamfen",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "haunted_violet",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "broken_bridge"
+     },
+     {
+      "beat": "secret",
+      "ref": "blackberry_pie"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "willow_grave"
+     },
+     {
+      "beat": "npc",
+      "ref": "ada"
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_hopper",
+      "weight": 3
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "willow_grave",
+      "name": "Willow Grave",
+      "tags": "huge drooping willow tree, leaning gravestone, pale blue ghost light, tall reeds, murky water"
+     },
+     {
+      "id": "broken_bridge",
+      "name": "Broken Bridge",
+      "tags": "snapped wooden plank bridge, dark water below, rotten posts, hanging moss, purple mist"
+     }
+    ],
+    "connections": [
+     {
+      "to": "mossbridge"
+     },
+     {
+      "to": "drowned_hamlet"
+     }
+    ],
+    "intro": "Gloamfen: Bog Hoppers and Reed Lurkers hide here. Find Ada at Willow Grave."
+   },
+   {
+    "id": "drowned_hamlet",
+    "name": "Drowned Hamlet",
+    "biome": "haunted",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_well"
+     },
+     {
+      "beat": "secret",
+      "ref": "post_coin"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "drowned_mill"
+     },
+     {
+      "beat": "npc",
+      "ref": "tallow"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "wisp",
+      "weight": 3
+     },
+     {
+      "enemy": "bog_hopper",
+      "weight": 1.5
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "drowned_mill",
+      "name": "Drowned Mill",
+      "tags": "half-sunken stone mill, broken waterwheel, green witch-light windows, flooded floor"
+     },
+     {
+      "id": "bell_well",
+      "name": "Bell Well",
+      "tags": "round stone well, rusted iron bell on a frame, crooked fence, glowing blue mist"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gloamfen"
+     },
+     {
+      "to": "lantern_tower"
+     }
+    ],
+    "intro": "Drowned Hamlet"
+   },
+   {
+    "id": "lantern_tower",
+    "name": "Lantern Tower",
+    "biome": "ruins",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "ashen_ruin",
+    "lighting": "eerie",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "tower_brazier"
+     },
+     {
+      "beat": "choice",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sorting_hall"
+     },
+     {
+      "beat": "boss",
+      "ref": "grell"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drowned_postman",
+      "weight": 3
+     },
+     {
+      "enemy": "ink_spitter",
+      "weight": 2
+     },
+     {
+      "enemy": "wisp",
+      "weight": 1.5
+     }
+    ],
+    "boss": "grell",
+    "landmarks": [
+     {
+      "id": "tower_brazier",
+      "name": "Tower Brazier",
+      "tags": "tall iron brazier, pale violet flame, cracked stone floor, scattered envelopes"
+     },
+     {
+      "id": "sorting_hall",
+      "name": "Sorting Hall",
+      "tags": "round hall, wall of pigeonhole shelves, floating letters, torn mail sacks, ghostly green glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_hamlet"
+     }
+    ],
+    "intro": "Lantern Tower: Drowned Postmen and Ink Spitters guard the way to Grell."
+   }
+  ],
+  "start": "mossbridge",
+  "quests": [
+   {
+    "id": "meet_hazel",
+    "title": "Take the Last Satchel from Hazel",
+    "desc": "Hazel needs the final letters delivered before the fog takes the marsh.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Hazel at Mossbridge Post",
+      "objective": {
+       "type": "talk",
+       "ref": "hazel",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "letter_for_ada",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Marsh Path is open. Go to Gloamfen."
+     }
+    ],
+    "next": "last_letters"
+   },
+   {
+    "id": "last_letters",
+    "title": "Deliver the Last Letters",
+    "desc": "Three ghosts in the marsh wait for their final letters.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Bring the Letter for Ada to Ada at Willow Grave",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_ada",
+       "to": "ada",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "thank_you_stamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "brass_lantern",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got the Brass Lantern. Go into Drowned Hamlet."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Drowned Mill in Drowned Hamlet",
+      "objective": {
+       "type": "reach",
+       "ref": "drowned_mill",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Letter for Tallow to Tallow at the Drowned Mill",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_tallow",
+       "to": "tallow",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "thank_you_stamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Tallow is free. Light the Bell Well Torch for Grell's letter."
+       }
+      ]
+     },
+     {
+      "text": "Light the Bell Well Torch in Drowned Hamlet",
+      "objective": {
+       "type": "activate",
+       "ref": "bell_well_torch",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "thank_you_stamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You have 3 stamps. The Tower Door is open."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Tower Brazier in Lantern Tower",
+      "objective": {
+       "type": "reach",
+       "ref": "tower_brazier",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Grell in the Sorting Hall",
+      "objective": {
+       "type": "defeat",
+       "ref": "grell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "ada_son_errand",
+    "title": "Find Blackberry Pies for Ada",
+    "desc": "Ada misses her son's baking and wants a pie to remember him.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find a Blackberry Pie at Bram's Stall",
+      "objective": {
+       "type": "collect",
+       "ref": "blackberry_pie",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Blackberry Pie to Ada at Willow Grave",
+      "objective": {
+       "type": "deliver",
+       "ref": "blackberry_pie",
+       "to": "ada",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Ada is happy. Your max health went up."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "hazel_talk",
+    "starts": [
+     {
+      "node": "done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_letters",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_letters",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "hazel",
+      "text": "Little courier, take the last satchel and head on to Gloamfen next. Deliver the Letter for Ada to Ada at the Willow Grave. I worry about you.",
+      "emote": "worried",
+      "next": "warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "start_quest",
+        "ref": "last_letters",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_ada",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "warn",
+      "who": "hazel",
+      "text": "Bog Hoppers in Gloamfen jump at you. Dash away when one lands, then hit it with your Walking Stick.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "hazel",
+      "text": "Deliver all the letters, little courier. Take the Letter for Ada to the Willow Grave in Gloamfen first. Bram's Stall has pies if you need them.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done",
+      "who": "hazel",
+      "text": "You delivered every letter, little courier. The marsh is safe again. Thank you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bram_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_bram",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "bram",
+      "text": "Friend, I sell Blackberry Pies, which heal you, and Flare Bombs, a new weapon you throw. Pay in Post Coins. Don't be shy, the pies are not haunted!",
+      "emote": "happy",
+      "next": "warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_bram",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "warn",
+      "who": "bram",
+      "text": "Reed Lurkers hide in tall reeds in Gloamfen. Walk wide around the reeds, friend. Eels make poor customers!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "bram",
+      "text": "Friend, buy Blackberry Pies to heal and Flare Bombs to throw. Then take the Letter for Ada to Gloamfen. Come back with Post Coins!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ada_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "ada_freed",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ada",
+      "text": "Dear one, do you have my son's letter? Give it to me, and I will give you the Brass Lantern. Then head on to the Drowned Hamlet next.",
+      "emote": "sad",
+      "next": "give",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "give",
+      "who": "ada",
+      "text": "Thank you. Take this Thank-You Stamp and the Brass Lantern. Wisps in the Drowned Hamlet swoop at you. Hit them right after they dive.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "thank_you_stamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "brass_lantern",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "grant_ability",
+        "ref": "light",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "ada_freed",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "after",
+      "who": "ada",
+      "text": "Head on to the Drowned Hamlet, dear one. Use the Brass Lantern to see in the dark. Thank you again.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tallow_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "tallow_freed",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tallow",
+      "text": "Young one, head on to the Lantern Tower next. You need 3 Thank-You Stamps to get through. Give me my letter first, if you have it.",
+      "emote": "neutral",
+      "next": "warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "thank_you_stamp",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "tallow_freed",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "warn",
+      "who": "tallow",
+      "text": "Grell's ring attack has moving gaps. Wait for a gap, then dash through. Bog Hoppers there hop at you, so step aside when they land.",
+      "emote": "worried",
+      "next": "grell_letter",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "grell_letter",
+      "who": "tallow",
+      "text": "You carry Grell's letter. Keep it to hand him in the last fight, or burn it for a stronger stick and a harder fight. Choose now.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Keep the letter (hand it to Grell, time slows in his last phase)",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "letter_kept",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "toast",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "You keep Grell's letter."
+         }
+        ]
+       },
+       {
+        "text": "Burn the letter (stronger stick, harder fight)",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "letter_burned",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "sharp_stick",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "toast",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "You burn Grell's letter."
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "tallow",
+      "text": "Light the Torch at the Bell Well, then go to the Lantern Tower. You need 3 Thank-You Stamps. Mind Grell's gaps, young one.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "ada_freed_stamp",
+    "on": "flag_set",
+    "ref": "ada_freed",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "thank_you_stamp",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Ada is free. You got a Thank-You Stamp."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "tallow_freed_stamp",
+    "on": "flag_set",
+    "ref": "tallow_freed",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "thank_you_stamp",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Tallow is free. You got a Thank-You Stamp."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "tower_music",
+    "on": "enter_region",
+    "ref": "lantern_tower",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Find the Tower Brazier. Grell waits in the Sorting Hall."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "grell_final_phase_keep",
+    "on": "boss_phase",
+    "ref": "grell",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_keep",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "slow_time",
+      "ref": "",
+      "n": 4,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Hand Grell his letter. Time slows while he reads."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "grell_final_phase_burn",
+    "on": "boss_phase",
+    "ref": "grell",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_burn",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 20,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Grell is enraged. Dodge his wall and strikes."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "post_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_letters",
+   "n": 0,
+   "text": "You defeated Grell and freed the last ghosts. The fog lifts and the Lantern Tower goes quiet."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Grell knocked you out in the Lantern Tower. Watch for his floating letters and dodge his ring attack. Then strike when he pauses."
+  },
+  "text": {
+   "goal": "Defeat Grell in the Lantern Tower.",
+   "intro": [
+    "Defeat Grell in the Lantern Tower to finish the last route.",
+    "Start in Mossbridge. Talk to Hazel at the Mossbridge Post.",
+    "Without your deliveries, the ghosts stay lost in the fog."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 128,
+  "generated": 0
+ },
+ "seconds": 95.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.6,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 7600,
+   "tokensOut": 683,
+   "cachedIn": 0,
+   "cacheWrite": 7558,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.8,
+   "stop": "end_turn",
+   "tokensIn": 18631,
+   "tokensOut": 3408,
+   "cachedIn": 0,
+   "cacheWrite": 18225,
+   "images": 0,
+   "usd": 0.1609
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 18242,
+   "tokensOut": 543,
+   "cachedIn": 0,
+   "cacheWrite": 15540,
+   "images": 0,
+   "usd": 0.0994
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.8,
+   "stop": "end_turn",
+   "tokensIn": 11377,
+   "tokensOut": 920,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0361
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 22324,
+   "tokensOut": 1246,
+   "cachedIn": 0,
+   "cacheWrite": 18849,
+   "images": 0,
+   "usd": 0.0665
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 21287,
+   "tokensOut": 1568,
+   "cachedIn": 0,
+   "cacheWrite": 17802,
+   "images": 0,
+   "usd": 0.0672
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 21609,
+   "tokensOut": 1857,
+   "cachedIn": 0,
+   "cacheWrite": 18097,
+   "images": 0,
+   "usd": 0.0708
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.6,
+   "stop": "end_turn",
+   "tokensIn": 22801,
+   "tokensOut": 3011,
+   "cachedIn": 0,
+   "cacheWrite": 19303,
+   "images": 0,
+   "usd": 0.0854
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 10487,
+   "tokensOut": 1052,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 14133,
+   "tokensOut": 961,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0021
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 20009,
+   "tokensOut": 711,
+   "cachedIn": 0,
+   "cacheWrite": 14302,
+   "images": 0,
+   "usd": 0.0543
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "end_turn",
+   "tokensIn": 15179,
+   "tokensOut": 1875,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0537
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.3,
+   "stop": "end_turn",
+   "tokensIn": 824,
+   "tokensOut": 147,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.7,
+   "stop": "end_turn",
+   "tokensIn": 22539,
+   "tokensOut": 2741,
+   "cachedIn": 0,
+   "cacheWrite": 14776,
+   "images": 0,
+   "usd": 0.0799
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 33044,
+   "tokensOut": 2843,
+   "cachedIn": 0,
+   "cacheWrite": 16238,
+   "usd": 0.0052,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36873,
+   "tokensOut": 3951,
+   "cachedIn": 0,
+   "cacheWrite": 33765,
+   "usd": 0.2603,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 157125,
+   "tokensOut": 13929,
+   "cachedIn": 0,
+   "cacheWrite": 120680,
+   "usd": 0.5139,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after code repair (3 full runs, seeds 9153)"
+ ],
+ "usd": 0.7793,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3749,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3750,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 38510,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 38511,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 44047,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 56161,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 56161,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 56161,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 66998,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 66998,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 68306,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 68352,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 84129,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 89709,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 91922,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 95152,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 95207,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 95207,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 95208,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

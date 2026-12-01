@@ -74,6 +74,13 @@ describe("runPipeline with a fake model layer", () => {
     expect(output.report.checklist.every((c) => c.pass)).toBe(true);
   });
 
+  it("writes the brief with the mid model when the top model's call fails", async () => {
+    const { output, models, debug } = await runWith(FIXTURES.side_emberwake!, { fail: ["brief"] });
+    expect(models.calls).toContain("brief_mid");
+    expect(output.bundle.spec.regions.length).toBeGreaterThan(0);
+    expect(debug.notes.some((n) => n.includes("fallback model"))).toBe(true);
+  });
+
   it("degrades to code defaults when fill stages fail", async () => {
     const { output, debug } = await runWith(FIXTURES.top_lanternfox!, { fail: ["narrative", "encounters", "tables", "repair_narrative", "repair_skeleton", "repair_encounters", "repair_tables"] });
     expect(() => parseSpec(output.bundle.spec)).not.toThrow();

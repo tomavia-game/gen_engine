@@ -1,0 +1,2586 @@
+{
+ "prompt": "a boss rush against the four seasons",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T13:01:24.449Z",
+ "intake": {
+  "ok": true,
+  "summary": "A series of big boss fights against four season-themed bosses, one after another.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the seasons' arenas?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "You jump and dodge along a ground line while bosses attack in a side-on arena."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "You move freely in all directions around each season boss."
+     }
+    ],
+    "default": "side"
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "tone",
+    "text": "What mood should the seasons bring?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Bold colours and brave music for a big showdown."
+     },
+     {
+      "id": "mysterious",
+      "label": "Misty and mysterious",
+      "hint": "Fog, quiet ruins and secrets around each season."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and intense",
+      "hint": "Danger everywhere and pounding music."
+     }
+    ],
+    "default": "heroic"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7585,
+   "tokensOut": 667,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "boss_rush",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "boss_rush",
+   "combat": "mixed",
+   "structure": "bosses",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Four Crowns",
+  "view": "side",
+  "regions": 5,
+  "enemies": 4,
+  "bosses": 4,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 9,
+  "rules": 5,
+  "checklist": "8/9"
+ },
+ "timings": {
+  "brief": 42.3,
+  "brief_extras": 5.1,
+  "skeleton_fighters": 9.3,
+  "skeleton_regions": 11.2,
+  "skeleton_people": 11.4,
+  "skeleton_logic": 11.7,
+  "skeleton": 11.7,
+  "encounters": 14.2,
+  "asset_match": 8.4,
+  "tables": 8.4,
+  "rules": 8.4,
+  "narrative": 8.6,
+  "comprehension": 3,
+  "verify_static": 0.1,
+  "verify_full": 21.3
+ },
+ "pipelineSeconds": 87.1,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 3,
+   "seeds": [],
+   "fixes": [
+    "simplify:solstice_gate: region solstice_gate: side_linear, 0 optional beats dropped, soft gates opened",
+    "bosses: boss verdana: toughness 1, attacks one tier softer, 2 phases; boss helion: toughness 1, attacks one tier softer, 2 phases; boss grimbark: toughness 1, attacks one tier softer, 3 phases; boss queen_rime: toughness 1, attacks one tier softer, 3 phases"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "balance.failed",
+    "checklist.fail",
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.gate_open",
+    "progress.teach_order"
+   ],
+   "runs": [
+    "first: 9.6s, playtests won/won, fail: inject.gate_open Holding solstice_gate_short_0, the player still could not get through the flag gate (solstice_gate_short_0) door solstice_gate_door_o1 in so | inject.gate_leaks The ability gate (double_jump) door solstice_gate_door_o3 in solstice_gate let the player through without double_jump. | inject.gate_leaks The ability gate (glide) door solstice_gate_door_o4 in solstice_gate let the player through without glide.",
+    "simplify:solstice_gate: 7s, playtests won/lost, fail: balance.failed After auto-balance: The mid-skill bot lost (seed 1234) at region sunfire_mesa (boss beat) at x 66.3, y 21.0: gave up on boss helion after 3 ",
+    "bosses: 4.7s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[0].nodes[4].choices[0].do[1]",
+   "flag.unused dialogues[0].nodes[4].choices[1].do[1]",
+   "progress.teach_order regions[2].beats[1]",
+   "progress.teach_order regions[3].beats[1]",
+   "checklist.fail brief.checklist[1]",
+   "balance.boss_window bosses[1]",
+   "balance.boss_window bosses[2]",
+   "balance.boss_window bosses[3]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_boss_0",
+    "pass": true,
+    "note": "4 placed bosss (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_queen_rime",
+    "pass": false,
+    "note": "3 phases (need 4)"
+   },
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_has_ability_ground_pound",
+    "pass": true,
+    "note": "ground_pound is available"
+   },
+   {
+    "id": "c_uses_layout_side_arena",
+    "pass": true,
+    "note": "4 side_arena regions (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "4 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "14/14 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Queen Rime in the Winter Throne and win back the Four Seasons",
+     "firstStep": "Talk to Old Calla",
+     "where": "Great Sundial",
+     "confusing": "The screens place Old Calla at both the Solstice Gate (quest log) and the Great Sundial (opening lines), and it is unclear whether those are the same spot."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3786,
+  "tokensIn": 204215,
+  "tokensOut": 18975,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after code repair (3 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Four Crowns",
+   "tagline": "Duel four season bosses and win a new move from each one.",
+   "synopsis": "You are Vela, a Solstice Knight who guards the Solstice Gate. Duel Verdana, Helion and Grimbark to win the Bloom Crown, Sun Crown and Harvest Crown, then use each new move to reach the next arena. Finish with Queen Rime in the Winter Throne, who replays every season in her fight.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Bright, bold and heroic, turning wintry-bright and fierce at the climax.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Read each season's telegraphs, jump or dash the answer, then punish its openings; every win grants a new move that unlocks the next arena.",
+   "fantasy": "You are the Solstice Knight, the one hero brave enough to challenge every season to a duel.",
+   "twist": "Each season you defeat gives you its move, and Winter's final fight replays all four seasons, one per phase.",
+   "checklist": [
+    {
+     "id": "c_has_boss_0",
+     "text": "You fight Spring, Summer, Autumn and Winter bosses in separate arenas.",
+     "check": "has_boss",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_queen_rime",
+     "text": "Queen Rime has four phases, one for each season.",
+     "check": "boss_min_phases",
+     "ref": "queen_rime",
+     "n": 4
+    },
+    {
+     "id": "c_has_ability_dash",
+     "text": "You start with dash to slip through charges and cuts.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Beating Verdana gives you double jump.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_ground_pound",
+     "text": "Beating Grimbark gives you ground pound.",
+     "check": "has_ability",
+     "ref": "ground_pound",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_arena",
+     "text": "Each season is fought in its own side arena.",
+     "check": "uses_layout",
+     "ref": "side_arena",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Before Winter you choose more health or more damage.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Vela",
+   "look": {
+    "tags": "Small knight, gold and sky-blue armour, white cape, short glowing sword, sling at the belt",
+    "asset": "chr_knight_pim",
+    "hue": -30
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "dawn_blade",
+   "secondary": "spark_sling",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "dawn_blade",
+    "name": "Dawn Blade",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "Short golden sword with a glowing white-gold arc slash",
+     "asset": "wpn_steel_shortsword",
+     "hue": 40
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "spark_sling",
+    "name": "Spark Sling",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "Small leather sling firing bright yellow spark pellets",
+     "asset": "wpn_crossbow"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "electric",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "gale_disc",
+    "name": "Gale Disc",
+    "kind": "boomerang",
+    "look": {
+     "tags": "Spinning pale blue wind disc with white trailing streaks",
+     "asset": "wpn_ice_sword"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "petal_sprite",
+    "name": "Petal Sprite",
+    "archetype": "swarm",
+    "look": {
+     "tags": "Tiny pink blossom with little green leaf wings, flocking in groups",
+     "asset": "enm_bee_soldier"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "hearth_cake",
+      "chance": 0.15
+     },
+     {
+      "item": "sun_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ember_moth",
+    "name": "Ember Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "Orange glowing moth with ember-spotted wings and a fiery trail",
+     "asset": "enm_lantern_moth",
+     "hue": -10
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "hearth_cake",
+      "chance": 0.15
+     },
+     {
+      "item": "sun_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "acorn_roller",
+    "name": "Acorn Roller",
+    "archetype": "walker",
+    "look": {
+     "tags": "Round brown acorn with a leafy cap, tiny feet, rolling on the ground",
+     "asset": "enm_acorn_beetle"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "hearth_cake",
+      "chance": 0.3
+     },
+     {
+      "item": "sun_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "frost_imp",
+    "name": "Frost Imp",
+    "archetype": "chaser",
+    "look": {
+     "tags": "Small pale blue ice imp with spiky icicle horns and white eyes",
+     "asset": "enm_icicle_imp"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "hearth_cake",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "verdana",
+    "name": "Verdana",
+    "title": "Maiden of First Bloom",
+    "look": {
+     "tags": "Slender green-haired woman in pink petal armour, twin thorn blades, blossom crown",
+     "scale": 1.2,
+     "asset": "bos_alien_queen"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Dash through my blade when it flashes. Jump when thorns pop up!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "petal_sprite"
+       }
+      ],
+      "bark": "Spring moves fast! Swing at the Petal Sprites to scatter them."
+     }
+    ],
+    "intro": "I am Verdana, first of the seasons. Dash through my cuts and jump my thorn spikes!",
+    "defeat": "Well fought! Take the Bloom Crown. Now you can jump twice in the air.",
+    "drops": [
+     {
+      "item": "bloom_crown",
+      "chance": 1
+     },
+     {
+      "item": "season_shard",
+      "chance": 1
+     }
+    ]
+   },
+   {
+    "id": "helion",
+    "name": "Helion",
+    "title": "The Noon King",
+    "look": {
+     "tags": "Floating golden sun-lord with a blazing disc halo, orange robes, flame sceptre",
+     "scale": 1.5,
+     "asset": "bos_dragon",
+     "hue": 20
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch the ground for glowing marks. Fire lands there, so move away."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": "ember_moth"
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My fire wall has a gap. Double jump over it!"
+     }
+    ],
+    "intro": "I am Helion, the Noon King. Fire rains on marked spots. Step out of the circles!",
+    "defeat": "The sun bows to you. Take the Sun Crown. Hold jump in the air to glide.",
+    "drops": [
+     {
+      "item": "sun_crown",
+      "chance": 1
+     },
+     {
+      "item": "season_shard",
+      "chance": 1
+     },
+     {
+      "item": "gale_disc",
+      "chance": 1
+     }
+    ]
+   },
+   {
+    "id": "grimbark",
+    "name": "Grimbark",
+    "title": "Giant of the Harvest",
+    "look": {
+     "tags": "Huge oak-bark giant with red and gold leaf hair, root arms, glowing amber eyes",
+     "scale": 2,
+     "asset": "bos_elder_treant"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "When I raise my fist, wait, then glide over the shockwave."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "acorn_roller"
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "acorn_roller"
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My shield is up. Smash the Root Pylons to break it!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I am furious! Keep gliding over my slams and dash away from my charge."
+     }
+    ],
+    "intro": "I am Grimbark, Giant of the Harvest. My slam sends shockwaves. Glide over them!",
+    "defeat": "The oak falls. Take the Harvest Crown. Use it to ground pound and break ice.",
+    "drops": [
+     {
+      "item": "harvest_crown",
+      "chance": 1
+     },
+     {
+      "item": "season_shard",
+      "chance": 1
+     }
+    ]
+   },
+   {
+    "id": "queen_rime",
+    "name": "Queen Rime",
+    "title": "Keeper of the Long Night",
+    "look": {
+     "tags": "Tall ice queen in pale blue gown, jagged crystal crown, white hair, frost scythe",
+     "scale": 1.6,
+     "asset": "bos_frost_dragon"
+    },
+    "toughness": 1,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Spring petals fall. Dash through my cuts and jump the spikes!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Autumn leaves fall. Glide over the slam and run from the rain marks."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "ice",
+        "minion": "frost_imp"
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Snow falls on all of you. Keep moving, Vela, and the Frost Imps cannot catch you!"
+     }
+    ],
+    "intro": "I am Queen Rime. I steal every season. Beat each one again to beat me!",
+    "defeat": "Winter breaks. Spring returns and the Great Sundial turns again.",
+    "drops": []
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_calla",
+    "name": "Old Calla",
+    "role": "mentor",
+    "look": {
+     "tags": "Elderly woman knight, silver braid, dented gold shoulder plate, sky-blue scarf, wooden cane",
+     "asset": "npc_knight_captain"
+    },
+    "bible": {
+     "personality": "Gruff, proud and kind. Trained many knights and trusts Vela to finish the job.",
+     "voice": "Short, firm sentences. Gives the key warning first, then a dry joke. Calls the player 'Vela' or 'kid'.",
+     "wants": "To see all four seasons turn again, and to see Vela come back alive."
+    },
+    "dialogue": "old_calla_talk",
+    "shop": [],
+    "region": "solstice_gate",
+    "at": "great_sundial"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "Small brown sparrow, tiny blue satchel, round gold coin pin, fluffed chest feathers",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Cheerful and chatty. Hides a deep fear of Winter behind fast talk.",
+     "voice": "Quick, bouncy lines. Says the price and the effect first. Calls the player 'boss'.",
+     "wants": "To sell enough Hearth Cakes to keep Vela strong, and to see Winter beaten."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "hearth_cake",
+      "price": 10
+     },
+     {
+      "item": "heart_ember",
+      "price": 40
+     }
+    ],
+    "region": "solstice_gate",
+    "at": "four_season_doors"
+   }
+  ],
+  "items": [
+   {
+    "id": "bloom_crown",
+    "name": "Bloom Crown",
+    "kind": "ability",
+    "look": {
+     "tags": "Small gold crown of pink blossoms and green leaves, soft glow",
+     "asset": "itm_royal_crown"
+    },
+    "desc": "Gives you double jump. Opens the way to Sunfire Mesa. Dropped by Verdana.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "sun_crown",
+    "name": "Sun Crown",
+    "kind": "ability",
+    "look": {
+     "tags": "Gold crown with sharp sun rays, orange gems, warm glow",
+     "asset": "itm_royal_crown"
+    },
+    "desc": "Gives you glide. Opens the way to Harvest Hollow. Dropped by Helion.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "harvest_crown",
+    "name": "Harvest Crown",
+    "kind": "ability",
+    "look": {
+     "tags": "Crown of red and gold oak leaves with acorn charms, bronze band",
+     "asset": "itm_royal_crown"
+    },
+    "desc": "Gives you ground pound. Break Winter's ice with it in the Winter Throne. Dropped by Grimbark.",
+    "ref": "ground_pound",
+    "n": 0
+   },
+   {
+    "id": "season_shard",
+    "name": "Season Shard",
+    "kind": "key",
+    "look": {
+     "tags": "Faceted shard of glowing glass, shifting green, orange and blue light",
+     "asset": "itm_comet_shard"
+    },
+    "desc": "Opens the Winter Throne gate when you have 3. Each season boss drops one.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "gale_disc",
+    "name": "Gale Disc",
+    "kind": "weapon",
+    "look": {
+     "tags": "Round silver throwing disc, sky-blue swirl, curved cutting edge",
+     "asset": "itm_throwing_star"
+    },
+    "desc": "A returning disc that flies out and back. Given after you defeat Helion.",
+    "ref": "gale_disc",
+    "n": 0
+   },
+   {
+    "id": "hearth_cake",
+    "name": "Hearth Cake",
+    "kind": "heal",
+    "look": {
+     "tags": "Small round golden cake, cinnamon swirl, wisp of steam",
+     "asset": "itm_cake_slice"
+    },
+    "desc": "Restores your health. Some Acorn Rollers drop it. Pip sells it too.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "heart_ember",
+    "name": "Heart Ember",
+    "kind": "upgrade",
+    "look": {
+     "tags": "Glowing red ember shaped like a heart, tiny floating sparks",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Raises your max health. Found in the Winter Throne and sold by Pip.",
+    "ref": "heart_ember_up",
+    "n": 0
+   },
+   {
+    "id": "sharpening_stone",
+    "name": "Sharpening Stone",
+    "kind": "upgrade",
+    "look": {
+     "tags": "Flat grey whetstone, gold streaks, small blade mark",
+     "asset": "itm_level_up_star"
+    },
+    "desc": "Raises your damage. Old Calla offers it before the Winter fight.",
+    "ref": "sharp_stone_up",
+    "n": 0
+   },
+   {
+    "id": "sun_coin",
+    "name": "Sun Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "Small round gold coin stamped with a sun",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Currency. Spend it at Pip's shop in Solstice Gate.",
+    "ref": "",
+    "n": 1
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heart_ember_up",
+    "name": "Heart Ember",
+    "desc": "Gain more max health.",
+    "stat": "max_hp",
+    "amount": 30,
+    "maxStacks": 1
+   },
+   {
+    "id": "sharp_stone_up",
+    "name": "Sharpening Stone",
+    "desc": "Deal more damage.",
+    "stat": "damage",
+    "amount": 20,
+    "maxStacks": 1
+   },
+   {
+    "id": "verdana_boon",
+    "name": "Spring Swiftness",
+    "desc": "Dash recharges faster.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 1
+   },
+   {
+    "id": "helion_boon",
+    "name": "Summer Fury",
+    "desc": "Attack faster.",
+    "stat": "attack_speed",
+    "amount": 10,
+    "maxStacks": 1
+   },
+   {
+    "id": "grimbark_boon",
+    "name": "Autumn Bark",
+    "desc": "Take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "sign_gate",
+    "type": "sign",
+    "name": "Gate Sign",
+    "look": {
+     "tags": "wooden signpost, gold sun carved on top, four arrows pointing to stone doors",
+     "asset": "prop_temple_stone_tablet"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "item": "",
+    "flag": "",
+    "text": "Four doors, four seasons. Spring door first, then Summer, then Autumn. Winter needs 3 Season Shards.",
+    "hidden": false
+   },
+   {
+    "id": "door_bloom",
+    "type": "portal",
+    "name": "Spring Door",
+    "look": {
+     "tags": "green stone door carved with blossoms and vines, soft pink glow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "four_season_doors",
+    "item": "",
+    "flag": "",
+    "text": "bloom_garden",
+    "hidden": false
+   },
+   {
+    "id": "door_sun",
+    "type": "portal",
+    "name": "Summer Door",
+    "look": {
+     "tags": "golden stone door carved with a blazing sun, warm orange glow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "four_season_doors",
+    "gate": {
+     "kind": "ability",
+     "ref": "double_jump",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "sunfire_mesa",
+    "hidden": false
+   },
+   {
+    "id": "door_harvest",
+    "type": "portal",
+    "name": "Autumn Door",
+    "look": {
+     "tags": "russet stone door carved with oak leaves, amber glow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "four_season_doors",
+    "gate": {
+     "kind": "ability",
+     "ref": "glide",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "harvest_hollow",
+    "hidden": false
+   },
+   {
+    "id": "door_winter",
+    "type": "portal",
+    "name": "Winter Door",
+    "look": {
+     "tags": "pale blue ice door carved with snowflakes, cold white glow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "four_season_doors",
+    "gate": {
+     "kind": "items",
+     "ref": "season_shard",
+     "n": 3
+    },
+    "item": "",
+    "flag": "",
+    "text": "winter_throne",
+    "hidden": false
+   },
+   {
+    "id": "camp_gate",
+    "type": "checkpoint",
+    "name": "Gate Hearth",
+    "look": {
+     "tags": "small stone hearth with warm flame, gold cloth banner",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_ember",
+    "type": "chest",
+    "name": "Ember Chest",
+    "look": {
+     "tags": "small wooden chest with gold bands and a red glowing gem",
+     "asset": "obj_chest_wood"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "gate": {
+     "kind": "items",
+     "ref": "season_shard",
+     "n": 3
+    },
+    "item": "heart_ember",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_bloom",
+    "type": "checkpoint",
+    "name": "Garden Rest",
+    "look": {
+     "tags": "mossy stone bench with pink blossoms and a small lantern",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "bloom_garden",
+    "at": "blossom_ring",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_sun",
+    "type": "checkpoint",
+    "name": "Mesa Rest",
+    "look": {
+     "tags": "sandstone brazier with gentle golden flame, bleached cloth awning",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "sunfire_mesa",
+    "at": "sun_altar",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_harvest",
+    "type": "checkpoint",
+    "name": "Hollow Rest",
+    "look": {
+     "tags": "hollow log with a lantern and a pile of red and gold leaves",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "harvest_hollow",
+    "at": "great_stump",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pylon_root",
+    "type": "pylon",
+    "name": "Root Pylon",
+    "look": {
+     "tags": "twisted glowing orange root crystal, bark wrapped, knee high",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "harvest_hollow",
+    "at": "root_pylons",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_winter",
+    "type": "checkpoint",
+    "name": "Throne Rest",
+    "look": {
+     "tags": "icy blue lantern on a snow-dusted stone pillar",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "winter_throne",
+    "at": "frozen_throne",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "solstice_gate",
+    "name": "Solstice Gate",
+    "biome": "temple",
+    "layout": "side_linear",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_calla"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_sundial"
+     },
+     {
+      "beat": "shop",
+      "ref": "pip"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "four_season_doors"
+     },
+     {
+      "beat": "treasure",
+      "ref": "bloom_crown"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "sun_crown"
+     },
+     {
+      "beat": "teach",
+      "ref": "glide"
+     },
+     {
+      "beat": "treasure",
+      "ref": "season_shard"
+     },
+     {
+      "beat": "treasure",
+      "ref": "season_shard"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "great_sundial",
+      "name": "Great Sundial",
+      "tags": "Large round gold sundial on a stone plinth, four carved season symbols around the rim"
+     },
+     {
+      "id": "four_season_doors",
+      "name": "Four Season Doors",
+      "tags": "Four tall arched doors in a ring, green, red, amber and icy blue, with glowing carved crowns"
+     }
+    ],
+    "connections": [
+     {
+      "to": "bloom_garden"
+     },
+     {
+      "to": "sunfire_mesa"
+     },
+     {
+      "to": "harvest_hollow"
+     },
+     {
+      "to": "winter_throne"
+     }
+    ],
+    "intro": "Solstice Gate: Old Calla and Pip wait by the Great Sundial."
+   },
+   {
+    "id": "bloom_garden",
+    "name": "Bloom Garden",
+    "biome": "meadow",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 3,
+    "palette": "blossom_spring",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "blossom_ring"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "season_shard"
+     },
+     {
+      "beat": "boss",
+      "ref": "verdana"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "petal_sprite",
+      "weight": 3
+     }
+    ],
+    "boss": "verdana",
+    "landmarks": [
+     {
+      "id": "blossom_ring",
+      "name": "Blossom Ring",
+      "tags": "Circle of pink blossom trees and flower hedges around a mossy stone dueling floor"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate",
+      "gate": {
+       "kind": "boss",
+       "ref": "verdana",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Bloom Garden: Verdana duels you here. Dash through her cuts."
+   },
+   {
+    "id": "sunfire_mesa",
+    "name": "Sunfire Mesa",
+    "biome": "desert",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "desert_gold",
+    "lighting": "day",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sun_altar"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "helion"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ember_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "petal_sprite",
+      "weight": 1
+     }
+    ],
+    "boss": "helion",
+    "landmarks": [
+     {
+      "id": "sun_altar",
+      "name": "Sun Altar",
+      "tags": "Sandstone altar topped with a blazing golden sun disc on a high red mesa"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate",
+      "gate": {
+       "kind": "boss",
+       "ref": "helion",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Sunfire Mesa: Helion burns above. Use double jump to dodge his fire."
+   },
+   {
+    "id": "harvest_hollow",
+    "name": "Harvest Hollow",
+    "biome": "autumn_woods",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "autumn_rust",
+    "lighting": "dusk",
+    "weather": "leaves",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "glide"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_stump"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "root_pylons"
+     },
+     {
+      "beat": "boss",
+      "ref": "grimbark"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "acorn_roller",
+      "weight": 3
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1.5
+     },
+     {
+      "enemy": "petal_sprite",
+      "weight": 1
+     }
+    ],
+    "boss": "grimbark",
+    "landmarks": [
+     {
+      "id": "great_stump",
+      "name": "Great Stump",
+      "tags": "Huge hollow oak stump with red leaves, glowing orange windows and moss-covered roots"
+     },
+     {
+      "id": "root_pylons",
+      "name": "Root Pylons",
+      "tags": "Three twisted wooden root pillars with amber glowing knots around the arena"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate",
+      "gate": {
+       "kind": "boss",
+       "ref": "grimbark",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Harvest Hollow: Grimbark guards the Hollow. Smash his Root Pylons."
+   },
+   {
+    "id": "winter_throne",
+    "name": "Winter Throne",
+    "biome": "snow",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "frost_moon",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "heart_ember"
+     },
+     {
+      "beat": "landmark",
+      "ref": "frozen_throne"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "queen_rime"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "frost_imp",
+      "weight": 3
+     },
+     {
+      "enemy": "acorn_roller",
+      "weight": 1.5
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1.5
+     }
+    ],
+    "boss": "queen_rime",
+    "landmarks": [
+     {
+      "id": "frozen_throne",
+      "name": "Frozen Throne",
+      "tags": "Tall throne of pale blue ice with jagged crystal spires, glittering in snow light"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate",
+      "gate": {
+       "kind": "boss",
+       "ref": "queen_rime",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Winter Throne: Queen Rime replays all four seasons in one fight."
+   }
+  ],
+  "start": "solstice_gate",
+  "quests": [
+   {
+    "id": "four_crowns",
+    "title": "Win back the Four Seasons",
+    "desc": "The seasons have stopped turning, so you must beat each season's champion.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Calla at the Solstice Gate",
+      "objective": {
+       "type": "talk",
+       "ref": "old_calla",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Verdana in Bloom Garden",
+      "objective": {
+       "type": "defeat",
+       "ref": "verdana",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Helion at Sunfire Mesa",
+      "objective": {
+       "type": "defeat",
+       "ref": "helion",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Grimbark in Harvest Hollow",
+      "objective": {
+       "type": "defeat",
+       "ref": "grimbark",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Queen Rime at the Winter Throne",
+      "objective": {
+       "type": "defeat",
+       "ref": "queen_rime",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Winter breaks. The seasons turn again."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_calla_talk",
+    "starts": [
+     {
+      "node": "after_all",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "four_crowns",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "before_winter",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "season_shard",
+        "op": "ge",
+        "n": 3
+       },
+       {
+        "test": "flag",
+        "ref": "calla_choice_made",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_calla",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_calla",
+      "text": "Defeat Verdana in the Bloom Garden. Use the Bloom door at the Solstice Gate. Dash through her cuts, kid. Her thorn spikes need a jump.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_calla",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "four_crowns",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "old_calla",
+      "text": "Beat all four seasons, Vela. Each boss gives you a new move. Come back alive, I hate paperwork.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_calla",
+      "text": "Go on, Vela. Beat the next season boss: Verdana, then Helion, then Grimbark. Each crown opens the next door.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "before_winter",
+      "who": "old_calla",
+      "text": "You have 3 Season Shards. Winter is next, and Queen Rime replays every season. Pick one gift, kid. You get only one.",
+      "emote": "worried",
+      "next": "pick",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pick",
+      "who": "old_calla",
+      "text": "Which gift do you want?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Heart Ember (more health)",
+        "next": "gave",
+        "if": [],
+        "do": [
+         {
+          "do": "give_item",
+          "ref": "heart_ember",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_heart_ember",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "calla_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Sharpening Stone (more damage)",
+        "next": "gave",
+        "if": [],
+        "do": [
+         {
+          "do": "give_item",
+          "ref": "sharpening_stone",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_sharpening_stone",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "calla_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gave",
+      "who": "old_calla",
+      "text": "Good choice. Now go to the Winter Throne and defeat Queen Rime. Watch each phase, she copies a season.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_all",
+      "who": "old_calla",
+      "text": "The seasons turn again. You did it, Vela. I am proud of you, and I will say it only once.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Boss, I sell Hearth Cakes, which heal you, and Heart Embers, which make you stronger. Pay in Sun Coins. Winter scares me, so win!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "pip",
+      "text": "Hearth Cakes heal you. Heart Embers make you stronger. Your next step: beat the next season boss, boss!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "verdana_defeated_reward",
+    "on": "boss_defeated",
+    "ref": "verdana",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "bloom_crown",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "season_shard",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You won the Bloom Crown and learned Double Jump."
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Sunfire Mesa is open. Use Double Jump to reach it."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "helion_defeated_reward",
+    "on": "boss_defeated",
+    "ref": "helion",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "sun_crown",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "season_shard",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "gale_disc",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You won the Sun Crown and learned Glide."
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You found the Gale Disc. Harvest Hollow is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "grimbark_defeated_reward",
+    "on": "boss_defeated",
+    "ref": "grimbark",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "harvest_crown",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "season_shard",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You won the Harvest Crown and learned Ground Pound."
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You have 3 Season Shards. Winter Throne is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "rime_phase_two",
+    "on": "boss_phase",
+    "ref": "queen_rime",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "embers",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Summer returns. Dodge the fire walls and beams."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "rime_phase_three",
+    "on": "boss_phase",
+    "ref": "queen_rime",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "leaves",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Autumn returns. Glide over slams and dash her charge."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "sun_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "four_crowns",
+   "n": 0,
+   "text": "You defeated Queen Rime in the Winter Throne and won back the Four Seasons. The Great Sundial turns again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Queen Rime's icy attacks beat you. Dash her scythe swings and jump her spikes, then try again."
+  },
+  "text": {
+   "goal": "Defeat Queen Rime in the Winter Throne and win back the Four Seasons.",
+   "intro": [
+    "The seasons have stopped turning. Defeat Queen Rime in the Winter Throne to start them again.",
+    "Start in Solstice Gate. Talk to Old Calla at the Great Sundial.",
+    "Without the seasons, the world stays frozen."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 143,
+  "generated": 0
+ },
+ "seconds": 92,
+ "calls": [
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 7585,
+   "tokensOut": 667,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 4.9,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 42.3,
+   "stop": "end_turn",
+   "tokensIn": 19119,
+   "tokensOut": 4366,
+   "cachedIn": 15052,
+   "cacheWrite": 3666,
+   "images": 0,
+   "usd": 0.1103
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 19032,
+   "tokensOut": 457,
+   "cachedIn": 12313,
+   "cacheWrite": 3666,
+   "images": 0,
+   "usd": 0.0421
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 23152,
+   "tokensOut": 1417,
+   "cachedIn": 15648,
+   "cacheWrite": 3666,
+   "images": 0,
+   "usd": 0.0326
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 22418,
+   "tokensOut": 1805,
+   "cachedIn": 14877,
+   "cacheWrite": 3666,
+   "images": 0,
+   "usd": 0.0365
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 22092,
+   "tokensOut": 1424,
+   "cachedIn": 14578,
+   "cacheWrite": 3666,
+   "images": 0,
+   "usd": 0.0326
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 23638,
+   "tokensOut": 1956,
+   "cachedIn": 16111,
+   "cacheWrite": 3666,
+   "images": 0,
+   "usd": 0.0381
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.2,
+   "stop": "end_turn",
+   "tokensIn": 11750,
+   "tokensOut": 2598,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0338
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 12250,
+   "tokensOut": 1215,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 14372,
+   "tokensOut": 963,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 20331,
+   "tokensOut": 922,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0225
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.6,
+   "stop": "end_turn",
+   "tokensIn": 15207,
+   "tokensOut": 1424,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.027
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3,
+   "stop": "end_turn",
+   "tokensIn": 854,
+   "tokensOut": 428,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  }
+ ],
+ "byModel": {
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 35061,
+   "tokensOut": 3273,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0037,
+   "images": 0
+  },
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 38151,
+   "tokensOut": 4823,
+   "cachedIn": 27365,
+   "cacheWrite": 7332,
+   "usd": 0.1524,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 138588,
+   "tokensOut": 11546,
+   "cachedIn": 93189,
+   "cacheWrite": 14664,
+   "usd": 0.2231,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after code repair (3 full runs)"
+ ],
+ "usd": 0.379,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4945,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4945,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 47207,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 47208,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 52353,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 58877,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 58877,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 58877,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 67546,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 67546,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 70528,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 70574,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 80155,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 87231,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (bosses)"
+  },
+  {
+   "t": 91969,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 92026,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 92026,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 92026,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

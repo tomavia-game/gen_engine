@@ -1,0 +1,2438 @@
+{
+ "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:55:13.352Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier crosses a haunted marsh to deliver the last letters, making choices that shape the ending.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     },
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     }
+    ],
+    "default": "top"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     }
+    ],
+    "default": "story"
+   },
+   {
+    "id": "tone",
+    "text": "Should the marsh feel creepy or gentle?",
+    "options": [
+     {
+      "id": "spooky",
+      "label": "Creepy with lantern glow",
+      "hint": "Dark fog, creaking ruins and things that go bump."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet and full of secrets",
+      "hint": "Fog and hidden places with a calm, wistful mood."
+     },
+     {
+      "id": "cozy",
+      "label": "Soft and friendly",
+      "hint": "Gentle music and kind faces, with only mild shivers."
+     }
+    ],
+    "default": "spooky"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7600,
+   "tokensOut": 784,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Last Post Fen",
+  "view": "top",
+  "regions": 4,
+  "enemies": 5,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 1,
+  "dialogueNodes": 13,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 31.9,
+  "brief_extras": 5.6,
+  "encounters": 6.9,
+  "skeleton_fighters": 8,
+  "skeleton_regions": 11.1,
+  "skeleton_people": 11.1,
+  "skeleton_logic": 15.2,
+  "skeleton": 15.2,
+  "asset_match": 4.1,
+  "tables": 4.4,
+  "rules": 6,
+  "narrative": 11.8,
+  "comprehension": 3.8,
+  "verify_static": 16.1,
+  "verify_full": 25.7,
+  "repair_skeleton": 21.4
+ },
+ "pipelineSeconds": 117.4,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 9,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:drowned_graves: region drowned_graves: top_overworld, 1 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: widow_letter; 2 optional beats cut; 4 hidden objects shown",
+    "open: 5 gates opened; 1 lock and puzzle beats cut"
+   ],
+   "codes": [
+    "flag.unused",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.unreachable",
+    "world.check",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 3.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region drowned_graves at x 48.5, y 58.5 the bot cannot reach the next goal of \"last_round stage 4: Find Widow Mos | inject.quest_stage From the situation where it begins, stage 4 of last_round (\"Find Widow Moss at the Moss Garden\") did not complete: cannot reach drowned_grav",
+    "seed+1+counts: 2.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region drowned_graves at x 50.5, y 58.5 the bot cannot reach the next goal of \"last_round stage 4: Find Widow Mos | inject.quest_stage From the situation where it begins, stage 4 of last_round (\"Find Widow Moss at the Moss Garden\") did not complete: cannot reach drowned_grav",
+    "simplify:drowned_graves: 2.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region drowned_graves at x 36.5, y 58.5 the bot cannot reach the next goal of \"last_round stage 4: Find Widow Mos | inject.quest_stage From the situation where it begins, stage 4 of last_round (\"Find Widow Moss at the Moss Garden\") did not complete: cannot reach drowned_grav",
+    "seed+2: 2.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region drowned_graves at x 46.5, y 58.5 the bot cannot reach the next goal of \"last_round stage 4: Find Widow Mo | inject.quest_stage From the situation where it begins, stage 4 of last_round (\"Find Widow Moss at the Moss Garden\") did not complete: cannot reach drowned_grav",
+    "seed+3: 2.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region drowned_graves at x 39.5, y 58.5 the bot cannot reach the next goal of \"last_round stage 4: Find Widow Mo | inject.quest_stage From the situation where it begins, stage 4 of last_round (\"Find Widow Moss at the Moss Garden\") did not complete: cannot reach drowned_grav",
+    "model repair: 2.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region drowned_graves at x 69.7, y 32.7 the bot cannot reach the next goal of \"last_round stage 5: Reach the Bel | inject.quest_stage From the situation where it begins, stage 5 of last_round (\"Reach the Bell Tower in the Sunken Chapel\") did not complete: cannot reach drown",
+    "trim: 2.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region drowned_graves at x 70.3, y 32.9 the bot cannot reach the next goal of \"last_round stage 5: Reach the Bel | inject.gate_open Holding hall_torch_lit, the player still could not get through the flag gate (hall_torch_lit) door warden_door in sunken_chapel at region su | inject.quest_stage From the situation where it begins, stage 5 of last_round (\"Reach the Bell Tower in the Sunken Chapel\") did not complete: cannot reach drown",
+    "trim, seed 135857: 2s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region mirefen_road at x 50.5, y 58.5 the bot cannot reach the next goal of \"last_round stage 3: Bring the Last | inject.gate_open Holding hall_torch_lit, the player still could not get through the flag gate (hall_torch_lit) door warden_door in sunken_chapel at region su | inject.quest_stage From the situation where it begins, stage 3 of last_round (\"Bring the Last Letter to Gill at the Ferry Dock\") did not complete: cannot reach",
+    "open: 5s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open"
+   ],
+   "cut": [
+    "side quests cut: widow_letter",
+    "2 optional beats cut",
+    "4 hidden objects shown",
+    "5 gates opened",
+    "1 lock and puzzle beats cut"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[3].nodes[0].choices[1].do[0]",
+   "flag.unused objects[8].flag",
+   "flag.unused objects[11].flag",
+   "item.unobtainable items[4]",
+   "item.key_unused items[3]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_the_gray_warden",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "1 deliver objective (need 1)"
+   },
+   {
+    "id": "c_has_choice_4",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "4 NPCs (need 4)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "5 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "9/9 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: widow_letter; 2 optional beats cut; 4 hidden objects shown; 5 gates opened; 1 lock and puzzle beats cut",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Gray Warden in the Sunken Chapel and deliver the last letters",
+     "firstStep": "Talk to Hazel at the Post Office",
+     "where": "Post Office",
+     "confusing": "The title goal asks you to defeat The Gray Warden, but the quest log and Hazel only mention delivering the Last Letters to Gill at the Ferry Dock, and the screens don't say how the Warden fight connects to the delivery."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.8154,
+  "tokensIn": 235272,
+  "tokensOut": 20709,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (9 full runs, seeds 9153/24991/48748/135857, ladder trim > open)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Last Post Fen",
+   "tagline": "Carry the last letters through a haunted marsh as a fox courier with a lantern.",
+   "synopsis": "You are Tamsin, a young fox courier on her final round before the marsh post office closes. Light the dark with your Brass Lantern, dash past marsh creatures, and deliver letters to the ghosts of the fen. Reach the Sunken Chapel and defeat The Gray Warden.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Spooky and lonely, lit by a warm, hopeful lantern glow.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Walk the fog with your lantern, fend off marsh creatures, and find each recipient. Every letter you deliver frees a ghost and opens the path.",
+   "fantasy": "You are the brave little fox courier who delivers the last letters, even to the dead.",
+   "twist": "The people waiting for your letters are ghosts, and you can only see them in lantern light.",
+   "checklist": [
+    {
+     "id": "c_has_ability_light",
+     "text": "The player earns the light ability from the Brass Lantern to see ghosts.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has at least four regions, ending in the Sunken Chapel.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_the_gray_warden",
+     "text": "The Gray Warden is a final boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "the_gray_warden",
+     "n": 3
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "The player delivers letters to ghosts as deliver quests.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_4",
+     "text": "Hazel's Letter choice changes the boss fight and ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least four characters give asks, warnings or shop items.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Hazel runs a shop that sells Warm Tea for Stamps.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "melancholy",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Tamsin",
+   "look": {
+    "tags": "small red fox, blue courier coat, leather mail satchel, brass lantern, wooden walking stick",
+    "asset": "chr_fox_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "walking_stick",
+   "secondary": "lantern_spark",
+   "special": "",
+   "items": [
+    {
+     "item": "last_letter",
+     "n": 3
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "walking_stick",
+    "name": "Walking Stick",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short wooden walking stick, knotted oak, pale swing arc",
+     "asset": "wpn_wooden_sword"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "lantern_spark",
+    "name": "Lantern Spark",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small golden spark of lantern fire, warm glowing orb",
+     "asset": "wpn_lantern_on_pole"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bog_hopper",
+    "name": "Bog Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "fat green-brown mud toad, yellow eyes, slimy warty skin",
+     "asset": "enm_bog_frog"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.15
+     },
+     {
+      "item": "stamp",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "reed_lurker",
+    "name": "Reed Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "thin grey-green swamp creature covered in reeds, glowing eyes, long claws",
+     "asset": "enm_vine_lurker"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamp",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "will_wisp",
+    "name": "Will Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale blue floating flame, small ghostly face, wispy trailing tail",
+     "asset": "enm_ghost_flicker"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.2
+     },
+     {
+      "item": "stamp",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mist_moths",
+    "name": "Mist Moths",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny grey moths in a flock, dusty wings, pale glowing dots",
+     "asset": "enm_frost_wisp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 4,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamp",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "stone_mourner",
+    "name": "Stone Mourner",
+    "archetype": "shielded",
+    "look": {
+     "tags": "veiled grey stone statue, hooded robe, hands clasped, mossy cracks",
+     "asset": "enm_skeleton_soldier"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.3
+     },
+     {
+      "item": "stamp",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_gray_warden",
+    "name": "The Gray Warden",
+    "title": "Keeper of Unsent Letters",
+    "look": {
+     "tags": "tall hooded grey ghost, ragged cloak, glowing white eyes, floating stacks of sealed letters",
+     "scale": 1.5,
+     "asset": "bos_void_eye"
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "mist_moths"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "Dash sideways when my shots fan out. Hit the Mist Moths fast before they crowd you."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "The hall goes dark. Stay in your lantern light and move off the marked spots before the rain lands."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "Read Hazel's Letter and I slow down. Wait for the gap in my wall and walk through it."
+     }
+    ],
+    "intro": "I am the Gray Warden. No letter leaves this chapel. My fans of fire come straight at you, so dash sideways through the gaps!",
+    "defeat": "The Warden fades and the fog lifts. The Bell Tower door is open. Take Hazel's news home, Tamsin.",
+    "drops": [
+     {
+      "item": "heart_charm",
+      "chance": 1
+     },
+     {
+      "item": "warm_tea",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "hazel",
+    "name": "Hazel",
+    "role": "mentor and shopkeeper",
+    "look": {
+     "tags": "old grey-haired postmistress, round spectacles, green shawl, ink-stained fingers, holds a brass stamp",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Kind, brisk and a little guilty. She hides that the Gray Warden is her lost brother.",
+     "voice": "Short, warm sentences. Calls the player 'little courier'. Always says the task and place first, then adds a gentle worry.",
+     "wants": "To have her last letters delivered and to send one more to her brother."
+    },
+    "dialogue": "hazel_talk",
+    "shop": [
+     {
+      "item": "warm_tea",
+      "price": 2
+     },
+     {
+      "item": "heart_charm",
+      "price": 5
+     }
+    ],
+    "region": "lantern_hollow",
+    "at": "post_office"
+   },
+   {
+    "id": "gill",
+    "name": "Gill",
+    "role": "ghost ferryman",
+    "look": {
+     "tags": "pale blue translucent ghost, old ferryman hat, long wooden pole, ragged coat, glowing eyes",
+     "asset": "npc_ghost_sailor",
+     "hue": -10
+    },
+    "bible": {
+     "personality": "Patient, soft-spoken and sad. He has waited a long time for news of his daughter.",
+     "voice": "Slow, calm sentences. Calls the player 'lass'. Uses river words like dock, drift and current.",
+     "wants": "To receive his daughter's letter and cross to rest."
+    },
+    "dialogue": "gill_talk",
+    "shop": [],
+    "region": "mirefen_road",
+    "at": "ferry_dock"
+   },
+   {
+    "id": "widow_moss",
+    "name": "Widow Moss",
+    "role": "ghost gardener",
+    "look": {
+     "tags": "pale green translucent ghost, wide straw hat, moss-covered apron, holds a small trowel and a rusty key",
+     "asset": "npc_ghost_lady",
+     "hue": 10
+    },
+    "bible": {
+     "personality": "Stern but caring. She tends the graves and fears the Will Wisps.",
+     "voice": "Plain, firm sentences. Calls the player 'sprout'. Gives warnings as clear orders.",
+     "wants": "To get her letter delivered and see the graves kept in peace."
+    },
+    "dialogue": "moss_talk",
+    "shop": [],
+    "region": "drowned_graves",
+    "at": "moss_garden"
+   },
+   {
+    "id": "bell",
+    "name": "Bell",
+    "role": "ghost child",
+    "look": {
+     "tags": "tiny white ghost child, oversized nightgown, small brass bell on a ribbon, faint glow",
+     "asset": "npc_ghost_lady"
+    },
+    "bible": {
+     "personality": "Shy, honest and brave. She knows what the Gray Warden lost.",
+     "voice": "Short, simple sentences. Calls the player 'Miss Fox'. Asks direct questions.",
+     "wants": "For the Gray Warden to stop hoarding letters and be at peace."
+    },
+    "dialogue": "bell_talk",
+    "shop": [],
+    "region": "sunken_chapel",
+    "at": "bell_tower"
+   }
+  ],
+  "items": [
+   {
+    "id": "last_letter",
+    "name": "Last Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "small cream envelope, red wax seal, faded ink address",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Deliver to Gill at the Ferry Dock and to Widow Moss at the Moss Garden. Each delivery frees a ghost.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_lantern",
+    "name": "Brass Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "old brass lantern, warm yellow flame, glass panes, ring handle",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "Lights dark paths and reveals ghosts waiting for letters. Needed to enter Mirefen Road.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "otter_boots",
+    "name": "Otter Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of brown waterproof boots, rubber soles, tiny otter-fur trim",
+     "asset": "itm_winged_boots"
+    },
+    "desc": "Lets you swim across deep marsh water. Gill gives them to you at the Ferry Dock.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "chapel_key",
+    "name": "Chapel Key",
+    "kind": "key",
+    "look": {
+     "tags": "rusty iron key, long shaft, bell-shaped handle, green moss",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the Sunken Chapel door. Widow Moss gives it to you in the Drowned Graves.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "hazels_letter",
+    "name": "Hazel's Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "thick cream envelope, blue ribbon, wax seal shaped like a bell",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Read it to slow The Gray Warden in his last phase, or keep it sealed for Hazel.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warm_tea",
+    "name": "Warm Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "small steaming teacup, white china, rising steam",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Restores health. Hazel sells it at her counter for Stamps.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "stamp",
+    "name": "Stamp",
+    "kind": "currency",
+    "look": {
+     "tags": "small square postage stamp, red border, tiny fox picture",
+     "asset": "itm_stamp"
+    },
+    "desc": "Currency. Spend Stamps at Hazel's counter in Lantern Hollow.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "heart_charm",
+    "name": "Heart Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red heart-shaped charm, brass loop, soft glow",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Raises your max health by one heart. Hazel sells it for Stamps.",
+    "ref": "heart_charm_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heart_charm_up",
+    "name": "Heart Charm",
+    "desc": "Adds one heart of max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "post_office_door",
+    "type": "door",
+    "name": "Post Office Door",
+    "look": {
+     "tags": "small wooden cottage door, brass mail slot, warm yellow window glow",
+     "asset": "obj_door_wood"
+    },
+    "region": "lantern_hollow",
+    "at": "post_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Hazel's Lantern Chest",
+    "look": {
+     "tags": "small oak chest, iron bands, brass lantern glowing inside",
+     "asset": "obj_chest_wood"
+    },
+    "region": "lantern_hollow",
+    "at": "post_office",
+    "item": "brass_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hollow_checkpoint",
+    "type": "checkpoint",
+    "name": "Old Well Rest",
+    "look": {
+     "tags": "round stone well, mossy bricks, warm lantern hanging on a hook",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "lantern_hollow",
+    "at": "old_well",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "road_sign",
+    "type": "sign",
+    "name": "Road Sign",
+    "look": {
+     "tags": "leaning wooden signpost, peeling paint, hanging lantern",
+     "asset": "prop_swamp_marker_stick"
+    },
+    "region": "mirefen_road",
+    "at": "crooked_bridge",
+    "item": "",
+    "flag": "",
+    "text": "East: Ferry Dock. Gill waits there. You can only see ghosts in lantern light.",
+    "hidden": false
+   },
+   {
+    "id": "gill_altar",
+    "type": "altar",
+    "name": "Gill's Mooring Post",
+    "look": {
+     "tags": "mossy wooden mooring post, coiled rope, faint blue glow",
+     "asset": "obj_altar_wood"
+    },
+    "region": "mirefen_road",
+    "at": "ferry_dock",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gill_torch",
+    "type": "torch",
+    "name": "Ferry Dock Torch",
+    "look": {
+     "tags": "iron post torch, pale teal flame, wet wood base",
+     "asset": "obj_torch_wood"
+    },
+    "region": "mirefen_road",
+    "at": "ferry_dock",
+    "item": "",
+    "flag": "gill_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "graves_door",
+    "type": "door",
+    "name": "Grave Gate",
+    "look": {
+     "tags": "rusted iron cemetery gate, twisted bars, drifting mist",
+     "asset": "obj_door_wood"
+    },
+    "region": "mirefen_road",
+    "at": "crooked_bridge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "moss_altar",
+    "type": "altar",
+    "name": "Moss Garden Altar",
+    "look": {
+     "tags": "flat grave stone, wilted flowers, soft green glow",
+     "asset": "obj_altar_crypt"
+    },
+    "region": "drowned_graves",
+    "at": "moss_garden",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "moss_torch",
+    "type": "torch",
+    "name": "Weeping Stone Torch",
+    "look": {
+     "tags": "stone brazier, violet flame, carved weeping face",
+     "asset": "obj_torch_crypt"
+    },
+    "region": "drowned_graves",
+    "at": "weeping_stone",
+    "item": "",
+    "flag": "moss_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chapel_door",
+    "type": "door",
+    "name": "Chapel Door",
+    "look": {
+     "tags": "heavy black oak door, iron lock, sunken stone arch",
+     "asset": "obj_door_crypt"
+    },
+    "region": "drowned_graves",
+    "at": "weeping_stone",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bell_altar",
+    "type": "altar",
+    "name": "Bell Tower Altar",
+    "look": {
+     "tags": "small white stone altar, cracked bell carved on front, pale glow",
+     "asset": "obj_altar_crypt"
+    },
+    "region": "sunken_chapel",
+    "at": "bell_tower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hall_torch",
+    "type": "torch",
+    "name": "Candle Hall Torch",
+    "look": {
+     "tags": "tall iron candle stand, cold blue flame, dripping wax",
+     "asset": "obj_torch_crypt"
+    },
+    "region": "sunken_chapel",
+    "at": "candle_hall",
+    "item": "",
+    "flag": "hall_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "warden_door",
+    "type": "door",
+    "name": "Warden's Door",
+    "look": {
+     "tags": "tall grey stone doors, carved envelopes, chains",
+     "asset": "obj_door_crypt"
+    },
+    "region": "sunken_chapel",
+    "at": "bell_tower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lantern_hollow",
+    "name": "Lantern Hollow",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "hazel"
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_well"
+     },
+     {
+      "beat": "shop",
+      "ref": "hazel"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "post_office",
+      "name": "Post Office",
+      "tags": "small timber cottage, crooked chimney, brass mail slot, glowing amber windows, hanging sign"
+     },
+     {
+      "id": "old_well",
+      "name": "Old Well",
+      "tags": "round mossy stone well, wooden roof, rope and bucket, lantern hook"
+     }
+    ],
+    "connections": [
+     {
+      "to": "mirefen_road"
+     }
+    ],
+    "intro": "Lantern Hollow: Hazel gives you the last letters and her Brass Lantern."
+   },
+   {
+    "id": "mirefen_road",
+    "name": "Mirefen Road",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crooked_bridge"
+     },
+     {
+      "beat": "secret",
+      "ref": "warm_tea"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "gill"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ferry_dock"
+     },
+     {
+      "beat": "treasure",
+      "ref": "otter_boots"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_hopper",
+      "weight": 3
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ferry_dock",
+      "name": "Ferry Dock",
+      "tags": "rotting wooden pier, moored flat boat, hanging blue lantern, reeds, thick fog"
+     },
+     {
+      "id": "crooked_bridge",
+      "name": "Crooked Bridge",
+      "tags": "leaning plank bridge over black water, rope rails, glowing toadstools"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_hollow"
+     },
+     {
+      "to": "drowned_graves"
+     }
+    ],
+    "intro": "Mirefen Road"
+   },
+   {
+    "id": "drowned_graves",
+    "name": "Drowned Graves",
+    "biome": "haunted",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 5,
+    "palette": "haunted_violet",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "widow_moss"
+     },
+     {
+      "beat": "landmark",
+      "ref": "moss_garden"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "weeping_stone"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "heart_charm"
+     },
+     {
+      "beat": "treasure",
+      "ref": "chapel_key"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "will_wisp",
+      "weight": 3
+     },
+     {
+      "enemy": "mist_moths",
+      "weight": 2
+     },
+     {
+      "enemy": "bog_hopper",
+      "weight": 1
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "moss_garden",
+      "name": "Moss Garden",
+      "tags": "overgrown grave plots, pale flowers, iron fence, ghostly watering can, stone benches"
+     },
+     {
+      "id": "weeping_stone",
+      "name": "Weeping Stone",
+      "tags": "tall grey headstone, dripping water, violet witch-light, ring of low islands"
+     }
+    ],
+    "connections": [
+     {
+      "to": "mirefen_road"
+     },
+     {
+      "to": "sunken_chapel"
+     }
+    ],
+    "intro": "Drowned Graves: Will Wisps and Mist Moths haunt the graves. Find Widow Moss."
+   },
+   {
+    "id": "sunken_chapel",
+    "name": "Sunken Chapel",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "candle_hall"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "bell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_tower"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_gray_warden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "stone_mourner",
+      "weight": 3
+     },
+     {
+      "enemy": "will_wisp",
+      "weight": 2
+     },
+     {
+      "enemy": "mist_moths",
+      "weight": 2
+     }
+    ],
+    "boss": "the_gray_warden",
+    "landmarks": [
+     {
+      "id": "candle_hall",
+      "name": "Candle Hall",
+      "tags": "long flooded hall, rows of unlit candles, cracked pews, pale blue water"
+     },
+     {
+      "id": "bell_tower",
+      "name": "Bell Tower",
+      "tags": "narrow stone tower base, rusted bronze bell, stacked unsent letters, grey dust"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_graves"
+     }
+    ],
+    "intro": "Sunken Chapel: Stone Mourners block the halls. The Gray Warden waits at the end."
+   }
+  ],
+  "start": "lantern_hollow",
+  "quests": [
+   {
+    "id": "last_round",
+    "title": "Deliver the Last Letters",
+    "desc": "The marsh post office closes soon, and three letters are still unsent.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Hazel at the Post Office",
+      "objective": {
+       "type": "talk",
+       "ref": "hazel",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Brass Lantern in Lantern Hollow",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Last Letter to Gill at the Ferry Dock",
+      "objective": {
+       "type": "deliver",
+       "ref": "last_letter",
+       "to": "gill",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "gill_torch_lit",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "open",
+        "ref": "graves_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Gill is free. The Grave Gate is open."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Weeping Stone in Drowned Graves",
+      "objective": {
+       "type": "reach",
+       "ref": "weeping_stone",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "hint",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Talk to Widow Moss and bring her the Last Letter. She has the Chapel Key."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Bell Tower in the Sunken Chapel",
+      "objective": {
+       "type": "reach",
+       "ref": "bell_tower",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat The Gray Warden in the Sunken Chapel",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_gray_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The fog lifts. Go home to Hazel."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "hazel_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_round",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "brass_lantern",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "hazel",
+      "text": "Little courier, find the Brass Lantern in Lantern Hollow. It is in the chest here. You need its light to enter Mirefen Road. I worry for you.",
+      "emote": "worried",
+      "next": "shop_offer",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop_offer",
+      "who": "hazel",
+      "text": "I sell Warm Tea, which heals you, and the Heart Charm, which adds one heart. Pay in Stamps. Then bring the Last Letters to Gill at the Ferry Dock.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "hazel",
+      "text": "Take the Last Letter to Gill at the Ferry Dock on Mirefen Road. Buy Warm Tea or a Heart Charm here with Stamps first, little courier.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Show me the shop (Warm Tea heals, Heart Charm adds a heart)",
+        "next": "shop_offer",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Goodbye",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "hazel",
+      "text": "You did it, little courier. The fog is lifting and the letters are delivered. Thank you. Come back for Warm Tea any time.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "gill_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "gill_torch_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "gill",
+      "text": "Head on to the Drowned Graves next, lass. Wear the Otter Boots to swim there. Bog Hoppers jump at you, so dash aside after they land.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "otter_boots",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "gill",
+      "text": "Head on to the Drowned Graves, lass. Use the Otter Boots to swim the deep water. Widow Moss waits at the Moss Garden.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moss_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "chapel_key",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "widow_moss",
+      "text": "Sprout, reach the Bell Tower in the Sunken Chapel. Take this Chapel Key to open the door. The Gray Warden keeps the marsh dark.",
+      "emote": "neutral",
+      "next": "warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "chapel_key",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "warn",
+      "who": "widow_moss",
+      "text": "Will Wisps swoop in waves. Hit them as they come close, then step back. Keep your lantern lit.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "widow_moss",
+      "text": "Sprout, go to the Sunken Chapel and reach the Bell Tower. Use the Chapel Key on the door. Watch for Will Wisps on the way.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bell_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "bell_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "bell",
+      "text": "The Gray Warden waits here in the Sunken Chapel. Be ready, Miss Fox. He is Hazel's brother. Will you read Hazel's Letter to him?",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Read the letter to him (slows his last phase and frees him)",
+        "next": "read",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_read_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "bell_met",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it sealed (you bring it back to Hazel)",
+        "next": "keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_sealed",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "bell_met",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "read",
+      "who": "bell",
+      "text": "Good. Dash through his attacks, then read it when he is last standing. He will slow down.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "keep",
+      "who": "bell",
+      "text": "Then dash through his attacks and beat him fast. Take the letter back to Hazel after.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "bell",
+      "text": "The Gray Warden is past the Bell Tower. Dash through his attacks, Miss Fox. Hit Stone Mourners from behind.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "lantern_reveals_ghosts",
+    "on": "item_collected",
+    "ref": "brass_lantern",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "gill_altar",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "reveal",
+      "ref": "moss_altar",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "reveal",
+      "ref": "bell_altar",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Your lantern shows ghosts. Go to Mirefen Road to find Gill."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "gill_letter_lights_path",
+    "on": "interact",
+    "ref": "gill_altar",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "last_letter",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "gill_torch_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "graves_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Gill is free. The way to Drowned Graves is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_two",
+    "on": "boss_phase",
+    "ref": "the_gray_warden",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "dark",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Gray Warden darkens the hall. Stay in your lantern light."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_three_read",
+    "on": "boss_phase",
+    "ref": "the_gray_warden",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_read_letter",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "slow_time",
+      "ref": "",
+      "n": 4,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 25,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Hazel's Letter slows the Warden. Strike now."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_three_sealed",
+    "on": "boss_phase",
+    "ref": "the_gray_warden",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_read_letter",
+      "op": "not",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Warden makes a last stand. Dash through the walls."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "stamp",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_round",
+   "n": 0,
+   "text": "You defeated The Gray Warden in the Sunken Chapel. The fog lifts over Lantern Hollow and the last letters are delivered."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Gray Warden drove you back into the dark. Stay close to Torches in the Sunken Chapel to see, dash away from his rain, and try again."
+  },
+  "text": {
+   "goal": "Defeat The Gray Warden in the Sunken Chapel and deliver the last letters.",
+   "intro": [
+    "Defeat The Gray Warden in the Sunken Chapel. The fog lifts when he falls.",
+    "Start in Lantern Hollow. Talk to Hazel at the Post Office.",
+    "The marsh post office closes soon, so this is the last round."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 127,
+  "generated": 0
+ },
+ "seconds": 121.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 7600,
+   "tokensOut": 784,
+   "cachedIn": 0,
+   "cacheWrite": 7558,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 31.9,
+   "stop": "end_turn",
+   "tokensIn": 18249,
+   "tokensOut": 3168,
+   "cachedIn": 0,
+   "cacheWrite": 17839,
+   "images": 0,
+   "usd": 0.1542
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 17821,
+   "tokensOut": 481,
+   "cachedIn": 0,
+   "cacheWrite": 15154,
+   "images": 0,
+   "usd": 0.0961
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 11343,
+   "tokensOut": 973,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0366
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "end_turn",
+   "tokensIn": 21904,
+   "tokensOut": 1214,
+   "cachedIn": 0,
+   "cacheWrite": 18463,
+   "images": 0,
+   "usd": 0.0652
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 21189,
+   "tokensOut": 1847,
+   "cachedIn": 0,
+   "cacheWrite": 17711,
+   "images": 0,
+   "usd": 0.0697
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 20867,
+   "tokensOut": 1452,
+   "cachedIn": 0,
+   "cacheWrite": 17416,
+   "images": 0,
+   "usd": 0.065
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.2,
+   "stop": "end_turn",
+   "tokensIn": 22381,
+   "tokensOut": 2539,
+   "cachedIn": 0,
+   "cacheWrite": 18917,
+   "images": 0,
+   "usd": 0.0796
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 9959,
+   "tokensOut": 969,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 13838,
+   "tokensOut": 934,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0021
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 19759,
+   "tokensOut": 913,
+   "cachedIn": 0,
+   "cacheWrite": 14302,
+   "images": 0,
+   "usd": 0.0558
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.8,
+   "stop": "end_turn",
+   "tokensIn": 14980,
+   "tokensOut": 1944,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.054
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 880,
+   "tokensOut": 551,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.8,
+   "stop": "end_turn",
+   "tokensIn": 20628,
+   "tokensOut": 1450,
+   "cachedIn": 0,
+   "cacheWrite": 13994,
+   "images": 0,
+   "usd": 0.0628
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 21474,
+   "tokensOut": 2274,
+   "cachedIn": 0,
+   "cacheWrite": 13843,
+   "images": 0,
+   "usd": 0.0726
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 32277,
+   "tokensOut": 3238,
+   "cachedIn": 0,
+   "cacheWrite": 16238,
+   "usd": 0.0053,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36070,
+   "tokensOut": 3649,
+   "cachedIn": 0,
+   "cacheWrite": 32993,
+   "usd": 0.2503,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 174525,
+   "tokensOut": 14606,
+   "cachedIn": 0,
+   "cacheWrite": 132197,
+   "usd": 0.5613,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (9 full runs, seeds 9153/24991/48748/135857, ladder trim > open)"
+ ],
+ "usd": 0.8167,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4264,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4264,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 36194,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 36196,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 41753,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 51457,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 51457,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 51457,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 63333,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 63333,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 67218,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 69531,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 73365,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 78245,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 82666,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 87296,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 91727,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 110637,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 116682,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 121664,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 121707,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 121707,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 121707,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

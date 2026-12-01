@@ -996,6 +996,7 @@
    "text": "The cold closes in."
   },
   "text": {
+   "goal": "Climb from the Pinewood to Beacon Summit, defeat the Rime Warden and relight the beacon.",
    "intro": [
     "The beacon has stood dark for nine nights.",
     "Each night the frost climbs a little further down the valley.",
@@ -1432,12 +1433,6 @@
     "alts": [
      "prop_snow_frozen_crate",
      "prop_snow_sled_with_sacks"
-    ]
-   },
-   "prop:snow:hanging": {
-    "asset": "prop_snow_frozen_garland",
-    "alts": [
-     "prop_snow_icicles"
     ]
    },
    "prop:snow:light": {
@@ -12445,117 +12440,6 @@
     "source": {
      "model": "gpt-image-2.6-sunburst",
      "sheet": "snow_clutter#0",
-     "batch": "biome:snow"
-    }
-   },
-   "prop_snow_frozen_garland": {
-    "id": "prop_snow_frozen_garland",
-    "kind": "prop",
-    "name": "Frozen Garland",
-    "tags": [
-     "frozen",
-     "garland",
-     "snow",
-     "hanging",
-     "winter",
-     "ice",
-     "cold",
-     "red",
-     "hushed",
-     "ceiling",
-     "pine",
-     "berries"
-    ],
-    "desc": "A garland of pine and red berries with frost, a hanging prop for snow scenes.",
-    "biomes": [
-     "snow"
-    ],
-    "file": "prop/snow/prop_snow_frozen_garland.webp",
-    "w": 402,
-    "h": 204,
-    "frames": {
-     "idle": [
-      {
-       "x": 0,
-       "y": 0,
-       "w": 402,
-       "h": 204,
-       "px": 201,
-       "py": 0
-      }
-     ]
-    },
-    "tiles": 2.5,
-    "facing": "front",
-    "hue": 7,
-    "hueShare": 0.331,
-    "colors": [
-     "#383827",
-     "#565946",
-     "#c65846",
-     "#872a27",
-     "#c8c9d7"
-    ],
-    "roles": [
-     "hanging"
-    ],
-    "source": {
-     "model": "gpt-image-2.6-sunburst",
-     "sheet": "snow_clutter#0",
-     "batch": "biome:snow"
-    }
-   },
-   "prop_snow_icicles": {
-    "id": "prop_snow_icicles",
-    "kind": "prop",
-    "name": "Icicles",
-    "tags": [
-     "icicles",
-     "snow",
-     "hanging",
-     "winter",
-     "ice",
-     "cold",
-     "hushed",
-     "ceiling",
-     "row"
-    ],
-    "desc": "A row of hanging icicles, a hanging prop for snow scenes.",
-    "biomes": [
-     "snow"
-    ],
-    "file": "prop/snow/prop_snow_icicles.webp",
-    "w": 274,
-    "h": 448,
-    "frames": {
-     "idle": [
-      {
-       "x": 0,
-       "y": 0,
-       "w": 274,
-       "h": 448,
-       "px": 137,
-       "py": 0
-      }
-     ]
-    },
-    "tiles": 2.5,
-    "facing": "front",
-    "hue": 209,
-    "hueShare": 0.539,
-    "colors": [
-     "#f9f3eb",
-     "#88a8c8",
-     "#b7c7d9",
-     "#5889b6",
-     "#5a3418"
-    ],
-    "roles": [
-     "hanging"
-    ],
-    "source": {
-     "model": "gpt-image-2.6-sunburst",
-     "sheet": "snow_tall#0",
      "batch": "biome:snow"
     }
    },

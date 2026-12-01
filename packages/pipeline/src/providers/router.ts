@@ -125,7 +125,7 @@ export function createModels(opts: RouterOptions): Models {
       const minEnum = LOOSEN_STEPS[level]!;
       const strictReq = minEnum ? { ...req, schema: loosen(req.schema, minEnum) } : req;
       try {
-        const out = (await retryOnce(() => callOnce(ref, strictReq, false, images), clock, { canRetry: opts.canRetry })) as T;
+        const out = (await retryOnce(() => callOnce(ref, strictReq, false, images), clock, { canRetry: req.noRetry ? () => false : opts.canRetry })) as T;
         if (level > 0) meter.note(`strict schema "${req.schemaName}" needed enums of ${minEnum}+ values as strings on ${refString(ref)}`);
         schemaLevel.set(key, level);
         return out;
@@ -140,7 +140,7 @@ export function createModels(opts: RouterOptions): Models {
     }
     meter.note(`strict schema "${req.schemaName}" rejected by ${refString(ref)} at every level; instructed JSON used`);
     // Instructed JSON: validate, and retry once with the problems listed.
-    const first = await retryOnce(() => callOnce(ref, req, true, images), clock, { canRetry: opts.canRetry });
+    const first = await retryOnce(() => callOnce(ref, req, true, images), clock, { canRetry: req.noRetry ? () => false : opts.canRetry });
     const problems = validate(first, req.schema);
     if (!problems.length) return first as T;
     const again = await callOnce(ref, { ...req, user: `${req.user}\n\nYour previous reply had these problems; fix them:\n- ${problems.join("\n- ")}` }, true, images);

@@ -1,0 +1,1894 @@
+{
+ "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:40:35.910Z",
+ "intake": {
+  "ok": true,
+  "summary": "A goblin accountant delves deeper into a dragon's treasure vault, checking every coin, key and trap as it goes.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should the goblin deal with the dragon's guards?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Ledger swings and thrown coins",
+      "hint": "A close swing for guards, plus coins or papers thrown from a distance."
+     },
+     {
+      "id": "close",
+      "label": "Swing a heavy ledger",
+      "hint": "Up-close melee only: strike, dodge, strike again."
+     },
+     {
+      "id": "ranged",
+      "label": "Throw coins from afar",
+      "hint": "Keep your distance and hit guards with thrown coins."
+     },
+     {
+      "id": "none",
+      "label": "Sneak past, no fighting",
+      "hint": "Slip past guards and solve locked doors instead of fighting."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the audit include?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A few characters and a goal",
+      "hint": "A short setup, a boss to face and a satisfying ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the audit",
+      "hint": "One line to set the scene, then straight to the vault."
+     },
+     {
+      "id": "rich",
+      "label": "Full story with choices",
+      "hint": "Memorable characters, side jobs and a choice that changes the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     }
+    ],
+    "default": "gear"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7603,
+   "tokensOut": 834,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "dungeon_crawler",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "dungeon_crawler",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "playful",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Hoard Audit",
+  "view": "top",
+  "regions": 2,
+  "enemies": 8,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 11,
+  "rules": 0,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 36.5,
+  "brief_extras": 6.2,
+  "encounters": 9.1,
+  "skeleton_regions": 10.8,
+  "skeleton_fighters": 11.4,
+  "skeleton_people": 12.4,
+  "skeleton_logic": 14.2,
+  "skeleton": 14.2,
+  "tables": 4.3,
+  "rules": 4.5,
+  "asset_match": 20.9,
+  "narrative": 20.9,
+  "comprehension": 1.2,
+  "verify_static": 0.1,
+  "repair_skeleton": 28.6,
+  "verify_full": 56.7
+ },
+ "pipelineSeconds": 158.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 16,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "simplify:coin_halls: region coin_halls: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: penny_coins; 1 optional beats cut",
+    "open: 4 gates opened; 5 lock and puzzle beats cut",
+    "layouts: region hoard_lair: size M",
+    "softer: boss vault_warden: toughness 1, attacks one tier softer, 2 phases; boss auric: toughness 1, attacks one tier softer, 3 phases",
+    "bare:coin_halls: region coin_halls: 4 beats cut",
+    "spine: spine only: counting_house -> hoard_lair; regions cut: coin_halls, ledger_crypt; main quest talk -> defeat"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.never_set",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.softlock",
+    "rule.never_fires",
+    "rule.trigger_impossible"
+   ],
+   "runs": [
+    "first: 2.5s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region coin_halls (combat_room beat) at x 64.8, y 5.6 while working on \"audit_hoard stage 4: Find 6",
+    "seed+1: 4.7s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region coin_halls (combat_room beat) at x 26.8, y 11.6 while working on \"audit_hoard stage 4: Find  | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "simplify:coin_halls+counts: 4.7s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region coin_halls (combat_room beat) at x 26.8, y 11.6 while working on \"audit_hoard stage 4: Find  | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "seed+2: 5s, playtests softlock, fail: playtest.softlock Playtest (seed 24991) made no progress at region coin_halls (combat_room beat) at x 63.2, y 21.4 while working on \"audit_hoard stage 4: Find | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "seed+3: 3.9s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region coin_halls (combat_room beat) at x 81.9, y 8.2 while working on \"audit_hoard stage 4: Find ",
+    "trim: 3.9s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 48748) made no progress at region coin_halls (combat_room beat) at x 81.9, y 8.2 while working on \"audit_hoard stage 4: Find  | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "trim, seed 135857: 3.1s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 135857) made no progress at region coin_halls (combat_room beat) at x 12.0, y 20.8 while working on \"audit_hoard stage 4: Fin | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "open: 4.6s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 48748) made no progress at region coin_halls (combat_room beat) at x 85.0, y 38.5 while working on \"audit_hoard stage 4: Find | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "open, seed 135857: 1.9s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 135857) made no progress at region coin_halls (combat_room beat) at x 29.8, y 34.0 while working on \"audit_hoard stage 4: Fin | inject.quest_stage From the situation where it begins, stage 3 of audit_hoard (\"Reach Penny's Tomb in the Ledger Crypt\") did not complete: time; the player end",
+    "layouts: 4.5s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 48748) made no progress at region coin_halls (combat_room beat) at x 85.0, y 38.5 while working on \"audit_hoard stage 4: Find | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "layouts, seed 135857: 2s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 135857) made no progress at region coin_halls (combat_room beat) at x 29.8, y 34.0 while working on \"audit_hoard stage 4: Fin | inject.quest_stage From the situation where it begins, stage 3 of audit_hoard (\"Reach Penny's Tomb in the Ledger Crypt\") did not complete: time; the player end",
+    "softer: 2.2s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 48748) made no progress at region coin_halls (combat_room beat) at x 85.0, y 38.5 while working on \"audit_hoard stage 4: Find | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "softer, seed 135857: 3.4s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 135857) made no progress at region coin_halls (combat_room beat) at x 29.8, y 34.0 while working on \"audit_hoard stage 4: Fin | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "bare: 2.6s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 48748) made no progress at region hoard_lair (combat_room beat) at x 47.7, y 22.9 while working on \"audit_hoard stage 4: Find | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "bare, seed 135857: 3.4s, playtests softlock, fail: rule.trigger_impossible Rule cover_penny_reward can never fire: nothing sets flag chose_cover_for_penny. | playtest.softlock Playtest (seed 135857) made no progress at region hoard_lair at x 73.8, y 20.7 while working on \"audit_hoard stage 4: Find 6 Gold Seals in t | inject.quest_stage From the situation where it begins, stage 4 of audit_hoard (\"Find 6 Gold Seals in the dungeons\") did not complete: time; the player ended at",
+    "spine: 4.3s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: penny_coins",
+    "1 optional beats cut",
+    "4 gates opened",
+    "5 lock and puzzle beats cut",
+    "region hoard_lair: size M",
+    "boss vault_warden: toughness 1, attacks one tier softer, 2 phases",
+    "boss auric: toughness 1, attacks one tier softer, 3 phases",
+    "region coin_halls: 4 beats cut",
+    "spine only: counting_house -> hoard_lair; regions cut: coin_halls, ledger_crypt; main quest talk -> defeat"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[3]",
+   "enemy.unused enemies[4]",
+   "enemy.unused enemies[5]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[1].nodes[2]",
+   "dialogue.unreachable_node dialogues[2].nodes[2]",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[4]",
+   "item.key_unused items[2]",
+   "item.key_unused items[3]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_ambusher",
+    "pass": true,
+    "note": "1 ambusher enemy (need 1)"
+   },
+   {
+    "id": "c_has_shop_4",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_auric",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_layout_top_dungeon",
+    "pass": true,
+    "note": "1 top_dungeon region (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "8 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "5/5 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: penny_coins; 1 optional beats cut; 4 gates opened; 5 lock and puzzle beats cut; region hoard_lair: size M; boss vault_warden: toughness 1, attacks one tier softer, 2 phases; boss auric: toughness 1, attacks one tier softer, 3 phases; region coin_halls: 4 beats cut; spine only: counting_house -> hoard_lair; regions cut: coin_halls, ledger_crypt; main quest talk -> defeat",
+  "text: 15 names of removed things (Coin Halls, Copper Door, Mimic Pile, Ledger Crypt, Penny's Tomb, Silver Door); 8 lines naming them rewritten",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Auric in the Hoard Lair after opening it with 6 Gold Seals.",
+     "firstStep": "Talk to Clerk Nib at Nib's Desk.",
+     "where": "Nib's Desk",
+     "confusing": "The quest log says step 2 is to defeat the Vault Warden in the Coin Halls, but the opening lines and Clerk Nib don't clearly say how the 6 Gold Seals are obtained beyond the Vault Warden, and the 'Filing a complaint is slower' line is unexplained."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.4511,
+  "tokensIn": 242014,
+  "tokensOut": 24627,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (16 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Hoard Audit",
+   "tagline": "Swing your ledger and count a dragon's gold to prove his books are cooked.",
+   "synopsis": "You are Tally, a fussy goblin accountant with a thick ledger. Audit the dragon Auric's hoard by smashing coin piles, slapping guards and stamping Gold Seals. Watch for Coin Mimics hiding in the gold, then beat Auric in the Hoard Lair.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Silly, dry and a little greedy, with gold glinting in torchlit dark.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Smash coin piles, slap guards with your ledger, find keys, and stamp Gold Seals that open the dragon's vault.",
+   "fantasy": "You are Tally, a tiny goblin accountant with a big ledger, auditing a dragon who hates paperwork.",
+   "twist": "The hoard fights back: coin piles hide Coin Mimics, and every Gold Seal you stamp counts toward opening the Hoard Lair.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You swing the Ledger Slap up close to hit guards.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You throw coins from a distance with Coin Toss.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Gold Seals are a counted set shown on screen.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_ambusher",
+     "text": "Coin Mimics hide in coin piles and bite when you get close.",
+     "check": "uses_archetype",
+     "ref": "ambusher",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_4",
+     "text": "Madam Gilt runs a shop where you spend Coins on gear.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_auric",
+     "text": "You fight Auric the dragon across 3 phases in the Hoard Lair.",
+     "check": "boss_min_phases",
+     "ref": "auric",
+     "n": 3
+    },
+    {
+     "id": "c_uses_layout_top_dungeon",
+     "text": "The game has linked dungeon floors with keys and locked doors.",
+     "check": "uses_layout",
+     "ref": "top_dungeon",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "playful",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Tally",
+   "look": {
+    "tags": "small green goblin, round spectacles, ink-stained waistcoat, red bow tie, holding a thick leather ledger",
+    "asset": "chr_chef",
+    "hue": 75
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "light"
+   ],
+   "primary": "ledger_slap",
+   "secondary": "coin_toss",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "ledger_slap",
+    "name": "Ledger Slap",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "thick leather ledger swung in a wide arc, brown cover, flying paper scraps",
+     "asset": "wpn_frying_pan"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "coin_toss",
+    "name": "Coin Toss",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small spinning gold coin, shiny yellow disc with a glint",
+     "asset": "wpn_blaster"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 1,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "inkpot_bomb",
+    "name": "Inkpot Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round glass inkpot with black ink and a lit wick, splashes dark ink",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 3,
+    "knockback": 4,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "coin_mimic",
+    "name": "Coin Mimic",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "pile of gold coins with a toothy mouth and small red eyes, glinting yellow",
+     "asset": "enm_sand_worm"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coins",
+      "chance": 0.8
+     },
+     {
+      "item": "gold_seal",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "kobold_guard",
+    "name": "Kobold Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "small rust-red kobold in dented helmet, holding a short spear and round wooden shield",
+     "asset": "enm_kobold_miner"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coins",
+      "chance": 0.6
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gem_beetle",
+    "name": "Gem Beetle",
+    "archetype": "hopper",
+    "look": {
+     "tags": "round beetle with a shiny green emerald shell, stubby legs, tiny black eyes",
+     "asset": "enm_moss_slime"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coins",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "brass_turret",
+    "name": "Brass Turret",
+    "archetype": "turret",
+    "look": {
+     "tags": "brass dragon-head statue on a stone post, open mouth, glowing orange throat",
+     "asset": "enm_cinder_turret",
+     "hue": 20
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "moth_nest",
+    "name": "Moth Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "dusty round nest of shredded paper and cobwebs, small pale moths fluttering",
+     "asset": "enm_beehive_nest"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "paper_moth",
+    "drops": [
+     {
+      "item": "tea_biscuit",
+      "chance": 0.5
+     },
+     {
+      "item": "coins",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "paper_moth",
+    "name": "Paper Moth",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny off-white moth with receipt-paper wings printed with tiny numbers",
+     "asset": "enm_forest_bat"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 4,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coins",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gold_golem",
+    "name": "Gold Golem",
+    "archetype": "brute",
+    "look": {
+     "tags": "hulking golem made of melted gold coins, drippy orange glow, thick arms",
+     "asset": "enm_cookie_golem",
+     "hue": 10
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coins",
+      "chance": 0.9
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "kobold_priest",
+    "name": "Kobold Priest",
+    "archetype": "healer",
+    "look": {
+     "tags": "small kobold in a white hooded robe with gold trim, holding a glowing coin staff",
+     "asset": "enm_necro_acolyte"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 1,
+    "aggression": 1,
+    "element": "arcane",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coins",
+      "chance": 0.7
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "auric",
+    "name": "Auric",
+    "title": "Keeper of the Unbalanced Books",
+    "look": {
+     "tags": "vain golden dragon with jeweled collar, monocle, red wings, glittering scales, sitting on gold",
+     "scale": 2,
+     "asset": "bos_dragon",
+     "hue": 30
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "kobold_priest"
+       }
+      ],
+      "bark": "My tail sweeps in a wide circle. Step back, then swing at me."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "gem_beetle"
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "My shield is up. Block my rings with your Clasp, or slip through the gaps."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "bomb_lob",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Bombs! Fine! Dodge the red pools and I cannot hit you."
+     }
+    ],
+    "intro": "Every coin is accounted for, little goblin. Now stop counting and leave my Hoard Lair!",
+    "defeat": "The hoard was fake. The books are balanced, and Auric must pay what he owes.",
+    "drops": [
+     {
+      "item": "coins",
+      "chance": 1
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "clerk_nib",
+    "name": "Clerk Nib",
+    "role": "mentor",
+    "look": {
+     "tags": "tall thin human clerk, grey moustache, black sleeve guards, tall stool, ink-stained quill behind ear",
+     "asset": "npc_librarian"
+    },
+    "bible": {
+     "personality": "Stern, fussy and secretly sad. He lost his own ledger to the dragon long ago and wants the books balanced.",
+     "voice": "Short clipped sentences, like reading a form. Says 'Auditor' for the player. Dry jokes about paperwork.",
+     "wants": "To see Auric's books proven false and to get his old ledger back."
+    },
+    "dialogue": "clerk_nib_talk",
+    "shop": [],
+    "region": "counting_house",
+    "at": "nibs_desk"
+   },
+   {
+    "id": "madam_gilt",
+    "name": "Madam Gilt",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round cheerful woman, gold-trimmed apron, big coin purse on belt, market stall with striped awning",
+     "asset": "npc_innkeeper"
+    },
+    "bible": {
+     "personality": "Warm, chatty and a little greedy. Loves a bargain and buys dragon gold cheap.",
+     "voice": "Bubbly and fast, with price talk in every line. Calls the player 'dearie' and 'my little auditor'.",
+     "wants": "Cheap dragon gold and happy customers who come back to spend more."
+    },
+    "dialogue": "madam_gilt_talk",
+    "shop": [
+     {
+      "item": "inkpot_bomb",
+      "price": 40
+     },
+     {
+      "item": "tea_biscuit",
+      "price": 15
+     },
+     {
+      "item": "iron_spectacles",
+      "price": 60
+     }
+    ],
+    "region": "counting_house",
+    "at": "gilts_stall"
+   },
+   {
+    "id": "auric",
+    "name": "Auric",
+    "role": "final boss",
+    "look": {
+     "tags": "huge gold-scaled dragon, monocle, jeweled collar, smoke curling from nostrils, red eyes",
+     "asset": "npc_dog_guard"
+    },
+    "bible": {
+     "personality": "Vain, boastful and hates paperwork. Swears every coin is accounted for.",
+     "voice": "Grand and sneering, with long boasts and a snort at the end. Calls the player 'little counter'.",
+     "wants": "To keep his fake hoard secret and get rid of the auditor."
+    },
+    "dialogue": "auric_talk",
+    "shop": [],
+    "region": "hoard_lair",
+    "at": "hoard_throne"
+   }
+  ],
+  "items": [
+   {
+    "id": "gold_seal",
+    "name": "Gold Seal",
+    "kind": "collectible",
+    "look": {
+     "tags": "round gold wax seal stamp, embossed coin face, red ribbon",
+     "asset": "itm_royal_seal"
+    },
+    "desc": "Counted proof. Collect 6 to open the Hoard Lair. Shown on screen as you find them.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "coins",
+    "name": "Coins",
+    "kind": "currency",
+    "look": {
+     "tags": "small stack of shiny gold coins",
+     "asset": "itm_coin_stack"
+    },
+    "desc": "Spend them at Madam Gilt's shop on Inkpot Bombs, Tea Biscuits and Iron Spectacles.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "copper_key",
+    "name": "Copper Key",
+    "kind": "key",
+    "look": {
+     "tags": "small copper key, coin-shaped head, green tarnish",
+     "asset": "itm_boss_key"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "silver_key",
+    "name": "Silver Key",
+    "kind": "key",
+    "look": {
+     "tags": "shiny silver key, ledger-shaped head, blue ribbon",
+     "asset": "itm_moon_key"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ledger_clasp",
+    "name": "Ledger Clasp",
+    "kind": "ability",
+    "look": {
+     "tags": "brass book clasp, glowing edge, round shield shape",
+     "asset": "itm_shield_emblem"
+    },
+    "desc": "Lets you block with your ledger to reflect Brass Turret coins.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "inkpot_bomb",
+    "name": "Inkpot Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "round black inkpot, lit fuse, feather quill sticking out",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Throw it to break Hoard Piles and cracked walls. Bought from Madam Gilt.",
+    "ref": "inkpot_bomb",
+    "n": 0
+   },
+   {
+    "id": "tea_biscuit",
+    "name": "Tea Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round golden biscuit, small bite taken, saucer",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Restores your health. Buy them from Madam Gilt.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "iron_spectacles",
+    "name": "Iron Spectacles",
+    "kind": "upgrade",
+    "look": {
+     "tags": "heavy round iron spectacles, dark lenses, steel rim",
+     "asset": "itm_night_goggles"
+    },
+    "desc": "Permanently boosts your Ledger Slap damage.",
+    "ref": "sharp_ledger",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sharp_ledger",
+    "name": "Sharp Ledger",
+    "desc": "Your attacks deal more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "thick_binding",
+    "name": "Thick Binding",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "extra_ink",
+    "name": "Extra Ink",
+    "desc": "You have more health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "lucky_penny",
+    "name": "Lucky Penny",
+    "desc": "Enemies and piles drop more loot.",
+    "stat": "luck",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "nib_sign",
+    "type": "sign",
+    "name": "Nib's Notice",
+    "look": {
+     "tags": "wooden signpost with pinned paper notices, ink blots, brass pin",
+     "asset": "prop_village_notice_board"
+    },
+    "region": "counting_house",
+    "at": "nibs_desk",
+    "item": "",
+    "flag": "",
+    "text": "Counting House",
+    "hidden": false
+   },
+   {
+    "id": "house_checkpoint",
+    "type": "checkpoint",
+    "name": "Tea Break Stool",
+    "look": {
+     "tags": "small wooden stool with a steaming teacup and a red cushion",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "counting_house",
+    "at": "gilts_stall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hoard_pile",
+    "type": "breakable",
+    "name": "Hoard Pile",
+    "look": {
+     "tags": "towering mound of gold coins and goblets with a glowing red crack",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "hoard_lair",
+    "at": "golden_mound",
+    "item": "tea_biscuit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "counting_house",
+    "name": "Counting House",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "clerk_nib"
+     },
+     {
+      "beat": "landmark",
+      "ref": "nibs_desk"
+     },
+     {
+      "beat": "shop",
+      "ref": "madam_gilt"
+     },
+     {
+      "beat": "landmark",
+      "ref": "gilts_stall"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "nibs_desk",
+      "name": "Nib's Desk",
+      "tags": "big oak desk piled with ledgers, brass lamp, inkwells, paper stacks"
+     },
+     {
+      "id": "gilts_stall",
+      "name": "Gilt's Stall",
+      "tags": "striped market stall, red awning, shelves of potions, bombs and biscuits"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hoard_lair"
+     }
+    ],
+    "intro": "Counting House: Clerk Nib gives your orders. Madam Gilt runs the shop."
+   },
+   {
+    "id": "hoard_lair",
+    "name": "Hoard Lair",
+    "biome": "volcano",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "auric"
+     },
+     {
+      "beat": "landmark",
+      "ref": "golden_mound"
+     },
+     {
+      "beat": "treasure",
+      "ref": "inkpot_bomb"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "hoard_throne"
+     },
+     {
+      "beat": "boss",
+      "ref": "auric"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "gold_golem",
+      "weight": 2
+     },
+     {
+      "enemy": "kobold_priest",
+      "weight": 1.5
+     },
+     {
+      "enemy": "kobold_guard",
+      "weight": 2
+     },
+     {
+      "enemy": "coin_mimic",
+      "weight": 1.5
+     }
+    ],
+    "boss": "auric",
+    "landmarks": [
+     {
+      "id": "golden_mound",
+      "name": "Golden Mound",
+      "tags": "towering mountain of gold coins and goblets, orange glow, lava cracks"
+     },
+     {
+      "id": "hoard_throne",
+      "name": "Hoard Throne",
+      "tags": "throne of fused gold bars, red velvet cushion, dragon claw armrests"
+     }
+    ],
+    "connections": [
+     {
+      "to": "counting_house"
+     }
+    ],
+    "intro": "Hoard Lair: Gold Golems and Kobold Priests guard Auric, the dragon."
+   }
+  ],
+  "start": "counting_house",
+  "quests": [
+   {
+    "id": "audit_hoard",
+    "title": "Defeat Auric",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Clerk Nib",
+      "objective": {
+       "type": "talk",
+       "ref": "clerk_nib",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Auric",
+      "objective": {
+       "type": "defeat",
+       "ref": "auric",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The books are balanced. Auric is audited."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "clerk_nib_talk",
+    "starts": [
+     {
+      "node": "nib_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "nib_first",
+      "who": "clerk_nib",
+      "text": "He holds the Ledger Clasp. Auric's books must be proven false.",
+      "emote": "neutral",
+      "next": "nib_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nib_two",
+      "who": "clerk_nib",
+      "text": "Collect 6 Gold Seals as proof. They open the Hoard Lair. Dash to dodge hits. Filing a complaint is slower.",
+      "emote": "neutral",
+      "next": "nib_three",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nib_three",
+      "who": "player",
+      "text": "I will count every coin, Clerk Nib.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nib_repeat",
+      "who": "clerk_nib",
+      "text": "Beat him and take the Ledger Clasp. Then find Gold Seals.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nib_after",
+      "who": "clerk_nib",
+      "text": "The books are balanced, Auditor. Good work. I wish I had my old ledger back, but this is enough.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "madam_gilt_talk",
+    "starts": [
+     {
+      "node": "gilt_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "gilt_first",
+      "who": "madam_gilt",
+      "text": "Welcome, dearie! Inkpot Bomb is a new weapon that breaks Hoard Piles and cracked walls. Tea Biscuit heals you.",
+      "emote": "happy",
+      "next": "gilt_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gilt_two",
+      "who": "madam_gilt",
+      "text": "Iron Spectacles make you stronger for good. Pay in Coins. I also buy dragon gold cheap, my little auditor!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gilt_repeat",
+      "who": "madam_gilt",
+      "text": "Back already, dearie? Buy Inkpot Bombs, Tea Biscuits or Iron Spectacles with Coins.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "auric_talk",
+    "starts": [
+     {
+      "node": "auric_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "auric_first",
+      "who": "auric",
+      "text": "Auric waits here in the Hoard Lair. Be ready, little counter. Every coin is accounted for. Snort.",
+      "emote": "smug",
+      "next": "auric_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "auric_two",
+      "who": "auric",
+      "text": "My Kobold Guards swing wide. Their Kobold Priest heals them, so hit the Priest first with Coin Toss.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "auric_repeat",
+      "who": "auric",
+      "text": "Still here, little counter? Beat my guards, then reach the Hoard Throne. Bring Inkpot Bombs for the Hoard Piles.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "coins",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "audit_hoard",
+   "n": 0,
+   "text": "You audited Auric's hoard and defeated the dragon. The books are balanced and Clerk Nib has his old ledger back."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Auric's flames burned you down. Use Coin Toss on the Kobold Priest first, then slap the guards up close."
+  },
+  "text": {
+   "goal": "Defeat Auric in the Hoard Lair after opening it with 6 Gold Seals.",
+   "intro": [
+    "Defeat Auric in the Hoard Lair. You need 6 Gold Seals to open its door.",
+    "Start in Counting House. Talk to Clerk Nib at Nib's Desk.",
+    "Auric swears every coin is accounted for. Prove he is lying."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 76,
+  "generated": 0
+ },
+ "seconds": 162.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 7603,
+   "tokensOut": 834,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.5,
+   "stop": "end_turn",
+   "tokensIn": 18280,
+   "tokensOut": 3907,
+   "cachedIn": 14879,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0977
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.2,
+   "stop": "end_turn",
+   "tokensIn": 18178,
+   "tokensOut": 487,
+   "cachedIn": 12194,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0391
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.1,
+   "stop": "end_turn",
+   "tokensIn": 11787,
+   "tokensOut": 1370,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0215
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "end_turn",
+   "tokensIn": 21643,
+   "tokensOut": 1869,
+   "cachedIn": 14751,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0354
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 22358,
+   "tokensOut": 1876,
+   "cachedIn": 15503,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0355
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 21321,
+   "tokensOut": 1676,
+   "cachedIn": 14456,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0334
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.2,
+   "stop": "end_turn",
+   "tokensIn": 22835,
+   "tokensOut": 2419,
+   "cachedIn": 15957,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.041
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 14509,
+   "tokensOut": 929,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 20406,
+   "tokensOut": 661,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0202
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.9,
+   "stop": "end_turn",
+   "tokensIn": 13148,
+   "tokensOut": 4719,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0036
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.9,
+   "stop": "end_turn",
+   "tokensIn": 15618,
+   "tokensOut": 1852,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0321
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.2,
+   "stop": "end_turn",
+   "tokensIn": 897,
+   "tokensOut": 185,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 20441,
+   "tokensOut": 813,
+   "cachedIn": 0,
+   "cacheWrite": 13425,
+   "images": 0,
+   "usd": 0.0557
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.7,
+   "stop": "end_turn",
+   "tokensIn": 20593,
+   "tokensOut": 1864,
+   "cachedIn": 13425,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0343
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 36157,
+   "tokensOut": 6667,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0055,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36458,
+   "tokensOut": 4394,
+   "cachedIn": 27073,
+   "cacheWrite": 5910,
+   "usd": 0.1368,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 177002,
+   "tokensOut": 14400,
+   "cachedIn": 105945,
+   "cacheWrite": 25245,
+   "usd": 0.3091,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (16 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 0.4516,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4136,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4136,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 40669,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 40670,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 46872,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 54921,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 54921,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 54921,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 75913,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 75913,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 77198,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 77222,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 2 problems (round 1)"
+  },
+  {
+   "t": 82207,
+   "stage": "repair",
+   "status": "running",
+   "pct": 86,
+   "note": "Fixing 2 problems (round 2)"
+  },
+  {
+   "t": 105920,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 108424,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 113167,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 117898,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 122945,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 126857,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 133866,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 140357,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 146836,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 152409,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 158343,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 162628,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 162657,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 162657,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 162657,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
