@@ -90,7 +90,7 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
         });
       }
     }
-    const dynamicRan = stages.some((s) => s.kind === "dynamic" && ctx.ran.includes(s.name));
+    const dynamicRan = report.playtests.length > 0 || ctx.ran.includes("playtest");
     if (!dynamicRan) {
       report.issues.push({
         code: "verify.playtests_skipped", severity: "info", path: "",

@@ -118,6 +118,7 @@ export class Explainer {
       case "action": return this.home(s.home);
       case "item": return this.item(s.item, 1);
       case "behavior": return null;
+      case "scatter": return this.pick(s.regions.map((r) => this.region(r)));
     }
   }
 
@@ -291,6 +292,7 @@ export function describeSource(s: Source): string {
     case "action": return `the action at ${s.path}`;
     case "item": return `item ${s.item}`;
     case "behavior": return `a behaviour at ${s.path}`;
+    case "scatter": return `the generator's scatter in ${s.regions.join(", ")}`;
   }
 }
 

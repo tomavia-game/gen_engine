@@ -16,6 +16,7 @@
  */
 import type { Action, Cond, Gate, Objective } from "@gen/spec";
 import { INF, type Model } from "./model";
+import { GIVING_OBJECTS } from "../supply";
 import { S } from "./state";
 
 export const CAP = 99;
@@ -102,7 +103,7 @@ export class Engine {
     this.farmable = m.rulesOn.has("enemy_defeated") || spec.enemies.some((e) => e.drops.length > 0);
     for (const r of spec.regions) r.beats.forEach((b, i) => {
       if (b.beat !== "teach" || !b.ref || !m.abilitySources.has(b.ref) || spec.player.abilities.includes(b.ref as never)) return;
-      const earlier = r.beats.slice(0, i).filter((x) => (x.beat === "treasure" || x.beat === "secret") && m.ix.items.get(x.ref)?.kind === "ability" && m.ix.items.get(x.ref)?.ref === b.ref).map((x) => x.ref);
+      const earlier = r.beats.slice(0, i).filter((x) => x.beat === "treasure" && m.ix.items.get(x.ref)?.kind === "ability" && m.ix.items.get(x.ref)?.ref === b.ref).map((x) => x.ref);
       if (!earlier.length) this.teach.push({ region: r.id, idx: i, ability: b.ref, key: `${r.id}:${i}` });
     });
   }
@@ -428,10 +429,14 @@ export class Engine {
     }
     for (const o of m.objects) {
       const ob = o.value;
-      if (!ob.item || !m.ix.items.has(ob.item) || s.used.has(`i:${ob.id}`)) continue;
+      if (!ob.item || !GIVING_OBJECTS.has(ob.type) || !m.ix.items.has(ob.item) || s.used.has(`i:${ob.id}`)) continue;
       if (this.objectReady(s, P, ob.id)) return (x) => { x.used.add(`i:${ob.id}`); return this.give(x, ob.item, 1); };
     }
 
+    // Scattered copies: their number is the world stage's business; here they never run out.
+    for (const [item, regions] of m.scatter) {
+      if (s.count(item) < INF / 2 && m.ix.items.has(item) && [...regions].some((r) => s.regions.has(r))) return (x) => this.give(x, item, INF);
+    }
     if (this.farmable && this.canDamage(s)) {
       for (const id of this.enemies(s, P)) {
         for (const d of m.ix.enemies.get(id)!.drops) {

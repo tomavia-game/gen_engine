@@ -23,11 +23,12 @@
  * the pipeline. report.ok is computed after all stages.
  */
 import type { VerifyStage } from "./pipeline";
+import { worldStage } from "./dynamic/world";
 import { playtestStage } from "./dynamic/playtest";
 import { injectStage } from "./dynamic/inject";
 import { balanceStage } from "./dynamic/balance";
 
-export const DYNAMIC_STAGES: VerifyStage[] = [playtestStage, injectStage, balanceStage];
+export const DYNAMIC_STAGES: VerifyStage[] = [worldStage, playtestStage, injectStage, balanceStage];
 
 export function registerDynamicStage(stage: VerifyStage): void {
   if (stage.kind !== "dynamic") throw new Error(`registerDynamicStage: ${stage.name} must have kind "dynamic"`);

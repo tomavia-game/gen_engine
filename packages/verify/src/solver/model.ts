@@ -21,6 +21,7 @@
 import type { Action, Boss, GameSpec, Gate, Npc, Rule, WorldObject } from "@gen/spec";
 import { buildIndex, type Index } from "../context";
 import { forEachActionList } from "../view";
+import { GIVING_OBJECTS, scatterRegions } from "../supply";
 
 export interface GateInfo {
   id: string;
@@ -74,7 +75,9 @@ export type Source =
   | { type: "shop"; npc: string; price: number; path: string }
   | { type: "action"; home: ActionHome; n: number; path: string }
   | { type: "item"; item: string; path: string }
-  | { type: "behavior"; path: string };
+  | { type: "behavior"; path: string }
+  /** The generator scatters copies (secrets, default treasure, coin trails) in these regions: count unknown statically. */
+  | { type: "scatter"; regions: string[] };
 
 export const INF = 1_000_000;
 const NON_DAMAGING = new Set(["none", "heal_pulse"]);
@@ -105,6 +108,8 @@ export interface Model {
   questStarters: Map<string, { home: ActionHome | { type: "next"; quest: string } | { type: "auto" }; path: string }[]>;
   damagingWeapons: Set<string>;
   startCanDamage: boolean;
+  /** Item id to the regions where the generator may scatter copies. */
+  scatter: Map<string, Set<string>>;
   interactable: (o: WorldObject) => boolean;
 }
 
@@ -224,7 +229,8 @@ export function buildModel(spec: GameSpec): Model {
 
   const treasures: Treasure[] = [];
   spec.regions.forEach((r, ri) => r.beats.forEach((b, bi) => {
-    if ((b.beat === "treasure" || b.beat === "secret") && b.ref && ix.items.has(b.ref)) {
+    // Only treasure beats honour their ref; a secret beat's ref is ignored by the generators (see supply.ts).
+    if (b.beat === "treasure" && b.ref && ix.items.has(b.ref)) {
       treasures.push({ key: `t:${r.id}:${bi}`, region: r.id, pos: bi, item: b.ref, path: `regions[${ri}].beats[${bi}]` });
     }
   }));
@@ -252,11 +258,13 @@ export function buildModel(spec: GameSpec): Model {
   const addStarter = (q: string, s: Model["questStarters"] extends Map<string, (infer U)[]> ? U : never) =>
     questStarters.set(q, [...(questStarters.get(q) ?? []), s]);
   const revealable = new Set<string>();
+  const scatter = scatterRegions(spec);
 
   spec.player.items.forEach((it) => addItem(it.item, { type: "start" }));
+  for (const [item, regions] of scatter) addItem(item, { type: "scatter", regions: [...regions] });
   for (const t of treasures) addItem(t.item, { type: "treasure", region: t.region, pos: t.pos, path: t.path });
   spec.objects.forEach((o, oi) => {
-    if (o.item && ix.items.has(o.item)) addItem(o.item, { type: "object", object: o.id, path: `objects[${oi}].item` });
+    if (o.item && ix.items.has(o.item) && GIVING_OBJECTS.has(o.type)) addItem(o.item, { type: "object", object: o.id, path: `objects[${oi}].item` });
     if (o.flag) addFlag(o.flag, { home: { type: "object", object: o.id }, path: `objects[${oi}].flag` });
   });
   spec.enemies.forEach((e, ei) => e.drops.forEach((d, di) => { if (d.chance > 0) addItem(d.item, { type: "enemy_drop", enemy: e.id, path: `enemies[${ei}].drops[${di}]` }); }));
@@ -289,7 +297,7 @@ export function buildModel(spec: GameSpec): Model {
   return {
     spec, ix, conns, gates, keyGates, blockers, beatCount, objects, objectGate, npcs, treasures, bossAt, landmarkAt,
     revealable, rules: spec.rules, rulesOn, itemSources, abilitySources, flagSources, questStarters,
-    damagingWeapons, startCanDamage,
+    damagingWeapons, startCanDamage, scatter,
     interactable: (o) => INTERACTABLE.has(o.type),
   };
 }

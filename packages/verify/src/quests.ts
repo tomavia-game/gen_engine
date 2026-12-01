@@ -8,6 +8,8 @@ import { usedEnemies } from "./structure";
 import { flagUses } from "./dialogue";
 import { forEachActionList } from "./view";
 import { objectiveTargets } from "./solver/search";
+import { staticSupply, scatteredItems } from "./supply";
+import { buildModel } from "./solver/model";
 
 /** Object types an activate objective can use. */
 export const ACTIVATABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "chest", "sign", "portal", "push_block", "breakable", "door"]);
@@ -21,7 +23,36 @@ export function questStarted(spec: GameSpec): Set<string> {
   return started;
 }
 
+/**
+ * Count requirements the spec alone settles: an items gate, or the key gates of
+ * one key, needing more copies than every source could ever provide. Items the
+ * generator scatters, and renewable ones, are left to the world stage.
+ */
+export function checkCounts(ctx: Ctx): void {
+  const spec = ctx.spec;
+  const scattered = scatteredItems(spec);
+  const model = buildModel(spec);
+  for (const g of model.gates.values()) {
+    if (g.gate.kind !== "items" || !ctx.ix.items.has(g.gate.ref)) continue;
+    const sup = staticSupply(spec, g.gate.ref, scattered);
+    if (sup.renewable || sup.scatter || sup.finite >= g.gate.n) continue;
+    ctx.add("item.count_short", `${g.path}.n`,
+      `The ${g.label} needs ${g.gate.n} × ${g.gate.ref}, but every source in the spec together gives only ${sup.finite}.`,
+      `Add ${g.gate.n - sup.finite} treasure beats with ref "${g.gate.ref}" (one chest each) before this gate, or lower n to ${sup.finite}.`);
+  }
+  for (const [item, gates] of model.keyGates) {
+    if (!ctx.ix.items.has(item)) continue;
+    const sup = staticSupply(spec, item, scattered);
+    if (sup.renewable || sup.scatter || sup.finite >= gates.length) continue;
+    const ii = spec.items.findIndex((i) => i.id === item);
+    ctx.add("item.count_short", `items[${ii}]`,
+      `${gates.length} key gates each use up a ${item}, but every source in the spec together gives only ${sup.finite}.`,
+      `Add ${gates.length - sup.finite} treasure beats with ref "${item}", or have those gates share one door.`);
+  }
+}
+
 export function checkQuests(ctx: Ctx): void {
+  checkCounts(ctx);
   const { spec, ix } = ctx;
   const started = questStarted(spec);
   const sev = (main: boolean): Severity => (main ? "error" : "warn");
@@ -53,6 +84,7 @@ export function checkQuests(ctx: Ctx): void {
   if (spec.win.kind === "quest") checkMainChain(ctx);
 
   const enemies = usedEnemies(spec);
+  const scattered = scatteredItems(spec);
   const choiceFlags = new Set(flagUses(spec).sets.filter((s) => s.byChoice).map((s) => s.flag));
   const anyFlags = new Set(flagUses(spec).sets.map((s) => s.flag));
   spec.quests.forEach((q, qi) => q.stages.forEach((st, si) => {
@@ -109,13 +141,15 @@ export function checkQuests(ctx: Ctx): void {
         break;
       }
       case "collect": case "deliver": {
-        const supply = staticSupply(spec, o.ref);
+        const supply = staticSupply(spec, o.ref, scattered);
         if (supply.sources === 0) {
           ctx.add("quest.item_unobtainable", `${path}.ref`, `Quest ${q.id} needs ${o.n} × ${o.ref}, but nothing gives the player ${o.ref}.`,
-            `Place ${o.ref} in treasure beats, drops or give_item actions.`, sev(q.main));
+            `Place ${o.ref} in treasure beats (one chest each), drops or give_item actions.`, sev(q.main));
         } else if (!supply.renewable && supply.finite < o.n) {
-          ctx.add("quest.item_unobtainable", `${path}.n`, `Quest ${q.id} needs ${o.n} × ${o.ref}, but only ${supply.finite} can ever be obtained.`,
-            `Add more ${o.ref} sources (treasure or secret beats, drops) or lower n to ${supply.finite}.`, sev(q.main));
+          // Scattered items may still be numerous enough; the world stage counts the built world and decides.
+          ctx.add("quest.item_unobtainable", `${path}.n`,
+            `Quest ${q.id} needs ${o.n} × ${o.ref}, but the spec guarantees only ${supply.finite}${supply.scatter ? " (the generator scatters more at random; the world check counts them)" : ""}.`,
+            `Add ${o.n - supply.finite} more treasure beats with ref "${o.ref}", or lower n to ${supply.finite}.`, supply.scatter ? "warn" : sev(q.main));
         }
         if (o.type === "deliver" && o.to && ix.objects.has(o.to) && !ix.npcs.has(o.to)) {
           const t = ix.objects.get(o.to)!;
@@ -130,29 +164,7 @@ export function checkQuests(ctx: Ctx): void {
   }));
 }
 
-/** Count what can ever be had of an item without playing: finite copies and whether any source repeats. */
-export function staticSupply(spec: GameSpec, item: string): { sources: number; finite: number; renewable: boolean } {
-  let sources = 0;
-  let finite = 0;
-  let renewable = false;
-  const bump = (n: number) => { sources++; finite += n; };
-  for (const it of spec.player.items) if (it.item === item) bump(it.n);
-  for (const r of spec.regions) for (const b of r.beats) if ((b.beat === "treasure" || b.beat === "secret") && b.ref === item) bump(1);
-  for (const o of spec.objects) if (o.item === item) bump(1);
-  for (const b of spec.bosses) for (const d of b.drops) if (d.item === item && d.chance > 0) bump(1);
-  const used = usedEnemies(spec);
-  for (const e of spec.enemies) for (const d of e.drops) if (d.item === item && d.chance > 0 && used.has(e.id)) { sources++; renewable = true; }
-  for (const n of spec.npcs) for (const s of n.shop) if (s.item === item) { sources++; renewable = true; }
-  forEachActionList(spec, (arr, path) => (arr as { do: string; ref: string; n?: number }[]).forEach((a) => {
-    if ((a.do === "give_item" || a.do === "spawn_item") && a.ref === item) {
-      const repeat = path.startsWith("rules[") && spec.rules[Number(/rules\[(\d+)\]/.exec(path)![1])]!.once === false;
-      bump(Math.max(1, a.n ?? 1));
-      if (repeat || path.startsWith("dialogues[")) renewable = renewable || repeat;
-    }
-  }));
-  for (const b of spec.behaviors) for (const s of b.states) for (const st of [...s.enter, ...s.tick]) if (st.do === "give_item" && st.ref === item) { sources++; renewable = true; }
-  return { sources, finite, renewable };
-}
+export { staticSupply } from "./supply";
 
 function checkMainChain(ctx: Ctx): void {
   const { spec, ix } = ctx;

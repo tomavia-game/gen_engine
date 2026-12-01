@@ -44,6 +44,8 @@ export function checkProgress(ctx: Ctx): void {
   // Gates in reach that never open.
   for (const g of model.gates.values()) {
     if (!u.regions.has(g.region) || (u.pos.get(g.region) ?? 0) < g.pos || u.opened.has(g.id) || everMet(model, u, g.id)) continue;
+    // The count check already said exactly how many copies are missing.
+    if (ctx.issues.some((i) => i.code === "item.count_short" && i.path === `${g.path}.n`)) continue;
     const why = ex.gate(g.id);
     if (!why) continue;
     ctx.add(why.cycle ? "progress.circular" : "progress.gate_unsatisfiable", g.path,
