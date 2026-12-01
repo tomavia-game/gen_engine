@@ -12,7 +12,16 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import type { Area, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { worldFor } from "./worlds";
-import { resolveBuildWorld } from "../src/player/deps";
+import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
+import { scriptedInput } from "../src/player/shots";
+import type { SimEvent, SimState } from "@gen/spec";
+
+/** What the harness steps: the scripted stand-in or the real sim with scripted input. */
+interface Driver {
+  readonly state: SimState;
+  step(): void;
+  drainEvents(): SimEvent[];
+}
 import { ScriptedSim } from "./scriptedSim";
 import { spikeAssets } from "./spikeAssets";
 
@@ -35,7 +44,8 @@ async function main(): Promise<void> {
     if (v) over[k] = v;
   }
   // world=real: generate the fixture's world with @gen/worldgen; area=<region id> picks the area.
-  const real = q.get("world") === "real";
+  const realSim = q.get("sim") === "real";
+  const real = q.get("world") === "real" || realSim;
   const game = q.get("game") ?? "side_emberwake";
   let world = worldFor(scene, over);
   if (real) {
@@ -56,9 +66,19 @@ async function main(): Promise<void> {
   for (const f of (q.get("off") ?? "").split(",")) if (f) r.debugOff.add(f);
   if (r.debugOff.size) r.setTreatment(spec.look.treatment);
   await r.init({ canvas, spec, world, assets, quality: (q.get("quality") as "high" | "low") ?? "high" });
-  const sim = new ScriptedSim(area);
+  let sim: Driver;
+  if (realSim) {
+    const createSim = resolveCreateSim();
+    if (!createSim) throw new Error("createSim is not available");
+    const s = createSim({ spec, world, seed: Number(q.get("seed") ?? "1"), autostart: true });
+    if (q.get("area") && s.state.areaId !== area.id) s.inject({ area: area.id, anchor: Object.keys(area.anchors)[0] });
+    let tick = 0;
+    const side = area.view === "side";
+    sim = { get state() { return s.state; }, step: () => s.step(scriptedInput(tick++, s.state, side)), drainEvents: () => s.drainEvents() };
+  } else sim = new ScriptedSim(area);
   const t = Number(q.get("t") ?? "3");
-  sim.advance(Math.max(0, t - 1.5));
+  for (let i = Math.round(Math.max(0, t - 1.5) * 60); i > 0; i--) sim.step();
+  sim.drainEvents();
   const resize = () => r.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
   resize();
   window.addEventListener("resize", resize);
@@ -77,7 +97,7 @@ async function main(): Promise<void> {
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
     acc += dt;
-    const events = [];
+    const events: SimEvent[] = [];
     while (acc >= 1 / 60) {
       sim.step();
       events.push(...sim.drainEvents());

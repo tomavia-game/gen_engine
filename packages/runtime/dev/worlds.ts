@@ -151,7 +151,7 @@ export function town(over: Partial<Area> = {}): Area {
   decor.push(D("prop:village:sign", 19, 21.5, "mid", 0.9));
   return area("town", g, {
     view: "top", biome: "village", palette: "golden_hour", lighting: "dusk", weather: "fireflies", decor,
-    anchors: { start: { x: 16.5, y: 22 } },
+    anchors: { start: { x: 13, y: 16.5 } },
     materials: [{ key: "" }, { key: "terrain:village:floor" }, { key: "terrain:village:path" }],
     ...over,
   });

@@ -372,10 +372,14 @@ export class EntityLayer {
     }
     g.wasGrounded = grounded;
     g.lastVy = e.vy;
-    // Critically damped spring back to neutral.
+    // Damped spring back to neutral, sub-stepped so long frames cannot blow it up.
     const k = 220, d = 2 * Math.sqrt(k) * 0.55;
-    g.sqV += (-k * g.sq - d * g.sqV) * dt;
-    g.sq += g.sqV * dt;
+    for (let left = dt; left > 1e-6; left -= 1 / 120) {
+      const h = Math.min(left, 1 / 120);
+      g.sqV += (-k * g.sq - d * g.sqV) * h;
+      g.sq += g.sqV * h;
+    }
+    g.sq = Math.max(-0.45, Math.min(0.45, g.sq));
     let stretch = g.sq;
     let lean = 0, bob = 0, offX = 0;
     const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc";

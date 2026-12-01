@@ -35,6 +35,8 @@ export function GamePlayer(props: GamePlayerProps) {
       onPaused: setPaused,
     });
     ctrlRef.current = ctrl;
+    // Reachable from the DOM for tests and debugging: el.__genPlayer.state.
+    (host as HTMLDivElement & { __genPlayer?: PlayerController }).__genPlayer = ctrl;
     void ctrl.start();
     return () => {
       ctrl.destroy();
@@ -46,7 +48,7 @@ export function GamePlayer(props: GamePlayerProps) {
 
   const ctrl = ctrlRef.current;
   return (
-    <div ref={hostRef} className={props.className} tabIndex={0} style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", background: "#000", outline: "none", touchAction: "none" }}>
+    <div ref={hostRef} className={props.className} tabIndex={0} data-gen-player="" style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", background: "#000", outline: "none", touchAction: "none" }}>
       <canvas ref={canvasRef} style={{ ...fill, display: "block" }} />
       {kit && ctrl && !props.onShots && (
         <Hud

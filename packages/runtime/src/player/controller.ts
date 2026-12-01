@@ -110,6 +110,11 @@ export class PlayerController {
     this.raf = requestAnimationFrame(this.frame);
   }
 
+  /** Live sim state, for tests and debugging tools. */
+  get state(): SimState | null {
+    return this.sim?.state ?? null;
+  }
+
   private frame = (now: number): void => {
     if (this.destroyed) return;
     this.raf = requestAnimationFrame(this.frame);

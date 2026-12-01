@@ -174,6 +174,13 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
   for (const run of rowRuns(area.w, area.h, (x, y) => (isWall(at(x, y)) || at(x, y) === Tile.Low) && !isWall(at(x, y + 1)) && at(x, y + 1) !== Tile.Low)) {
     for (let k = 0; k < 3; k++) contact.rect(run.x0 * T, (run.y + 1) * T, (run.x1 - run.x0) * T, (0.12 + k * 0.1) * T).fill({ color: shadowCol, alpha: 0.12 });
   }
+  // Soft shadow cast east of walls, as if lit from the upper left.
+  for (let y = 0; y < area.h; y++)
+    for (let x = 0; x < area.w; x++) {
+      const v = at(x, y);
+      if (!(isWall(v) || v === Tile.Low) || isWall(at(x + 1, y)) || at(x + 1, y) === Tile.Low) continue;
+      for (let k = 0; k < 3; k++) contact.rect((x + 1) * T, y * T, (0.1 + k * 0.1) * T, T).fill({ color: shadowCol, alpha: 0.1 });
+    }
   ground.addChild(contact);
 
   // Walls, one strip per row, sorted with entities by their foot line.
@@ -209,10 +216,12 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
         // Outline only on exposed top edges so merged walls read as one mass.
         for (let x = run.x0; x < run.x1; x++) {
           const cx = x * T;
-          if (!is(x, y - 1)) strip.rect(cx, ty, T, 0.07 * T).fill({ color: 0xffffff, alpha: 0.22 }).rect(cx, ty - 0.02 * T, T, 0.045 * T).fill(outline);
-          if (!is(x - 1, y)) strip.rect(cx, ty, 0.045 * T, T).fill(outline);
-          if (!is(x + 1, y)) strip.rect(cx + T - 0.045 * T, ty, 0.045 * T, T).fill(outline);
-          if (!is(x, y + 1)) strip.rect(cx, ty + T - 0.03 * T, T, 0.05 * T).fill(lighten(look.wallTop, 0.25));
+          // Bevel: light from the upper left, so north and west rims catch it and south and east fall away.
+          const b = 0.14 * T;
+          if (!is(x, y - 1)) strip.rect(cx, ty, T, b).fill({ color: 0xffffff, alpha: 0.2 }).rect(cx, ty - 0.02 * T, T, 0.045 * T).fill(outline);
+          if (!is(x - 1, y)) strip.rect(cx, ty, b, T).fill({ color: 0xffffff, alpha: 0.12 }).rect(cx, ty, 0.045 * T, T).fill(outline);
+          if (!is(x + 1, y)) strip.rect(cx + T - b, ty, b, T).fill({ color: shadowCol, alpha: 0.22 }).rect(cx + T - 0.045 * T, ty, 0.045 * T, T).fill(outline);
+          if (!is(x, y + 1)) strip.rect(cx, ty + T - b, T, b).fill({ color: shadowCol, alpha: 0.12 }).rect(cx, ty + T - 0.03 * T, T, 0.05 * T).fill(lighten(look.wallTop, 0.25));
         }
       }
     }

@@ -9,19 +9,12 @@ type Cell = [w: number, h: number, x: number, y: number];
 
 // Trimmed boxes inside each cell (w, h, offset x, offset y).
 const POSE: Cell[] = [[346, 492, 73, 20], [348, 431, 42, 23], [369, 427, 49, 27], [392, 374, 59, 0], [503, 425, 9, 25], [432, 419, 0, 31]];
-const PROPS: Cell[] = [[329, 327, 12, 11], [313, 335, 0, 6], [317, 255, 8, 80], [319, 266, 16, 75], [315, 288, 12, 0], [310, 291, 9, 50], [288, 317, 53, 0], [341, 187, 0, 82], [282, 318, 0, 0]];
+// Props use the largest alpha component per cell, which drops slivers of neighbouring sprites.
+const PROPS: Cell[] = [[329, 327, 12, 11], [272, 335, 41, 6], [317, 255, 8, 80], [319, 204, 16, 75], [315, 195, 12, 93], [310, 231, 9, 51], [230, 317, 53, 0], [341, 187, 0, 82], [234, 318, 48, 0]];
 const ICONS: Cell[] = [[183, 229, 43, 27], [188, 220, 33, 36], [197, 234, 37, 22], [204, 241, 35, 15], [190, 256, 30, 0], [184, 256, 40, 0], [212, 220, 21, 0], [210, 256, 39, 0], [210, 256, 34, 0], [191, 256, 47, 0], [199, 250, 43, 6], [179, 256, 36, 0], [228, 215, 20, 0], [215, 239, 25, 0], [247, 214, 0, 0], [223, 190, 20, 0]];
 
 function cellFrame(cells: Cell[], i: number, cols: number, size: number, centerPivot: boolean, pivotMid = false): Frame {
-  let [w, h, ox, oy] = cells[i]!;
-  // Boxes that touch the cell edge picked up slivers of the neighbouring sprite; trim them off.
-  if (!centerPivot) {
-    if (ox <= 1) {
-      ox += 14;
-      w -= 14;
-    }
-    if (ox + w >= size - 1) w -= 14;
-  }
+  const [w, h, ox, oy] = cells[i]!;
   const c = i % cols, r = Math.floor(i / cols);
   // Characters pivot on the cell centre so frames with a swung sword don't shift the body.
   const px = centerPivot ? size / 2 - ox : w / 2;

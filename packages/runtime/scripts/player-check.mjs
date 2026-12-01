@@ -25,9 +25,11 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
-// 1. Verification mode.
 const q = `game=${game}${engine === "scripted" ? "&engine=scripted" : ""}`;
 let t0 = Date.now();
+
+// 1. Verification mode (skipped with --live).
+if (!process.argv.includes("--live")) {
 await page.goto(`http://localhost:5181/player.html?${q}&shots=1`);
 await page.waitForFunction(() => window.__shots, null, { timeout: 300000 });
 const shots = await page.evaluate(async () =>
@@ -45,6 +47,7 @@ for (const s of shots) {
   console.log(f);
 }
 console.log(`onShots: ${shots.length} shots in ${Date.now() - t0}ms`);
+}
 
 // 2. Live play with the keyboard.
 t0 = Date.now();
@@ -59,6 +62,16 @@ for (let i = 0; i < 4; i++) {
 }
 await page.keyboard.up("ArrowRight");
 await page.screenshot({ path: join(out, `live_${game}.png`) });
+const summary = await page.evaluate(() => {
+  const s = document.querySelector("[data-gen-player]")?.__genPlayer?.state;
+  if (!s) return null;
+  const p = s.entities.find((e) => e.id === s.player.entity);
+  const r = document.querySelector("[data-gen-player]")?.__genPlayer?.renderer;
+  const g = r?.entities?.gfx?.get(s.player.entity);
+  const dbg = g && { visible: g.root.visible, alpha: g.body.alpha, x: g.root.x, y: g.root.y, parent: !!g.root.parent, stageParent: !!r.entities.layer.parent, n: r.entities.gfx.size, cam: [r.cam.x, r.cam.y] };
+  return { mode: s.mode, tick: s.tick, area: s.areaId, n: s.entities.length, player: p && { x: p.x, y: p.y, anim: p.anim, flags: p.flags }, camera: s.camera, dbg };
+});
+console.log("state", JSON.stringify(summary));
 await page.keyboard.press("Escape");
 await page.waitForTimeout(300);
 await page.screenshot({ path: join(out, `paused_${game}.png`) });

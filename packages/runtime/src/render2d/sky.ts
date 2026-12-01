@@ -127,7 +127,7 @@ export class SkyLayer {
     const camOffY = (cam.y - midY) * ppt;
     if (this.sun) {
       this.sun.position.set(screenW * 0.72 - cam.x * ppt * 0.01, screenH * 0.2 - camOffY * 0.02);
-      this.sun.scale.set((screenH * 0.42) / 128);
+      this.sun.scale.set((screenH * 0.34) / 128);
     }
     for (const st of this.stars) st.s.position.set(((((st.fx - cam.x * 0.0008) % 1) + 1) % 1) * screenW, st.fy * screenH - camOffY * 0.01);
     for (const c of this.clouds) {
