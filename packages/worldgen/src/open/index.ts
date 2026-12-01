@@ -17,6 +17,7 @@ import { decorate } from "./decor";
 import { plantFields } from "./fields";
 import { districtConns, layoutDistricts, markLocked } from "./districts";
 import { assemble, materials, relaxElevation, thinDecor } from "./finish";
+import { firstGiverPoint, placeStart } from "./start";
 import { OpenGen, S, ring, type Site } from "./gen";
 import { buildGraph, mainComponent } from "./graph";
 import { buildPoiInterior } from "./interior";
@@ -95,6 +96,7 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   placeSpawns(g, reach);
   decorate(g);
   thinDecor(g);
+  placeStart(g, firstGiverPoint(g));
   const roads = mainComponent(buildGraph(g.segs, g.sites.map((s) => s.door)));
   relaxElevation(g);
   materials(g);

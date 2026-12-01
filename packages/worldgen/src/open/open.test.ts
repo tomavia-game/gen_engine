@@ -25,8 +25,8 @@ function worldHash(json: string): string {
  * prints the new value); an accidental one, or a platform difference, fails here.
  */
 const GOLDEN: Record<string, Record<number, string>> = {
-  open_saltmarrow: { 1: "3a277234", 7307: "97c5d96e" },
-  open_sundered_vale: { 1: "21c29829", 4242: "0e0a1dc9" },
+  open_saltmarrow: { 1: "e269d86d", 7307: "49e0f229" },
+  open_sundered_vale: { 1: "24c3de4f", 4242: "48464216" },
 };
 
 describe.each(fixtures)("%s", (name, spec) => {
@@ -63,11 +63,33 @@ describe.each(fixtures)("%s", (name, spec) => {
     expect(JSON.stringify(buildWorld(spec, 2).areas.open!.tiles)).not.toBe(JSON.stringify(open.tiles));
   });
 
-  it("starts at home", () => {
+  it("starts at home, a few steps out from its door: on walkable ground, clear of spawns and props, toward the first giver", () => {
     const home = o.pois.find((p) => p.id === spec.open!.home)!;
     expect(home).toBeDefined();
-    expect(open.anchors.start).toEqual(home.door);
     expect(o.safe.some((s) => Math.abs(s.x - home.door!.x) < 1 && Math.abs(s.y - home.door!.y) < 1)).toBe(true);
+    const first = spec.quests.find((q) => q.mission && !q.mission.requires.length)!;
+    for (const seed of SEEDS.slice(0, 5)) {
+      const a = seed === 1 ? open : buildWorld(spec, seed).areas.open!;
+      const h = a.open!.pois.find((p) => p.id === spec.open!.home)!;
+      const st = a.anchors.start!;
+      const at = (x: number, y: number) => a.tiles[Math.floor(y) * a.w + Math.floor(x)];
+      const d2 = (p: { x: number; y: number }) => (p.x - st.x) ** 2 + (p.y - st.y) ** 2;
+      const where = `seed ${seed} start ${st.x},${st.y} door ${h.door!.x},${h.door!.y}`;
+      // Off the door, within the home's safe circle.
+      expect(d2(h.door!), where).toBeGreaterThanOrEqual(4);
+      expect(d2(h.door!), where).toBeLessThanOrEqual(36);
+      expect(a.open!.safe.some((s) => (s.x - st.x) ** 2 + (s.y - st.y) ** 2 <= s.r * s.r), where).toBe(true);
+      // Walkable, with room to move, and not in a door's trigger.
+      expect(at(st.x, st.y), where).toBe(Tile.Empty);
+      expect([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => at(st.x + dx!, st.y + dy!) === Tile.Empty).length, where).toBeGreaterThanOrEqual(3);
+      for (const e of a.exits) expect(Math.max(Math.abs(e.rect.x + 0.5 - st.x), Math.abs(e.rect.y + 0.5 - st.y)), `${where} exit ${e.toArea}`).toBeGreaterThanOrEqual(2);
+      // Not on top of anyone or anything that stands.
+      for (const sp of a.spawns) expect(d2(sp), `${where} ${sp.kind} ${sp.ref}`).toBeGreaterThanOrEqual(2.25);
+      for (const dc of a.decor) if (!dc.sway) expect(d2(dc), `${where} ${dc.key}`).toBeGreaterThanOrEqual(2.25);
+      // On the first giver's side of the door, when the giver is further out than the start.
+      const giver = a.spawns.find((sp) => sp.kind === "npc" && sp.ref === first.mission!.giver);
+      if (giver && (giver.x - h.door!.x) ** 2 + (giver.y - h.door!.y) ** 2 > 64) expect(d2(giver), where).toBeLessThan((giver.x - h.door!.x) ** 2 + (giver.y - h.door!.y) ** 2 + 1e-9);
+    }
   });
 
   it("matches its golden world hashes", () => {
