@@ -174,6 +174,58 @@ describe("open-world reference games end to end", () => {
       });
     }
 
+    if (name === "open_saltmarrow") {
+      for (const seed of [1, 2]) {
+        it(`${name}, seed ${seed}: the first mission on the generated world: the card names Pier Four, the theft is a star, the delivery pays without a garage fee`, () => {
+          const s = spec();
+          const world = buildWorld(s, seed);
+          const g = new Game({ spec: s, world, seed, autostart: true });
+          g.step({ ...NO_INPUT, ui: { type: "start" } });
+          for (let t = 0; t < 5; t++) g.step(NO_INPUT);
+          const rook = g.state.entities.find((e) => e.kind === "npc" && e.ref === "rook_tamsin")!;
+          g.inject({ pos: { x: rook.x, y: rook.y + 1.2 } });
+          for (let i = 0; i < 400 && g.state.mode !== "offer"; i++) {
+            g.step(g.state.mode === "dialogue" ? (i % 4 ? NO_INPUT : { ...NO_INPUT, ui: { type: "dialogue_advance" } }) : i % 4 ? NO_INPUT : { ...NO_INPUT, buttons: Button.Interact });
+          }
+          expect(g.state.mode).toBe("offer");
+          const first = g.state.open!.offer!.first;
+          expect(first).toBe("Steal the Courier Van at Pier Four in Harbor Row.");
+          g.step({ ...NO_INPUT, ui: { type: "accept" } });
+          for (let t = 0; t < 3; t++) g.step(NO_INPUT);
+          const view = g.state.quests.find((q) => q.id === "m1_wheels")!;
+          expect(view.instruction).toBe(first);
+          // Nobody about: no law member, no pedestrian. The law watches the van all the same.
+          const van = g.state.entities.find((e) => e.id === view.target!.entity)!;
+          const ent = (g as unknown as { d: { state: { entities: { kind: string; alive: boolean }[] } }; remove(e: unknown): void });
+          for (const e of [...ent.d.state.entities]) if ((e.kind === "enemy" || e.kind === "ped") && e.alive) ent.remove(e);
+          g.inject({ pos: { x: van.x + 2.2, y: van.y } });
+          for (let t = 0; t < 3; t++) g.step(NO_INPUT);
+          g.step({ ...NO_INPUT, buttons: Button.Interact });
+          for (let t = 0; t < 120; t++) g.step(NO_INPUT);
+          expect(g.state.open!.vehicle?.ref).toBe("courier_van");
+          expect(g.state.open!.wanted!.level).toBe(1);
+          g.drainEvents();
+          // Bring it in damaged, from 12 tiles out, a little each tick.
+          const v = (g as unknown as { get(id: number): { x: number; y: number; vx: number; vy: number; hp: number; maxHp: number } }).get(van.id)!;
+          v.hp = Math.round(v.maxHp / 2);
+          const garage = world.areas.open!.spawns.find((sp) => sp.kind === "object" && sp.ref === "rooks_bay")!;
+          const before = g.state.open!.money;
+          for (let i = 0; i <= 60; i++) {
+            v.x = g.player.x = garage.x + 12 - (12 * i) / 60;
+            v.y = g.player.y = garage.y;
+            v.vx = v.vy = 0;
+            g.step(NO_INPUT);
+          }
+          for (let t = 0; t < 30; t++) g.step(NO_INPUT);
+          const ev = g.drainEvents();
+          expect(ev.find((e) => e.t === "mission" && e.state === "passed")).toMatchObject({ reward: 50 });
+          expect(ev.filter((e) => e.t === "money").map((e) => (e as { n: number }).n)).toEqual([50]);
+          expect(g.state.open!.money).toBe(before + 50);
+          expect(warn).not.toHaveBeenCalled();
+        });
+      }
+    }
+
     it(`${name}: 10,000 ticks of scripted play on the generated world log nothing`, () => {
       const s = spec();
       const g = new Game({ spec: s, world: buildWorld(s, 1), seed: 1, autostart: true });
