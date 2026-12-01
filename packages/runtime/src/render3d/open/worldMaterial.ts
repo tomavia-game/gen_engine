@@ -113,7 +113,7 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   float inWin = rhythm;
   vec3 cell = vec3(floor(vUvw.x * ${f(WINDOWS_PER)}), fl, vMeta.y);
   float share = fl < 0.5 ? min(0.9, uLit + 0.35) : uLit;
-  float gain = 1.25;
+  float gain = 0.95;
   bool art = texel.a < 0.995;
   if (art) {
     float a = texel.a * 255.0;
@@ -143,7 +143,7 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   float lit = step(r, share);
   float dark = clamp(1.4 - dot(texel.rgb, vec3(0.299, 0.587, 0.114)) * 1.6, 0.25, 1.0);
   // Mostly warm lamplight, some cooler screens; a soft falloff toward the top of each window.
-  vec3 warm = mix(vec3(1.0, 0.76, 0.42), vec3(0.78, 0.86, 1.0), step(0.82, hh(cell + 3.1)));
+  vec3 warm = mix(vec3(1.0, 0.7, 0.36), vec3(0.72, 0.82, 1.0), step(0.84, hh(cell + 3.1)));
   warm *= 0.8 + 0.35 * hh(cell + 5.7);
   totalEmissiveRadiance += warm * inWin * lit * dark * uNight * gain;
 }

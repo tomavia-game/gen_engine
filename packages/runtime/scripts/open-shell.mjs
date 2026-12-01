@@ -97,14 +97,26 @@ try {
     await page.waitForFunction(() => {
       const r = document.querySelector("[data-gen-player]")?.__genPlayer?.renderer;
       const o = r?.open;
+      // Back from an interior the open world is rebuilt: wait for it, not for the room's renderer.
+      const c = document.querySelector("[data-gen-player]").__genPlayer;
+      const wantOpen = !!c.builtWorld?.areas[c.state?.areaId]?.open;
+      if (wantOpen && !o) return false;
       return !!r && (!o || o.pending(o.cam.fx, o.cam.fy) === 0);
     }, null, { timeout: 600000, polling: 500 });
     await ctl(() => document.querySelector("[data-gen-player]").__genPlayer.renderer?.open?.artReady);
     await waitTicks(20);
   };
+  // On a phone the keys the script plays with switch the HUD to keyboard; a touch on an empty spot of
+  // the world before each shot brings back the touch layout a player would see.
+  const touchBack = async () => {
+    if (!touch) return;
+    await page.touchscreen.tap(W * 0.5, H * 0.32);
+    await page.waitForTimeout(400);
+  };
   const shot = async (name) => {
     if (only && !only.split(",").includes(name)) return;
     await settle();
+    await touchBack();
     const s = await S();
     const file = join(out, `${tag}_${name}.png`);
     await page.screenshot({ path: file, timeout: 240000 });
@@ -118,6 +130,7 @@ try {
   // Title, intro and briefing: confirm until the game is playing and no dialogue is open.
   await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 300000 });
   const raw = async (name) => {
+    await touchBack();
     const file = join(out, `${tag}_${name}.png`);
     await page.screenshot({ path: file, timeout: 240000 });
     const s = await S();
