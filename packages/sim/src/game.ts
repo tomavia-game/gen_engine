@@ -33,7 +33,7 @@ import { doInject } from "./inject";
 import { advanceTells } from "./ai/helpers";
 import { refreshGuide } from "./guide";
 import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
-import { openEntity, openInject, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
+import { openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
 // Open-world systems register themselves on import (no-ops for games without spec.open).
 import "./open/register";
 
@@ -308,6 +308,7 @@ export class Game implements Sim {
     const d = this.d;
     const s = d.state;
     s.tick++;
+    openModes(this);
     handleModes(this);
     if (s.mode === "playing") this.worldTick();
     else s.timeScale = s.mode === "transition" ? 1 : 0;

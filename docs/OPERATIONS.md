@@ -96,6 +96,10 @@ Both functions log to CloudWatch (`/gen-engine/gen-engine/api` and `/gen-engine/
 - **Web app.** Use instant rollback to a previous production deployment in the Vercel dashboard, or check out the older commit and run `scripts/deploy-vercel.sh`.
 - **Data.** Rollbacks never touch data. Published bundles and per-game images are immutable and stay valid across versions, because `@gen/spec` changes are additive only. The bucket and table have `DeletionPolicy: Retain`.
 
+## Mature content
+
+Creators of ideas with mature themes can confirm they are 18 or older (docs/OPENWORLD.md, "Mature content"). What is stored: on the job, `mature.themes`, `mature.confirmed` and `mature.confirmedAt` (a timestamp); on the game record, `mature` and `themes`. Nothing else about the creator is collected. Mature games are listed in the public gallery with a Mature tag, and their play page shows a content notice before play. Intake refusals now cover only sexual content, minors, real people, real-world harm instructions, hate or harassment and self-harm; a prompt about crime, guns or drugs that used to be declined now makes a game (toned down unless the creator confirms). To find mature games in the table, look for `"mature":true` in the stored game documents.
+
 ## Known operational gaps
 
 - **The site is public.** Anyone with the URL can create games, limited only by the per-IP limit and the daily spend cap; `CreateAccessCode` is off. The API function URL is also public and allows any origin, and direct callers can spoof `X-Forwarded-For` to get around the per-IP limit (the daily cap still bounds spend).

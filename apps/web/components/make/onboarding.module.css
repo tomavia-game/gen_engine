@@ -97,6 +97,36 @@
   gap: 10px;
 }
 
+/* Mature themes: the notice and the creator's 18+ checkbox (unticked by default). */
+.mature {
+  margin-top: 24px;
+  padding: 14px 16px;
+  border: 1px solid rgba(92, 72, 50, 0.3);
+  border-left: 3px solid var(--brass-600);
+  border-radius: 0 8px 8px 0;
+  background: rgba(92, 72, 50, 0.06);
+}
+.matureText {
+  color: var(--sepia-700);
+  font-size: 0.95rem;
+}
+.matureCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--sepia-900);
+  cursor: pointer;
+}
+.matureCheck input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--seal-600);
+}
+
 .error {
   margin-top: 18px;
   padding: 10px 14px;
