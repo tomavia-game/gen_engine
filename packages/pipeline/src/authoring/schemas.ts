@@ -239,7 +239,6 @@ export const skeletonSchema = (view: View) =>
   });
 export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>>;
 
-/** The skeleton is written by two parallel calls that follow the brief's id plan. */
 /**
  * The skeleton is written by parallel calls, each schema small enough for
  * Claude's strict decoding (measured: about 60 schema nodes compile, 70 do

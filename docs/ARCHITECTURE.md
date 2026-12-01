@@ -1,0 +1,174 @@
+# Architecture
+
+This document describes gen_engine as it is built on the `v1` branch: how a prompt becomes a game, what each package is responsible for, the contracts between them, where state lives, and why the main design decisions were made. For the game spec itself see [SPEC.md](SPEC.md); for the model stages see [PIPELINE.md](PIPELINE.md).
+
+## The idea in one paragraph
+
+A game is data, not code. Models fill in a compact JSON document, the **game spec**, using only ids from a fixed **vocabulary** (enemy archetypes, boss attack patterns, abilities, level layouts, quest objectives and so on). Everything that makes a game feel good, such as jump physics, hit-stop, telegraphs, level geometry, camera, art and sound, is hand-built engine code that every spec inherits. Adding a mechanic to the engine makes it available to every future game.
+
+## From prompt to play
+
+```
+browser (apps/web)                 API (packages/server)                 worker (packages/server + pipeline)
+──────────────────                 ─────────────────────                 ───────────────────────────────────
+POST /api/jobs {prompt} ─────────► guards (access code, budget, IP)
+                                   runIntake (moderation + small model)
+                       ◄────────── job: status "questions", 2-3 questions
+POST /api/jobs/:id/start {answers} ► conditional write -> "running",
+                                   edit token issued, worker launched ──► runPipeline:
+GET /api/jobs/:id (poll) ◄─────────  reads job record                     brief, skeleton, fill, compile,
+  progress screen shows stages,                                           verify (bots), repair, assets
+  title, cast, title card                                                 writes draft bundle, sets
+                                                                          status "needs_shots"
+job.draftBundleUrl ───► ShotTaker renders the draft off screen,
+                        POST /api/jobs/:id/shots ─► stored ─────────────► visual check (vision model),
+                                                                          small fixes, final draft bundle
+                       ◄────────── job: status "done", gameId
+/g/:id  GET /api/games/:id ──────► game record (specUrl on the CDN)
+        fetch bundle from CDN, then in the browser:
+        buildWorld(spec, seed) -> createSim(...) -> renderer, HUD, input, audio
+POST /api/games/:id/publish {editToken} ► copy draft to games/<id>/v<n>/, listed in the gallery
+```
+
+A **job** is one run of the pipeline for one prompt. A **game** is its result. A **bundle** (`GameBundle` in `packages/spec/src/api.ts`) is everything needed to play: the spec, the resolved assets for every art slot, and the balance multipliers found by verification. The level geometry is not stored: the browser regenerates it from the spec and seed, which is why world generation must be deterministic.
+
+## Packages
+
+### `@gen/spec`: the contracts
+
+No logic beyond schema parsing and a few pure helpers. Every other package depends on it.
+
+| File | Contract |
+|---|---|
+| `vocab.ts` | Every id a model may write, with the one-line description shown to the model, the views it works in and an `enabled` flag. |
+| `spec.ts` | The canonical `GameSpec` zod schema and `parseSpec`. |
+| `tuning.ts` | Tier tables (tier 1 to 5 to numbers), movement constants, fairness floors (`FAIR`), difficulty multipliers, `sideEnvelope`. |
+| `world.ts` | `BuiltWorld`, `Area`, tiles, spawns, decor, exits: the generator output shared by the sim and the renderer. |
+| `sim.ts` | `Sim`, `InputFrame`, `SimState`, `SimEvent`, `Injection`, `CreateSim`. |
+| `assets.ts`, `slots.ts` | The asset manifest, resolved assets and the slot-key scheme. |
+| `verify.ts` | `Issue`, `PlaytestResult`, `VerifyReport`, `Verify`. |
+| `api.ts` | HTTP types: `Job`, `StageStatus`, `GameRecord`, `GameBundle`, `Shot`. |
+| `pipeline.ts` | `PipelineHost`, `RunIntake`, `RunPipeline`: the seam between the pipeline and whatever hosts it. |
+| `fixtures/` | Two hand-written reference games, `side_emberwake` and `top_lanternfox`, that every package tests against. |
+
+### `@gen/design`: curated creative data
+
+Thirty palettes, fourteen genre recipes, nine onboarding axes (view, genre, combat, structure, progression, narrative, tone, length, difficulty), ninety pattern cards distilled from reference games, and a list of about 425 protected names (existing games, characters, franchises) with `findProtectedNames`. Cards are written in the engine's vocabulary and validated against it by tests. `docs/design/reference-games.md` explains where each card came from.
+
+### `@gen/sim`: the simulation
+
+`createSim(options)` returns a `Sim` that advances in fixed 1/60 s ticks. It has two player controllers (side view with coyote time, jump buffering, variable jump, wall jump, dash, glide and more; top view with eight-way movement, dodge, sprint and twin-stick aim), melee and ranged combat with elements and status effects, all 20 enemy archetypes and 18 boss attack patterns from the vocabulary, every object type, quests, dialogue graphs, event-condition-action rules, shops, XP and upgrade drafts, waves and region transitions. State is one plain-data tree, so `save()` and `load()` are JSON. `inject()` puts the game into a chosen situation for tests and verification. Internals and extension steps are in [`packages/sim/ARCHITECTURE.md`](../packages/sim/ARCHITECTURE.md).
+
+### `@gen/worldgen`: level generation
+
+`buildWorld(spec, seed)` makes one `Area` per region with the generator for its layout (`side_linear`, `side_vertical`, `side_hub`, `side_arena`, `top_dungeon`, `top_overworld`, `top_arena`, `top_chambers`, `top_town`). `planWorld` first decides the order regions are reached in and which abilities the player holds on entry, so side-view jumps are sized from `sideEnvelope` for that point in the game, and keys are placed before the gates that need them. Each region's ordered pacing **beats** (intro, teach, platforming, key_door, boss and so on) become hand-authored parametric chunks or rooms. `checkWorld` re-checks the result (reachability, envelope, spawns). Generators also emit **decor**: visual-only props keyed by slot.
+
+### `@gen/verify`: proving a game sound
+
+`verify(spec, options)` runs a list of stages and returns a possibly fixed spec and a `VerifyReport`:
+
+1. **static**: code-first fixes (duplicate ids, view mismatches, dangling references, structure, dialogue, boss phases), then checks: references, view compatibility, structure, dialogue reachability, fairness, quests, rules, text (protected names), win and lose conditions, and a **progression solver** that searches an abstract model of regions, gates, items, abilities and quests to prove the win is reachable without dead ends.
+2. **checklist**: evaluates the design brief's requirement checklist against the spec.
+3. **playtest** (dynamic): a goal-directed bot plays the whole game on a freshly built world with the real sim, following quest objectives, fighting, talking and using objects. It reports completion, deaths, time, and exactly where and why it got stuck.
+4. **inject** (dynamic): starts each boss fight at each phase, stands in front of every gate with and without its requirement, and replays each main quest stage, using `Sim.inject`.
+5. **balance** (dynamic): measures boss fights and region damage with the mid-skill bot and derives multipliers (`report.balance`, passed to the sim as `SimOptions.balance`) that bring fights into target windows, then plays again to confirm.
+
+Every issue carries a stable code (`packages/verify/src/codes.ts`), a path into the spec and a message written so a repair model can act on it.
+
+### `@gen/runtime`: the browser player
+
+`GamePlayer` (a React component) owns the loop: input is read, the sim steps in fixed ticks (`FixedStep`, at most five catch-up ticks per frame), then the renderer draws with interpolation, audio reacts to sim events, and the HUD reads a store updated a few times a second. The pieces meet only through `src/contracts.ts`:
+
+- `Renderer`: `createRenderer2D` is a PixiJS renderer with painted terrain contours, parallax backdrops, lighting, particles, telegraphs, post-process treatments and decor planning (which of the generator's decor entries are actually drawn).
+- `InputSource`: keyboard and mouse, gamepad, touch (virtual stick and context buttons).
+- `AudioEngine`: synthesised sound effects in four kits and a generative music engine with twelve moods; there are no audio files.
+- `Hud`: React HUD and menus with six themes (health, quests, boss bar, dialogue with choices, shop, level-up draft, pause, title, results).
+
+In verification mode (`onShots`), the player fast-forwards the sim with scripted input and captures three moments (`start`, `traverse`, `fight`) with the real renderer.
+
+### `@gen/assets`: the art library tooling
+
+Generates, slices, checks and catalogues the painted sprite library in `library/`. Used offline, not at request time, except that the pipeline uses its image processing for the rare custom sprite. See [ASSETS.md](ASSETS.md).
+
+### `@gen/pipeline`: prompt to bundle
+
+Exports `runIntake` and `runPipeline` (the `PipelineHost` seam), plus `compile`, `decompile`, `renameProtected` and the model router. Stages, prompts, schemas, routing and cost are in [PIPELINE.md](PIPELINE.md).
+
+### `@gen/server`: API and jobs
+
+`handleApi(request)` is a framework-agnostic handler on web-standard `Request` and `Response`, so the same code runs inside Next.js locally, in the API Lambda, and in a small Node dev server. Dependencies are built from the environment on first use: storage adapter (`STORAGE=local|aws`), pipeline (`PIPELINE=real|fake|auto`), job launcher (in process locally, async Lambda invoke on AWS) and limits. `runJob` runs the pipeline for one job and never throws, so an async Lambda invoke is never retried into a second paid run.
+
+Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/jobs/:id/start` (also accepted as `/answers`); `POST /api/jobs/:id/shots`; `GET /api/games?limit=n`; `GET /api/games/:id`; `POST /api/games/:id/publish`; and, with local storage only, `GET /api/files/<key>` to serve stored files and the library without a CDN.
+
+### `apps/web`: the site
+
+Next.js App Router. Pages: `/` (create: prompt, then onboarding questions), `/make/[id]` (progress screen, and the hidden `ShotTaker` that renders draft screenshots), `/g/[id]` (play, publish, share image), `/gallery` (published games). `app/api/[...path]/route.ts` serves the API in process unless an API origin is configured, in which case `next.config.ts` rewrites `/api/*` to the API Lambda. The browser remembers its jobs and edit tokens in `localStorage`, so only the creator's browser can publish.
+
+## Seams
+
+There are three seams that let packages be developed and replaced independently.
+
+1. **The contracts in `@gen/spec`.** The spec, world, sim API and asset formats are the only things packages share. Changes are additive only, because published bundles are immutable and must keep loading.
+2. **The pipeline host** (`PipelineHost` in `packages/spec/src/pipeline.ts`). The pipeline asks its host for configuration (`env`), the library manifest, a place to put generated images, a progress sink and client screenshots. The server's `JobHost`, the CLI in `packages/pipeline/scripts/gen.ts` and the smoke script each implement it. The server reaches the pipeline only through `packages/server/src/pipeline/index.ts`, which also supplies the fixture pipeline (`PIPELINE=fake`).
+3. **The runtime contracts** (`packages/runtime/src/contracts.ts`). Renderer, input, audio and HUD each implement one interface. A 3D renderer is being built against the same `Renderer` interface (see [STATUS.md](STATUS.md)).
+
+## Request lifecycle in production
+
+```
+browser ──► Vercel (Next.js, apps/web)
+              │  /api/* rewritten (build-time, from infra/outputs.json)
+              ▼
+            API Lambda (function URL, 1 GB, 30 s) ── handleApi
+              │  reads and writes ───────────────► DynamoDB table (jobs, games, counters, screenshots)
+              │  invokes asynchronously ─────────► worker Lambda (3008 MB, 600 s, no retries) ── runJob
+              │                                      │ writes bundles and per-game images ─► S3 bucket
+              ▼                                      ▼
+            browser fetches bundles, library art, title cards ◄── CloudFront (CDN over the bucket)
+```
+
+- **Intake** runs inside the API request (`POST /api/jobs`), so the player sees questions immediately. Its model call is capped at 30 seconds by its own deadline.
+- **The worker** loads the job, runs `runPipeline` with a `JobHost`, writes progress to the job record after every stage, and finally writes the draft bundle and a game record. The pipeline's own deadline is 170 seconds; the Lambda limit is 600.
+- **Screenshots**: when the pipeline reaches the visual check, `JobHost.requestShots` writes a draft bundle, sets the job to `needs_shots` with its URL, and polls storage for up to `SHOTS_WAIT_MS` (25 s by default) while the creator's browser renders it off screen and uploads up to three small WebP or JPEG images. If nothing arrives, the check is skipped, never failed.
+- **Polling**: the progress screen polls `GET /api/jobs/:id`. A running job with no update for 12 minutes is reported as failed.
+- **Publishing** copies the draft bundle to a versioned key and marks the game published (DynamoDB index `gsi1`), which puts it in the gallery. Only a holder of the edit token, returned once when the job starts, can publish.
+
+## Where state lives
+
+| State | Production | Local (`STORAGE=local`) |
+|---|---|---|
+| Jobs (status, stages, reveal, cost, intake state) | DynamoDB `job#<id>`, 30-day TTL | `.data/db/jobs/<id>.json` |
+| Games (record, draft keys, edit token hash) | DynamoDB `game#<id>` | `.data/db/games/` |
+| Per-IP daily job counters, daily spend counter | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
+| Client screenshots, waiting for the visual check | DynamoDB `shots#<jobId>`, 1-day TTL | `.data/db/shots/` |
+| Draft bundles `games/<id>/draft/<hash>/bundle.json` | S3 via CloudFront | `.data/files/`, served at `/api/files/` |
+| Published bundles `games/<id>/v<n>/bundle.json` | S3 via CloudFront | same |
+| Per-game images `games/<id>/a/<hash>-<name>` | S3 via CloudFront | same |
+| Library art and `manifest.json` | S3 `lib/`, synced by the deploy | `library/` in the repo, served at `/api/files/lib/` |
+| Which jobs and games this browser made, edit tokens | browser `localStorage` | same |
+| Game play state | in memory in the browser; nothing is saved between visits except volume settings | same |
+
+Every bundle and asset key is immutable (content-addressed or versioned) and cached for a year; only `lib/manifest.json` is short-lived.
+
+## How assets reach the screen
+
+1. Generators and the spec name art by **slot key**, never by asset id: `enemy:moss_crab`, `prop:forest:tall`, `terrain:cave:ground`, `backdrop:snow:far` (`packages/spec/src/slots.ts`).
+2. The pipeline's asset stage resolves every slot the game uses against `library/manifest.json`: world slots offline by biome and role, with several alternates; entity slots offline by tags, then refined by a small model choosing from a shortlist and setting hue shifts. Where the library fits poorly, it may generate a custom sprite within the per-game image cap. The result is `ResolvedAssets`: slot to asset id (plus alternates, hue, tint, scale or an absolute URL), with the manifest entries embedded so the browser needs no second fetch.
+3. The runtime loads textures from `ResolvedAssets.base` (the CDN's `lib/` prefix) plus each asset's `file`, picks among alternates by a hash of world position so placement is stable, bakes hue rotations, and draws a placeholder for anything missing or still loading, so a frame never waits on the network.
+
+## Key design decisions
+
+**A spec and one runtime, not code per game.** Generated code is hard to verify, slow to debug and inconsistent in feel. A spec in a closed vocabulary can be validated, repaired by code, played by bots and rendered by an engine whose controls, camera and feedback were tuned once by hand. The cost is expressiveness, which grows by adding vocabulary; custom behaviours (small interpreted state machines in the spec) are the sandboxed escape hatch.
+
+**Simulation separate from rendering.** The sim has no DOM or renderer imports and no clock. This lets verification play every game headless in Node many times faster than real time, makes replays and save states trivial, and allows a second renderer over the same simulation.
+
+**Tiers, not numbers.** Models are poor at balance numbers and good at intent. They write tiers 1 to 5; `tuning.ts` turns tiers into values, region difficulty and the difficulty setting scale them, and auto-balance adjusts them from measured bot fights. Retuning the engine retunes every game.
+
+**Flat authoring schemas compiled in code.** Models do not write `GameSpec` directly. They fill flat authoring sections with enums and sentinels (`packages/pipeline/src/authoring/schemas.ts`), and `compile()` turns them into the canonical spec: defaults, clamps, id slugging, reference remapping, view fixes and lock-and-key ordering all happen in deterministic code. Strict structured output keeps responses parseable, but measurement showed Claude's strict decoding compiles schemas of about 60 nodes and rejects ones of about 70 (`packages/pipeline/smoke-results/_probe.json`). That limit is why the skeleton is written as four parallel parts (fighters, people, regions, logic) and the brief as a core call plus an extras call. When a provider still rejects a schema, the router loosens large enums to described strings, then falls back to instructed JSON with validation and one corrective retry.
+
+**Library-first assets.** Generating art per game is slow (10 to 40 seconds per image), costly and inconsistent. A library of 1,875 assets in one painted storybook style, matched by tags and roles and varied by hue rotation, makes most games need only the title card image. See [ASSETS.md](ASSETS.md).
+
+**Client-side screenshots for the visual check.** Rendering a WebGL game on a Lambda would need a headless GPU stack. The creator's browser already has the real renderer, so it renders the draft off screen and uploads three small images. The check is optional by design: if the browser does not answer within the wait, the pipeline ships without it.
+
+**Code-first repair and graceful degradation.** Most problems are fixed by code (compile repairs, verify's fix passes). Models are asked to repair only the authoring sections an issue points at, at most twice and only while the deadline allows. If errors remain, optional content (side quests, rules, custom behaviours, unopenable gates) is removed rather than failing the job.
+
+**Determinism end to end.** Worldgen and the sim use seeded RNGs only, so the world the bots verified is the world the browser builds, and a failing playtest can be reproduced exactly from `(spec, seed)`.

@@ -1,0 +1,108 @@
+# Operations
+
+How gen_engine is deployed, configured, watched and rolled back. The non-secret identifiers of the live deployment (API URL, CDN domain, bucket, table, function names) are in [`infra/outputs.json`](../infra/outputs.json), rewritten by every AWS deploy. The infrastructure reference, including the deploy user's IAM policy and tear-down steps, is [`infra/README.md`](../infra/README.md).
+
+## What runs where
+
+| Piece | Where | Defined in |
+|---|---|---|
+| Web app (Next.js) | Vercel project `gen-engine`, root directory `apps/web`, production alias `gen-engine-ten.vercel.app` | `apps/web`, `scripts/deploy-vercel.sh` |
+| API | AWS Lambda with a public function URL (1 GB, 30 s), Node 22, x86_64 | `infra/stack.yaml` `ApiFunction` |
+| Worker | AWS Lambda invoked asynchronously per job (3008 MB, 600 s, no retries) | `WorkerFunction` |
+| Database | DynamoDB, one on-demand table, TTL attribute `ttl`, index `gsi1` for published games | `Table` |
+| Files | S3 bucket (private) behind CloudFront with origin access control | `Bucket`, `Distribution` |
+| Logs | CloudWatch log groups `/gen-engine/<stack>/api` and `/gen-engine/<stack>/worker`, 14-day retention | `LogRetentionDays` |
+
+Everything is in `us-east-2`. The AWS account is under an organization policy that denies CloudFormation, DynamoDB and Lambda in every other region tested; the `verify-secrets` workflow reports which regions are usable.
+
+## Workflows
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| `ci.yml` | every push and pull request | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, then bundles the Lambdas without `sharp` |
+| `deploy-aws.yml` | push to `main` touching `packages/`, `infra/` (except `outputs.json` and `README.md`), `library/` or the workflow; manual dispatch; called by `deploy-request.yml` | builds the Lambda bundles on Linux x64, runs `infra/deploy.sh`, prints the outputs as annotations, commits `infra/outputs.json` back with `[skip ci]` |
+| `deploy-request.yml` | push to `v1` that changes `infra/deploy-request` | calls `deploy-aws.yml` for the current `v1` commit |
+| `pipeline-smoke.yml` | push to `v1-pipeline` that changes `packages/pipeline/smoke-request`; manual dispatch | runs the real pipeline with Claude for each prompt and commits results (see [PIPELINE.md](PIPELINE.md)) |
+| `verify-secrets.yml` | push to `v1` or `main` that changes the workflow; manual dispatch | checks the four secrets exist and work, and which regions allow the stack's services, without printing them |
+
+`main` on GitHub still holds only the initial stub; every deploy so far has gone through `deploy-request` on `v1`. Merging `v1` into `main` will trigger `deploy-aws.yml` on its own.
+
+## Secrets and variables
+
+Repository secrets (Settings, Secrets and variables, Actions): `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (the deploy user, policy in `infra/deploy-policy.json`), `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. The model keys are passed to the stack as `NoEcho` parameters and end up as Lambda environment variables, encrypted at rest but readable by anyone with `lambda:GetFunctionConfiguration`.
+
+Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (used for absolute share-image URLs). The API and CDN URLs come from `infra/outputs.json` at build time.
+
+## Limits and spend caps
+
+| Limit | Stack parameter | Default | Enforced by |
+|---|---|---|---|
+| Games one client IP may start per UTC day | `MaxJobsPerIpPerDay` | 8 | API, per-IP counter (429 when exceeded) |
+| Global model spend per UTC day | `DailySpendCapUsd` | $20 | API refuses new jobs and starts with 503 once reached; running jobs finish |
+| Images per game (title card included) | `MaxImagesPerGame` | 6 | pipeline |
+| Spend per game before new images stop | `MaxUsdPerGame` | $1 | pipeline (images only; text stages still run) |
+| Prompt length | `MaxPromptChars` | 600 | API |
+| Access code to create jobs | `CreateAccessCode` | empty (off) | API |
+| CORS origin for the function URL | `AllowedOrigin` | `*` | the function URL's CORS configuration (the handler's own CORS is left off on AWS to avoid duplicate headers) |
+| Trust `X-Forwarded-For` for the client IP | `TrustForwardedFor` | `true` | API (needed behind the Vercel proxy; spoofable by direct callers) |
+| Pipeline | `PipelineMode` | `real` | `real`, `fake` (fixture games, no model spend) or `auto` |
+| Model ids | `ModelSmall`, `ModelMid`, `ModelTop`, `ModelImage`, `ModelImageFast` | Haiku 5.5, Sonnet 5.5, Opus 5.5, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` | pipeline |
+
+**How to change them.** `infra/deploy.sh` maps environment variables to parameters (`DAILY_SPEND_CAP_USD` to `DailySpendCapUsd` and so on; the full list is at the top of the script) and leaves any unset parameter at its current stack value. In CI, four can be set as repository *variables* (not secrets) and take effect on the next deploy: `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE`. Changing any other parameter from CI (an access code, model ids, the image caps) needs a matching `env:` line added to the "Deploy stack and sync library" step of `deploy-aws.yml`, or a manual `infra/deploy.sh` run with AWS credentials.
+
+## Deploying
+
+**AWS from `v1`.** Append a dated line to `infra/deploy-request` saying why, commit, and push to `v1`. Then watch the run:
+
+```bash
+gh api "repos/{owner}/{repo}/actions/runs?branch=v1&per_page=5" \
+  --jq '.workflow_runs[] | [.name, .head_sha[0:7], .status, .conclusion, .id] | @tsv'
+gh api repos/{owner}/{repo}/actions/runs/<run id>/jobs --jq '.jobs[] | .name, .id, (.steps[] | "  \(.number) \(.name) \(.conclusion)")'
+gh api repos/{owner}/{repo}/check-runs/<job id>/annotations --jq '.[] | .message'
+```
+
+A successful deploy prints the outputs as notice annotations. A failed one prints the failing step, the tail of its output and the reasons CloudFormation gave, with account ids masked. Later deploys take about two minutes; the first took five to ten (CloudFront). The workflow commits `infra/outputs.json` back to the branch only when an output changed.
+
+What `infra/deploy.sh` does: creates the artifact bucket if missing, builds the Lambda bundles (`pnpm lambda:build`; `sharp` for Linux x64 is installed next to the worker bundle), packages and deploys the stack, syncs `library/` to `s3://<bucket>/lib/` with immutable cache headers (excluding `_spike/`), uploads `manifest.json` last with a 60-second cache, and writes `infra/outputs.json`. The sync never deletes, so removed library files stay in the bucket.
+
+**Vercel.** From a clean checkout of the commit you want live, with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` set (neither is in the repo; take them from the Vercel project settings or ask the owner):
+
+```bash
+scripts/deploy-vercel.sh            # production
+scripts/deploy-vercel.sh --preview  # preview deployment
+```
+
+The script deploys a `git archive` export of `HEAD` without `library/` and `docs/`, because the Vercel Hobby plan blocks deployments whose git author is not the account owner, and an export has no git metadata; it also guarantees only committed files ship. In the build workspace the Vercel token is injected by the proxy. If the AWS outputs changed, redeploy Vercel so the new `infra/outputs.json` is baked into the build.
+
+## Checking health
+
+```bash
+curl -s https://gen-engine-ten.vercel.app/api/health          # through Vercel's rewrite
+curl -s "$(jq -r .apiUrl infra/outputs.json)api/health"       # the API Lambda directly
+# both should print {"ok":true,"storage":"aws","pipeline":"real"}
+curl -s "https://gen-engine-ten.vercel.app/api/games?limit=10" | jq '.games[] | {id, title}'
+curl -sI "$(jq -r .cdnBase infra/outputs.json)/lib/manifest.json" | head -1
+```
+
+A job's own record is the best diagnostic of a generation: `GET /api/jobs/<id>` shows each stage's status, duration and note, and the cost so far. A job stuck in `running` or `needs_shots` with no update for 12 minutes is reported as failed on the next read.
+
+## Logs
+
+Both functions log to CloudWatch (`/gen-engine/gen-engine/api` and `/gen-engine/gen-engine/worker`). The worker logs one line per finished job (`job <id> done in <ms> ms, $<cost>, report ok=<bool>`) and the full error for failed ones; the API logs unexpected errors with method and path. There is no access to them from a build session: the AWS credentials in the workspace are not valid for the account. Read them in the AWS console, with the AWS CLI and the deploy user's credentials (`aws logs tail /gen-engine/gen-engine/worker --since 1h --region us-east-2`), or by adding a manual workflow that runs that command with the repository secrets. The deploy user's policy allows `logs:*` on `/gen-engine/*`.
+
+## Rolling back
+
+- **Backend.** Deploys are a full CloudFormation update from a commit, so rolling back means deploying an older commit: revert the offending commit on `v1` and request a deploy, or start `deploy-aws.yml` by hand on a branch that points at the older commit (`gh workflow run deploy-aws.yml --ref <branch>`). CloudFormation itself rolls back a deploy that fails partway.
+- **Web app.** Use instant rollback to a previous production deployment in the Vercel dashboard, or check out the older commit and run `scripts/deploy-vercel.sh`.
+- **Data.** Rollbacks never touch data. Published bundles and per-game images are immutable and stay valid across versions, because `@gen/spec` changes are additive only. The bucket and table have `DeletionPolicy: Retain`.
+
+## Known operational gaps
+
+- **The site is public.** Anyone with the URL can create games, limited only by the per-IP limit and the daily spend cap; `CreateAccessCode` is off. The API function URL is also public and allows any origin, and direct callers can spoof `X-Forwarded-For` to get around the per-IP limit (the daily cap still bounds spend).
+- **Test content in the live table.** The gallery currently lists one game, "Emberwake", which is the side-view fixture published during the first smoke deploy with the fixture pipeline. There is no API or tool to unpublish or delete a game; remove it from DynamoDB by hand (`game#<id>`) or clear its `gsi1` attributes.
+- **No alarms or dashboards.** Nothing alerts on errors, failed jobs or spend approaching the cap. The daily spend counter is the only cost guard, and it counts the pipeline's metered estimate, not the provider's bill.
+- **Keys as Lambda environment variables** rather than in Secrets Manager.
+- **Intake runs inside the 30-second API request.** Its model call is capped at 30 seconds by its own deadline, which leaves little margin under the Lambda timeout and Vercel's proxy.
+- **CI on `v1` is red** at the time of writing (see [STATUS.md](STATUS.md)), so a failing check is not by itself a reason to suspect a new change. Check which test failed.
+- **The library sync uploads** `library/_jobs/` and `library/ledger.jsonl` to the public CDN along with the art. They contain no secrets, only generation records and costs.
+- **Stale comment.** `deploy-aws.yml` says branches other than `main` use `auto` "while @gen/pipeline is not merged yet"; the pipeline is merged, and `auto` now selects the real pipeline.

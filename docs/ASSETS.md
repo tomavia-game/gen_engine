@@ -1,0 +1,103 @@
+# Assets
+
+Every game draws from one shared library of painted sprites, textures and backdrops in a single storybook style. Games reference art by slot; the pipeline resolves slots to library assets; the browser loads them from the CDN. Per-game images are the exception: the title card, and a custom sprite only where the library has nothing suitable.
+
+## The library
+
+`library/` is committed to the repo (about 90 MB) and synced to S3 under `lib/` by every AWS deploy (`infra/deploy.sh`), so the CDN serves it at `<cdnBase>/lib/<file>`.
+
+```
+library/
+  manifest.json        the catalogue: one entry per asset (1,875 entries)
+  ledger.jsonl         every image request made while generating the library, with its cost
+  _jobs/<job>.json     one record per generation job: attempt used, problems found, assets produced
+  _spike/              output of the first image-generation test; not referenced by games, not synced
+  backdrop/ boss/ cap/ character/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ weapon/
+```
+
+| Kind | Count | Notes |
+|---|---|---|
+| prop | 1,029 | Scenery and interactables: about 32 per biome for 30 biomes, plus 69 generic objects (doors, chests, switches...) |
+| item | 221 | Pickups and inventory icons |
+| texture | 150 | Seamless terrain: ground, wall, floor, path and platform per biome |
+| enemy | 133 | Animated strips: idle, walk (2 frames), tell, attack, hurt |
+| character | 93 | Heroes and NPCs, animated |
+| backdrop | 90 | Far, mid and near parallax layers per biome |
+| weapon | 45 | Held weapons, pivoted at the grip |
+| boss | 32 | Animated: idle, tell, attack, hurt |
+| cap | 30 | Top-edge strips (grass fringe, snow) per biome |
+| projectile | 28 | |
+| effect | 24 | |
+
+There are no portrait assets: dialogue portraits use the character's own sprite.
+
+### Manifest entries
+
+The `Asset` type is in `packages/spec/src/assets.ts`. The fields that matter when using or extending the library:
+
+- `id`, `kind`, `name`, `desc`, `tags` (lower case, what it is, biome, mood, colours, role), `biomes`: used by search and by the matching model.
+- `file`: path relative to the library root, also the CDN key. Animated assets are one horizontal strip per file.
+- `frames`: rectangles by animation name. Static assets have a single `idle` frame. Each frame has a **pivot** (`px`, `py`) in pixels: upright things pivot at bottom centre (the feet), hanging props at top centre, held weapons at the grip, and items, effects and projectiles at the centre (`defaultPivot` in `packages/assets/src/process.ts`).
+- `tiles`: intended drawn height in tiles at scale 1.
+- `facing`: which way the drawn sprite faces in the file (`right` for characters, enemies, bosses and projectiles; `front` for props; `none` for textures, items and backdrops). The renderer flips by the entity's facing.
+- `hue`, `hueShare`, `colors`: dominant hue and palette, used for recolouring and matching.
+- `tile`: `xy` for seamless textures, `x` for strips and backdrops that tile horizontally.
+- `light`: radius and colour for emissive props (184 assets).
+- `roles`: hints for generators and matching, for example `tall`, `bush`, `rock`, `small`, `structure`, `light`, `container`, `hanging`, `wall`, `furniture`, `water`, `sign` (the decor categories in `packages/spec/src/slots.ts`), and for creatures their archetype fit (`walker`, `charger`, `flying`, `hopper`...).
+- `source`: model, sheet and batch, for tracing.
+
+### Conventions
+
+- **Animation names** (`AnimName`): `idle`, `walk`, `jump`, `attack`, `hurt`, `tell`, `dead`, `cast`, and for objects `open`, `closed`, `on`, `off`. The sim's animation states (`Anim` in `sim.ts`) are mapped onto these; anything missing is animated procedurally (squash and stretch, bob, lean, swing arcs).
+- **Style.** Every prompt starts with the style bible in `packages/assets/src/style.ts` ("Hand-painted storybook 2D game art: soft gouache and watercolor texture... thin dark warm-brown ink outline..."). Per-game sprites in the pipeline use the same text.
+- **Immutable files.** The CDN caches library files for a year. A changed image needs a new file name; only `manifest.json` is replaced in place (60-second cache).
+
+## How slots resolve
+
+1. **Slot keys.** Specs and generators ask for art by slot key (`packages/spec/src/slots.ts`): entity slots such as `enemy:moss_crab` or `npc:old_keeper`, and world slots such as `prop:forest:tall`, `objtype:chest:cave`, `terrain:snow:ground`, `cap:snow`, `backdrop:snow:far`.
+2. **Offline resolution** (`packages/pipeline/src/assets/offline.ts`). Every slot gets a pick without any model: world slots by kind, biome and role, with every other asset of the same biome and role as alternates; entity slots by searching the look tags (`packages/assets/src/search.ts`) and reranking by suitability (a flyer gets a flying creature, a brute something heavy, a boss an asset whose roles name its attack patterns). Enemies and NPCs avoid sharing an asset when a close alternative exists.
+3. **Model refinement** (`packages/pipeline/src/assets/resolve.ts`). The small model chooses among each entity slot's shortlist in one call and may set hue rotations. If it fails or time is short, the offline picks stand.
+4. **Custom sprites.** For priority slots whose best match is poor (hero, then bosses, then signature enemies), the pipeline may generate a sprite within the per-game image and spend caps, process it like library art and store it with the game (`games/<id>/a/...`). These are not added back to the library.
+5. **Result.** `ResolvedAssets` maps each slot key to an asset id, up to four alternates, optional hue, tint and scale, or an absolute URL for a per-game image. It embeds the manifest entries it uses, so the browser needs no second fetch.
+6. **In the browser** (`packages/runtime/src/assets/`). Props and landmarks vary among alternates by a hash of their world position, so a forest has varied trees that stay put between runs; terrain, caps, backdrops and entities use the primary. Hue rotations are baked into textures once. Anything unresolved, unloaded or failed draws a placeholder, so a frame never waits.
+7. **Decor planning** (`packages/runtime/src/render2d/decorPlan.ts`). Generators emit more decor than a scene can carry; the renderer decides what is drawn: structures and landmarks first, then lights, then tall scenery, then filler, a few per 6 by 6 tile cell, keeping paths clear and avoiding repeats of distinctive props.
+
+## Generating more art
+
+Tooling is in `packages/assets`. Generation needs an OpenAI key (in the build workspace the proxy injects it, hence `NODE_USE_ENV_PROXY=1`).
+
+```bash
+# What would run and what it would cost, without requests
+NODE_USE_ENV_PROXY=1 pnpm --filter @gen/assets gen -- --only biome:forest --dry-run
+
+# Generate a group (heroes, npcs, enemies, bosses, items, weapons, fx, objects, biome:<id>, biome) or job ids
+NODE_USE_ENV_PROXY=1 pnpm --filter @gen/assets gen -- --only enemies --concurrency 4
+
+# Reject a result and regenerate it, with extra prompt text
+NODE_USE_ENV_PROXY=1 pnpm --filter @gen/assets gen -- --redo enm_acorn_beetle --note "facing right, side view"
+
+# Re-slice and re-encode from cached downloads (no cost), rebuild the manifest, write contact sheets
+pnpm --filter @gen/assets gen -- --reprocess forest_tall
+pnpm --filter @gen/assets gen -- --manifest
+pnpm --filter @gen/assets gen -- --only bosses --contact
+
+# Review one animation frame of every asset of a kind as montages
+pnpm --filter @gen/assets exec tsx scripts/review-frames.ts boss hurt /tmp/review
+```
+
+What a run does (`packages/assets/src/runner.ts`): for each job in the taxonomy (`src/taxonomy/`), build the prompt from the style bible and the job's entries, request the image, cache the raw download under `.cache/assets-work/`, slice sheets into sprites by alpha components (`src/slice.ts`), trim, set pivots, check seams of textures and repair the tiling axis (`src/seams.ts`), measure hue and colours, encode WebP, and write library files plus a job record in `library/_jobs/`. A job with a record is finished, so reruns skip it. Then `manifest.json` is rebuilt from the records.
+
+**Quality control.** Automatic checks reject an attempt when a sheet has the wrong number of sprites or rows, a sprite is cut off by the image edge, sprites touch each other, or the background is not transparent. A rejected attempt is regenerated up to twice and never reused. Then review by eye with contact sheets (`--contact`) and frame montages (`review-frames.ts`), and send bad results back with `--redo`. Checks cannot judge pose consistency or facing; that is what the review is for.
+
+**Budget ledger.** Every image request is appended to `library/ledger.jsonl` with its token usage and cost. Before each request the client checks the ledger total plus in-flight estimates against the cap (`--cap`, default $110), so a run can never overspend across restarts. It also rate-limits requests per model per minute.
+
+To add a new kind of art, add jobs to the taxonomy (`src/taxonomy/jobs.ts` and the per-group files), run with `--dry-run`, generate, review, commit the new files, `manifest.json`, `_jobs/` records and the ledger, and request a deploy so the CDN gets them.
+
+## What it cost
+
+The library was generated on 2026-12-01 in about one hour (04:36 to 05:37 UTC): 966 image requests, $31.48 in total ($25.43 on `gpt-image-2.6-sunburst` for characters, creatures, props and sheets; $6.05 on `gpt-image-2.6-flare` for textures and icons), against an owner budget of about $120. A medium-quality 1024 image costs about $0.045. The ledger records 136 requests that did not return a usable image.
+
+## Known issues
+
+- Some boss `hurt` poses and a few enemy facings are inconsistent with the rest of their sheet. See [STATUS.md](STATUS.md).
+- The `neon` treatment is disabled because edge glow on painted art was too noisy; the art was not made for it.

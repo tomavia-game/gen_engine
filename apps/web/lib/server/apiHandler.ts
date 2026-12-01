@@ -12,8 +12,8 @@ type Handler = (request: Request) => Promise<Response>;
 export const MOCK_API = process.env.NEXT_PUBLIC_MOCK_API === "1";
 
 /**
- * `handleApi` lands with the server branch. Until then the namespace import
- * keeps this module compiling, and requests get a clear 503 instead of a crash.
+ * Read through a namespace import so a build without `handleApi` still
+ * compiles; requests then get a clear 503 instead of a crash.
  */
 const realHandler = (server as unknown as { handleApi?: Handler }).handleApi;
 

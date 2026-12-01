@@ -1,47 +1,113 @@
 # Working in this repo (same content as AGENTS.md)
 
-gen_engine turns a prompt into a playable browser game. Models write a compact game spec; hand-built engine code validates it and plays it. Read `docs/PLAN.md` for the full picture before changing anything structural.
+gen_engine turns a prompt into a playable browser game. Models write a compact game spec in a fixed vocabulary; hand-built engine code validates it, generates its levels, playtests it with bots and plays it. Before changing anything structural, read `docs/ARCHITECTURE.md` (the system as built) and `docs/STATUS.md` (what is solid and what is not). `docs/PLAN.md` is the original plan and is kept only as history.
 
-## Layout
+## Layout and boundaries
 
-```
-packages/spec      contracts: vocab, GameSpec, BuiltWorld, Sim API, asset manifest, tuning, fixtures
-packages/design    palettes, pattern cards from reference games, protected names
-packages/sim       deterministic simulation (no DOM, no Date, no Math.random)
-packages/worldgen  seeded level generators
-packages/verify    static checks, playtest bots, state injection, auto-balance
-packages/runtime   browser player: renderers, UI, input, audio
-packages/assets    asset library tooling
-packages/pipeline  LLM stages, prompts, compile, repair
-packages/server    API handler, job runner, storage adapters, Lambda entry points
-apps/web           Next.js app (Vercel)
-infra/             CloudFormation and deploy scripts
-library/           generated art plus manifest.json
-docs/              plan, architecture, spec guide
-```
+| Package | Owns | Imports from `@gen/*` |
+|---|---|---|
+| `packages/spec` | Contracts: vocabulary, `GameSpec`, `BuiltWorld`, `Sim` API, asset manifest, slot keys, tuning tables, verify report, HTTP API types, pipeline host seam, two fixture games | none (zod only) |
+| `packages/design` | Palettes, genre recipes, onboarding axes, pattern cards, protected names | spec |
+| `packages/sim` | Deterministic simulation implementing `Sim` | spec |
+| `packages/worldgen` | `buildWorld(spec, seed)` for nine layouts, geometry checker, previews | spec |
+| `packages/verify` | Static checks, progression solver, playtest bots, state injection, auto-balance | spec, sim, worldgen |
+| `packages/runtime` | Browser player: PixiJS renderer, React HUD, input, synthesised audio | spec, design, sim, worldgen (the dev harness also uses pipeline) |
+| `packages/assets` | Art library tooling: image generation, slicing, checks, manifest | spec |
+| `packages/pipeline` | Model stages, prompts, authoring schemas, compile, repair, asset resolution | spec, design, verify, worldgen, assets |
+| `packages/server` | HTTP API, job runner, storage adapters, Lambda entry points | spec, pipeline |
+| `apps/web` | Next.js app on Vercel | spec, runtime, server |
+| `infra/` | CloudFormation stack, deploy script, deploy request file, outputs | |
+| `library/` | Generated art, `manifest.json`, `ledger.jsonl` | |
+
+Boundaries that matter:
+
+- The simulation never imports DOM, renderer or browser code. That is what lets bots play games headless in Node and lets a second renderer exist.
+- The renderer, input, audio and HUD talk only through the interfaces in `packages/runtime/src/contracts.ts`.
+- The server touches the pipeline in exactly one place (`packages/server/src/pipeline/index.ts`) through the `PipelineHost` seam in `@gen/spec`.
+- Packages are consumed as TypeScript source; there is no build step except the Lambda bundles and the Next.js build. Use relative imports inside a package and `@gen/<name>` across packages. Add a workspace dependency with `"@gen/spec": "workspace:*"`.
+
+## Rules that keep the system sound
+
+- **Contract first.** `@gen/spec` is the contract between every package and between the pipeline and stored games. If you need a change there, make the smallest additive change, keep the fixtures and every test passing, and call it out in your final report. Never rename or remove an existing field: published games are immutable JSON that must keep loading.
+- **Vocabulary is implemented or disabled.** Every id in `packages/spec/src/vocab.ts` that is not `enabled: false` must be implemented by the sim; `packages/sim/src/coverage.test.ts` checks this. If you cannot implement one, set `enabled: false` (and check `packages/design` does not still recommend it; its tests validate that).
+- **Determinism.** Same spec, world, seed and inputs give the same result. In `@gen/sim` and `@gen/worldgen` use the seeded RNG only. Never read the clock, never call `Math.random`. The browser rebuilds the world from `(spec, seed)`, so a nondeterministic generator would make the game the bots verified differ from the one people play.
+- **Tiers, not numbers.** Models write tiers (integers 1 to 5) and intent. Numbers live in `packages/spec/src/tuning.ts` and in code. Never put raw balance numbers into prompts, authoring schemas or specs.
+- **Geometry fits the player.** Generated side-view geometry must respect `sideEnvelope`. Required jumps stay within about 80% of what the player can do at that point in the progression.
+- **Fairness floors.** Every enemy and boss attack shows a telegraph for at least `FAIR.minTell` seconds; enemy projectiles stay under `FAIR.maxProjectileSpeedRatio` times the player's speed; bosses recover for `FAIR.minRecovery` after each attack and keep at most `FAIR.maxMinions`. The sim enforces these in code (see `packages/sim/ARCHITECTURE.md`); do not bypass the helpers that do it.
+- **No existing intellectual property in game text.** Game text never contains names of existing games, characters or franchises. Prompts tell models this, `renameProtected` and the verify text check enforce it against `packages/design/src/names.ts`. Pattern cards may cite reference games only in their internal `learnedFrom` field.
+- **No secrets in the repo.** Keys reach code through the environment only.
 
 ## Commands
 
 ```bash
 pnpm install
-pnpm test                         # vitest, all packages
-pnpm --filter @gen/sim typecheck  # typecheck one package
-pnpm typecheck                    # typecheck everything
-pnpm dev                          # web app in local mode
+pnpm test                          # vitest, all packages (about 10 minutes on the build machine)
+pnpm vitest run packages/sim       # one package's tests
+pnpm --filter @gen/sim typecheck   # typecheck one package
+pnpm typecheck                     # typecheck everything, two packages at a time
+pnpm dev                           # web app on :3000, API in process (PIPELINE=fake for no model calls)
+pnpm --filter @gen/server dev      # API only on :8787
+pnpm lambda:build                  # Lambda bundles into packages/server/dist/lambda
 ```
 
-Packages are consumed as TypeScript source (no build step). Use relative imports inside a package and `@gen/<name>` across packages. Add a workspace dependency with `"@gen/spec": "workspace:*"`.
+Package-specific scripts (playtest, worldgen previews, library generation, pipeline runs) are listed in each package's README.
 
-## Rules that keep the system sound
+## Memory limits
 
-- `@gen/spec` is the contract. If you need a change there, make the smallest additive change, keep fixtures and tests passing, and call it out in your final report. Do not rename or remove existing fields.
-- Every id in `vocab.ts` that is not `enabled: false` must be implemented by the sim. If you cannot implement one, set `enabled: false` rather than leaving it half done.
-- The sim is deterministic: same spec, world, seed and inputs give the same result. Use the sim's seeded RNG. Never read the clock.
-- Models write tiers and intent. Numbers live in `tuning.ts`. Do not push raw balance numbers into prompts or specs.
-- Generated geometry must respect `sideEnvelope`. Required jumps stay within about 80% of what the player can do at that point.
-- Every enemy and boss attack shows a telegraph for at least `FAIR.minTell` seconds.
-- Game text never contains names of existing games, characters or franchises.
-- No secrets in the repo. OpenAI and Vercel keys are injected by the workspace proxy; pass the placeholder `proxy-injected` where an SDK insists on a key. Node's fetch needs `NODE_USE_ENV_PROXY=1` in this workspace.
+The build machine has 15 GB of memory and has been killed once by running too much at once.
+
+- `vitest.config.ts` caps workers at 3. Several suites start child processes (playtests, performance benches), so do not raise it, and run the whole suite at most once per task. Run the package you changed instead.
+- `pnpm typecheck` runs with `--workspace-concurrency=2`. Do not run it in parallel with the test suite.
+- Run at most one headless browser at a time (`packages/runtime` scripts `shots`, `player-check`, the `dev-ui` flows). They use Playwright, which is not a repo dependency: it resolves from the machine's global `NODE_PATH`.
+- Start long commands one at a time and wait for them to finish.
+
+## Branches and worktrees
+
+- `v1` is the integration branch and the branch that is deployed. `main` on GitHub still holds only the initial stub; merging `v1` into `main` will also trigger the automatic AWS deploy.
+- Feature work happens on `v1-<area>` branches (for example `v1-sim-ai`, `v1-render3d`), each in its own git worktree under `.claude/worktrees/`, and the lead merges them into `v1`.
+- A new worktree may start on an old commit. Start with `git checkout -B v1-<area> v1`, then `git status` to make sure nothing stale is staged.
+- Commit in logical stages with clear messages. End commit messages with the attribution lines your session specifies.
+- Do not push from a feature worktree. The lead integrates and pushes.
+- Never use bare `git stash` or `git stash pop`: the stash is shared by every worktree.
+
+## Deploying
+
+**AWS.** Deploys run only in GitHub Actions, which hold the repository secrets. To deploy the current `v1` commit, append one dated line saying why to `infra/deploy-request` and push it to `v1` (`.github/workflows/deploy-request.yml` calls `deploy-aws.yml`). Pushes to `main` that touch `packages/`, `infra/` or `library/` deploy automatically. From a feature worktree, ask the lead to request the deploy. See `docs/OPERATIONS.md` for what the deploy does and how to check it.
+
+**Vercel.** Run `scripts/deploy-vercel.sh` (add `--preview` for a preview deployment) with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` set; neither is stored in the repo. The script deploys a `git archive` export of `HEAD` rather than the working tree, for two reasons: on the Vercel Hobby plan a deployment whose commit author is not the account owner is blocked, and a tree with no `.git` metadata avoids that check; and an export guarantees only committed files ship. Commit before you deploy. The Vercel project's root directory is `apps/web`; at build time `next.config.ts` reads `infra/outputs.json` to find the API and CDN.
+
+## Reading CI from a session without the GitHub UI
+
+The `gh` CLI is authenticated through the workspace proxy. `{owner}/{repo}` is filled in by `gh` from the current repository.
+
+```bash
+# Recent workflow runs on a branch
+gh api "repos/{owner}/{repo}/actions/runs?branch=v1&per_page=10" \
+  --jq '.workflow_runs[] | [.name, .head_sha[0:7], .status, .conclusion, .id] | @tsv'
+
+# Jobs and steps of one run: which step failed
+gh api repos/{owner}/{repo}/actions/runs/<run id>/jobs \
+  --jq '.jobs[] | .name, .id, (.steps[] | "  \(.number) \(.name) \(.conclusion)")'
+
+# Annotations of a job (a job id is also its check-run id): failed assertions, deploy errors, smoke headlines
+gh api repos/{owner}/{repo}/check-runs/<job id>/annotations --jq '.[] | "\(.path):\(.start_line) \(.message)"'
+
+# Full log of a job, filtered
+gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs | grep -E 'FAIL|×|Error' | head -40
+
+# Check runs for a pushed commit
+gh api repos/{owner}/{repo}/commits/<full sha>/check-runs --jq '.check_runs[] | [.name, .status, .conclusion, .id] | @tsv'
+```
+
+The deploy workflow and the pipeline smoke workflow write their results as annotations on purpose, so the annotations call is usually enough.
+
+## Workspace quirks
+
+- Outbound HTTPS goes through a proxy. Node's built-in `fetch` only uses it with `NODE_USE_ENV_PROXY=1` (the `@gen/pipeline gen` script sets it).
+- The OpenAI and Vercel keys are network secrets injected by the proxy. Code never sees them: pass a placeholder where an SDK insists on a key (`proxy-injected`; the Vercel CLI needs an alphanumeric one, which `deploy-vercel.sh` supplies).
+- There is no Anthropic key in the build workspace. Locally the pipeline falls back to OpenAI stand-in models. To exercise the Claude path, use the `pipeline-smoke` workflow (see `docs/PIPELINE.md`).
+- The AWS credentials visible in a build session are not valid for the account. AWS work goes through GitHub Actions.
+- The AWS account sits under an organization policy that denies CloudFormation, DynamoDB and Lambda in every region tested except `us-east-2`. Do not move the stack.
 
 ## Style
 
@@ -50,8 +116,14 @@ Packages are consumed as TypeScript source (no build step). Use relative imports
 - Tests sit next to the code as `*.test.ts`. A feature is not done until a test or a headless playtest exercises it.
 - Keep files focused. Prefer several small modules to one large one.
 
-## Git
+## Before you finish
 
-- Branch `v1` is the integration branch. Feature work happens on `v1-<area>` branches in separate worktrees and is merged into `v1`.
-- Commit in logical stages with clear messages. End commit messages with the attribution lines the session specifies.
-- Do not push from a feature worktree; the lead integrates and pushes.
+- [ ] `pnpm --filter <package> typecheck` passes for every package you touched.
+- [ ] The tests of every package you touched pass (`pnpm vitest run packages/<name>`).
+- [ ] New behaviour has a test or is exercised by a playtest.
+- [ ] Any change to `@gen/spec` is additive and called out in your report.
+- [ ] Every enabled vocabulary id is still implemented (`packages/sim/src/coverage.test.ts`).
+- [ ] No raw numbers in prompts or schemas, no `Math.random` or clock reads in sim or worldgen, no existing game names in text.
+- [ ] No secrets, account ids or personal details in code, docs or commit messages.
+- [ ] Docs that describe what you changed are updated (the package README, `docs/`).
+- [ ] Work is committed in logical stages on your branch; nothing is pushed from a feature worktree.

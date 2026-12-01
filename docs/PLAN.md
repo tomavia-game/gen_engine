@@ -1,5 +1,7 @@
 # gen_engine v1 plan
 
+> **Historical record.** This is the plan written on 2026-12-01 before the build started. It is kept to show what was intended and why. For the system as built read [ARCHITECTURE.md](ARCHITECTURE.md); for what works and what is next read [STATUS.md](STATUS.md). Statements below that turned out to be false are corrected inline in notes marked *As built*; everything else is left as written, including targets that have not been re-measured.
+
 Prompt in, playable game out. Models fill in a compact game spec; engine code we own checks it and plays it.
 "One-shot" describes what the user sees. Behind it the pipeline may run up to two repair rounds.
 
@@ -12,7 +14,7 @@ Prompt in, playable game out. Models fill in a compact game spec; engine code we
 | Library budget | About $120 on OpenAI image generation. Measured cost is about $0.045 per image, so the cap is not the constraint; quality control is. |
 | AWS deploy | GitHub Actions with repo secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. Region `us-east-2` (the account's organization policy blocks these services in every other region tested). |
 | Keys in this workspace | OpenAI and Vercel are saved as network secrets on the `gen_engine` cloud environment (injected by the proxy; code passes a placeholder). No Claude key is available in the build session. |
-| Branching | Work on `v1`, staged commits, merge to `main`, deploy. |
+| Branching | Work on `v1`, staged commits, merge to `main`, deploy. *As built: `v1` is deployed directly through `infra/deploy-request`; `main` still holds only the initial stub.* |
 
 ## Targets
 
@@ -82,7 +84,7 @@ The simulation never imports DOM or renderer code. That is what makes headless p
 - Lighting: ambient darkness plus additive lights from the player, props, projectiles and telegraphs.
 - Sprite animation from pose sheets where available, procedural motion otherwise (squash and stretch, bob, lean, weapon swing arcs with trails).
 - Juice driven by sim events: screen shake, hit flash, hit-stop, particles, damage numbers, slow motion.
-- Treatments as post-process: painted, pixel, silhouette, noir, dream, neon. Recolour shader rotates an asset's dominant hue band.
+- Treatments as post-process: painted, pixel, silhouette, noir, dream, neon. Recolour shader rotates an asset's dominant hue band. *As built: `neon` is disabled in the vocabulary.*
 - HUD and menus in React over the canvas, themed: health, cooldowns, quest tracker, boss bar, dialogue with portraits and choices, shop, level-up draft, pause, title, results.
 - Input: keyboard and mouse, gamepad, touch (virtual stick and context buttons).
 - Audio: synthesised sound effects in four kits and a generative music engine with twelve moods. No audio files.
@@ -98,7 +100,7 @@ The simulation never imports DOM or renderer code. That is what makes headless p
 - Taxonomy: 30 biomes, each with terrain textures, cap strips, backdrop layers and about 14 props; shared sets of heroes, NPCs, enemies, bosses, items, weapons, projectiles, effects and portraits. Target well over 1,000 components.
 - Animated characters get a pose sheet (idle, walk A, walk B, jump, attack, hurt) and optionally a walk-cycle sheet.
 - Pipeline: prompt from taxonomy plus a fixed style bible, generate, slice by alpha components, trim, set pivots, measure dominant hue, write manifest entry, reject on automatic checks (cell count, bleed, empty cells), spot-check by eye.
-- Stored in `/library` in git, synced to S3 by CI, served from CloudFront. Generated-per-game assets are added to the library for reuse.
+- Stored in `/library` in git, synced to S3 by CI, served from CloudFront. Generated-per-game assets are added to the library for reuse. *As built: per-game images are stored with the game only; nothing is added back to the library.*
 
 ## Pipeline
 
@@ -106,7 +108,7 @@ The simulation never imports DOM or renderer code. That is what makes headless p
 |---|---|---|
 | 1 Intake | OpenAI moderation (free) + Claude Haiku 5.5 | Safety verdict, reference handling, axes, style family, 2 to 3 tailored onboarding questions with defaults |
 | 2 Design brief | Claude Opus 5.5 | Loop, fantasy, twist, cast, regions outline, boss concept, requirement checklist. Fed retrieved pattern cards. |
-| 3 Spec skeleton | Claude Sonnet 5.5 | Entities, regions and beats, quests, rules, asset tags |
+| 3 Spec skeleton | Claude Sonnet 5.5 | Entities, regions and beats, quests, rules, asset tags. *As built: four parallel calls (fighters, people, regions, logic) because strict decoding rejects schemas above about 60 nodes; rules are written later, during the fill.* |
 | 4 Fill, in parallel | Sonnet 5.5 (narrative, encounters), Haiku 5.5 (tables, asset matching), OpenAI images | Dialogue, boss phases and enemy mixes, text, resolved assets, title card |
 | 5 Verify | Code, plus Haiku 5.5 for the visual check | Static checks, headless playtest, state injection, three screenshots judged |
 | Repair | Code first, then Sonnet 5.5, at most two rounds | JSON patch to the authoring sections |
@@ -115,7 +117,7 @@ The simulation never imports DOM or renderer code. That is what makes headless p
 - Models write flat authoring sections with enums; `compile()` produces the canonical spec. Model ids are configurable per role, and OpenAI text models can stand in for any role (used for development, where no Claude key is available).
 - Prompt caching on the stable prefix (vocabulary tables, pattern cards, asset catalogue). Token and image usage recorded per job.
 - Requests naming existing games are treated as mechanical references: the design uses the pattern cards for feel, never the names, characters or levels. Generated text is checked against a protected-names list.
-- Time budget: brief about 30 s, skeleton about 40 s, parallel fill about 50 s (title card starts right after the brief), verify about 15 s, repair 20 to 40 s per round.
+- Time budget: brief about 30 s, skeleton about 40 s, parallel fill about 50 s (title card starts right after the brief), verify about 15 s, repair 20 to 40 s per round. *As built: one overall deadline of 170 s with optional work skipped when behind; see PIPELINE.md for measured times.*
 
 ## Verification
 
@@ -127,11 +129,11 @@ The simulation never imports DOM or renderer code. That is what makes headless p
 
 ## Backend and infra
 
-- `@gen/server` exposes one handler: `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/answers`, `POST /api/jobs/:id/shots`, `POST /api/games/:id/publish`, `GET /api/games/:id`.
+- `@gen/server` exposes one handler: `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/answers`, `POST /api/jobs/:id/shots`, `POST /api/games/:id/publish`, `GET /api/games/:id`. *As built: answers are posted to `/api/jobs/:id/start` (`/answers` is kept as an alias), and there are also `GET /api/games` (the gallery) and `GET /api/health`.*
 - AWS (CloudFormation in `/infra`): API Lambda with a function URL, worker Lambda invoked asynchronously, DynamoDB single table (jobs, games, rate limits, daily budget), S3 behind CloudFront for the library, spec versions, per-game assets and thumbnails.
 - Vercel hosts the Next.js app and rewrites `/api/*` to the API Lambda. It holds no secrets. The same handler runs inside Next.js with local file storage for development.
 - Abuse and cost guard: per-IP daily limit and a global daily spend cap, both configurable.
-- CI: GitHub Actions workflow builds the Lambda bundles, deploys the stack, syncs `/library`, and records stack outputs in `infra/outputs.json`.
+- CI: GitHub Actions workflow builds the Lambda bundles, deploys the stack, syncs `/library`, and records stack outputs in `infra/outputs.json`. *As built: it runs on pushes to `main` and, for `v1`, when `infra/deploy-request` changes.*
 
 ## Work breakdown
 
@@ -139,8 +141,8 @@ The simulation never imports DOM or renderer code. That is what makes headless p
 2. Parallel, one worktree each: sim kernel and player; worldgen; runtime renderer; runtime UI, input and audio; pipeline; server, web app and infra; design data (pattern cards); asset library generation.
 3. After the kernel lands: combat, AI and bosses; game logic; then verification bots.
 4. Integration on `v1`: wire everything, generate real games end to end, play them in headless Chromium, fix what the bots and screenshots show.
-5. 3D mode.
-6. Merge to `main`, deploy AWS and Vercel, docs pass.
+5. 3D mode. *As built: in progress on `v1-render3d`, not merged.*
+6. Merge to `main`, deploy AWS and Vercel, docs pass. *As built: AWS and Vercel are deployed from `v1`; `main` is not merged.*
 
 ## Risks
 

@@ -46,7 +46,7 @@ export type TileKind = (typeof Tile)[keyof typeof Tile];
 
 /**
  * A surface material. `key` names a texture slot the asset stage resolves
- * (for example "terrain.forest.ground"); the renderer falls back to the biome
+ * (for example "terrain:forest:ground", see slots.ts); the renderer falls back to the biome
  * default when unresolved.
  */
 export interface Material {
@@ -104,7 +104,7 @@ export interface Spawn {
 
 /** Visual-only scenery. Never collides; the sim ignores it. */
 export interface Decor {
-  /** Search tags or a resolved asset slot key ("prop.forest.tree"). */
+  /** Slot key: usually "prop:<biome>:<category>", also "landmark:<id>" or "objtype:<type>:<biome>" (see slots.ts). */
   key: string;
   x: number;
   y: number;

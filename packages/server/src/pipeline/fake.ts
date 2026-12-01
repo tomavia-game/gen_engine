@@ -11,8 +11,9 @@ import type {
 } from "@gen/spec";
 
 /**
- * Stand-in for @gen/pipeline used in tests and in development until the real
- * pipeline lands. Same signatures, fixture output, simulated progress.
+ * Stand-in for @gen/pipeline used in tests, local development without model
+ * keys and infrastructure smoke deploys (PIPELINE=fake). Same signatures,
+ * fixture output, simulated progress.
  *
  * Test hooks (in the prompt): "refuse" makes intake refuse, "explode" makes
  * the pipeline throw. Step delay comes from host.env.FAKE_PIPELINE_STEP_MS.
