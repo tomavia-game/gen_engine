@@ -28,13 +28,13 @@ export function lightPreset(id: string, p: Palette): LightPreset {
     case "dusk":
       return { level: 0.8, cast: 0xff9a6a, castAmt: 0.3, player: 3.5, glow: 0.45 };
     case "night":
-      return { level: 0.42, cast: mix(0x3a4f9a, hex(p.shadow), 0.4), castAmt: 0.55, player: 5, glow: 0.85 };
+      return { level: 0.6, cast: mix(0x5a6fb0, hex(p.shadow), 0.3), castAmt: 0.45, player: 6.5, glow: 0.85 };
     case "dark":
-      return { level: 0.06, cast: hex(p.shadow), castAmt: 0.5, player: 6.5, glow: 1 };
+      return { level: 0.24, cast: mix(0x4a5a8a, hex(p.shadow), 0.5), castAmt: 0.5, player: 8.5, glow: 1 };
     case "interior":
-      return { level: 0.62, cast: 0xffb070, castAmt: 0.25, player: 4, glow: 0.7 };
+      return { level: 0.72, cast: 0xffb070, castAmt: 0.25, player: 5, glow: 0.7 };
     case "eerie":
-      return { level: 0.5, cast: mix(hex(p.accent), hex(p.shadow), 0.55), castAmt: 0.5, player: 4.5, glow: 0.8 };
+      return { level: 0.62, cast: mix(hex(p.accent), hex(p.shadow), 0.55), castAmt: 0.4, player: 6, glow: 0.8 };
     case "day":
     default:
       return { level: 1, cast: 0xffffff, castAmt: 0, player: 0, glow: 0.18 };

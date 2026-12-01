@@ -19,7 +19,7 @@ import { resolveBuildWorld, resolveCreateSim } from "./deps";
 import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
 
-export type PlayerStatus = "loading" | "ready" | "nowebgl" | "error";
+export type PlayerStatus = "loading" | "ready" | "nowebgl" | "error" | "lost";
 
 export interface PlayerCallbacks {
   onStatus(status: PlayerStatus, message?: string): void;
@@ -46,8 +46,15 @@ export class PlayerController {
   private cleanups: (() => void)[] = [];
   private seed: number;
 
-  constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
+  private canvas: HTMLCanvasElement;
+
+  constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
     this.seed = props.seed ?? props.spec.meta.seed;
+    // Every run gets its own canvas: destroying a Pixi renderer loses its WebGL context for good,
+    // so reusing one canvas (React StrictMode mounts, unmounts and mounts again) would draw nothing.
+    this.canvas = document.createElement("canvas");
+    this.canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+    host.insertBefore(this.canvas, host.firstChild);
   }
 
   get spec(): GameSpec {
@@ -80,6 +87,7 @@ export class PlayerController {
     try {
       await renderer.init({ canvas: this.canvas, spec, world, assets, quality: guessQuality() });
     } catch (e) {
+      renderer.destroy();
       if (this.destroyed) return;
       const msg = (e as Error).message || "";
       this.cb.onStatus(/webgl|context/i.test(msg) ? "nowebgl" : "error", msg);
@@ -87,6 +95,7 @@ export class PlayerController {
     }
     if (this.destroyed) return renderer.destroy();
     this.observeSize();
+    this.watchContext();
 
     if (onShots) {
       // Verification mode: no audio, no input, no HUD; capture and hand back.
@@ -195,6 +204,21 @@ export class PlayerController {
     }
   }
 
+  /** Pixi restores a lost context by itself; show a notice meanwhile instead of a frozen frame. */
+  private watchContext(): void {
+    const lost = () => this.cb.onStatus("lost");
+    const restored = () => this.cb.onStatus("ready");
+    this.canvas.addEventListener("webglcontextlost", lost);
+    this.canvas.addEventListener("webglcontextrestored", restored);
+    this.cleanups.push(() => {
+      this.canvas.removeEventListener("webglcontextlost", lost);
+      this.canvas.removeEventListener("webglcontextrestored", restored);
+    });
+  }
+
+  /** UI sounds from the HUD. */
+  sound = (name: string): void => this.audio?.ui(name);
+
   private watchPage(): void {
     const vis = () => {
       this.hidden = document.visibilityState === "hidden";
@@ -230,6 +254,7 @@ export class PlayerController {
     this.audio = null;
     this.renderer = null;
     this.sim = null;
+    this.canvas.remove();
   }
 }
 

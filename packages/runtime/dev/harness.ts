@@ -9,7 +9,7 @@
  *   freeze=1 (stop after the pre-roll, for screenshots)
  */
 import { FIXTURES } from "@gen/spec/fixtures";
-import type { Area, GameSpec, ResolvedAssets } from "@gen/spec";
+import type { Area, BuiltWorld, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { worldFor } from "./worlds";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
@@ -44,12 +44,20 @@ async function main(): Promise<void> {
     const v = q.get(k);
     if (v) over[k] = v;
   }
+  // bundle=<name>: a game built by scripts/build-games.ts (spec, world, library assets), run on the real sim.
   // world=real: generate the fixture's world with @gen/worldgen; area=<region id> picks the area.
-  const realSim = q.get("sim") === "real";
+  const bundleName = q.get("bundle");
+  const bundle = bundleName ? ((await (await fetch(`./dist/games/${bundleName}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets }) : null;
+  const realSim = q.get("sim") === "real" || !!bundle;
   const real = q.get("world") === "real" || realSim;
   const game = q.get("game") ?? "side_emberwake";
   let world = worldFor(scene, over);
-  if (real) {
+  if (bundle) {
+    world = bundle.world;
+    const id = q.get("area") ?? world.startArea;
+    world.startArea = id;
+    Object.assign(world.areas[id]!, over);
+  } else if (real) {
     const build = resolveBuildWorld();
     if (!build) throw new Error("buildWorld is not available");
     world = build(FIXTURES[game]!, Number(q.get("seed") ?? "1"));
@@ -58,12 +66,22 @@ async function main(): Promise<void> {
     Object.assign(world.areas[id]!, over);
   }
   const area = world.areas[world.startArea]!;
-  const base: GameSpec = real ? FIXTURES[game]! : area.view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!;
+  const base: GameSpec = bundle ? bundle.spec : real ? FIXTURES[game]! : area.view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!;
   const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"] } };
-  const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : spikeAssets("/library/");
+  const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle ? bundle.assets : spikeAssets("/library/");
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer2D();
   window.__renderer = r;
+  // Debug helper: list sprites drawn in solid black (NaN tints, failed bakes).
+  (window as unknown as { __black: () => unknown[] }).__black = () => {
+    const out: unknown[] = [];
+    const walk = (o: { children?: unknown[]; tint?: number; texture?: { label?: string; source?: { label?: string; resource?: { src?: string } } }; x?: number; y?: number; visible?: boolean }) => {
+      if (typeof o.tint === "number" && o.tint === 0 && o.visible !== false) out.push({ x: o.x, y: o.y, tex: o.texture?.source?.label ?? o.texture?.source?.resource?.src });
+      for (const c of (o.children ?? []) as (typeof o)[]) walk(c);
+    };
+    walk((r as unknown as { stage: never }).stage);
+    return out;
+  };
   for (const f of (q.get("off") ?? "").split(",")) if (f) r.debugOff.add(f);
   if (r.debugOff.size) r.setTreatment(spec.look.treatment);
   await r.init({ canvas, spec, world, assets, quality: (q.get("quality") as "high" | "low") ?? "high" });

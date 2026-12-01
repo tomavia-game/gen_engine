@@ -35,6 +35,8 @@ export interface Visual {
   /** Tiles seamlessly: "xy" or "x". */
   tile?: "xy" | "x";
   placeholder: boolean;
+  /** Library roles, e.g. "vertical" for held weapons drawn pointing up. */
+  roles?: string[];
   /** Asset id, for debugging and alt choice tests. */
   id: string;
 }
@@ -45,6 +47,7 @@ export class AssetLibrary {
   private textures = new Map<string, Texture>();
   private pending = new Map<string, Promise<Texture | null>>();
   private failed = new Set<string>();
+  private urlVisuals = new Map<string, string[]>();
   private visuals = new Map<string, Visual>();
   private renderer: Renderer | null = null;
   private owned: Texture[] = [];
@@ -113,14 +116,14 @@ export class AssetLibrary {
       const url = this.urlFor(choice);
       if (url) {
         const tex = this.textures.get(url);
-        if (tex) return this.assetVisual(choice, tex);
+        if (tex) return this.assetVisual(choice, tex, url);
         if (!this.failed.has(url)) void this.loadUrl(url);
       }
     }
     return this.placeholder(fallbackKey, fallback, choice);
   }
 
-  private assetVisual(c: SlotChoice, base: Texture): Visual {
+  private assetVisual(c: SlotChoice, base: Texture, url?: string): Visual {
     const tintNum = c.tint ? hex(c.tint) : 0xffffff;
     const k = `a|${c.id}|${c.hue}|${c.tint ?? ""}|${c.scale}`;
     const have = this.visuals.get(k);
@@ -154,10 +157,16 @@ export class AssetLibrary {
       scale: c.scale,
       light: a?.light,
       tile: a?.tile,
+      roles: a?.roles,
       placeholder: false,
       id: c.id,
     };
     this.visuals.set(k, v);
+    if (url) {
+      const list = this.urlVisuals.get(url) ?? [];
+      list.push(k);
+      this.urlVisuals.set(url, list);
+    }
     return v;
   }
 
@@ -210,13 +219,60 @@ export class AssetLibrary {
     if (!url) return null;
     const t = this.textures.get(url);
     if (!t) return null;
-    if (c.hue && this.renderer && c.asset) return { tex: this.assetVisual(c, t).texture, choice: c };
+    if (c.hue && this.renderer && c.asset) return { tex: this.assetVisual(c, t, url).texture, choice: c };
     return { tex: t, choice: c };
+  }
+
+  /** Library URLs a set of slot keys can draw from (primary and alternates). */
+  private urlsFor(keys: Iterable<string>): Set<string> {
+    const out = new Set<string>();
+    for (const key of keys) {
+      const s = this.resolved.slots[key];
+      if (!s) continue;
+      for (const id of [s.asset, ...(s.alts ?? [])]) {
+        const url = this.urlFor({ id, asset: this.resolved.assets[id], url: id === s.asset ? s.url : undefined, hue: 0, scale: 1 });
+        if (url) out.add(url);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Release every library texture the given slot keys (plus the player and
+   * weapons, which travel between areas) do not use. Called after an area
+   * change so only one area's art is resident: a whole game's library
+   * images can run to hundreds of megabytes, which phones cannot hold.
+   */
+  retainOnly(keys: Iterable<string>): void {
+    const keep = this.urlsFor([...keys, ...Object.keys(this.resolved.slots).filter((k) => k === "player" || k.startsWith("weapon:") || k.startsWith("portrait:"))]);
+    for (const [url, tex] of [...this.textures]) {
+      if (keep.has(url)) continue;
+      this.textures.delete(url);
+      this.pending.delete(url);
+      for (const vk of this.urlVisuals.get(url) ?? []) {
+        const v = this.visuals.get(vk);
+        if (v && v.texture !== tex) {
+          v.texture.destroy(true);
+          this.owned = this.owned.filter((t) => t !== v.texture);
+        }
+        this.visuals.delete(vk);
+      }
+      this.urlVisuals.delete(url);
+      void Assets.unload(url).catch(() => undefined);
+    }
+  }
+
+  /** Number of library images currently resident (for tests and the harness). */
+  get residentCount(): number {
+    return this.textures.size;
   }
 
   destroy(): void {
     for (const t of this.owned) t.destroy(true);
     this.owned = [];
     this.visuals.clear();
+    for (const url of this.textures.keys()) void Assets.unload(url).catch(() => undefined);
+    this.textures.clear();
+    this.pending.clear();
   }
 }

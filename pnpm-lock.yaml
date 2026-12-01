@@ -127,6 +127,12 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
     devDependencies:
+      '@gen/assets':
+        specifier: workspace:*
+        version: link:../assets
+      '@gen/pipeline':
+        specifier: workspace:*
+        version: link:../pipeline
       '@types/react':
         specifier: ^19.2.0
         version: 19.3.3

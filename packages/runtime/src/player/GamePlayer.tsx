@@ -12,7 +12,6 @@ const fill: CSSProperties = { position: "absolute", inset: 0, width: "100%", hei
  */
 export function GamePlayer(props: GamePlayerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const ctrlRef = useRef<PlayerController | null>(null);
   const [status, setStatus] = useState<{ s: PlayerStatus; msg?: string }>({ s: "loading" });
   const [kit, setKit] = useState<{ store: HudStoreImpl; input: InputSource } | null>(null);
@@ -21,15 +20,15 @@ export function GamePlayer(props: GamePlayerProps) {
   propsRef.current = props;
 
   useEffect(() => {
-    const host = hostRef.current, canvas = canvasRef.current;
-    if (!host || !canvas) return;
+    const host = hostRef.current;
+    if (!host) return;
     // Callbacks read the latest props so a parent re-render doesn't restart the game.
     const live: GamePlayerProps = {
       ...props,
       onEnd: (r, s) => propsRef.current.onEnd?.(r, s),
       onShots: props.onShots ? (shots) => propsRef.current.onShots?.(shots) : undefined,
     };
-    const ctrl = new PlayerController(host, canvas, live, {
+    const ctrl = new PlayerController(host, live, {
       onStatus: (s, msg) => setStatus({ s, msg }),
       onHud: setKit,
       onPaused: setPaused,
@@ -49,7 +48,6 @@ export function GamePlayer(props: GamePlayerProps) {
   const ctrl = ctrlRef.current;
   return (
     <div ref={hostRef} className={props.className} tabIndex={0} data-gen-player="" style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", background: "#000", outline: "none", touchAction: "none" }}>
-      <canvas ref={canvasRef} style={{ ...fill, display: "block" }} />
       {kit && ctrl && !props.onShots && (
         <Hud
           store={kit.store}
@@ -60,6 +58,7 @@ export function GamePlayer(props: GamePlayerProps) {
           onPauseToggle={ctrl.togglePause}
           onRestart={ctrl.restart}
           onVolume={ctrl.setVolume}
+          onSound={ctrl.sound}
         />
       )}
       {status.s === "loading" && <Notice title="Loading" body="" subtle />}
@@ -69,6 +68,7 @@ export function GamePlayer(props: GamePlayerProps) {
           body="Your browser or device has graphics acceleration turned off or unavailable. Try another browser, enable hardware acceleration in your browser settings, or play on a different device."
         />
       )}
+      {status.s === "lost" && <Notice title="Restoring graphics" body="The graphics device was reset. The game resumes in a moment." />}
       {status.s === "error" && <Notice title="Something went wrong" body={status.msg ?? "The game could not start."} />}
     </div>
   );

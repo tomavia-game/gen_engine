@@ -549,6 +549,49 @@ function backdropInner(depth: "far" | "mid" | "near", indoor: boolean, seed: str
   return c;
 }
 
+/** A painted cumulus: overlapping puffs lit from above, white, tinted at runtime. */
+export function cloudCanvas(seed: number): HTMLCanvasElement {
+  const W = 320, H = 140;
+  const [c, ctx] = makeCanvas(W, H);
+  const r = rng(seed * 101 + 7);
+  const puffs: [number, number, number][] = [];
+  const n = 6 + Math.floor(r() * 4);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const rad = 26 + Math.sin(t * Math.PI) * 30 + r() * 12;
+    puffs.push([40 + t * (W - 80) + (r() - 0.5) * 20, H - 34 - Math.sin(t * Math.PI) * 30 - r() * 12, rad]);
+  }
+  // Shadowed underside first, then lit tops, so the cloud has volume.
+  for (const [x, y, rad] of puffs) {
+    const g = ctx.createRadialGradient(x, y + rad * 0.2, rad * 0.2, x, y, rad);
+    g.addColorStop(0, "rgba(214,220,236,1)");
+    g.addColorStop(0.85, "rgba(200,208,228,0.95)");
+    g.addColorStop(1, "rgba(200,208,228,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const [x, y, rad] of puffs) {
+    const g = ctx.createRadialGradient(x - rad * 0.25, y - rad * 0.35, 0, x, y - rad * 0.1, rad * 0.85);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.7, "rgba(255,255,255,0.75)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y - rad * 0.1, rad * 0.85, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Flat soft base.
+  ctx.globalCompositeOperation = "destination-out";
+  const fade = ctx.createLinearGradient(0, H - 26, 0, H);
+  fade.addColorStop(0, "rgba(0,0,0,0)");
+  fade.addColorStop(1, "rgba(0,0,0,1)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, H - 26, W, 26);
+  return c;
+}
+
 /** Thin paper grain used by the painted treatment. Tiles. */
 export function grainCanvas(size = 256): HTMLCanvasElement {
   const [c, ctx] = makeCanvas(size, size);

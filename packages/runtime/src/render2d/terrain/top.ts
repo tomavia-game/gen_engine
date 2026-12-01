@@ -13,6 +13,7 @@ import { T, tileAt, type SceneCtx, type ViewRect } from "../context";
 import { flat, roundLoop, rowRuns, toShapes, traceLoops } from "./contours";
 import { surfaceFill } from "./surfaces";
 import type { TerrainLight } from "./side";
+import type { PlaceholderArt } from "../../assets/placeholders";
 
 /** Visual height of a full wall and a low obstacle, in tiles. */
 export const WALL_H = 0.85;
@@ -44,7 +45,12 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
   const counts = new Map<number, number>();
   if (area.floor) for (const f of area.floor) if (f) counts.set(f, (counts.get(f) ?? 0) + 1);
   const baseMat = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
-  const baseFill = surfaceFill(ctx, [area.materials[baseMat]?.key, `terrain:${area.biome}:floor`], look.floorStyle, floorCol, 3, "floor");
+  // Outdoors, an interior-looking floor (planks, tiles, carpet) would pave the whole map; use the ground texture instead.
+  const floorKey = area.materials[baseMat]?.key || `terrain:${area.biome}:floor`;
+  const floorAsset = ctx.lib.choose(floorKey)?.asset;
+  const indoorFloor = !!floorAsset && /plank|wood|board|tile|carpet|parquet|brick/.test(`${floorAsset.name} ${floorAsset.tags.join(" ")} ${floorAsset.desc}`.toLowerCase());
+  const baseKeys = !look.indoor && indoorFloor ? [`terrain:${area.biome}:ground`, floorKey] : [floorKey, `terrain:${area.biome}:floor`];
+  const baseFill = surfaceFill(ctx, baseKeys, look.floorStyle, floorCol, 3, "floor");
   const floorG = new Graphics();
   floorG.rect(-2 * T, -2 * T, (area.w + 4) * T, (area.h + 4) * T).fill({ texture: baseFill.texture, matrix: baseFill.matrix, textureSpace: "global" });
   ground.addChild(floorG);
@@ -198,10 +204,14 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
     : surfaceFill(ctx, look.indoor ? [`terrain:${area.biome}:wall`] : [`terrain:${area.biome}:ground`], look.indoor ? look.wallStyle : look.wallStyle, look.wallTop, 2.5, "walltop");
   const outline = mix(darken(look.wall, 0.65), shadowCol, 0.5);
   const breakables = new Map<number, Graphics>();
+  // Natural biomes build their solid masses out of the biome's own art: tree lines, rocks and
+  // bushes over a shaded base. Built places (interiors, cities) keep faced walls.
+  const natural = !look.indoor && area.biome !== "city";
+  const scenery = natural ? buildNaturalWalls(ctx, ground, sorted) : null;
   for (let y = 0; y < area.h; y++) {
     const strip = new Graphics();
     let any = false;
-    for (const kind of [Tile.Solid, Tile.Low] as const) {
+    for (const kind of natural ? ([Tile.Low] as const) : ([Tile.Solid, Tile.Low] as const)) {
       const H = (kind === Tile.Low ? LOW_H : WALL_H) * T;
       const is = (x: number, yy: number) => (kind === Tile.Solid ? isWall(at(x, yy)) : at(x, yy) === Tile.Low);
       const runs = rowRuns(area.w, area.h, (x, yy) => yy === y && is(x, yy) && at(x, yy) !== Tile.Breakable);
@@ -263,6 +273,8 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
       // Cull the soft variation sprites; there can be a thousand on a big map.
       const x0 = (view.x0 - 3) * T, x1 = (view.x1 + 3) * T, y0 = (view.y0 - 3) * T, y1 = (view.y1 + 3) * T;
       for (const s of vary.children) s.visible = s.x > x0 && s.x < x1 && s.y > y0 && s.y < y1;
+      // Scenery sprites extend upward (canopies), so allow a taller margin above.
+      if (scenery) for (const s of scenery) s.visible = s.x > x0 - 2 * T && s.x < x1 + 2 * T && s.y > y0 && s.y < y1 + 5 * T;
     },
     breakAt(wx, wy) {
       for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
@@ -279,6 +291,106 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
       for (const s of sorted) s.destroy({ children: true });
     },
   };
+}
+
+/**
+ * Solid masses in natural biomes: a shaded base in the ground layer, then the
+ * biome's tall props, rocks and bushes planted over it, densest along the edge
+ * the player sees, sorted with entities so canopies overlap whoever walks
+ * behind them. Returns the planted sprites for culling.
+ */
+function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]): Sprite[] {
+  const { area, look, palette } = ctx;
+  const w = area.w, h = area.h;
+  const solid = (x: number, y: number) => {
+    const t = tileAt(area, x, y);
+    return t === Tile.Solid;
+  };
+  // Distance (in cells) from open ground, capped.
+  const dist = new Int16Array(w * h).fill(99);
+  const queue: number[] = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (!solid(x, y)) continue;
+      if (!solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1)) {
+        dist[y * w + x] = 1;
+        queue.push(y * w + x);
+      }
+    }
+  for (let qi = 0; qi < queue.length; qi++) {
+    const c = queue[qi]!;
+    const d = dist[c]!;
+    if (d >= 6) continue;
+    const x = c % w, y = (c - x) / w;
+    for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const) {
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h || !solid(nx, ny)) continue;
+      const n = ny * w + nx;
+      if (dist[n]! > d + 1) {
+        dist[n] = d + 1;
+        queue.push(n);
+      }
+    }
+  }
+  // Base: the wall texture, darker toward the interior, with a soft rim where it meets open ground.
+  const shadowCol = hex(palette.shadow);
+  const base = surfaceFill(ctx, [`terrain:${area.biome}:ground`, `terrain:${area.biome}:floor`], look.groundStyle, mix(look.ground, look.foliage, 0.4), 3, "natural-base");
+  const g = new Graphics();
+  for (const s of toShapes(traceLoops(w, h, solid))) {
+    const outer = flat(roundLoop(s.outer, 0.45, 4), T);
+    g.poly(outer).fill({ texture: base.texture, matrix: base.matrix, textureSpace: "global", color: mix(0xb0b0b0, shadowCol, 0.25) });
+    if (s.holes.length) {
+      for (const hl of s.holes) g.poly(flat(roundLoop(hl, 0.45, 4), T));
+      g.cut();
+    }
+    for (const [sw, a] of [[3.5, 0.18], [2, 0.18], [0.9, 0.15]] as const) g.poly(outer).stroke({ width: sw * T, color: shadowCol, alpha: a, alignment: 1, join: "round" });
+  }
+  ground.addChild(g);
+
+  // Planting: a jittered grid, denser near the edge.
+  const planted: Sprite[] = [];
+  const r = rng(w * 977 + h * 31 + area.id.length);
+  const plant = (cat: string, x: number, y: number, scale: number, d: number) => {
+    const key = `prop:${area.biome}:${cat}`;
+    if (!ctx.lib.has(key)) return;
+    const v = ctx.lib.visual(key, `scenery:${key}`, () => propArtFallback(), x, y);
+    if (v.placeholder) return;
+    const f = v.frames.idle?.[0];
+    if (!f) return;
+    const s = new Sprite(f.tex);
+    s.anchor.set(f.ax, f.ay);
+    const k = (v.tiles * v.scale * scale * T) / f.tex.height;
+    s.scale.set(r() < 0.5 ? -k : k, k);
+    s.position.set(x * T, y * T);
+    s.zIndex = y * T;
+    // Deeper rows recede: slightly darker so the edge reads in front.
+    s.tint = mix(v.tint, shadowCol, Math.min(0.35, (d - 1) * 0.08));
+    planted.push(s);
+    sorted.push(s);
+  };
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const d = dist[y * w + x]!;
+      if (d === 99) continue;
+      // Edge band: a plant in most cells; further in, sparser and only trees.
+      const step = d <= 1 ? 1 : d <= 3 ? 2 : 3;
+      if (x % step || y % step) continue;
+      if (d > 1 && r() < 0.25) continue;
+      const jx = x + 0.5 + (r() - 0.5) * 0.7, jy = y + 0.85 + (r() - 0.5) * 0.4;
+      const roll = r();
+      // Open ground just south of the edge is what the camera faces: keep it varied.
+      const southEdge = d === 1 && !solid(x, y + 1);
+      // A tree rooted just below open ground would spread its canopy over the play space: keep those low.
+      const openAbove = !solid(x, y - 1) || !solid(x, y - 2) || !solid(x, y - 3);
+      let cat = d >= 2 ? "tall" : southEdge ? (roll < 0.45 ? "tall" : roll < 0.75 ? "bush" : "rock") : roll < 0.65 ? "tall" : roll < 0.85 ? "bush" : "rock";
+      if (openAbove && cat === "tall") cat = roll < 0.6 ? "bush" : "rock";
+      plant(cat, jx, jy, cat === "tall" ? 0.85 + r() * 0.3 : 0.9 + r() * 0.3, d);
+    }
+  return planted;
+}
+
+function propArtFallback(): PlaceholderArt {
+  const [c] = makeCanvas(2, 2);
+  return { canvas: c, frames: { idle: [{ x: 0, y: 0, w: 2, h: 2, px: 1, py: 2 }] }, tiles: 1, facing: "none" };
 }
 
 /** Seamless water texture with soft caustic bands. */
