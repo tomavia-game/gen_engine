@@ -1,5 +1,15 @@
 # gen_engine on AWS
 
+The backend stack and how to deploy it. Day-to-day operation (health checks, logs, limits, rollback, known gaps) is in [docs/OPERATIONS.md](../docs/OPERATIONS.md).
+
+| File | What |
+|---|---|
+| `stack.yaml` | The CloudFormation template |
+| `deploy.sh` | Build, package, deploy, sync the library, write outputs |
+| `deploy-request` | Append a line and push to `v1` to deploy the current `v1` commit |
+| `deploy-policy.json` | IAM policy for the deploy user |
+| `outputs.json` | Non-secret outputs of the live stack, rewritten by each deploy and read by the web app's build |
+
 `stack.yaml` is one CloudFormation stack (default name `gen-engine`, region `us-east-2`):
 
 > **Region.** The stack deploys to `us-east-2`. The AWS account sits under an organization service control policy that explicitly denies CloudFormation, DynamoDB and Lambda in every other region tested (15 of 16), even for a user with `AdministratorAccess`. The `verify-secrets` workflow reports which regions are usable.
@@ -66,7 +76,9 @@ The bucket, table, functions and roles get names starting with the stack name (`
 
 ## Deploy
 
-- **CI:** every push to `main` that touches `packages/**`, `infra/**` (except `outputs.json` and this file), `library/**` or the workflow runs `.github/workflows/deploy-aws.yml`. It can also be started by hand (Actions > deploy-aws > Run workflow). It prints the outputs as annotations and commits `infra/outputs.json` with `[skip ci]`.
+- **CI:** every push to `main` that touches `packages/**`, `infra/**` (except `outputs.json` and this file), `library/**` or the workflow runs `.github/workflows/deploy-aws.yml`. It can also be started by hand (Actions > deploy-aws > Run workflow). It prints the outputs as annotations and commits `infra/outputs.json` with `[skip ci]` when an output changed.
+- **From `v1`:** append a dated line to `infra/deploy-request` and push it to `v1`; `.github/workflows/deploy-request.yml` runs the same deploy job for the current `v1` commit. This is how every deploy so far has been made (`main` holds only the initial stub).
+- **Parameters from CI:** the workflow passes the two model keys and, from repository variables, `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY` and `PIPELINE_MODE`. Other parameters (model ids, image caps, `CREATE_ACCESS_CODE`, ...) keep their current stack value unless you add them to the workflow's `env:` or deploy by hand.
 - **By hand** (Linux x64, AWS CLI v2, `jq`, credentials in the environment):
 
   ```bash
@@ -78,7 +90,7 @@ The bucket, table, functions and roles get names starting with the stack name (`
 
 Library files are cached as immutable, so a changed image needs a new file name; only `manifest.json` is replaced in place.
 
-After deploying, point the web app at it: rewrite `/api/:path*` to `<apiUrl>api/:path*` (`apiUrl` ends with `/`). Set `ALLOWED_ORIGIN` to the web app's origin if browsers call the function URL directly.
+The web app picks the new endpoints up from `infra/outputs.json` at build time (`apps/web/next.config.ts` rewrites `/api/*` to `apiUrl`), so redeploy it on Vercel after an output changes. Set `ALLOWED_ORIGIN` to the web app's origin to stop pages on other sites from calling the function URL from a browser; CORS does not stop direct, non-browser calls.
 
 ## What it costs when idle
 
