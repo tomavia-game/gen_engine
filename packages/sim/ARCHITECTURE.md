@@ -1,0 +1,270 @@
+# @gen/sim architecture
+
+The simulation that plays every `GameSpec` against a `BuiltWorld`. It implements
+`Sim` from `@gen/spec/sim.ts`: fixed 60 Hz, deterministic, headless, no DOM, no
+`Date`, no `Math.random`.
+
+```ts
+import { createSim } from "@gen/sim";
+import { asciiWorld, run } from "@gen/sim/testing";
+```
+
+## Data model
+
+- **`GameData`** (`src/data.ts`) is the whole mutable state in one plain-data
+  tree: the `SimState` read model (including `state.entities`), player
+  controller state (`pl`), weapon slots, timers, per-area memory, quests, rule
+  bookkeeping, RNG state. `save()` is `JSON.stringify(g.d)`; `load()` parses it
+  and rebuilds caches. Never store functions or object references to other
+  entities in it: refer to entities by id.
+- **Entities** (`src/entity.ts`) are plain objects that structurally satisfy
+  `EntityView`. `state.entities` is the live list. Every entity is created by
+  `makeEntity` with all fields initialised (one hidden class). Extra internal
+  fields: `team`, `alive`, `active`, `gone`, physics (`gravity`, `mask`,
+  `grounded`, `wall`, `groundRef`, `hits`), combat (`dmg` contact damage,
+  `invulnT`, `stunT`, `staggerT`, `spawnT`, `kbResist`, `armor`, status timers),
+  `tellTime`, `armedT`, `shotSpeed`, and four bags: `ai` (archetype state),
+  `proj`, `zone`, `obj`, `boss`, `beh`.
+- **Derived caches** on `Game` (not saved): `grid` (mutable copy of the area's
+  tiles), `spatial` (uniform hash, rebuilt each tick), `roomGrid`, `byId`,
+  `platforms`, `mods` (upgrade totals), `wstats` (resolved weapon stats), `env`
+  (side jump envelope).
+- **Random numbers**: `g.rand()` only (mulberry32 over `g.d.rng`).
+- **Units**: tiles and seconds. `g.dt` is the scaled tick length (0 during
+  hit-stop, below `1/60` in slow motion); timers in seconds use `g.dt`.
+- **Positions**: side view `(x, y)` is the bottom centre of the box (feet);
+  top view it is the centre of the footprint. `centerY(g, e)` gives the body
+  centre in both.
+
+## Per-tick order (`Game.step`)
+
+1. `tick++`, then `handleModes` (`src/modes.ts`): title, intro, dialogue,
+   level-up, shop, transition (area loads happen here, never mid-world-tick),
+   dead/respawn, won/lost. UI commands are consumed here.
+2. If mode is `playing`, `worldTick`:
+   1. `capturePresses` (input buffers: jump, dash, interact, each weapon slot).
+   2. Hit-stop: if `d.hitstop > 0`, decrement and return (`timeScale = 0`).
+   3. Slow motion scales `dt`.
+   4. `updateRooms` (player room, activation, ambush wake-ups, seal/unseal,
+      arena clamp, boss-done timer), `spatial.rebuild`.
+   5. Platforms (`updatePlatform`), which carry their riders.
+   6. Player controller (`player/controller.ts` -> `side.ts` / `top.ts`).
+   7. Weapons (`combat/weapons.ts`), then `interactPass` (Interactable flag and
+      the Interact button).
+   8. Every other active entity in list order: tells advance, then by kind:
+      `updateEnemy` (ai/kernel), `updateBoss` (boss/machine),
+      `updateProjectile`, `updateZone`, `updateObject` (objects, pickups);
+      then status effects (`tickStatus`).
+   9. `contactDamage` (hostile bodies vs the player, and stomp).
+   10. `logicTick`: quick item, exits, landmarks, polled rule triggers, waves,
+       quest timers and objectives, level-up drafts, win and lose.
+   11. Camera target and bounds; compact removed entities.
+3. `prevButtons = buttons`; `syncViews` (player view, cooldowns, flags).
+
+Events are pushed with `g.emit` and returned by `drainEvents()`.
+
+## Systems and files
+
+| Area | Files |
+|---|---|
+| Kernel | `game.ts`, `data.ts`, `entity.ts`, `area.ts`, `rooms.ts`, `spawn.ts`, `stats.ts`, `feel.ts`, `rng.ts`, `world/grid.ts`, `world/collide.ts`, `world/spatial.ts` |
+| Player | `player/controller.ts`, `player/side.ts`, `player/top.ts`, `player/common.ts` |
+| Combat | `combat/damage.ts` (pipeline, contact, kill), `combat/elements.ts`, `combat/weapons.ts`, `combat/aim.ts`, `combat/projectiles.ts`, `combat/zones.ts` |
+| Enemies | `ai/kernel.ts`, `ai/registry.ts`, `ai/helpers.ts`, `ai/archetypes/*.ts` |
+| Bosses | `boss/machine.ts`, `boss/registry.ts`, `boss/helpers.ts`, `boss/movement.ts`, `boss/patterns/*.ts` |
+| World | `objects/index.ts` (every OBJECT_TYPES id), `logic/gates.ts`, `logic/items.ts` |
+| Logic | `logic/index.ts` (rules: triggers, conditions, actions; logicTick), `logic/quests.ts`, `logic/dialogue.ts`, `logic/shop.ts`, `logic/progression.ts`, `logic/waves.ts`, `logic/behaviors.ts`, `modes.ts`, `inject.ts` |
+| Testing | `testing.ts` (`@gen/sim/testing`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` |
+
+Every vocabulary id is implemented through a table keyed by id, which the
+coverage test (`coverage.test.ts`) checks against `vocab.ts`:
+`ABILITY_IMPLS`-equivalents live in the controllers (see the coverage test),
+`WEAPON_IMPLS`, `AIM_IMPLS`, `ELEMENT_IMPLS`, `OBJECT_IMPLS`,
+`OBJECTIVE_IMPLS`, `TRIGGER_IMPLS`, `COND_IMPLS`, `ACTION_IMPLS`, `GATE_IMPLS`,
+`ITEM_KIND_IMPLS`, `UPGRADE_STAT_IMPLS`, `ARCHETYPES`, `BOSS_PATTERN_IMPLS`,
+`BOSS_MOVES`.
+
+## Collision
+
+`moveBody(grid, platforms, e, dx, dy, cornerCorrection)` sweeps in sub-steps of
+at most 0.45 tiles (no tunnelling at 30 tiles/s), resolving X then Y, and
+returns `HIT_L|HIT_R|HIT_U|HIT_D`. What blocks depends on the entity's `mask`
+(`world/grid.ts`): `MASK.player`, `MASK.walker` (avoids hazards and pits),
+`MASK.flyer`, `MASK.projectile`. Tile semantics:
+
+- Solid, Breakable: block all (Breakable breaks via `breakTile`).
+- OneWay and ladder tops: side view, hold movers with `M.OneWay` that were above
+  them last sub-step, unless `dropT > 0`.
+- Hazard: never blocks the player; touching it costs `FEEL.hazardDamagePct` of
+  max health and returns the player to the last safe ground. Walkers avoid it.
+- Water: blocks unless the mask has `PassWater` (swim, flyers, projectiles).
+- Pit: top view; the player falls in (hazard return) unless dashing; walkers avoid it.
+- Low: blocks walking, not flyers or projectiles.
+
+Doors, breakable objects, push blocks and ladder objects write into
+`g.grid.tiles`; `restore()` re-applies these after a load. Moving and falling
+platforms are one-way-from-above solids in `g.platforms`; riders carry
+`groundRef`.
+
+## Feel
+
+Numbers from `tuning.ts` are used as is (`SIDE`, `TOP`, tier tables, `FAIR`).
+Everything else lives in `feel.ts` (`FEEL`): buffers, combo window, lunge,
+arcs, hit-stop and shake amounts, spawn grace, stagger, perfect block window.
+`g.hitstop(ticks)`, `g.shake(tiles)`, `g.slowMo(scale, seconds)` emit the
+matching events. Shake amounts are tiles of maximum camera displacement.
+
+## Fairness (enforced in code)
+
+- `startTell` (`ai/helpers.ts`) raises every telegraph to `FAIR.minTell`, and
+  for enemies to their `ENEMY_TELL_TIME` (stored as `e.tellTime`). The
+  telegraph is pushed to `e.telegraphs` and its `t` advances 0..1 every tick
+  (the kernel calls `advanceTells`).
+- `endTell(e, tg, window)` removes it and opens a delivery window `e.armedT`.
+  `enemyShot` and `strike` refuse to fire outside that window (one console
+  warning per archetype). So an attack cannot exist without a completed tell.
+- Enemy projectile speed is capped by `fairShotSpeed` (`FAIR.maxProjectileSpeedRatio`).
+- Bosses: `FAIR.minRecovery` after every attack (machine), `FAIR.maxMinions`
+  via `spawnMinion`, phase transitions clear the boss's projectiles.
+- Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
+
+## How to add an enemy archetype
+
+1. Create `src/ai/archetypes/<id>.ts` exporting `const <id>: Archetype`:
+
+   ```ts
+   import { setAnim } from "../../entity";
+   import type { Archetype } from "../registry";
+   import { aimAtPlayer, canSee, centerY, endTell, enemyShot, halt, startTell, steer, tellReady, walkSide } from "../helpers";
+
+   export const lobber: Archetype = {
+     init(e, g) {
+       e.ai.st = "idle";          // "idle" is the state the kernel resets to on stagger/stun
+     },
+     update(e, g) {
+       e.ai.cd -= g.dt;            // e.ai.cd is pre-seeded with a random share of the cooldown
+       if (e.ai.st === "tell") {
+         halt(e, g);
+         const tg = e.telegraphs[0];
+         if (!tg) return void (e.ai.st = "idle");
+         if (!tellReady(tg)) return;
+         endTell(e, tg, 0.2);      // opens the delivery window
+         enemyShot(e, g, aimAtPlayer(e), { kind: "lob", lobX: e.ai.tx, lobY: e.ai.ty, blast: 1.2 });
+         e.ai.cd = e.ai.cooldown;
+         e.ai.st = "idle";
+         return setAnim(e, "attack");
+       }
+       if (canSee(e, e.ai.aggro) && e.ai.cd <= 0) {
+         e.ai.tx = g.player.x; e.ai.ty = g.player.y;
+         e.ai.st = "tell";
+         startTell(e, g, "lobber", "circle", e.ai.tx, e.ai.ty, 1.2, 0, 0, e.tellTime);
+       }
+       // ...movement: set e.vx / e.vy and an anim
+     },
+   };
+   ```
+
+2. Register it in `ARCHETYPES` in `src/ai/registry.ts`.
+3. In `src/coverage.test.ts`, the archetype's `it.todo` becomes an `it` once it is
+   in the registry (the test lists `ARCHETYPES_DONE`; add the id there).
+4. Add a behaviour test next to it (see `ai/ai.test.ts`): both views, tell
+   before any attack (`tell` event then `shoot`/`player_hurt` at least
+   `FAIR.minTell` later), telegraph visible the whole time.
+
+What the kernel gives you (`ai/kernel.ts`), so do not redo it:
+- Spawn grace, stun and stagger (your `update` is not called; telegraphs are
+  cleared and `e.ai.st = "idle"`; optional `interrupt(e, g)` hook).
+- `sense` before `update`: `e.ai.pdx`, `pdy` (to player centre), `pdist`, `see` (LOS, refreshed every 6 ticks).
+- Gravity (side walkers), collision, chill slow, `e.hits` (HIT_* bits of the last move), `e.grounded`.
+- Contact damage from `e.dmg` (set `e.dmg = 0` to make a body harmless, e.g. while hidden; `Flag.Hidden` also disables it and makes the entity unhittable).
+- Death bookkeeping (drops, XP, kill counts, triggers); add `onDeath(e, g)` for splitting etc.
+
+Fields set at spawn from tiers (`spawn.ts`): `e.hp`, `e.dmg`, `e.tellTime`,
+`e.shotSpeed`, `e.kbResist`, `e.heavy`, `e.atkElement`, `e.ai.speed`,
+`e.ai.aggro`, `e.ai.cooldown`, `e.ai.cd`, `e.ai.xp`. The enemy's spec entry is
+`g.spec.enemies.find((x) => x.id === e.ref)` (`minion` for spawner/splitter).
+
+Helpers in `ai/helpers.ts`: `walkSide` (wall-, ledge- and floor-hazard-aware,
+returns `WALK_OK|WALK_WALL|WALK_LEDGE`), `hop`, `steer` (straight when clear,
+budgeted A* otherwise; works for top view and side-view flyers), `wander`,
+`halt`, `startTell` / `tellReady` / `endTell` / `clearTells` / `holdArmed`,
+`enemyShot` (any `ShotOpts`: `kind: "lob"|"bomb"|"bullet"`, `linger`, `blast`,
+`homing`...), `strike` (instant melee shape vs the player), `friction`.
+Size by archetype is in `spawn.ts` `enemySize` (brute and spawner are big,
+swarm is tiny). Use `spawnEnemy(g, ref, x, y, true)` to create minions (cap them yourself, e.g. 4 alive).
+
+## How to add a boss pattern
+
+1. Create `src/boss/patterns/<id>.ts` exporting a `BossPatternModule`:
+
+   ```ts
+   import type { BossPatternModule } from "../registry";
+   import { centerY, endTell, enemyShot, halt, sense, tellReady } from "../../ai/helpers";
+   import { atkDamage, bossTellStart } from "../helpers";
+
+   export const ring: BossPatternModule = {
+     start(b, atk, g) {
+       b.boss!.pat = { n: 0, off: 0 };                       // pattern state: plain data only
+       bossTellStart(g, b, atk, "ring", b.x, centerY(g, b), 2, 0.4, 0);
+       halt(b, g);
+     },
+     update(b, atk, g) {
+       const p = b.boss!.pat;
+       const tg = b.telegraphs[0];
+       if (tg && !tellReady(tg)) return false;
+       if (tg) endTell(b, tg, 0.2);
+       // fire, maybe re-tell for the next volley (each volley needs its own tell)
+       return true;                                          // finished: the machine recovers >= FAIR.minRecovery
+     },
+     end(b) { /* optional cleanup; also runs on phase change */ },
+   };
+   ```
+
+2. Register it in `BOSS_PATTERN_IMPLS` in `src/boss/registry.ts`.
+3. In `src/coverage.test.ts`, add the id to `PATTERNS_DONE` so its `it.todo` turns on.
+4. Test both views as in `boss/boss.test.ts`.
+
+Rules the machine enforces around your pattern (`boss/machine.ts`):
+- `start` is only called in the `idle` state after recovery; `update` runs each
+  tick until it returns true; then `end`, telegraphs cleared, contact damage
+  restored to `b.boss.contact`, recovery `max(FAIR.minRecovery, FEEL.bossBaseRecovery)`.
+- Phase changes interrupt you (call `end`, clear telegraphs and boss shots).
+- Optional `canStart(b, atk, g)` to veto (e.g. summon at the minion cap).
+- `passive: true` patterns (like `enrage`) implement `apply(b, atk, g)` and are
+  applied when their phase begins (and on fight start); they never enter the
+  rotation. `applyPassives` resets `b.boss.enraged = false` and `b.speedMul = 1`
+  first, so `apply` should set them.
+
+Helpers (`boss/helpers.ts`): `atkDamage(g, b, atk)` (BOSS_DAMAGE by power,
+region difficulty, difficulty setting, balance), `atkTell(b, atk, mul)` and
+`bossTellStart(...)` (BOSS_TELL_TIME by speed, shortened when enraged, never
+below `FAIR.minTell`), `spawnMinion(g, b, ref, x, y)` (capped at
+`FAIR.maxMinions`), `minionCount`, `bossSpeed`, `bossDef`. Boss state bag
+`b.boss`: `st`, `t`, `phase` (0-based), `atk`, `pat`, `minions`, `invuln`,
+`arena` (rect), `enraged`, `contact`, `homeX/homeY`. For "shield until pylons
+die", spawn pylon objects with `spawnFrom` / `spawnObject` and props
+`{ hostile: true }` in their `obj` bag (see `objects/index.ts` pylon) and set
+`b.boss.invuln` until they are gone; `Flag.Shielded` blocks non-arcane damage.
+Movement between attacks is `BOSS_MOVES[boss.movement]`.
+
+Views and events: `state.boss.phase` and the `boss` event's `phase` are
+1-based; `boss_phase` triggers receive the 1-based phase number, including
+phase 1 when the fight starts.
+
+## Logic summary
+
+- Triggers arrive via `g.signal(type, ref, n)`; polled ones in `logicTick`.
+  Rule chains are re-entrant up to depth 8. Area changes are deferred to the
+  transition mode.
+- Quests re-evaluate on every signal and every tick, so a stage whose objective
+  is already satisfied completes as soon as it becomes active. `collect`
+  counts what is held when evaluated; once a stage completes it never reverts.
+- Dialogue: first `starts` entry whose conditions hold; node `do` runs on
+  entering a node; choices carry `enabled`. Jump, Attack or Interact also
+  advance a node without choices. An NPC with a shop opens it after its dialogue.
+- Title: any button or `{type:"start"}` moves to intro (if `text.intro` has
+  lines) or straight to playing. Intro: `dialogue_advance` / a button shows the
+  next line, `start` or `close` begins play.
+- Behaviours (`logic/behaviors.ts`): interpreted with a 24-step budget per
+  tick and 4 transition hops; any error disables the behaviour (warning once)
+  and the archetype takes over.
