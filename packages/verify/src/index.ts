@@ -1,1 +1,22 @@
-export {};
+/**
+ * @gen/verify: proves a game spec sound before it ships.
+ *
+ * Static layer (this module): reference integrity, view compatibility,
+ * structure, lock-and-key and win reachability via an abstract state search,
+ * quests, dialogue, rules, fairness, text and the brief checklist, plus
+ * code-first fixes. Dynamic layer (playtests, balance): see ./dynamic.ts.
+ */
+export { staticCheck, createStaticCheck, runStatic, FIX_PASSES, CHECK_PASSES, type Pass } from "./static";
+export {
+  verify, createVerify, defaultStages, staticStage, checklistStage, hasErrors,
+  type VerifyStage, type StageContext, type CreateVerifyOptions,
+} from "./pipeline";
+export { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
+export { CODES, type IssueCode } from "./codes";
+export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
+export { checkText, collectText, type TextString } from "./text";
+export { evaluateChecklist, evaluateItem, type ChecklistResult } from "./checklist";
+export { refSites, type RefSite, type RefKind } from "./refs";
+export { buildModel, type Model } from "./solver/model";
+export { search, trace, type SearchResult, type Union } from "./solver/search";
+export type { ProgressNotes } from "./progress";
