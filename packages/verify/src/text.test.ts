@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { checkText, collectText } from "./text";
+import { checkText, collectText, isFiller, mentions, startsWithVerb, stepsGivenBy, targetOf, TIC, winNames } from "./text";
 import { createStaticCheck } from "./static";
 import { createVerify, defaultStages } from "./pipeline";
 import { fixture } from "./testkit";
@@ -20,6 +20,27 @@ describe("text", () => {
     const issues = checkText([{ path: "meta.title", text: "Return to Hyrule" }, { path: "x", text: "fine" }], finder);
     expect(issues).toEqual([expect.objectContaining({ code: "text.protected_name", severity: "error", path: "meta.title" })]);
     expect(issues[0]!.hint).toMatch(/original name/);
+  });
+
+  it("plain-text helpers: names, filler, verbs, targets and steps", () => {
+    expect(mentions("Find my Brass Key in the well", "Brass Key")).toBe(true);
+    expect(mentions("Find my key in the well", "Brass Key")).toBe(false);
+    expect(mentions("Go to the mill cellars now", "The Mill Cellars")).toBe(true);
+    expect(mentions("Talk to Fen at her bakery", "Fen's Bakery")).toBe(true);
+    for (const f of ["Bargain, bargain!", "Oh!", "Hm...", "Ah, where was I?", "Yes, yes."]) expect(isFiller(f), f).toBe(true);
+    for (const ok of ["Bargain! I sell Heart Buns.", "The mill is north of the road.", "Take the cellar key."]) expect(isFiller(ok), ok).toBe(false);
+    expect(TIC.test("and one... with no address")).toBe(true);
+    expect(TIC.test("W-what was that?")).toBe(true);
+    expect(TIC.test("A well-made key.")).toBe(false);
+    expect(startsWithVerb("Deliver Fen's letter")).toBe(true);
+    expect(startsWithVerb("Face what waits below")).toBe(false);
+    const s = FIXTURES.top_lanternfox!;
+    const st = s.quests[0]!.stages;
+    expect(targetOf(s, st[1]!.objective)).toMatchObject({ kind: "item", name: expect.stringMatching(/letter/i) });
+    expect(targetOf(s, st[5]!.objective)).toMatchObject({ kind: "boss", place: s.regions.find((r) => r.boss === st[5]!.objective.ref)!.name });
+    const steps = stepsGivenBy(s, s.npcs.find((n) => n.id === "postmaster_ode")!.dialogue);
+    expect(steps[0]).toMatchObject({ stage: 1, recipient: { name: expect.stringMatching(/Fen/) } });
+    expect(winNames(s).length).toBeGreaterThan(0);
   });
 
   it("the finder plugs into staticCheck and verify", async () => {

@@ -7,12 +7,29 @@ import { describeIssues, errors, fixture } from "./testkit";
 
 /**
  * Warnings the reference fixtures are known to produce. The fixtures were
- * corrected after the first run of these checks, so both lists are empty;
- * anything that appears here later is a change in what we report.
+ * corrected after the first run of the structural checks; the plain-text
+ * warnings below are real findings on their hand-written text (no goal
+ * sentence, ellipses, a quest-giver who never names the place), kept so the
+ * fixtures stay byte-identical for published games' sake. Anything else that
+ * appears here later is a change in what we report.
  */
 const KNOWN_WARNINGS: Record<string, string[]> = {
-  side_emberwake: [],
-  top_lanternfox: [],
+  side_emberwake: [
+    "text.goal_missing text.goal",
+    "text.no_verb quests[1].title",
+    "text.quest_giver_vague dialogues[0]",
+  ],
+  top_lanternfox: [
+    "text.goal_missing text.goal",
+    "text.no_verb quests[0].title",
+    "text.no_verb quests[0].stages[3].text",
+    "text.no_verb quests[0].stages[5].text",
+    "text.quest_giver_vague dialogues[0]",
+    "text.filler_line dialogues[0].nodes[0].text",
+    "text.filler_line dialogues[2].nodes[0].text",
+    "text.filler_line dialogues[2].nodes[3].text",
+    "text.filler_line dialogues[3].nodes[1].text",
+  ],
 };
 
 describe("fixtures", () => {

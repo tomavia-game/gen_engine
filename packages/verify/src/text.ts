@@ -72,6 +72,7 @@ export function collectText(spec: GameSpec): TextString[] {
   })));
   t("win.text", spec.win.text, 240, true);
   t("lose.text", spec.lose.text, 240, true);
+  t("text.goal", spec.text.goal, 200);
   spec.text.intro.forEach((s, i) => t(`text.intro[${i}]`, s, 200, true));
   spec.text.hints.forEach((h, i) => t(`text.hints[${i}].text`, h.text, 120, true));
   return out;
@@ -127,4 +128,327 @@ export function checkTextRules(ctx: Ctx): void {
   });
 
   if (ctx.options.textFinder) ctx.issues.push(...checkText(strings, ctx.options.textFinder));
+}
+
+/** Plain-text warnings (see plainTextIssues), run as the last static pass. */
+export function checkPlainTextRules(ctx: Ctx): void {
+  for (const p of plainTextIssues(ctx.spec)) ctx.add(p.code, p.path, p.message, p.hint);
+}
+
+/* ======================================================= plain, directive text */
+
+/*
+ * Plain-text checks: the text a player reads must tell them what to do. These
+ * are warnings (a game with weak text is still playable); the pipeline runs
+ * the same checks before verification, asks a model to rewrite what fails,
+ * and finally rewrites what still fails from templates.
+ */
+
+export type TargetKind = "npc" | "item" | "boss" | "enemy" | "object" | "region" | "landmark" | "";
+
+/** What an objective points at, with the names a player would read. */
+export interface Target {
+  kind: TargetKind;
+  id: string;
+  /** Display name of the target ("" when the objective has none, e.g. survive). */
+  name: string;
+  /** Region or landmark name where the target is; "" when the target is itself a place or the place is unknown. */
+  place: string;
+  /** Region id the target is in, when known. */
+  region: string;
+}
+
+type Spec = GameSpec;
+type Objective = Spec["quests"][number]["stages"][number]["objective"];
+
+const regionName = (spec: Spec, id: string) => spec.regions.find((r) => r.id === id)?.name ?? "";
+const landmarkOf = (spec: Spec, id: string) => {
+  for (const r of spec.regions) {
+    const l = r.landmarks.find((x) => x.id === id);
+    if (l) return { landmark: l, region: r };
+  }
+  return null;
+};
+
+function placeOf(spec: Spec, region: string, at: string): string {
+  const lm = at ? landmarkOf(spec, at) : null;
+  return lm?.landmark.name || regionName(spec, region);
+}
+
+/** Where an item can first be found: a placed treasure, a chest, a shop, a giver, a drop. */
+export function itemPlace(spec: Spec, itemId: string): { place: string; region: string } {
+  for (const r of spec.regions) if (r.beats.some((b) => (b.beat === "treasure" || b.beat === "secret") && b.ref === itemId)) return { place: r.name, region: r.id };
+  const obj = spec.objects.find((o) => o.item === itemId);
+  if (obj) return { place: placeOf(spec, obj.region, obj.at), region: obj.region };
+  const seller = spec.npcs.find((n) => n.shop.some((s) => s.item === itemId));
+  if (seller) return { place: placeOf(spec, seller.region, seller.at), region: seller.region };
+  for (const d of spec.dialogues) {
+    const gives = d.nodes.some((n) => [...n.do, ...n.choices.flatMap((c) => c.do)].some((a) => a.do === "give_item" && a.ref === itemId));
+    const owner = gives ? spec.npcs.find((n) => n.dialogue === d.id) : undefined;
+    if (owner) return { place: placeOf(spec, owner.region, owner.at), region: owner.region };
+  }
+  const boss = spec.bosses.find((b) => b.drops.some((x) => x.item === itemId));
+  const bossRegion = boss ? spec.regions.find((r) => r.boss === boss.id) : undefined;
+  if (bossRegion) return { place: bossRegion.name, region: bossRegion.id };
+  const dropper = spec.enemies.find((e) => e.drops.some((x) => x.item === itemId));
+  const dropRegion = dropper ? spec.regions.find((r) => r.enemies.some((m) => m.enemy === dropper.id)) : undefined;
+  if (dropRegion) return { place: dropRegion.name, region: dropRegion.id };
+  return { place: "", region: "" };
+}
+
+/** The target and place of an objective, by the spec's own names. */
+export function targetOf(spec: Spec, o: Objective): Target {
+  const none: Target = { kind: "", id: "", name: "", place: "", region: "" };
+  switch (o.type) {
+    case "talk": {
+      const n = spec.npcs.find((x) => x.id === o.ref);
+      return n ? { kind: "npc", id: n.id, name: n.name, place: placeOf(spec, n.region, n.at), region: n.region } : none;
+    }
+    case "reach":
+    case "clear": {
+      const r = spec.regions.find((x) => x.id === o.ref);
+      if (r) return { kind: "region", id: r.id, name: r.name, place: "", region: r.id };
+      const lm = landmarkOf(spec, o.ref);
+      return lm ? { kind: "landmark", id: lm.landmark.id, name: lm.landmark.name, place: lm.region.name, region: lm.region.id } : none;
+    }
+    case "collect":
+    case "deliver": {
+      const it = spec.items.find((x) => x.id === o.ref);
+      if (!it) return none;
+      // A delivery's place is where the recipient is: that is where the player must go.
+      const to = o.type === "deliver" ? recipientOf(spec, o) : null;
+      if (to?.place) return { kind: "item", id: it.id, name: it.name, place: to.place, region: to.region };
+      const where = itemPlace(spec, it.id);
+      return { kind: "item", id: it.id, name: it.name, place: where.place, region: where.region };
+    }
+    case "defeat": {
+      const b = spec.bosses.find((x) => x.id === o.ref);
+      if (b) {
+        const r = spec.regions.find((x) => x.boss === b.id);
+        return { kind: "boss", id: b.id, name: b.name, place: r?.name ?? "", region: r?.id ?? "" };
+      }
+      const e = spec.enemies.find((x) => x.id === o.ref);
+      if (!e) return none;
+      const r = spec.regions.find((x) => x.enemies.some((m) => m.enemy === e.id));
+      return { kind: "enemy", id: e.id, name: e.name, place: r?.name ?? "", region: r?.id ?? "" };
+    }
+    case "activate":
+    case "defend": {
+      const ob = spec.objects.find((x) => x.id === o.ref);
+      return ob ? { kind: "object", id: ob.id, name: ob.name || ob.type.replace(/_/g, " "), place: placeOf(spec, ob.region, ob.at), region: ob.region } : none;
+    }
+    default:
+      return none;
+  }
+}
+
+/** Who receives a deliver objective's item ("" when the objective is not a delivery). */
+export function recipientOf(spec: Spec, o: Objective): { name: string; place: string; region: string } {
+  if (o.type !== "deliver" || !o.to) return { name: "", place: "", region: "" };
+  const n = spec.npcs.find((x) => x.id === o.to);
+  if (n) return { name: n.name, place: placeOf(spec, n.region, n.at), region: n.region };
+  const ob = spec.objects.find((x) => x.id === o.to);
+  return ob ? { name: ob.name || ob.type.replace(/_/g, " "), place: placeOf(spec, ob.region, ob.at), region: ob.region } : { name: "", place: "", region: "" };
+}
+
+const GENERIC_WORDS = new Set([
+  "the", "and", "for", "with", "from", "into", "over", "under", "old", "new", "great", "little", "big", "small", "lost", "last", "first",
+  "key", "keys", "door", "gate", "town", "city", "village", "cave", "caves", "hall", "halls", "room", "rooms", "tower", "peak", "road",
+  "path", "house", "lord", "lady", "king", "queen", "sir", "mister", "miss", "of", "a", "an", "to", "in", "on", "at",
+]);
+const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
+
+/**
+ * Whether a text mentions a name the way a player would recognise it: the
+ * full name, or one of its distinctive words ("Brass" for "Brass Key").
+ */
+export function mentions(text: string, name: string): boolean {
+  if (!name.trim()) return true;
+  const t = ` ${words(text).join(" ")} `;
+  const n = words(name);
+  if (!n.length) return true;
+  if (t.includes(` ${n.join(" ")} `)) return true;
+  const distinctive = n.filter((w) => w.length >= 4 && !GENERIC_WORDS.has(w));
+  const pool = distinctive.length ? distinctive : n.filter((w) => w.length >= 3);
+  return pool.some((w) => t.includes(` ${w} `) || t.includes(` ${w}s `) || t.includes(` ${w}'s `) || (w.endsWith("s") && t.includes(` ${w.slice(0, -1)} `)));
+}
+
+/** Imperative verbs a quest title or tracker line may start with. */
+export const OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
+  "find", "reach", "talk", "speak", "ask", "meet", "visit", "defeat", "beat", "stop", "destroy", "slay", "fight", "collect", "gather", "get",
+  "take", "bring", "carry", "deliver", "return", "give", "open", "unlock", "light", "relight", "use", "activate", "ring", "press", "pull",
+  "climb", "cross", "enter", "escape", "leave", "explore", "search", "follow", "go", "head", "travel", "survive", "clear", "defend",
+  "protect", "guard", "save", "rescue", "free", "help", "fix", "repair", "build", "restore", "wake", "awaken", "catch", "chase", "steal",
+  "sneak", "hide", "break", "smash", "cleanse", "heal", "plant", "grow", "water", "feed", "cook", "bake", "buy", "sell", "learn", "choose",
+  "decide", "end", "win", "finish", "check", "power", "charge", "dive", "swim", "sail", "row", "fly", "glide", "run", "descend", "ascend",
+  "drain", "burn", "seal", "close", "lower", "raise", "solve", "track", "hunt", "recover", "retrieve", "fetch", "report", "warn", "tell",
+  "show", "lead", "guide", "escort", "kindle", "ignite", "extinguish", "mend", "tune", "play", "sing", "wind", "start", "survey",
+  "audit", "count", "pay", "trade", "pick", "harvest", "dig", "mine", "shoot", "blast", "defuse", "disarm", "hack", "board", "outrun",
+  "drive", "push", "lift", "post", "send", "mail", "unseal", "investigate", "inspect", "stock", "tend", "repel", "hold", "keep", "wipe",
+]);
+
+export function startsWithVerb(text: string): boolean {
+  return OBJECTIVE_VERBS.has(words(text)[0] ?? "");
+}
+
+const INTERJECTIONS = new Set([
+  "oh", "ah", "aha", "ahh", "eh", "hm", "hmm", "hmmm", "huh", "um", "umm", "uh", "er", "erm", "well", "ooh", "oho", "wow", "whoa", "ha", "haha", "heh",
+  "hey", "hello", "yes", "yeah", "yep", "nope", "okay", "alas", "oops", "psst", "shh", "tsk", "phew", "ugh", "bah", "pfft",
+  "goodness", "gosh", "golly", "indeed", "right", "now", "there", "listen", "look", "see", "you", "again", "thank", "thanks",
+  "please", "sure", "fine", "good", "great", "dear", "friend", "little", "one", "the", "it's", "what", "who", "why", "how", "this", "that",
+  "and", "but", "are", "was", "all", "yes", "not", "too", "very", "just", "here", "come", "came", "back",
+]);
+
+/** Whether a spoken line carries no information: only interjections, one repeated word, or a fragment. */
+export function isFiller(text: string): boolean {
+  const w = words(text).map((x) => x.replace(/'s$/, ""));
+  if (!w.length) return true;
+  if (w.length >= 2 && new Set(w).size === 1) return true;
+  const content = new Set(w.filter((x) => x.length >= 3 && !INTERJECTIONS.has(x)));
+  return content.size < 2;
+}
+
+/** Ellipses and stammering ("W-what") that the house style forbids. */
+export const TIC = /\.\.\.|…|\b([A-Za-z])-\1/i;
+
+/** A step a conversation must explain because its owner gives or advances a quest. */
+export interface QuestStep {
+  quest: string;
+  stage: number;
+  text: string;
+  target: Target;
+  /** For deliver steps: who receives the item. */
+  recipient: { name: string; place: string; region: string };
+  /** The names a conversation giving this step must say: target, place, recipient (the giver's own location is left out). */
+  names: string[];
+}
+
+/** The steps a conversation hands out: quests it starts, and the next stage after a talk stage with its owner. */
+export function stepsGivenBy(spec: Spec, dialogueId: string): QuestStep[] {
+  const d = spec.dialogues.find((x) => x.id === dialogueId);
+  const owner = spec.npcs.find((n) => n.dialogue === dialogueId);
+  if (!d) return [];
+  const out: QuestStep[] = [];
+  const add = (qi: number, si: number) => {
+    const q = spec.quests[qi]!;
+    let k = si;
+    while (k < q.stages.length && q.stages[k]!.objective.type === "talk" && owner && q.stages[k]!.objective.ref === owner.id) k++;
+    const s = q.stages[k];
+    if (!s) return;
+    const target = targetOf(spec, s.objective);
+    if (!target.name) return;
+    const recipient = recipientOf(spec, s.objective);
+    const here = owner ? placeOf(spec, owner.region, owner.at) : "";
+    const names = [...new Set([target.name, target.place, recipient.name].filter((n) => n && n !== here && n !== owner?.name))];
+    if (!out.some((x) => x.quest === q.id && x.stage === k)) out.push({ quest: q.id, stage: k, text: s.text, target, recipient, names });
+  };
+  const started = new Set<string>();
+  for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "start_quest") started.add(a.ref);
+  spec.quests.forEach((q, qi) => {
+    if (started.has(q.id)) add(qi, 0);
+    if (owner) q.stages.forEach((s, si) => {
+      if (s.objective.type === "talk" && s.objective.ref === owner.id && si + 1 < q.stages.length) add(qi, si + 1);
+    });
+  });
+  return out;
+}
+
+/** What the win condition requires, as names a goal sentence must mention (any one is enough). */
+export function winNames(spec: Spec): string[] {
+  const w = spec.win;
+  const names: string[] = [];
+  if (w.kind === "boss") names.push(spec.bosses.find((b) => b.id === w.ref)?.name ?? "");
+  const q = w.kind === "quest" ? spec.quests.find((x) => x.id === w.ref) : spec.quests.find((x) => x.main);
+  if (q) {
+    const last = q.stages[q.stages.length - 1];
+    if (last) names.push(targetOf(spec, last.objective).name);
+    for (const s of q.stages) if (s.objective.type === "defeat" && spec.bosses.some((b) => b.id === s.objective.ref)) names.push(targetOf(spec, s.objective).name);
+  }
+  if (w.kind === "survive") names.push("survive");
+  return [...new Set(names.filter(Boolean))];
+}
+
+/** Soft length limits for text read during play (the schema's hard limits are larger). */
+export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 44, feedback: 90, goal: 160 } as const;
+
+export type PlainCode =
+  | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
+  | "text.no_verb" | "text.region_intro" | "text.wordy";
+
+export interface PlainIssue {
+  code: PlainCode;
+  path: string;
+  message: string;
+  hint: string;
+}
+
+/** Every plain-text problem in a spec. Pure; used by verify's text pass and by the pipeline before verification. */
+export function plainTextIssues(spec: Spec): PlainIssue[] {
+  const out: PlainIssue[] = [];
+  const add = (code: PlainCode, path: string, message: string, hint: string) => out.push({ code, path, message, hint });
+  const quote = (xs: string[]) => xs.map((n) => `"${n}"`).join(" or ");
+
+  // The goal names what winning requires.
+  const goal = spec.text.goal.trim();
+  const need = winNames(spec);
+  if (!goal) add("text.goal_missing", "text.goal", "The game has no goal sentence.", `Write one plain sentence saying what the player must achieve${need.length ? `, naming ${quote(need)}` : ""}.`);
+  else if (need.length && !need.some((n) => mentions(goal, n))) add("text.goal_vague", "text.goal", `The goal "${goal}" does not name what winning requires (${quote(need)}).`, `Rewrite it as one plain sentence that names ${quote(need)}.`);
+  else if (goal.length > PLAIN_LIMITS.goal) add("text.wordy", "text.goal", `The goal is ${goal.length} characters.`, `Keep it under ${PLAIN_LIMITS.goal} characters.`);
+  spec.text.intro.forEach((l, i) => {
+    if (TIC.test(l)) add("text.filler_line", `text.intro[${i}]`, `Intro line ${i + 1} trails off or stammers: "${l}".`, "Write a full, plain sentence without ellipses.");
+    else if (l.length > PLAIN_LIMITS.intro) add("text.wordy", `text.intro[${i}]`, `Intro line ${i + 1} is ${l.length} characters.`, `Keep each intro line under ${PLAIN_LIMITS.intro} characters.`);
+  });
+
+  // Quest titles and tracker lines are imperatives that name their target.
+  spec.quests.forEach((q, qi) => {
+    if (!startsWithVerb(q.title)) add("text.no_verb", `quests[${qi}].title`, `Quest title "${q.title}" is not an instruction.`, "Start with a verb and name what the quest is for, e.g. \"Relight the Great Beacon\".");
+    else if (q.title.length > PLAIN_LIMITS.questTitle) add("text.wordy", `quests[${qi}].title`, `Quest title "${q.title}" is long.`, `Keep it under ${PLAIN_LIMITS.questTitle} characters.`);
+    q.stages.forEach((s, si) => {
+      const t = targetOf(spec, s.objective);
+      const p = `quests[${qi}].stages[${si}].text`;
+      const where = `${t.name ? ` "${t.name}"` : ""}${t.place ? ` and the place "${t.place}"` : ""}`;
+      if (!startsWithVerb(s.text)) add("text.no_verb", p, `Stage line "${s.text}" does not start with a verb.`, `Start with a verb and name${where || " the target"}.`);
+      else if (t.name && !mentions(s.text, t.name)) add("text.no_verb", p, `Stage line "${s.text}" does not name its target "${t.name}".`, `Name${where}.`);
+      else if (s.text.length > PLAIN_LIMITS.stage) add("text.wordy", p, `Stage line "${s.text}" is long.`, `Keep it under ${PLAIN_LIMITS.stage} characters.`);
+    });
+  });
+
+  // Conversations: quest-givers name target and place, shopkeepers name what they sell, no filler lines.
+  spec.dialogues.forEach((d, di) => {
+    const owner = spec.npcs.find((n) => n.dialogue === d.id);
+    const all = d.nodes.map((n) => n.text).join(" ");
+    const who = owner?.name ?? d.id;
+    for (const st of stepsGivenBy(spec, d.id)) {
+      const names = st.names;
+      const missing = names.filter((n) => !mentions(all, n));
+      if (missing.length) add("text.quest_giver_vague", `dialogues[${di}]`, `${who} gives the step "${st.text}" but never says ${quote(missing)}.`, `In ${who}'s first line, say the step plainly with these names: ${names.map((n) => `"${n}"`).join(", ")}.`);
+    }
+    if (owner?.shop.length) {
+      const sold = owner.shop.map((s) => spec.items.find((i) => i.id === s.item)?.name ?? "").filter(Boolean);
+      if (sold.length && !sold.some((n) => mentions(all, n))) add("text.shop_vague", `dialogues[${di}]`, `${who} runs a shop but never names what is sold (${sold.map((s) => `"${s}"`).join(", ")}).`, `Have ${who} say what they sell by name and what each thing does.`);
+    }
+    const seen = new Set<string>();
+    d.nodes.forEach((n, ni) => {
+      if (n.who === "player") return;
+      const p = `dialogues[${di}].nodes[${ni}].text`;
+      const key = words(n.text).join(" ");
+      if (isFiller(n.text)) add("text.filler_line", p, `"${n.text}" says nothing the player can use.`, "Replace it with a line that tells the player something: the next step, a direction, a warning or what is sold.");
+      else if (TIC.test(n.text)) add("text.filler_line", p, `"${n.text}" trails off or stammers.`, "Write it as full, plain sentences without ellipses or stammering.");
+      else if (seen.has(key)) add("text.filler_line", p, `"${n.text}" repeats an earlier line of this conversation.`, "Say something new and useful instead.");
+      else if (n.text.length > PLAIN_LIMITS.dialogue) add("text.wordy", p, `This line is ${n.text.length} characters.`, `Keep dialogue lines under ${PLAIN_LIMITS.dialogue} characters.`);
+      seen.add(key);
+    });
+  });
+
+  // Region banners: the name, plus at most one plain line.
+  spec.regions.forEach((r, ri) => {
+    if (r.intro && !r.intro.toLowerCase().startsWith(r.name.toLowerCase())) add("text.region_intro", `regions[${ri}].intro`, `The banner for ${r.name} does not start with its name: "${r.intro}".`, `Write "${r.name}: <one plain line about what is here>".`);
+  });
+
+  // Toasts and banners stay short.
+  forEachActionList(spec, (arr, path) => (arr as { do: string; text?: string }[]).forEach((a, i) => {
+    const len = (a.text ?? "").length;
+    if ((a.do === "toast" || a.do === "banner") && len > PLAIN_LIMITS.feedback) add("text.wordy", `${path}[${i}].text`, `This ${a.do} is ${len} characters.`, `Keep ${a.do}s under ${PLAIN_LIMITS.feedback} characters.`);
+  }));
+  return out;
 }
