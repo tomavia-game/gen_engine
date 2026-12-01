@@ -36,7 +36,7 @@ export const shooter: Archetype = {
       tg.x = e.x;
       tg.y = centerY(g, e);
       tg.dir = e.ai.aim;
-      tg.r = g.grid.castDist(e.x, tg.y, e.ai.aim, aggro * 1.4, MASK.projectile);
+      if ((g.d.state.tick + e.id) % 4 === 0) tg.r = g.grid.castDist(e.x, tg.y, e.ai.aim, aggro * 1.4, MASK.projectile);
       e.facing = Math.cos(e.ai.aim) >= 0 ? 1 : -1;
       if (tellReady(tg)) {
         endTell(e, tg, 0.2);

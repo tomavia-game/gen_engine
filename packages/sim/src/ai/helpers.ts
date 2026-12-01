@@ -111,7 +111,9 @@ export function steer(e: Entity, g: Game, tx: number, ty: number, speed: number)
   const ey = centerY(g, e);
   let gx = tx;
   let gy = ty;
-  if (!clearPath(g, e, e.x, ey, tx, ty)) {
+  // The straight-line check is the costly part; refresh it every few ticks.
+  if ((g.d.state.tick + e.id) % 4 === 0 || e.ai.clear === undefined) e.ai.clear = clearPath(g, e, e.x, ey, tx, ty);
+  if (!e.ai.clear) {
     e.ai.pathT = (e.ai.pathT ?? 0) - g.dt;
     const goal = Math.floor(ty) * g.area.w + Math.floor(tx);
     if (!e.ai.path || e.ai.pathT <= 0 || e.ai.pathGoal !== goal) {

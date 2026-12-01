@@ -27,7 +27,7 @@ import { updateObject, updatePlatform } from "./objects";
 import { updateRooms, updateCamera } from "./rooms";
 import { logicTick, signal as logicSignal, type Trigger } from "./logic";
 import { enteredRegion, handleModes } from "./modes";
-import { startQuestsAtStart } from "./logic/quests";
+import { startQuestsAtStart, syncQuestViews } from "./logic/quests";
 import { interactPass } from "./objects";
 import { doInject } from "./inject";
 import { advanceTells } from "./ai/helpers";
@@ -397,6 +397,7 @@ export class Game implements Sim {
     pv.cooldowns.special = sl[2]!.cdMax > 0 ? Math.max(0, Math.min(1, 1 - sl[2]!.cd / sl[2]!.cdMax)) : 1;
     pv.cooldowns.dash = this.d.pl.dashCdMax > 0 ? Math.max(0, Math.min(1, 1 - this.d.pl.dashCd / this.d.pl.dashCdMax)) : 1;
     setFlag(p, Flag.Invulnerable, p.invulnT > 0 || this.d.pl.dashT > 0 || this.d.pl.pound === 2);
+    syncQuestViews(this);
   }
 
   /* --------------------------------------------------------------- api */
