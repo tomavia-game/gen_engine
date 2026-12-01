@@ -1,4 +1,136 @@
 {
- "at": "2026-12-01T05:58:50.839Z",
- "runs": []
+ "at": "2026-12-01T06:04:35.186Z",
+ "runs": [
+  {
+   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "ok": true,
+   "seconds": 71.3,
+   "usd": 0.627,
+   "timings": {
+    "brief": 42.6,
+    "brief_extras": 5.9,
+    "tables": 6,
+    "encounters": 8.1,
+    "skeleton_fighters": 9.8,
+    "skeleton_regions": 12.3,
+    "skeleton_people": 12.4,
+    "skeleton_logic": 13.3,
+    "skeleton": 13.3,
+    "rules": 6,
+    "narrative": 11.5,
+    "verify": 0
+   },
+   "headline": {
+    "title": "The Drowned Escapement",
+    "view": "side",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 2,
+    "dialogueNodes": 12,
+    "rules": 5,
+    "checklist": "7/7"
+   }
+  },
+  {
+   "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+   "ok": true,
+   "seconds": 87.2,
+   "usd": 0.7412,
+   "timings": {
+    "brief": 32.7,
+    "brief_extras": 5.4,
+    "encounters": 6.7,
+    "tables": 7.3,
+    "skeleton_regions": 11.8,
+    "skeleton_fighters": 12.5,
+    "skeleton_logic": 14.6,
+    "skeleton_people": 17.5,
+    "skeleton": 17.5,
+    "rules": 4.6,
+    "narrative": 15.5,
+    "verify": 0.1,
+    "repair_skeleton": 29
+   },
+   "headline": {
+    "title": "Hoard Audit",
+    "view": "top",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 21,
+    "rules": 5,
+    "checklist": "7/7"
+   }
+  },
+  {
+   "prompt": "a game about being a lighthouse keeper's cat",
+   "ok": true,
+   "seconds": 74.2,
+   "usd": 0.3175,
+   "timings": {
+    "brief": 40,
+    "encounters": 2.9,
+    "brief_extras": 5,
+    "tables": 6.3,
+    "skeleton_fighters": 7.5,
+    "skeleton_regions": 11.1,
+    "skeleton_people": 11.6,
+    "skeleton_logic": 13.1,
+    "skeleton": 13.1,
+    "rules": 5.2,
+    "narrative": 16.9,
+    "verify": 0.1
+   },
+   "headline": {
+    "title": "Whiskers and Wick",
+    "view": "side",
+    "regions": 4,
+    "enemies": 4,
+    "bosses": 0,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 18,
+    "rules": 5,
+    "checklist": "7/7"
+   }
+  },
+  {
+   "prompt": "a boss rush against the four seasons",
+   "ok": true,
+   "seconds": 90.3,
+   "usd": 0.5462,
+   "timings": {
+    "brief": 39.6,
+    "brief_extras": 4.9,
+    "tables": 6.5,
+    "skeleton_fighters": 9.5,
+    "skeleton_logic": 10.4,
+    "skeleton_people": 10.6,
+    "skeleton_regions": 12.7,
+    "skeleton": 12.7,
+    "encounters": 17.6,
+    "rules": 5.4,
+    "narrative": 12.2,
+    "verify": 0.1,
+    "sprites": 73.5,
+    "titlecard": 41.1
+   },
+   "headline": {
+    "title": "The Turning Year",
+    "view": "side",
+    "regions": 6,
+    "enemies": 4,
+    "bosses": 5,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 11,
+    "rules": 5,
+    "checklist": "7/7"
+   }
+  }
+ ]
 }
