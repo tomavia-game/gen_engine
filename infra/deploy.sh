@@ -62,6 +62,9 @@ STEP="setup"
 annotate_failure() {
   local code=$?
   [[ -n "${GITHUB_ACTIONS:-}" ]] || return $code
+  # The failing command's stdout may be redirected (the trap runs in its context), so write
+  # the annotations to the script's original stdout, saved as fd 3.
+  exec 1>&3
   local mask='s/[0-9]{12}/<account>/g'
   echo "::error title=Deploy failed::step: $STEP (exit $code)"
   if [[ -s "$TMP/step.log" ]]; then
@@ -75,6 +78,7 @@ annotate_failure() {
 }
 # errtrace: the ERR trap must also fire for failures inside run().
 set -E
+exec 3>&1
 trap annotate_failure ERR
 run() { # run a command, keeping its combined output for annotate_failure
   "$@" 2>&1 | tee "$TMP/step.log"

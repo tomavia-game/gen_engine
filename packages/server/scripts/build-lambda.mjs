@@ -83,7 +83,13 @@ if (usesSharp.length && process.env.SKIP_SHARP !== "1") {
   if (!existsSync(join(stage, "node_modules/@img/sharp-linux-x64"))) {
     throw new Error("sharp's linux-x64 binary was not installed; check the npm version supports --os/--cpu/--libc");
   }
-  for (const name of usesSharp) cpSync(join(stage, "node_modules"), join(outRoot, name, "node_modules"), { recursive: true });
+  for (const name of usesSharp) {
+    const dest = join(outRoot, name, "node_modules");
+    cpSync(join(stage, "node_modules"), dest, { recursive: true, dereference: true });
+    // npm's .bin links point back into the staging folder, which is removed below. A dangling
+    // link makes `aws cloudformation package` fail while zipping, and nothing at runtime needs them.
+    rmSync(join(dest, ".bin"), { recursive: true, force: true });
+  }
   rmSync(stage, { recursive: true, force: true });
 } else if (usesSharp.length) {
   console.log("SKIP_SHARP=1: not installing sharp; these bundles will not run on Lambda");
