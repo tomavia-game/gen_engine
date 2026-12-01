@@ -233,6 +233,10 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
     fix(`tool ${tool.id}: added a recipe from ${mat || "nothing"}`);
   }
 
+  // No circular tool requirements: the lowest tool of each kind can be made from what bare hands and the tools
+  // before it reach (a log only an axe chops, for the first axe, is chopped by hand).
+  for (const m of breakToolCycles(s)) fix(m);
+
   // Natural blocks whose drops the game needs actually grow somewhere.
   const needed = new Set<string>([...s.recipes.flatMap((r) => r.inputs.map((x) => x.item))]);
   for (const q of s.quests) for (const st of q.stages) if (st.objective.type === "gather" || st.objective.type === "collect") needed.add(st.objective.ref);
@@ -242,4 +246,76 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
     if (b.abundance < 2) (b.abundance = 2), fix(`block ${b.id}: its drop is needed, so abundance is at least 2`);
     if (!b.regions.length) (b.regions = [s.start]), fix(`block ${b.id}: grows nowhere; it now grows in ${s.start}`);
   }
+}
+
+const NATURAL = new Set(["tree", "plant", "rock", "ore", "soil"]);
+
+/**
+ * Circular tool requirements (V1's `progress.circular`): a natural block that the lowest tool of its own kind
+ * needs, directly or through that tool's recipe chain (inputs, the station and its recipe), must be minable by
+ * hand. Plays the progression forward from bare hands and what is given; while the lowest tool of some kind stays
+ * out of reach, the natural blocks yielding what its chain still lacks drop to tier 0 (one per missing item, in
+ * the start district first). Returns the changes; `s` is changed in place. Used by compile (closeSurvival) and by
+ * the sure path on a `progress.circular` or `win.unreachable` that survives compile.
+ */
+export function breakToolCycles(s: Pick<GameSpec, "items" | "npcs" | "quests" | "player" | "start"> & { blocks?: Block[]; recipes?: Recipe[] }): string[] {
+  const blocks = s.blocks ?? [];
+  const recipes = s.recipes ?? [];
+  const tools = s.items.filter((i) => i.kind === "tool");
+  if (!blocks.length || !tools.length) return [];
+  const given = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
+  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") given.add(a.ref);
+  const tierOf = (t: Item) => Math.max(1, Math.round(t.n || 1));
+  const reach = (): Set<string> => {
+    const have = new Set(given);
+    for (let changed = true; changed; ) {
+      changed = false;
+      const can = (b: Block) => !b.tool || b.tool === "hand" || (b.tier ?? 0) <= 0 || tools.some((t) => have.has(t.id) && t.ref === b.tool && tierOf(t) >= (b.tier ?? 0));
+      for (const b of blocks) {
+        if (!NATURAL.has(b.kind) || b.abundance <= 0 || !can(b)) continue;
+        for (const d of b.drops) if (!have.has(d.item)) (have.add(d.item), (changed = true));
+      }
+      for (const r of recipes) {
+        if (have.has(r.item)) continue;
+        const st = r.station ? blocks.find((b) => b.id === r.station) : undefined;
+        if (r.station && (!st || !st.item || !have.has(st.item))) continue;
+        if (r.inputs.every((x) => have.has(x.item))) (have.add(r.item), (changed = true));
+      }
+    }
+    return have;
+  };
+  // What making an item still lacks: its first recipe's inputs and station, recursively, not yet held.
+  const lacks = (item: string, have: Set<string>, seen = new Set<string>()): Set<string> => {
+    const out = new Set<string>();
+    if (have.has(item) || seen.has(item)) return out;
+    seen.add(item);
+    const r = recipes.find((x) => x.item === item);
+    if (!r) {
+      out.add(item);
+      return out;
+    }
+    const st = r.station ? blocks.find((b) => b.id === r.station) : undefined;
+    for (const x of [...r.inputs.map((i) => i.item), ...(st?.item ? [st.item] : [])]) for (const y of lacks(x, have, seen)) out.add(y);
+    return out;
+  };
+  const changes: string[] = [];
+  for (let round = 0; round < 8; round++) {
+    const have = reach();
+    const kinds = [...new Set(tools.map((t) => t.ref))];
+    let lowered = false;
+    for (const k of kinds) {
+      const lowest = tools.filter((t) => t.ref === k).sort((a, b) => tierOf(a) - tierOf(b))[0]!;
+      if (have.has(lowest.id)) continue;
+      for (const item of lacks(lowest.id, have)) {
+        const src = blocks.filter((b) => NATURAL.has(b.kind) && b.abundance > 0 && (b.tier ?? 0) > 0 && b.drops.some((d) => d.item === item))
+          .sort((a, b) => Number(!(a.regions ?? []).includes(s.start)) - Number(!(b.regions ?? []).includes(s.start)) || (a.tier ?? 0) - (b.tier ?? 0))[0];
+        if (!src) continue;
+        changes.push(`block ${src.id}: the first ${lowest.name} needs its ${item}, so it is mined by hand (tier ${src.tier} -> 0)`);
+        src.tier = 0;
+        lowered = true;
+      }
+    }
+    if (!lowered) break;
+  }
+  return changes;
 }

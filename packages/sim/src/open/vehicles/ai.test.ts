@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_INPUT, VEHICLE } from "@gen/spec";
+import { NO_INPUT, Tile, VEHICLE } from "@gen/spec";
 import { arrived, driveTo, flee, pursue, resetToRoad, spawnVehicle, roadNet, nearestEdge, giveVehicle, vdata, liveDyn } from "./index";
 import { ROAD_Y, cityVehicleSpec, hold, rideAt, vehicleGame } from "./testkit";
 
@@ -71,6 +71,18 @@ describe("give_vehicle and spawn_vehicle", () => {
     expect(recs[0]!.owned).toBe(true);
     if (a) expect(a.gone).toBe(true);
     void b;
+  });
+
+  it("a boat given far inland waits on the nearest water, never on the street where it was asked for", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    const at = { x: 60, y: ROAD_Y };
+    const boat = giveVehicle(g, "harbor_skiff", at, "b");
+    const rec = vdata(g).dyn.find((r) => r.key === "b")!;
+    expect(rec).toBeTruthy();
+    const x = boat?.x ?? rec.x;
+    const y = boat?.y ?? rec.y;
+    expect(Math.hypot(x - at.x, y - at.y)).toBeGreaterThan(24);
+    expect(g.grid.at(Math.floor(x), Math.floor(y))).toBe(Tile.Water);
   });
 
   it("spawn_vehicle runs as a begin action: crewed, hostile, pinned live at any distance", () => {

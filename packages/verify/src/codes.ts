@@ -184,6 +184,7 @@ export const CODES = {
   "playtest.open_mission_lost": { severity: "error", desc: "The bot lost a mission's boss fight twice (open worlds are not auto-balanced), or the game reached its lose state." },
   "playtest.open_ladder": { severity: "error", desc: "The survival ladder run from a fresh start did not craft every tool tier within its cap." },
   "playtest.open_bot_error": { severity: "error", desc: "The open-world bot or the simulation threw during a playtest." },
+  "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
 
   /* checklist and pipeline */

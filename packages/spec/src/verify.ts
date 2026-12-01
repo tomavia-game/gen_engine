@@ -57,6 +57,12 @@ export interface VerifyOptions {
   staticOnly?: boolean;
   /** Skip auto-balance. */
   noBalance?: boolean;
+  /**
+   * Open worlds: when the finale, played on from the end of the mission before, gets stuck on the way (before
+   * it began or on the way to its fight), play it again from its planned start at home. Position is not
+   * progression: a person can always travel back. Used by the pipeline's last repair rung only.
+   */
+  finaleFromHome?: boolean;
 }
 
 /** Static checks plus code-first fixes. Returns the possibly-fixed spec. */

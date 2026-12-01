@@ -21,6 +21,7 @@
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
+import { breakToolCycles } from "../compile/open/closure";
 import { blocking } from "./fixes";
 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
@@ -97,7 +98,7 @@ export interface OpenStep {
   spec: GameSpec;
   changes: string[];
   /** The step's kind, for the ladder's record. */
-  kind: "soften" | "simplify" | "boss" | "cut_side" | "cut_story" | "open" | "sure" | "none";
+  kind: "soften" | "simplify" | "boss" | "cut_side" | "cut_story" | "open" | "sure" | "home" | "none";
 }
 
 const finish = (s: GameSpec): GameSpec => {
@@ -401,6 +402,21 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
     const r = /^recipes\[(\d+)\]\.inputs\[(\d+)\]/.exec(i.path);
     if (r) inputs.push([Number(r[1]), Number(r[2])]);
   }
+  // A requirement loop or an unreachable win that survived compile: a tool chain that needs what only it can
+  // mine. Break it as compile does; else hand-mine the blocks the message names, else every natural block.
+  const loops = blocking(report).filter((i) => i.code === "progress.circular" || i.code === "win.unreachable");
+  if (loops.length && s.blocks?.length) {
+    const c = breakToolCycles(s);
+    changes.push(...c);
+    if (!c.length) {
+      const natural = s.blocks.filter((b) => ["tree", "plant", "rock", "ore", "soil"].includes(b.kind) && (b.tier ?? 0) > 0);
+      const named = natural.filter((b) => loops.some((i) => new RegExp(`\\b${b.id}\\b`).test(i.message)));
+      for (const b of named.length ? named : natural) {
+        changes.push(`block ${b.id} is mined by hand (tier ${b.tier} -> 0): ${loops[0]!.code}`);
+        b.tier = 0;
+      }
+    }
+  }
   // Highest index first within each list, so earlier indices stay valid.
   const desc = <T extends number[]>(a: T, b: T) => b.reduce((acc, _, k) => acc || b[k]! - a[k]!, 0);
   for (const [qi, si, fi] of [...new Map(fails.map((x) => [x.join(), x])).values()].sort(desc)) {
@@ -457,4 +473,84 @@ export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
   }
   if (!changes.length) return { spec, changes, kind: "none" };
   return { spec: finish(s), changes, kind: "sure" };
+}
+
+/** Is the finale still unproven because the bot could not get somewhere (to its giver, to its fight)? */
+export function finaleStuckOnWay(spec: GameSpec, report: VerifyReport): boolean {
+  const fin = spec.quests.find((q) => q.mission?.kind === "finale");
+  if (!fin || provenMissions(report.playtests).has(fin.id)) return false;
+  return missionFaults(spec, report).some((f) => f.quest === fin.id && f.route);
+}
+
+/**
+ * The last rung, after the sure path: the finale comes home. When the finale is still unproven on a navigation
+ * fault, it is offered by the first story mission's giver (whom the bot has reached) at that giver's place, the
+ * finale's own region (an arena or dungeon) is entered from the start district instead (ungated), and a finale
+ * target at a place in a far open district moves to a landmark of the start district. With a fault at a door,
+ * the giver's place loses its interior. Districts, missions and the boss stay; nothing is cut. The pipeline
+ * plays the result with `finaleFromHome`, so a finale stuck on the way from where the mission before ended is
+ * played from its planned start at home.
+ */
+export function finaleHome(spec: GameSpec, report: VerifyReport): OpenStep {
+  const s = clone(spec);
+  const changes: string[] = [];
+  const fin = s.quests.find((q) => q.mission?.kind === "finale");
+  if (!fin?.mission) return { spec, changes, kind: "none" };
+  const start = s.regions.find((r) => r.id === s.start);
+  if (!start) return { spec, changes, kind: "none" };
+  const fault = missionFaults(s, report).find((f) => f.quest === fin.id);
+  const msg = blocking(report).filter((i) => i.message.includes(`(${fin.id},`)).map((i) => i.message).join(" ");
+  const name = (r: { id: string; name?: string }) => r.name || r.id;
+
+  // Offered where the chain began: the first story mission's giver, or its place.
+  const first = s.quests.find((q) => q.mission?.kind === "story");
+  const giver = first?.mission?.giver ?? "";
+  if (giver && fin.mission.giver !== giver) {
+    fin.mission.giver = giver;
+    fin.mission.at = "";
+    changes.push(`the finale is offered by ${s.npcs.find((n) => n.id === giver)?.name ?? giver}, who offered the first mission`);
+  } else if (!giver && first?.mission?.at && fin.mission.at !== first.mission.at) {
+    fin.mission.at = first.mission.at;
+    fin.mission.giver = "";
+    changes.push(`the finale starts at ${first.mission.at}, where the first mission did`);
+  }
+  // A fault at a door: the giver waits outside.
+  if (/\bint_|door|way out|Leave /.test(msg)) {
+    const npc = s.npcs.find((n) => n.id === fin.mission!.giver);
+    const lm = npc ? s.regions.find((r) => r.id === npc.region)?.landmarks.find((l) => l.id === npc.at) : undefined;
+    if (lm?.interior) {
+      lm.interior = false;
+      changes.push(`${npc!.name} waits outside ${lm.name || lm.id} (no interior)`);
+    }
+  }
+
+  // The finale's fight: its region entered from the start district.
+  const defeat = [...fin.stages].reverse().find((st) => st.objective.type === "defeat");
+  const fightRegion = (defeat && s.regions.find((r) => r.boss === defeat.objective.ref)) || s.regions.find((r) => fin.stages.some((st) => r.landmarks.some((l) => l.id === st.objective.ref || l.id === st.objective.to)) && r.layout !== "top_open");
+  if (fightRegion && fightRegion.id !== start.id && fightRegion.layout !== "top_open") {
+    for (const r of s.regions) {
+      if (r.id === fightRegion.id) continue;
+      r.connections = r.connections.filter((c) => c.to !== fightRegion.id);
+    }
+    fightRegion.connections = [{ to: start.id }];
+    start.connections = [...start.connections.filter((c) => c.to !== fightRegion.id), { to: fightRegion.id }];
+    changes.push(`the final fight's entrance is now in ${name(start)}`);
+  }
+  // Targets at places in far open districts: a landmark of the start district instead.
+  const home = s.open?.home ?? "";
+  const here = start.landmarks.find((l) => l.id !== home) ?? start.landmarks[0];
+  if (here) {
+    for (const st of fin.stages) {
+      for (const k of ["ref", "to"] as const) {
+        const id = st.objective[k];
+        const r = id ? s.regions.find((x) => x.landmarks.some((l) => l.id === id)) : undefined;
+        if (!r || r.id === start.id || r.layout !== "top_open") continue;
+        st.objective[k] = here.id;
+        changes.push(`the finale's ${st.objective.type} at ${id} moved to ${here.name || here.id} in ${name(start)}`);
+      }
+    }
+  }
+  void fault;
+  if (!changes.length) return { spec, changes, kind: "none" };
+  return { spec: finish(s), changes, kind: "home" };
 }

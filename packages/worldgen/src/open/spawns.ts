@@ -113,9 +113,29 @@ function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
   // The start vehicle beside home.
   const startV = vehicles.find((v) => v.id === spec.open?.startVehicle);
   const home = g.sites.find((s) => s.id === spec.open?.home);
+  // Beside a pier, far enough out that the boat's whole collider (up to 3 tiles) sits on open water.
+  const moor = (v: Vehicle, piers: typeof g.piers, owned = false): boolean => {
+    for (const p of piers) {
+      for (let off = 2; off <= 4; off++) {
+        const sx = p.dy !== 0 ? off : 0, sy = p.dx !== 0 ? off : 0;
+        const mx = (p.rx + p.ex) / 2 + sx + 0.5, my = (p.ry + p.ey) / 2 + sy + 0.5;
+        if (!free(mx, my, "water") || !openWater(mx, my)) continue;
+        const dir = p.dx > 0 ? 0 : p.dx < 0 ? Math.PI : p.dy > 0 ? HALF_PI : -HALF_PI;
+        put(v, mx, my, dir, owned);
+        return true;
+      }
+    }
+    return false;
+  };
   if (startV && home) {
-    const spot = curbNear(g, home.door.x, home.door.y, 14, (x, y) => free(x, y, "road"));
-    if (spot) put(startV, spot.x, spot.y, spot.dir, true);
+    if (startV.kind === "boat") {
+      // A boat waits at the pier nearest home, never on the street outside its door.
+      const piers = [...g.piers].sort((a, b) => dist(a.rx, a.ry, home.door.x, home.door.y) - dist(b.rx, b.ry, home.door.x, home.door.y));
+      moor(startV, piers, true);
+    } else {
+      const spot = curbNear(g, home.door.x, home.door.y, 14, (x, y) => free(x, y, "road"));
+      if (spot) put(startV, spot.x, spot.y, spot.dir, true);
+    }
   }
 
   for (const d of g.districts) {
@@ -142,21 +162,7 @@ function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
     }
     // Boats moored beside the piers of their districts.
     const boats = vehicles.filter((v) => v.kind === "boat" && (!v.regions.length || v.regions.includes(d.id)));
-    for (const v of boats) {
-      let moored = false;
-      for (const p of g.piers.filter((x) => x.d === d.idx)) {
-        // Beside the pier, far enough out that the boat's whole collider (up to 3 tiles) sits on open water.
-        for (let off = 2; off <= 4 && !moored; off++) {
-          const sx = p.dy !== 0 ? off : 0, sy = p.dx !== 0 ? off : 0;
-          const mx = (p.rx + p.ex) / 2 + sx + 0.5, my = (p.ry + p.ey) / 2 + sy + 0.5;
-          if (!free(mx, my, "water") || !openWater(mx, my)) continue;
-          const dir = p.dx > 0 ? 0 : p.dx < 0 ? Math.PI : p.dy > 0 ? HALF_PI : -HALF_PI;
-          put(v, mx, my, dir);
-          moored = true;
-        }
-        if (moored) break;
-      }
-    }
+    for (const v of boats) moor(v, g.piers.filter((x) => x.d === d.idx));
   }
 }
 

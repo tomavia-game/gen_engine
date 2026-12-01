@@ -5,6 +5,7 @@ import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
 import { settleRecipeInputs, settleStages } from "./open/missions";
+import { breakToolCycles } from "./open/closure";
 import { decompile } from "./decompile";
 import { collectRefs, refExists } from "./refs";
 import { arbitrary, schemaSize } from "../schema/builder";
@@ -277,6 +278,29 @@ describe("open-world compile fills what the design says code owns", () => {
     // Nothing to do when every input has a source.
     settleRecipeInputs(s, (m) => fixes.push(m));
     expect(fixes).toHaveLength(3);
+  });
+
+  it("no circular tool requirements: a log only the first axe chops, for the first axe, is chopped by hand", () => {
+    const s = {
+      start: "hollow", player: { items: [] }, npcs: [], quests: [],
+      items: [{ id: "iron_hatchet", name: "Iron Hatchet", kind: "tool", ref: "axe", n: 1 }, { id: "stone_pick", name: "Stone Pick", kind: "tool", ref: "pick", n: 1 }],
+      blocks: [
+        { id: "blackbark_tree", kind: "tree", tool: "axe", tier: 1, abundance: 3, drops: [{ item: "log", n: 1 }], regions: ["hollow"] },
+        { id: "granite", kind: "rock", tool: "pick", tier: 1, abundance: 3, drops: [{ item: "stone", n: 1 }], regions: ["hollow"] },
+        { id: "workbench", kind: "station", tool: "axe", tier: 0, abundance: 0, drops: [], item: "workbench_item", regions: [] },
+      ],
+      recipes: [
+        { id: "r_bench", item: "workbench_item", n: 1, inputs: [{ item: "log", n: 4 }], station: "" },
+        { id: "r_hatchet", item: "iron_hatchet", n: 1, inputs: [{ item: "log", n: 2 }], station: "workbench" },
+        { id: "r_pick", item: "stone_pick", n: 1, inputs: [{ item: "log", n: 1 }], station: "workbench" },
+      ],
+    } as unknown as Parameters<typeof breakToolCycles>[0];
+    const fixes = breakToolCycles(s);
+    expect(s.blocks!.find((b) => b.id === "blackbark_tree")!.tier).toBe(0);
+    // The pick is made from logs: its own rock stays at its tier.
+    expect(s.blocks!.find((b) => b.id === "granite")!.tier).toBe(1);
+    expect(fixes).toHaveLength(1);
+    expect(breakToolCycles(s)).toEqual([]);
   });
 
   it("stages V1 would reject are repaired at the stage: impossible fails dropped, a yield given, dead stages dropped", () => {

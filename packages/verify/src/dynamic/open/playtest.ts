@@ -32,6 +32,8 @@ export const OPEN_CAPS = { story: 240, side: 240, activity: 240, finale: 360, la
 export interface MissionRun extends OpenRunResult {
   /** Continued from the previous mission's end state instead of the plan's injection. */
   chained?: boolean;
+  /** Played again from its planned start at home (finaleFromHome) after this fault on the way from the chain's end. */
+  restarted?: string;
   /** Boss fights the run met (their saved starts, for auto-balance). */
   bossStarts?: BossStart[];
   /** Finished with the auto-balance multipliers (re-played from its boss fight after a lost or unbalanced fight). */
@@ -175,6 +177,8 @@ export interface OpenPlaytestOptions {
    * failure never hides the rest.
    */
   chain?: boolean;
+  /** VerifyOptions.finaleFromHome: a chained finale stuck on the way is played again from its planned start. */
+  finaleFromHome?: boolean;
 }
 
 export interface OpenPlaytestReport {
@@ -188,6 +192,13 @@ export interface OpenPlaytestReport {
   cpuMs: number;
   simSeconds: number;
   wallMs: number;
+}
+
+/** A run stuck getting somewhere (to its giver or on the way to its target), not in the mission itself. */
+function onTheWay(run: MissionRun): boolean {
+  const st = run.stuck;
+  if (!st) return false;
+  return /: take the mission\b/.test(st.objective) || /no headway|no walkable path|cannot reach|no open way|exit toward|unreachable/.test(st.note ?? "");
 }
 
 /** The order runs are made in: story and finale missions by plan order, then the rest. */
@@ -221,7 +232,14 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
         continue;
       }
       const from = main && o.chain !== false && prev && prev.state.mode !== "won" ? prev : undefined;
-      const { run, sim } = playMission(spec, world, seed, m, { ...o.bot, balance: out.balance }, from);
+      let { run, sim } = playMission(spec, world, seed, m, { ...o.bot, balance: out.balance }, from);
+      // The last repair rung: a finale played on from where the mission before ended, stuck on the way (an island
+      // the bot cannot leave, a giver it cannot reach from there), is played from its planned start at home.
+      if (o.finaleFromHome && from && m.kind === "finale" && run.outcome !== "done" && onTheWay(run)) {
+        const again = playMission(spec, world, seed, m, { ...o.bot, balance: out.balance });
+        again.run.restarted = run.stuck?.note ?? run.outcome;
+        ({ run, sim } = again);
+      }
       prev = main && run.outcome === "done" ? sim : undefined;
       if (ladder && main && ladder.unbroken && ladder.reached.length < tiers.length) {
         ladder.cpuMs += run.cpuMs;
@@ -344,5 +362,10 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
     out.push(issue("playtest.open_static_only", "", `Not played for lack of time (checked statically only): ${rep.skipped.join(", ")}.`));
   }
   if (rep.ladder) out.push(...ladderIssues(spec, rep.ladder));
+  for (const r of rep.runs) {
+    if (!r.restarted) continue;
+    const title = spec.quests.find((q) => q.id === r.quest)?.title ?? r.quest;
+    out.push(issue("playtest.open_finale_home", "", `The finale "${title}" (seed ${r.seed}) was played from its start at home: from where the mission before ended the bot got stuck on the way (${r.restarted.slice(0, 160)}).`));
+  }
   return out;
 }
