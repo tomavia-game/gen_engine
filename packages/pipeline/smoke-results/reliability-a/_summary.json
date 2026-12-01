@@ -1,0 +1,603 @@
+{
+ "at": "2026-12-01T12:01:20.721Z",
+ "runs": [
+  {
+   "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+   "ok": true,
+   "seconds": 95.2,
+   "usd": 0.7793,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 34.8,
+    "brief_extras": 5.5,
+    "encounters": 6.8,
+    "skeleton_fighters": 7.7,
+    "skeleton_people": 10.6,
+    "skeleton_regions": 11.6,
+    "skeleton_logic": 17.6,
+    "skeleton": 17.6,
+    "asset_match": 3.7,
+    "tables": 4.4,
+    "rules": 5.1,
+    "narrative": 10.8,
+    "comprehension": 1.3,
+    "verify_static": 0.1,
+    "repair_narrative": 15.7,
+    "verify_full": 11
+   },
+   "headline": {
+    "title": "The Last Letters",
+    "view": "top",
+    "regions": 4,
+    "enemies": 5,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 3,
+    "dialogueNodes": 14,
+    "rules": 5,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Grell in the Lantern Tower to finish the last route.",
+      "firstStep": "Talk to Hazel at the Mossbridge Post.",
+      "where": "Mossbridge Post",
+      "confusing": "The title screen says to deliver letters to ghosts, but the stated goal is defeating Grell in the Lantern Tower, and the screens never explain how Grell relates to the deliveries or where the Lantern Tower is."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "ok": true,
+   "seconds": 154.7,
+   "usd": 0.8239,
+   "axes": {
+    "genre": "metroidvania_lite",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "metroidvania_lite",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 42.7,
+    "brief_extras": 5.7,
+    "encounters": 7.4,
+    "skeleton_fighters": 10,
+    "skeleton_people": 10.5,
+    "skeleton_regions": 12.6,
+    "skeleton_logic": 13.7,
+    "skeleton": 13.7,
+    "asset_match": 3.6,
+    "tables": 4.7,
+    "rules": 5,
+    "narrative": 7.6,
+    "comprehension": 2.7,
+    "text_repair": 1.5,
+    "verify_static": 0,
+    "repair_narrative": 22.6,
+    "verify_full": 58.9
+   },
+   "headline": {
+    "title": "The Drowned Mainspring",
+    "view": "side",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 1,
+    "dialogueNodes": 14,
+    "rules": 5,
+    "checklist": "7/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Drowned Regulator in Mainspring Hall",
+      "firstStep": "Talk to Old Moll in Brasshush Square",
+      "where": "Moll's Clock Shop",
+      "confusing": "Old Moll says to start in the Drowned Foundry, but the opening says to start in Brasshush Square, and she tells you to defeat the Piston Brute before the quest log's step 1 says to talk to her."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+   "ok": true,
+   "seconds": 139.9,
+   "usd": 0.5702,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "close",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 30.3,
+    "brief_extras": 4.6,
+    "encounters": 6.2,
+    "skeleton_fighters": 9.2,
+    "skeleton_regions": 9.9,
+    "skeleton_people": 10,
+    "skeleton_logic": 13.5,
+    "skeleton": 13.5,
+    "asset_match": 4.1,
+    "rules": 5.1,
+    "tables": 8.1,
+    "narrative": 11.4,
+    "comprehension": 2.5,
+    "verify_static": 0.3,
+    "repair_skeleton": 39.9,
+    "verify_full": 9.9
+   },
+   "headline": {
+    "title": "Ember Climb",
+    "view": "side",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 2,
+    "dialogueNodes": 13,
+    "rules": 6,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Vorn at Beacon Summit, then use the Great Beacon to bring back spring.",
+      "firstStep": "Talk to Old Kindle at Kindle's Hearth",
+      "where": "Kindle's Hearth",
+      "confusing": "Old Kindle says to light the First Torch near Kindle's Hearth with a Flame Swipe, but the screens never explain how to get or use a Flame Swipe, and the quest log places the First Torch in Pinewood Foothills."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a paper boat saves the books of a library that is slowly flooding",
+   "ok": false,
+   "seconds": 208.6,
+   "usd": 0.4857,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "none",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "none",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Burst Drain in Rooftop Dome to stop the flood.",
+      "firstStep": "Talk to Miss Margery at Margery's Desk.",
+      "where": "Reading Room",
+      "confusing": "Miss Margery asks you to find 8 Lost Books for a reward, but the screens never say whether they are needed to defeat the Burst Drain."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+   "ok": false,
+   "seconds": 128.3,
+   "usd": 0.0005,
+   "axes": {
+    "genre": "top_down_adventure",
+    "view": "top",
+    "combat": "close",
+    "choice": {
+     "view": "top",
+     "genre": "top_down_adventure",
+     "combat": "close",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "error": "PipelineError: The game designer ran out of time. Please try again."
+  },
+  {
+   "prompt": "a boss rush against the four seasons",
+   "ok": true,
+   "seconds": 111.9,
+   "usd": 0.4716,
+   "axes": {
+    "genre": "boss_rush",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "boss_rush",
+     "combat": "close",
+     "structure": "bosses",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35.8,
+    "brief_extras": 5.7,
+    "skeleton_people": 8.3,
+    "skeleton_fighters": 8.9,
+    "skeleton_regions": 10.7,
+    "skeleton_logic": 12.5,
+    "skeleton": 12.5,
+    "encounters": 14.6,
+    "tables": 3.8,
+    "asset_match": 3.9,
+    "rules": 5.6,
+    "narrative": 11.1,
+    "comprehension": 1.6,
+    "text_repair": 1.9,
+    "verify_static": 0,
+    "verify_full": 21.5,
+    "repair_skeleton": 26.2,
+    "repair_encounters": 23.2
+   },
+   "headline": {
+    "title": "Four Crowns",
+    "view": "side",
+    "regions": 5,
+    "enemies": 4,
+    "bosses": 4,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 12,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Frost Regent at Winter Peak and win back the Four Crowns.",
+      "firstStep": "Talk to Keeper Tess in Calendar Hall (at Tess's Sundial).",
+      "where": "Calendar Hall",
+      "confusing": "The quest log's step 2 says to defeat Bloomwarden in Spring Meadow, while Keeper Tess says to use the Spring door, and the Season Lords are not explained as to how to reach Winter Peak."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+   "ok": true,
+   "seconds": 140.1,
+   "usd": 0.8477,
+   "axes": {
+    "genre": "dungeon_crawler",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "dungeon_crawler",
+     "combat": "mixed",
+     "structure": "town_and_dungeons",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 40.9,
+    "brief_extras": 5,
+    "encounters": 9,
+    "skeleton_fighters": 10.2,
+    "skeleton_people": 12.1,
+    "skeleton_logic": 13.7,
+    "skeleton_regions": 14.8,
+    "skeleton": 14.8,
+    "asset_match": 4.6,
+    "rules": 4.9,
+    "narrative": 16.8,
+    "tables": 16.8,
+    "comprehension": 2.5,
+    "verify_static": 0.1,
+    "repair_skeleton": 39.7,
+    "verify_full": 32.1
+   },
+   "headline": {
+    "title": "Hoard Audit",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 2,
+    "npcs": 4,
+    "quests": 1,
+    "dialogueNodes": 15,
+    "rules": 6,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Skink in the Skim Vault to get the stolen gold back and balance the books.",
+      "firstStep": "Talk to Auditor Mott in Coinwick.",
+      "where": "Guild Office",
+      "confusing": "Auditor Mott tells you to find the Copper Key, which is quest step 2, while step 1 is to talk to him, and the screens never say how to get from Coinwick to the Copper Halls."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a twin-stick shooter where a tiny robot defends a greenhouse from bugs",
+   "ok": true,
+   "seconds": 64.8,
+   "usd": 0.2896,
+   "axes": {
+    "genre": "twin_stick_shooter",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "twin_stick_shooter",
+     "combat": "ranged",
+     "structure": "arena",
+     "progression": "level_ups",
+     "narrative": "light",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 27,
+    "brief_extras": 5.6,
+    "encounters": 5.7,
+    "skeleton_regions": 6.4,
+    "skeleton_fighters": 9,
+    "skeleton_logic": 11.4,
+    "skeleton_people": 11.9,
+    "skeleton": 11.9,
+    "asset_match": 4.1,
+    "rules": 5.5,
+    "narrative": 6.9,
+    "tables": 7.2,
+    "comprehension": 2.9,
+    "verify_static": 0,
+    "verify_full": 12.5
+   },
+   "headline": {
+    "title": "Sprout Guard",
+    "view": "top",
+    "regions": 2,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 8,
+    "rules": 0,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Queen Weevil in the Glass Dome to save the greenhouse",
+      "firstStep": "Talk to Grandma Fern in Seedling Rows",
+      "where": "Potting Bench",
+      "confusing": "The screens never say how to get from Seedling Rows to the Glass Dome, or how to reach Queen Weevil."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+   "ok": true,
+   "seconds": 149.4,
+   "usd": 0.3525,
+   "axes": {
+    "genre": "precision_platformer",
+    "view": "side",
+    "combat": "none",
+    "choice": {
+     "view": "side",
+     "genre": "precision_platformer",
+     "combat": "none",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "tough"
+    }
+   },
+   "timings": {
+    "brief": 32.8,
+    "brief_extras": 5.8,
+    "skeleton_fighters": 5.8,
+    "encounters": 5.9,
+    "skeleton_people": 8.7,
+    "skeleton_regions": 10.2,
+    "skeleton_logic": 12.7,
+    "skeleton": 12.7,
+    "asset_match": 2.8,
+    "tables": 3.6,
+    "rules": 4.2,
+    "narrative": 7.7,
+    "comprehension": 2.9,
+    "verify_static": 0,
+    "verify_full": 78.8,
+    "repair_skeleton": 14.4
+   },
+   "headline": {
+    "title": "Folio Takes Flight",
+    "view": "side",
+    "regions": 2,
+    "enemies": 4,
+    "bosses": 1,
+    "npcs": 1,
+    "quests": 1,
+    "dialogueNodes": 3,
+    "rules": 0,
+    "checklist": "6/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Blaze in Bell Roof, then reach the Open Sky in Bell Roof",
+      "firstStep": "Find the Glide Fold in the chest in the Reading Room",
+      "where": "Reading Room",
+      "confusing": "The quest log's step 2 sends you to the Great Globe in Map Hall, but the title goal only names Bell Roof and The Blaze, and it is unclear how Map Hall fits in."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a cosy story adventure about a mole who runs a tiny post office under the hill",
+   "ok": true,
+   "seconds": 135.2,
+   "usd": 0.353,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "none",
+     "structure": "town_and_dungeons",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
+   "timings": {
+    "brief": 40.7,
+    "encounters": 3.3,
+    "brief_extras": 5.9,
+    "skeleton_fighters": 6.3,
+    "skeleton_people": 66.9,
+    "skeleton_regions": 66.9,
+    "skeleton_logic": 67,
+    "skeleton": 67,
+    "tables": 4.6,
+    "rules": 5.8,
+    "asset_match": 9.1,
+    "narrative": 13.3,
+    "comprehension": 1.9,
+    "verify_static": 0,
+    "verify_full": 7
+   },
+   "headline": {
+    "title": "Burrow Post",
+    "view": "top",
+    "regions": 5,
+    "enemies": 5,
+    "bosses": 0,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 15,
+    "rules": 5,
+    "checklist": "7/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Deliver the Unsigned Letter to Old Hollis at Hollis's Door in the Long Burrow.",
+      "firstStep": "Take the Letter for Gran Burdock from the Hillroot Post Office in Hillroot Village.",
+      "where": "Hillroot Post Office",
+      "confusing": "The Unsigned Letter must reach Old Hollis, but the quest log step 2 sends you to Gran Burdock in Rootway Tunnels first, and it is unclear how the Letter for Gran Burdock relates to the Unsigned Letter."
+     }
+    }
+   ]
+  }
+ ]
+}
