@@ -36,7 +36,8 @@ function parseRequest(text: string): Job[] {
   let env: Record<string, string> = {};
   for (const raw of text.split("\n")) {
     const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
+    // "@probe [model]" is handled by the workflow's schema-probe step.
+    if (!line || line.startsWith("#") || line.startsWith("@probe")) continue;
     if (line.startsWith("@env ")) {
       const [k, ...v] = line.slice(5).split("=");
       env = { ...env, [k!.trim()]: v.join("=").trim() };

@@ -48,6 +48,17 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Probe strict schemas
+        working-directory: packages/pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        # A line "@probe [model]" in the request file checks which authoring schemas strict decoding accepts.
+        run: |
+          mkdir -p smoke-results
+          grep '^@probe' smoke-request | while read -r _ model; do
+            npx tsx scripts/schema-probe.ts smoke-results "${model:-claude-sonnet-5-5}"
+          done
+
       - name: Run smoke prompts
         working-directory: packages/pipeline
         env:
