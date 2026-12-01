@@ -100,6 +100,9 @@ function RotateHint(): ReactElement | null {
 
 export function Hud(props: HudProps): ReactElement {
   const { store, spec, assets, input, paused, onPauseToggle, onRestart, onVolume } = props;
+  const soundRef = useRef(props.onSound);
+  soundRef.current = props.onSound;
+  const sound = useCallback((name: string) => soundRef.current?.(name), []);
   useInsertionEffect(() => injectStyles(), []);
 
   const notices = useMemo(() => new Notices(() => performance.now()), []);
@@ -140,7 +143,7 @@ export function Hud(props: HudProps): ReactElement {
   const send = useCallback((cmd: UiCommand) => input.pushUi(cmd), [input]);
   const ctx: HudCtx = {
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,
-    sound: () => {},
+    sound,
   };
 
   const active = !paused;

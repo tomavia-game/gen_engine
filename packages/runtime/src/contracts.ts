@@ -89,6 +89,8 @@ export interface HudProps {
   onRestart(): void;
   /** Volume settings changed in the pause menu. */
   onVolume(music: number, sfx: number): void;
+  /** UI sounds for the shell to play: "ui_move", "ui_select", "ui_back", and "blip" for dialogue text ticks. */
+  onSound?(name: string): void;
 }
 
 export interface GamePlayerProps {

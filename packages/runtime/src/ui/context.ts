@@ -20,7 +20,7 @@ export interface HudCtx {
   paused: boolean;
   send(cmd: UiCommand): void;
   /** UI sound hook for the shell's audio (optional, no-op by default). */
-  sound(name: "ui_move" | "ui_select" | "ui_back"): void;
+  sound(name: "ui_move" | "ui_select" | "ui_back" | "blip"): void;
 }
 
 export const HudContext = createContext<HudCtx | null>(null);

@@ -31,7 +31,9 @@ export function revealSchedule(text: string, cps = CPS): number[] {
   return out;
 }
 
-export function useTypewriter(text: string, key: string): { shown: number; done: boolean; complete(): void } {
+export function useTypewriter(text: string, key: string, onTick?: () => void): { shown: number; done: boolean; complete(): void } {
+  const tickRef = useRef(onTick);
+  tickRef.current = onTick;
   const [shown, setShown] = useState(() => (prefersReducedMotion() ? text.length : 0));
   const raf = useRef(0);
   useEffect(() => {
@@ -42,10 +44,16 @@ export function useTypewriter(text: string, key: string): { shown: number; done:
     setShown(0);
     const sched = revealSchedule(text);
     const t0 = performance.now();
+    let ticked = 0;
     const step = () => {
       const el = (performance.now() - t0) / 1000;
       let n = 0;
       while (n < sched.length && sched[n]! <= el) n++;
+      // One voice blip every third character keeps speech lively without becoming a buzz.
+      if (n >= ticked + 3) {
+        ticked = n;
+        tickRef.current?.();
+      }
       setShown(n);
       if (n < text.length) raf.current = requestAnimationFrame(step);
     };
@@ -85,7 +93,7 @@ function Portrait({ who, name }: { who: string; name: string }): ReactElement {
 function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolean; onPause(): void }): ReactElement {
   const { send, sound, spec } = useHud();
   const nodeKey = `${d.id}|${d.who}|${d.text}`;
-  const tw = useTypewriter(d.text, nodeKey);
+  const tw = useTypewriter(d.text, nodeKey, () => sound("blip"));
   const [sentFor, setSentFor] = useState<string | null>(null);
   const choicesRef = useRef<HTMLDivElement>(null);
   const hasChoices = d.choices.length > 0;
