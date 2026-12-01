@@ -1,0 +1,50 @@
+name: ops-request
+
+# Maintenance on the live data, requested by changing infra/ops-request.json on v1.
+# There is no admin API yet; this is how a game is removed from the live table and bucket.
+#
+#   { "note": "why", "deleteGames": ["<game id>", ...] }
+#
+# Each deleted game loses its table record (so it leaves the gallery and its link stops
+# working) and every object under games/<id>/ in the bucket.
+on:
+  push:
+    branches: [v1, main]
+    paths: ["infra/ops-request.json"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-request
+  cancel-in-progress: false
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the requested maintenance
+        run: |
+          set -euo pipefail
+          export AWS_REGION="$(jq -r .region infra/outputs.json)" AWS_DEFAULT_REGION="$(jq -r .region infra/outputs.json)"
+          TABLE="$(jq -r .table infra/outputs.json)"
+          BUCKET="$(jq -r .bucket infra/outputs.json)"
+          echo "::notice title=Request::$(jq -r '.note // "no note"' infra/ops-request.json | head -c 200)"
+          mapfile -t GAMES < <(jq -r '.deleteGames // [] | .[]' infra/ops-request.json)
+          for id in "${GAMES[@]}"; do
+            if ! [[ "$id" =~ ^[a-z0-9]{8,32}$ ]]; then
+              echo "::error title=Bad game id::$id"; exit 1
+            fi
+            title="$(aws dynamodb get-item --table-name "$TABLE" --key "{\"pk\":{\"S\":\"game#$id\"},\"sk\":{\"S\":\"game\"}}" --query 'Item.doc.S' --output text 2>/dev/null | jq -r '.title // "unknown"' 2>/dev/null || echo "not found")"
+            aws dynamodb delete-item --table-name "$TABLE" --key "{\"pk\":{\"S\":\"game#$id\"},\"sk\":{\"S\":\"game\"}}"
+            removed="$(aws s3 rm "s3://$BUCKET/games/$id/" --recursive | wc -l)"
+            echo "::notice title=Deleted game::$id ($title): table record removed, $removed objects removed"
+          done
+          left="$(aws dynamodb query --table-name "$TABLE" --index-name gsi1 --key-condition-expression 'gsi1pk = :p' --expression-attribute-values '{":p":{"S":"published"}}' --select COUNT --query Count --output text)"
+          echo "::notice title=Gallery::$left published games remain"

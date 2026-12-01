@@ -1,0 +1,4 @@
+{
+  "note": "2026-12-01 remove the fixture game published by the first smoke deploy",
+  "deleteGames": ["8tbip5hc2yvqnfwm"]
+}
