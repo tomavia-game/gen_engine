@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALPHA_GLASS, ALPHA_WALL, glassMask, writeGlassAlpha } from "./glass";
+import { ALPHA_GLASS, ALPHA_PLAIN, ALPHA_WALL, glassFacade, glassMask, writeGlassAlpha } from "./glass";
 
 /** A square RGBA facade: `wall` everywhere, `win` inside the windows, pale frames around them, some noise. */
 function facade(size: number, wall: number[], win: number[] | null): Uint8ClampedArray {
@@ -40,6 +40,22 @@ describe("facade glass masks", () => {
     const px = facade(s, [122, 128, 114], null);
     expect(glassMask(px, s)).toBeNull();
     writeGlassAlpha(px, s, null);
-    for (let k = 3; k < px.length; k += 4) expect(px[k]).toBe(ALPHA_WALL);
+    for (let k = 3; k < px.length; k += 4) expect(px[k]).toBe(ALPHA_PLAIN);
+  });
+
+  it("tells punched windows from a glass curtain wall", () => {
+    const s = 128;
+    expect(glassFacade(facade(s, [178, 82, 60], [95, 125, 150]), s)?.curtain).toBe(false);
+    // Cool dark glass is most of the wall; warm pale concrete slabs run between the floors.
+    const px = new Uint8ClampedArray(s * s * 4);
+    for (let y = 0; y < s; y++)
+      for (let x = 0; x < s; x++) {
+        const c = (y / s) % 0.5 < 0.18 ? [200, 190, 175] : [60, 90, 120];
+        px.set([...c, 255], (y * s + x) * 4);
+      }
+    const g = glassFacade(px, s);
+    expect(g?.curtain).toBe(true);
+    writeGlassAlpha(px, s, g!.mask, true);
+    expect(px[(Math.floor(0.3 * s) * s + 10) * 4 + 3]).toBe(225);
   });
 });

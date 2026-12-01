@@ -130,6 +130,9 @@ function scripted(g: Game, tick: number): InputFrame {
   return NO_INPUT;
 }
 
+/** A place named twice in one line ("at Vance Garage in Vance Garage in Lamp Row"). */
+const TWICE = /\b(?:in|at|on) (?:the )?([A-Z][\w'’ ]{2,}?) (?:in|at|on) (?:the )?\1(?![\w'’])/;
+
 describe("open-world reference games end to end", () => {
   let warn: ReturnType<typeof vi.spyOn>;
   beforeEach(() => { warn = vi.spyOn(console, "warn").mockImplementation(() => {}); });
@@ -157,9 +160,16 @@ describe("open-world reference games end to end", () => {
         for (const r of missionTable(s, seed, world)) {
           expect(r.instruction, r.stage).toMatch(/^[A-Z].*[.!]$/);
           expect(r.instruction, r.stage).not.toMatch(ID);
+          expect(r.instruction, r.stage).not.toMatch(TWICE);
           expect(r.fails, r.stage).not.toMatch(ID);
           if (!NO_TARGET_OK.has(r.type)) expect(r.target, `${r.stage} (${r.type}): ${r.instruction}`).not.toBe("");
         }
+        // The opening guide line on the generated world: one place, named once.
+        const g = new Game({ spec: s, world, seed, autostart: true });
+        g.step({ ...NO_INPUT, ui: { type: "start" } });
+        for (let t = 0; t < 5; t++) g.step(NO_INPUT);
+        expect(g.state.guide?.instruction ?? "").toMatch(/^[A-Z].*[.!]$/);
+        expect(g.state.guide?.instruction ?? "").not.toMatch(TWICE);
         expect(warn).not.toHaveBeenCalled();
       });
     }

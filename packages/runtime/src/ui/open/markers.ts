@@ -42,6 +42,7 @@ const P = {
   skull: "M12 3a7 7 0 0 0-7 7c0 2.6 1.3 4.2 3 5v3h8v-3c1.7-.8 3-2.4 3-5a7 7 0 0 0-7-7zM9.5 10.5h.01M14.5 10.5h.01M10.5 18v3M13.5 18v3",
   monument: "M12 3l3 5H9zM10 8h4v11h-4zM7 21h10",
   dot: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
+  lock: "M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9.5h-13zM12 14.5v3",
 } as const;
 
 const NEUTRAL = "#64748b";
@@ -73,6 +74,7 @@ export const MARKER_STYLES: Record<string, MarkerStyle> = {
   dock: { color: NEUTRAL, path: P.anchor, name: "Dock", group: "place", z: 3 },
   workshop: { color: "#a16207", path: P.hammer, name: "Workshop (crafting)", group: "place", z: 3 },
   lair: { color: "#7f1d1d", path: P.skull, name: "Boss lair", group: "danger", z: 6 },
+  locked: { color: "#b45309", path: P.lock, name: "Locked crossing (opens later)", group: "place", z: 5 },
   landmark: { color: NEUTRAL, path: P.monument, name: "Landmark", group: "place", z: 2 },
   custom: { color: NEUTRAL, path: P.dot, name: "Point of interest", group: "place", z: 2 },
 };

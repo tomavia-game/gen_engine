@@ -21,11 +21,12 @@ Everything is in `us-east-2`. The AWS account is under an organization policy th
 |---|---|---|
 | `ci.yml` | every push and pull request | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, then bundles the Lambdas without `sharp` |
 | `deploy-aws.yml` | push to `main` touching `packages/`, `infra/` (except `outputs.json` and `README.md`), `library/` or the workflow; manual dispatch; called by `deploy-request.yml` | builds the Lambda bundles on Linux x64, runs `infra/deploy.sh`, prints the outputs as annotations, commits `infra/outputs.json` back with `[skip ci]` |
-| `deploy-request.yml` | push to `v1` that changes `infra/deploy-request` | calls `deploy-aws.yml` for the current `v1` commit |
-| `pipeline-smoke.yml` | push to `v1-pipeline` that changes `packages/pipeline/smoke-request`; manual dispatch | runs the real pipeline with Claude for each prompt and commits results (see [PIPELINE.md](PIPELINE.md)) |
+| `deploy-request.yml` | push to `v1` that changes `infra/deploy-request` | calls `deploy-aws.yml` for the current `v1` commit (history: `v1` is no longer deployed; on `main` a change to `infra/deploy-request` starts `deploy-aws.yml` directly, because the file is under `infra/`) |
+| `pipeline-smoke.yml` | push to one of the branches listed in the workflow (`openworld`, `reliability`, `fixing_text-pipeline`, `v1-pipeline`) that changes `packages/pipeline/smoke-request`; manual dispatch | runs the real pipeline with Claude for each prompt and commits results back to the branch (see [PIPELINE.md](PIPELINE.md)). To run it from a new topic branch, add the branch to the workflow's list on that branch |
+| `ops-request.yml` | push to `v1` or `main` that changes `infra/ops-request.json` | deletes the games listed in that file from the table and the bucket |
 | `verify-secrets.yml` | push to `v1` or `main` that changes the workflow; manual dispatch | checks the four secrets exist and work, and which regions allow the stack's services, without printing them |
 
-`main` on GitHub still holds only the initial stub; every deploy so far has gone through `deploy-request` on `v1`. Merging `v1` into `main` will trigger `deploy-aws.yml` on its own.
+`main` is the deployed branch. `v1` is the branch the first version was built on and is kept as history.
 
 ## Secrets and variables
 
@@ -46,16 +47,17 @@ Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (us
 | CORS origin for the function URL | `AllowedOrigin` | `*` | the function URL's CORS configuration (the handler's own CORS is left off on AWS to avoid duplicate headers) |
 | Trust `X-Forwarded-For` for the client IP | `TrustForwardedFor` | `true` | API (needed behind the Vercel proxy; spoofable by direct callers) |
 | Pipeline | `PipelineMode` | `real` | `real`, `fake` (fixture games, no model spend) or `auto` |
+| Open worlds | `OpenWorlds` | `1` | pipeline; `0` makes open-world requests regional games |
 | Model ids | `ModelSmall`, `ModelMid`, `ModelTop`, `ModelImage`, `ModelImageFast` | Haiku 5.5, Sonnet 5.5, Opus 5.5, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` | pipeline |
 
-**How to change them.** `infra/deploy.sh` maps environment variables to parameters (`DAILY_SPEND_CAP_USD` to `DailySpendCapUsd` and so on; the full list is at the top of the script) and leaves any unset parameter at its current stack value. In CI, four can be set as repository *variables* (not secrets) and take effect on the next deploy: `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE`. Changing any other parameter from CI (an access code, model ids, the image caps) needs a matching `env:` line added to the "Deploy stack and sync library" step of `deploy-aws.yml`, or a manual `infra/deploy.sh` run with AWS credentials.
+**How to change them.** `infra/deploy.sh` maps environment variables to parameters (`DAILY_SPEND_CAP_USD` to `DailySpendCapUsd` and so on; the full list is at the top of the script) and leaves any unset parameter at its current stack value. In CI, five can be set as repository *variables* (not secrets) and take effect on the next deploy: `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE`, `OPEN_WORLDS`. Changing any other parameter from CI (an access code, model ids, the image caps) needs a matching `env:` line added to the "Deploy stack and sync library" step of `deploy-aws.yml`, or a manual `infra/deploy.sh` run with AWS credentials.
 
 ## Deploying
 
-**AWS from `v1`.** Append a dated line to `infra/deploy-request` saying why, commit, and push to `v1`. Then watch the run:
+**AWS from `main`.** A push to `main` that touches `packages/`, `infra/` or `library/` deploys by itself. To redeploy the current commit without such a change, append a dated line to `infra/deploy-request` saying why, commit, and push to `main`. Then watch the run:
 
 ```bash
-gh api "repos/{owner}/{repo}/actions/runs?branch=v1&per_page=5" \
+gh api "repos/{owner}/{repo}/actions/runs?branch=main&per_page=5" \
   --jq '.workflow_runs[] | [.name, .head_sha[0:7], .status, .conclusion, .id] | @tsv'
 gh api repos/{owner}/{repo}/actions/runs/<run id>/jobs --jq '.jobs[] | .name, .id, (.steps[] | "  \(.number) \(.name) \(.conclusion)")'
 gh api repos/{owner}/{repo}/check-runs/<job id>/annotations --jq '.[] | .message'
@@ -92,7 +94,7 @@ Both functions log to CloudWatch (`/gen-engine/gen-engine/api` and `/gen-engine/
 
 ## Rolling back
 
-- **Backend.** Deploys are a full CloudFormation update from a commit, so rolling back means deploying an older commit: revert the offending commit on `v1` and request a deploy, or start `deploy-aws.yml` by hand on a branch that points at the older commit (`gh workflow run deploy-aws.yml --ref <branch>`). CloudFormation itself rolls back a deploy that fails partway.
+- **Backend.** Deploys are a full CloudFormation update from a commit, so rolling back means deploying an older commit: revert the offending commit on `main` (the push deploys it), or start `deploy-aws.yml` by hand on a branch that points at the older commit (`gh workflow run deploy-aws.yml --ref <branch>`). CloudFormation itself rolls back a deploy that fails partway.
 - **Web app.** Use instant rollback to a previous production deployment in the Vercel dashboard, or check out the older commit and run `scripts/deploy-vercel.sh`.
 - **Data.** Rollbacks never touch data. Published bundles and per-game images are immutable and stay valid across versions, because `@gen/spec` changes are additive only. The bucket and table have `DeletionPolicy: Retain`.
 
@@ -100,13 +102,16 @@ Both functions log to CloudWatch (`/gen-engine/gen-engine/api` and `/gen-engine/
 
 Creators of ideas with mature themes can confirm they are 18 or older (docs/OPENWORLD.md, "Mature content"). What is stored: on the job, `mature.themes`, `mature.confirmed` and `mature.confirmedAt` (a timestamp); on the game record, `mature` and `themes`. Nothing else about the creator is collected. Mature games are listed in the public gallery with a Mature tag, and their play page shows a content notice before play. Intake refusals now cover only sexual content, minors, real people, real-world harm instructions, hate or harassment and self-harm; a prompt about crime, guns or drugs that used to be declined now makes a game (toned down unless the creator confirms). To find mature games in the table, look for `"mature":true` in the stored game documents.
 
+## Open worlds
+
+Open-world games are made by default when a prompt or the onboarding answer asks for one. They cost more than regional games (about $0.50 to $1.20 with Claude against $0.35 to $1.00) and their verification plays every story mission, so the daily spend cap covers fewer of them. To switch them off without a code change, set the repository variable `OPEN_WORLDS` to `0` (Settings, Variables) and redeploy (a dated line in `infra/deploy-request`): the stack parameter `OpenWorlds` sets `PIPELINE_OPEN_WORLD=0` on both functions, an open-world request is then made as a regional top-view adventure and the job notes say so. Set it back to `1` and redeploy to switch them on again. Open-world saves live in the player's browser only (`localStorage`, one slot per game and version); nothing about a player's progress reaches the server.
+
 ## Known operational gaps
 
 - **The site is public.** Anyone with the URL can create games, limited only by the per-IP limit and the daily spend cap; `CreateAccessCode` is off. The API function URL is also public and allows any origin, and direct callers can spoof `X-Forwarded-For` to get around the per-IP limit (the daily cap still bounds spend).
-- **Test content in the live table.** The gallery currently lists one game, "Emberwake", which is the side-view fixture published during the first smoke deploy with the fixture pipeline. There is no API or tool to unpublish or delete a game; remove it from DynamoDB by hand (`game#<id>`) or clear its `gsi1` attributes.
+- **No unpublish button.** To remove a game, list its id in `infra/ops-request.json` and push to `main` (`ops-request.yml` deletes it from the table and the bucket). The test games from the first deploys were removed this way.
 - **No alarms or dashboards.** Nothing alerts on errors, failed jobs or spend approaching the cap. The daily spend counter is the only cost guard, and it counts the pipeline's metered estimate, not the provider's bill.
 - **Keys as Lambda environment variables** rather than in Secrets Manager.
 - **Intake runs inside the 30-second API request.** Its model call is capped at 30 seconds by its own deadline, which leaves little margin under the Lambda timeout and Vercel's proxy.
-- **CI on `v1` is red** at the time of writing (see [STATUS.md](STATUS.md)), so a failing check is not by itself a reason to suspect a new change. Check which test failed.
 - **The library sync uploads** `library/_jobs/` and `library/ledger.jsonl` to the public CDN along with the art. They contain no secrets, only generation records and costs.
 - **Stale comment.** `deploy-aws.yml` says branches other than `main` use `auto` "while @gen/pipeline is not merged yet"; the pipeline is merged, and `auto` now selects the real pipeline.

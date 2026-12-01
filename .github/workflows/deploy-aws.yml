@@ -77,6 +77,8 @@ jobs:
           ALLOWED_ORIGIN: ${{ vars.ALLOWED_ORIGIN }}
           DAILY_SPEND_CAP_USD: ${{ vars.DAILY_SPEND_CAP_USD }}
           MAX_JOBS_PER_IP_PER_DAY: ${{ vars.MAX_JOBS_PER_IP_PER_DAY }}
+          # "0" switches open-world games off (the kill switch in docs/OPERATIONS.md); empty keeps the stack value.
+          OPEN_WORLDS: ${{ vars.OPEN_WORLDS }}
           # main must run the real pipeline. Other branches use "auto", which falls back to the
           # fixture pipeline while @gen/pipeline is not merged yet (infrastructure smoke tests).
           PIPELINE_MODE: ${{ vars.PIPELINE_MODE || (github.ref_name == 'main' && 'real' || 'auto') }}

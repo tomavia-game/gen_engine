@@ -43,6 +43,9 @@ const FAKE_THEMES: [MatureTheme, RegExp][] = [
   ["language", /\bswearing\b/i],
 ];
 
+/** Prompts that get the city reference game from the "open" answer. */
+const FAKE_CITY = /\b(city|cars?|driv\w*|crime|gangs?|police|cops?|heist|streets?)\b/i;
+
 export const fakeRunIntake: RunIntake = async (prompt) => {
   if (/\brefuse\b/i.test(prompt)) {
     return { ok: false, refusal: "That idea is not something we can make. Try a different one.", summary: "", questions: [], state: null, cost: cost(0.0005) };
@@ -59,6 +62,7 @@ export const fakeRunIntake: RunIntake = async (prompt) => {
         options: [
           { id: "side", label: "Side-on platformer" },
           { id: "top", label: "Top-down adventure" },
+          { id: "open", label: "A big open world", hint: "A city for city, car or crime ideas; a wild valley otherwise" },
         ],
         default: "side",
       },
@@ -80,7 +84,12 @@ export const fakeRunIntake: RunIntake = async (prompt) => {
 
 export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
-  const fixture = input.answers.view === "top" ? FIXTURES.top_lanternfox! : FIXTURES.side_emberwake!;
+  // "open" gives one of the two open-world reference games, so the open-world player, saves and
+  // the mature flow can be tried in the web app without model calls.
+  const fixture =
+    input.answers.view === "open"
+      ? (FAKE_CITY.test(input.prompt) ? FIXTURES.open_saltmarrow! : FIXTURES.open_sundered_vale!)
+      : input.answers.view === "top" ? FIXTURES.top_lanternfox! : FIXTURES.side_emberwake!;
   const themes = ((input.intake as { mature?: MatureTheme[] } | null)?.mature ?? []);
   const spec = input.mature && themes.length ? { ...fixture, meta: { ...fixture.meta, mature: true, themes } } : fixture;
   if (/\bexplode\b/i.test(input.prompt)) {

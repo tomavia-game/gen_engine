@@ -36,6 +36,9 @@
 .curtain {
   position: absolute;
   inset: 0;
+  /* Above the stage: the stage has order 2 and so paints after the curtain; without this it
+     covers the content notice's Play button and the error state's Try again button. */
+  z-index: 1;
   display: grid;
   place-content: center;
   justify-items: center;

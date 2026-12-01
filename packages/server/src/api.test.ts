@@ -111,6 +111,19 @@ describe("full flow", () => {
     expect(done.stages.find((s) => s.id === "verify")?.note).toBe("Visual check skipped");
   });
 
+  it("the fixture pipeline's open-world answer gives an open-world game, city or wilds by the prompt", async () => {
+    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "50" });
+    for (const [prompt, title] of [["a city where you drive stolen cars", "Saltmarrow After Dark"], ["a valley where you build a home", "The Sundered Vale"]] as const) {
+      const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt })));
+      expect(job.questions?.find((q) => q.id === "view")?.options.map((o) => o.id)).toContain("open");
+      await handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { view: "open" } }));
+      const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+      expect(done.status).toBe("done");
+      const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
+      expect(game).toMatchObject({ title, view: "top", open: true, render: "3d" });
+    }
+  });
+
   it("records intake refusals as failed jobs", async () => {
     const { handler } = makeTestServer();
     const res = await handler(req("POST", "/api/jobs", { prompt: "please refuse this one" }));

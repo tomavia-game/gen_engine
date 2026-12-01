@@ -4,8 +4,9 @@ import * as THREE from "three";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import type { BuiltWorld } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
-import { FLOOR_H } from "./chunk";
+import { buildChunk, CUBE_KINDS, FLOOR_H, roadDecals } from "./chunk";
 import { Cutaway, focusSamples, occluders, segHitsBox, type CutBox } from "./cutaway";
+import { planGates } from "./gatePlan";
 import { OpenHeights } from "./heights";
 import { OrbitCam } from "./orbitCam";
 import { DynCards } from "./crowd";
@@ -82,5 +83,86 @@ describe("crowd batches", () => {
     dc.end();
     expect(dc.draws).toBe(0);
     dc.dispose();
+  });
+});
+
+describe("ground with no holes", () => {
+  it.each(worlds.filter(([n]) => n === "open_saltmarrow"))("on %s seed %i every chunk's culling box holds all its geometry, and every tile has ground or a floor", (n, seed, w) => {
+    // A building belongs to the chunk of its centre and its neighbours leave its tiles to it; when the
+    // box was the chunk's own square, a building reaching over the edge was culled with its chunk and
+    // the neighbour showed the sky through the ground (city, seed 2, while driving).
+    const a = w.areas.open!;
+    const spec = OPEN_FIXTURES[n]!;
+    const defs = (w.blocks ?? []).map((id) => spec.blocks?.find((b) => b.id === id));
+    const h = new OpenHeights(a, (i) => !!defs[a.open!.block[i]!]?.solid);
+    const env = {
+      area: a, heights: h, layer: () => 0, tileAt: (i: number) => a.tiles[i]!, blockAt: (i: number) => a.open!.block[i]!,
+      blockDef: (b: number) => defs[b], biomeAt: () => a.biome, asCube: (d: { kind: string }) => CUBE_KINDS.has(d.kind) || d.kind === "station" || d.kind === "built",
+    };
+    const C = a.open!.chunk, cols = Math.ceil(a.w / C), rows = Math.ceil(a.h / C);
+    const by = new Map<number, NonNullable<typeof a.open>["buildings"]>();
+    for (const b of a.open!.buildings) {
+      const k = Math.min(rows - 1, Math.floor((b.rect.y + b.rect.h / 2) / C)) * cols + Math.min(cols - 1, Math.floor((b.rect.x + b.rect.w / 2) / C));
+      (by.get(k) ?? by.set(k, []).get(k)!).push(b);
+    }
+    const dec = new Map<number, ReturnType<typeof roadDecals>>();
+    for (const d of roadDecals(a.open!.roads)) {
+      const mx = (d.p[0]![0] + d.p[2]![0]) / 2, my = (d.p[0]![1] + d.p[2]![1]) / 2;
+      const k = Math.min(rows - 1, Math.max(0, Math.floor(my / C))) * cols + Math.min(cols - 1, Math.max(0, Math.floor(mx / C)));
+      (dec.get(k) ?? dec.set(k, []).get(k)!).push(d);
+    }
+    const covered = new Uint8Array(a.w * a.h);
+    let outside = 0;
+    for (let k = 0; k < cols * rows; k++) {
+      const d = buildChunk(env, k % cols, Math.floor(k / cols), by.get(k) ?? [], dec.get(k) ?? []);
+      const p = d.opaque.pos;
+      for (let v = 0; v < p.length; v += 3) {
+        const x = p[v]!, z = p[v + 2]!;
+        if (x < d.box.x0 - 1e-3 || x > d.box.x1 + 1e-3 || z < d.box.y0 - 1e-3 || z > d.box.y1 + 1e-3) outside++;
+      }
+      // Upward-facing triangles mark the tiles whose centres they cover.
+      for (let t = 0; t < p.length; t += 9) {
+        const ax = p[t]!, az = p[t + 2]!, bx = p[t + 3]!, bz = p[t + 5]!, cx = p[t + 6]!, cz = p[t + 8]!;
+        if (Math.abs((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) < 1e-6) continue;
+        for (let ty = Math.floor(Math.min(az, bz, cz)); ty <= Math.floor(Math.max(az, bz, cz)); ty++)
+          for (let tx = Math.floor(Math.min(ax, bx, cx)); tx <= Math.floor(Math.max(ax, bx, cx)); tx++) {
+            if (tx < 0 || ty < 0 || tx >= a.w || ty >= a.h) continue;
+            const qx = tx + 0.5, qz = ty + 0.5;
+            const s1 = (bx - ax) * (qz - az) - (bz - az) * (qx - ax), s2 = (cx - bx) * (qz - bz) - (cz - bz) * (qx - bx), s3 = (ax - cx) * (qz - cz) - (az - cz) * (qx - cx);
+            if ((s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0)) covered[ty * a.w + tx] = 1;
+          }
+      }
+    }
+    expect(outside).toBe(0);
+    const holes: number[] = [];
+    for (let i = 0; i < a.w * a.h; i++) if (!covered[i]) holes.push(i);
+    expect(holes.slice(0, 5).map((i) => [i % a.w, Math.floor(i / a.w)])).toEqual([]);
+  });
+});
+
+describe("gates", () => {
+  it.each(worlds)("on %s seed %i every locked crossing is planned: a lifting bridge in the city, seal walls in the vale", (n, _seed, w) => {
+    const a = w.areas.open!;
+    const spec = OPEN_FIXTURES[n]!;
+    const defs = (w.blocks ?? []).map((id) => spec.blocks?.find((b) => b.id === id));
+    const plans = planGates(a, (b) => defs[b]);
+    const gateDoors = a.spawns.filter((s) => s.props?.gate).length;
+    expect(plans.filter((p) => p.kind !== "seal").length).toBe(gateDoors);
+    if (n === "open_saltmarrow") expect(plans.some((p) => p.kind === "bridge")).toBe(true);
+    else expect(plans.filter((p) => p.kind === "seal").length).toBeGreaterThanOrEqual(2);
+    // A closed bridge's gap is drawn as water between quays, not as the deck.
+    const br = plans.find((p) => p.kind === "bridge");
+    if (br) {
+      const h = new OpenHeights(a, (i) => !!defs[a.open!.block[i]!]?.solid);
+      const gap = new Set<number>();
+      for (let y = Math.floor(br.y); y < Math.ceil(br.y + br.h); y++) for (let x = Math.floor(br.x); x < Math.ceil(br.x + br.w); x++) gap.add(y * a.w + x);
+      const env = {
+        area: a, heights: h, layer: () => 0, tileAt: (i: number) => a.tiles[i]!, blockAt: (i: number) => a.open!.block[i]!,
+        blockDef: (b: number) => defs[b], biomeAt: () => a.biome, asCube: () => true, gap: (i: number) => gap.has(i),
+      };
+      const C = a.open!.chunk;
+      const d = buildChunk(env, Math.floor((br.x + br.w / 2) / C), Math.floor((br.y + br.h / 2) / C), [], []);
+      expect(d.water?.count ?? 0).toBeGreaterThan(0);
+    }
   });
 });

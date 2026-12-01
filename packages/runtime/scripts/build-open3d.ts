@@ -2,6 +2,8 @@
 // generator's once it builds open areas, else dev/openMock.ts) and assets resolved offline
 // from the real library. Writes dev/dist/open3d/<name>.json.
 // Usage: npx tsx scripts/build-open3d.ts [name ...]
+//        npx tsx scripts/build-open3d.ts --spec <file.json> <name>   (a spec, or any file with a `spec`
+//        field such as a pipeline smoke result; its art is resolved offline from the library like the fixtures')
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,8 +37,16 @@ function worldNeeds(keys: string[]): SlotNeed[] {
   return needs;
 }
 
-const want = process.argv.slice(2);
-for (const [name, spec0] of Object.entries(OPEN_FIXTURES)) {
+const sp = process.argv.indexOf("--spec");
+const specs: Record<string, GameSpec> = { ...OPEN_FIXTURES };
+let want = process.argv.slice(2);
+if (sp >= 0) {
+  const raw = JSON.parse(readFileSync(process.argv[sp + 1]!, "utf8")) as { spec?: GameSpec } & GameSpec;
+  const name = process.argv[sp + 2] ?? "generated";
+  specs[name] = raw.spec ?? raw;
+  want = [name];
+}
+for (const [name, spec0] of Object.entries(specs)) {
   if (want.length && !want.includes(name)) continue;
   // OPEN_SEED=<n> builds the world of another seed into <name>_s<n>.json.
   const seed = process.env.OPEN_SEED ? Number(process.env.OPEN_SEED) : spec0.meta.seed;

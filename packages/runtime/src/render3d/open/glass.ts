@@ -11,18 +11,35 @@
  * mullions; and a facade whose window share is implausible (under 3% or over
  * 75%) gets no windows at all.
  *
- * The mask is written into the layer's alpha: 250 wall, 205 glass (art layers
- * are all below 255, which is how the shader tells art from the procedural
- * fallback). Mipmapping blends it, so panes light softly.
+ * The mask is written into the layer's alpha: 250 wall, 205 glass, 225 glass
+ * of a curtain wall (lit by floor and pane, not as one window per bay), and 253
+ * everywhere on a facade where no windows were found (the shader may light a
+ * window rhythm of its own there on houses and shops). Art layers are all below
+ * 255, which is how the shader tells art from the procedural fallback.
+ * Mipmapping blends it, so panes light softly.
  */
 
 /** Coarse grid the mask is found on. */
 const G = 64;
 export const ALPHA_WALL = 250;
 export const ALPHA_GLASS = 205;
+export const ALPHA_CURTAIN = 225;
+export const ALPHA_PLAIN = 253;
+
+export interface GlassFacade {
+  /** G x G cells, 1 glass. */
+  mask: Uint8Array;
+  /** Glass is the wall itself (a curtain wall), not windows punched in it. */
+  curtain: boolean;
+}
 
 /** Glass mask of an RGBA image `size` pixels square, G x G cells (1 glass), or null when it has no windows. */
 export function glassMask(px: Uint8ClampedArray | Uint8Array, size: number): Uint8Array | null {
+  return glassFacade(px, size)?.mask ?? null;
+}
+
+/** The glass of a facade image and whether it is a curtain wall, or null when it has no windows. */
+export function glassFacade(px: Uint8ClampedArray | Uint8Array, size: number): GlassFacade | null {
   const cell = size / G;
   const rgb = new Float32Array(G * G * 3);
   for (let cy = 0; cy < G; cy++)
@@ -72,7 +89,9 @@ export function glassMask(px: Uint8ClampedArray | Uint8Array, size: number): Uin
     else (cb += cool), (lb += lumOf(i));
   }
   const nb = G * G - na;
+  let curtain = false;
   if (na && nb && ca / na < cb / nb - 10 && la / na > lb / nb) {
+    curtain = true;
     const inv = new Uint8Array(G * G);
     for (let i = 0; i < G * G; i++) inv[i] = m[i] || frame[i] ? 0 : 1;
     m = majority(majority(inv));
@@ -80,7 +99,9 @@ export function glassMask(px: Uint8ClampedArray | Uint8Array, size: number): Uin
   let share = 0;
   for (let i = 0; i < G * G; i++) share += m[i]!;
   share /= G * G;
-  return share < 0.03 || share > 0.75 ? null : m;
+  if (share < 0.03 || share > 0.75) return null;
+  // Glass over half the wall is a curtain wall too, whichever way it was found.
+  return { mask: m, curtain: curtain || share > 0.5 };
 }
 
 /** Majority filter on the wrapping grid: speckle goes, mullions between panes fill in. */
@@ -95,15 +116,18 @@ function majority(m: Uint8Array): Uint8Array {
   return n;
 }
 
-/** Write the mask (or none) into an RGBA image's alpha: ALPHA_GLASS on windows, ALPHA_WALL elsewhere. */
-export function writeGlassAlpha(px: Uint8ClampedArray | Uint8Array, size: number, mask: Uint8Array | null): void {
+/**
+ * Write the mask into an RGBA image's alpha: ALPHA_GLASS on windows (ALPHA_CURTAIN on a curtain
+ * wall), ALPHA_WALL elsewhere; ALPHA_PLAIN everywhere when there is no mask.
+ */
+export function writeGlassAlpha(px: Uint8ClampedArray | Uint8Array, size: number, mask: Uint8Array | null, curtain = false): void {
   const cell = size / G;
   for (let y = 0; y < size; y++) {
     const row = Math.min(G - 1, Math.floor(y / cell)) * G;
     for (let x = 0; x < size; x++) {
       const k = (y * size + x) * 4 + 3;
       const glass = mask ? mask[row + Math.min(G - 1, Math.floor(x / cell))]! : 0;
-      px[k] = Math.min(px[k]!, glass ? ALPHA_GLASS : ALPHA_WALL);
+      px[k] = Math.min(px[k]!, !mask ? ALPHA_PLAIN : glass ? (curtain ? ALPHA_CURTAIN : ALPHA_GLASS) : ALPHA_WALL);
     }
   }
 }
