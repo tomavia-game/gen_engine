@@ -34,7 +34,10 @@ export interface Frame {
 }
 
 /** Animation names an animated asset may provide. Missing ones are animated procedurally. */
-export type AnimName = "idle" | "walk" | "jump" | "attack" | "hurt" | "tell" | "dead" | "cast";
+/** Object states use "open", "closed", "on", "off". */
+export type AnimName =
+  | "idle" | "walk" | "jump" | "attack" | "hurt" | "tell" | "dead" | "cast"
+  | "open" | "closed" | "on" | "off";
 
 export interface Asset {
   id: string;
@@ -88,7 +91,16 @@ export interface ResolvedAssets {
   /** CDN base URL for library files. */
   base: string;
   /** slot key or spec entity path (for example "enemy:moss_crab") to resolved asset. */
-  slots: Record<string, { asset: string; hue?: number; tint?: string; scale?: number; url?: string }>;
+  slots: Record<string, {
+    asset: string;
+    /** Other assets that also fit the slot; the renderer varies among them by position hash. */
+    alts?: string[];
+    hue?: number;
+    tint?: string;
+    scale?: number;
+    /** Absolute URL for assets generated for this game (not in the library). */
+    url?: string;
+  }>;
   /** Manifest entries for every asset referenced above, so the runtime needs no second fetch. */
   assets: Record<string, Asset>;
 }

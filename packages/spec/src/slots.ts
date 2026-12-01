@@ -1,0 +1,49 @@
+/**
+ * Slot keys: how generators, the runtime and the asset stage talk about art
+ * without knowing asset ids.
+ *
+ * A generator writes `prop:forest:tree` into a Decor entry. The asset stage
+ * resolves that key to one asset plus alternates, so a forest gets several
+ * different trees. The renderer picks among them by a hash of the position,
+ * which keeps placement deterministic.
+ */
+
+/** Decor categories every biome provides. Assets carry these in `roles`. */
+export const DECOR_CATEGORIES = {
+  tall: "Tall vertical scenery: trees, giant mushrooms, cacti, crystal spires, pillars, masts.",
+  bush: "Medium ground cover: bushes, ferns, coral clumps, machinery housings.",
+  rock: "Medium solid-looking obstacles: boulders, rubble, stumps, ice blocks, crates of the biome.",
+  small: "Small ground detail: flowers, grass tufts, pebbles, bones, shells, bolts.",
+  structure: "Large set pieces: houses, ruins, arches, big machines, wrecks.",
+  light: "Things that glow: lanterns, torches, lamp posts, luminous crystals or plants.",
+  container: "Breakable or openable clutter: crates, barrels, pots, urns, canisters.",
+  hanging: "Hangs from above: vines, chains, stalactites, banners, cables.",
+  wall: "Flat decoration for background walls: windows, shelves, banners, panels, carvings.",
+  furniture: "Interior objects: tables, chairs, beds, desks, consoles.",
+  water: "Water-edge detail: reeds, lily pads, driftwood, coral.",
+  sign: "Signposts, notice boards, markers, gravestones.",
+} as const;
+export type DecorCategory = keyof typeof DECOR_CATEGORIES;
+
+export const slot = {
+  player: () => "player",
+  enemy: (id: string) => `enemy:${id}`,
+  boss: (id: string) => `boss:${id}`,
+  npc: (id: string) => `npc:${id}`,
+  item: (id: string) => `item:${id}`,
+  weapon: (id: string) => `weapon:${id}`,
+  /** Projectile fired by a weapon or enemy id. */
+  projectile: (ownerId: string) => `proj:${ownerId}`,
+  /** A spec WorldObject with its own look. */
+  object: (id: string) => `object:${id}`,
+  /** Generic look for an object type in a biome: doors, chests, switches. */
+  objectType: (type: string, biome: string) => `objtype:${type}:${biome}`,
+  prop: (biome: string, category: DecorCategory) => `prop:${biome}:${category}`,
+  landmark: (id: string) => `landmark:${id}`,
+  /** Side view: fill texture for solid ground. Top view: wall texture. */
+  terrain: (biome: string, part: "ground" | "wall" | "floor" | "path" | "platform") => `terrain:${biome}:${part}`,
+  cap: (biome: string) => `cap:${biome}`,
+  backdrop: (biome: string, depth: "far" | "mid" | "near") => `backdrop:${biome}:${depth}`,
+  portrait: (id: string) => `portrait:${id}`,
+  titleCard: () => "titlecard",
+} as const;
