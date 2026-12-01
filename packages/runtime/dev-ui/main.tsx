@@ -6,6 +6,7 @@
  *   kind=keyboard|gamepad|touch   initial input device
  *   card=1            use a title card image instead of the generated one
  *   bare=1            hide the dev toolbar (screenshots)
+ *   noproject=1       no projection (a harness without a renderer: no waypoint)
  * The page runs a fake sim at 60 Hz, so every menu can be driven with the
  * real input layer. `window.__dev` exposes the sim for automated checks.
  */
@@ -16,7 +17,7 @@ import { UI_THEMES, type GameSpec } from "@gen/spec";
 import { Hud } from "../src/ui";
 import { createDomInput, type GameInput } from "../src/input/dom";
 import type { InputKind } from "../src/contracts";
-import { MockSim, SCENARIOS, mockAssets, scenario, type Scenario } from "./mocks";
+import { MockSim, PLAYER_AT, SCENARIOS, mockAssets, scenario, type Scenario } from "./mocks";
 import { Scene } from "./Scene";
 
 const q = new URLSearchParams(location.search);
@@ -42,6 +43,22 @@ function App(): ReactElement {
   pausedRef.current = paused;
   const [volume, setVolume] = useState("");
 
+  // A fake camera over the painted Scene: the player stands where Scene draws the hero, and one
+  // tile is an eleventh of the view's height. `__dev.pan(dx, dy)` moves the camera in tiles.
+  const cam = useRef({ dx: 0, dy: 0 });
+  const project = useMemo(() => {
+    if (q.get("noproject") === "1") return undefined;
+    return (wx: number, wy: number) => {
+      const el = gameRef.current;
+      const w = el?.clientWidth ?? 0, h = el?.clientHeight ?? 0;
+      const ppt = h / 11;
+      const ax = spec.meta.view === "side" ? 0.38 : 0.5, ay = spec.meta.view === "side" ? 0.8 : 0.68;
+      const x = w * ax + (wx - PLAYER_AT.x - cam.current.dx) * ppt;
+      const y = h * ay + (wy - PLAYER_AT.y - cam.current.dy) * ppt;
+      return { x, y, visible: x >= 0 && x <= w && y >= 0 && y <= h };
+    };
+  }, [spec]);
+
   useEffect(() => {
     const i = createDomInput({
       target: gameRef.current!,
@@ -55,8 +72,14 @@ function App(): ReactElement {
       if (i.consumePause()) setPaused((p) => !p);
       if (!pausedRef.current) sim.step(i.read({ x: 400, y: 300 }));
     }, 1000 / 60);
-    (window as unknown as { __dev: unknown }).__dev = { sim, input: i, setPaused };
+    (window as unknown as { __dev: unknown }).__dev = {
+      sim, input: i, setPaused,
+      pan: (dx: number, dy: number) => { cam.current = { dx, dy }; },
+    };
+    // The help scenario opens "What now?" the way a player does.
+    const helpAt = name === "help" ? setTimeout(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyH", key: "h" })), 250) : 0;
     return () => {
+      clearTimeout(helpAt);
       clearInterval(id);
       i.destroy();
     };
@@ -86,6 +109,7 @@ function App(): ReactElement {
             onPauseToggle={() => setPaused((p) => !p)}
             onRestart={() => location.reload()}
             onVolume={(m, s) => setVolume(`music ${m.toFixed(2)} sfx ${s.toFixed(2)}`)}
+            project={project}
           />
         ) : null}
       </div>

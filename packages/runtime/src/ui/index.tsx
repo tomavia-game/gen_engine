@@ -33,6 +33,8 @@ import { DialogueScreen } from "./screens/Dialogue";
 import { DeadScreen, EndScreen, LevelUpScreen, ShopScreen } from "./screens/Menus";
 import { PauseMenu, loadVolume } from "./screens/Pause";
 import { Icon } from "./icons";
+import { HelpPanel } from "./screens/Help";
+import { HELP_KEYS, HELP_PAD_BUTTON } from "./HelpGlyph";
 
 export { TouchControls } from "./TouchControls";
 export { Notices } from "./notices";
@@ -41,14 +43,14 @@ export { THEME_VARS } from "./themes";
 
 /** Re-render on every store notification; drain events into the notices as they arrive. */
 function useStore(store: HudStore, onEvents: (e: SimEvent[]) => void): number {
+  // Called on every notification, with or without events.
   const version = useRef(0);
   const cb = useRef(onEvents);
   cb.current = onEvents;
   const subscribe = useCallback(
     (notify: () => void) => {
       const pump = () => {
-        const ev = store.drainEvents();
-        if (ev.length) cb.current(ev);
+        cb.current(store.drainEvents());
         version.current++;
         notify();
       };
@@ -98,6 +100,74 @@ function RotateHint(): ReactElement | null {
   );
 }
 
+interface HelpLive {
+  paused: boolean;
+  help: boolean;
+  mode: string;
+}
+
+const isTextEntry = (el: Element | null) =>
+  !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el as HTMLElement).isContentEditable);
+
+/**
+ * H or Tab and the left stick click open and close "What now?"; Enter closes the
+ * briefing card. Listens on its own (the input layer leaves these keys and that
+ * button unbound) and only while focus is on the game, not in a host page form.
+ */
+function useHelpControls(
+  rootRef: { current: HTMLElement | null },
+  notices: Notices,
+  h: { open(): void; close(): void; live: { current: HelpLive } },
+): void {
+  const ref = useRef(h);
+  ref.current = h;
+  useEffect(() => {
+    const ours = () => {
+      const ae = document.activeElement;
+      const host = rootRef.current?.parentElement;
+      if (!ae || ae === document.body || ae === document.documentElement) return true;
+      return !!host && host.contains(ae) && !isTextEntry(ae);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || !ours()) return;
+      const { live, open, close } = ref.current;
+      const l = live.current;
+      if (HELP_KEYS.has(e.code)) {
+        if (l.help) close();
+        else if (l.paused || l.mode !== "playing") return;
+        else if (!e.repeat) open();
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if ((e.code === "Enter" || e.code === "NumpadEnter") && !l.paused && l.mode === "playing") {
+        const brief = notices.visible("major").find((n) => n.kind === "briefing");
+        if (brief) notices.dismiss(brief.id);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    let raf = 0;
+    let was = false;
+    const pads = typeof navigator !== "undefined" && typeof navigator.getGamepads === "function";
+    const poll = () => {
+      raf = requestAnimationFrame(poll);
+      let down = false;
+      for (const p of navigator.getGamepads()) if (p?.connected && p.buttons[HELP_PAD_BUTTON]?.pressed) down = true;
+      if (down && !was) {
+        const { live, open, close } = ref.current;
+        if (live.current.help) close();
+        else if (!live.current.paused && live.current.mode === "playing") open();
+      }
+      was = down;
+    };
+    if (pads) raf = requestAnimationFrame(poll);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      cancelAnimationFrame(raf);
+    };
+  }, [rootRef, notices]);
+}
+
 export function Hud(props: HudProps): ReactElement {
   const { store, spec, assets, input, paused, onPauseToggle, onRestart, onVolume } = props;
   const soundRef = useRef(props.onSound);
@@ -106,8 +176,13 @@ export function Hud(props: HudProps): ReactElement {
   useInsertionEffect(() => injectStyles(), []);
 
   const notices = useMemo(() => new Notices(() => performance.now()), []);
+  const rootRef = useRef<HTMLDivElement>(null);
   const registry = useMemo(() => new NavRegistry(), []);
-  useStore(store, (ev) => notices.handle(ev, spec));
+  useStore(store, (ev) => {
+    // Mode first: the briefing must queue ahead of the opening quest event it covers.
+    notices.observe(store.getState());
+    if (ev.length) notices.handle(ev, spec);
+  });
   useNotices(notices);
   const state = store.getState();
   const kind = useInputKind(input);
@@ -141,9 +216,32 @@ export function Hud(props: HudProps): ReactElement {
   }, []);
 
   const send = useCallback((cmd: UiCommand) => input.pushUi(cmd), [input]);
+
+  // "What now?" is the pause state with the help panel in place of the pause menu.
+  const [help, setHelp] = useState(false);
+  useEffect(() => {
+    if (!paused) setHelp(false);
+  }, [paused]);
+  const live = useRef({ paused, help, mode: state.mode, onPauseToggle });
+  live.current = { paused, help, mode: state.mode, onPauseToggle };
+  const openHelp = useCallback(() => {
+    const l = live.current;
+    if (l.help || (l.mode !== "playing" && l.mode !== "transition")) return;
+    const brief = notices.visible("major").find((n) => n.kind === "briefing");
+    if (brief) notices.dismiss(brief.id);
+    sound("ui_select");
+    setHelp(true);
+    if (!l.paused) l.onPauseToggle();
+  }, [notices, sound]);
+  const closeHelp = useCallback(() => {
+    setHelp(false);
+    if (live.current.paused) live.current.onPauseToggle();
+  }, []);
+  useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live });
+
   const ctx: HudCtx = {
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,
-    sound,
+    sound, store, project: props.project, openHelp,
   };
 
   const active = !paused;
@@ -188,10 +286,11 @@ export function Hud(props: HudProps): ReactElement {
   return (
     <HudContext.Provider value={ctx}>
       <NavProvider input={input} registry={registry}>
-        <div className="gx-root" data-theme={spec.look.uiTheme}>
+        <div className="gx-root" data-theme={spec.look.uiTheme} ref={rootRef}>
           <div className="gx-ui" data-kind={kind} data-mode={state.mode} data-view={spec.meta.view}>
             {screen}
-            {paused ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} /> : null}
+            {paused && help ? <HelpPanel onClose={closeHelp} /> : null}
+            {paused && !help ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} /> : null}
             <RotateHint />
           </div>
         </div>

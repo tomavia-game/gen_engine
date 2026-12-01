@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { GameSpec, ResolvedAssets, SimState, UiCommand, View } from "@gen/spec";
-import type { InputKind, InputSource } from "../contracts";
+import type { HudProps, HudStore, InputKind, InputSource } from "../contracts";
 import type { GameInput } from "../input/dom";
 import type { Notices } from "./notices";
 
@@ -19,6 +19,12 @@ export interface HudCtx {
   relevant: number;
   paused: boolean;
   send(cmd: UiCommand): void;
+  /** The store, for widgets that follow the game every frame (the waypoint). */
+  store: HudStore;
+  /** World point to HUD coordinates, when the shell has a renderer. */
+  project?: HudProps["project"];
+  /** Open the "What now?" panel. */
+  openHelp(): void;
   /** UI sound hook for the shell's audio (optional, no-op by default). */
   sound(name: "ui_move" | "ui_select" | "ui_back" | "blip"): void;
 }

@@ -80,7 +80,8 @@ describe("notices", () => {
       { t: "end", result: "won", text: "Done." },
     ], spec);
     expect(n.visible("major")[0]).toMatchObject({ title: "The Rime Warden", sub: "Keeper of the Long Night", tone: "boss" });
-    expect(n.visible("quest")[0]).toMatchObject({ title: "Old Flames", sub: "New quest" });
+    // Objective changes are cards in the same lane, queued behind the boss banner.
+    expect(n.queuedCount("major")).toBe(1);
     expect(n.visible("minor")).toHaveLength(1);
     expect(n.visible("minor")[0]!.count).toBe(2);
     expect(n.bump.ember_shard).toBeDefined();

@@ -5,6 +5,7 @@ import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph, GlyphFor, ACTION_ICON, type GlyphAction } from "../Glyph";
 import { Icon, type IconName } from "../icons";
 import { actionName } from "../labels";
+import { ObjectivesSummary } from "./Summary";
 import { ACTION_BUTTON, type Action } from "../../input/bindings";
 
 const VOLUME_KEY = "gx.volume";
@@ -89,7 +90,7 @@ function Slider({ label, icon, value, onChange }: { label: string; icon: IconNam
 
 const ORDER: Action[] = ["jump", "attack", "secondary", "special", "dash", "interact", "item"];
 
-function ControlsReference(): ReactElement {
+export function ControlsReference(): ReactElement {
   const { kind, view, relevant, spec, state, game } = useHud();
   const twin = !!game?.twinStick || (view === "top" && spec.player.aim === "twin_stick");
   const actions = ORDER.filter((a) => (relevant & ACTION_BUTTON[a as Exclude<Action, "pause">]) !== 0);
@@ -148,6 +149,7 @@ export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void;
             <Glyph action="back" /> resume
           </span>
         </div>
+        <ObjectivesSummary compact />
         <div className="gx-pause-cols">
           <div className="gx-menu">
             <button type="button" className="gx-btn" data-gx-autofocus="" {...{ [NAV_ATTR]: "" }} onClick={() => { sound("ui_select"); onResume(); }}>
