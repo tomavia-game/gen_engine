@@ -45,6 +45,8 @@ export interface JobCost {
   tokensIn: number;
   tokensOut: number;
   images: number;
+  /** Optional remarks, e.g. that OpenAI models stood in for Claude because no Claude key was configured. */
+  notes?: string[];
 }
 
 export interface Job {

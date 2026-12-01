@@ -1,0 +1,69 @@
+/**
+ * GameSpec -> authoring sections. The inverse of compile() for well-formed
+ * specs. Used by tests (round trips over the fixtures) and by the fake model
+ * layer, and handy for turning a hand-written spec into repair-prompt context.
+ */
+import type { GameSpec, Gate } from "@gen/spec";
+import type { Axes } from "../authoring/axes";
+import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
+
+const g = (x?: Gate) => (x ? { kind: x.kind, ref: x.ref, n: x.n } : { kind: "none", ref: "", n: 0 });
+
+export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skeleton: SkeletonOut; narrative: NarrativeOut; encounters: EncountersOut; tables: TablesOut } {
+  const axes: Axes = {
+    view: spec.meta.view, genre: spec.meta.view === "side" ? "action_platformer" : "adventure", secondaryGenre: "", combat: "mixed",
+    structure: "linear", progression: "abilities", narrative: "light", tone: spec.meta.tone, length: "medium",
+    difficulty: spec.meta.difficulty, tags: [], references: [],
+  };
+  const brief: BriefOut = {
+    title: spec.meta.title, tagline: spec.meta.tagline, tone: spec.meta.tone, minutes: spec.meta.minutes, difficulty: spec.meta.difficulty,
+    fantasy: spec.brief.fantasy, loop: spec.brief.loop, twist: spec.brief.twist, twistMechanics: "",
+    player: { name: spec.player.name, concept: "", lookTags: spec.player.look.tags, startAbilities: spec.player.abilities, laterAbilities: [], weapons: "" },
+    cast: spec.npcs.map((n) => ({ name: n.name, role: n.role, concept: n.bible.personality, region: n.region })),
+    regions: spec.regions.map((r) => ({ name: r.name, biome: r.biome, layout: r.layout, difficulty: r.difficulty, purpose: "", gateIn: "" })),
+    enemies: spec.enemies.map((e) => ({ name: e.name, archetype: e.archetype, concept: e.look.tags, region: "" })),
+    bosses: spec.bosses.map((b) => ({ name: b.name, title: b.title, concept: b.look.tags, phases: [], region: spec.regions.find((r) => r.boss === b.id)?.id ?? "" })),
+    progression: "", beats: [], choice: "",
+    checklist: spec.brief.checklist.map((c) => ({ text: c.text, check: c.check, ref: c.ref, n: c.n })),
+    designNotes: [], titleCard: spec.meta.synopsis,
+  };
+  const skeleton: SkeletonOut = {
+    player: {
+      name: spec.player.name, lookTags: spec.player.look.tags, hp: spec.player.hp, speed: spec.player.speed, jump: spec.player.jump,
+      aim: spec.player.aim, abilities: spec.player.abilities, primary: spec.player.primary, secondary: spec.player.secondary,
+      special: spec.player.special, startItems: spec.player.items,
+    },
+    weapons: spec.weapons.map((w) => ({ ...w, lookTags: w.look?.tags ?? "", look: undefined } as unknown as SkeletonOut["weapons"][number])),
+    enemies: spec.enemies.map((e) => ({ id: e.id, name: e.name, archetype: e.archetype, lookTags: e.look.tags, toughness: e.toughness, speed: e.speed, power: e.power, aggression: e.aggression, element: e.element, flying: e.flying, minion: e.minion, drops: e.drops })),
+    bosses: spec.bosses.map((b) => ({ id: b.id, name: b.name, title: b.title, lookTags: b.look.tags, toughness: b.toughness, movement: b.movement, flying: b.flying, scale: b.look.scale ?? 1.2 })),
+    npcs: spec.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, lookTags: n.look.tags, personality: n.bible.personality, voice: n.bible.voice, wants: n.bible.wants, region: n.region, at: n.at, shop: n.shop })),
+    items: spec.items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, lookTags: i.look.tags, ref: i.ref, n: i.n })),
+    upgrades: spec.upgrades.map((u) => ({ ...u })),
+    objects: spec.objects.map((o) => ({ id: o.id, type: o.type, name: o.name, lookTags: o.look?.tags ?? "", region: o.region, at: o.at, gate: g(o.gate), item: o.item, flag: o.flag, text: o.text, hidden: o.hidden })),
+    regions: spec.regions.map((r) => ({
+      id: r.id, name: r.name, biome: r.biome, layout: r.layout, size: r.size, difficulty: r.difficulty, lighting: r.lighting, weather: r.weather,
+      beats: r.beats, boss: r.boss, landmarks: r.landmarks, connections: r.connections.map((c) => ({ to: c.to, gate: g(c.gate) })), intro: r.intro,
+    })),
+    start: spec.start,
+    quests: spec.quests.map((q) => ({ ...q })),
+    rules: spec.rules.map((r) => ({ ...r })),
+    progression: spec.progression,
+    win: { kind: spec.win.kind, ref: spec.win.ref, n: spec.win.n },
+    lose: { death: spec.lose.death, timeLimit: spec.lose.timeLimit },
+  };
+  const narrative: NarrativeOut = {
+    dialogues: spec.dialogues.map((d) => ({ id: d.id, npc: spec.npcs.find((n) => n.dialogue === d.id)?.id ?? "", starts: d.starts, nodes: d.nodes })),
+  };
+  const encounters: EncountersOut = {
+    bosses: spec.bosses.map((b) => ({ boss: b.id, intro: b.intro, defeat: b.defeat, drops: b.drops, phases: b.phases })),
+    regions: spec.regions.map((r) => ({ region: r.id, enemies: r.enemies, waveCount: r.waves?.count ?? 0, waveSeconds: r.waves?.seconds ?? 0 })),
+    behaviors: [],
+  };
+  const tables: TablesOut = {
+    tagline: spec.meta.tagline, synopsis: spec.meta.synopsis, intro: spec.text.intro, hints: spec.text.hints,
+    items: spec.items.map((i) => ({ id: i.id, desc: i.desc })), winText: spec.win.text, loseText: spec.lose.text,
+    look: { treatment: spec.look.treatment, uiTheme: spec.look.uiTheme, sfxKit: spec.look.sfxKit, health: spec.look.health, music: spec.look.music },
+    regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
+  };
+  return { axes, brief, skeleton, narrative, encounters, tables };
+}
