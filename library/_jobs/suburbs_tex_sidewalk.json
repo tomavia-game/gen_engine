@@ -1,0 +1,65 @@
+{
+ "job": "suburbs_tex_sidewalk",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_suburbs_sidewalk",
+   "kind": "texture",
+   "name": "Suburbs Sidewalk",
+   "tags": [
+    "suburbs",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "pale",
+    "concrete",
+    "slabs",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for suburbs: pale concrete sidewalk slabs with grass-lined joints.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 65,
+   "hueShare": 0.175,
+   "colors": [
+    "#c9b9a7",
+    "#e5d7c4",
+    "#a89a88",
+    "#98a757",
+    "#788747"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_sidewalk#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:13.975Z"
+}

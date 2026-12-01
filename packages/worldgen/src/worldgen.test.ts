@@ -142,7 +142,7 @@ describe("synthetic specs: every layout, beat, size and difficulty", () => {
       const spec = syntheticSpec({ layout, seed: 5, beats: ["intro", ...beats.filter((b) => b !== "intro" && b !== "exit").slice(0, 13), "exit"], size: "M", difficulty: 6 });
       expect(() => buildWorld(spec)).not.toThrow();
     }
-    // Enabled layouts only: top_open and top_interior join when W1 (docs/OPENWORLD.md) enables them.
+    // Every enabled layout, top_open and top_interior included (W1, docs/OPENWORLD.md).
     expect(available(LAYOUTS).sort()).toEqual([...ALL_LAYOUTS].sort());
   });
 

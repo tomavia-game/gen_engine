@@ -33,7 +33,7 @@ import { doInject } from "./inject";
 import { advanceTells } from "./ai/helpers";
 import { refreshGuide } from "./guide";
 import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
-import { openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
+import { openBlockAt, openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
 // Open-world systems register themselves on import (no-ops for games without spec.open).
 import "./open/register";
 
@@ -464,6 +464,11 @@ export class Game implements Sim {
   solidAt(x: number, y: number): boolean {
     const t = this.grid.atf(x, y);
     return t === 1 || t === 7;
+  }
+
+  /** Open world: block id at a tile of the current area after edits, "" for none (S4 survival answers). */
+  blockAt(x: number, y: number): string {
+    return openBlockAt(this, x, y);
   }
 
   /** Player team helper for systems. */

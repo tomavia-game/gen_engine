@@ -101,7 +101,8 @@ export function Counters(): ReactElement | null {
   const inv = state.player.inventory;
   const list: { item: string; n: number; goal?: number }[] = [];
   const cur = spec.progression.currency;
-  if (cur) list.push({ item: cur, n: inv[cur] ?? 0 });
+  // Open worlds show money in their own counter, beside the minimap.
+  if (cur && !state.open) list.push({ item: cur, n: inv[cur] ?? 0 });
   for (const it of spec.items) {
     if (it.kind !== "collectible" || it.id === cur) continue;
     const n = inv[it.id] ?? 0;

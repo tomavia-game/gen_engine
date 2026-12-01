@@ -1,0 +1,123 @@
+{
+ "job": "enm_m_dock_bruiser",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_dock_bruiser",
+   "kind": "enemy",
+   "name": "Dock Bruiser",
+   "tags": [
+    "dock",
+    "bruiser",
+    "enemy",
+    "modern",
+    "charger",
+    "chaser",
+    "gang",
+    "criminal",
+    "harbor",
+    "yellow",
+    "burly",
+    "adult"
+   ],
+   "desc": "A modern enemy, a burly adult dock gang bruiser in a yellow rain slicker swinging a cargo hook; suits the charger, chaser archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_dock_bruiser.webp",
+   "w": 1433,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 304,
+      "px": 80,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 162,
+      "y": 8,
+      "w": 218,
+      "h": 296,
+      "px": 108,
+      "py": 296
+     },
+     {
+      "x": 382,
+      "y": 8,
+      "w": 171,
+      "h": 296,
+      "px": 94,
+      "py": 296
+     }
+    ],
+    "tell": [
+     {
+      "x": 555,
+      "y": 5,
+      "w": 270,
+      "h": 299,
+      "px": 127,
+      "py": 299
+     }
+    ],
+    "attack": [
+     {
+      "x": 827,
+      "y": 23,
+      "w": 371,
+      "h": 281,
+      "px": 118,
+      "py": 281
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1200,
+      "y": 16,
+      "w": 233,
+      "h": 288,
+      "px": 133,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.908,
+   "colors": [
+    "#d89826",
+    "#462a17",
+    "#665b56",
+    "#67442b",
+    "#986723"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "gang",
+    "criminal",
+    "harbor",
+    "charger",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_dock_bruiser#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:41:48.172Z"
+}

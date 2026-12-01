@@ -1,0 +1,121 @@
+{
+ "job": "enm_m_mercenary",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_mercenary",
+   "kind": "enemy",
+   "name": "Mercenary",
+   "tags": [
+    "mercenary",
+    "enemy",
+    "modern",
+    "shooter",
+    "sniper",
+    "raider",
+    "gun",
+    "adult",
+    "khaki",
+    "fatigues",
+    "cap"
+   ],
+   "desc": "A modern enemy, an adult mercenary in khaki fatigues, a cap and a vest holding a rifle; suits the shooter, sniper archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_mercenary.webp",
+   "w": 1390,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 304,
+      "px": 58,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 174,
+      "y": 5,
+      "w": 199,
+      "h": 299,
+      "px": 83,
+      "py": 299
+     },
+     {
+      "x": 375,
+      "y": 9,
+      "w": 204,
+      "h": 295,
+      "px": 84,
+      "py": 295
+     }
+    ],
+    "tell": [
+     {
+      "x": 581,
+      "y": 27,
+      "w": 247,
+      "h": 277,
+      "px": 97,
+      "py": 277
+     }
+    ],
+    "attack": [
+     {
+      "x": 830,
+      "y": 28,
+      "w": 308,
+      "h": 276,
+      "px": 99,
+      "py": 276
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1140,
+      "y": 11,
+      "w": 250,
+      "h": 293,
+      "px": 148,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.934,
+   "colors": [
+    "#684726",
+    "#3a2514",
+    "#a57a38",
+    "#eba966",
+    "#484744"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "raider",
+    "gun",
+    "shooter",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_mercenary#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:42:14.927Z"
+}

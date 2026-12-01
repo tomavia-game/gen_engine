@@ -1,0 +1,132 @@
+{
+ "job": "ow_poi_2",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_police_station",
+   "kind": "prop",
+   "name": "Police Station",
+   "tags": [
+    "police",
+    "station",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "law",
+    "blue",
+    "brick",
+    "lamps"
+   ],
+   "desc": "A brick police station with blue lamps either side of the door.",
+   "biomes": [],
+   "file": "prop/prop_police_station.webp",
+   "w": 436,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 436,
+      "h": 512,
+      "px": 218,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.778,
+   "colors": [
+    "#e9b887",
+    "#d46a3b",
+    "#b78a66",
+    "#576779",
+    "#976849"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "station",
+    "law",
+    "police"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_2#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_pawn_shop",
+   "kind": "prop",
+   "name": "Pawn Shop",
+   "tags": [
+    "pawn",
+    "shop",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "armory",
+    "narrow",
+    "barred",
+    "windows"
+   ],
+   "desc": "A narrow pawn shop with barred windows and a striped awning.",
+   "biomes": [],
+   "file": "prop/prop_pawn_shop.webp",
+   "w": 326,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 326,
+      "h": 512,
+      "px": 163,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.777,
+   "colors": [
+    "#f6c687",
+    "#472817",
+    "#a8462d",
+    "#764829",
+    "#d79a66"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "armory",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_2#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:55:52.244Z"
+}

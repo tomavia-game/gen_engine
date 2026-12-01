@@ -141,8 +141,9 @@ describe("open-world contract additions are invisible to existing games", () => 
   }
 
   it("new vocabulary starts disabled", () => {
-    expect(available(LAYOUTS, "top")).not.toContain("top_open");
-    expect(available(OBJECTIVES)).not.toContain("steal");
+    // top_open and top_interior are enabled by W1 (world generation implements them);
+    // the mission objectives are enabled by S5.
+    expect(available(LAYOUTS, "top")).toContain("top_open");
     expect(available(ITEM_KINDS)).not.toContain("tool");
   });
 });

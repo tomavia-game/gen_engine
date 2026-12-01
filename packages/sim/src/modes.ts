@@ -3,7 +3,7 @@
  * area transitions, death and respawn, and the end screens. Runs before the
  * world tick each step and consumes UI commands.
  */
-import { Button, DT, SIDE, TOP } from "@gen/spec";
+import { Button, DT, SIDE, TOP, districtAt } from "@gen/spec";
 import type { Entity } from "./entity";
 import { setAnim, Team } from "./entity";
 import type { Game } from "./game";
@@ -144,7 +144,8 @@ function arrive(g: Game, areaId: string, anchor: string): void {
   g.emit({ t: "area", from, to: areaId });
   const s = g.d.state;
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
-  enteredRegion(g, area.regionId);
+  // In an open area the region is the district the player arrives in, not the area's start district.
+  enteredRegion(g, area.open ? districtAt(area, p.x, p.y) : area.regionId);
 }
 
 export function enteredRegion(g: Game, region: string): void {

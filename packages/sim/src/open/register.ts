@@ -15,4 +15,6 @@ import "./crime/register";
 import "./core/register";
 import "./vehicles/register";
 import "./crime/register";
+import "./survival/register";
+import "./missions/register";
 export {};

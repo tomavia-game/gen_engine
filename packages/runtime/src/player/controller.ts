@@ -12,13 +12,14 @@ import type { BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } fr
 import type { AudioEngine, GamePlayerProps, InputSource, Renderer } from "../contracts";
 import { createRenderer2D } from "../render2d";
 import { createRenderer3D } from "../render3d";
-import { createInput } from "../input";
+import { createInput, readFrame } from "../input";
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
 import { HudStoreImpl } from "./hudStore";
 import { resolveBuildWorld, resolveCreateSim } from "./deps";
 import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
+import { createSaves, type GameSaves } from "./saves";
 
 export type PlayerStatus = "loading" | "ready" | "nowebgl" | "error" | "lost";
 
@@ -50,6 +51,8 @@ export class PlayerController {
   private box = { w: 0, h: 0, ox: 0, oy: 0 };
 
   private canvas: HTMLCanvasElement;
+  /** Open world: the browser save slot (null for games that do not save). */
+  saves: GameSaves | null = null;
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
     this.seed = props.seed ?? props.spec.meta.seed;
@@ -81,6 +84,7 @@ export class PlayerController {
       world = buildWorld(spec, this.seed);
       this.world = world;
       this.sim = createSim({ spec, world, seed: this.seed, balance });
+      this.saves = createSaves({ spec, seed: this.seed, gameId: this.props.gameId, version: this.props.version, sim: () => this.sim, loaded: this.loaded });
     } catch (e) {
       this.cb.onStatus("error", `This game could not be built: ${(e as Error).message}`);
       return;
@@ -141,7 +145,7 @@ export class PlayerController {
     if (!this.paused && !this.hidden) {
       const step = this.clock.advance(dt);
       for (let i = 0; i < step.steps; i++) {
-        sim.step(input.read(this.aimFrom(sim.state)));
+        sim.step(readFrame(input, { renderer, state: sim.state, spec: this.spec, aimFrom: this.aimFrom(sim.state) }));
         for (const e of sim.drainEvents()) events.push(e);
       }
       alpha = step.alpha;
@@ -155,6 +159,7 @@ export class PlayerController {
         this.props.onEnd?.(e.result, sim.state);
       }
     }
+    this.saves?.handle(events);
     this.audio!.handle(events, sim.state);
     this.store!.publish(sim.state, events, false);
     renderer.frame(sim.state, events, alpha, this.paused || this.hidden ? 0 : dt);
@@ -189,6 +194,25 @@ export class PlayerController {
     this.store?.publish(this.sim.state, [], true);
     this.setPaused(false);
   };
+
+  /** A save was loaded into the sim (Continue): show its area and state. */
+  private loaded = (): void => {
+    const sim = this.sim;
+    if (!sim || !this.world || !this.renderer) return;
+    this.ended = false;
+    this.clock.reset();
+    const area = this.world.areas[sim.state.areaId || this.world.startArea];
+    if (area) void this.renderer.setArea(area);
+    this.store?.publish(sim.state, [], true);
+  };
+
+  /** The built world, for the HUD's minimap and map (open worlds). */
+  get builtWorld(): BuiltWorld | null {
+    return this.world;
+  }
+
+  /** The camera heading, for the HUD's minimap. */
+  view = (): { yaw: number } => this.renderer?.view?.() ?? { yaw: 0 };
 
   setVolume = (music: number, sfx: number): void => this.audio?.setVolume(music, sfx);
 

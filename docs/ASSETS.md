@@ -8,11 +8,11 @@ Every game draws from one shared library of painted sprites, textures and backdr
 
 ```
 library/
-  manifest.json        the catalogue: one entry per asset (1,875 entries)
+  manifest.json        the catalogue: one entry per asset (2,271 entries, 396 of them open-world art)
   ledger.jsonl         every image request made while generating the library, with its cost
   _jobs/<job>.json     one record per generation job: attempt used, problems found, assets produced
   _spike/              output of the first image-generation test; not referenced by games, not synced
-  backdrop/ boss/ cap/ character/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ weapon/
+  backdrop/ boss/ cap/ character/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ vehicle/ weapon/
 ```
 
 | Kind | Count | Notes |
@@ -93,9 +93,32 @@ What a run does (`packages/assets/src/runner.ts`): for each job in the taxonomy 
 
 To add a new kind of art, add jobs to the taxonomy (`src/taxonomy/jobs.ts` and the per-group files), run with `--dry-run`, generate, review, commit the new files, `manifest.json`, `_jobs/` records and the ledger, and request a deploy so the CDN gets them.
 
+## Open-world art
+
+Added by work package A1 ([OPENWORLD-ASSETS.md](OPENWORLD-ASSETS.md) is the shopping list). Taxonomy in `taxonomy/vehicles.ts`, `modern.ts`, `openworld.ts`, `biomes_e.ts`, turned into jobs by `taxonomy/jobs_ow.ts` after every older job, so no existing id changed. Groups: `vehicles`, `modern`, `ow_items`, `ow_blocks`, `ow_props`, `ow_textures`, `biome:downtown`, `biome:suburbs`, `biome:harbor`.
+
+**Directional sheets** (`dirs` job type, `dirPrompt` in `style.ts`): one 1536x1024 image per vehicle or mount, a three by two grid of the same vehicle. What the renderers need to know:
+
+- `frames.dir` holds five frames in this order: **S** (facing the viewer), **SE** (front toward the lower right), **E** (side view, front at the right), **NE** (rear three-quarter, front toward the upper right), **N** (facing away). All five are drawn from above at about 50 degrees, as the 3D camera sees them. West-facing views are the mirrors of E, SE and NE. Pivot: bottom centre.
+- `frames.top` is one straight-down view with the front pointing **east** (to the right); rotate it by the heading. Pivot: centre.
+- `frames.idle` repeats `dir[0]`; `dirs` is 5; `facing` is `"none"`.
+- All six frames share one scale, as drawn, so a renderer scales them all by the same factor. `tiles` is the vehicle's **length** in tiles (`VEHICLE.kind[kind].w` in tuning), which the E frame's width and the top frame's width correspond to.
+- Vehicles with roof lights (police, ambulance) carry `light` and the role `siren`.
+- The automatic check rejects a sheet with an empty or misplaced cell, or angled views whose heights differ by more than 30% of the tallest (45% for the side view, which is naturally lower). Review with `review-frames.ts vehicle dirs <out>`, which puts all six views of each vehicle on one row.
+
+**Wrecks**: three generic entries (`veh_wreck_car`, `veh_wreck_truck`, `veh_wreck_bike`, roles `wreck` plus `car`, `heavy` or `bike`) with `frames.wreck` (and `idle`), drawn front three-quarter from above, pivot bottom centre. Open-world games resolve them under the slot keys `vehicle:_wreck_car`, `vehicle:_wreck_heavy` and `vehicle:_wreck_bike` (spec ids cannot start with `_`); `fast_car` and `hover` use the car wreck, `cart` the heavy one.
+
+**Street textures**: `terrain:<biome>:road|sidewalk|roof` are seamless top-view `xy` textures; `marking` is a thin `x` strip of lane dashes to tile along a road's centre line; `facade` is a seamless `xy` front elevation **one storey tall per tile**, repeated along the wall and once per floor. Downtown, suburbs, harbor and the old town (`city`) have their own; six alternate facades and four natural roads (dirt, cobbles, gravel, boardwalk, with biome lists) cover other places.
+
+**Blocks**: 20 top-view block textures (`tex_blk_*`, roles `block` plus the block kind and material) for rock, ore, soil, built and seal blocks, drawn on cubes in 3D and as tiles in 2D; plants, stations and placeables are upright props with role `block` (furnace, forge and cooking pot have `off` and `on`). Trees use each biome's tall tree props.
+
+**Slots** (`packages/pipeline/src/assets/open.ts`, used by `offline.ts`): `vehicle:<id>` by kind role, never a wreck, with a hue rotation toward the first colour word of the look; `ped:<id>` from modern civilians in city games; `block:<id>` by block kind; `poi:<kind>:<biome>` from set pieces with roles `poi` and the kind; street terrain from the biome's own, else the old town's for the city biomes, else the biome's path, floor or wall. Generic objects in the city biomes take the tech family (wood in the suburbs). In open-world games guns prefer gun art, ammo, tools and money their kind and tier, and city games prefer the modern cast. `pnpm --filter @gen/pipeline exec tsx scripts/slot-coverage.ts --fixtures open_saltmarrow open_sundered_vale -v` lists every pick.
+
 ## What it cost
 
 The library was generated on 2026-12-01 in about one hour (04:36 to 05:37 UTC): 966 image requests, $31.48 in total ($25.43 on `gpt-image-2.6-sunburst` for characters, creatures, props and sheets; $6.05 on `gpt-image-2.6-flare` for textures and icons), against an owner budget of about $120. A medium-quality 1024 image costs about $0.045. The ledger records 136 requests that did not return a usable image.
+
+The open-world art (A1) was added the same day (10:22 to 10:57 UTC): 238 requests, $9.25, for 193 jobs and 396 assets. Vehicles, bosses and wrecks used `high` quality, which on these models costs about the same as `medium` ($0.04 per 1536x1024). The image provider declined two sheets (held rocket launcher, flamethrower and taser; the gun inventory icons) in their original and in a plainer wording; they were dropped, so gun pickups have no icon of their own (the melee icons exist).
 
 ## Known issues
 

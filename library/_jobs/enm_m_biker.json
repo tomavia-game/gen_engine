@@ -1,0 +1,124 @@
+{
+ "job": "enm_m_biker",
+ "group": "modern",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_biker",
+   "kind": "enemy",
+   "name": "Biker",
+   "tags": [
+    "biker",
+    "enemy",
+    "modern",
+    "chaser",
+    "charger",
+    "gang",
+    "criminal",
+    "adult",
+    "member",
+    "sleeveless"
+   ],
+   "desc": "A modern enemy, an adult biker gang member in a sleeveless denim vest with a bandana swinging a chain; suits the chaser, charger archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_biker.webp",
+   "w": 1417,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 138,
+      "h": 304,
+      "px": 72,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 140,
+      "y": 14,
+      "w": 186,
+      "h": 293,
+      "px": 88,
+      "py": 293
+     },
+     {
+      "x": 328,
+      "y": 16,
+      "w": 209,
+      "h": 291,
+      "px": 125,
+      "py": 291
+     }
+    ],
+    "tell": [
+     {
+      "x": 539,
+      "y": 0,
+      "w": 280,
+      "h": 307,
+      "px": 123,
+      "py": 307
+     }
+    ],
+    "attack": [
+     {
+      "x": 821,
+      "y": 20,
+      "w": 365,
+      "h": 287,
+      "px": 110,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1188,
+      "y": 12,
+      "w": 229,
+      "h": 295,
+      "px": 136,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.697,
+   "colors": [
+    "#3a2716",
+    "#696767",
+    "#544c48",
+    "#eab47a",
+    "#c88a56"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "humanoid",
+    "modern",
+    "gang",
+    "criminal",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_biker#1",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:42:28.683Z"
+}

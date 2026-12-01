@@ -1,0 +1,79 @@
+{
+ "job": "ow_road_gravel_track",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_road_gravel_track",
+   "kind": "texture",
+   "name": "Gravel Track",
+   "tags": [
+    "gravel",
+    "track",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "mountain",
+    "snow",
+    "cave",
+    "volcano",
+    "crystal cave",
+    "desert",
+    "natural",
+    "rocky",
+    "grey"
+   ],
+   "desc": "Seamless road texture: a grey gravel track of small loose stones.",
+   "biomes": [
+    "mountain",
+    "snow",
+    "cave",
+    "volcano",
+    "crystal_cave",
+    "desert"
+   ],
+   "file": "texture/tex_road_gravel_track.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0,
+   "colors": [
+    "#7a7675",
+    "#9a9695",
+    "#5a5758",
+    "#b8b2ac",
+    "#38383a"
+   ],
+   "roles": [
+    "road",
+    "terrain",
+    "gravel",
+    "natural",
+    "rocky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_road_gravel_track#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:16.551Z"
+}

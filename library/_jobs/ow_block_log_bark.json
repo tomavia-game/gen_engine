@@ -1,0 +1,69 @@
+{
+ "job": "ow_block_log_bark",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_log_bark",
+   "kind": "texture",
+   "name": "Log Bark Block",
+   "tags": [
+    "log",
+    "bark",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "wood",
+    "brown",
+    "rough",
+    "tree",
+    "deep"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: rough brown tree bark with deep grooves.",
+   "biomes": [],
+   "file": "texture/tex_blk_log_bark.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#875737",
+    "#5a3923",
+    "#a9724c",
+    "#c38c64",
+    "#341e11"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "wood",
+    "log",
+    "bark"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_log_bark#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:49.463Z"
+}

@@ -1,0 +1,127 @@
+{
+ "job": "veh_armoured_van",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_armoured_van",
+   "kind": "vehicle",
+   "name": "Armoured Police Van",
+   "tags": [
+    "armoured",
+    "police",
+    "van",
+    "vehicle",
+    "heavy",
+    "modern",
+    "city",
+    "law",
+    "siren",
+    "red",
+    "blue",
+    "navy",
+    "directional"
+   ],
+   "desc": "Vehicle: heavy armoured police van with navy blue plating, small barred windows and a red and blue light bar. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_armoured_van.webp",
+   "w": 1788,
+   "h": 316,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 204,
+      "h": 310,
+      "px": 102,
+      "py": 310
+     },
+     {
+      "x": 206,
+      "y": 4,
+      "w": 304,
+      "h": 312,
+      "px": 152,
+      "py": 312
+     },
+     {
+      "x": 512,
+      "y": 66,
+      "w": 374,
+      "h": 250,
+      "px": 187,
+      "py": 250
+     },
+     {
+      "x": 888,
+      "y": 11,
+      "w": 308,
+      "h": 305,
+      "px": 154,
+      "py": 305
+     },
+     {
+      "x": 1198,
+      "y": 0,
+      "w": 204,
+      "h": 316,
+      "px": 102,
+      "py": 316
+     }
+    ],
+    "top": [
+     {
+      "x": 1404,
+      "y": 97,
+      "w": 384,
+      "h": 219,
+      "px": 192,
+      "py": 110
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 204,
+      "h": 310,
+      "px": 102,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 237,
+   "hueShare": 0.389,
+   "colors": [
+    "#45455a",
+    "#65657a",
+    "#292528",
+    "#867569",
+    "#888594"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#7fb0ff"
+   },
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_armoured_van#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:28:49.791Z"
+}

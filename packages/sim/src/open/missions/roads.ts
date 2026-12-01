@@ -1,0 +1,96 @@
+/**
+ * Routes over an open area's road graph: the length a stage timer is measured on, and
+ * the line race checkpoints are spaced along. Plain Dijkstra over a few hundred nodes;
+ * deterministic (ties broken by node index).
+ */
+import type { Area } from "@gen/spec";
+
+export interface Pt {
+  x: number;
+  y: number;
+}
+
+function nearestNode(a: Area, p: Pt): number {
+  const nodes = a.open?.roads.nodes ?? [];
+  let best = -1;
+  let bd = Infinity;
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i]!;
+    const d = (n.x - p.x) ** 2 + (n.y - p.y) ** 2;
+    if (d < bd) (bd = d), (best = i);
+  }
+  return best;
+}
+
+/** The road route from one point to another as a polyline (both end points included). */
+export function roadPath(a: Area, from: Pt, to: Pt): Pt[] {
+  const roads = a.open?.roads;
+  const s = roads ? nearestNode(a, from) : -1;
+  const t = roads ? nearestNode(a, to) : -1;
+  if (!roads || s < 0 || t < 0) return [from, to];
+  const n = roads.nodes.length;
+  const adj: { to: number; w: number }[][] = Array.from({ length: n }, () => []);
+  for (const e of roads.edges) {
+    const A = roads.nodes[e.a];
+    const B = roads.nodes[e.b];
+    if (!A || !B) continue;
+    const w = Math.hypot(A.x - B.x, A.y - B.y);
+    adj[e.a]!.push({ to: e.b, w });
+    adj[e.b]!.push({ to: e.a, w });
+  }
+  const dist = new Array<number>(n).fill(Infinity);
+  const prev = new Array<number>(n).fill(-1);
+  const done = new Array<boolean>(n).fill(false);
+  dist[s] = 0;
+  for (;;) {
+    let u = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && dist[i]! < Infinity && (u < 0 || dist[i]! < dist[u]!)) u = i;
+    if (u < 0 || u === t) break;
+    done[u] = true;
+    for (const e of adj[u]!) {
+      const nd = dist[u]! + e.w;
+      if (nd < dist[e.to]!) (dist[e.to] = nd), (prev[e.to] = u);
+    }
+  }
+  if (dist[t] === Infinity) return [from, to];
+  const path: Pt[] = [];
+  for (let v = t; v >= 0; v = prev[v]!) {
+    path.unshift({ x: roads.nodes[v]!.x, y: roads.nodes[v]!.y });
+    if (v === s) break;
+  }
+  return [from, ...path, to];
+}
+
+export function pathLength(path: readonly Pt[]): number {
+  let len = 0;
+  for (let i = 1; i < path.length; i++) len += Math.hypot(path[i]!.x - path[i - 1]!.x, path[i]!.y - path[i - 1]!.y);
+  return len;
+}
+
+/** Road distance between two points of an open area (straight distance elsewhere). */
+export function roadDistance(a: Area | undefined, from: Pt, to: Pt): number {
+  if (!a?.open) return Math.hypot(to.x - from.x, to.y - from.y);
+  return pathLength(roadPath(a, from, to));
+}
+
+/** n points spaced evenly along a polyline, the last at its end. */
+export function alongPath(path: readonly Pt[], n: number): Pt[] {
+  const total = pathLength(path);
+  const out: Pt[] = [];
+  if (n <= 0 || path.length < 2 || total <= 0) return path.length ? [path[path.length - 1]!] : out;
+  for (let k = 1; k <= n; k++) {
+    let want = (total * k) / n;
+    for (let i = 1; i < path.length; i++) {
+      const A = path[i - 1]!;
+      const B = path[i]!;
+      const seg = Math.hypot(B.x - A.x, B.y - A.y);
+      if (want <= seg || i === path.length - 1) {
+        const f = seg > 0 ? Math.min(1, want / seg) : 1;
+        out.push({ x: Math.round((A.x + (B.x - A.x) * f) * 100) / 100, y: Math.round((A.y + (B.y - A.y) * f) * 100) / 100 });
+        break;
+      }
+      want -= seg;
+    }
+  }
+  return out;
+}

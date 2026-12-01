@@ -1,0 +1,124 @@
+{
+ "job": "enm_m_gang_shooter",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_gang_shooter",
+   "kind": "enemy",
+   "name": "Gang Shooter",
+   "tags": [
+    "gang",
+    "shooter",
+    "enemy",
+    "modern",
+    "criminal",
+    "gun",
+    "dark",
+    "adult",
+    "member",
+    "suit"
+   ],
+   "desc": "A modern enemy, an adult gang member in a dark suit and sunglasses firing a pistol; suits the shooter archetype.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_gang_shooter.webp",
+   "w": 1151,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 111,
+      "h": 304,
+      "px": 49,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 113,
+      "y": 4,
+      "w": 172,
+      "h": 300,
+      "px": 83,
+      "py": 300
+     },
+     {
+      "x": 287,
+      "y": 4,
+      "w": 168,
+      "h": 300,
+      "px": 89,
+      "py": 300
+     }
+    ],
+    "tell": [
+     {
+      "x": 457,
+      "y": 6,
+      "w": 212,
+      "h": 298,
+      "px": 86,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 671,
+      "y": 5,
+      "w": 264,
+      "h": 299,
+      "px": 90,
+      "py": 299
+     }
+    ],
+    "hurt": [
+     {
+      "x": 937,
+      "y": 2,
+      "w": 214,
+      "h": 302,
+      "px": 120,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.99,
+   "colors": [
+    "#58443b",
+    "#392518",
+    "#e6a76a",
+    "#875739",
+    "#b7875a"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "humanoid",
+    "modern",
+    "gang",
+    "criminal",
+    "gun",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_gang_shooter#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:41:40.505Z"
+}

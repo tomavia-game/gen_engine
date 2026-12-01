@@ -24,6 +24,7 @@ import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
+import { openRepair } from "./open-repair";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -40,7 +41,7 @@ export interface Built {
  * enforce is false), and rename protected names.
  */
 export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textMode">>, s: Sections, opts: { enforce?: boolean } = {}): Built {
-  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables });
+  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open });
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const r = renameProtected(parseSpec(spec));
@@ -110,9 +111,9 @@ export function targetsFor(issue: Issue, spec: GameSpec): Target[] {
 }
 
 const STAGE_SCHEMA: Record<Stage, (run: Run) => JsonSchema> = {
-  skeleton: (run) => skeletonSchema(run.axes.view).json,
+  skeleton: (run) => skeletonSchema(run.axes.view, !!run.open).json,
   narrative: () => narrativeSchema().json,
-  encounters: () => encountersSchema().json,
+  encounters: (run) => encountersSchema(!!run.open).json,
   tables: () => tablesSchema().json,
 };
 
@@ -317,7 +318,10 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   return { spec: v.spec, report, sections, rounds, degraded, compileRepairs: built.repairs, ladder: { ...ladder, codes: [...ladder.codes].sort() } };
 }
 
-async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors: Issue[]): Promise<Sections | null> {
+async function repairRound(run: Run, sections: Sections, spec: GameSpec, allErrors: Issue[]): Promise<Sections | null> {
+  // Open worlds (docs/OPENWORLD.md): issues in open-world tables and missions go to their own sections (stages/open-repair.ts).
+  const open = openRepair(run, sections, spec, allErrors.slice(0, 20));
+  const errors = open.rest;
   const byStage = new Map<Stage, { keys: Set<string>; issues: Issue[] }>();
   for (const e of errors.slice(0, 20)) {
     for (const t of targetsFor(e, spec)) {
@@ -327,7 +331,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
       byStage.set(t.stage, g);
     }
   }
-  if (!byStage.size) return null;
+  if (!byStage.size && !open.any) return null;
   const briefJson = JSON.stringify(sections.brief);
   const dg = digest(spec);
   const next: Sections = { ...sections };
@@ -357,7 +361,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
       try {
         const out = await timed(run, `repair_${stage}`, () =>
           run.models.json<Record<string, unknown>>({
-            role: "mid", label: `repair_${stage}`, system: repairSystem(run.axes.view), user: repairUser(briefJson, JSON.stringify(cur), issues, dg),
+            role: "mid", label: `repair_${stage}`, system: repairSystem(run.axes.view, !!run.open), user: repairUser(briefJson, JSON.stringify(cur), issues, dg),
             schema, schemaName: `repair_${stage}`, effort: "low", maxTokens: 24000, timeoutMs: timeout,
           }),
         );
@@ -365,7 +369,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
       } catch (err) {
         run.log(`[repair_${stage}] failed: ${String((err as Error).message).slice(0, 200)}`);
       }
-    }),
+    }).concat(open.run(next)),
   );
   return next;
 }

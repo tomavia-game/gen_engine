@@ -99,6 +99,9 @@ export const PROTECTED_NAMES: readonly string[] = [
   "Hunger Games", "Katniss", "Scooby-Doo", "Teenage Mutant Ninja Turtles", "Ninja Turtles", "Power Rangers",
   // Late additions
   "Inscryption", "Spiritfarer",
+  // Open-world games and their places (docs/OPENWORLD.md)
+  "Saints Row", "Valheim", "Watch Dogs", "Subnautica", "Vice City", "Los Santos", "Tommy Vercetti", "Niko Bellic",
+  "Steelport",
 ];
 
 /**
@@ -114,6 +117,7 @@ export const CASE_SENSITIVE_NAMES: readonly string[] = [
   "Ice Climbers", "Into the Breach", "Iron Man", "Kingdom Hearts", "Lands Between", "Metal Slug", "Middle-earth",
   "Monster Hunter", "Outer Wilds", "Path of Exile", "Pillars of Eternity", "Punch-Out", "Sea of Stars", "Star Fox",
   "Story of Seasons", "Streets of Rage", "Temple Run",
+  "Sleeping Dogs", "Don't Starve", "Crazy Taxi", "Just Cause", "Far Cry", "Liberty City", "No Man's Sky",
 ];
 
 /**

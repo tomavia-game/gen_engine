@@ -1,0 +1,129 @@
+{
+ "job": "ow_poi_8",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_workshop_shed",
+   "kind": "prop",
+   "name": "Workshop Shed",
+   "tags": [
+    "workshop",
+    "shed",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "wooden",
+    "open",
+    "side"
+   ],
+   "desc": "A wooden workshop shed with an open side, tools on the wall and a workbench.",
+   "biomes": [],
+   "file": "prop/prop_workshop_shed.webp",
+   "w": 512,
+   "h": 485,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 485,
+      "px": 256,
+      "py": 485
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.994,
+   "colors": [
+    "#482615",
+    "#c8753a",
+    "#874929",
+    "#e69956",
+    "#a88777"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "workshop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_8#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_log_cabin",
+   "kind": "prop",
+   "name": "Log Cabin",
+   "tags": [
+    "log",
+    "cabin",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "home",
+    "safehouse",
+    "cosy",
+    "stone"
+   ],
+   "desc": "A cosy log cabin home with a stone chimney and a porch.",
+   "biomes": [],
+   "file": "prop/prop_log_cabin.webp",
+   "w": 484,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 484,
+      "h": 512,
+      "px": 242,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.79,
+   "colors": [
+    "#c8763a",
+    "#884726",
+    "#582913",
+    "#756a35",
+    "#a89647"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "home",
+    "safehouse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_8#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:56:25.766Z"
+}

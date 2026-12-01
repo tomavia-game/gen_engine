@@ -1,0 +1,183 @@
+{
+ "job": "ow_melee_street",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_baseball_bat",
+   "kind": "weapon",
+   "name": "Baseball Bat",
+   "tags": [
+    "baseball",
+    "bat",
+    "weapon",
+    "held",
+    "melee",
+    "blunt",
+    "wooden",
+    "tape",
+    "grip"
+   ],
+   "desc": "Held weapon sprite: a wooden baseball bat with tape on the grip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_baseball_bat.webp",
+   "w": 67,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 67,
+      "h": 384,
+      "px": 34,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.978,
+   "colors": [
+    "#b96724",
+    "#d88935",
+    "#361b06",
+    "#884515",
+    "#e8aa55"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "melee_swing",
+    "bat",
+    "blunt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_melee_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_crowbar",
+   "kind": "weapon",
+   "name": "Crowbar",
+   "tags": [
+    "crowbar",
+    "weapon",
+    "held",
+    "melee",
+    "blunt",
+    "tool",
+    "red",
+    "steel",
+    "hooked",
+    "end"
+   ],
+   "desc": "Held weapon sprite: a red steel crowbar with a hooked end, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_crowbar.webp",
+   "w": 110,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 384,
+      "px": 55,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 0.903,
+   "colors": [
+    "#77190d",
+    "#c9331c",
+    "#2a1304",
+    "#472818",
+    "#8a7867"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "melee_swing",
+    "crowbar",
+    "blunt",
+    "tool"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_melee_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_police_baton",
+   "kind": "weapon",
+   "name": "Police Baton",
+   "tags": [
+    "police",
+    "baton",
+    "weapon",
+    "held",
+    "melee",
+    "blunt",
+    "black",
+    "side",
+    "handle"
+   ],
+   "desc": "Held weapon sprite: a black police baton with a side handle, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_police_baton.webp",
+   "w": 119,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 119,
+      "h": 384,
+      "px": 60,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.356,
+   "colors": [
+    "#38332c",
+    "#1c1814",
+    "#554c43",
+    "#75675a",
+    "#978878"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "melee_swing",
+    "baton",
+    "blunt",
+    "police"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_melee_street#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:44:34.504Z"
+}

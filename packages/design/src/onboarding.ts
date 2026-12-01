@@ -74,6 +74,9 @@ const GENRE_LABELS: Record<GenreId, [string, string]> = {
   cozy_exploration: ["Cosy wander", "No pressure: explore, help people and find little treasures."],
   stealth_puzzle: ["Sneak and solve", "Slip past guards and solve rooms of switches and blocks."],
   collectathon: ["Treasure hunt", "Stages packed with things to find and a collection to complete."],
+  city_sandbox: ["City of crime", "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."],
+  survival_sandbox: ["Gather, craft and build", "Chop, mine and build a home in the wilds; better tools open new lands and nights get dangerous."],
+  open_adventure: ["Open adventure", "Roam a big land of your choosing, take missions from the people you meet and ride to the final battle."],
 };
 
 export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
@@ -91,7 +94,7 @@ export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
   {
     id: "genre",
     question: "What kind of game should it be?",
-    why: "Chooses the recipe: structure, player setup, region plan, enemies and boss shape all start here. Read it from verbs in the prompt ('explore', 'survive', 'shoot', 'sneak', 'deliver'). Offer the three genres that best fit the prompt rather than all fourteen.",
+    why: "Chooses the recipe: structure, player setup, region plan, enemies and boss shape all start here. Read it from verbs in the prompt ('explore', 'survive', 'shoot', 'sneak', 'deliver'). Offer the three genres that best fit the prompt rather than all of them.",
     impact: 5,
     fallback: "action_platformer",
     options: GENRES.map((g) => {
@@ -138,6 +141,7 @@ export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
       { id: "runs", label: "Short runs", desc: "A fresh run every time through chains of rooms.", implies: { view: "top", genres: ["roguelite_chambers"], death: "permadeath", xp: true, tags: ["roguelite", "draft"] } },
       { id: "arena", label: "One big arena", desc: "Hold out in one place as things get wilder.", implies: { genres: ["survivor_arena"], tags: ["survivor", "waves"] } },
       { id: "bosses", label: "Just the bosses", desc: "Skip the walking: fight one big boss after another.", implies: { genres: ["boss_rush"], tags: ["boss"] } },
+      { id: "open_world", label: "A big open world", desc: "One seamless world to roam, with missions to take and a final goal.", implies: { view: "top", genres: ["city_sandbox", "survival_sandbox", "open_adventure"], minutes: [30, 45], tags: ["open_world", "missions"] } },
     ],
   },
   {
@@ -264,7 +268,7 @@ export const QUESTION_GUIDANCE: readonly QuestionRule[] = [
     note: "How you fight and how much story are the biggest differences between adventures.",
   },
   {
-    when: "Survival, horde or wave words.",
+    when: "Horde or wave survival words: survive the horde, waves of enemies, last as long as you can.",
     genres: ["survivor_arena"],
     ask: ["tone", "length", "difficulty"],
     skip: ["combat", "structure", "progression", "narrative"],
@@ -297,6 +301,27 @@ export const QUESTION_GUIDANCE: readonly QuestionRule[] = [
     ask: ["tone", "narrative", "difficulty"],
     skip: ["combat", "view", "structure"],
     note: "Fighting is a last resort and the view is top-down.",
+  },
+  {
+    when: "City open-world words: an open world city, sandbox, cars, carjacking, gangs, police chases, a crime empire.",
+    genres: ["city_sandbox"],
+    ask: ["tone", "narrative", "difficulty"],
+    skip: ["view", "structure", "progression"],
+    note: "The family is a city sandbox: vehicles, a wanted level, gangs and money. Ask about feel and how much story.",
+  },
+  {
+    when: "Crafting and survival-building words: gather, chop, mine, craft, build a base or a shelter, tools, survive the nights.",
+    genres: ["survival_sandbox"],
+    ask: ["tone", "difficulty", "length"],
+    skip: ["view", "structure", "progression"],
+    note: "The family is a survival sandbox: tool tiers, stations, a home and dangerous nights. Not the horde-survival genre unless the prompt is about outlasting waves.",
+  },
+  {
+    when: "Open world without a clear family: 'an open world', 'a huge land to roam', 'ride across a kingdom', 'sail between islands'.",
+    genres: ["open_adventure"],
+    ask: ["genre", "tone", "combat"],
+    skip: ["view", "structure"],
+    note: "Ask \"What fills the world?\" with three options in the prompt's terms: city streets and crime (city_sandbox), wilds to gather and build in (survival_sandbox), or an adventure in a land of the player's choosing (open_adventure).",
   },
   {
     when: "Jumping words: jump, platformer, climb, precise, speedrun.",

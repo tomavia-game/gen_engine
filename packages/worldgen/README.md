@@ -6,7 +6,8 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 
 `@gen/worldgen` (`src/index.ts`):
 
-- `buildWorld`, `GENERATORS`: the nine layouts (`side_linear`, `side_vertical`, `side_hub`, `side_arena`, `top_dungeon`, `top_overworld`, `top_arena`, `top_chambers`, `top_town`).
+- `buildWorld`, `GENERATORS`: the layouts (`side_linear`, `side_vertical`, `side_hub`, `side_arena`, `top_dungeon`, `top_overworld`, `top_arena`, `top_chambers`, `top_town`, `top_interior`); `top_open` districts of open-world games build together (below), and fall back to `top_overworld` in a game without `spec.open`.
+- `checkOpenWorld`, `renderOpenPpm`: the open-world check and map preview.
 - `planWorld`: region order, abilities on entry to each region, exits and arrivals.
 - `checkWorld`, `checkArea`: reachability, jump-envelope and spawn checks on a built world.
 - `listSlots`: the art slot keys a world uses.
@@ -23,6 +24,28 @@ pnpm --filter @gen/worldgen typecheck
 pnpm vitest run packages/worldgen
 pnpm --filter @gen/worldgen preview side_emberwake 1 /tmp/wg   # PNG per area (needs ImageMagick `convert`) and the check report
 pnpm --filter @gen/worldgen exec tsx scripts/stress.ts 40 side_hub   # many synthetic specs per layout
+```
+
+## Open worlds (`src/open/`, docs/OPENWORLD.md package W1)
+
+When `spec.open` is set, every `top_open` region becomes a district of one seamless area with id `"open"` (`buildOpenWorld`); its `regionId` is the start district. Other regions build with their own layout as usual; their exits into a district lead to `"open"`, and they carry `parent: "open"`. Steps, each on its own forked RNG: district layout (`districts.ts`), terrain (`terrain.ts`), seals (`seals.ts`), urban streets, arterials and paths (`roads.ts`, `astar.ts`, `stitch.ts`), piers, lots and buildings (`lots.ts`), points of interest and their doors (`pois.ts`, `need.ts`), scenic waypoints (`scenic.ts`), trees and blocks with the supply pass (`blocks.ts`, `demand.ts`), interiors (`interior.ts`), spawns (`spawns.ts`), decor (`decor.ts`), the road graph (`graph.ts`), elevation, materials and the `OpenArea` block (`finish.ts`).
+
+Conventions the sim, renderers and bots rely on:
+
+- **Districts**: `OpenArea.districtMap` (8 x 8 tile cells) is authoritative; `districtAt` reads it. A sealed district's barrier lies entirely inside its own cells.
+- **Crossings**: a district behind a gate is sealed along its whole border (water, cliff or wall, surface kind "barrier") with one crossing per connected neighbour, on the road between their centres. Key, flag, quest, boss and rep gates: a `door` object spawn (`props.gate`, `w`, `h`) covering the gap (three rows deep when it is a lifting bridge over water). Tool gates: a wall of seal blocks three thick (`OpenArea.block` and Solid tiles), using the spec's seal block with that tool and tier, or a default id `seal_<tool>_<tier>` appended to `BuiltWorld.blocks` when the spec has none. Vehicle gates: a water channel.
+- **Doors into buildings**: a POI building with an interior or a special region behind it has its entrance cell inside the footprint, walkable, with an `Exit` of one tile on it. `Poi.door` (and the landmark's anchor) is the tile centre in front of it. Interiors: exit `toAnchor: "from:open"`, anchor `door:<poi id>` in the open area where the player comes back out; area id `int_<poi id>`, at most 30 x 22. Special regions: exit `toAnchor: "from:<district id>"`, anchor `from:<region id>` in front of the door; a gated connection adds a `door` object on the entrance cell (key gates live only on the door, like every layout).
+- **Roads**: `OpenArea.roads` is one connected graph (street and avenue for traffic, path for feet, water lanes through vehicle channels); every POI door is a node. Tiles carry the same roads (floor `terrain:<biome>:road`, `sidewalk`, `path`), bridges over water are road floor on walkable tiles.
+- **Vehicles**: parked `vehicle` spawns stand on road tiles along straight streets with `props.dir` in radians (x right, y down, 0 = east) and the curb on their right; the start vehicle has `props.owned` and stands near the home door; boats float beside piers.
+- **Spawns**: NPCs at their landmark's door (inside its interior when it has one), camps of 3 to 5 faction members (`props.faction`) in turf districts, district bosses and treasure beats near their district's places. `chunkSpawns` and `chunkDecor` index everything per 32-tile chunk.
+- **Elevation**: `OpenArea.elev` is visual only; walkable neighbours differ by at most `OPEN.maxStep`.
+
+`checkOpenWorld` (`src/check/open.ts`) checks the open area: everything in the start's unlocked districts reachable with the gates shut, everything after opening the gates the player reaches, each sealed district tight, the road graph connected with every door near a node, interiors wired both ways, spawns on open ground and vehicles on roads, and natural block supply against the demand estimate. `checkWorld` routes open worlds to it and checks the other areas with the progression search.
+
+Determinism across browsers: nothing in `src/open/` uses transcendental `Math` functions, `**`, the clock or `Math.random` (`hygiene.test.ts`); golden world hashes in `open.test.ts` pin the output.
+
+```bash
+pnpm --filter @gen/worldgen exec tsx scripts/preview-open.ts all 1,2,3 /tmp/ow   # map PNGs of both fixtures, interiors, check report, timings
 ```
 
 ## Rules and gotchas
