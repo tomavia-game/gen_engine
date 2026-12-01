@@ -17,11 +17,11 @@ export interface ShotPlan {
 
 /** A fight is on: a hostile within a few screens of the player, a boss, or a telegraph on screen. */
 export function inFight(s: SimState): boolean {
-  if (s.boss) return true;
   const p = s.entities.find((e) => e.id === s.player.entity);
   if (!p) return false;
   for (const e of s.entities) {
     if (e.telegraphs.length && Math.abs(e.x - p.x) < 10 && Math.abs(e.y - p.y) < 6) return true;
+    if (e.kind === "boss" && e.hp > 0 && Math.abs(e.x - p.x) < 10 && Math.abs(e.y - p.y) < 6) return true;
     if ((e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && Math.abs(e.x - p.x) < 6 && Math.abs(e.y - p.y) < 4) return true;
   }
   return false;

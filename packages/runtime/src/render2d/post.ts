@@ -73,9 +73,10 @@ void main() {
     c = floor(c * levels + bayer * 0.4 + 0.5) / levels;
   } else if (mode == 2) {
     // Silhouette: crush mids to dark shapes, keep bright backdrops glowing.
+    // The play layer is already dark (LightLayer.silhouette); lift the glowing sky and key light.
     float lum = luma(c);
-    float shape = smoothstep(0.18, 0.55, lum);
-    c = mix(uLift * 0.25, c * 1.1 + uKey * 0.08, shape);
+    float glow = smoothstep(0.25, 0.75, lum);
+    c = mix(c * 0.9 + uLift * 0.05, c * 1.12 + uKey * 0.1, glow);
   } else if (mode == 3) {
     // Noir: monochrome except near the accent hue.
     vec3 hsv = rgb2hsv(c);
@@ -214,7 +215,7 @@ export class BloomFilter extends Filter {
     glProgram: GlProgram.from({ vertex: defaultFilterVert, fragment: brightFrag, name: "gen-bright" }),
     resources: { b: { uThreshold: { value: 0.65, type: "f32" } } },
   });
-  private blur = new BlurFilter({ strength: 10, quality: 3, kernelSize: 7 });
+  private blur = new BlurFilter({ strength: 10, quality: 2, kernelSize: 7 });
   private combine = new Filter({
     glProgram: GlProgram.from({ vertex: defaultFilterVert, fragment: combineFrag, name: "gen-bloom-combine" }),
     resources: { uBlurred: Texture.EMPTY.source, c: { uStrength: { value: 0.6, type: "f32" } } },

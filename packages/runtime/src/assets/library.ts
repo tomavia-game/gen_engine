@@ -9,7 +9,7 @@
  */
 import { Assets, Rectangle, Texture, type Renderer } from "pixi.js";
 import type { AnimName, Asset, ResolvedAssets } from "@gen/spec";
-import { MAX_ALTS, assetUrl, chooseSlot, usesAlts, type SlotChoice } from "./slots";
+import { MAX_ALTS, assetUrl, chooseSlot, slotPool, usesAlts, type SlotChoice } from "./slots";
 import { hex } from "./color";
 import { bakeRecolor } from "./recolor";
 import type { PlaceholderArt } from "./placeholders";
@@ -62,6 +62,11 @@ export class AssetLibrary {
 
   setRenderer(r: Renderer): void {
     this.renderer = r;
+  }
+
+  /** Asset ids a slot may draw (primary and alternates in use), with their manifest entries. */
+  pool(key: string): Asset[] {
+    return slotPool(this.resolved, key).map((id) => this.resolved.assets[id]).filter((a): a is Asset => !!a);
   }
 
   has(key: string): boolean {
@@ -147,8 +152,8 @@ export class AssetLibrary {
    * not loaded yet. A missing texture starts loading in the background, so a
    * later call returns the real art.
    */
-  visual(key: string, fallbackKey: string, fallback: () => PlaceholderArt, hx?: number, hy?: number): Visual {
-    const choice = this.choose(key, hx, hy);
+  visual(key: string, fallbackKey: string, fallback: () => PlaceholderArt, hx?: number, hy?: number, force?: string): Visual {
+    const choice = chooseSlot(this.resolved, key, hx, hy, force);
     if (choice) {
       const url = this.urlFor(choice);
       if (url) {

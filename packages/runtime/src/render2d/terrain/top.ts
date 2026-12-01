@@ -207,12 +207,17 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
   const breakables = new Map<number, Graphics>();
   // Natural biomes build their solid masses out of the biome's own art: tree lines, rocks and
   // bushes over a shaded base. Built places (interiors, cities) keep faced walls.
-  const natural = !look.indoor && area.biome !== "city";
+  const natural = usesNaturalWalls(ctx);
   const scenery = natural ? buildNaturalWalls(ctx, ground, sorted) : null;
+  // Low obstacles outdoors become hedge or fence runs from the biome's art.
+  const hedges = !look.indoor ? buildHedges(ctx, sorted, shadowCol) : null;
   for (let y = 0; y < area.h; y++) {
     const strip = new Graphics();
     let any = false;
-    for (const kind of natural ? ([Tile.Low] as const) : ([Tile.Solid, Tile.Low] as const)) {
+    const kinds: number[] = [];
+    if (!natural) kinds.push(Tile.Solid);
+    if (!hedges) kinds.push(Tile.Low);
+    for (const kind of kinds) {
       const H = (kind === Tile.Low ? LOW_H : WALL_H) * T;
       const is = (x: number, yy: number) => (kind === Tile.Solid ? isWall(at(x, yy)) : at(x, yy) === Tile.Low);
       const runs = rowRuns(area.w, area.h, (x, yy) => yy === y && is(x, yy) && at(x, yy) !== Tile.Breakable);
@@ -223,7 +228,7 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
         // Face, only where the south side is open.
         for (const face of rowRuns(area.w, area.h, (x, yy) => yy === y && x >= run.x0 && x < run.x1 && southOpen(x))) {
           const fx = face.x0 * T, fw = (face.x1 - face.x0) * T, fy = (y + 1) * T - H;
-          strip.rect(fx, fy, fw, H).fill({ texture: wallFace.texture, matrix: wallFace.matrix, textureSpace: "global", color: kind === Tile.Low && !look.indoor ? darken(look.foliage, 0.2) : 0xd8d8d8 });
+          strip.rect(fx, fy, fw, H).fill({ texture: wallFace.texture, matrix: wallFace.matrix, textureSpace: "global", color: kind === Tile.Low ? 0xc8c8c8 : 0xd8d8d8 });
           strip.rect(fx, fy + H * 0.45, fw, H * 0.55).fill({ color: shadowCol, alpha: 0.18 });
           strip.rect(fx, fy + H * 0.75, fw, H * 0.25).fill({ color: shadowCol, alpha: 0.2 });
           strip.rect(fx, fy, fw, 0.05 * T).fill({ color: 0xffffff, alpha: 0.18 });
@@ -232,8 +237,10 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
         // Top surface, lifted by the wall height.
         const ty = y * T - H;
         // Indoors the wall tops read as dark masonry so rooms pop; outdoors they keep their colour.
-        const topCol = kind === Tile.Low ? (look.indoor ? lighten(look.wall, 0.2) : look.foliage) : look.indoor ? mix(0x7a7a80, shadowCol, 0.35) : 0xffffff;
-        strip.rect(x0, ty, w, T).fill({ texture: wallTopFill.texture, matrix: wallTopFill.matrix, textureSpace: "global", color: topCol });
+        const topCol = kind === Tile.Low ? 0xf0f0f0 : look.indoor ? mix(0x7a7a80, shadowCol, 0.35) : 0xffffff;
+        // Low walls show a capstone top from the wall texture; full walls use the wall-top fill.
+        const tf = kind === Tile.Low ? wallFace : wallTopFill;
+        strip.rect(x0, ty, w, T).fill({ texture: tf.texture, matrix: tf.matrix, textureSpace: "global", color: topCol });
         // Outline only on exposed top edges so merged walls read as one mass.
         for (let x = run.x0; x < run.x1; x++) {
           const cx = x * T;
@@ -271,6 +278,7 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
     lights,
     update(t, view) {
       for (const a of animated) a.update(t);
+      if (hedges) for (const s of hedges) s.visible = s.x > (view.x0 - 3) * T && s.x < (view.x1 + 3) * T && s.y > (view.y0 - 2) * T && s.y < (view.y1 + 3) * T;
       // Cull the soft variation sprites; there can be a thousand on a big map.
       const x0 = (view.x0 - 3) * T, x1 = (view.x1 + 3) * T, y0 = (view.y0 - 3) * T, y1 = (view.y1 + 3) * T;
       for (const s of vary.children) s.visible = s.x > x0 && s.x < x1 && s.y > y0 && s.y < y1;
@@ -300,12 +308,86 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
  * the player sees, sorted with entities so canopies overlap whoever walks
  * behind them. Returns the planted sprites for culling.
  */
+/** Built places (interiors, cities) keep faced walls; everything else uses planted boundaries. */
+export function usesNaturalWalls(ctx: SceneCtx): boolean {
+  return ctx.view === "top" && !ctx.look.indoor && ctx.area.biome !== "city";
+}
+
+/** Assets of a slot usable as boundary planting: real trees for tall, foliage for bush, natural stone for rock. */
+function boundaryPool(ctx: SceneCtx, cat: string): string[] {
+  const pool = ctx.lib.pool(`prop:${ctx.area.biome}:${cat}`);
+  const ok = pool.filter((a) => {
+    const name = `${a.id} ${a.name}`.toLowerCase();
+    if (cat === "tall") return a.roles.includes("tree");
+    if (cat === "bush") return a.roles.includes("foliage") || a.roles.includes("bush");
+    return a.roles.includes("rock") && /rock|boulder|stone|stump|log|crystal|cactus|coral|ice/.test(name) && !/mill|cart|pile|barrel|crate|wood|well/.test(name);
+  });
+  // Hedges first: they read as a boundary.
+  ok.sort((a, b) => Number(/hedge|shrub|bush/.test(b.id)) - Number(/hedge|shrub|bush/.test(a.id)));
+  return ok.map((a) => a.id);
+}
+
+/**
+ * Low tiles outdoors: a run of hedge (or bush) sprites along the cells,
+ * clearly lower than a full wall, over a thin shaded base so the line reads
+ * as a barrier. Returns null when the biome has no foliage art (the caller
+ * then draws low walls from the wall texture).
+ */
+function buildHedges(ctx: SceneCtx, sorted: Container[], shadowCol: number): Sprite[] | null {
+  const { area } = ctx;
+  const ids = boundaryPool(ctx, "bush");
+  if (!ids.length) return null;
+  const key = `prop:${area.biome}:bush`;
+  const hedgeId = ids[0]!;
+  const out: Sprite[] = [];
+  const base = new Graphics();
+  const r = rng(area.w * 13 + area.h * 7);
+  for (let y = 0; y < area.h; y++)
+    for (let x = 0; x < area.w; x++) {
+      if (tileAt(area, x, y) !== Tile.Low) continue;
+      base.roundRect(x * T - 2, y * T + 0.2 * T, T + 4, 0.75 * T, 0.2 * T).fill({ color: shadowCol, alpha: 0.28 });
+      for (const ox of [0.28, 0.78]) {
+        const v = ctx.lib.visual(key, `hedge:${key}`, () => emptyArt(), x + ox, y, hedgeId);
+        if (v.placeholder) return null;
+        const f = v.frames.idle?.[0];
+        if (!f) continue;
+        const s = new Sprite(f.tex);
+        s.anchor.set(f.ax, f.ay);
+        // About one tile tall: under a full wall (and the player's head), so it reads as a low barrier.
+        const k = (0.95 * T) / f.tex.height;
+        s.scale.set(r() < 0.5 ? -k : k, k);
+        s.position.set((x + ox) * T, (y + 0.92) * T);
+        s.zIndex = (y + 0.92) * T;
+        s.tint = mix(v.tint, shadowCol, 0.05 + r() * 0.08);
+        out.push(s);
+        sorted.push(s);
+      }
+    }
+  base.zIndex = -1e9;
+  sorted.push(base);
+  return out;
+}
+
+function emptyArt(): PlaceholderArt {
+  return propArtFallback();
+}
+
 function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]): Sprite[] {
   const { area, look, palette } = ctx;
   const w = area.w, h = area.h;
+  const w0 = area.w, h0 = area.h;
+  // Cells covered by buildings and set pieces stay unplanted, so a house is not buried in trees.
+  const reserved = new Uint8Array(w0 * h0);
+  for (const d of area.decor) {
+    if (!(d.key.startsWith("landmark:") || d.key.startsWith("objtype:") || /:structure$/.test(d.key))) continue;
+    const rw = d.key.startsWith("objtype:") ? 1 : 2.6 * (d.scale || 1), rh = d.key.startsWith("objtype:") ? 2 : 4.5 * (d.scale || 1);
+    for (let y = Math.floor(d.y - rh); y <= Math.floor(d.y + 0.5); y++)
+      for (let x = Math.floor(d.x - rw); x <= Math.floor(d.x + rw); x++) if (x >= 0 && y >= 0 && x < w0 && y < h0) reserved[y * w0 + x] = 1;
+  }
+  // Under a building the ground is just ground: the structure is the boundary there.
   const solid = (x: number, y: number) => {
     const t = tileAt(area, x, y);
-    return t === Tile.Solid;
+    return t === Tile.Solid && !(x >= 0 && y >= 0 && x < w0 && y < h0 && reserved[y * w0 + x]);
   };
   // Distance (in cells) from open ground, capped.
   const dist = new Int16Array(w * h).fill(99);
@@ -334,7 +416,10 @@ function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]
   }
   // Base: the wall texture, darker toward the interior, with a soft rim where it meets open ground.
   const shadowCol = hex(palette.shadow);
-  const base = surfaceFill(ctx, [`terrain:${area.biome}:ground`, `terrain:${area.biome}:floor`], look.groundStyle, mix(look.ground, look.foliage, 0.4), 3, "natural-base");
+  const leafy = look.floorStyle === "grass" || look.capKind === "grass" || look.capKind === "moss" || look.capKind === "leaves";
+  const base = leafy
+    ? surfaceFill(ctx, [], "grass", mix(look.foliage, 0x1e3418, 0.4), 3, "natural-base-leafy")
+    : surfaceFill(ctx, [`terrain:${area.biome}:ground`], look.groundStyle, mix(look.ground, look.foliage, 0.4), 3, "natural-base");
   const g = new Graphics();
   for (const s of toShapes(traceLoops(w, h, solid))) {
     const outer = flat(roundLoop(s.outer, 0.45, 4), T);
@@ -343,17 +428,22 @@ function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]
       for (const hl of s.holes) g.poly(flat(roundLoop(hl, 0.45, 4), T));
       g.cut();
     }
-    for (const [sw, a] of [[3.5, 0.18], [2, 0.18], [0.9, 0.15]] as const) g.poly(outer).stroke({ width: sw * T, color: shadowCol, alpha: a, alignment: 1, join: "round" });
+    const rim = leafy ? mix(shadowCol, 0x10200c, 0.6) : shadowCol;
+    for (const [sw, a] of [[3.5, 0.12], [2, 0.14], [0.9, 0.15]] as const) g.poly(outer).stroke({ width: sw * T, color: rim, alpha: a, alignment: 1, join: "round" });
   }
   ground.addChild(g);
 
   // Planting: a jittered grid, denser near the edge.
   const planted: Sprite[] = [];
   const r = rng(w * 977 + h * 31 + area.id.length);
+  const pools: Record<string, string[]> = { tall: boundaryPool(ctx, "tall"), bush: boundaryPool(ctx, "bush"), rock: boundaryPool(ctx, "rock") };
   const plant = (cat: string, x: number, y: number, scale: number, d: number) => {
+    if (!pools[cat]!.length) cat = pools.tall!.length ? "tall" : pools.bush!.length ? "bush" : "rock";
+    const ids = pools[cat]!;
+    if (!ids.length) return;
     const key = `prop:${area.biome}:${cat}`;
-    if (!ctx.lib.has(key)) return;
-    const v = ctx.lib.visual(key, `scenery:${key}`, () => propArtFallback(), x, y);
+    const id = ids[Math.floor(r() * ids.length)]!;
+    const v = ctx.lib.visual(key, `scenery:${key}`, () => propArtFallback(), x, y, id);
     if (v.placeholder) return;
     const f = v.frames.idle?.[0];
     if (!f) return;
@@ -373,9 +463,9 @@ function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]
       const d = dist[y * w + x]!;
       if (d === 99) continue;
       // Edge band: a plant in most cells; further in, sparser and only trees.
-      const step = d <= 1 ? 1 : d <= 3 ? 2 : 3;
+      const step = d <= 1 ? 1 : 2;
       if (x % step || y % step) continue;
-      if (d > 1 && r() < 0.25) continue;
+      if (d > 1 && r() < 0.12) continue;
       const jx = x + 0.5 + (r() - 0.5) * 0.7, jy = y + 0.85 + (r() - 0.5) * 0.4;
       const roll = r();
       // Open ground just south of the edge is what the camera faces: keep it varied.

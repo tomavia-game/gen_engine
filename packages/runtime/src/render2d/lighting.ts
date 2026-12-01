@@ -92,6 +92,14 @@ export class LightLayer {
   private time = 0;
   preset: LightPreset;
   ambient = 0xffffff;
+  /** Silhouette treatment: the play layer becomes dark shapes against the lit sky. */
+  silhouette = false;
+  private lightingId = "day";
+
+  setSilhouette(on: boolean): void {
+    this.silhouette = on;
+    this.setLighting(this.lightingId);
+  }
   private readonly downscale: number;
 
   constructor(private renderer: Renderer, private tex: SharedTextures, private palette: Palette, lighting: string, quality: "low" | "high") {
@@ -107,7 +115,8 @@ export class LightLayer {
   }
 
   setLighting(id: string): void {
-    this.preset = lightPreset(id, this.palette);
+    this.preset = this.silhouette ? { level: 0.12, cast: hex(this.palette.shadow), castAmt: 0.6, player: 0, glow: 0.9 } : lightPreset(id, this.palette);
+    this.lightingId = id;
     // Dark palettes already carry a dim ambient; halve its pull so night and dark keep a readable floor.
     const pal = this.preset.level < 0.7 ? mix(hex(this.palette.ambient), 0xffffff, 0.5) : hex(this.palette.ambient);
     const base = mul(pal, mix(0xffffff, this.preset.cast, this.preset.castAmt));

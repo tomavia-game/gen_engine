@@ -79,6 +79,7 @@ class EntityGfx {
   readonly body = new Container();
   readonly sprite = new Sprite();
   readonly flash = new Sprite();
+  readonly rim = new Sprite();
   readonly shadow: Sprite;
   readonly aura: Sprite;
   weapon: Sprite | null = null;
@@ -129,7 +130,8 @@ class EntityGfx {
     this.flash.blendMode = "add";
     this.flash.tint = 0xffffff;
     this.flash.alpha = 0;
-    this.body.addChild(this.sprite, this.flash);
+    this.rim.visible = false;
+    this.body.addChild(this.rim, this.sprite, this.flash);
     this.root.addChild(this.shadow, this.aura, this.body);
     this.phase = (id * 0.618) % 1 * 6.28;
   }
@@ -487,6 +489,24 @@ export class EntityLayer {
     if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
     if (objType === "door" && e.anim === "open" && !v.frames.open) a = 0.15;
     g.body.alpha = a;
+    // Rim: a slightly larger copy behind the sprite outlines creatures against busy painted scenery.
+    // Hostiles get a dark red edge, the player a warm light one; one extra batched sprite each.
+    if (creature) {
+      g.rim.visible = true;
+      if (g.rim.texture !== f.tex) g.rim.texture = f.tex;
+      g.rim.anchor.set(0.5);
+      const grow = 1 + 0.09 / Math.max(0.6, hTiles);
+      g.rim.scale.set(sx * grow, sy * (1 + (grow - 1) * 0.7));
+      g.rim.position.set((0.5 - f.ax) * f.tex.width * sx, (0.5 - f.ay) * f.tex.height * sy);
+      const hostile = (e.flags & Flag.Hostile) !== 0;
+      // In dark scenes a dark edge disappears, so hostiles get a dim red glow instead.
+      const dim = env.lights.preset.level < 0.6;
+      g.rim.tint = e.kind === "player" ? 0xfff2d8 : hostile ? (dim ? 0xff5a48 : 0x3a0a14) : 0x1a1424;
+      const sil = env.lights.silhouette;
+      g.rim.alpha = e.kind === "player" ? (sil ? 1 : 0.55) : hostile ? (dim ? (sil ? 0.75 : 0.4) : 0.7) : 0.4;
+      if (sil && e.kind === "player") g.rim.tint = hex(env.palette.key);
+      g.rim.blendMode = e.kind === "player" || (hostile && dim) ? "add" : "normal";
+    } else g.rim.visible = false;
 
     // Aura: elites glow, the player gets a faint backlight in dark scenes so it stays the clearest thing.
     const darkScene = env.lights.preset.level < 0.6;

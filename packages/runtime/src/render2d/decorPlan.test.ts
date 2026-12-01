@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { Tile, type Area, type Asset, type Decor } from "@gen/spec";
+import { planDecor } from "./decorPlan";
+
+const asset = (id: string, roles: string[], tiles = 1.5): Asset => ({
+  id, kind: "prop", name: id, tags: [], desc: "", biomes: [], file: `${id}.webp`, w: 10, h: 10, frames: {}, tiles,
+  facing: "none", hue: 0, hueShare: 0, colors: [], roles, source: { model: "", sheet: "", batch: "" },
+});
+
+function area(decor: Decor[], opts: { solidRow?: number; pathCol?: number } = {}): Area {
+  const w = 40, h = 30;
+  const tiles = new Array(w * h).fill(Tile.Empty);
+  const floor = new Array(w * h).fill(1);
+  if (opts.solidRow !== undefined) for (let x = 0; x < w; x++) tiles[opts.solidRow * w + x] = Tile.Solid;
+  if (opts.pathCol !== undefined) for (let y = 0; y < h; y++) floor[y * w + opts.pathCol] = 2;
+  return {
+    id: "a", regionId: "a", view: "top", layout: "top_town", w, h, tiles, mat: new Array(w * h).fill(0), materials: [{ key: "" }],
+    floor, rooms: [], spawns: [], decor, anchors: {}, exits: [], biome: "village", palette: "p", lighting: "day", weather: "none", backdrop: [], route: [],
+  };
+}
+
+const D = (key: string, x: number, y: number): Decor => ({ key, x, y, layer: "mid", scale: 1, flip: false });
+const cat = (k: string) => k.split(":")[2] ?? "small";
+
+describe("planDecor", () => {
+  const pools: Record<string, Asset[]> = {
+    "prop:village:tall": [asset("maypole", ["tall", "pillar"]), asset("oak", ["tall", "tree"])],
+    "prop:village:structure": [asset("house", ["structure"], 5)],
+    "prop:village:small": [asset("flower", ["small"], 0.6)],
+  };
+  const pool = (k: string) => pools[k] ?? [];
+
+  it("never draws the same distinctive asset twice close together", () => {
+    const decor = [0, 1, 2, 3, 4, 5].map((i) => D("prop:village:tall", 10 + i * 1.2, 10));
+    const { picks } = planDecor(area(decor), cat, pool, { naturalWalls: false });
+    const maypoles = picks.filter((p) => p.asset === "maypole");
+    expect(maypoles.length).toBeLessThanOrEqual(1);
+  });
+
+  it("keeps structures and thins filler per cell", () => {
+    const decor = [D("prop:village:structure", 3, 3), ...Array.from({ length: 12 }, (_, i) => D("prop:village:small", 1 + (i % 4), 1 + Math.floor(i / 4)))];
+    const { picks, stats } = planDecor(area(decor), cat, pool, { naturalWalls: false });
+    expect(picks.some((p) => p.d.key.endsWith("structure"))).toBe(true);
+    expect(stats.droppedDensity).toBeGreaterThan(0);
+  });
+
+  it("clears paths and leaves solid mass to the terrain's planting", () => {
+    const decor = [D("prop:village:small", 20.5, 5.5), D("prop:village:tall", 8.5, 12.9), D("prop:village:structure", 20.5, 8)];
+    const { picks, stats } = planDecor(area(decor, { solidRow: 12, pathCol: 20 }), cat, pool, { naturalWalls: true });
+    expect(stats.droppedPath).toBe(1);
+    expect(stats.droppedSolid).toBe(1);
+    expect(picks.map((p) => p.d.key)).toEqual(["prop:village:structure"]);
+  });
+});
