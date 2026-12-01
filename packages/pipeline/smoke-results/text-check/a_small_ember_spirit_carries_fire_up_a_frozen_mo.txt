@@ -1,0 +1,114 @@
+Prompt: a small ember spirit carries fire up a frozen mountain to relight the great beacon
+Verified: yes
+Comprehension first: PASS; answered goal="Defeat Frost Warden in Beacon Summit, then use the Great Beacon.", first step="Talk to Gran Hearth in Frostfoot Village.", where="Hearth Cottage", confusing="Gran Hearth says to find the Dash Ember in Frostfoot Village, but quest step 2 says to find it at the Old Bell Tower, and the screens never say where to get the 5 Ember Shards she asks for."
+Text issues: 0 before, 0 after
+
+# Kindle Peak
+Tagline: Climb a frozen mountain as a tiny ember and relight the Great Beacon at the top.
+Synopsis: You are Pip, a small ember spirit carrying the last warm flame up Kindle Peak. Run, wall jump and dash up icy cliffs, shoot Spark Bolts to light Torches, and beat the Frost Warden at the summit.
+Goal: Defeat Frost Warden in Beacon Summit, then use the Great Beacon.
+
+## Intro
+- The Great Beacon has gone dark. Relight it at the top of Kindle Peak.
+- Start in Frostfoot Village. Talk to Gran Hearth at the Hearth Cottage.
+- Without the Beacon, the cold will reach every village on the mountain.
+
+## Quests
+* Relight the Great Beacon (main) (starts by itself): Kindle Peak is cold and dark until the Great Beacon burns again.
+    1. Talk to Gran Hearth in Frostfoot Village    [talk gran_hearth]
+    2. Find the Dash Ember at the Old Bell Tower    [collect dash_ember]
+    3. Climb to Frozen Falls in Icefall Cliffs    [reach frozen_falls]
+    4. Light the Hall Torch in Torch Hall at Frost Fort    [activate hall_torch_one]
+    5. Find the Fort Key in the Key Vault    [collect fort_key]
+    6. Reach Beacon Summit through the Summit Gate    [reach beacon_summit]
+    7. Defeat the Frost Warden at Beacon Summit    [defeat frost_warden]
+    8. Light the Great Beacon at Beacon Summit    [activate great_beacon_bowl]
+
+## Regions
+* Banner: Frostfoot Village: Snow Crawlers and Frost Bats roam the village.
+    sign: East: Icefall Cliffs. Shoot the Village Torch with Spark Bolt to save your spot.
+* Banner: Icefall Cliffs: Snow Rams charge and Icicle Spitters shoot on the climb.
+* Banner: Frost Fort: Frost Knights and Snowball Lobbers guard the Fort Key.
+* Banner: Beacon Summit: The Frost Warden guards the frozen Great Beacon.
+
+## Conversations
+### Gran Hearth (mentor, Frostfoot Village)
+  entry [default] -> shards_done
+  entry [flag met_gran is] -> repeat
+  entry [default] -> first
+  first: Gran Hearth: Little spark, find the Dash Ember in Frostfoot Village. It lets you dash. Then climb Kindle Peak and relight the Great Beacon.
+  second: Gran Hearth: Also bring me 5 Ember Shards. I will give you an extra heart. Stay warm, little spark.
+  repeat: Gran Hearth: Find the Dash Ember in Frostfoot Village, then head up to the Icefall Cliffs. Bring me 5 Ember Shards for an extra heart.
+  shards_done: Gran Hearth: Thank you for the Ember Shards. Now climb Kindle Peak and relight the Great Beacon. I believe in you, little spark.
+### Tobbin (shopkeeper, Frostfoot Village) sells: Hot Cocoa 5, Spark Booster 12, Tough Wick 15
+  entry [flag met_tobbin is] -> repeat
+  entry [default] -> first
+  first: Tobbin: Welcome, my friend! Hot Cocoa heals you, 5 Warm Coal. Spark Booster makes your Spark Bolt stronger. Tough Wick makes you take less damage.
+  second: Tobbin: Pay in Warm Coal. Climbing the mountain? Oh, I'd never. Too high for me!
+  repeat: Tobbin: Back again, my friend! Hot Cocoa heals you. Spark Booster and Tough Wick make you stronger. Pay in Warm Coal. Find the Dash Ember next.
+### Wren (quest giver, Icefall Cliffs)
+  entry [flag chose_give_cocoa is] -> after
+  entry [flag chose_keep_cocoa is] -> after_keep
+  entry [default] -> first
+  first: Wren: Pip, Snow Rams stamp before they charge. Dash right through them. Head on to Frost Fort next. I'm too cold to climb down.
+  ask: Wren: A Hot Cocoa would warm me up so I can climb down.
+      > "Give Hot Cocoa (Wren gives you a secret and a gift)" {take_item hot_cocoa, set_flag chose_give_cocoa}
+      > "Keep your Hot Cocoa (you keep it to heal)" {set_flag chose_keep_cocoa}
+  gave: Wren: Thanks, Pip. Here is a secret: Ember Shards hide near ledges off the main path. Look in the corners.
+      {give_item ember_shard}
+  kept: Wren: No worries, Pip. Remember: dash through Snow Rams, then go to Frost Fort. I'll sit here and shiver.
+  after: Wren: Head on to Frost Fort next, Pip. The cocoa helped. I can walk down now.
+  after_keep: Wren: Head on to Frost Fort next, Pip. Dash through Snow Rams when they stamp. I'll keep shivering.
+
+## Items
+- Dash Ember (ability): Gives you dash. Use it to cross the gap in the Icefall Cliffs. Found under the Old Bell Tower.
+- Updraft Feather (ability): Gives you double jump. Use it to climb Frost Fort. Wren has one for you if you help her.
+- Fort Key (key): Opens the gate to Beacon Summit. Found in the Key Vault in Frost Fort after you light the Torch Hall.
+- Warm Coal (currency): Spend it at Tobbin's stall in Frostfoot Village on Hot Cocoa and upgrades.
+- Ember Shard (collectible): Find 5 and bring them to Gran Hearth for an extra heart.
+- Hot Cocoa (heal): Restores your health. Buy it from Tobbin or give it to Wren.
+- Heart Charm (upgrade): (no description)
+- Spark Booster (upgrade): (no description)
+- Tough Wick (upgrade): (no description)
+
+## Upgrades
+- Extra Heart: Gain one more heart.
+- Spark Power: Your attacks deal more damage.
+- Tough Wick: You take less damage from hits.
+
+## Bosses
+* Frost Warden, Keeper of the Long Night
+    intro: I am the Frost Warden. The Great Beacon stays dark. Watch my arm: when it swings wide, jump over it or dash away.
+    phase 1 (sweep_melee, fan, charge): My ice charge goes in a line. Dash through it or jump over it!
+    phase 2 (slam, rain, summon, dash_combo, enrage): The Beacon flickers, but I am faster now! Stay on the move.
+    defeat: The ice cracks and the Warden falls. The Great Beacon is free. Walk up and relight it!
+
+## Toasts, banners and hints from rules and quests
+- [rule interact village_torch] toast: Torch lit. Checkpoint saved. Health restored.
+- [rule flag_set hall_torch_lit] toast: The Torch is lit. The Key Vault door is open.
+- [rule flag_set chose_give_cocoa] toast: Wren gave you the Updraft Feather. You can double jump.
+- [rule boss_phase frost_warden] banner: The Frost Warden is enraged. Dodge its slams.
+- [rule boss_defeated frost_warden] toast: The Frost Warden falls. Light the Great Beacon bowl.
+- [relight_beacon stage 2] toast: You learned Dash. Go to Icefall Cliffs.
+- [relight_beacon stage 4] toast: The Vault Door melts. Get the Fort Key in the Key Vault.
+
+## Endings
+Win: You defeated the Frost Warden in Beacon Summit and relit the Great Beacon. Kindle Peak is warm again.
+Lose: The Frost Warden froze you in place. Dodge its sweeps by jumping, and dash through its charge.
+
+## What the comprehension tester saw
+Title screen: "Kindle Peak" - Climb a frozen mountain as a tiny ember and relight the Great Beacon at the top.
+
+Goal shown on the title screen: Defeat Frost Warden in Beacon Summit, then use the Great Beacon.
+
+Opening lines:
+- The Great Beacon has gone dark. Relight it at the top of Kindle Peak.
+- Start in Frostfoot Village. Talk to Gran Hearth at the Hearth Cottage.
+- Without the Beacon, the cold will reach every village on the mountain.
+
+Quest log: "Relight the Great Beacon"
+- step 1: Talk to Gran Hearth in Frostfoot Village
+- step 2: Find the Dash Ember at the Old Bell Tower
+
+Your first conversation (with Gran Hearth):
+Gran Hearth: Thank you for the Ember Shards. Now climb Kindle Peak and relight the Great Beacon. I believe in you, little spark.
