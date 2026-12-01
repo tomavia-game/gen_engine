@@ -13,7 +13,7 @@
 //   --touch (a phone: touch emulated, the HUD in its touch layout; use with --size 390x844 or 844x390).
 // Headless software WebGL runs far below real time: every wait is on sim ticks or renderer counters.
 import { createRequire } from "node:module";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,7 +37,9 @@ const quality = arg("quality", "");
 const only = arg("only", "");
 const minute = Number(arg("minute", "3600"));
 const port = Number(arg("port", "5187"));
-const city = game === "open_saltmarrow";
+// Generated games (build-open3d.ts --spec <file> <name>) play the city or the survival beats by their family.
+const bundleFile = join(root, `dev/dist/open3d/${game}.json`);
+const city = game === "open_saltmarrow" || (existsSync(bundleFile) && JSON.parse(readFileSync(bundleFile, "utf8")).spec?.open?.family === "city");
 const beats = process.argv.includes("--beats");
 const touch = process.argv.includes("--touch");
 
@@ -160,6 +162,7 @@ try {
   await page.focus("[data-gen-player]");
   console.log("playing:", JSON.stringify(await S()));
   await shot("start");
+  if (only === "start") throw new Error("probe done");
   if (renderer === "auto") {
     // Software GL is always slow: the shell must fall back to 2D by itself, keep the game, say so once
     // and offer the way back; then the pause menu setting switches again.
