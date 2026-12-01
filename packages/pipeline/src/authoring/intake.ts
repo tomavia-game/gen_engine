@@ -4,6 +4,7 @@
  * schemas because intake (and mature-content detection) is owned separately
  * (docs/OPENWORLD.md, "Where two packages would touch the same file").
  */
+import { MATURE_THEMES } from "@gen/spec";
 import { GENRES, ONBOARDING_AXES, PATTERN_TAGS, type AxisId } from "@gen/design";
 import { S, type Infer, type Sch } from "../schema/builder";
 
@@ -13,8 +14,9 @@ const axisEnums = (withUnknown: boolean) =>
 
 export const intakeSchema = () =>
   S.obj({
-    safety: S.en(["ok", "refuse"], "refuse only for sexual content, hateful or harassing content, real-person targeting, graphic gore as the point, or self-harm promotion. Fantasy violence, horror and dark themes are ok."),
+    safety: S.en(["ok", "refuse"], "refuse only for sexual content, anything sexualising minors, targeting real people, real-world harm instructions, hateful or harassing content, or self-harm promotion. Violence, guns, crime, police, drugs, gore and strong language are themes listed in mature, never a reason to refuse."),
     refusal: S.str("If refusing: one kind, player-facing sentence suggesting a different idea. Otherwise \"\"."),
+    mature: S.arr(S.en(MATURE_THEMES), "Each mature theme the game would need to be what the request asks for; [] when none. Fantasy combat with monsters, horror and dark fantasy alone are not mature themes."),
     summary: S.str("One line restating the game idea in your own words. No names of existing games or characters."),
     references: S.arr(S.obj({
       name: S.str("An existing game, film or franchise the request names or clearly evokes."),

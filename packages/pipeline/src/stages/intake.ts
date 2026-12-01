@@ -1,9 +1,17 @@
 /**
  * Stage 1: intake. Moderation (free) and the small model run in parallel.
- * Produces the safety verdict, reference handling, design axes and two or
- * three onboarding questions tailored to the prompt.
+ * Produces the safety verdict, the mature themes in the prompt, reference
+ * handling, design axes and two or three onboarding questions tailored to the
+ * prompt.
+ *
+ * Refusals (docs/OPENWORLD.md, "Mature content"): moderation refuses outright only
+ * for sexual, sexual/minors, hate, harassment and self-harm; the model refuses only
+ * for the four CONTENT_LIMITS, hate or harassment and self-harm promotion. Violence,
+ * guns, crime, police, drugs, gore and strong language are themes: they are listed
+ * in `mature` (the model's list, plus obvious keywords and moderation flags as a
+ * backup) so the creator can confirm 18+, and never refuse on their own.
  */
-import type { IntakeOutput, PipelineHost } from "@gen/spec";
+import type { IntakeOutput, MatureTheme, PipelineHost } from "@gen/spec";
 import { axesFromChoice, choiceFromIntake, engagingDefaults, questionsFromIntake, type IntakeState } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
@@ -14,9 +22,7 @@ import { Deadline, realClock, type Clock } from "../util/clock";
 import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import { scrubText } from "../protected";
-
-/** Categories that refuse outright, whatever the model thinks. Violence alone does not (fantasy combat is fine). */
-const HARD_CATEGORIES = /sexual|hate|harassment|self-harm|self_harm|illicit/;
+import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
 const REFUSAL = "That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?";
 
 export interface IntakeDeps {
@@ -45,7 +51,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     // Any other failure: continue with defaults so the player is never blocked by intake.
   }
   const mod = await moderation;
-  const hardFlag = !!mod?.flagged && mod.categories.some((c) => HARD_CATEGORIES.test(c));
+  const hardFlag = !!mod?.flagged && mod.categories.some((c) => ALWAYS_REFUSE.test(c));
   const refuse = hardFlag || modelRefused || out.safety === "refuse";
   const cost = meter.total();
   if (refuse) {
@@ -64,7 +70,14 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     for (const o of q.options) (o.label = scrub(o.label)), o.hint && (o.hint = scrub(o.hint));
   }
   const summary = scrub(clip(out.summary || prompt, 200));
-  const state: IntakeState = { v: 2, axes, choice, summary, questions, questionAxis };
+  const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
+  // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).
+  const state: IntakeState & { mature?: MatureTheme[] } = { v: 2, axes, choice, summary, questions, questionAxis, ...(mature.length ? { mature } : {}) };
   await host.progress({ stage: "intake", status: "done", pct: 5, cost }).catch(() => {});
-  return { ok: true, summary, questions, state, cost };
+  return { ok: true, summary, questions, state, cost, ...(mature.length ? { mature } : {}) };
+}
+
+/** The model's themes, plus obvious keywords and moderation flags as a backup; in MATURE_THEMES order. */
+export function detectThemes(prompt: string, model: readonly unknown[] | undefined, flagged: readonly string[]): MatureTheme[] {
+  return normaliseThemes([...(Array.isArray(model) ? model : []), ...themesFromKeywords(prompt), ...themesFromModeration(flagged)]);
 }
