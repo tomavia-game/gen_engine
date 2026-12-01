@@ -1,0 +1,456 @@
+{
+ "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T08:20:46.620Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier crosses a haunted marsh to deliver the last letters, making choices that shape the ending.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How spooky should the marsh feel?",
+    "options": [
+     {
+      "id": "spooky",
+      "label": "Creaking and eerie",
+      "hint": "Lanterns in the dark, whispers and things that go bump."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and quiet",
+      "hint": "Fog, ruins and secrets, with less jump scare."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A lonely journey that ends on a warm note."
+     }
+    ],
+    "default": "spooky"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7501,
+   "tokensOut": 787,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:289:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:131:14)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:117:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:195:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:192:3)",
+ "seconds": 112,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 7501,
+   "tokensOut": 787,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.7,
+   "stop": "end_turn",
+   "tokensIn": 15747,
+   "tokensOut": 2408,
+   "cachedIn": 12147,
+   "cacheWrite": 3249,
+   "images": 0,
+   "usd": 0.0682
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.2,
+   "stop": "end_turn",
+   "tokensIn": 15538,
+   "tokensOut": 473,
+   "cachedIn": 9476,
+   "cacheWrite": 3249,
+   "images": 0,
+   "usd": 0.0389
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.3,
+   "stop": "end_turn",
+   "tokensIn": 8413,
+   "tokensOut": 911,
+   "cachedIn": 5023,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0164
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.3,
+   "stop": "end_turn",
+   "tokensIn": 7280,
+   "tokensOut": 1183,
+   "cachedIn": 3897,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.3,
+   "stop": "end_turn",
+   "tokensIn": 19022,
+   "tokensOut": 1292,
+   "cachedIn": 12033,
+   "cacheWrite": 3249,
+   "images": 0,
+   "usd": 0.0297
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.3,
+   "stop": "end_turn",
+   "tokensIn": 18280,
+   "tokensOut": 1905,
+   "cachedIn": 11254,
+   "cacheWrite": 3249,
+   "images": 0,
+   "usd": 0.0359
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.3,
+   "stop": "end_turn",
+   "tokensIn": 19411,
+   "tokensOut": 2439,
+   "cachedIn": 12399,
+   "cacheWrite": 3249,
+   "images": 0,
+   "usd": 0.0413
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.3,
+   "stop": "end_turn",
+   "tokensIn": 17985,
+   "tokensOut": 1923,
+   "cachedIn": 10986,
+   "cacheWrite": 3249,
+   "images": 0,
+   "usd": 0.036
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 16795,
+   "tokensOut": 731,
+   "cachedIn": 10832,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0203
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 11025,
+   "tokensOut": 3219,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0027
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.8,
+   "stop": "end_turn",
+   "tokensIn": 11066,
+   "tokensOut": 2633,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0385
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 17047,
+   "tokensOut": 1070,
+   "cachedIn": 9814,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0261
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.6,
+   "stop": "end_turn",
+   "tokensIn": 18008,
+   "tokensOut": 1882,
+   "cachedIn": 9724,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0364
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 3,
+   "tokensIn": 25806,
+   "tokensOut": 5189,
+   "cachedIn": 11962,
+   "cacheWrite": 0,
+   "usd": 0.0042,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 31285,
+   "tokensOut": 2881,
+   "cachedIn": 21623,
+   "cacheWrite": 6498,
+   "usd": 0.1071,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 146027,
+   "tokensOut": 14786,
+   "cachedIn": 87306,
+   "cacheWrite": 12996,
+   "usd": 0.2806,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "verification: failed after last resort (inject.quest_stage)"
+ ],
+ "usd": 0.3917,
+ "progress": [
+  {
+   "t": 3,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4024,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4024,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 28732,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 28734,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 71976,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 72033,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 72033,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 72033,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 88927,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 88939,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 89331,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 90741,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 92132,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 93196,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 94191,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 95624,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 106333,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}

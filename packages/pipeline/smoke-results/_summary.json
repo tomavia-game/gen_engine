@@ -1,11 +1,61 @@
 {
- "at": "2026-12-01T06:29:26.247Z",
+ "at": "2026-12-01T08:26:52.272Z",
  "runs": [
   {
-   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "prompt": "a boss rush against the four seasons",
    "ok": true,
-   "seconds": 73.6,
-   "usd": 0.3874,
+   "seconds": 78.6,
+   "usd": 0.4477,
+   "axes": {
+    "genre": "boss_rush",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "boss_rush",
+     "combat": "mixed",
+     "structure": "bosses",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 37.9,
+    "brief_extras": 5.6,
+    "tables": 6.5,
+    "skeleton_fighters": 9.4,
+    "skeleton_regions": 10.7,
+    "skeleton_people": 11.2,
+    "skeleton_logic": 12.6,
+    "skeleton": 12.6,
+    "encounters": 13.7,
+    "asset_match": 4,
+    "rules": 5.4,
+    "narrative": 11.1,
+    "verify_static": 0,
+    "verify_full": 12.5
+   },
+   "headline": {
+    "title": "Turn of the Year",
+    "view": "side",
+    "regions": 5,
+    "enemies": 4,
+    "bosses": 4,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 10,
+    "rules": 5,
+    "checklist": "9/9"
+   }
+  },
+  {
+   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "ok": false,
+   "seconds": 106.7,
+   "usd": 0.7811,
    "axes": {
     "genre": "metroidvania_lite",
     "view": "side",
@@ -22,34 +72,218 @@
      "difficulty": "standard"
     }
    },
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a survivor arena where you are a lighthouse beam fighting sea phantoms",
+   "ok": false,
+   "seconds": 84,
+   "usd": 0.6083,
+   "axes": {
+    "genre": "survivor_arena",
+    "view": "top",
+    "combat": "hands_free",
+    "choice": {
+     "view": "top",
+     "genre": "survivor_arena",
+     "combat": "hands_free",
+     "structure": "arena",
+     "progression": "level_ups",
+     "narrative": "light",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+   "ok": false,
+   "seconds": 127.8,
+   "usd": 0.3774,
+   "axes": {
+    "genre": "dungeon_crawler",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "dungeon_crawler",
+     "combat": "mixed",
+     "structure": "town_and_dungeons",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+   "ok": false,
+   "seconds": 112,
+   "usd": 0.3917,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a peaceful game about tending a moonlit garden with no fighting",
+   "ok": true,
+   "seconds": 68.4,
+   "usd": 0.2906,
+   "axes": {
+    "genre": "cozy_exploration",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "cozy_exploration",
+     "combat": "none",
+     "structure": "connected",
+     "progression": "collection",
+     "narrative": "light",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
    "timings": {
-    "brief": 40.7,
-    "brief_extras": 5.1,
-    "encounters": 6.7,
-    "tables": 7,
-    "skeleton_fighters": 8.8,
-    "skeleton_regions": 10.3,
-    "skeleton_people": 11.9,
-    "skeleton_logic": 13.2,
-    "skeleton": 13.2,
-    "asset_match": 4,
-    "rules": 5.4,
-    "titlecard": 27,
-    "narrative": 13.8,
-    "verify": 0.1
+    "brief": 36.7,
+    "brief_extras": 4.8,
+    "encounters": 4.8,
+    "skeleton_fighters": 5.7,
+    "tables": 5.8,
+    "skeleton_people": 10.7,
+    "skeleton_regions": 12.3,
+    "skeleton_logic": 12.8,
+    "skeleton": 12.8,
+    "asset_match": 2.4,
+    "rules": 4.9,
+    "narrative": 12.7,
+    "verify_static": 0.1,
+    "verify_full": 2.6
    },
    "headline": {
-    "title": "The Drowned Hour",
-    "view": "side",
-    "regions": 4,
-    "enemies": 6,
-    "bosses": 1,
+    "title": "Silverleaf Hours",
+    "view": "top",
+    "regions": 5,
+    "enemies": 4,
+    "bosses": 0,
     "npcs": 3,
     "quests": 2,
-    "dialogueNodes": 16,
+    "dialogueNodes": 14,
     "rules": 5,
     "checklist": "8/8"
    }
+  },
+  {
+   "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+   "ok": false,
+   "seconds": 92.2,
+   "usd": 0.4896,
+   "axes": {
+    "genre": "precision_platformer",
+    "view": "side",
+    "combat": "none",
+    "choice": {
+     "view": "side",
+     "genre": "precision_platformer",
+     "combat": "none",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "tough"
+    }
+   },
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a twin-stick shooter where a tiny robot defends a greenhouse from bugs",
+   "ok": false,
+   "seconds": 117.9,
+   "usd": 0.3869,
+   "axes": {
+    "genre": "twin_stick_shooter",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "twin_stick_shooter",
+     "combat": "ranged",
+     "structure": "arena",
+     "progression": "level_ups",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a roguelite where a candle wizard descends a melting wax tower",
+   "ok": false,
+   "seconds": 104.1,
+   "usd": 0.4733,
+   "axes": {
+    "genre": "roguelite_chambers",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "side",
+     "genre": "roguelite_chambers",
+     "combat": "ranged",
+     "structure": "runs",
+     "progression": "level_ups",
+     "narrative": "light",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a heist where a raccoon sneaks into a mansion to steal back a stolen pie",
+   "ok": false,
+   "seconds": 107.4,
+   "usd": 0.5444,
+   "axes": {
+    "genre": "stealth_puzzle",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "stealth_puzzle",
+     "combat": "none",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
   }
  ]
 }

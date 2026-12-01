@@ -2,29 +2,29 @@
  "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T06:01:37.618Z",
+ "startedAt": "2026-12-01T08:19:50.734Z",
  "intake": {
   "ok": true,
-  "summary": "A goblin accountant descends through a dragon's hoard vaults, auditing treasure, chasing discrepancies and dodging the dragon's guards.",
+  "summary": "A goblin accountant descends through a dragon's hoard vaults, checking ledgers, locking doors and dodging the beast's guards.",
   "questions": [
    {
     "id": "combat",
-    "text": "How does your goblin deal with the dragon's guards?",
+    "text": "How does your goblin deal with the dragon's guards when they catch you auditing?",
     "options": [
      {
-      "id": "close",
-      "label": "Stab and bonk with a ledger",
-      "hint": "Melee swings from close range, with dodges to spare."
-     },
-     {
-      "id": "ranged",
-      "label": "Hurl coins and inkwells",
-      "hint": "Throw things from a distance and keep your distance."
-     },
-     {
       "id": "mixed",
-      "label": "Ledger swings plus coin tosses",
-      "hint": "A close main attack plus a throwable for range."
+      "label": "Quick stab plus a thrown ledger",
+      "hint": "A close-range jab with a throwable item for distance."
+     },
+     {
+      "id": "close",
+      "label": "Scrappy melee only",
+      "hint": "Up-close strikes and dodges, no ranged attacks."
+     },
+     {
+      "id": "none",
+      "label": "Sneak and talk past them",
+      "hint": "Avoid guards with stealth and clever bookkeeping instead of fights."
      }
     ],
     "default": "mixed"
@@ -80,2169 +80,38 @@
    }
   ],
   "cost": {
-   "usd": 0.0013,
-   "tokensIn": 7343,
-   "tokensOut": 793,
+   "usd": 0.0005,
+   "tokensIn": 7504,
+   "tokensOut": 807,
    "images": 0
   }
  },
- "ok": true,
- "headline": {
-  "title": "Hoard Audit",
+ "axes": {
+  "genre": "dungeon_crawler",
   "view": "top",
-  "regions": 4,
-  "enemies": 6,
-  "bosses": 1,
-  "npcs": 4,
-  "quests": 2,
-  "dialogueNodes": 21,
-  "rules": 5,
-  "checklist": "7/7"
- },
- "timings": {
-  "brief": 32.7,
-  "brief_extras": 5.4,
-  "encounters": 6.7,
-  "tables": 7.3,
-  "skeleton_regions": 11.8,
-  "skeleton_fighters": 12.5,
-  "skeleton_logic": 14.6,
-  "skeleton_people": 17.5,
-  "skeleton": 17.5,
-  "rules": 4.6,
-  "narrative": 15.5,
-  "verify": 0.1,
-  "repair_skeleton": 29
- },
- "pipelineSeconds": 82.8,
- "routing": {
-  "small": {
-   "provider": "anthropic",
-   "model": "claude-haiku-5-5"
-  },
-  "mid": {
-   "provider": "anthropic",
-   "model": "claude-sonnet-5-5"
-  },
-  "top": {
-   "provider": "anthropic",
-   "model": "claude-opus-5-5"
-  },
-  "image": "gpt-image-2.6-sunburst",
-  "imageFast": "gpt-image-2.6-flare",
-  "notes": []
- },
- "repair": {
-  "rounds": 1,
-  "degraded": [],
-  "compileRepairs": []
- },
- "verify": {
-  "ok": true,
-  "playtests": 0,
-  "errors": [],
-  "warns": [
-   "flag.unused dialogues[3].nodes[2].choices[0].do[0]",
-   "item.unobtainable items[12]",
-   "item.unobtainable items[13]"
-  ],
-  "checklist": [
-   {
-    "id": "c_uses_weapon_kind_melee_swing",
-    "pass": true,
-    "note": "1 melee_swing weapon the player can use (need 1)"
-   },
-   {
-    "id": "c_uses_weapon_kind_ranged_shot",
-    "pass": true,
-    "note": "1 ranged_shot weapon the player can use (need 1)"
-   },
-   {
-    "id": "c_has_item_kind_collectible",
-    "pass": true,
-    "note": "1 collectible item (need 1)"
-   },
-   {
-    "id": "c_uses_layout_top_dungeon",
-    "pass": true,
-    "note": "3 top_dungeon regions (need 1)"
-   },
-   {
-    "id": "c_has_shop_4",
-    "pass": true,
-    "note": "1 shopkeeper (need 1)"
-   },
-   {
-    "id": "c_boss_min_phases_auraxa",
-    "pass": true,
-    "note": "3 phases (need 3)"
-   },
-   {
-    "id": "c_has_choice_6",
-    "pass": true,
-    "note": "2 dialogue node with a choices (need 1)"
-   }
-  ]
- },
- "notes": [
-  "verified with static checks only (no playtest stage registered)",
-  "visual check skipped: no screenshots"
- ],
- "cost": {
-  "usd": 0.7399,
-  "tokensIn": 185235,
-  "tokensOut": 22035,
-  "images": 0
- },
- "spec": {
-  "version": 1,
-  "meta": {
-   "title": "Hoard Audit",
-   "tagline": "One goblin, one ledger, one dragon who has not filed in four hundred years.",
-   "synopsis": "Ledgerly Nib, a candle-hatted junior goblin auditor, is sent to make a dragon answer for every coin. Swing the ledger, toss coins, and sniff out hidden Discrepancies through the Copper Vaults and Silver Stacks. Gather six, and the Gold Sanctum's counting room opens for the final audit.",
-   "seed": 1234,
+  "combat": "mixed",
+  "choice": {
    "view": "top",
-   "render": "2d",
-   "tone": "Dry, witty and playful, with a treasure-hunt thrill under candlelight.",
-   "minutes": 14,
+   "genre": "dungeon_crawler",
+   "combat": "mixed",
+   "structure": "town_and_dungeons",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "playful",
+   "length": "standard",
    "difficulty": "standard"
-  },
-  "brief": {
-   "loop": "Swing your ledger and toss coins at guards, smash pots for gold, and sniff out hidden Discrepancies. Each vault opens room by room with keys, and every find ticks the audit total upward.",
-   "fantasy": "You are a tiny, fearless goblin accountant who makes a dragon answer for every coin.",
-   "twist": "The audit is the key: hidden Discrepancies are counted, and enough of them unlock the dragon's private counting room.",
-   "checklist": [
-    {
-     "id": "c_uses_weapon_kind_melee_swing",
-     "text": "The goblin fights with a close ledger swing.",
-     "check": "uses_weapon_kind",
-     "ref": "melee_swing",
-     "n": 0
-    },
-    {
-     "id": "c_uses_weapon_kind_ranged_shot",
-     "text": "Coin tosses give the goblin a ranged attack.",
-     "check": "uses_weapon_kind",
-     "ref": "ranged_shot",
-     "n": 0
-    },
-    {
-     "id": "c_has_item_kind_collectible",
-     "text": "Hidden Discrepancies form a counted audit set shown in the HUD.",
-     "check": "has_item_kind",
-     "ref": "collectible",
-     "n": 0
-    },
-    {
-     "id": "c_uses_layout_top_dungeon",
-     "text": "The hoard is explored through at least three key-and-door dungeons plus a town.",
-     "check": "uses_layout",
-     "ref": "top_dungeon",
-     "n": 0
-    },
-    {
-     "id": "c_has_shop_4",
-     "text": "Madam Pennywhistle sells gear and supplies for gold.",
-     "check": "has_shop",
-     "ref": "",
-     "n": 0
-    },
-    {
-     "id": "c_boss_min_phases_auraxa",
-     "text": "Auraxa the dragon fights in three phases including a strongbox shield phase.",
-     "check": "boss_min_phases",
-     "ref": "auraxa",
-     "n": 3
-    },
-    {
-     "id": "c_has_choice_6",
-     "text": "Smudge's fate is a choice: forgive or report him.",
-     "check": "has_choice",
-     "ref": "",
-     "n": 0
-    }
-   ]
-  },
-  "look": {
-   "treatment": "painted",
-   "uiTheme": "parchment",
-   "sfxKit": "crunchy",
-   "health": "hearts",
-   "music": {
-    "title": "playful",
-    "explore": "mysterious",
-    "combat": "tense",
-    "boss": "epic"
-   }
-  },
-  "player": {
-   "name": "Ledgerly Nib",
-   "look": {
-    "tags": "small green goblin, round spectacles, brown waistcoat, candle on bowler hat, holding a thick red ledger"
-   },
-   "hp": 3,
-   "speed": 3,
-   "jump": 3,
-   "aim": "facing",
-   "abilities": [
-    "dash",
-    "light"
-   ],
-   "primary": "ledger_swing",
-   "secondary": "coin_toss",
-   "special": "",
-   "items": [
-    {
-     "item": "tea_biscuit",
-     "n": 1
-    }
-   ]
-  },
-  "weapons": [
-   {
-    "id": "ledger_swing",
-    "name": "Ledger Swing",
-    "kind": "melee_swing",
-    "look": {
-     "tags": "thick red leather ledger swung in an arc, gold-edged pages, paper flutter"
-    },
-    "damage": 3,
-    "speed": 3,
-    "range": 2,
-    "knockback": 2,
-    "element": "none",
-    "count": 2,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   },
-   {
-    "id": "coin_toss",
-    "name": "Coin Toss",
-    "kind": "ranged_shot",
-    "look": {
-     "tags": "small spinning gold coin, shiny rim, glint trail"
-    },
-    "damage": 2,
-    "speed": 4,
-    "range": 3,
-    "knockback": 1,
-    "element": "none",
-    "count": 1,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 1,
-    "homing": false,
-    "arc": false
-   },
-   {
-    "id": "inkpot_bomb",
-    "name": "Inkpot Bomb",
-    "kind": "thrown_bomb",
-    "look": {
-     "tags": "round black glass inkpot with cork and lit quill fuse, purple ink splash"
-    },
-    "damage": 4,
-    "speed": 2,
-    "range": 3,
-    "knockback": 3,
-    "element": "none",
-    "count": 1,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 0,
-    "homing": false,
-    "arc": true
-   }
-  ],
-  "enemies": [
-   {
-    "id": "copper_kobold",
-    "name": "Copper Kobold",
-    "archetype": "chaser",
-    "look": {
-     "tags": "small orange-scaled kobold, copper helmet, jingling coin pouch, wooden club"
-    },
-    "toughness": 2,
-    "speed": 3,
-    "power": 2,
-    "aggression": 3,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "gold_coin",
-      "chance": 0.6
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "coin_mimic",
-    "name": "Coin Mimic",
-    "archetype": "ambusher",
-    "look": {
-     "tags": "heap of gold coins hiding a toothy maw, red tongue, glinting eyes"
-    },
-    "toughness": 2,
-    "speed": 4,
-    "power": 3,
-    "aggression": 4,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "gold_coin",
-      "chance": 0.8
-     },
-     {
-      "item": "tea_biscuit",
-      "chance": 0.2
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "brass_golem",
-    "name": "Brass Golem",
-    "archetype": "brute",
-    "look": {
-     "tags": "hulking brass golem, riveted plates, coins spilling from chest hatch, glowing amber eyes"
-    },
-    "toughness": 4,
-    "speed": 1,
-    "power": 4,
-    "aggression": 3,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "gold_coin",
-      "chance": 1
-     },
-     {
-      "item": "tea_biscuit",
-      "chance": 0.5
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "gem_turret",
-    "name": "Gem Turret",
-    "archetype": "turret",
-    "look": {
-     "tags": "large red ruby set in bookshelf stonework, gold claw mount, crimson glow"
-    },
-    "toughness": 3,
-    "speed": 2,
-    "power": 3,
-    "aggression": 3,
-    "element": "fire",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "gold_coin",
-      "chance": 0.4
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "kobold_clerk",
-    "name": "Kobold Clerk",
-    "archetype": "healer",
-    "look": {
-     "tags": "thin kobold in green eyeshade and sleeve garters, tiny teal scales, bandage roll and quill"
-    },
-    "toughness": 2,
-    "speed": 3,
-    "power": 1,
-    "aggression": 2,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "tea_biscuit",
-      "chance": 0.5
-     },
-     {
-      "item": "gold_coin",
-      "chance": 0.6
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "treasure_wyrmling",
-    "name": "Treasure Wyrmling",
-    "archetype": "flyer",
-    "look": {
-     "tags": "baby crimson dragon, stubby wings, gold coin stuck on snout, pale belly"
-    },
-    "toughness": 3,
-    "speed": 4,
-    "power": 4,
-    "aggression": 4,
-    "element": "fire",
-    "flying": true,
-    "minion": "",
-    "drops": [
-     {
-      "item": "gold_coin",
-      "chance": 0.7
-     },
-     {
-      "item": "tea_biscuit",
-      "chance": 0.3
-     }
-    ],
-    "behavior": ""
-   }
-  ],
-  "bosses": [
-   {
-    "id": "auraxa",
-    "name": "Auraxa",
-    "title": "Keeper of Unreported Income",
-    "look": {
-     "tags": "vain giant crimson dragon, gold necklaces and rings, jeweled scales, monocle, perched on coin heaps",
-     "scale": 2
-    },
-    "toughness": 5,
-    "movement": "stalk",
-    "flying": false,
-    "phases": [
-     {
-      "untilHpPct": 66,
-      "attacks": [
-       {
-        "pattern": "sweep_melee",
-        "power": 3,
-        "speed": 2,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "aimed_burst",
-        "power": 2,
-        "speed": 3,
-        "element": "fire",
-        "minion": ""
-       },
-       {
-        "pattern": "summon",
-        "power": 2,
-        "speed": 2,
-        "element": "none",
-        "minion": "treasure_wyrmling"
-       }
-      ],
-      "bark": "Your paperwork is beneath my notice."
-     },
-     {
-      "untilHpPct": 33,
-      "attacks": [
-       {
-        "pattern": "shield_phase",
-        "power": 3,
-        "speed": 2,
-        "element": "none",
-        "minion": "gem_turret"
-       },
-       {
-        "pattern": "ring",
-        "power": 3,
-        "speed": 3,
-        "element": "fire",
-        "minion": ""
-       },
-       {
-        "pattern": "aimed_burst",
-        "power": 3,
-        "speed": 3,
-        "element": "fire",
-        "minion": ""
-       }
-      ],
-      "bark": "Those strongboxes are purely decorative. Do not touch them."
-     },
-     {
-      "untilHpPct": 0,
-      "attacks": [
-       {
-        "pattern": "slam",
-        "power": 4,
-        "speed": 3,
-        "element": "fire",
-        "minion": ""
-       },
-       {
-        "pattern": "bomb_lob",
-        "power": 3,
-        "speed": 3,
-        "element": "fire",
-        "minion": ""
-       },
-       {
-        "pattern": "dash_combo",
-        "power": 3,
-        "speed": 4,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "enrage",
-        "power": 4,
-        "speed": 4,
-        "element": "fire",
-        "minion": ""
-       }
-      ],
-      "bark": "Enough! I will burn every receipt you own!"
-     }
-    ],
-    "intro": "Four hundred years, and you bring a ledger? Adorable. I file nothing.",
-    "defeat": "Fine. Fine! Where do I sign? ...Is there a discount for early payment?",
-    "drops": [
-     {
-      "item": "gold_coin",
-      "chance": 1
-     },
-     {
-      "item": "tea_biscuit",
-      "chance": 0.5
-     }
-    ]
-   }
-  ],
-  "npcs": [
-   {
-    "id": "grizzle_tallow",
-    "name": "Grizzle Tallow",
-    "role": "mentor",
-    "look": {
-     "tags": "old one-eared goblin, grey whiskers, moth-eaten green cardigan, tiny pencil stub behind ear, cane"
-    },
-    "bible": {
-     "personality": "Gruff, wry and secretly sentimental. Lost an ear and a favourite pencil to the dragon and pretends not to care.",
-     "voice": "Short grumbly sentences with dry asides. Mutters 'filed under regrets'. Calls the player 'junior'.",
-     "wants": "To get his old silver pencil back from the dragon's hoard and see the dragon finally file a return."
-    },
-    "dialogue": "grizzle_dialogue",
-    "shop": [],
-    "region": "tallyburg",
-    "at": "audit_office"
-   },
-   {
-    "id": "madam_pennywhistle",
-    "name": "Madam Pennywhistle",
-    "role": "shopkeeper",
-    "look": {
-     "tags": "plump goblin merchant, gold-trimmed purple apron, many jingling rings, striped market stall, feathered hat"
-    },
-    "bible": {
-     "personality": "Cheerful, chatty and suspiciously rich. Dodges any question about where her stock comes from.",
-     "voice": "Bubbly, rapid, full of sales patter and sing-song 'darling'. Calls the player 'my little tax collector'.",
-     "wants": "To keep customers happy and her suspicious stock of dragon-adjacent goods unexamined."
-    },
-    "dialogue": "pennywhistle_dialogue",
-    "shop": [
-     {
-      "item": "tea_biscuit",
-      "price": 15
-     },
-     {
-      "item": "hearty_crumpet",
-      "price": 40
-     },
-     {
-      "item": "lucky_abacus",
-      "price": 60
-     },
-     {
-      "item": "sturdy_binding",
-      "price": 75
-     },
-     {
-      "item": "sharp_quill",
-      "price": 90
-     }
-    ],
-    "region": "tallyburg",
-    "at": "pennywhistle_stall"
-   },
-   {
-    "id": "fennick",
-    "name": "Fennick",
-    "role": "quest giver",
-    "look": {
-     "tags": "translucent pale blue ghost goblin, tiny pince-nez, floating ink-stained sleeves, trailing paper scraps"
-    },
-    "bible": {
-     "personality": "Apologetic, fussy and endlessly polite. Cannot rest until his paperwork is complete.",
-     "voice": "Hesitant and formal, trails off with 'if it's no trouble'. Calls the player 'dear colleague'.",
-     "wants": "His lost receipts delivered to his desk so he can close the books and finally move on."
-    },
-    "dialogue": "fennick_dialogue",
-    "shop": [],
-    "region": "silver_stacks",
-    "at": "ghost_reading_desk"
-   },
-   {
-    "id": "smudge",
-    "name": "Smudge",
-    "role": "rival",
-    "look": {
-     "tags": "small nervous kobold, ink-blotched grey scales, oversized green eyeshade, armful of crumpled ledgers"
-    },
-    "bible": {
-     "personality": "Anxious, guilt-ridden and eager to please. Cooked the books out of fear and is desperate to confess.",
-     "voice": "Stammering, apologetic and fast, lots of 'er' and 'technically'. Calls the player 'Auditor, sir'.",
-     "wants": "To confess, be forgiven, and stop doing sums for a dragon who yells."
-    },
-    "dialogue": "smudge_dialogue",
-    "shop": [],
-    "region": "gold_sanctum",
-    "at": "counting_room"
-   }
-  ],
-  "items": [
-   {
-    "id": "gold_coin",
-    "name": "Gold Coin",
-    "kind": "currency",
-    "look": {
-     "tags": "small round gold coin, stamped with a tiny dragon face, shiny rim"
-    },
-    "desc": "Spendable currency. Pennywhistle prices are fair, or at least very confidently stated.",
-    "ref": "",
-    "n": 1
-   },
-   {
-    "id": "discrepancy",
-    "name": "Discrepancy",
-    "kind": "collectible",
-    "look": {
-     "tags": "crumpled yellow page with a red circled number and a red question mark"
-    },
-    "desc": "Audit evidence in red ink. Six of these will open the Gold Sanctum's counting room.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "copper_key",
-    "name": "Copper Key",
-    "kind": "key",
-    "look": {
-     "tags": "chunky copper key, green patina, round loop head, tied with string"
-    },
-    "desc": "A tarnished key that opens the locked doors of the Copper Vaults.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "silver_key",
-    "name": "Silver Key",
-    "kind": "key",
-    "look": {
-     "tags": "slender silver key, ornate book-shaped head, faint blue shine"
-    },
-    "desc": "A cold, bright key for the Silver Stacks warden door. Do not lose it in the paperwork.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "binder_shield",
-    "name": "Binder Shield",
-    "kind": "ability",
-    "look": {
-     "tags": "round shield made of a thick leather binder cover, brass corners, red ribbon bookmark"
-    },
-    "desc": "A stiff binder shield that reflects bolts. Grizzle swears it once belonged to someone honest.",
-    "ref": "shield_block",
-    "n": 0
-   },
-   {
-    "id": "coin_magnet",
-    "name": "Coin Magnet",
-    "kind": "ability",
-    "look": {
-     "tags": "red horseshoe magnet with gold coins stuck to its tips"
-    },
-    "desc": "A brass lodestone that makes loose coins fly to you. Pure accounting efficiency.",
-    "ref": "magnet",
-    "n": 0
-   },
-   {
-    "id": "inkpot_bomb",
-    "name": "Inkpot Bomb",
-    "kind": "weapon",
-    "look": {
-     "tags": "round black inkpot with a lit wick and a quill stuck in the cork"
-    },
-    "desc": "A heavy inkpot that bursts on impact, breaking cracked walls and splashing around corners.",
-    "ref": "inkpot_bomb",
-    "n": 0
-   },
-   {
-    "id": "tea_biscuit",
-    "name": "Tea Biscuit",
-    "kind": "heal",
-    "look": {
-     "tags": "round golden biscuit with a bite taken out, small crumbs"
-    },
-    "desc": "A stale but comforting tea biscuit. Restores a little health and a lot of morale.",
-    "ref": "",
-    "n": 30
-   },
-   {
-    "id": "hearty_crumpet",
-    "name": "Hearty Crumpet",
-    "kind": "consumable",
-    "look": {
-     "tags": "fat buttery crumpet, dripping honey, on a tiny plate"
-    },
-    "desc": "",
-    "ref": "",
-    "n": 60
-   },
-   {
-    "id": "lucky_abacus",
-    "name": "Lucky Abacus",
-    "kind": "upgrade",
-    "look": {
-     "tags": "small wooden abacus with gold beads and a four-leaf clover charm"
-    },
-    "desc": "",
-    "ref": "lucky_beads",
-    "n": 0
-   },
-   {
-    "id": "sturdy_binding",
-    "name": "Sturdy Binding",
-    "kind": "upgrade",
-    "look": {
-     "tags": "stack of leather ledger covers bound with thick brass buckles"
-    },
-    "desc": "",
-    "ref": "thick_binding",
-    "n": 0
-   },
-   {
-    "id": "sharp_quill",
-    "name": "Sharp Quill",
-    "kind": "upgrade",
-    "look": {
-     "tags": "long white feather quill with a steel nib glinting red"
-    },
-    "desc": "",
-    "ref": "sharp_nib",
-    "n": 0
-   },
-   {
-    "id": "fennick_receipt",
-    "name": "Fennick's Receipt",
-    "kind": "quest",
-    "look": {
-     "tags": "curled paper receipt with a faded blue stamp and ghostly smudge"
-    },
-    "desc": "",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "hearty_heart",
-    "name": "Rounded Ledger Tab",
-    "kind": "upgrade",
-    "look": {
-     "tags": "gold-edged ledger tab with a small green heart stamp"
-    },
-    "desc": "",
-    "ref": "extra_pages",
-    "n": 0
-   }
-  ],
-  "upgrades": [
-   {
-    "id": "lucky_beads",
-    "name": "Lucky Beads",
-    "desc": "Better drops from pots and guards.",
-    "stat": "luck",
-    "amount": 15,
-    "maxStacks": 3
-   },
-   {
-    "id": "thick_binding",
-    "name": "Thick Binding",
-    "desc": "Reinforced covers take the edge off hits.",
-    "stat": "armor",
-    "amount": 10,
-    "maxStacks": 3
-   },
-   {
-    "id": "sharp_nib",
-    "name": "Sharp Nib",
-    "desc": "Your ledger bites harder.",
-    "stat": "damage",
-    "amount": 15,
-    "maxStacks": 3
-   },
-   {
-    "id": "extra_pages",
-    "name": "Extra Pages",
-    "desc": "More pages, more stamina. Adds max health.",
-    "stat": "max_hp",
-    "amount": 1,
-    "maxStacks": 3
-   },
-   {
-    "id": "forgiving_ink",
-    "name": "Forgiving Ink",
-    "desc": "A sterner stroke: bigger damage for the stern auditor.",
-    "stat": "damage",
-    "amount": 20,
-    "maxStacks": 1
-   }
-  ],
-  "objects": [
-   {
-    "id": "copper_door_a",
-    "type": "door",
-    "name": "Copper Vault Door",
-    "look": {
-     "tags": "heavy copper-plated door, green verdigris edges, round brass lock"
-    },
-    "region": "copper_vaults",
-    "at": "",
-    "gate": {
-     "kind": "key",
-     "ref": "copper_key",
-     "n": 1
-    },
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "golem_chest",
-    "type": "chest",
-    "name": "Binder Chest",
-    "look": {
-     "tags": "squat iron chest, red leather binder lid, brass corners"
-    },
-    "region": "copper_vaults",
-    "at": "golem_alcove",
-    "gate": {
-     "kind": "clear",
-     "ref": "",
-     "n": 1
-    },
-    "item": "binder_shield",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "coffer_chest",
-    "type": "chest",
-    "name": "Overflowing Coffer",
-    "look": {
-     "tags": "wooden chest spilling gold coins, brass bands, glittering heap"
-    },
-    "region": "copper_vaults",
-    "at": "overflowing_coffer",
-    "item": "discrepancy",
-    "flag": "",
-    "text": "",
-    "hidden": true
-   },
-   {
-    "id": "copper_checkpoint",
-    "type": "checkpoint",
-    "name": "Candle Stub Rest",
-    "look": {
-     "tags": "stack of melted candles on a small stone pedestal, warm flame"
-    },
-    "region": "copper_vaults",
-    "at": "",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "stacks_laser_door",
-    "type": "door",
-    "name": "Warden Door",
-    "look": {
-     "tags": "tall oak door bound in silver straps, ledger-page carvings, silver lock"
-    },
-    "region": "silver_stacks",
-    "at": "",
-    "gate": {
-     "kind": "key",
-     "ref": "silver_key",
-     "n": 1
-    },
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "inkwell_chest",
-    "type": "chest",
-    "name": "Inkwell Chest",
-    "look": {
-     "tags": "black lacquered chest shaped like an inkwell, silver clasp"
-    },
-    "region": "silver_stacks",
-    "at": "inkwell_vault",
-    "item": "coin_magnet",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "stacks_discrepancy",
-    "type": "pickup",
-    "name": "Smudged Entry",
-    "look": {
-     "tags": "loose ledger page with a glowing red ink blot, curled edges"
-    },
-    "region": "silver_stacks",
-    "at": "ghost_reading_desk",
-    "item": "discrepancy",
-    "flag": "",
-    "text": "",
-    "hidden": true
-   },
-   {
-    "id": "tallyburg_discrepancy",
-    "type": "pickup",
-    "name": "Misfiled Receipt",
-    "look": {
-     "tags": "crumpled receipt with a glowing red ink blot, curled edges"
-    },
-    "region": "tallyburg",
-    "at": "audit_office",
-    "item": "discrepancy",
-    "flag": "",
-    "text": "",
-    "hidden": true
-   },
-   {
-    "id": "copper_pot_discrepancy",
-    "type": "breakable",
-    "name": "Suspicious Pot",
-    "look": {
-     "tags": "fat clay pot stuffed with scrolls, cracked glaze"
-    },
-    "region": "copper_vaults",
-    "at": "overflowing_coffer",
-    "item": "discrepancy",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "stacks_pot_discrepancy",
-    "type": "breakable",
-    "name": "Cooked Ledger Crate",
-    "look": {
-     "tags": "small wooden crate stamped with a smudged seal, loose pages"
-    },
-    "region": "silver_stacks",
-    "at": "inkwell_vault",
-    "item": "discrepancy",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "sanctum_door",
-    "type": "door",
-    "name": "Counting Room Door",
-    "look": {
-     "tags": "gilded double door set with crystals, numerals engraved in gold"
-    },
-    "region": "gold_sanctum",
-    "at": "counting_room",
-    "gate": {
-     "kind": "items",
-     "ref": "discrepancy",
-     "n": 6
-    },
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "strongbox_pylon",
-    "type": "pylon",
-    "name": "Strongbox",
-    "look": {
-     "tags": "small gilded strongbox with glowing crystal lock, dragon crest"
-    },
-    "region": "gold_sanctum",
-    "at": "hoard_peak",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "sanctum_portal",
-    "type": "portal",
-    "name": "Tallyburg Return",
-    "look": {
-     "tags": "swirling gold-green portal ring, paper scraps drifting"
-    },
-    "region": "gold_sanctum",
-    "at": "",
-    "item": "",
-    "flag": "",
-    "text": "tallyburg",
-    "hidden": false
-   }
-  ],
-  "regions": [
-   {
-    "id": "tallyburg",
-    "name": "Tallyburg",
-    "biome": "village",
-    "layout": "top_town",
-    "size": "S",
-    "difficulty": 1,
-    "palette": "golden_hour",
-    "lighting": "day",
-    "weather": "petals",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "audit_office"
-     },
-     {
-      "beat": "npc",
-      "ref": "grizzle_tallow"
-     },
-     {
-      "beat": "shop",
-      "ref": "madam_pennywhistle"
-     },
-     {
-      "beat": "landmark",
-      "ref": "pennywhistle_stall"
-     },
-     {
-      "beat": "secret",
-      "ref": "discrepancy"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "audit_office",
-      "name": "Audit Office",
-      "tags": "crooked stone office, stacked paper towers in windows, big rubber stamp sign, green door"
-     },
-     {
-      "id": "pennywhistle_stall",
-      "name": "Pennywhistle Stall",
-      "tags": "striped red awning market stall, shelves of gadgets, gold scales, hanging lanterns"
-     }
-    ],
-    "connections": [
-     {
-      "to": "copper_vaults"
-     }
-    ],
-    "intro": "Tallyburg: four hundred years of unpaid taxes."
-   },
-   {
-    "id": "copper_vaults",
-    "name": "Copper Vaults",
-    "biome": "dungeon",
-    "layout": "top_dungeon",
-    "size": "M",
-    "difficulty": 3,
-    "palette": "deep_cave",
-    "lighting": "interior",
-    "weather": "none",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "teach",
-      "ref": "dash"
-     },
-     {
-      "beat": "landmark",
-      "ref": "overflowing_coffer"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "treasure",
-      "ref": "copper_key"
-     },
-     {
-      "beat": "key_door",
-      "ref": "copper_door_a"
-     },
-     {
-      "beat": "maze",
-      "ref": ""
-     },
-     {
-      "beat": "secret",
-      "ref": "discrepancy"
-     },
-     {
-      "beat": "secret",
-      "ref": "discrepancy"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "golem_alcove"
-     },
-     {
-      "beat": "miniboss",
-      "ref": ""
-     },
-     {
-      "beat": "treasure",
-      "ref": "binder_shield"
-     },
-     {
-      "beat": "teach",
-      "ref": "shield_block"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "copper_kobold",
-      "weight": 4
-     },
-     {
-      "enemy": "coin_mimic",
-      "weight": 2
-     },
-     {
-      "enemy": "brass_golem",
-      "weight": 1
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "overflowing_coffer",
-      "name": "Overflowing Coffer",
-      "tags": "huge copper chest spilling gold coins, green patina, torches beside it"
-     },
-     {
-      "id": "golem_alcove",
-      "name": "Golem Alcove",
-      "tags": "round brick alcove, brass golem statue stuffed with coins, scattered gold, dim braziers"
-     }
-    ],
-    "connections": [
-     {
-      "to": "tallyburg"
-     },
-     {
-      "to": "silver_stacks",
-      "gate": {
-       "kind": "ability",
-       "ref": "shield_block",
-       "n": 1
-      }
-     }
-    ],
-    "intro": "Copper Vaults: the numbers here do not add up."
-   },
-   {
-    "id": "silver_stacks",
-    "name": "Silver Stacks",
-    "biome": "library",
-    "layout": "top_dungeon",
-    "size": "M",
-    "difficulty": 5,
-    "palette": "library_candle",
-    "lighting": "dark",
-    "weather": "dust",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "teach",
-      "ref": "shield_block"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "ghost_reading_desk"
-     },
-     {
-      "beat": "npc",
-      "ref": "fennick"
-     },
-     {
-      "beat": "puzzle",
-      "ref": ""
-     },
-     {
-      "beat": "treasure",
-      "ref": "inkpot_bomb"
-     },
-     {
-      "beat": "maze",
-      "ref": ""
-     },
-     {
-      "beat": "secret",
-      "ref": "discrepancy"
-     },
-     {
-      "beat": "secret",
-      "ref": "discrepancy"
-     },
-     {
-      "beat": "landmark",
-      "ref": "inkwell_vault"
-     },
-     {
-      "beat": "treasure",
-      "ref": "silver_key"
-     },
-     {
-      "beat": "key_door",
-      "ref": "stacks_laser_door"
-     },
-     {
-      "beat": "treasure",
-      "ref": "coin_magnet"
-     },
-     {
-      "beat": "teach",
-      "ref": "magnet"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "copper_kobold",
-      "weight": 2
-     },
-     {
-      "enemy": "gem_turret",
-      "weight": 3
-     },
-     {
-      "enemy": "kobold_clerk",
-      "weight": 2
-     },
-     {
-      "enemy": "coin_mimic",
-      "weight": 1.5
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "ghost_reading_desk",
-      "name": "Ghost Reading Desk",
-      "tags": "old oak desk, pale blue ghost glow, scattered receipts, melted candle stubs"
-     },
-     {
-      "id": "inkwell_vault",
-      "name": "Inkwell Vault",
-      "tags": "round vault with giant black inkwell, silver door, ink-stained shelves"
-     }
-    ],
-    "connections": [
-     {
-      "to": "copper_vaults"
-     },
-     {
-      "to": "gold_sanctum",
-      "gate": {
-       "kind": "items",
-       "ref": "discrepancy",
-       "n": 6
-      }
-     }
-    ],
-    "intro": "Silver Stacks: shelves of ledgers, none of them balanced."
-   },
-   {
-    "id": "gold_sanctum",
-    "name": "Gold Sanctum",
-    "biome": "crystal_cave",
-    "layout": "top_dungeon",
-    "size": "L",
-    "difficulty": 8,
-    "palette": "crystal_glow",
-    "lighting": "interior",
-    "weather": "spores",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "puzzle",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "counting_room"
-     },
-     {
-      "beat": "npc",
-      "ref": "smudge"
-     },
-     {
-      "beat": "choice",
-      "ref": ""
-     },
-     {
-      "beat": "secret",
-      "ref": "tea_biscuit"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "hoard_peak"
-     },
-     {
-      "beat": "boss",
-      "ref": "auraxa"
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "treasure_wyrmling",
-      "weight": 4
-     },
-     {
-      "enemy": "kobold_clerk",
-      "weight": 2
-     },
-     {
-      "enemy": "gem_turret",
-      "weight": 2
-     },
-     {
-      "enemy": "brass_golem",
-      "weight": 1.5
-     }
-    ],
-    "boss": "auraxa",
-    "landmarks": [
-     {
-      "id": "counting_room",
-      "name": "Counting Room",
-      "tags": "crystal chamber with huge abacus, desks, cooked ledgers, gold piles, magenta crystals"
-     },
-     {
-      "id": "hoard_peak",
-      "name": "Hoard Peak",
-      "tags": "mountain of gold coins and gems under crystal glow, red dragon silhouette, strongbox pylons"
-     }
-    ],
-    "connections": [
-     {
-      "to": "silver_stacks"
-     }
-    ],
-    "intro": "Gold Sanctum: the dragon's private counting room."
-   }
-  ],
-  "start": "tallyburg",
-  "quests": [
-   {
-    "id": "main_audit",
-    "title": "Hoard Audit",
-    "desc": "Make the dragon answer for four hundred years of unfiled gold.",
-    "main": true,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Take the dragon's file from Grizzle",
-      "objective": {
-       "type": "talk",
-       "ref": "grizzle_tallow",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Find the audit trail in the Copper Vaults",
-      "objective": {
-       "type": "reach",
-       "ref": "copper_vaults",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Reach the Silver Stacks",
-      "objective": {
-       "type": "reach",
-       "ref": "silver_stacks",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Collect 6 Discrepancies",
-      "objective": {
-       "type": "collect",
-       "ref": "discrepancy",
-       "to": "",
-       "n": 6
-      },
-      "then": []
-     },
-     {
-      "text": "Hear Smudge in the Gold Sanctum",
-      "objective": {
-       "type": "talk",
-       "ref": "smudge",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Make Auraxa sign the audit",
-      "objective": {
-       "type": "defeat",
-       "ref": "auraxa",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     }
-    ],
-    "rewards": [
-     {
-      "do": "give_item",
-      "ref": "gold_coin",
-      "n": 50,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "next": ""
-   },
-   {
-    "id": "side_receipts",
-    "title": "Fennick's Receipts",
-    "desc": "Fennick's ghost wants his lost receipts delivered.",
-    "main": false,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Find Fennick's lost receipts",
-      "objective": {
-       "type": "collect",
-       "ref": "discrepancy",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Bring them to Fennick",
-      "objective": {
-       "type": "deliver",
-       "ref": "discrepancy",
-       "to": "fennick",
-       "n": 1
-      },
-      "then": []
-     }
-    ],
-    "rewards": [
-     {
-      "do": "give_item",
-      "ref": "discrepancy",
-      "n": 1,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Fennick can finally rest."
-     }
-    ],
-    "next": ""
-   }
-  ],
-  "dialogues": [
-   {
-    "id": "grizzle_dialogue",
-    "starts": [
-     {
-      "node": "g_after",
-      "if": [
-       {
-        "test": "quest",
-        "ref": "main_audit",
-        "op": "done",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "g_repeat",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_grizzle",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "g_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "g_first",
-      "who": "grizzle_tallow",
-      "text": "Another auditor. Junior, the dragon's file is four hundred years overdue. Nobody has filed it. Filed under regrets.",
-      "emote": "neutral",
-      "next": "g_two",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "g_two",
-      "who": "grizzle_tallow",
-      "text": "Take the ledger. Dig through the Copper Vaults. Numbers down there don't add up. Find six that don't, and the Sanctum opens.",
-      "emote": "thinking",
-      "next": "g_three",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_grizzle",
-        "n": 0,
-        "at": "",
-        "text": ""
-       },
-       {
-        "do": "give_item",
-        "ref": "tea_biscuit",
-        "n": 1,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "g_three",
-      "who": "grizzle_tallow",
-      "text": "And if you see a silver pencil in that hoard... never mind. Not that I care.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "g_repeat",
-      "who": "grizzle_tallow",
-      "text": "Still here, junior? Vaults are east. Dash past the kobolds, swing at the rest. Count everything.",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "g_after",
-      "who": "grizzle_tallow",
-      "text": "You did it, junior. Taxes at last. Did you happen to see a pencil? ...No. Filed under regrets. Well done.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "pennywhistle_dialogue",
-    "starts": [
-     {
-      "node": "p_repeat",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_pennywhistle",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "p_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "p_first",
-      "who": "madam_pennywhistle",
-      "text": "Darling! My little tax collector! Biscuits, crumpets, quills, all fairly priced and absolutely above board!",
-      "emote": "happy",
-      "next": "p_two",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_pennywhistle",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "p_two",
-      "who": "player",
-      "text": "This binding has a dragon-scale stamp on it.",
-      "emote": "thinking",
-      "next": "p_three",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "p_three",
-      "who": "madam_pennywhistle",
-      "text": "Coincidence, darling! Lovely weather! Now, what shall it be?",
-      "emote": "surprised",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "p_repeat",
-      "who": "madam_pennywhistle",
-      "text": "Back again, darling! Coins are lovely. Receipts are... optional. Browse away!",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "fennick_dialogue",
-    "starts": [
-     {
-      "node": "f_done",
-      "if": [
-       {
-        "test": "quest",
-        "ref": "side_receipts",
-        "op": "done",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "f_active",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_fennick",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "f_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "f_first",
-      "who": "fennick",
-      "text": "Oh. A living colleague. Dear colleague, I seem to have, er, died mid-audit. If it's no trouble...",
-      "emote": "worried",
-      "next": "f_two",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "f_two",
-      "who": "fennick",
-      "text": "My receipts scattered through these stacks. A Discrepancy or so, if you find one. Bring it to my desk and I can rest. If it's no trouble.",
-      "emote": "sad",
-      "next": "f_three",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_fennick",
-        "n": 0,
-        "at": "",
-        "text": ""
-       },
-       {
-        "do": "start_quest",
-        "ref": "side_receipts",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "f_three",
-      "who": "player",
-      "text": "Consider it reconciled.",
-      "emote": "smug",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "f_active",
-      "who": "fennick",
-      "text": "Any luck, dear colleague? The books are simply open. If it's no trouble...",
-      "emote": "worried",
-      "next": "end",
-      "choices": [
-       {
-        "text": "Here is your Discrepancy.",
-        "next": "f_give",
-        "if": [
-         {
-          "test": "has_item",
-          "ref": "discrepancy",
-          "op": "ge",
-          "n": 1
-         }
-        ],
-        "do": []
-       },
-       {
-        "text": "Still looking.",
-        "next": "end",
-        "if": [],
-        "do": []
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "f_give",
-      "who": "fennick",
-      "text": "Oh, it balances! Thank you, dear colleague. I can finally close the books.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "f_done",
-      "who": "fennick",
-      "text": "Closed and signed. Dear colleague, you have my eternal, quiet gratitude.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "smudge_dialogue",
-    "starts": [
-     {
-      "node": "s_after",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_smudge",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "s_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "s_first",
-      "who": "smudge",
-      "text": "Er! Auditor, sir! Technically I cooked the books. Every column. She yells, you see. I want to confess.",
-      "emote": "worried",
-      "next": "s_two",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_smudge",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "s_two",
-      "who": "smudge",
-      "text": "Please, er, sir, what happens to me? Technically I also saved your life with the corrections. Some of them.",
-      "emote": "sad",
-      "next": "s_choice",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "s_choice",
-      "who": "player",
-      "text": "The ledger needs a verdict.",
-      "emote": "thinking",
-      "next": "end",
-      "choices": [
-       {
-        "text": "Forgive him.",
-        "next": "s_forgive",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "chose_forgive",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "grant_upgrade",
-          "ref": "extra_pages",
-          "n": 0,
-          "at": "",
-          "text": ""
-         }
-        ]
-       },
-       {
-        "text": "Report him.",
-        "next": "s_report",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "chose_report",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "grant_upgrade",
-          "ref": "sharp_nib",
-          "n": 0,
-          "at": "",
-          "text": ""
-         }
-        ]
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "s_forgive",
-      "who": "smudge",
-      "text": "Oh! Bless you, Auditor, sir! Er, take these extra pages. Mind the strongboxes, they're not real.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "s_report",
-      "who": "smudge",
-      "text": "Er. Fair. Technically fair. Take this nib, sir. The strongboxes are decoys, by the way.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "s_after",
-      "who": "smudge",
-      "text": "Auditor, sir! Go on, the peak is that way. Er, good luck. Technically.",
-      "emote": "worried",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   }
-  ],
-  "rules": [
-   {
-    "id": "banner_gold_sanctum",
-    "on": "enter_region",
-    "ref": "gold_sanctum",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The Gold Sanctum: Audit in Progress"
-     },
-     {
-      "do": "set_music",
-      "ref": "tense",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "banner_silver_stacks",
-    "on": "enter_region",
-    "ref": "silver_stacks",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The Silver Stacks"
-     },
-     {
-      "do": "set_music",
-      "ref": "mysterious",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "hint",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Hold special to block. A well-timed block reflects ruby bolts."
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "discrepancy_found",
-    "on": "item_collected",
-    "ref": "discrepancy",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Discrepancy logged. The audit total grows."
-     }
-    ],
-    "once": false
-   },
-   {
-    "id": "boss_shield_phase",
-    "on": "boss_phase",
-    "ref": "auraxa",
-    "n": 2,
-    "if": [],
-    "do": [
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Auraxa hides behind her strongboxes!"
-     },
-     {
-      "do": "shake",
-      "ref": "",
-      "n": 3,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "set_music",
-      "ref": "epic",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "report_smudge_reward",
-    "on": "flag_set",
-    "ref": "chose_report",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "grant_upgrade",
-      "ref": "sharp_nib",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Smudge reported. The ledger hits harder."
-     }
-    ],
-    "once": true
-   }
-  ],
-  "behaviors": [],
-  "progression": {
-   "currency": "gold_coin",
-   "xp": false,
-   "draft": []
-  },
-  "win": {
-   "kind": "quest",
-   "ref": "main_audit",
-   "n": 0,
-   "text": "The hoard is reconciled and the ledger finally balances. Tallyburg receives its taxes, and Ledgerly Nib receives a promotion and a much better hat."
-  },
-  "lose": {
-   "death": "respawn",
-   "timeLimit": 0,
-   "text": "The dragon's accounts remain unbalanced. Grizzle sighs, sharpens his pencil, and mutters that he will send the next junior auditor."
-  },
-  "text": {
-   "intro": [
-    "Four hundred years of unpaid taxes sit in a cave beneath the hills, and the Tallyburg treasury wants every last coin.",
-    "Grizzle Tallow hands you the file. Your job is simple: find the numbers that do not add up.",
-    "Six Discrepancies will open the dragon's private counting room. Bring a sharp ledger and a steady nerve."
-   ],
-   "hints": [
-    {
-     "about": "move",
-     "text": "Walk the ledger lines briskly. A tidy auditor never runs past a receipt without checking it."
-    },
-    {
-     "about": "jump",
-     "text": "Hop the loose coin stacks. Gravity is a creditor too, and it always collects."
-    },
-    {
-     "about": "attack",
-     "text": "Swing your Ledger Swing at anything that owes you. Red ink, sharp corners, no mercy."
-    },
-    {
-     "about": "dash",
-     "text": "Dash through a doubtful room in a hurry. Quick feet keep the sums from catching you."
-    },
-    {
-     "about": "interact",
-     "text": "Press to inspect a suspicious pot or door. Every fishy ledger deserves a closer look."
-    },
-    {
-     "about": "light",
-     "text": "Raise your candle hat to reveal hidden Discrepancies in the dark stacks."
-    },
-    {
-     "about": "shield_block",
-     "text": "Raise the Binder Shield to bounce bolts back where they came from. Fair is fair."
-    },
-    {
-     "about": "magnet",
-     "text": "Activate the Coin Magnet and every stray coin flies straight into your purse."
-    }
-   ]
   }
  },
- "seconds": 87.2,
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:289:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:131:14)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:117:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:195:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:192:3)",
+ "seconds": 127.8,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 1.1,
+   "seconds": 0.4,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -2255,182 +124,168 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 4.5,
+   "seconds": 3.9,
    "stop": "end_turn",
-   "tokensIn": 7343,
-   "tokensOut": 793,
-   "cachedIn": 0,
-   "cacheWrite": 7298,
+   "tokensIn": 7504,
+   "tokensOut": 807,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0013
+   "usd": 0.0005
   },
   {
    "label": "brief",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 32.7,
+   "seconds": 52,
    "stop": "end_turn",
-   "tokensIn": 15361,
-   "tokensOut": 3209,
-   "cachedIn": 0,
-   "cacheWrite": 14959,
+   "tokensIn": 15641,
+   "tokensOut": 4082,
+   "cachedIn": 12147,
+   "cacheWrite": 3076,
    "images": 0,
-   "usd": 0.1406
+   "usd": 0.1011
   },
   {
    "label": "brief_extras",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.4,
+   "seconds": 5.1,
    "stop": "end_turn",
-   "tokensIn": 15147,
-   "tokensOut": 520,
-   "cachedIn": 0,
-   "cacheWrite": 12288,
+   "tokensIn": 15627,
+   "tokensOut": 454,
+   "cachedIn": 9476,
+   "cacheWrite": 3076,
    "images": 0,
-   "usd": 0.0833
-  },
-  {
-   "label": "encounters",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 6.7,
-   "stop": "end_turn",
-   "tokensIn": 8334,
-   "tokensOut": 985,
-   "cachedIn": 0,
-   "cacheWrite": 4964,
-   "images": 0,
-   "usd": 0.029
+   "usd": 0.0387
   },
   {
    "label": "tables",
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 7.3,
+   "seconds": 6.9,
    "stop": "end_turn",
-   "tokensIn": 7284,
-   "tokensOut": 1300,
-   "cachedIn": 0,
-   "cacheWrite": 3921,
+   "tokensIn": 7549,
+   "tokensOut": 1246,
+   "cachedIn": 3897,
+   "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0015
+   "usd": 0.001
   },
   {
-   "label": "skeleton_regions",
+   "label": "encounters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 11.8,
+   "seconds": 8.9,
    "stop": "end_turn",
-   "tokensIn": 17816,
-   "tokensOut": 2045,
-   "cachedIn": 0,
-   "cacheWrite": 14051,
+   "tokensIn": 8682,
+   "tokensOut": 1409,
+   "cachedIn": 5023,
+   "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0631
+   "usd": 0.0219
   },
   {
    "label": "skeleton_fighters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 12.5,
+   "seconds": 11.3,
    "stop": "end_turn",
-   "tokensIn": 18558,
-   "tokensOut": 1567,
-   "cachedIn": 0,
-   "cacheWrite": 14830,
+   "tokensIn": 19131,
+   "tokensOut": 1798,
+   "cachedIn": 12033,
+   "cacheWrite": 3076,
    "images": 0,
-   "usd": 0.0602
+   "usd": 0.0349
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 18389,
+   "tokensOut": 1977,
+   "cachedIn": 11254,
+   "cacheWrite": 3076,
+   "images": 0,
+   "usd": 0.0367
   },
   {
    "label": "skeleton_logic",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 14.6,
+   "seconds": 14.2,
    "stop": "end_turn",
-   "tokensIn": 18947,
-   "tokensOut": 1968,
-   "cachedIn": 0,
-   "cacheWrite": 15196,
+   "tokensIn": 19520,
+   "tokensOut": 2307,
+   "cachedIn": 12399,
+   "cacheWrite": 3076,
    "images": 0,
-   "usd": 0.0652
+   "usd": 0.0401
   },
   {
    "label": "skeleton_people",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 17.5,
+   "seconds": 16,
    "stop": "end_turn",
-   "tokensIn": 17521,
-   "tokensOut": 2357,
-   "cachedIn": 0,
-   "cacheWrite": 13783,
+   "tokensIn": 18094,
+   "tokensOut": 2145,
+   "cachedIn": 10986,
+   "cacheWrite": 3076,
    "images": 0,
-   "usd": 0.0655
+   "usd": 0.0383
   },
   {
    "label": "rules",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 4.6,
+   "seconds": 5.2,
    "stop": "end_turn",
-   "tokensIn": 16907,
-   "tokensOut": 676,
-   "cachedIn": 0,
-   "cacheWrite": 10674,
+   "tokensIn": 17395,
+   "tokensOut": 678,
+   "cachedIn": 10832,
+   "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0459
+   "usd": 0.021
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.3,
+   "stop": "end_turn",
+   "tokensIn": 14250,
+   "tokensOut": 4083,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0034
   },
   {
    "label": "narrative",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 15.5,
+   "seconds": 16.5,
    "stop": "end_turn",
-   "tokensIn": 11336,
-   "tokensOut": 2615,
-   "cachedIn": 0,
-   "cacheWrite": 5241,
+   "tokensIn": 11666,
+   "tokensOut": 2640,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0514
-  },
-  {
-   "label": "repair_skeleton",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 12.1,
-   "stop": "end_turn",
-   "tokensIn": 18429,
-   "tokensOut": 2102,
-   "cachedIn": 0,
-   "cacheWrite": 9742,
-   "images": 0,
-   "usd": 0.0627
-  },
-  {
-   "label": "repair_skeleton",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 16.9,
-   "stop": "end_turn",
-   "tokensIn": 19595,
-   "tokensOut": 2691,
-   "cachedIn": 0,
-   "cacheWrite": 10768,
-   "images": 0,
-   "usd": 0.0715
+   "usd": 0.0398
   }
  ],
  "byModel": {
@@ -2444,147 +299,143 @@
    "images": 0
   },
   "anthropic:claude-haiku-5-5": {
-   "calls": 2,
-   "tokensIn": 14627,
-   "tokensOut": 2093,
-   "cachedIn": 0,
-   "cacheWrite": 11219,
-   "usd": 0.0028,
+   "calls": 3,
+   "tokensIn": 29303,
+   "tokensOut": 6136,
+   "cachedIn": 11962,
+   "cacheWrite": 0,
+   "usd": 0.0049,
    "images": 0
   },
   "anthropic:claude-opus-5-5": {
    "calls": 2,
-   "tokensIn": 30508,
-   "tokensOut": 3729,
-   "cachedIn": 0,
-   "cacheWrite": 27247,
-   "usd": 0.2239,
+   "tokensIn": 31268,
+   "tokensOut": 4536,
+   "cachedIn": 21623,
+   "cacheWrite": 6152,
+   "usd": 0.1398,
    "images": 0
   },
   "anthropic:claude-sonnet-5-5": {
-   "calls": 9,
-   "tokensIn": 147443,
-   "tokensOut": 17006,
-   "cachedIn": 0,
-   "cacheWrite": 99249,
-   "usd": 0.5145,
+   "calls": 7,
+   "tokensIn": 112877,
+   "tokensOut": 12954,
+   "cachedIn": 67768,
+   "cacheWrite": 12304,
+   "usd": 0.2327,
    "images": 0
   }
  },
- "meterNotes": [],
- "usd": 0.7412,
+ "meterNotes": [
+  "verification: failed after last resort (playtest.softlock)"
+ ],
+ "usd": 0.3774,
  "progress": [
   {
-   "t": 3,
+   "t": 1,
    "stage": "intake",
    "status": "running",
    "pct": 1
   },
   {
-   "t": 4474,
+   "t": 3870,
    "stage": "intake",
    "status": "done",
    "pct": 5
   },
   {
-   "t": 4474,
+   "t": 3870,
    "stage": "brief",
    "status": "running",
    "pct": 8,
    "note": "Designing the game"
   },
   {
-   "t": 37219,
+   "t": 55905,
    "stage": "brief",
    "status": "done",
    "pct": 20
   },
   {
-   "t": 37220,
+   "t": 55906,
    "stage": "skeleton",
    "status": "running",
    "pct": 22,
    "note": "Building the world"
   },
   {
-   "t": 42649,
+   "t": 61015,
    "stage": "skeleton",
    "status": "running",
    "pct": 23
   },
   {
-   "t": 54715,
+   "t": 71909,
    "stage": "skeleton",
    "status": "done",
    "pct": 45
   },
   {
-   "t": 54715,
+   "t": 71909,
    "stage": "assets",
    "status": "running",
    "pct": 46,
    "note": "Finding art"
   },
   {
-   "t": 54715,
+   "t": 71909,
    "stage": "fill",
    "status": "running",
    "pct": 48,
    "note": "Writing dialogue, encounters and text"
   },
   {
-   "t": 70249,
+   "t": 88504,
    "stage": "fill",
    "status": "done",
    "pct": 72
   },
   {
-   "t": 70271,
+   "t": 88524,
    "stage": "verify",
    "status": "running",
    "pct": 80,
    "note": "Checking the game"
   },
   {
-   "t": 70306,
+   "t": 88556,
    "stage": "verify",
-   "status": "done",
+   "status": "running",
    "pct": 86,
-   "note": "4 problems found"
+   "note": "Playing the game"
   },
   {
-   "t": 70306,
+   "t": 90962,
    "stage": "repair",
    "status": "running",
-   "pct": 89,
-   "note": "Fixing 4 problems (round 1)"
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
   },
   {
-   "t": 87232,
+   "t": 104302,
    "stage": "repair",
-   "status": "done",
-   "pct": 93,
-   "note": "Fixed"
-  },
-  {
-   "t": 87234,
-   "stage": "assets",
-   "status": "done",
-   "pct": 95
-  },
-  {
-   "t": 87234,
-   "stage": "publish",
    "status": "running",
-   "pct": 96,
-   "note": "Final look"
+   "pct": 88,
+   "note": "Adjusting the game (bosses)"
   },
   {
-   "t": 87234,
-   "stage": "publish",
-   "status": "done",
-   "pct": 100,
-   "note": "Ready"
+   "t": 110367,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (bosses)"
+  },
+  {
+   "t": 116340,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
   }
  ]
 }

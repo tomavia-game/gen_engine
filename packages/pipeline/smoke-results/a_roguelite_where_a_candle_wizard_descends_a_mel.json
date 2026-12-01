@@ -1,1956 +1,112 @@
 {
  "prompt": "a roguelite where a candle wizard descends a melting wax tower",
  "images": false,
- "env": {
-  "PIPELINE_MAX_TOKENS": ""
- },
- "startedAt": "2026-12-01T06:06:41.639Z",
+ "env": {},
+ "startedAt": "2026-12-01T08:24:10.856Z",
  "intake": {
   "ok": true,
-  "summary": "A candle wizard fights room by room down a tower of melting wax, picking a power-up after each room, and a fresh run starts on death.",
+  "summary": "A candle wizard fights room by room down a tower of melting wax, picking a power-up after each room and starting fresh when defeated.",
   "questions": [
    {
     "id": "combat",
-    "text": "How should the candle wizard fight as the tower melts around them?",
+    "text": "How does the wizard fight the wax creatures?",
     "options": [
      {
       "id": "ranged",
-      "label": "Flame bolts from afar",
-      "hint": "Cast wax-melting spells and keep your distance from the drips."
+      "label": "Cast spells from afar",
+      "hint": "Keep your distance and aim bolts of flame at enemies."
      },
      {
       "id": "close",
-      "label": "Snuffer staff up close",
-      "hint": "Swing a staff at wax creatures and dodge the molten pools."
+      "label": "Swing a candle staff",
+      "hint": "Strike up close, dodge and strike again."
      },
      {
       "id": "mixed",
-      "label": "Staff plus thrown sparks",
-      "hint": "A quick staff strike with sparks you can hurl at range."
+      "label": "Staff plus spark bolts",
+      "hint": "A close main attack with a ranged spell to throw."
      }
     ],
     "default": "ranged"
    },
    {
     "id": "tone",
-    "text": "Should the melting tower feel eerie or warm and playful?",
+    "text": "Should the descent feel eerie or warm?",
     "options": [
      {
+      "id": "mysterious",
+      "label": "Foggy and secretive",
+      "hint": "Dim halls, hidden shrines and quiet ruins."
+     },
+     {
       "id": "spooky",
-      "label": "Eerie flickering dread",
-      "hint": "Dim lanterns, creaking wax and shadows that lurch."
+      "label": "Creaking and haunted",
+      "hint": "Lanterns in the dark and things that go bump."
      },
      {
-      "id": "playful",
-      "label": "Bouncy and bright",
-      "hint": "Bold colours, silly wax critters and cheerful music."
-     },
-     {
-      "id": "heroic",
-      "label": "Brave and sunny",
-      "hint": "A bold climb with bright banners and triumphant music."
+      "id": "cozy",
+      "label": "Soft and glowing",
+      "hint": "Gentle light, friendly faces and a warm palette."
      }
     ],
-    "default": "spooky"
+    "default": "mysterious"
    },
    {
     "id": "difficulty",
-    "text": "How tough should the climb be?",
+    "text": "How challenging should it be?",
     "options": [
      {
-      "id": "relaxed",
-      "label": "Gentle with second chances",
-      "hint": "Slower drips and more power-ups to find."
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
      },
      {
-      "id": "standard",
-      "label": "Balanced fair climb",
-      "hint": "A fair challenge most players can finish."
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
      },
      {
       "id": "tough",
-      "label": "Brutal melting climb",
-      "hint": "Faster melting and harder rooms for practised hands."
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
      }
     ],
     "default": "standard"
    }
   ],
   "cost": {
-   "usd": 0.0005,
-   "tokensIn": 7335,
-   "tokensOut": 806,
+   "usd": 0.0004,
+   "tokensIn": 7496,
+   "tokensOut": 742,
    "images": 0
   }
  },
- "ok": true,
- "headline": {
-  "title": "Wick and Tallow",
+ "axes": {
+  "genre": "roguelite_chambers",
   "view": "top",
-  "regions": 3,
-  "enemies": 7,
-  "bosses": 1,
-  "npcs": 3,
-  "quests": 2,
-  "dialogueNodes": 14,
-  "rules": 6,
-  "checklist": "7/7"
- },
- "timings": {
-  "brief": 29.6,
-  "brief_extras": 5.6,
-  "encounters": 6,
-  "tables": 6.1,
-  "skeleton_regions": 8.6,
-  "skeleton_fighters": 11.9,
-  "skeleton_logic": 12.1,
-  "skeleton_people": 13.5,
-  "skeleton": 13.5,
-  "rules": 8.1,
-  "narrative": 12.7,
-  "verify": 0.1
- },
- "pipelineSeconds": 55.9,
- "routing": {
-  "small": {
-   "provider": "anthropic",
-   "model": "claude-haiku-5-5"
-  },
-  "mid": {
-   "provider": "anthropic",
-   "model": "claude-sonnet-5-5"
-  },
-  "top": {
-   "provider": "anthropic",
-   "model": "claude-opus-5-5"
-  },
-  "image": "gpt-image-2.6-sunburst",
-  "imageFast": "gpt-image-2.6-flare",
-  "notes": []
- },
- "repair": {
-  "rounds": 0,
-  "degraded": [],
-  "compileRepairs": []
- },
- "verify": {
-  "ok": true,
-  "playtests": 0,
-  "errors": [],
-  "warns": [
-   "ref.npc_elsewhere regions[2].beats[8].ref",
-   "text.hint_about text.hints[6].about",
-   "text.hint_about text.hints[7].about",
-   "flag.unused dialogues[0].nodes[3].choices[0].do[1]",
-   "flag.unused dialogues[0].nodes[3].choices[1].do[0]",
-   "flag.unused objects[0].flag",
-   "flag.unused objects[4].flag",
-   "flag.unused objects[7].flag"
-  ],
-  "checklist": [
-   {
-    "id": "c_uses_weapon_kind_ranged_shot",
-    "pass": true,
-    "note": "1 ranged_shot weapon the player can use (need 1)"
-   },
-   {
-    "id": "c_has_ability_light",
-    "pass": true,
-    "note": "light is available"
-   },
-   {
-    "id": "c_uses_layout_top_chambers",
-    "pass": true,
-    "note": "3 top_chambers regions (need 1)"
-   },
-   {
-    "id": "c_boss_min_phases_the_gutterlight",
-    "pass": true,
-    "note": "3 phases (need 3)"
-   },
-   {
-    "id": "c_has_upgrades_4",
-    "pass": true,
-    "note": "11 upgrade sources (need 1)"
-   },
-   {
-    "id": "c_has_shop_5",
-    "pass": true,
-    "note": "1 shopkeeper (need 1)"
-   },
-   {
-    "id": "c_manual_6",
-    "pass": true,
-    "note": "manual check: not machine-verified"
-   }
-  ]
- },
- "notes": [
-  "verified with static checks only (no playtest stage registered)",
-  "visual check skipped: no screenshots"
- ],
- "cost": {
-  "usd": 0.2967,
-  "tokensIn": 139928,
-  "tokensOut": 14543,
-  "images": 0
- },
- "spec": {
-  "version": 1,
-  "meta": {
-   "title": "Wick and Tallow",
-   "tagline": "Burn bright, burn fast, and reach the bottom before you gutter out.",
-   "synopsis": "Pip Wick, a thumb-high candle apprentice, is the last flame left burning in a melting tower. Hurl flame bolts, relight the torches and drink in the wax you can still spare, before the cold blue Gutterlight snuffs you out.",
-   "seed": 1234,
-   "view": "top",
-   "render": "2d",
-   "tone": "Eerie candlelit dread with a cosy glow, flickering shadows and creaking wax",
-   "minutes": 12,
+  "combat": "ranged",
+  "choice": {
+   "view": "side",
+   "genre": "roguelite_chambers",
+   "combat": "ranged",
+   "structure": "runs",
+   "progression": "level_ups",
+   "narrative": "light",
+   "tone": "mysterious",
+   "length": "standard",
    "difficulty": "standard"
-  },
-  "brief": {
-   "loop": "Roll from drips, sling flame bolts, clear the chamber, then pick an upgrade from three; relight torches to keep your wax alive.",
-   "fantasy": "You are a tiny candle wizard hurling flame bolts through a dark, melting tower that wants you snuffed.",
-   "twist": "Your flame is your life: the tower slowly melts you, and only relit torches and kills restore your wax.",
-   "checklist": [
-    {
-     "id": "c_uses_weapon_kind_ranged_shot",
-     "text": "Pip fights from range with flame bolts as the primary attack.",
-     "check": "uses_weapon_kind",
-     "ref": "ranged_shot",
-     "n": 0
-    },
-    {
-     "id": "c_has_ability_light",
-     "text": "Pip carries a light that reveals the dark melting tower.",
-     "check": "has_ability",
-     "ref": "light",
-     "n": 0
-    },
-    {
-     "id": "c_uses_layout_top_chambers",
-     "text": "The descent spans three floors of chained combat chambers.",
-     "check": "uses_layout",
-     "ref": "top_chambers",
-     "n": 3
-    },
-    {
-     "id": "c_boss_min_phases_the_gutterlight",
-     "text": "The Gutterlight waits at the bottom as a three-phase boss.",
-     "check": "boss_min_phases",
-     "ref": "the_gutterlight",
-     "n": 3
-    },
-    {
-     "id": "c_has_upgrades_4",
-     "text": "Level-up drafts offer upgrades that build toward a style.",
-     "check": "has_upgrades",
-     "ref": "",
-     "n": 0
-    },
-    {
-     "id": "c_has_shop_5",
-     "text": "Mother Tallow runs a shop selling heals and the Drip Bomb.",
-     "check": "has_shop",
-     "ref": "",
-     "n": 0
-    },
-    {
-     "id": "c_manual_6",
-     "text": "The tower melts Pip over time and relit torches restore wax.",
-     "check": "manual",
-     "ref": "",
-     "n": 0
-    }
-   ]
-  },
-  "look": {
-   "treatment": "painted",
-   "uiTheme": "spooky",
-   "sfxKit": "eerie",
-   "health": "hearts",
-   "music": {
-    "title": "eerie",
-    "explore": "mysterious",
-    "combat": "tense",
-    "boss": "epic"
-   }
-  },
-  "player": {
-   "name": "Pip Wick",
-   "look": {
-    "tags": "small white wax candle wizard, pointed purple hat, glowing orange flame head, tiny brass staff"
-   },
-   "hp": 3,
-   "speed": 4,
-   "jump": 3,
-   "aim": "twin_stick",
-   "abilities": [
-    "dash",
-    "light"
-   ],
-   "primary": "flame_bolt",
-   "secondary": "drip_bomb",
-   "special": "wick_flare",
-   "items": []
-  },
-  "weapons": [
-   {
-    "id": "flame_bolt",
-    "name": "Flame Bolt",
-    "kind": "ranged_shot",
-    "look": {
-     "tags": "small glowing orange fireball with a flickering yellow tail"
-    },
-    "damage": 2,
-    "speed": 4,
-    "range": 3,
-    "knockback": 1,
-    "element": "fire",
-    "count": 1,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   },
-   {
-    "id": "wick_flare",
-    "name": "Wick Flare",
-    "kind": "ranged_charge",
-    "look": {
-     "tags": "large white-hot flame blast with orange sparks trailing behind"
-    },
-    "damage": 4,
-    "speed": 2,
-    "range": 4,
-    "knockback": 3,
-    "element": "fire",
-    "count": 1,
-    "spread": 0,
-    "pierce": 3,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   },
-   {
-    "id": "drip_bomb",
-    "name": "Drip Bomb",
-    "kind": "thrown_bomb",
-    "look": {
-     "tags": "round cream wax blob with a short burning wick, splashing molten drops"
-    },
-    "damage": 3,
-    "speed": 2,
-    "range": 3,
-    "knockback": 2,
-    "element": "fire",
-    "count": 1,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 0,
-    "homing": false,
-    "arc": true
-   }
-  ],
-  "enemies": [
-   {
-    "id": "drip_wisp",
-    "name": "Drip Wisp",
-    "archetype": "chaser",
-    "look": {
-     "tags": "small cream wax blob with two dark eyes, sliding, leaving yellow puddles"
-    },
-    "toughness": 1,
-    "speed": 3,
-    "power": 1,
-    "aggression": 3,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "ember_coin",
-      "chance": 0.3
-     },
-     {
-      "item": "tallow_drop",
-      "chance": 0.08
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "tallow_hopper",
-    "name": "Tallow Hopper",
-    "archetype": "hopper",
-    "look": {
-     "tags": "lumpy pale yellow wax toad, wide mouth, drippy warty back"
-    },
-    "toughness": 2,
-    "speed": 2,
-    "power": 2,
-    "aggression": 3,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "ember_coin",
-      "chance": 0.35
-     },
-     {
-      "item": "tallow_drop",
-      "chance": 0.1
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "wick_lobber",
-    "name": "Wick Lobber",
-    "archetype": "lobber",
-    "look": {
-     "tags": "hunched stubby candle with drooping wick, holding a glob of molten orange wax"
-    },
-    "toughness": 2,
-    "speed": 2,
-    "power": 3,
-    "aggression": 3,
-    "element": "fire",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "ember_coin",
-      "chance": 0.4
-     },
-     {
-      "item": "tallow_drop",
-      "chance": 0.1
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "candle_nest",
-    "name": "Candle Nest",
-    "archetype": "spawner",
-    "look": {
-     "tags": "clump of melted candle stubs fused together, tiny flames, dripping red wax"
-    },
-    "toughness": 3,
-    "speed": 1,
-    "power": 2,
-    "aggression": 3,
-    "element": "fire",
-    "flying": false,
-    "minion": "drip_wisp",
-    "drops": [
-     {
-      "item": "ember_coin",
-      "chance": 0.6
-     },
-     {
-      "item": "tallow_drop",
-      "chance": 0.1
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "wax_brute",
-    "name": "Wax Brute",
-    "archetype": "brute",
-    "look": {
-     "tags": "hulking ivory pillar candle with stubby arms, cracked face, dripping shoulders"
-    },
-    "toughness": 4,
-    "speed": 1,
-    "power": 4,
-    "aggression": 3,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "ember_coin",
-      "chance": 0.5
-     },
-     {
-      "item": "tallow_drop",
-      "chance": 0.1
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "moth_swarm",
-    "name": "Moth Swarm",
-    "archetype": "swarm",
-    "look": {
-     "tags": "tiny pale grey moths with dusty wings, flocking in a cloud"
-    },
-    "toughness": 1,
-    "speed": 4,
-    "power": 1,
-    "aggression": 4,
-    "element": "none",
-    "flying": true,
-    "minion": "",
-    "drops": [
-     {
-      "item": "ember_coin",
-      "chance": 0.15
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "snuffer",
-    "name": "Snuffer",
-    "archetype": "teleporter",
-    "look": {
-     "tags": "tarnished brass candle-snuffer cone on a long handle, hollow dark eyes, blue glow"
-    },
-    "toughness": 3,
-    "speed": 3,
-    "power": 4,
-    "aggression": 4,
-    "element": "ice",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "ember_coin",
-      "chance": 0.45
-     },
-     {
-      "item": "tallow_drop",
-      "chance": 0.1
-     }
-    ],
-    "behavior": ""
-   }
-  ],
-  "bosses": [
-   {
-    "id": "the_gutterlight",
-    "name": "The Gutterlight",
-    "title": "Last Breath of the Tower",
-    "look": {
-     "tags": "huge cold blue flame with hollow white eyes, floating over a melted wax pool",
-     "scale": 2
-    },
-    "toughness": 5,
-    "movement": "stalk",
-    "flying": true,
-    "phases": [
-     {
-      "untilHpPct": 66,
-      "attacks": [
-       {
-        "pattern": "charge",
-        "power": 3,
-        "speed": 2,
-        "element": "ice",
-        "minion": ""
-       },
-       {
-        "pattern": "fan",
-        "power": 2,
-        "speed": 3,
-        "element": "ice",
-        "minion": ""
-       },
-       {
-        "pattern": "sweep_melee",
-        "power": 3,
-        "speed": 2,
-        "element": "none",
-        "minion": ""
-       }
-      ],
-      "bark": "Come closer. Cold is kinder."
-     },
-     {
-      "untilHpPct": 33,
-      "attacks": [
-       {
-        "pattern": "ring",
-        "power": 3,
-        "speed": 3,
-        "element": "ice",
-        "minion": ""
-       },
-       {
-        "pattern": "summon",
-        "power": 2,
-        "speed": 2,
-        "element": "none",
-        "minion": "moth_swarm"
-       },
-       {
-        "pattern": "leap",
-        "power": 3,
-        "speed": 3,
-        "element": "none",
-        "minion": ""
-       }
-      ],
-      "bark": "The moths hunger for your glow."
-     },
-     {
-      "untilHpPct": 0,
-      "attacks": [
-       {
-        "pattern": "enrage",
-        "power": 4,
-        "speed": 4,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "dash_combo",
-        "power": 3,
-        "speed": 4,
-        "element": "ice",
-        "minion": ""
-       },
-       {
-        "pattern": "spiral",
-        "power": 4,
-        "speed": 3,
-        "element": "ice",
-        "minion": ""
-       }
-      ],
-      "bark": "Go out. Go out. GO OUT."
-     }
-    ],
-    "intro": "Little spark. Your light is borrowed, and the dark is calling it back.",
-    "defeat": "Warm... it was always warm. Let the torches burn.",
-    "drops": [
-     {
-      "item": "ember_coin",
-      "chance": 1
-     },
-     {
-      "item": "fresh_wick",
-      "chance": 1
-     }
-    ]
-   }
-  ],
-  "npcs": [
-   {
-    "id": "old_stub",
-    "name": "Old Stub",
-    "role": "mentor",
-    "look": {
-     "tags": "melted grey-white candle stump, droopy wax beard, tiny chipped saucer, sleepy eyes, faint yellow glow"
-    },
-    "bible": {
-     "personality": "Gentle, weary and guilty. He guards the rest spots and hides that he lit the first snuffer by mistake.",
-     "voice": "Slow, trailing sentences with soft sighs and 'ah, well'. Calls the player 'little spark'.",
-     "wants": "To see the tower relit and to quietly make up for his old mistake."
-    },
-    "dialogue": "old_stub_talk",
-    "shop": [],
-    "region": "belfry_of_drips",
-    "at": "stubs_saucer"
-   },
-   {
-    "id": "mother_tallow",
-    "name": "Mother Tallow",
-    "role": "shopkeeper",
-    "look": {
-     "tags": "plump cream wax woman, ladle in hand, patched apron, one arm half melted, warm orange glow"
-    },
-    "bible": {
-     "personality": "Cheerful, chatty and generous to a fault, though she is running low on wax and will not admit it.",
-     "voice": "Bright and bubbly, quick patter, sells in sing-song. Calls the player 'dearie'.",
-     "wants": "To keep Pip burning to the bottom, even if it costs her the last of herself."
-    },
-    "dialogue": "mother_tallow_talk",
-    "shop": [
-     {
-      "item": "wax_jar",
-      "price": 8
-     },
-     {
-      "item": "tallow_drop",
-      "price": 5
-     },
-     {
-      "item": "drip_bomb_satchel",
-      "price": 20
-     },
-     {
-      "item": "fresh_wick",
-      "price": 15
-     }
-    ],
-    "region": "weeping_stacks",
-    "at": "tallow_stall"
-   },
-   {
-    "id": "the_gutterlight",
-    "name": "The Gutterlight",
-    "role": "mystery",
-    "look": {
-     "tags": "cold blue flame floating in a dark torch, thin whispering wisp, pale ice-blue glow, no body"
-    },
-    "bible": {
-     "personality": "Cold, patient and coaxing. It insists that going out is a kindness.",
-     "voice": "Hushed whispers, short lines that trail off, in the second person. Calls the player 'small flame'.",
-     "wants": "To snuff out the last burning flame and let the tower rest in the dark."
-    },
-    "dialogue": "gutterlight_talk",
-    "shop": [],
-    "region": "tallow_pool",
-    "at": "snuffer_shrine"
-   }
-  ],
-  "items": [
-   {
-    "id": "ember_coin",
-    "name": "Ember Coin",
-    "kind": "currency",
-    "look": {
-     "tags": "small glowing orange coin, stamped with a flame, round and warm"
-    },
-    "desc": "A warm coin pressed from old sparks. Mother Tallow will trade it for heals and bombs.",
-    "ref": "",
-    "n": 1
-   },
-   {
-    "id": "tallow_drop",
-    "name": "Tallow Drop",
-    "kind": "heal",
-    "look": {
-     "tags": "golden teardrop of soft wax, glossy, faint warm glow"
-    },
-    "desc": "A bead of fresh tallow that soaks back into your wick and restores some lost wax.",
-    "ref": "",
-    "n": 15
-   },
-   {
-    "id": "wax_jar",
-    "name": "Wax Jar",
-    "kind": "consumable",
-    "look": {
-     "tags": "small glass jar of cream wax with a cork lid and a wick"
-    },
-    "desc": "A sealed jar of spare wax kept for the quick slot. Crack it open when the flame starts to sag.",
-    "ref": "",
-    "n": 40
-   },
-   {
-    "id": "fresh_wick",
-    "name": "Fresh Wick",
-    "kind": "upgrade",
-    "look": {
-     "tags": "long braided white wick with a bright orange tip, tied with red thread"
-    },
-    "desc": "A new wick threaded through your body. It lets you hold more flame before you melt.",
-    "ref": "fresh_wick_up",
-    "n": 0
-   },
-   {
-    "id": "drip_bomb_satchel",
-    "name": "Drip Bomb Satchel",
-    "kind": "weapon",
-    "look": {
-     "tags": "brown leather satchel stuffed with round dripping wax bombs"
-    },
-    "desc": "A stitched satchel of volatile drip-wax. Equips the Drip Bomb for throwing at crowds.",
-    "ref": "drip_bomb",
-    "n": 0
-   }
-  ],
-  "upgrades": [
-   {
-    "id": "fresh_wick_up",
-    "name": "Fresh Wick",
-    "desc": "A new wick holds more wax. Max health up.",
-    "stat": "max_hp",
-    "amount": 15,
-    "maxStacks": 3
-   },
-   {
-    "id": "twin_flame",
-    "name": "Twin Flame",
-    "desc": "Your bolt splits in two.",
-    "stat": "projectile_count",
-    "amount": 1,
-    "maxStacks": 3
-   },
-   {
-    "id": "piercing_heat",
-    "name": "Piercing Heat",
-    "desc": "Bolts burn through more foes.",
-    "stat": "pierce",
-    "amount": 1,
-    "maxStacks": 3
-   },
-   {
-    "id": "quick_sputter",
-    "name": "Quick Sputter",
-    "desc": "Flame bolts fly faster and more often.",
-    "stat": "attack_speed",
-    "amount": 12,
-    "maxStacks": 4
-   },
-   {
-    "id": "hot_wax",
-    "name": "Hot Wax",
-    "desc": "Every hit lands harder.",
-    "stat": "damage",
-    "amount": 15,
-    "maxStacks": 4
-   },
-   {
-    "id": "wide_blaze",
-    "name": "Wide Blaze",
-    "desc": "Blasts and flares spread wider.",
-    "stat": "area",
-    "amount": 15,
-    "maxStacks": 3
-   },
-   {
-    "id": "feast_of_flame",
-    "name": "Feast of Flame",
-    "desc": "Each foe snuffed feeds your wax.",
-    "stat": "lifesteal",
-    "amount": 3,
-    "maxStacks": 3
-   },
-   {
-    "id": "thick_tallow",
-    "name": "Thick Tallow",
-    "desc": "A hard wax coat blunts blows.",
-    "stat": "armor",
-    "amount": 10,
-    "maxStacks": 3
-   },
-   {
-    "id": "flicker_step",
-    "name": "Flicker Step",
-    "desc": "Roll again sooner.",
-    "stat": "dash_cooldown",
-    "amount": 15,
-    "maxStacks": 3
-   },
-   {
-    "id": "lucky_spark",
-    "name": "Lucky Spark",
-    "desc": "A random spark makes crits more likely.",
-    "stat": "crit",
-    "amount": 8,
-    "maxStacks": 4
-   },
-   {
-    "id": "treasure_glint",
-    "name": "Treasure Glint",
-    "desc": "Foes drop better loot.",
-    "stat": "luck",
-    "amount": 15,
-    "maxStacks": 3
-   }
-  ],
-  "objects": [
-   {
-    "id": "belfry_torch_a",
-    "type": "torch",
-    "name": "Cold Sconce",
-    "look": {
-     "tags": "iron wall sconce with an unlit grey wick, dripping pale wax, castle stone"
-    },
-    "region": "belfry_of_drips",
-    "at": "cracked_bell",
-    "item": "",
-    "flag": "belfry_torch_lit",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "belfry_checkpoint",
-    "type": "checkpoint",
-    "name": "Stub's Saucer",
-    "look": {
-     "tags": "chipped white saucer holding a warm puddle of wax and a small steady flame"
-    },
-    "region": "belfry_of_drips",
-    "at": "stubs_saucer",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "belfry_chest",
-    "type": "chest",
-    "name": "Wax Chest",
-    "look": {
-     "tags": "small chest of hardened cream wax with brass hinges, drips down the sides"
-    },
-    "region": "belfry_of_drips",
-    "at": "",
-    "item": "fresh_wick",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "belfry_portal",
-    "type": "portal",
-    "name": "Wax Stair",
-    "look": {
-     "tags": "spiral stair of melted wax glowing amber, sloping down into dark"
-    },
-    "region": "belfry_of_drips",
-    "at": "",
-    "item": "",
-    "flag": "",
-    "text": "weeping_stacks",
-    "hidden": false
-   },
-   {
-    "id": "stacks_torch_a",
-    "type": "torch",
-    "name": "Shelf Torch",
-    "look": {
-     "tags": "unlit torch on a scorched bookshelf end, charred wick, brass cup"
-    },
-    "region": "weeping_stacks",
-    "at": "melted_reading_desk",
-    "item": "",
-    "flag": "stacks_torch_lit",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "stacks_satchel",
-    "type": "chest",
-    "name": "Satchel Chest",
-    "look": {
-     "tags": "leather satchel chest stained with wax, buckled, orange glow at the seams"
-    },
-    "region": "weeping_stacks",
-    "at": "tallow_stall",
-    "item": "drip_bomb_satchel",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "stacks_portal",
-    "type": "portal",
-    "name": "Tallow Drain",
-    "look": {
-     "tags": "round drain of melted candle wax swirling downward, amber and cream"
-    },
-    "region": "weeping_stacks",
-    "at": "",
-    "item": "",
-    "flag": "",
-    "text": "tallow_pool",
-    "hidden": false
-   },
-   {
-    "id": "pool_torch_a",
-    "type": "torch",
-    "name": "Shrine Torch",
-    "look": {
-     "tags": "tall unlit crypt torch with a cold blue-black wick, wax pooled at base"
-    },
-    "region": "tallow_pool",
-    "at": "snuffer_shrine",
-    "item": "",
-    "flag": "pool_torch_lit",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "pool_checkpoint",
-    "type": "campfire",
-    "name": "Last Warm Stub",
-    "look": {
-     "tags": "stubby red candle cluster with a small cosy flame in a crypt alcove"
-    },
-    "region": "tallow_pool",
-    "at": "wax_lake",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   }
-  ],
-  "regions": [
-   {
-    "id": "belfry_of_drips",
-    "name": "Belfry of Drips",
-    "biome": "castle",
-    "layout": "top_chambers",
-    "size": "M",
-    "difficulty": 2,
-    "palette": "library_candle",
-    "lighting": "dark",
-    "weather": "none",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "npc",
-      "ref": "old_stub"
-     },
-     {
-      "beat": "teach",
-      "ref": "dash"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "treasure",
-      "ref": "fresh_wick"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "choice",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "cracked_bell"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "miniboss",
-      "ref": ""
-     },
-     {
-      "beat": "waves",
-      "ref": ""
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "drip_wisp",
-      "weight": 4
-     },
-     {
-      "enemy": "tallow_hopper",
-      "weight": 2
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "cracked_bell",
-      "name": "Cracked Bell",
-      "tags": "huge cracked bronze bell hanging over a floor of dripping cream wax"
-     },
-     {
-      "id": "stubs_saucer",
-      "name": "Stub's Saucer",
-      "tags": "chipped porcelain saucer holding a melted candle stub and a small warm flame"
-     }
-    ],
-    "connections": [
-     {
-      "to": "weeping_stacks",
-      "gate": {
-       "kind": "clear",
-       "ref": "",
-       "n": 1
-      }
-     }
-    ],
-    "waves": {
-     "count": 3,
-     "seconds": 25
-    },
-    "intro": "The tower is melting. Keep your flame lit."
-   },
-   {
-    "id": "weeping_stacks",
-    "name": "Weeping Stacks",
-    "biome": "library",
-    "layout": "top_chambers",
-    "size": "M",
-    "difficulty": 5,
-    "palette": "ember_dusk",
-    "lighting": "dark",
-    "weather": "dust",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "choice",
-      "ref": ""
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "shop",
-      "ref": "mother_tallow"
-     },
-     {
-      "beat": "landmark",
-      "ref": "melted_reading_desk"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "treasure",
-      "ref": "drip_bomb_satchel"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "miniboss",
-      "ref": ""
-     },
-     {
-      "beat": "waves",
-      "ref": ""
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "drip_wisp",
-      "weight": 2
-     },
-     {
-      "enemy": "tallow_hopper",
-      "weight": 1.5
-     },
-     {
-      "enemy": "wick_lobber",
-      "weight": 3
-     },
-     {
-      "enemy": "candle_nest",
-      "weight": 1.5
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "tallow_stall",
-      "name": "Tallow Stall",
-      "tags": "wooden market stall of wax lumps, hanging candles and a lantern, run by a wax woman"
-     },
-     {
-      "id": "melted_reading_desk",
-      "name": "Melted Reading Desk",
-      "tags": "slumped oak desk half buried in wax, open book, dripping candelabra"
-     }
-    ],
-    "connections": [
-     {
-      "to": "belfry_of_drips"
-     },
-     {
-      "to": "tallow_pool",
-      "gate": {
-       "kind": "clear",
-       "ref": "",
-       "n": 1
-      }
-     }
-    ],
-    "waves": {
-     "count": 4,
-     "seconds": 30
-    },
-    "intro": "Shelves weep wax. Burn the nests first."
-   },
-   {
-    "id": "tallow_pool",
-    "name": "Tallow Pool",
-    "biome": "crypt",
-    "layout": "top_chambers",
-    "size": "M",
-    "difficulty": 8,
-    "palette": "haunted_violet",
-    "lighting": "eerie",
-    "weather": "fog",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "npc",
-      "ref": "the_gutterlight"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "choice",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "snuffer_shrine"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "treasure",
-      "ref": "tallow_drop"
-     },
-     {
-      "beat": "combat_room",
-      "ref": ""
-     },
-     {
-      "beat": "shop",
-      "ref": "mother_tallow"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "waves",
-      "ref": ""
-     },
-     {
-      "beat": "boss",
-      "ref": "the_gutterlight"
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "wax_brute",
-      "weight": 2
-     },
-     {
-      "enemy": "moth_swarm",
-      "weight": 2.5
-     },
-     {
-      "enemy": "snuffer",
-      "weight": 2
-     },
-     {
-      "enemy": "wick_lobber",
-      "weight": 1.5
-     }
-    ],
-    "boss": "the_gutterlight",
-    "landmarks": [
-     {
-      "id": "snuffer_shrine",
-      "name": "Snuffer Shrine",
-      "tags": "crypt altar of brass snuffers, cold blue flames on black wax candles"
-     },
-     {
-      "id": "wax_lake",
-      "name": "Wax Lake",
-      "tags": "wide pool of pale melted wax, sunken candles, cold blue glow"
-     }
-    ],
-    "connections": [
-     {
-      "to": "weeping_stacks"
-     }
-    ],
-    "waves": {
-     "count": 5,
-     "seconds": 30
-    },
-    "intro": "A cold blue light waits below."
-   }
-  ],
-  "start": "belfry_of_drips",
-  "quests": [
-   {
-    "id": "reach_the_bottom",
-    "title": "Reach the Bottom",
-    "desc": "Descend the melting tower and burn out the Gutterlight before you gutter out.",
-    "main": true,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Defeat the Great Hopper in the Belfry",
-      "objective": {
-       "type": "clear",
-       "ref": "belfry_of_drips",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Descend to the Weeping Stacks",
-      "objective": {
-       "type": "reach",
-       "ref": "weeping_stacks",
-       "to": "",
-       "n": 1
-      },
-      "then": [
-       {
-        "do": "banner",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "Weeping Stacks"
-       }
-      ]
-     },
-     {
-      "text": "Clear the Stacks of the Nest Queen",
-      "objective": {
-       "type": "clear",
-       "ref": "weeping_stacks",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Descend to the Tallow Pool",
-      "objective": {
-       "type": "reach",
-       "ref": "tallow_pool",
-       "to": "",
-       "n": 1
-      },
-      "then": [
-       {
-        "do": "banner",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "Tallow Pool"
-       }
-      ]
-     },
-     {
-      "text": "Burn out the Gutterlight",
-      "objective": {
-       "type": "defeat",
-       "ref": "the_gutterlight",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     }
-    ],
-    "rewards": [
-     {
-      "do": "win",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The torches flicker back to life and the tower glows warm again."
-     }
-    ],
-    "next": ""
-   },
-   {
-    "id": "keep_burning",
-    "title": "Keep Burning",
-    "desc": "Clear the first floor without healing at the shrine.",
-    "main": false,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Clear the Belfry without healing",
-      "objective": {
-       "type": "clear",
-       "ref": "belfry_of_drips",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     }
-    ],
-    "rewards": [
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Old Stub grunts: a proper flame."
-     }
-    ],
-    "next": ""
-   }
-  ],
-  "dialogues": [
-   {
-    "id": "old_stub_talk",
-    "starts": [
-     {
-      "node": "after_choice",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "stub_choice_made",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "first",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_stub",
-        "op": "not",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "repeat",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "first",
-      "who": "old_stub",
-      "text": "Ah, a flame still burning. Little spark, you shouldn't be here... but I'm glad you are.",
-      "emote": "worried",
-      "next": "warn",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_stub",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "warn",
-      "who": "old_stub",
-      "text": "There's a cold blue light below, hunting flames. Ah, well. Keep moving, relight what torches you find. The tower melts us all.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "repeat",
-      "who": "old_stub",
-      "text": "Ah, little spark. Rest a moment by my saucer. The wax is patient, even if the tower isn't.",
-      "emote": "neutral",
-      "next": "offer",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "offer",
-      "who": "old_stub",
-      "text": "I've a last bit of wax left. Ah, well. Take it now, or let me relight a torch for you before the end?",
-      "emote": "thinking",
-      "next": "end",
-      "choices": [
-       {
-        "text": "Take the wax. Heal me now.",
-        "next": "took",
-        "if": [],
-        "do": [
-         {
-          "do": "heal",
-          "ref": "",
-          "n": 100,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "set_flag",
-          "ref": "chose_stub_wax",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "set_flag",
-          "ref": "stub_choice_made",
-          "n": 0,
-          "at": "",
-          "text": ""
-         }
-        ]
-       },
-       {
-        "text": "Relight a torch for the boss.",
-        "next": "relit",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "chose_stub_torch",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "set_flag",
-          "ref": "stub_choice_made",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "toast",
-          "ref": "",
-          "n": 0,
-          "at": "",
-          "text": "Stub will relight a torch before the boss."
-         }
-        ]
-       },
-       {
-        "text": "Keep it, Stub. Not yet.",
-        "next": "end",
-        "if": [],
-        "do": []
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "took",
-      "who": "old_stub",
-      "text": "There, warm again. Ah... I owe the tower more than this, little spark. Much more.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "relit",
-      "who": "old_stub",
-      "text": "A torch, then. Waiting for you at the bottom. Ah, well, lighting things is the one thing I was ever good at. Or bad at.",
-      "emote": "worried",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "after_choice",
-      "who": "old_stub",
-      "text": "Go on, little spark. Burn bright. And if you meet the blue one... be kinder to it than I was.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "mother_tallow_talk",
-    "starts": [
-     {
-      "node": "first",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_tallow",
-        "op": "not",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "repeat",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "first",
-      "who": "mother_tallow",
-      "text": "Dearie! A customer! Jars and drops, wicks and bombs, all fresh-poured! Come, come, mind the puddles!",
-      "emote": "happy",
-      "next": "thin",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_tallow",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "thin",
-      "who": "mother_tallow",
-      "text": "Me? Thin? Never! Just trimmed for summer. Now what'll it be, dearie?",
-      "emote": "worried",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "repeat",
-      "who": "mother_tallow",
-      "text": "Back again, dearie! Ember coins in, wax out! A little lighter every sale, but who's counting? Not me!",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "gutterlight_talk",
-    "starts": [
-     {
-      "node": "first",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_gutterlight",
-        "op": "not",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "repeat",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "first",
-      "who": "the_gutterlight",
-      "text": "Small flame... you're so tired. Can you feel it? The drip... drip...",
-      "emote": "neutral",
-      "next": "coax",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_gutterlight",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "coax",
-      "who": "the_gutterlight",
-      "text": "Going out is a kindness. Rest... come below. Let the dark hold you.",
-      "emote": "smug",
-      "next": "reply",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "reply",
-      "who": "player",
-      "text": "I'm not done burning.",
-      "emote": "angry",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "repeat",
-      "who": "the_gutterlight",
-      "text": "Small flame... still here? How stubborn. How warm. It won't last...",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   }
-  ],
-  "rules": [
-   {
-    "id": "wax_melt",
-    "on": "timer",
-    "ref": "",
-    "n": 20,
-    "if": [],
-    "do": [
-     {
-      "do": "hurt",
-      "ref": "",
-      "n": 4,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The tower melts you a little more."
-     }
-    ],
-    "once": false
-   },
-   {
-    "id": "relight_belfry_torch",
-    "on": "interact",
-    "ref": "belfry_torch_a",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "heal",
-      "ref": "",
-      "n": 10,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The torch catches. Your wax steadies."
-     }
-    ],
-    "once": false
-   },
-   {
-    "id": "relight_stacks_torch",
-    "on": "interact",
-    "ref": "stacks_torch_a",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "heal",
-      "ref": "",
-      "n": 10,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "A shelf torch flares. Warmth returns."
-     }
-    ],
-    "once": false
-   },
-   {
-    "id": "relight_pool_torch",
-    "on": "interact",
-    "ref": "pool_torch_a",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "heal",
-      "ref": "",
-      "n": 10,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The blue whispers hiss as the flame takes."
-     }
-    ],
-    "once": false
-   },
-   {
-    "id": "pool_banner",
-    "on": "enter_region",
-    "ref": "tallow_pool",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Tallow Pool"
-     },
-     {
-      "do": "set_music",
-      "ref": "eerie",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "boss_enrage",
-    "on": "boss_phase",
-    "ref": "the_gutterlight",
-    "n": 3,
-    "if": [],
-    "do": [
-     {
-      "do": "set_lighting",
-      "ref": "dark",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "set_music",
-      "ref": "epic",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "shake",
-      "ref": "",
-      "n": 3,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The lights die. Find a torch!"
-     }
-    ],
-    "once": true
-   }
-  ],
-  "behaviors": [],
-  "progression": {
-   "currency": "ember_coin",
-   "xp": true,
-   "draft": [
-    "twin_flame",
-    "piercing_heat",
-    "quick_sputter",
-    "hot_wax",
-    "wide_blaze",
-    "feast_of_flame",
-    "thick_tallow",
-    "flicker_step",
-    "lucky_spark",
-    "fresh_wick_up"
-   ]
-  },
-  "win": {
-   "kind": "quest",
-   "ref": "reach_the_bottom",
-   "n": 0,
-   "text": "The Gutterlight gutters out in its own lake, and the tower's torches flicker back to life one by one. Pip Wick burns on."
-  },
-  "lose": {
-   "death": "permadeath",
-   "timeLimit": 0,
-   "text": "Pip's flame sputters in the dark wax. Old Stub will light a fresh wick, and the tower will wait for the next brave spark."
-  },
-  "text": {
-   "intro": [
-    "The tower is melting, and every flame but yours has gone out.",
-    "Old Stub says the cold blue light hunts flames. Stay lit.",
-    "Light the dark, relight the torches, and reach the Gutterlight at the bottom."
-   ],
-   "hints": [
-    {
-     "about": "move",
-     "text": "Your wick sways with every step. Keep moving, the drips never sleep."
-    },
-    {
-     "about": "jump",
-     "text": "Hop the puddles quick, warm wax sticks to slow feet."
-    },
-    {
-     "about": "attack",
-     "text": "Flame Bolt flicks from your staff. Aim true, the dark is thick."
-    },
-    {
-     "about": "dash",
-     "text": "Roll through the splash rings. Timing beats stubbornness."
-    },
-    {
-     "about": "interact",
-     "text": "Touch an unlit torch and let it catch. Its warmth gives back your wax."
-    },
-    {
-     "about": "light",
-     "text": "Your glow pushes back the dark. Stay bright or the tower takes a little more of you."
-    },
-    {
-     "about": "wick_flare",
-     "text": "Hold to charge Wick Flare, then let it burn a bright line through the gloom."
-    },
-    {
-     "about": "drip_bomb",
-     "text": "Lob the Drip Bomb once you find its satchel. It hisses before it bursts."
-    }
-   ]
   }
  },
- "seconds": 60.3,
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:289:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:131:14)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:117:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:195:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:192:3)",
+ "seconds": 104.1,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 1,
+   "seconds": 0.3,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -1963,67 +119,67 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 4.4,
+   "seconds": 3.8,
    "stop": "end_turn",
-   "tokensIn": 7335,
-   "tokensOut": 806,
-   "cachedIn": 7298,
+   "tokensIn": 7496,
+   "tokensOut": 742,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0005
+   "usd": 0.0004
   },
   {
    "label": "brief",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 29.6,
+   "seconds": 50.2,
    "stop": "end_turn",
-   "tokensIn": 15080,
-   "tokensOut": 2787,
-   "cachedIn": 12004,
-   "cacheWrite": 2662,
+   "tokensIn": 15985,
+   "tokensOut": 2935,
+   "cachedIn": 12147,
+   "cacheWrite": 3447,
    "images": 0,
-   "usd": 0.0731
+   "usd": 0.0799
   },
   {
    "label": "brief_extras",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.6,
+   "seconds": 5.4,
    "stop": "end_turn",
-   "tokensIn": 14513,
-   "tokensOut": 495,
-   "cachedIn": 9333,
-   "cacheWrite": 2662,
+   "tokensIn": 15556,
+   "tokensOut": 462,
+   "cachedIn": 9476,
+   "cacheWrite": 3447,
    "images": 0,
-   "usd": 0.0351
+   "usd": 0.0389
   },
   {
    "label": "encounters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 6,
+   "seconds": 5.7,
    "stop": "end_turn",
-   "tokensIn": 7839,
-   "tokensOut": 854,
-   "cachedIn": 4964,
+   "tokensIn": 8032,
+   "tokensOut": 883,
+   "cachedIn": 5023,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0148
+   "usd": 0.0154
   },
   {
    "label": "tables",
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 6.1,
+   "seconds": 5.9,
    "stop": "end_turn",
-   "tokensIn": 6789,
-   "tokensOut": 1025,
-   "cachedIn": 3921,
+   "tokensIn": 6899,
+   "tokensOut": 948,
+   "cachedIn": 3897,
    "cacheWrite": 0,
    "images": 0,
    "usd": 0.0008
@@ -2033,84 +189,168 @@
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 8.6,
+   "seconds": 10.3,
    "stop": "end_turn",
-   "tokensIn": 17022,
-   "tokensOut": 1403,
-   "cachedIn": 11096,
-   "cacheWrite": 2662,
+   "tokensIn": 18094,
+   "tokensOut": 1419,
+   "cachedIn": 11254,
+   "cacheWrite": 3447,
    "images": 0,
-   "usd": 0.0283
+   "usd": 0.0307
   },
   {
    "label": "skeleton_fighters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 11.9,
+   "seconds": 10.4,
    "stop": "end_turn",
-   "tokensIn": 17764,
-   "tokensOut": 1679,
-   "cachedIn": 11875,
-   "cacheWrite": 2662,
+   "tokensIn": 18836,
+   "tokensOut": 1622,
+   "cachedIn": 12033,
+   "cacheWrite": 3447,
    "images": 0,
-   "usd": 0.0311
+   "usd": 0.0328
   },
   {
    "label": "skeleton_logic",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 12.1,
+   "seconds": 11.3,
    "stop": "end_turn",
-   "tokensIn": 18153,
-   "tokensOut": 1875,
-   "cachedIn": 12241,
-   "cacheWrite": 2662,
+   "tokensIn": 19225,
+   "tokensOut": 1865,
+   "cachedIn": 12399,
+   "cacheWrite": 3447,
    "images": 0,
-   "usd": 0.0331
+   "usd": 0.0353
   },
   {
    "label": "skeleton_people",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 13.5,
+   "seconds": 11.6,
    "stop": "end_turn",
-   "tokensIn": 16727,
-   "tokensOut": 1848,
-   "cachedIn": 10828,
-   "cacheWrite": 2662,
+   "tokensIn": 17799,
+   "tokensOut": 1724,
+   "cachedIn": 10986,
+   "cacheWrite": 3447,
    "images": 0,
-   "usd": 0.0327
+   "usd": 0.0337
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 11010,
+   "tokensOut": 1126,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016
   },
   {
    "label": "rules",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 8.1,
+   "seconds": 5.6,
    "stop": "end_turn",
-   "tokensIn": 15806,
-   "tokensOut": 762,
-   "cachedIn": 10674,
+   "tokensIn": 16025,
+   "tokensOut": 833,
+   "cachedIn": 10832,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.019
+   "usd": 0.0198
   },
   {
    "label": "narrative",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 12.7,
+   "seconds": 11.5,
    "stop": "end_turn",
-   "tokensIn": 10235,
-   "tokensOut": 1815,
+   "tokensIn": 10296,
+   "tokensOut": 1593,
    "cachedIn": 5241,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0287
+   "usd": 0.0266
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 18091,
+   "tokensOut": 1846,
+   "cachedIn": 10750,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0342
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.8,
+   "stop": "end_turn",
+   "tokensIn": 16719,
+   "tokensOut": 1735,
+   "cachedIn": 9724,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0323
+  },
+  {
+   "label": "repair_encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 15138,
+   "tokensOut": 569,
+   "cachedIn": 0,
+   "cacheWrite": 9103,
+   "images": 0,
+   "usd": 0.0405
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 15923,
+   "tokensOut": 720,
+   "cachedIn": 9814,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0204
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.8,
+   "stop": "end_turn",
+   "tokensIn": 16757,
+   "tokensOut": 1497,
+   "cachedIn": 9724,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.03
   }
  ],
  "byModel": {
@@ -2124,35 +364,37 @@
    "images": 0
   },
   "anthropic:claude-haiku-5-5": {
-   "calls": 2,
-   "tokensIn": 14124,
-   "tokensOut": 1831,
-   "cachedIn": 11219,
+   "calls": 3,
+   "tokensIn": 25405,
+   "tokensOut": 2816,
+   "cachedIn": 11962,
    "cacheWrite": 0,
-   "usd": 0.0013,
+   "usd": 0.0028,
    "images": 0
   },
   "anthropic:claude-opus-5-5": {
    "calls": 2,
-   "tokensIn": 29593,
-   "tokensOut": 3282,
-   "cachedIn": 21337,
-   "cacheWrite": 5324,
-   "usd": 0.1082,
+   "tokensIn": 31541,
+   "tokensOut": 3397,
+   "cachedIn": 21623,
+   "cacheWrite": 6894,
+   "usd": 0.1188,
    "images": 0
   },
   "anthropic:claude-sonnet-5-5": {
-   "calls": 7,
-   "tokensIn": 103546,
-   "tokensOut": 10236,
-   "cachedIn": 66919,
-   "cacheWrite": 10648,
-   "usd": 0.1877,
+   "calls": 12,
+   "tokensIn": 190935,
+   "tokensOut": 16306,
+   "cachedIn": 107780,
+   "cacheWrite": 22891,
+   "usd": 0.3517,
    "images": 0
   }
  },
- "meterNotes": [],
- "usd": 0.2972,
+ "meterNotes": [
+  "verification: failed after last resort (playtest.softlock, inject.boss_phase, inject.quest_stage)"
+ ],
+ "usd": 0.4733,
  "progress": [
   {
    "t": 1,
@@ -2161,96 +403,125 @@
    "pct": 1
   },
   {
-   "t": 4392,
+   "t": 3833,
    "stage": "intake",
    "status": "done",
    "pct": 5
   },
   {
-   "t": 4393,
+   "t": 3833,
    "stage": "brief",
    "status": "running",
    "pct": 8,
    "note": "Designing the game"
   },
   {
-   "t": 33981,
+   "t": 54003,
    "stage": "brief",
    "status": "done",
    "pct": 20
   },
   {
-   "t": 33982,
+   "t": 54004,
    "stage": "skeleton",
    "status": "running",
    "pct": 22,
    "note": "Building the world"
   },
   {
-   "t": 39545,
+   "t": 59392,
    "stage": "skeleton",
    "status": "running",
    "pct": 23
   },
   {
-   "t": 47478,
+   "t": 65595,
    "stage": "skeleton",
    "status": "done",
    "pct": 45
   },
   {
-   "t": 47478,
+   "t": 65595,
    "stage": "assets",
    "status": "running",
    "pct": 46,
    "note": "Finding art"
   },
   {
-   "t": 47478,
+   "t": 65595,
    "stage": "fill",
    "status": "running",
    "pct": 48,
    "note": "Writing dialogue, encounters and text"
   },
   {
-   "t": 60219,
+   "t": 77134,
    "stage": "fill",
    "status": "done",
    "pct": 72
   },
   {
-   "t": 60236,
+   "t": 77145,
    "stage": "verify",
    "status": "running",
    "pct": 80,
    "note": "Checking the game"
   },
   {
-   "t": 60325,
-   "stage": "verify",
-   "status": "done",
-   "pct": 86,
-   "note": "All checks passed"
-  },
-  {
-   "t": 60328,
-   "stage": "assets",
-   "status": "done",
-   "pct": 95
-  },
-  {
-   "t": 60328,
-   "stage": "publish",
+   "t": 77239,
+   "stage": "repair",
    "status": "running",
-   "pct": 96,
-   "note": "Final look"
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
   },
   {
-   "t": 60328,
-   "stage": "publish",
-   "status": "done",
-   "pct": 100,
-   "note": "Ready"
+   "t": 87090,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 88027,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts, bosses)"
+  },
+  {
+   "t": 88827,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, bosses)"
+  },
+  {
+   "t": 89991,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 91234,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 92212,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 101190,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
   }
  ]
 }

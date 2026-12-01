@@ -2,29 +2,29 @@
  "prompt": "a survivor arena where you are a lighthouse beam fighting sea phantoms",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T05:46:19.668Z",
+ "startedAt": "2026-12-01T08:19:22.630Z",
  "intake": {
   "ok": true,
-  "summary": "A lighthouse beam holds back waves of sea phantoms in an arena, with weapons firing on their own as you level up.",
+  "summary": "A lighthouse beam holds back waves of sea phantoms in a survivor-style arena that grows wilder as the night goes on.",
   "questions": [
    {
     "id": "tone",
-    "text": "Should the sea feel calm and glowing, or stormy and threatening?",
+    "text": "Should the sea feel calm and misty, or full of storms and spooky creatures?",
     "options": [
      {
       "id": "mysterious",
-      "label": "Foggy, secretive night sea",
-      "hint": "Fog, ruins and quiet dark water hiding the phantoms' source."
+      "label": "Misty and quiet",
+      "hint": "Fog, soft lighting and eerie hush between waves."
      },
      {
       "id": "spooky",
-      "label": "Creaking, haunted shoreline",
-      "hint": "Lanterns in the dark and things that bump in the waves."
+      "label": "Storms and spooks",
+      "hint": "Dark water, creaking timbers and loud, ghostly swarms."
      },
      {
-      "id": "intense",
-      "label": "Storm-lashed danger",
-      "hint": "Pounding waves and relentless phantom swarms."
+      "id": "heroic",
+      "label": "Bright and brave",
+      "hint": "Sunny-sky look with a bold, cheerful lighthouse hero."
      }
     ],
     "default": "mysterious"
@@ -53,22 +53,22 @@
    },
    {
     "id": "difficulty",
-    "text": "How hard should the phantom tides push you?",
+    "text": "How tough should the phantom tides be?",
     "options": [
      {
       "id": "relaxed",
       "label": "Gentle tides",
-      "hint": "Slow phantoms and lots of room to breathe."
+      "hint": "Slower phantoms and plenty of second chances."
      },
      {
       "id": "standard",
       "label": "Balanced tides",
-      "hint": "A fair climb in pressure that most players can ride out."
+      "hint": "A fair fight that most players can see through."
      },
      {
       "id": "tough",
-      "label": "Relentless tides",
-      "hint": "Dense swarms and fast waves for practised hands."
+      "label": "Raging tides",
+      "hint": "Fast swarms and a brutal final wave."
      }
     ],
     "default": "standard"
@@ -76,1519 +76,37 @@
   ],
   "cost": {
    "usd": 0.0004,
-   "tokensIn": 7340,
-   "tokensOut": 645,
+   "tokensIn": 7501,
+   "tokensOut": 641,
    "images": 0
   }
  },
- "ok": true,
- "headline": {
-  "title": "Last Lamp Burning",
+ "axes": {
+  "genre": "survivor_arena",
   "view": "top",
-  "regions": 1,
-  "enemies": 6,
-  "bosses": 1,
-  "npcs": 2,
-  "quests": 1,
-  "dialogueNodes": 14,
-  "rules": 6,
-  "checklist": "7/7"
- },
- "timings": {
-  "brief": 30.2,
-  "encounters": 5,
-  "tables": 5.1,
-  "brief_extras": 5.3,
-  "skeleton_regions": 5.9,
-  "skeleton_cast": 18.6,
-  "skeleton_logic": 21.8,
-  "skeleton": 21.8,
-  "narrative": 12.6,
-  "verify": 0.1
- },
- "pipelineSeconds": 64.8,
- "routing": {
-  "small": {
-   "provider": "anthropic",
-   "model": "claude-haiku-5-5"
-  },
-  "mid": {
-   "provider": "anthropic",
-   "model": "claude-sonnet-5-5"
-  },
-  "top": {
-   "provider": "anthropic",
-   "model": "claude-opus-5-5"
-  },
-  "image": "gpt-image-2.6-sunburst",
-  "imageFast": "gpt-image-2.6-flare",
-  "notes": []
- },
- "repair": {
-  "rounds": 0,
-  "degraded": [],
-  "compileRepairs": []
- },
- "verify": {
-  "ok": true,
-  "playtests": 0,
-  "errors": [],
-  "warns": [
-   "flag.unused dialogues[0].nodes[2].choices[0].do[0]",
-   "flag.unused objects[1].flag",
-   "flag.unused objects[2].flag",
-   "flag.unused objects[3].flag",
-   "item.unobtainable items[5]"
-  ],
-  "checklist": [
-   {
-    "id": "c_has_ability_light",
-    "pass": true,
-    "note": "light is available"
-   },
-   {
-    "id": "c_uses_layout_top_arena",
-    "pass": true,
-    "note": "1 top_arena region (need 1)"
-   },
-   {
-    "id": "c_has_waves_2",
-    "pass": true,
-    "note": "1 region with waves (need 1)"
-   },
-   {
-    "id": "c_min_enemies_5",
-    "pass": true,
-    "note": "6 enemy types (need 5)"
-   },
-   {
-    "id": "c_boss_min_phases_the_undertow",
-    "pass": true,
-    "note": "3 phases (need 2)"
-   },
-   {
-    "id": "c_has_upgrades_5",
-    "pass": true,
-    "note": "12 upgrade sources (need 1)"
-   },
-   {
-    "id": "c_uses_weapon_kind_orbit",
-    "pass": true,
-    "note": "1 orbit weapon the player can use (need 1)"
-   }
-  ]
- },
- "notes": [
-  "verified with static checks only (no playtest stage registered)",
-  "visual check skipped: no screenshots"
- ],
- "cost": {
-  "usd": 0.4815,
-  "tokensIn": 123595,
-  "tokensOut": 13571,
-  "images": 0,
-  "notes": [
-   "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)",
-   "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)"
-  ]
- },
- "spec": {
-  "version": 1,
-  "meta": {
-   "title": "Last Lamp Burning",
-   "tagline": "The fog is full of drowned things. You are the only light left.",
-   "synopsis": "You are the living beam of a ruined lighthouse, woken on a black isle to burn back the drowned until dawn. Relight four beacons, gather sea glass, and hold the light through twelve tides. The Mother of the Fog waits at the end of the night.",
-   "seed": 1234,
+  "combat": "hands_free",
+  "choice": {
    "view": "top",
-   "render": "2d",
-   "tone": "Moody, luminous and lonely: a single warm beam against a cold, whispering sea.",
-   "minutes": 12,
+   "genre": "survivor_arena",
+   "combat": "hands_free",
+   "structure": "arena",
+   "progression": "level_ups",
+   "narrative": "light",
+   "tone": "mysterious",
+   "length": "standard",
    "difficulty": "standard"
-  },
-  "brief": {
-   "loop": "Drift around the dark isle as your beam fires itself, scooping glowing sea glass to level up and draft a brighter build.",
-   "fantasy": "You are the living beam of a ruined lighthouse, burning back a tide of sea phantoms until dawn.",
-   "twist": "The arena is near black; you carry the only light, and relighting drowned beacons pushes the dark back for good.",
-   "checklist": [
-    {
-     "id": "c_has_ability_light",
-     "text": "The player begins carrying their own light into the dark arena.",
-     "check": "has_ability",
-     "ref": "light",
-     "n": 0
-    },
-    {
-     "id": "c_uses_layout_top_arena",
-     "text": "One big top-down arena hosts the whole night.",
-     "check": "uses_layout",
-     "ref": "top_arena",
-     "n": 0
-    },
-    {
-     "id": "c_has_waves_2",
-     "text": "Timed phantom tides escalate through the run.",
-     "check": "has_waves",
-     "ref": "",
-     "n": 0
-    },
-    {
-     "id": "c_min_enemies_5",
-     "text": "At least five distinct phantom kinds, from wisp flocks to the Tide Hulk.",
-     "check": "min_enemies",
-     "ref": "",
-     "n": 5
-    },
-    {
-     "id": "c_boss_min_phases_the_undertow",
-     "text": "The Mother of the Fog fights in two phases as the finale.",
-     "check": "boss_min_phases",
-     "ref": "the_undertow",
-     "n": 2
-    },
-    {
-     "id": "c_has_upgrades_5",
-     "text": "Level-up drafts of upgrades shape the beam's build.",
-     "check": "has_upgrades",
-     "ref": "",
-     "n": 0
-    },
-    {
-     "id": "c_uses_weapon_kind_orbit",
-     "text": "Orbiting Lens Shards join the automatic beam mid-run.",
-     "check": "uses_weapon_kind",
-     "ref": "orbit",
-     "n": 0
-    }
-   ]
-  },
-  "look": {
-   "treatment": "painted",
-   "uiTheme": "parchment",
-   "sfxKit": "eerie",
-   "health": "hearts",
-   "music": {
-    "title": "mysterious",
-    "explore": "eerie",
-    "combat": "tense",
-    "boss": "epic"
-   }
-  },
-  "player": {
-   "name": "The Beam",
-   "look": {
-    "tags": "floating orb of warm golden light, brass lantern cage, soft white halo, trailing glow"
-   },
-   "hp": 3,
-   "speed": 3,
-   "jump": 3,
-   "aim": "auto",
-   "abilities": [
-    "light"
-   ],
-   "primary": "sweeping_beam",
-   "secondary": "",
-   "special": "",
-   "items": []
-  },
-  "weapons": [
-   {
-    "id": "sweeping_beam",
-    "name": "Sweeping Beam",
-    "kind": "auto_shot",
-    "look": {
-     "tags": "narrow golden light bolts with white core and faint trailing glow"
-    },
-    "damage": 3,
-    "speed": 4,
-    "range": 3,
-    "knockback": 2,
-    "element": "none",
-    "count": 1,
-    "spread": 0,
-    "pierce": 1,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   },
-   {
-    "id": "lens_shards",
-    "name": "Lens Shards",
-    "kind": "orbit",
-    "look": {
-     "tags": "three glinting glass lens shards circling in a ring, pale gold and cyan"
-    },
-    "damage": 2,
-    "speed": 3,
-    "range": 2,
-    "knockback": 2,
-    "element": "none",
-    "count": 3,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   },
-   {
-    "id": "foghorn_halo",
-    "name": "Foghorn Halo",
-    "kind": "aura",
-    "look": {
-     "tags": "pulsing ring of pale brass light with ripples like sound waves"
-    },
-    "damage": 2,
-    "speed": 2,
-    "range": 3,
-    "knockback": 3,
-    "element": "arcane",
-    "count": 1,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   }
-  ],
-  "enemies": [
-   {
-    "id": "brine_wisp",
-    "name": "Brine Wisp",
-    "archetype": "swarm",
-    "look": {
-     "tags": "tiny pale blue flickering motes with dripping tails, flocking"
-    },
-    "toughness": 1,
-    "speed": 3,
-    "power": 1,
-    "aggression": 3,
-    "element": "none",
-    "flying": true,
-    "minion": "",
-    "drops": [
-     {
-      "item": "sea_glass",
-      "chance": 0.5
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "drowned_sailor",
-    "name": "Drowned Sailor",
-    "archetype": "chaser",
-    "look": {
-     "tags": "hunched dripping silhouette in torn oilskin coat, seaweed hair, grey-green skin"
-    },
-    "toughness": 2,
-    "speed": 2,
-    "power": 2,
-    "aggression": 4,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "sea_glass",
-      "chance": 0.8
-     },
-     {
-      "item": "wick_oil",
-      "chance": 0.05
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "bloat_jelly",
-    "name": "Bloat Jelly",
-    "archetype": "exploder",
-    "look": {
-     "tags": "swollen translucent ghost jellyfish, teal glow, trailing tentacles"
-    },
-    "toughness": 1,
-    "speed": 4,
-    "power": 3,
-    "aggression": 5,
-    "element": "none",
-    "flying": true,
-    "minion": "",
-    "drops": [
-     {
-      "item": "sea_glass",
-      "chance": 0.7
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "fog_caller",
-    "name": "Fog Caller",
-    "archetype": "shooter",
-    "look": {
-     "tags": "tall veiled figure in grey shroud, pale lantern eyes, cold mist at its feet"
-    },
-    "toughness": 2,
-    "speed": 2,
-    "power": 2,
-    "aggression": 3,
-    "element": "ice",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "sea_glass",
-      "chance": 0.9
-     },
-     {
-      "item": "wick_oil",
-      "chance": 0.1
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "tide_hulk",
-    "name": "Tide Hulk",
-    "archetype": "brute",
-    "look": {
-     "tags": "huge barnacle-crusted giant, slumped shoulders, kelp wraps, dull blue-grey shell"
-    },
-    "toughness": 4,
-    "speed": 1,
-    "power": 4,
-    "aggression": 3,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "wick_oil",
-      "chance": 1
-     },
-     {
-      "item": "sea_glass",
-      "chance": 1
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "wreck_maw",
-    "name": "Wreck Maw",
-    "archetype": "spawner",
-    "look": {
-     "tags": "split wooden ship hull with glowing jaws, rotten planks, barnacles, teal light inside"
-    },
-    "toughness": 4,
-    "speed": 1,
-    "power": 2,
-    "aggression": 2,
-    "element": "none",
-    "flying": false,
-    "minion": "brine_wisp",
-    "drops": [
-     {
-      "item": "sea_glass",
-      "chance": 1
-     },
-     {
-      "item": "wick_oil",
-      "chance": 0.5
-     }
-    ],
-    "behavior": ""
-   }
-  ],
-  "bosses": [
-   {
-    "id": "the_undertow",
-    "name": "The Undertow",
-    "title": "Mother of the Fog",
-    "look": {
-     "tags": "towering tide-witch of dark water and fog, tattered kelp gown, pale face, glowing teal eyes",
-     "scale": 2
-    },
-    "toughness": 5,
-    "movement": "stalk",
-    "flying": false,
-    "phases": [
-     {
-      "untilHpPct": 60,
-      "attacks": [
-       {
-        "pattern": "charge",
-        "power": 3,
-        "speed": 2,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "summon",
-        "power": 2,
-        "speed": 2,
-        "element": "none",
-        "minion": "brine_wisp"
-       },
-       {
-        "pattern": "ring",
-        "power": 2,
-        "speed": 3,
-        "element": "ice",
-        "minion": ""
-       }
-      ],
-      "bark": "Sink into the dark, little lamp."
-     },
-     {
-      "untilHpPct": 30,
-      "attacks": [
-       {
-        "pattern": "slam",
-        "power": 4,
-        "speed": 2,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "ring",
-        "power": 3,
-        "speed": 3,
-        "element": "ice",
-        "minion": ""
-       },
-       {
-        "pattern": "aimed_burst",
-        "power": 2,
-        "speed": 4,
-        "element": "ice",
-        "minion": ""
-       }
-      ],
-      "bark": "The sea rises with me!"
-     },
-     {
-      "untilHpPct": 0,
-      "attacks": [
-       {
-        "pattern": "enrage",
-        "power": 3,
-        "speed": 4,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "slam",
-        "power": 4,
-        "speed": 4,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "charge",
-        "power": 4,
-        "speed": 4,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "ring",
-        "power": 4,
-        "speed": 4,
-        "element": "ice",
-        "minion": ""
-       }
-      ],
-      "bark": "Drown! Drown! Drown!"
-     }
-    ],
-    "intro": "You kept a little flame. I drowned a whole tower. Come, let me finish the fog.",
-    "defeat": "The tide... goes out. Let the dawn have it.",
-    "drops": [
-     {
-      "item": "wick_oil",
-      "chance": 1
-     },
-     {
-      "item": "sea_glass",
-      "chance": 1
-     }
-    ]
-   }
-  ],
-  "npcs": [
-   {
-    "id": "keeper_maren",
-    "name": "Keeper Maren",
-    "role": "mentor",
-    "look": {
-     "tags": "translucent woman ghost in old keeper coat, pale blue glow, lantern in hand"
-    },
-    "bible": {
-     "personality": "Solemn, guilt-stricken, quietly stubborn; determined not to fail the light twice.",
-     "voice": "Soft, measured whispers. Short sentences. Calls the player 'little flame'.",
-     "wants": "To see the light hold until dawn."
-    },
-    "dialogue": "keeper_maren_talk",
-    "shop": [],
-    "region": "the_drowned_isle",
-    "at": "broken_lighthouse"
-   },
-   {
-    "id": "old_gull",
-    "name": "Old Gull",
-    "role": "comic relief",
-    "look": {
-     "tags": "scruffy grey ghost gull, faint see-through wings, one cloudy eye, perched on a broken pillar"
-    },
-    "bible": {
-     "personality": "Gruff, sarcastic, greedy; secretly fond of the light.",
-     "voice": "Squawky grumbles, nautical slang, calls the player 'lamp'.",
-     "wants": "Shiny sea glass, and for the tides to stop interrupting his naps."
-    },
-    "dialogue": "old_gull_talk",
-    "shop": [],
-    "region": "the_drowned_isle",
-    "at": "wreck_shoal"
-   }
-  ],
-  "items": [
-   {
-    "id": "sea_glass",
-    "name": "Sea Glass",
-    "kind": "currency",
-    "look": {
-     "tags": "small glowing frosted shard, teal and green"
-    },
-    "desc": "Pale glass worn smooth by the tide. Spend it on upgrades that burn brighter.",
-    "ref": "",
-    "n": 1
-   },
-   {
-    "id": "wick_oil",
-    "name": "Wick Oil",
-    "kind": "heal",
-    "look": {
-     "tags": "small brass flask of amber oil with a warm glow"
-    },
-    "desc": "A small flask of lamp oil. Restores a little of your flame when gathered.",
-    "ref": "",
-    "n": 25
-   },
-   {
-    "id": "cracked_lens",
-    "name": "Cracked Lens",
-    "kind": "weapon",
-    "look": {
-     "tags": "round cracked glass lens in brass rim, cyan glint"
-    },
-    "desc": "A lens split by the storm. Its shards orbit you and cut through the fog.",
-    "ref": "lens_shards",
-    "n": 0
-   },
-   {
-    "id": "tide_compass",
-    "name": "Tide Compass",
-    "kind": "ability",
-    "look": {
-     "tags": "tarnished brass compass with a trembling golden needle"
-    },
-    "desc": "Brass needle that points to the sea glass. Pulls nearby glass toward your beam.",
-    "ref": "magnet",
-    "n": 0
-   },
-   {
-    "id": "brass_horn",
-    "name": "Brass Horn",
-    "kind": "weapon",
-    "look": {
-     "tags": "dented brass foghorn with green patina"
-    },
-    "desc": "A foghorn salvaged from the wreck. Its pulse rings out and drives back the drowned.",
-    "ref": "foghorn_halo",
-    "n": 0
-   },
-   {
-    "id": "beacon_ember",
-    "name": "Beacon Ember",
-    "kind": "collectible",
-    "look": {
-     "tags": "small glowing orange ember in a glass bead"
-    },
-    "desc": "A cinder from a relit beacon. Each one opens the way to the final tide.",
-    "ref": "",
-    "n": 0
-   }
-  ],
-  "upgrades": [
-   {
-    "id": "twin_flame",
-    "name": "Twin Flame",
-    "desc": "The beam splits off an extra bolt.",
-    "stat": "projectile_count",
-    "amount": 1,
-    "maxStacks": 3
-   },
-   {
-    "id": "piercing_ray",
-    "name": "Piercing Ray",
-    "desc": "Light passes through more phantoms.",
-    "stat": "pierce",
-    "amount": 1,
-    "maxStacks": 3
-   },
-   {
-    "id": "quick_wick",
-    "name": "Quick Wick",
-    "desc": "The lamp flickers faster.",
-    "stat": "attack_speed",
-    "amount": 12,
-    "maxStacks": 5
-   },
-   {
-    "id": "bright_lens",
-    "name": "Bright Lens",
-    "desc": "Every strike burns hotter.",
-    "stat": "damage",
-    "amount": 15,
-    "maxStacks": 5
-   },
-   {
-    "id": "wide_glow",
-    "name": "Wide Glow",
-    "desc": "Halos and shards reach farther.",
-    "stat": "area",
-    "amount": 15,
-    "maxStacks": 4
-   },
-   {
-    "id": "lantern_drift",
-    "name": "Lantern Drift",
-    "desc": "You glide faster over the dark isle.",
-    "stat": "move_speed",
-    "amount": 10,
-    "maxStacks": 4
-   },
-   {
-    "id": "keen_flare",
-    "name": "Keen Flare",
-    "desc": "Sometimes the light strikes twice as hard.",
-    "stat": "crit",
-    "amount": 8,
-    "maxStacks": 4
-   },
-   {
-    "id": "thick_brass",
-    "name": "Thick Brass",
-    "desc": "A sturdier cage holds more life.",
-    "stat": "max_hp",
-    "amount": 1,
-    "maxStacks": 3
-   },
-   {
-    "id": "slow_burn",
-    "name": "Slow Burn",
-    "desc": "The flame mends itself slowly.",
-    "stat": "regen",
-    "amount": 1,
-    "maxStacks": 3
-   },
-   {
-    "id": "feed_the_flame",
-    "name": "Feed the Flame",
-    "desc": "Each phantom felled heals a little.",
-    "stat": "lifesteal",
-    "amount": 2,
-    "maxStacks": 3
-   },
-   {
-    "id": "glass_hunger",
-    "name": "Glass Hunger",
-    "desc": "Sea glass gives more experience.",
-    "stat": "xp_gain",
-    "amount": 15,
-    "maxStacks": 4
-   },
-   {
-    "id": "glass_pull",
-    "name": "Glass Pull",
-    "desc": "Sea glass drifts in from farther away.",
-    "stat": "pickup_range",
-    "amount": 25,
-    "maxStacks": 4
-   }
-  ],
-  "objects": [
-   {
-    "id": "beacon_one",
-    "type": "torch",
-    "name": "Shoal Beacon",
-    "look": {
-     "tags": "unlit stone brazier on a broken pillar, cold grey iron bowl, barnacles, faint blue moss"
-    },
-    "region": "the_drowned_isle",
-    "at": "wreck_shoal",
-    "item": "",
-    "flag": "beacon_one_lit",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "beacon_two",
-    "type": "torch",
-    "name": "Tide Beacon",
-    "look": {
-     "tags": "unlit stone brazier on a mossy plinth, cold iron bowl, rope wrapped base, damp stone"
-    },
-    "region": "the_drowned_isle",
-    "at": "four_beacons",
-    "item": "",
-    "flag": "beacon_two_lit",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "beacon_three",
-    "type": "torch",
-    "name": "Reef Beacon",
-    "look": {
-     "tags": "unlit brazier atop a cracked statue, dark iron bowl, seaweed draped, wet grey stone"
-    },
-    "region": "the_drowned_isle",
-    "at": "four_beacons",
-    "item": "",
-    "flag": "beacon_three_lit",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "beacon_four",
-    "type": "torch",
-    "name": "Keeper Beacon",
-    "look": {
-     "tags": "unlit brazier beside the lighthouse, tarnished brass bowl, chipped white stone, cold ash"
-    },
-    "region": "the_drowned_isle",
-    "at": "broken_lighthouse",
-    "item": "",
-    "flag": "beacon_four_lit",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "isle_sign",
-    "type": "sign",
-    "name": "Weathered Sign",
-    "look": {
-     "tags": "leaning driftwood post, faded painted letters, rope tie, salt crust"
-    },
-    "region": "the_drowned_isle",
-    "at": "broken_lighthouse",
-    "item": "",
-    "flag": "",
-    "text": "Keep the lamp lit. Four beacons. One long night.",
-    "hidden": false
-   }
-  ],
-  "regions": [
-   {
-    "id": "the_drowned_isle",
-    "name": "The Drowned Isle",
-    "biome": "ruins",
-    "layout": "top_arena",
-    "size": "L",
-    "difficulty": 5,
-    "palette": "haunted_violet",
-    "lighting": "dark",
-    "weather": "fog",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "npc",
-      "ref": "keeper_maren"
-     },
-     {
-      "beat": "landmark",
-      "ref": "broken_lighthouse"
-     },
-     {
-      "beat": "waves",
-      "ref": ""
-     },
-     {
-      "beat": "treasure",
-      "ref": "cracked_lens"
-     },
-     {
-      "beat": "landmark",
-      "ref": "wreck_shoal"
-     },
-     {
-      "beat": "npc",
-      "ref": "old_gull"
-     },
-     {
-      "beat": "treasure",
-      "ref": "tide_compass"
-     },
-     {
-      "beat": "teach",
-      "ref": "magnet"
-     },
-     {
-      "beat": "landmark",
-      "ref": "four_beacons"
-     },
-     {
-      "beat": "treasure",
-      "ref": "brass_horn"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "boss",
-      "ref": "the_undertow"
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "brine_wisp",
-      "weight": 4
-     },
-     {
-      "enemy": "drowned_sailor",
-      "weight": 3
-     },
-     {
-      "enemy": "bloat_jelly",
-      "weight": 2
-     },
-     {
-      "enemy": "fog_caller",
-      "weight": 1.5
-     }
-    ],
-    "boss": "the_undertow",
-    "landmarks": [
-     {
-      "id": "broken_lighthouse",
-      "name": "Broken Lighthouse",
-      "tags": "cracked white stone tower, rusted brass lantern room, fallen balcony, black fog around base"
-     },
-     {
-      "id": "four_beacons",
-      "name": "Four Beacons",
-      "tags": "four stone braziers on the shore, cold grey iron bowls, barnacle crust, ready to glow gold"
-     },
-     {
-      "id": "wreck_shoal",
-      "name": "Wreck Shoal",
-      "tags": "half-sunken ship hull, split dark timbers, wet rocks, pale green glow in the gaps"
-     }
-    ],
-    "connections": [],
-    "waves": {
-     "count": 12,
-     "seconds": 45
-    },
-    "intro": "Hold the light until dawn."
-   }
-  ],
-  "start": "the_drowned_isle",
-  "quests": [
-   {
-    "id": "long_night",
-    "title": "Hold Until Dawn",
-    "desc": "Burn back the sea phantoms, relight the beacons and end the fog.",
-    "main": true,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Survive the first tides",
-      "objective": {
-       "type": "survive",
-       "ref": "",
-       "to": "",
-       "n": 5
-      },
-      "then": [
-       {
-        "do": "toast",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "The tide grows. Relight the beacons."
-       }
-      ]
-     },
-     {
-      "text": "Relight the four beacons",
-      "objective": {
-       "type": "activate",
-       "ref": "beacon_one",
-       "to": "",
-       "n": 4
-      },
-      "then": []
-     },
-     {
-      "text": "Survive the rising sea",
-      "objective": {
-       "type": "survive",
-       "ref": "",
-       "to": "",
-       "n": 12
-      },
-      "then": [
-       {
-        "do": "banner",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "The Mother of the Fog surfaces"
-       }
-      ]
-     },
-     {
-      "text": "Defeat The Undertow",
-      "objective": {
-       "type": "defeat",
-       "ref": "the_undertow",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     }
-    ],
-    "rewards": [
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Dawn breaks."
-     }
-    ],
-    "next": ""
-   }
-  ],
-  "dialogues": [
-   {
-    "id": "keeper_maren_talk",
-    "starts": [
-     {
-      "node": "after_boss",
-      "if": [
-       {
-        "test": "quest",
-        "ref": "long_night",
-        "op": "done",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "mid_night",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "beacon_one_lit",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "repeat",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "maren_met",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "first",
-      "who": "keeper_maren",
-      "text": "Little flame. You woke. Good. The fog is thick tonight, and it is hungry.",
-      "emote": "worried",
-      "next": "first2",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "maren_met",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "first2",
-      "who": "keeper_maren",
-      "text": "I let the light die once. Ships paid for it. Not again. Hold until dawn.",
-      "emote": "sad",
-      "next": "first_choice",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "first_choice",
-      "who": "player",
-      "text": "...",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [
-       {
-        "text": "I will hold.",
-        "next": "vow",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "vowed_to_hold",
-          "n": 0,
-          "at": "",
-          "text": ""
-         }
-        ]
-       },
-       {
-        "text": "What do I do?",
-        "next": "advice",
-        "if": [],
-        "do": []
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "vow",
-      "who": "keeper_maren",
-      "text": "Stubborn. Like me. Good.",
-      "emote": "happy",
-      "next": "advice",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "advice",
-      "who": "keeper_maren",
-      "text": "Four beacons lie dark on the isle. Relight them. Each one pushes the fog back for good.",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [],
-      "do": [
-       {
-        "do": "hint",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "Find the dark beacons and relight them."
-       }
-      ]
-     },
-     {
-      "id": "repeat",
-      "who": "keeper_maren",
-      "text": "Go on, little flame. The beacons will not light themselves.",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "mid_night",
-      "who": "keeper_maren",
-      "text": "One beacon burns. I can see the shore again. Keep going, little flame. Keep moving.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "after_boss",
-      "who": "keeper_maren",
-      "text": "Dawn. I did not think I would see it. Thank you, little flame. The light held.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "old_gull_talk",
-    "starts": [
-     {
-      "node": "late",
-      "if": [
-       {
-        "test": "quest",
-        "ref": "long_night",
-        "op": "done",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "again",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "gull_met",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "first",
-      "who": "old_gull",
-      "text": "Squawk! Lamp! Mind the tide, it is coming in loud. Ruins my naps.",
-      "emote": "angry",
-      "next": "ask",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "gull_met",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "ask",
-      "who": "old_gull",
-      "text": "Got any shiny sea glass for an old bird? Asking for no reason.",
-      "emote": "smug",
-      "next": "end",
-      "choices": [
-       {
-        "text": "Take it, Gull.",
-        "next": "thanks",
-        "if": [
-         {
-          "test": "has_item",
-          "ref": "sea_glass",
-          "op": "ge",
-          "n": 1
-         }
-        ],
-        "do": [
-         {
-          "do": "take_item",
-          "ref": "sea_glass",
-          "n": 1,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "heal",
-          "ref": "",
-          "n": 20,
-          "at": "",
-          "text": ""
-         }
-        ]
-       },
-       {
-        "text": "Get your own.",
-        "next": "grump",
-        "if": [],
-        "do": []
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "thanks",
-      "who": "old_gull",
-      "text": "Ha! Fair winds, lamp. Here, a bit of luck. Do not tell anyone I am soft.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "grump",
-      "who": "old_gull",
-      "text": "Bah. Barnacle-hearted lamp. I will steal it later.",
-      "emote": "angry",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "again",
-      "who": "old_gull",
-      "text": "Still here, lamp? Good. Dark gets lonely. Not that I care. Squawk.",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "late",
-      "who": "old_gull",
-      "text": "Sun is up. Quiet sea. Dull. ...Glad you burned, lamp.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   }
-  ],
-  "rules": [
-   {
-    "id": "start_banner",
-    "on": "game_start",
-    "ref": "",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Last Lamp Burning"
-     },
-     {
-      "do": "set_lighting",
-      "ref": "dark",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "set_music",
-      "ref": "frantic",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "wave_three_jelly",
-    "on": "wave_cleared",
-    "ref": "",
-    "n": 3,
-    "if": [],
-    "do": [
-     {
-      "do": "spawn_enemy",
-      "ref": "bloat_jelly",
-      "n": 3,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Swollen things drift in."
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "wave_four_lens",
-    "on": "wave_cleared",
-    "ref": "",
-    "n": 4,
-    "if": [],
-    "do": [
-     {
-      "do": "give_item",
-      "ref": "cracked_lens",
-      "n": 1,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "spawn_enemy",
-      "ref": "fog_caller",
-      "n": 2,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "wave_six_compass",
-    "on": "wave_cleared",
-    "ref": "",
-    "n": 6,
-    "if": [],
-    "do": [
-     {
-      "do": "give_item",
-      "ref": "tide_compass",
-      "n": 1,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "spawn_enemy",
-      "ref": "tide_hulk",
-      "n": 1,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "A Tide Hulk rises"
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "wave_eight_horn",
-    "on": "wave_cleared",
-    "ref": "",
-    "n": 8,
-    "if": [],
-    "do": [
-     {
-      "do": "give_item",
-      "ref": "brass_horn",
-      "n": 1,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "spawn_enemy",
-      "ref": "wreck_maw",
-      "n": 1,
-      "at": "wreck_shoal",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "boss_epic",
-    "on": "boss_phase",
-    "ref": "the_undertow",
-    "n": 1,
-    "if": [],
-    "do": [
-     {
-      "do": "set_music",
-      "ref": "epic",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "shake",
-      "ref": "",
-      "n": 3,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   }
-  ],
-  "behaviors": [],
-  "progression": {
-   "currency": "sea_glass",
-   "xp": true,
-   "draft": [
-    "twin_flame",
-    "piercing_ray",
-    "quick_wick",
-    "bright_lens",
-    "wide_glow",
-    "lantern_drift",
-    "keen_flare",
-    "thick_brass",
-    "slow_burn",
-    "feed_the_flame",
-    "glass_hunger",
-    "glass_pull"
-   ]
-  },
-  "win": {
-   "kind": "quest",
-   "ref": "long_night",
-   "n": 0,
-   "text": "Dawn breaks grey-gold over a quiet sea. The fog lifts, and the last lamp burns on."
-  },
-  "lose": {
-   "death": "permadeath",
-   "timeLimit": 0,
-   "text": "The flame gutters out in the black water. The fog keeps the isle until another light dares to wake."
-  },
-  "text": {
-   "intro": [
-    "The fog rolls in thick and the lighthouse gutters back to life.",
-    "You are the last flame here. Hold the light until dawn.",
-    "Relight the four beacons to push the darkness back for good."
-   ],
-   "hints": [
-    {
-     "about": "move",
-     "text": "Drift with the tide. Keep moving, or the wisps will smother your glow."
-    },
-    {
-     "about": "attack",
-     "text": "Your beam sweeps on its own. Turn toward the danger and let it burn."
-    },
-    {
-     "about": "interact",
-     "text": "Step into a dark beacon's ring to kindle it and tear back the fog."
-    },
-    {
-     "about": "light",
-     "text": "Your light is your strength and your target. Dim in the dark, bright in the sun."
-    },
-    {
-     "about": "magnet",
-     "text": "The Tide Compass draws sea glass to you like a moth to a lamp."
-    }
-   ]
   }
  },
- "seconds": 68.5,
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:289:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:131:14)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:117:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:195:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:192:3)",
+ "seconds": 84,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.2,
+   "seconds": 1.1,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -1601,11 +119,11 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 3.8,
+   "seconds": 3.6,
    "stop": "end_turn",
-   "tokensIn": 7340,
-   "tokensOut": 645,
-   "cachedIn": 7298,
+   "tokensIn": 7501,
+   "tokensOut": 641,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
    "usd": 0.0004
@@ -1615,157 +133,168 @@
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 30.2,
+   "seconds": 29.9,
    "stop": "end_turn",
-   "tokensIn": 15588,
-   "tokensOut": 2454,
+   "tokensIn": 15723,
+   "tokensOut": 2877,
    "cachedIn": 0,
-   "cacheWrite": 15176,
+   "cacheWrite": 15319,
    "images": 0,
-   "usd": 0.1266
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.2,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaUgFdV47P5BonqEif8f\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.2,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaUgFfjFAfXEENKoYs48\"}"
+   "usd": 0.1358
   },
   {
    "label": "encounters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5,
+   "seconds": 4.5,
    "stop": "end_turn",
-   "tokensIn": 7377,
-   "tokensOut": 686,
+   "tokensIn": 7702,
+   "tokensOut": 685,
    "cachedIn": 0,
-   "cacheWrite": 4964,
+   "cacheWrite": 5023,
    "images": 0,
-   "usd": 0.0241
-  },
-  {
-   "label": "tables",
-   "model": "anthropic:claude-haiku-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 5.1,
-   "stop": "end_turn",
-   "tokensIn": 6327,
-   "tokensOut": 835,
-   "cachedIn": 0,
-   "cacheWrite": 3921,
-   "images": 0,
-   "usd": 0.0011
+   "usd": 0.0248
   },
   {
    "label": "brief_extras",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.3,
+   "seconds": 5.5,
    "stop": "end_turn",
-   "tokensIn": 14746,
-   "tokensOut": 455,
+   "tokensIn": 15026,
+   "tokensOut": 473,
    "cachedIn": 0,
-   "cacheWrite": 12505,
+   "cacheWrite": 12648,
    "images": 0,
-   "usd": 0.0806
+   "usd": 0.0822
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 6569,
+   "tokensOut": 985,
+   "cachedIn": 0,
+   "cacheWrite": 3897,
+   "images": 0,
+   "usd": 0.0012
   },
   {
    "label": "skeleton_regions",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.9,
+   "seconds": 7,
    "stop": "end_turn",
-   "tokensIn": 17068,
-   "tokensOut": 563,
+   "tokensIn": 17497,
+   "tokensOut": 1005,
    "cachedIn": 0,
-   "cacheWrite": 14263,
+   "cacheWrite": 14426,
    "images": 0,
-   "usd": 0.0469
+   "usd": 0.0523
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "end_turn",
+   "tokensIn": 18239,
+   "tokensOut": 1534,
+   "cachedIn": 0,
+   "cacheWrite": 15205,
+   "images": 0,
+   "usd": 0.0594
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.5,
+   "stop": "end_turn",
+   "tokensIn": 17202,
+   "tokensOut": 1749,
+   "cachedIn": 0,
+   "cacheWrite": 14158,
+   "images": 0,
+   "usd": 0.059
   },
   {
    "label": "skeleton_logic",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 10.6,
+   "seconds": 13.6,
    "stop": "end_turn",
-   "tokensIn": 17691,
-   "tokensOut": 1906,
+   "tokensIn": 18628,
+   "tokensOut": 1975,
    "cachedIn": 0,
-   "cacheWrite": 12459,
+   "cacheWrite": 15571,
    "images": 0,
-   "usd": 0.0607,
-   "instructed": true
+   "usd": 0.0648
   },
   {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 18.3,
+   "seconds": 4,
    "stop": "end_turn",
-   "tokensIn": 17753,
-   "tokensOut": 3109,
-   "cachedIn": 0,
-   "cacheWrite": 12459,
-   "images": 0,
-   "usd": 0.0728,
-   "instructed": true
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 11,
-   "stop": "end_turn",
-   "tokensIn": 17728,
-   "tokensOut": 1931,
-   "cachedIn": 12459,
+   "tokensIn": 9464,
+   "tokensOut": 952,
+   "cachedIn": 606,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0311,
-   "instructed": true
+   "usd": 0.0014
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 15473,
+   "tokensOut": 813,
+   "cachedIn": 0,
+   "cacheWrite": 10832,
+   "images": 0,
+   "usd": 0.0445
   },
   {
    "label": "narrative",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 12.6,
+   "seconds": 9.5,
    "stop": "end_turn",
-   "tokensIn": 9317,
-   "tokensOut": 1632,
+   "tokensIn": 9744,
+   "tokensOut": 1458,
    "cachedIn": 0,
-   "cacheWrite": 5214,
+   "cacheWrite": 5241,
    "images": 0,
-   "usd": 0.0376
+   "usd": 0.0367
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7,
+   "stop": "end_turn",
+   "tokensIn": 15464,
+   "tokensOut": 1008,
+   "cachedIn": 0,
+   "cacheWrite": 9814,
+   "images": 0,
+   "usd": 0.0459
   }
  ],
  "byModel": {
@@ -1779,38 +308,37 @@
    "images": 0
   },
   "anthropic:claude-haiku-5-5": {
-   "calls": 2,
-   "tokensIn": 13667,
-   "tokensOut": 1480,
-   "cachedIn": 7298,
-   "cacheWrite": 3921,
-   "usd": 0.0015,
+   "calls": 3,
+   "tokensIn": 23534,
+   "tokensOut": 2578,
+   "cachedIn": 8065,
+   "cacheWrite": 3897,
+   "usd": 0.003,
    "images": 0
   },
   "anthropic:claude-opus-5-5": {
    "calls": 2,
-   "tokensIn": 30334,
-   "tokensOut": 2909,
+   "tokensIn": 30749,
+   "tokensOut": 3350,
    "cachedIn": 0,
-   "cacheWrite": 27681,
-   "usd": 0.2072,
+   "cacheWrite": 27967,
+   "usd": 0.218,
    "images": 0
   },
   "anthropic:claude-sonnet-5-5": {
    "calls": 8,
-   "tokensIn": 86934,
-   "tokensOut": 9827,
-   "cachedIn": 12459,
-   "cacheWrite": 49359,
-   "usd": 0.2732,
+   "tokensIn": 119949,
+   "tokensOut": 10227,
+   "cachedIn": 0,
+   "cacheWrite": 90270,
+   "usd": 0.3874,
    "images": 0
   }
  },
  "meterNotes": [
-  "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)",
-  "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)"
+  "verification: failed after last resort (playtest.softlock, inject.quest_stage)"
  ],
- "usd": 0.4819,
+ "usd": 0.6083,
  "progress": [
   {
    "t": 1,
@@ -1819,96 +347,97 @@
    "pct": 1
   },
   {
-   "t": 3778,
+   "t": 3568,
    "stage": "intake",
    "status": "done",
    "pct": 5
   },
   {
-   "t": 3778,
+   "t": 3568,
    "stage": "brief",
    "status": "running",
    "pct": 8,
    "note": "Designing the game"
   },
   {
-   "t": 34005,
+   "t": 33456,
    "stage": "brief",
    "status": "done",
    "pct": 20
   },
   {
-   "t": 34006,
+   "t": 33458,
    "stage": "skeleton",
    "status": "running",
    "pct": 22,
    "note": "Building the world"
   },
   {
-   "t": 39323,
+   "t": 38961,
    "stage": "skeleton",
    "status": "running",
    "pct": 23
   },
   {
-   "t": 55812,
+   "t": 47089,
    "stage": "skeleton",
    "status": "done",
    "pct": 45
   },
   {
-   "t": 55812,
+   "t": 47089,
    "stage": "assets",
    "status": "running",
    "pct": 46,
    "note": "Finding art"
   },
   {
-   "t": 55812,
+   "t": 47089,
    "stage": "fill",
    "status": "running",
    "pct": 48,
    "note": "Writing dialogue, encounters and text"
   },
   {
-   "t": 68429,
+   "t": 56686,
    "stage": "fill",
    "status": "done",
    "pct": 72
   },
   {
-   "t": 68440,
+   "t": 56698,
    "stage": "verify",
    "status": "running",
    "pct": 80,
    "note": "Checking the game"
   },
   {
-   "t": 68546,
+   "t": 56740,
    "stage": "verify",
-   "status": "done",
-   "pct": 86,
-   "note": "All checks passed"
-  },
-  {
-   "t": 68547,
-   "stage": "assets",
-   "status": "done",
-   "pct": 95
-  },
-  {
-   "t": 68547,
-   "stage": "publish",
    "status": "running",
-   "pct": 96,
-   "note": "Final look"
+   "pct": 86,
+   "note": "Playing the game"
   },
   {
-   "t": 68547,
-   "stage": "publish",
-   "status": "done",
-   "pct": 100,
-   "note": "Ready"
+   "t": 62301,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts)"
+  },
+  {
+   "t": 65839,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 76061,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
   }
  ]
 }
