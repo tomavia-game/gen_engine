@@ -48,6 +48,8 @@ export interface EntEnv {
   markerTex: THREE.Texture;
   /** Scene darkness 0 (day) .. 1 (dark): drives self-light so creatures always read. */
   darkness: number;
+  /** Open worlds: ground height under a point (entities stand on it). Absent means flat at 0. */
+  ground?: (x: number, y: number) => number;
 }
 
 /* ------------------------------------------------ overlay (bars, marker) */
@@ -284,6 +286,8 @@ export class Entities3 {
         return { key: `boss:${e.ref}`, v: lib.visual(`boss:${e.ref}`, `ph:boss:${e.ref}`, () => creatureArt("boss", e.ref, { accent, tint, flying })) };
       case "npc":
         return { key: `npc:${e.ref}`, v: lib.visual(`npc:${e.ref}`, `ph:npc:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint })) };
+      case "ped":
+        return { key: `ped:${e.ref}`, v: lib.visual(`ped:${e.ref}`, `ph:ped:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint })) };
       case "pickup":
         return { key: `item:${e.ref}`, v: lib.visual(`item:${e.ref}`, `ph:item:${e.ref}`, () => itemArt(e.ref, accent)) };
       case "object": {
@@ -333,12 +337,13 @@ export class Entities3 {
     const env = this.env;
     const x = g.px + (g.cx - g.px) * alpha;
     const y = g.py + (g.cy - g.py) * alpha;
+    const gz = env.ground ? env.ground(x, y) : 0;
     const z = Math.max(0, g.pz + (g.cz - g.pz) * alpha);
     g.x = x;
     g.y = y;
-    g.z = z;
-    if (e.kind === "projectile") return this.drawProjectile(g, e, x, y, z, dt);
-    if (e.kind === "zone") return this.drawZone(g, e, x, y);
+    g.z = z + gz;
+    if (e.kind === "projectile") return this.drawProjectile(g, e, x, y, z + gz, dt);
+    if (e.kind === "zone") return this.drawZone(g, e, x, y, gz);
 
     const key = e.kind + ":" + e.ref;
     g.recheck -= dt;
@@ -381,7 +386,7 @@ export class Entities3 {
     g.sq = Math.max(-0.45, Math.min(0.45, g.sq));
     let stretch = g.sq, lean = 0, bob = 0, offX = 0;
     const face = e.facing < 0 ? -1 : 1;
-    const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc";
+    const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped";
     if (creature) {
       if (e.anim === "move" || e.anim === "climb") {
         g.walk += dt * Math.max(2, speed * 1.4);
@@ -427,7 +432,7 @@ export class Entities3 {
     }
     const sw = ww * (1 - stretch * 0.6) * pop, sh = hh * (1 + stretch) * pop;
     g.mesh.scale.set(Math.max(0.01, sw), Math.max(0.01, sh), 1);
-    g.mesh.position.set(x + offX, z + bob, y);
+    g.mesh.position.set(x + offX, z + bob + gz, y);
     g.u.aCardU.value.set(f.ax, f.ay, flip ? -1 : 1, 0);
     g.u.uShearU.value.set(lean, 0);
     g.hT = hh;
@@ -473,7 +478,7 @@ export class Entities3 {
       const c = e.flags & Flag.Shielded ? 0x9fdcff : e.kind === "player" ? hex(env.palette.key) : hex(env.palette.accent);
       const r = e.kind === "pickup" ? 1.1 : hh * 1.2;
       mesh.scale.set(r, r, 1);
-      mesh.position.set(x, z + bob + (e.kind === "pickup" ? hh * 0.5 : hh * 0.5), y + 0.05);
+      mesh.position.set(x, z + bob + gz + hh * 0.5, y + 0.05);
       const ia = e.kind === "player" ? 0.18 : e.kind === "pickup" ? 0.4 + 0.15 * Math.sin(this.time * 3 + g.phase) : 0.4;
       (mesh.material as THREE.MeshBasicMaterial).color.set(c).multiplyScalar(ia);
       void u;
@@ -488,9 +493,9 @@ export class Entities3 {
     if (lit && Math.random() < 0.6) env.fx.flame(x, y, hh * (objType === "campfire" ? 0.25 : 0.85), 0.3);
 
     // Lights.
-    if (e.light > 0 && e.kind !== "player") env.lights.add({ x, y, h: hh * 0.6 + z, r: e.light, color: hex(env.palette.key), i: 1, prio: 3, flicker: objType ? 1 : 0 });
-    else if (lit && /torch|campfire|checkpoint/.test(objType)) env.lights.add({ x, y, h: hh * 0.7, r: 5, color: 0xffb060, i: 1.2, prio: 3, flicker: 1 });
-    else if (e.kind === "pickup") env.lights.add({ x, y, h: 0.6, r: 2, color: hex(env.palette.accent), i: 0.5, prio: 0 });
+    if (e.light > 0 && e.kind !== "player") env.lights.add({ x, y, h: hh * 0.6 + z + gz, r: e.light, color: hex(env.palette.key), i: 1, prio: 3, flicker: objType ? 1 : 0 });
+    else if (lit && /torch|campfire|checkpoint/.test(objType)) env.lights.add({ x, y, h: hh * 0.7 + gz, r: 5, color: 0xffb060, i: 1.2, prio: 3, flicker: 1 });
+    else if (e.kind === "pickup") env.lights.add({ x, y, h: 0.6 + gz, r: 2, color: hex(env.palette.accent), i: 0.5, prio: 0 });
 
     // Player's feet ring.
     if (e.kind === "player") {
@@ -501,13 +506,13 @@ export class Entities3 {
       }
       const rw = Math.max(0.9, ww) * 1.05;
       g.ring.scale.set(rw, 1, rw * 0.9);
-      g.ring.position.set(x, 0.03, y);
+      g.ring.position.set(x, 0.03 + gz, y);
       (g.ring.material as THREE.MeshBasicMaterial).color.set(lighten(hex(env.palette.key), 0.3)).multiplyScalar(0.3 + 0.08 * Math.sin(this.time * 3));
     }
     if (e.kind === "player") this.drawGhost(g, f.tex, a);
-    this.drawBar(g, e, x, y, z + hh, dt);
-    this.drawMarker(g, e, x, y, z + hh);
-    for (const tg of e.telegraphs) env.telegraphs.draw(tg);
+    this.drawBar(g, e, x, y, z + gz + hh, dt);
+    this.drawMarker(g, e, x, y, z + gz + hh);
+    for (const tg of e.telegraphs) env.telegraphs.draw(tg, env.ground ? env.ground(tg.x, tg.y) + 0.03 : undefined);
   }
 
   private drawGhost(g: Ent, tex: THREE.Texture, a: number): void {
@@ -636,10 +641,10 @@ export class Entities3 {
     }
     env.lights.add({ x, y, h, r: 2.2 * size + 1.5, color: c, i: 0.9, prio: 2 });
     g.hT = 0.6;
-    for (const tg of e.telegraphs) env.telegraphs.draw(tg);
+    for (const tg of e.telegraphs) env.telegraphs.draw(tg, env.ground ? env.ground(tg.x, tg.y) + 0.03 : undefined);
   }
 
-  private drawZone(g: Ent, e: EntityView, x: number, y: number): void {
+  private drawZone(g: Ent, e: EntityView, x: number, y: number, gz = 0): void {
     const env = this.env;
     const c = elementColor(e.variant, hex(env.palette.accent));
     g.mesh.visible = false;
@@ -651,7 +656,7 @@ export class Entities3 {
       }
       const br = 1 + Math.sin(this.time * 3 + g.phase) * 0.04;
       g.pool.scale.set(Math.max(1, e.w) * 1.25 * br, 1, Math.max(1, e.h) * 1.25 * br);
-      g.pool.position.set(x, 0.04, y);
+      g.pool.position.set(x, 0.04 + gz, y);
       (g.pool.material as THREE.MeshBasicMaterial).color.set(c).multiplyScalar(0.75);
       if (Math.random() < 0.5) {
         const ox = (Math.random() - 0.5) * e.w * 0.7, oy = (Math.random() - 0.5) * e.h * 0.7;
@@ -659,8 +664,8 @@ export class Entities3 {
         else env.fx.trail(x + ox, y + oy, 0.1, lighten(c, 0.4), 0.16, 0.6);
       }
     }
-    env.lights.add({ x, y, h: 0.8, r: Math.max(e.w, 2) * 1.3, color: c, i: 0.8, prio: 1 });
-    for (const tg of e.telegraphs) env.telegraphs.draw(tg);
+    env.lights.add({ x, y, h: 0.8 + gz, r: Math.max(e.w, 2) * 1.3, color: c, i: 0.8, prio: 1 });
+    for (const tg of e.telegraphs) env.telegraphs.draw(tg, env.ground ? env.ground(tg.x, tg.y) + 0.03 : undefined);
   }
 
   private drawDeath(g: Ent): void {

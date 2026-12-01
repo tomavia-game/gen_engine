@@ -158,6 +158,19 @@ export class TexBridge {
     return this.bySource.size + this.recolored.size;
   }
 
+  /** Estimated GPU bytes of the textures held here (RGBA with mip chains). */
+  get bytes(): number {
+    let b = 0;
+    const add = (t: THREE.Texture) => {
+      const im = t.image as { width?: number; height?: number } | null;
+      if (im?.width && im.height) b += im.width * im.height * 4 * (t.generateMipmaps ? 4 / 3 : 1);
+    };
+    for (const e of this.bySource.values()) add(e.tex);
+    for (const e of this.recolored.values()) add(e.tex);
+    for (const t of this.canvases.values()) add(t);
+    return Math.round(b);
+  }
+
   destroy(): void {
     for (const e of this.bySource.values()) e.tex.dispose();
     for (const e of this.recolored.values()) e.tex.dispose();

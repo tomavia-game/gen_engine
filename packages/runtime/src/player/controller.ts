@@ -16,7 +16,7 @@ import { createInput, readFrame } from "../input";
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
 import { HudStoreImpl } from "./hudStore";
-import { resolveBuildWorld, resolveCreateSim } from "./deps";
+import { chooseRenderer, resolveBuildWorld, resolveCreateSim } from "./deps";
 import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
 import { createSaves, type GameSaves } from "./saves";
@@ -89,8 +89,8 @@ export class PlayerController {
       this.cb.onStatus("error", `This game could not be built: ${(e as Error).message}`);
       return;
     }
-    // "3d" is only valid with the top view (the spec enforces it); anything else draws in 2D.
-    const renderer = spec.meta.render === "3d" && spec.meta.view === "top" ? createRenderer3D() : createRenderer2D();
+    // "3d" is only valid with the top view; open worlds are 3D on capable devices (player/deps.ts).
+    const renderer = chooseRenderer(spec) === "3d" ? createRenderer3D() : createRenderer2D();
     this.renderer = renderer;
     try {
       await renderer.init({ canvas: this.canvas, spec, world, assets, quality: guessQuality() });
