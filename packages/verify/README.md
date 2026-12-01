@@ -40,6 +40,10 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 
 Solver assumptions are documented at the top of `open/model.ts`.
 
+`open/integration.test.ts` takes both reference games end to end on the real engine: static verification with no errors, warnings or fixes; world generation and `checkOpenWorldAll` on seeds 1 to 5; every mission stage described and located on the generated world; a car can drive into every garage; 10,000 ticks of scripted play (walking the guide's route, fighting, taking a mission, driving, weapon keys, day and night) with nothing in the sim's log.
+
+`scripts/perf-open.ts` measures the sim's tick cost on the generated reference worlds (standing, walking, driving, day and night, wanted and not; CPU time after a warm-up): `node --import tsx packages/verify/scripts/perf-open.ts [fixture] [--ticks N]`, `CASE=wanted` to pick cases, `--cpu-prof` to profile.
+
 ## Open-world playtests (V2)
 
 `src/dynamic/open/` plays open-world games (docs/OPENWORLD.md, "Playtest bots" and "Proving completable within the time budget"). The "playtest" stage calls `openPlaytestStage` (its one open-world line in `dynamic/playtest.ts`) instead of the regional full playthrough. It sets no main playthrough, so the inject and balance stages skip open worlds.
