@@ -71,7 +71,8 @@ export class Lighting {
   preset: Preset3;
   fogColor = new THREE.Color();
   private time = 0;
-  private keyDir = new THREE.Vector3();
+  /** Unit vector toward the key light; open worlds set it from the clock. */
+  readonly keyDir = new THREE.Vector3();
 
   constructor(private palette: Palette, id: string, readonly quality: "low" | "high") {
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
