@@ -50,6 +50,13 @@ export function setAmmoHook(h: AmmoHook | null): void {
 
 const BUTTONS = [Button.Attack, Button.Secondary, Button.Special];
 const HOLD_REPEAT = new Set(["ranged_shot", "thrown_bomb", "boomerang", "ranged_auto", "ranged_spray"]);
+/**
+ * Melee kinds that also repeat while held in an open world, at the weapon's own rate (the
+ * same swings fast tapping gives). Chopping trees and mining rock with held swings is
+ * most of a survival game; regional games keep tap-only melee, whose combo timing and
+ * bot balance were tuned for presses.
+ */
+const OPEN_HOLD_REPEAT = new Set(["melee_swing", "melee_thrust", "melee_spin"]);
 const q: Entity[] = [];
 
 const chest = (g: Game) => (g.side ? g.player.y - g.player.h * 0.55 : g.player.y);
@@ -500,12 +507,13 @@ export function updateWeapons(g: Game): void {
       slot.buf = 0;
       continue;
     }
-    // Holding the button keeps firing shots (friendlier on touch); melee needs presses for combos.
+    // Holding the button keeps firing shots (friendlier on touch); regional melee needs presses for combos.
     if (building) {
       slot.buf = 0;
       continue;
     }
-    if (HOLD_REPEAT.has(slot.kind) && g.held(BUTTONS[i]!)) slot.buf = Math.max(slot.buf, dt);
+    const repeat = HOLD_REPEAT.has(slot.kind) || (!!g.spec.open && OPEN_HOLD_REPEAT.has(slot.kind));
+    if (repeat && g.held(BUTTONS[i]!)) slot.buf = Math.max(slot.buf, dt);
     if (slot.buf > 0 && slot.cd <= 0 && canAct && (!P.swing || P.swing.slot === i) && (impl.ready?.(g, slot) ?? true)) {
       slot.buf = 0;
       if (!w.ammo || !ammoHook || ammoHook.canFire(g, i, w)) {
