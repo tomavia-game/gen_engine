@@ -171,6 +171,26 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(repairs.some((r) => /medkit: a heal sold in a shop/.test(r))).toBe(true);
   });
 
+  it("a block a build stage asks for gets the item that places it, and a source for that item", () => {
+    // Written as a material with the block's name (a recipe makes it): that item places the block.
+    const a = survival();
+    const bed = a.skeleton!.items!.find((i) => i.id === "bed_item")!;
+    bed.kind = "material";
+    bed.ref = "";
+    let spec = compile(a).spec;
+    expect(spec.items.find((i) => i.id === "bed_item")).toMatchObject({ kind: "block", ref: "bed" });
+    expect(spec.blocks!.find((b) => b.id === "bed")!.item).toBe("bed_item");
+    // No item at all: one is made, crafted from the material the block is named after.
+    const b = survival();
+    b.skeleton!.items = b.skeleton!.items!.filter((i) => i.id !== "plank_wall_item");
+    b.open!.crafting!.recipes = b.open!.crafting!.recipes.filter((r) => r.item !== "plank_wall_item");
+    spec = compile(b).spec;
+    const placer = spec.items.find((i) => i.kind === "block" && i.ref === "plank_wall")!;
+    expect(placer).toBeTruthy();
+    const r = spec.recipes!.find((x) => x.item === placer.id)!;
+    expect(r.inputs[0]!.item).toBe("plank");
+  });
+
   it("fills law ranks from members by toughness", () => {
     const a = city();
     a.open!.sandbox!.factions.find((f) => f.kind === "law")!.ranks = [];

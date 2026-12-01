@@ -171,6 +171,40 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
     }
   }
 
+  // Blocks a player builds (walls, lights, beds, and any block a build stage names) have an item that places
+  // them, and that item a source. A same-named item written as a material is that placing item (a recipe
+  // "bedroll" making a material "bedroll" next to a built block "bedroll"); otherwise one is made, crafted
+  // from the material the block is named after (a plank wall from planks) or the first wood.
+  const builds = new Set(s.quests.flatMap((q) => q.stages.filter((st) => st.objective.type === "build").map((st) => st.objective.ref)));
+  const given0 = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
+  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") given0.add(a.ref);
+  for (const b of s.blocks) {
+    if (!(b.kind === "built" || b.kind === "light" || builds.has(b.id))) continue;
+    if (b.kind === "station" || b.kind === "seal") continue;
+    if (s.items.some((i) => i.kind === "block" && i.ref === b.id)) {
+      if (!b.item || !has(b.item)) b.item = s.items.find((i) => i.kind === "block" && i.ref === b.id)!.id;
+    } else {
+      const same = s.items.find((i) => (i.id === b.id || i.name.toLowerCase() === b.name.toLowerCase()) && (i.kind === "material" || i.kind === "quest" || i.kind === "collectible"));
+      if (same) {
+        same.kind = "block";
+        same.ref = b.id;
+        b.item = same.id;
+        if (!b.drops.length) b.drops = [{ item: same.id, n: 1 }];
+        fix(`block ${b.id}: item ${same.id} places it`);
+      } else {
+        placer(b);
+        fix(`block ${b.id}: added the item that places it`);
+      }
+    }
+    const item = b.item;
+    if (given0.has(item) || s.recipes.some((r) => r.item === item)) continue;
+    const words = b.id.split("_");
+    const named = s.items.find((i) => i.kind === "material" && words.includes(i.id));
+    const mat = named?.id ?? firstWood();
+    newRecipe(item, [{ item: mat, n: 1 }], "");
+    fix(`block ${b.id}: its item is crafted from ${mat || "nothing"}`);
+  }
+
   // Tool gates: a tool item of that kind and tier, a recipe or source for it, and a seal block.
   const gates = [...s.regions.flatMap((r) => r.connections), ...s.objects].map((x) => x.gate).filter((g) => g?.kind === "tool");
   const lastStation = () => s.blocks.filter((b) => b.kind === "station").at(-1)?.id ?? "";
