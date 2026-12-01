@@ -1,0 +1,5538 @@
+{
+ "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:27:05.731Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small boat voyage through foggy islands, reaching the last lighthouse at the end.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of voyage should the rowing trip be?",
+    "options": [
+     {
+      "id": "open_adventure",
+      "label": "Sail a open sea of islands",
+      "hint": "Roam a wide sea, take small jobs from island folk and reach the lighthouse."
+     },
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle drift through fog",
+      "hint": "A calm wander with no pressure, finding little treasures on each island."
+     },
+     {
+      "id": "story_adventure",
+      "label": "Voyage of choices",
+      "hint": "Meet island keepers and make choices that change how the light is reached."
+     }
+    ],
+    "default": "open_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "Will the boat meet any trouble on the water?",
+    "options": [
+     {
+      "id": "none",
+      "label": "Calm waters only",
+      "hint": "No fighting; sneak past, explore and solve the fog."
+     },
+     {
+      "id": "hands_free",
+      "label": "Fend off storm creatures",
+      "hint": "Your boat fires by itself while you steer and pick upgrades."
+     },
+     {
+      "id": "close",
+      "label": "Fight sea creatures up close",
+      "hint": "Strike and dodge around monsters in the shallows."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     }
+    ],
+    "default": "connected"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 8881,
+   "tokensOut": 637,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "open_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "open_adventure",
+   "combat": "close",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:461:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:134:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:227:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:224:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Last Lamp",
+   "tagline": "Row through foggy islands, swing your Oar at sea beasts and light the Beacon Torches.",
+   "synopsis": "You are Wren, a young rower who has watched the Last Lighthouse go dark every night. Row between foggy islands, swing your Oar at sea creatures and light Beacon Torches to thin the fog. Reach the Last Lighthouse and defeat Fogmaw to relight its lamp.",
+   "seed": 24991,
+   "view": "top",
+   "render": "3d",
+   "tone": "Hushed, misty and hopeful, with small warm lights pulling you onward.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Row between islands, land to swing your oar at sea creatures, and light Beacon Torches. Each lit torch thins the fog and opens new water.",
+   "fantasy": "You are a brave young rower who carries light into a sea of fog.",
+   "twist": "The fog is real: dark districts stay hidden until your Sea Lantern and the Beacon Torches you light burn it away.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "You row a boat between foggy island districts in one connected world.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The world has at least four districts plus the Last Lighthouse.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You fight sea creatures up close with the Oar swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Sea Lantern grants light so you can see through the fog.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_fogmaw",
+     "text": "You face the Fogmaw in the Last Lighthouse across three phases.",
+     "check": "boss_min_phases",
+     "ref": "fogmaw",
+     "n": 3
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "Keeper Netta, Pip, Old Tamsin and Marlo give jobs, warnings and goods.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Marlo's Bait Shop sells Kelp Buns and gear for Shells.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "serene",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wren",
+   "look": {
+    "tags": "young girl, yellow oilskin coat, red knit cap, wooden oar in hand, brass lantern on belt"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "oar",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "oar",
+    "name": "Oar",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long wooden rowing oar, pale driftwood blade, rope-wrapped grip"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "harpoon",
+    "name": "Harpoon",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "iron-tipped harpoon, long dark wood shaft, frayed rope tail"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "reef_crab",
+    "name": "Reef Crab",
+    "archetype": "shielded",
+    "look": {
+     "tags": "blue crab, wide hard shell, orange claws, low round body"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.5
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bog_eel",
+    "name": "Bog Eel",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "slimy green eel, yellow eyes, long body rising from reeds"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.5
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gull_flock",
+    "name": "Gull Flock",
+    "archetype": "swarm",
+    "look": {
+     "tags": "small grey gulls, white bellies, yellow beaks, diving in a flock"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "tide_hopper",
+    "name": "Tide Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "fat teal frog-fish, wet fins, big round eyes, glistening skin"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.6
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fog_wisp",
+    "name": "Fog Wisp",
+    "archetype": "teleporter",
+    "look": {
+     "tags": "pale blue floating glow, wispy tail, faint white face"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 4,
+    "aggression": 4,
+    "element": "arcane",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.6
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lamp_guard",
+    "name": "Lamp Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "rusted brass diving suit, round glass helmet, heavy boots, iron wrench"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 0.7
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "fogmaw",
+    "name": "Fogmaw",
+    "title": "Eater of the Last Light",
+    "look": {
+     "tags": "giant grey fog serpent, pale glowing eyes, wide toothy mouth, coiled around a lamp",
+     "scale": 2
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my tail sweep. Stay back, then strike me after it passes."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "fog_wisp"
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "fog_wisp"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "My fog protects me. Light the pylons to break it, then hit me."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 3,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The lamp flickers. Run out of the marked spots before the rain lands!"
+     }
+    ],
+    "intro": "I am the Fogmaw. I eat every light. When I rush at you in a straight line, step aside!",
+    "defeat": "The Fogmaw fades. The lamp burns bright and the fog lifts from the sea.",
+    "drops": [
+     {
+      "item": "shells",
+      "chance": 1
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "keeper_netta",
+    "name": "Keeper Netta",
+    "role": "main quest giver",
+    "look": {
+     "tags": "old woman, grey braid, navy coat, brass keys at belt, carries a small lamp"
+    },
+    "bible": {
+     "personality": "Kind, patient and hopeful. She was the last keeper of the Last Lighthouse and still misses it.",
+     "voice": "Warm, steady sentences. Calls the player 'Wren' or 'little rower'. Gives the task first, then a gentle word.",
+     "wants": "To see the Last Lighthouse shine again."
+    },
+    "dialogue": "netta_talk",
+    "shop": [],
+    "region": "driftwood_harbor",
+    "at": "nettas_dock",
+    "faction": "harbor_folk"
+   },
+   {
+    "id": "marlo",
+    "name": "Marlo",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round man, white apron, striped shirt, fish basket on hip, rubber boots"
+    },
+    "bible": {
+     "personality": "Cheerful and chatty. Secretly afraid of deep water and hides it with jokes.",
+     "voice": "Quick and bouncy. Calls the player 'captain'. Names prices plainly, then jokes.",
+     "wants": "To sell enough Kelp Buns to buy a home far from the sea."
+    },
+    "dialogue": "marlo_talk",
+    "shop": [
+     {
+      "item": "kelp_bun",
+      "price": 20
+     },
+     {
+      "item": "cork_vest",
+      "price": 150
+     },
+     {
+      "item": "sea_lantern",
+      "price": 60
+     }
+    ],
+    "region": "driftwood_harbor",
+    "at": "bait_shop",
+    "faction": "harbor_folk"
+   },
+   {
+    "id": "npc_3",
+    "name": "Dockhand Odo",
+    "role": "villager",
+    "look": {
+     "tags": "tall young man, patched grey sweater, coiled rope on shoulder, tired eyes"
+    },
+    "bible": {
+     "personality": "Kind and a little guarded. He watches the water and knows the crabs.",
+     "voice": "Plain, warm, short sentences. Calls the player 'Wren'. Gives the warning first.",
+     "wants": "To see the journey succeed."
+    },
+    "dialogue": "npc3_talk",
+    "shop": [],
+    "region": "driftwood_harbor",
+    "at": ""
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "second quest giver",
+    "look": {
+     "tags": "teen girl, green scarf, tall rubber boots, heron feather in hair, long net pole"
+    },
+    "bible": {
+     "personality": "Brave and quiet. She lost her brother in the fog and wants no one else to be lost.",
+     "voice": "Short, serious sentences. Calls the player 'rower'. Warns first, then thanks.",
+     "wants": "To cross the Grey Reach and find out what the fog took."
+    },
+    "dialogue": "pip_talk",
+    "shop": [],
+    "region": "reedwater_shallows",
+    "at": "heron_camp"
+   },
+   {
+    "id": "old_tamsin",
+    "name": "Old Tamsin",
+    "role": "mystery guide",
+    "look": {
+     "tags": "old hermit, patchwork cloak, white beard, driftwood staff, glass float necklace"
+    },
+    "bible": {
+     "personality": "Lonely and gentle. She has watched the Fogmaw from Gull Rock for many years.",
+     "voice": "Slow and calm. Calls the player 'young one'. States the useful fact first, then a kind word.",
+     "wants": "To see the fog lift before she grows too old to watch it."
+    },
+    "dialogue": "old_tamsin_talk",
+    "shop": [],
+    "region": "gullrock_isles",
+    "at": "gull_rock"
+   }
+  ],
+  "items": [
+   {
+    "id": "shells",
+    "name": "Shells",
+    "kind": "currency",
+    "look": {
+     "tags": "Shells"
+    },
+    "desc": "Currency. Spend it at the Bait Shop on Kelp Buns and Cork Vests.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "sea_lantern",
+    "name": "Sea Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "Sea Lantern"
+    },
+    "desc": "Lets you see through fog so you can find hidden districts. Light Beacon Torches to push the fog back.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "harpoon",
+    "name": "Harpoon",
+    "kind": "weapon",
+    "look": {
+     "tags": "Harpoon"
+    },
+    "desc": "Long stab that reaches Reef Crabs behind their shells. Found at the Crab Nest.",
+    "ref": "harpoon",
+    "n": 0
+   },
+   {
+    "id": "cork_vest",
+    "name": "Cork Vest",
+    "kind": "ability",
+    "look": {
+     "tags": "Cork Vest"
+    },
+    "desc": "Lets you swim across shallow water. Found in the Sunk Shrine chest.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "beacon_oil",
+    "name": "Beacon Oil",
+    "kind": "quest",
+    "look": {
+     "tags": "Beacon Oil"
+    },
+    "desc": "Lights the Beacon Torches on the islands. Use it on a torch to thin the fog.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lighthouse_key",
+    "name": "Lighthouse Key",
+    "kind": "key",
+    "look": {
+     "tags": "Lighthouse Key"
+    },
+    "desc": "Opens the door of the Last Lighthouse. Found in a chest in The Grey Reach.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "kelp_bun",
+    "name": "Kelp Bun",
+    "kind": "consumable",
+    "look": {
+     "tags": "Kelp Bun"
+    },
+    "desc": "Restores health. Buy it from Marlo at the Bait Shop for Shells.",
+    "ref": "",
+    "n": 25
+   }
+  ],
+  "upgrades": [],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Home Hut Bed",
+    "look": {
+     "tags": "small driftwood hut bed with patched blue quilt and a hanging brass lantern"
+    },
+    "region": "driftwood_harbor",
+    "at": "home_hut",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "harbor_sign",
+    "type": "sign",
+    "name": "Harbor Sign",
+    "look": {
+     "tags": "weathered wooden signpost with painted arrows, pale blue paint, rope-wrapped"
+    },
+    "region": "driftwood_harbor",
+    "at": "bait_shop",
+    "item": "",
+    "flag": "",
+    "text": "East: Reedwater Shallows. Light the Pier Torch with Beacon Oil from Keeper Netta.",
+    "hidden": false
+   },
+   {
+    "id": "harbor_garage",
+    "type": "garage",
+    "name": "Boat Yard",
+    "look": {
+     "tags": "slipway with a small rowboat on rollers, tar buckets, coiled ropes, wooden sheds"
+    },
+    "region": "driftwood_harbor",
+    "at": "nettas_dock",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shrine_chest",
+    "type": "chest",
+    "name": "Shrine Chest",
+    "look": {
+     "tags": "sunken stone chest covered in green moss and reeds, brass clasp"
+    },
+    "region": "reedwater_shallows",
+    "at": "sunk_shrine",
+    "item": "cork_vest",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "nest_chest",
+    "type": "chest",
+    "name": "Crab Nest Chest",
+    "look": {
+     "tags": "driftwood chest wedged in sand among white crab shells, rusty iron bands"
+    },
+    "region": "gullrock_isles",
+    "at": "crab_nest",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "harpoon",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reach_torch_a",
+    "type": "torch",
+    "name": "Reach Torch A",
+    "look": {
+     "tags": "mossy stone brazier on a broken pillar, unlit, pale blue mist around it"
+    },
+    "region": "the_grey_reach",
+    "at": "drowned_pillars",
+    "item": "",
+    "flag": "reach_torch_a_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reach_torch_b",
+    "type": "torch",
+    "name": "Reach Torch B",
+    "look": {
+     "tags": "mossy stone brazier by a fallen statue, unlit, grey mist"
+    },
+    "region": "the_grey_reach",
+    "at": "drowned_pillars",
+    "item": "",
+    "flag": "reach_torch_b_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reach_torch_c",
+    "type": "torch",
+    "name": "Reach Torch C",
+    "look": {
+     "tags": "carved stone brazier beside worn stairs, unlit, glowing green moss"
+    },
+    "region": "the_grey_reach",
+    "at": "lighthouse_steps",
+    "item": "",
+    "flag": "reach_torch_c_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "key_chest",
+    "type": "chest",
+    "name": "Key Chest",
+    "look": {
+     "tags": "small iron-bound chest on stone steps, brass lock, salt crust"
+    },
+    "region": "the_grey_reach",
+    "at": "lighthouse_steps",
+    "gate": {
+     "kind": "flag",
+     "ref": "reach_torch_c_lit",
+     "n": 1
+    },
+    "item": "lighthouse_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lighthouse_door",
+    "type": "door",
+    "name": "Lighthouse Door",
+    "look": {
+     "tags": "tall arched white temple door with brass lamp carving and iron hinges"
+    },
+    "region": "the_grey_reach",
+    "at": "lighthouse_steps",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lighthouse_portal",
+    "type": "portal",
+    "name": "Lighthouse Stairs",
+    "look": {
+     "tags": "spiral stone staircase rising into pale light inside a white tower"
+    },
+    "region": "the_grey_reach",
+    "at": "lighthouse_steps",
+    "item": "",
+    "flag": "",
+    "text": "last_lighthouse",
+    "hidden": false
+   },
+   {
+    "id": "lamp_pylon",
+    "type": "pylon",
+    "name": "Lamp Pylon",
+    "look": {
+     "tags": "brass lamp stand with a cracked glass lens, wrapped in grey fog"
+    },
+    "region": "last_lighthouse",
+    "at": "lamp_room",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "driftwood_harbor",
+    "name": "Driftwood Harbor",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "verdant_dawn",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "npc_3"
+     },
+     {
+      "beat": "landmark",
+      "ref": "home_hut"
+     },
+     {
+      "beat": "npc",
+      "ref": "keeper_netta"
+     },
+     {
+      "beat": "landmark",
+      "ref": "nettas_dock"
+     },
+     {
+      "beat": "shop",
+      "ref": "marlo"
+     },
+     {
+      "beat": "landmark",
+      "ref": "bait_shop"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "reef_crab",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "home_hut",
+      "name": "Home Hut",
+      "tags": "small driftwood hut, patched grey roof, hanging lantern, rowboat pulled onto the sand",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "nettas_dock",
+      "name": "Netta's Dock",
+      "tags": "long wooden pier, mossy posts, unlit stone beacon torch at the end, coiled rope",
+      "poi": "dock"
+     },
+     {
+      "id": "bait_shop",
+      "name": "Bait Shop",
+      "tags": "blue fish stall, striped awning, barrels of silver fish, hanging nets",
+      "poi": "shop",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "reedwater_shallows"
+     }
+    ],
+    "intro": "Driftwood Harbor: Keeper Netta waits at her dock. Reef Crabs roam the sand.",
+    "district": {
+     "style": "harbor",
+     "density": 2,
+     "traffic": 1,
+     "peds": 2,
+     "water": "coast",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "reedwater_shallows",
+    "name": "Reedwater Shallows",
+    "biome": "swamp",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "heron_camp"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunk_shrine"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_eel",
+      "weight": 3
+     },
+     {
+      "enemy": "reef_crab",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "heron_camp",
+      "name": "Heron Camp",
+      "tags": "reed tents on stilts, drying nets, grey heron feathers on poles, small campfire",
+      "poi": "camp"
+     },
+     {
+      "id": "sunk_shrine",
+      "name": "Sunk Shrine",
+      "tags": "half-sunken stone shrine, green moss, reeds around it, chest on the steps",
+      "poi": "ruin"
+     }
+    ],
+    "connections": [
+     {
+      "to": "driftwood_harbor"
+     },
+     {
+      "to": "gullrock_isles"
+     }
+    ],
+    "intro": "Reedwater Shallows: Pip waits at Heron Camp. Bog Eels hide in the reeds.",
+    "district": {
+     "style": "wilds",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "lake",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "gullrock_isles",
+    "name": "Gullrock Isles",
+    "biome": "beach",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "sunlit_shore",
+    "lighting": "day",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_tamsin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "gull_rock"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crab_nest"
+     },
+     {
+      "beat": "treasure",
+      "ref": "harpoon"
+     },
+     {
+      "beat": "landmark",
+      "ref": "signal_tower"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "gull_flock",
+      "weight": 2,
+      "when": "day"
+     },
+     {
+      "enemy": "tide_hopper",
+      "weight": 2
+     },
+     {
+      "enemy": "reef_crab",
+      "weight": 2
+     },
+     {
+      "enemy": "bog_eel",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "gull_rock",
+      "name": "Gull Rock",
+      "tags": "tall grey rock covered in white gulls, hermit's driftwood shack at the base",
+      "poi": "hangout"
+     },
+     {
+      "id": "crab_nest",
+      "name": "Crab Nest",
+      "tags": "pile of blue shells and bones in a sand hollow, big crab claws sticking out",
+      "poi": "cave"
+     },
+     {
+      "id": "signal_tower",
+      "name": "Signal Tower",
+      "tags": "tall stone tower, rusted iron ladder, unlit brazier on top, faded red stripes",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reedwater_shallows"
+     },
+     {
+      "to": "the_grey_reach"
+     }
+    ],
+    "intro": "Gullrock Isles: Tide Hoppers and Gull Flocks guard the Crab Nest.",
+    "district": {
+     "style": "shore",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "coast",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "the_grey_reach",
+    "name": "The Grey Reach",
+    "biome": "ruins",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "ashen_ruin",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "drowned_pillars"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lighthouse_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lighthouse_steps"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_wisp",
+      "weight": 3
+     },
+     {
+      "enemy": "tide_hopper",
+      "weight": 2
+     },
+     {
+      "enemy": "gull_flock",
+      "weight": 1,
+      "when": "night"
+     },
+     {
+      "enemy": "bog_eel",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "drowned_pillars",
+      "name": "Drowned Pillars",
+      "tags": "broken stone pillars rising from dark water, pale green moss, drifting mist",
+      "poi": "ruin"
+     },
+     {
+      "id": "lighthouse_steps",
+      "name": "Lighthouse Steps",
+      "tags": "wide worn stairs up to a tall white lighthouse with a heavy iron door",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gullrock_isles"
+     },
+     {
+      "to": "last_lighthouse"
+     }
+    ],
+    "intro": "The Grey Reach",
+    "district": {
+     "style": "wasteland",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "coast",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "last_lighthouse",
+    "name": "Last Lighthouse",
+    "biome": "temple",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "golden_hour",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lamp_room"
+     },
+     {
+      "beat": "boss",
+      "ref": "fogmaw"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "lamp_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "fog_wisp",
+      "weight": 2
+     },
+     {
+      "enemy": "reef_crab",
+      "weight": 1
+     }
+    ],
+    "boss": "fogmaw",
+    "landmarks": [
+     {
+      "id": "lamp_room",
+      "name": "Lamp Room",
+      "tags": "round stone chamber, giant dark brass lamp in the middle, glass windows, coiled grey fog"
+     }
+    ],
+    "connections": [
+     {
+      "to": "the_grey_reach"
+     }
+    ],
+    "intro": "Last Lighthouse: Lamp Guards hold the stairs. Fogmaw waits at the lamp."
+   }
+  ],
+  "start": "driftwood_harbor",
+  "quests": [
+   {
+    "id": "light_the_pier_torch",
+    "title": "Light the Pier Torch",
+    "desc": "Keeper Netta gives you Beacon Oil. Light the Pier Torch at Netta's Dock in Driftwood Harbor. Netta pays you Shells.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Keeper Netta at Netta's Dock",
+      "objective": {
+       "type": "talk",
+       "ref": "keeper_netta",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "beacon_oil",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "pier_torch_lit",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "kelp_bun",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "keeper_netta",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "harbor_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "letter_for_pip",
+    "title": "Letter for Pip",
+    "desc": "Row the Little Skiff to Heron Camp in Reedwater Shallows and bring Netta's letter to Pip. Netta pays you Shells.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Heron Camp in Reedwater Shallows",
+      "objective": {
+       "type": "reach",
+       "ref": "heron_camp",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "little_skiff",
+        "n": 1,
+        "at": "nettas_dock",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "keeper_netta",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "light_the_pier_torch",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "harbor_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "clear_the_bog_eels",
+    "title": "Clear the Bog Eels",
+    "desc": "Defeat 4 Bog Eels in Reedwater Shallows, then visit the Sunk Shrine. Pip gives you the Cork Vest so you can swim.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Bog Eels in Reedwater Shallows",
+      "objective": {
+       "type": "defeat",
+       "ref": "bog_eel",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "bog_eel",
+        "n": 4,
+        "at": "sunk_shrine",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Reach the Sunk Shrine in Reedwater Shallows",
+      "objective": {
+       "type": "reach",
+       "ref": "sunk_shrine",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "cork_vest",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_ability",
+      "ref": "swim",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "gullrock_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "keeper_netta",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "letter_for_pip",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "harbor_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "clear_the_crab_nest",
+    "title": "Clear the Crab Nest",
+    "desc": "Row to Gullrock Isles and defeat 4 Reef Crabs at the Crab Nest. Strike them after they snap. You win the Harpoon.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Crab Nest on Gullrock Isles",
+      "objective": {
+       "type": "reach",
+       "ref": "crab_nest",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat 4 Reef Crabs at the Crab Nest",
+      "objective": {
+       "type": "defeat",
+       "ref": "reef_crab",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "reef_crab",
+        "n": 4,
+        "at": "crab_nest",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "harpoon",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "keeper_netta",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "clear_the_bog_eels",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "harbor_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "relight_the_last_lamp",
+    "title": "Relight the Last Lamp",
+    "desc": "Enter the Last Lighthouse with the Lighthouse Key and defeat the Fogmaw in the Lamp Room. The lamp burns again.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Lamp Room in the Last Lighthouse",
+      "objective": {
+       "type": "reach",
+       "ref": "lamp_room",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Fogmaw in the Lamp Room",
+      "objective": {
+       "type": "defeat",
+       "ref": "fogmaw",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Fogmaw in the Last Lighthouse and relit the Last Lamp. Driftwood Harbor can see the light again."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "keeper_netta",
+     "at": "",
+     "requires": [],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "harbor_folk",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "gull_beach_sweep",
+    "title": "Gull Beach Sweep",
+    "desc": "Defeat 5 Gull Flocks on Gullrock Isles. Pays Shells every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 5 Gull Flocks on Gullrock Isles",
+      "objective": {
+       "type": "defeat",
+       "ref": "gull_flock",
+       "to": "",
+       "n": 5
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "gull_flock",
+        "n": 5,
+        "at": "gull_rock",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "gull_rock",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "light_the_pier_torch",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "harbor_crab_hunt",
+    "title": "Harbor Crab Hunt",
+    "desc": "Defeat 3 Reef Crabs near the Bait Shop in Driftwood Harbor. Marlo pays you Shells.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 3 Reef Crabs near the Bait Shop",
+      "objective": {
+       "type": "defeat",
+       "ref": "reef_crab",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "reef_crab",
+        "n": 3,
+        "at": "bait_shop",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "marlo",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "light_the_pier_torch",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "harbor_folk",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "fish_for_marlo",
+    "title": "Fetch Marlo's Kelp",
+    "desc": "Marlo is afraid of the water. Bring her 3 Kelp Buns' worth of kelp from the shallows. She gives you Shells.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Collect 3 Kelp in Reedwater Shallows",
+      "objective": {
+       "type": "collect",
+       "ref": "kelp_bun",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "kelp_bun",
+        "n": 3,
+        "at": "heron_camp",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Kelp to Marlo at the Bait Shop",
+      "objective": {
+       "type": "deliver",
+       "ref": "kelp_bun",
+       "to": "marlo",
+       "n": 3
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "marlo",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "letter_for_pip",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "harbor_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "netta_talk",
+    "starts": [
+     {
+      "node": "after_all",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "relight_the_last_lamp",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "lamp_step",
+      "if": []
+     },
+     {
+      "node": "reach_step",
+      "if": []
+     },
+     {
+      "node": "plea_step",
+      "if": []
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "keeper_netta",
+      "text": "Wren, talk to Keeper Netta at Netta's Dock to start. Then use the Pier Torch there. You get Shells and thinner fog. It is a small light, little rower.",
+      "emote": "happy",
+      "next": "step2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "step2",
+      "who": "keeper_netta",
+      "text": "Once we have spoken, use the Pier Torch at Netta's Dock. After that I will send you to Pip with a letter, to the Heron Camp in the Reedwater Shallows.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "plea_step",
+      "who": "keeper_netta",
+      "text": "Talk to Keeper Netta at Netta's Dock about Pip's Plea. Pip wants to row with you into the Grey Reach. Decide whether to take her.",
+      "emote": "worried",
+      "next": "pip_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_choice",
+      "who": "keeper_netta",
+      "text": "Will you take Pip along? She can light torches, but you lose her Kelp Buns.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take Pip (she helps light torches)",
+        "next": "took",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_take_pip",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Leave Pip (keep her Kelp Buns)",
+        "next": "left",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_leave_pip",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "took",
+      "who": "keeper_netta",
+      "text": "Good. Pip will meet you at the boat. Two lights burn brighter than one.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "left",
+      "who": "keeper_netta",
+      "text": "Then go alone and keep her Kelp Buns safe. Be careful, Wren.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "reach_step",
+      "who": "keeper_netta",
+      "text": "Reach the Drowned Pillars in the Grey Reach. Light the 3 Beacon Torches there to find the Lighthouse Key. Use your Sea Lantern to see.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "lamp_step",
+      "who": "keeper_netta",
+      "text": "Reach the Lamp Room in the Last Lighthouse. Beat the Fogmaw and relight the lamp. It charges in straight lines, so dodge sideways.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_all",
+      "who": "keeper_netta",
+      "text": "The Last Lamp shines again, Wren. The sea is safe because of you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "marlo_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "fish_for_marlo",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "marlo",
+      "text": "Captain, defeat 3 Reef Crabs in the Last Lighthouse for Shells. Find 3 Kelp Buns at the Bait Shop for my Kelp job too. I do not like deep water.",
+      "emote": "happy",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop",
+      "who": "marlo",
+      "text": "I sell Kelp Buns, which heal you in a pinch. Cork Vests let you swim. The Sea Lantern lets you light the fog. Pay in Shells.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "marlo",
+      "text": "Find 3 Kelp Buns at the Bait Shop and bring them to me, captain. Kelp Buns heal you, Cork Vests help you swim, and the Sea Lantern lights the fog.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "npc3_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "npc_3",
+      "text": "Head on to the Reedwater Shallows next. Watch the reeds for Bog Eels. Good luck out there.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "pip",
+      "text": "To cross the Grey Reach and find out what the fog took.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "old_tamsin_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "old_tamsin",
+      "text": "To see the fog lift before she grows too old to watch it.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "lantern_found_rule",
+    "on": "item_collected",
+    "ref": "sea_lantern",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "light",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Light. Your lantern now shows paths in the fog."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "fogmaw_phase_two",
+    "on": "boss_phase",
+    "ref": "fogmaw",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Fogmaw hides in fog. Break the Lamp Pylon."
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "fog_wisp",
+      "n": 2,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "fogmaw_phase_three",
+    "on": "boss_phase",
+    "ref": "fogmaw",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Fogmaw is enraged. Dodge sideways and strike."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "pip_joins_rule",
+    "on": "enter_region",
+    "ref": "the_grey_reach",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_take_her",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pip rows beside you. She will help you light the Torches."
+     },
+     {
+      "do": "give_item",
+      "ref": "kelp_bun",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "little_skiff",
+    "name": "Little Skiff",
+    "kind": "boat",
+    "look": {
+     "tags": "small yellow rowboat, patched sail, brass lantern hook on the bow"
+    },
+    "speed": 2,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "fishing_dory",
+    "name": "Fishing Dory",
+    "kind": "boat",
+    "look": {
+     "tags": "blue wooden fishing boat, wide hull, nets piled at the stern"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "driftwood_harbor",
+     "gullrock_isles"
+    ],
+    "price": 3
+   },
+   {
+    "id": "reed_punt",
+    "name": "Reed Punt",
+    "kind": "boat",
+    "look": {
+     "tags": "flat green reed boat, long pole, tied bundles of reeds"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "reedwater_shallows"
+    ],
+    "price": 2
+   }
+  ],
+  "factions": [
+   {
+    "id": "harbor_folk",
+    "name": "Harbor Folk",
+    "kind": "guild",
+    "color": "#3a6fd8",
+    "members": [],
+    "vehicles": [
+     "fishing_dory",
+     "reed_punt"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": []
+   }
+  ],
+  "peds": [
+   {
+    "id": "harbor_fisher",
+    "name": "Harbor Fisher",
+    "look": {
+     "tags": "weathered fisher, grey wool sweater, rubber boots, coil of rope"
+    },
+    "regions": [
+     "driftwood_harbor"
+    ]
+   },
+   {
+    "id": "net_mender",
+    "name": "Net Mender",
+    "look": {
+     "tags": "old woman, green shawl, straw hat, wooden net needle"
+    },
+    "regions": [
+     "driftwood_harbor"
+    ]
+   }
+  ],
+  "open": {
+   "family": "core",
+   "size": "S",
+   "home": "home_hut",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 18,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "little_skiff",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "shells",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "fogmaw",
+   "n": 0,
+   "text": "You defeated Fogmaw in the Last Lighthouse and relit the Last Lamp. Driftwood Harbor can see the light again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Fogmaw knocked you out in the Last Lighthouse. Dodge its straight charges by stepping sideways, then strike again."
+  },
+  "text": {
+   "goal": "Defeat Fogmaw in the Last Lighthouse and relight the Last Lamp.",
+   "intro": [
+    "The Last Lighthouse has gone dark. Defeat Fogmaw in the Last Lighthouse to relight it.",
+    "Start in Driftwood Harbor. Talk to Keeper Netta at Netta's Dock.",
+    "Only your Sea Lantern can cut through the fog."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "The Last Lamp",
+   "tagline": "Row your boat through foggy islands, fight sea beasts and relight the Last Lighthouse.",
+   "tone": "Hushed, misty and hopeful, with small warm lights pulling you onward.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are a brave young rower who carries light into a sea of fog.",
+   "loop": "Row between islands, land to swing your oar at sea creatures, and light Beacon Torches. Each lit torch thins the fog and opens new water.",
+   "twist": "The fog is real: dark districts stay hidden until your Sea Lantern and the Beacon Torches you light burn it away.",
+   "twistMechanics": "Sealed districts use dark or eerie lighting; the light ability reveals paths, and torch objects lit by interact set flags that open gates.",
+   "player": {
+    "name": "Wren",
+    "concept": "A small harbor rower who has watched the dark lighthouse every night of her life.",
+    "lookTags": "young girl, yellow oilskin coat, red knit cap, wooden oar in hand, brass lantern on belt",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "light",
+     "swim",
+     "dash"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Oar",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Harpoon",
+     "kind": "melee_thrust",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Shells",
+     "kind": "currency",
+     "purpose": "Buy Kelp Buns and upgrades at the Bait Shop."
+    },
+    {
+     "name": "Sea Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see through fog."
+    },
+    {
+     "name": "Harpoon",
+     "kind": "weapon",
+     "purpose": "Long stab that reaches crabs behind their shells."
+    },
+    {
+     "name": "Cork Vest",
+     "kind": "ability",
+     "purpose": "Grants swim to cross shallow water."
+    },
+    {
+     "name": "Beacon Oil",
+     "kind": "quest",
+     "purpose": "Lights the Beacon Torches on the islands."
+    },
+    {
+     "name": "Lighthouse Key",
+     "kind": "key",
+     "purpose": "Opens the door of the Last Lighthouse."
+    },
+    {
+     "name": "Kelp Bun",
+     "kind": "heal",
+     "purpose": "Restores health."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Keeper Netta",
+     "role": "main quest giver",
+     "concept": "Kind old harbor keeper who asks you to relight the lighthouse; she was its last keeper.",
+     "region": "Driftwood Harbor"
+    },
+    {
+     "name": "Marlo",
+     "role": "shopkeeper",
+     "concept": "Cheerful fishmonger selling Kelp Buns and Cork Vests for Shells; secretly afraid of water.",
+     "region": "Driftwood Harbor"
+    },
+    {
+     "name": "Pip",
+     "role": "second quest giver",
+     "concept": "Heron catcher who warns that Bog Eels hide in reeds; she lost her brother in the fog.",
+     "region": "Reedwater Shallows"
+    },
+    {
+     "name": "Old Tamsin",
+     "role": "mystery guide",
+     "concept": "Lonely hermit on Gull Rock who knows the Fogmaw charges in straight lines.",
+     "region": "Gullrock Isles"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Driftwood Harbor",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Learn to row and swing the Oar; light your first Beacon Torch on the pier.",
+     "gateIn": "",
+     "landmarks": [
+      "Home Hut",
+      "Netta's Dock",
+      "Bait Shop"
+     ]
+    },
+    {
+     "name": "Reedwater Shallows",
+     "biome": "swamp",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Dodge Bog Eels in the reeds and earn the Cork Vest to swim.",
+     "gateIn": "",
+     "landmarks": [
+      "Heron Camp",
+      "Sunk Shrine"
+     ]
+    },
+    {
+     "name": "Gullrock Isles",
+     "biome": "beach",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Clear the Crab Nest for the Harpoon and climb the Signal Tower.",
+     "gateIn": "",
+     "landmarks": [
+      "Gull Rock",
+      "Crab Nest",
+      "Signal Tower"
+     ]
+    },
+    {
+     "name": "The Grey Reach",
+     "biome": "ruins",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Navigate thick fog by lantern and light three Beacon Torches to find the key.",
+     "gateIn": "Sea Lantern earned and the Signal Tower lit",
+     "landmarks": [
+      "Drowned Pillars",
+      "Lighthouse Steps"
+     ]
+    },
+    {
+     "name": "Last Lighthouse",
+     "biome": "temple",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Climb the tower past Lamp Guards and face the Fogmaw at the lamp.",
+     "gateIn": "Lighthouse Key",
+     "landmarks": [
+      "Lamp Room"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Reef Crab",
+     "archetype": "shielded",
+     "concept": "Blue crab whose shell blocks hits from the front; strike it after it snaps.",
+     "region": "Driftwood Harbor"
+    },
+    {
+     "name": "Bog Eel",
+     "archetype": "ambusher",
+     "concept": "Hides in reeds, lunges at you, then sinks back out of sight.",
+     "region": "Reedwater Shallows"
+    },
+    {
+     "name": "Gull Flock",
+     "archetype": "swarm",
+     "concept": "Grey gulls that dive in groups and peck you on the beach.",
+     "region": "Gullrock Isles"
+    },
+    {
+     "name": "Tide Hopper",
+     "archetype": "hopper",
+     "concept": "Fat frog-fish whose landings send small waves at you.",
+     "region": "Gullrock Isles"
+    },
+    {
+     "name": "Fog Wisp",
+     "archetype": "teleporter",
+     "concept": "Pale glow that blinks beside you in the fog and strikes.",
+     "region": "The Grey Reach"
+    },
+    {
+     "name": "Lamp Guard",
+     "archetype": "guard",
+     "concept": "Rusted diving suit guarding stairs, swinging at anyone who comes close.",
+     "region": "Last Lighthouse"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Fogmaw",
+     "title": "Eater of the Last Light",
+     "concept": "Giant fog serpent coiled round the lamp; tests dodging, Harpoon reach and torch lighting.",
+     "phases": [
+      "charge, fan, sweep_melee while it stalks the Lamp Room",
+      "shield_phase, summon Fog Wisps; light the pylons to break its fog",
+      "leap, rain, enrage as the lamp flickers back"
+     ],
+     "region": "Last Lighthouse"
+    }
+   ],
+   "progression": "Mission rewards give the Sea Lantern, Cork Vest and Harpoon; lighting the Signal Tower sets the flag opening the Grey Reach; the Lighthouse Key opens the finale.",
+   "beats": [
+    "Netta asks you to light the Pier Torch at Netta's Dock.",
+    "Row to Heron Camp and deliver Netta's letter to Pip.",
+    "Pip gives you the Cork Vest after you clear Bog Eels.",
+    "Clear the Crab Nest on Gullrock Isles and win the Harpoon.",
+    "Light the Signal Tower; Tamsin gives you the Sea Lantern.",
+    "Light three Beacon Torches in the Grey Reach and beat the Fogmaw."
+   ],
+   "choice": "Pip asks to row with you into the Grey Reach: take her and she lights torches, or leave her and keep her Kelp Buns.",
+   "checklist": [
+    {
+     "text": "You row a boat between foggy island districts in one connected world.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "The world has at least four districts plus the Last Lighthouse.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "You fight sea creatures up close with the Oar swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "The Sea Lantern grants light so you can see through the fog.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "You face the Fogmaw in the Last Lighthouse across three phases.",
+     "check": "boss_min_phases",
+     "ref": "Fogmaw",
+     "n": 3
+    },
+    {
+     "text": "Keeper Netta, Pip, Old Tamsin and Marlo give jobs, warnings and goods.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Marlo's Bait Shop sells Kelp Buns and gear for Shells.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every Beacon Torch you light pushes the fog back",
+    "Hit a Reef Crab after it snaps, never from the front",
+    "The Fogmaw charges in straight lines, so dodge sideways"
+   ],
+   "titleCard": "A small girl in a yellow oilskin coat rows a wooden boat through silver fog, her brass lantern glowing warm, toward a tall dark lighthouse on a distant rock where a faint gold spark flickers at the top; moonlit mist, soft painterly light."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Wren",
+    "lookTags": "young girl, yellow oilskin coat, red knit cap, wooden oar in hand, brass lantern on belt",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "oar",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "oar",
+     "name": "Oar",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 3,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "long wooden rowing oar, pale driftwood blade, rope-wrapped grip"
+    },
+    {
+     "id": "harpoon",
+     "name": "Harpoon",
+     "kind": "melee_thrust",
+     "damage": 4,
+     "speed": 2,
+     "range": 4,
+     "knockback": 2,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 2,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "iron-tipped harpoon, long dark wood shaft, frayed rope tail"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "reef_crab",
+     "name": "Reef Crab",
+     "archetype": "shielded",
+     "lookTags": "blue crab, wide hard shell, orange claws, low round body",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "shells",
+       "chance": 0.5
+      },
+      {
+       "item": "kelp_bun",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "bog_eel",
+     "name": "Bog Eel",
+     "archetype": "ambusher",
+     "lookTags": "slimy green eel, yellow eyes, long body rising from reeds",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "shells",
+       "chance": 0.5
+      },
+      {
+       "item": "kelp_bun",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "gull_flock",
+     "name": "Gull Flock",
+     "archetype": "swarm",
+     "lookTags": "small grey gulls, white bellies, yellow beaks, diving in a flock",
+     "toughness": 1,
+     "speed": 4,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "shells",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "tide_hopper",
+     "name": "Tide Hopper",
+     "archetype": "hopper",
+     "lookTags": "fat teal frog-fish, wet fins, big round eyes, glistening skin",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "shells",
+       "chance": 0.6
+      },
+      {
+       "item": "kelp_bun",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "fog_wisp",
+     "name": "Fog Wisp",
+     "archetype": "teleporter",
+     "lookTags": "pale blue floating glow, wispy tail, faint white face",
+     "toughness": 2,
+     "speed": 4,
+     "power": 4,
+     "aggression": 4,
+     "element": "arcane",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "shells",
+       "chance": 0.6
+      },
+      {
+       "item": "kelp_bun",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "lamp_guard",
+     "name": "Lamp Guard",
+     "archetype": "guard",
+     "lookTags": "rusted brass diving suit, round glass helmet, heavy boots, iron wrench",
+     "toughness": 4,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "shells",
+       "chance": 0.7
+      },
+      {
+       "item": "kelp_bun",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "fogmaw",
+     "name": "Fogmaw",
+     "title": "Eater of the Last Light",
+     "lookTags": "giant grey fog serpent, pale glowing eyes, wide toothy mouth, coiled around a lamp",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "keeper_netta",
+     "name": "Keeper Netta",
+     "role": "main quest giver",
+     "lookTags": "old woman, grey braid, navy coat, brass keys at belt, carries a small lamp",
+     "personality": "Kind, patient and hopeful. She was the last keeper of the Last Lighthouse and still misses it.",
+     "voice": "Warm, steady sentences. Calls the player 'Wren' or 'little rower'. Gives the task first, then a gentle word.",
+     "wants": "To see the Last Lighthouse shine again.",
+     "region": "driftwood_harbor",
+     "at": "nettas_dock",
+     "shop": []
+    },
+    {
+     "id": "marlo",
+     "name": "Marlo",
+     "role": "shopkeeper",
+     "lookTags": "round man, white apron, striped shirt, fish basket on hip, rubber boots",
+     "personality": "Cheerful and chatty. Secretly afraid of deep water and hides it with jokes.",
+     "voice": "Quick and bouncy. Calls the player 'captain'. Names prices plainly, then jokes.",
+     "wants": "To sell enough Kelp Buns to buy a home far from the sea.",
+     "region": "driftwood_harbor",
+     "at": "bait_shop",
+     "shop": [
+      {
+       "item": "kelp_bun",
+       "price": 1
+      },
+      {
+       "item": "cork_vest",
+       "price": 3
+      },
+      {
+       "item": "sea_lantern",
+       "price": 2
+      }
+     ]
+    },
+    {
+     "id": "npc_3",
+     "name": "Npc 3",
+     "role": "villager",
+     "lookTags": "friendly villager",
+     "personality": "Kind and a little guarded.",
+     "voice": "Plain, warm, short sentences.",
+     "wants": "To see the journey succeed.",
+     "region": "driftwood_harbor",
+     "at": "",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "shells",
+     "name": "Shells",
+     "kind": "currency",
+     "lookTags": "Shells",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "sea_lantern",
+     "name": "Sea Lantern",
+     "kind": "ability",
+     "lookTags": "Sea Lantern",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "harpoon",
+     "name": "Harpoon",
+     "kind": "weapon",
+     "lookTags": "Harpoon",
+     "ref": "harpoon",
+     "n": 0
+    },
+    {
+     "id": "cork_vest",
+     "name": "Cork Vest",
+     "kind": "ability",
+     "lookTags": "Cork Vest",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "beacon_oil",
+     "name": "Beacon Oil",
+     "kind": "quest",
+     "lookTags": "Beacon Oil",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "lighthouse_key",
+     "name": "Lighthouse Key",
+     "kind": "key",
+     "lookTags": "Lighthouse Key",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "kelp_bun",
+     "name": "Kelp Bun",
+     "kind": "consumable",
+     "lookTags": "Kelp Bun",
+     "ref": "",
+     "n": 25
+    }
+   ],
+   "upgrades": [],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Home Hut Bed",
+     "lookTags": "small driftwood hut bed with patched blue quilt and a hanging brass lantern",
+     "region": "driftwood_harbor",
+     "at": "home_hut",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pier_torch",
+     "type": "torch",
+     "name": "Pier Torch",
+     "lookTags": "iron brazier on a wooden pier post, unlit, grey ash and coiled rope",
+     "region": "driftwood_harbor",
+     "at": "nettas_dock",
+     "gate": {
+      "kind": "items",
+      "ref": "beacon_oil",
+      "n": 1
+     },
+     "item": "",
+     "flag": "pier_torch_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "harbor_sign",
+     "type": "sign",
+     "name": "Harbor Sign",
+     "lookTags": "weathered wooden signpost with painted arrows, pale blue paint, rope-wrapped",
+     "region": "driftwood_harbor",
+     "at": "bait_shop",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Reedwater Shallows. Light the Pier Torch with Beacon Oil from Keeper Netta.",
+     "hidden": false
+    },
+    {
+     "id": "harbor_garage",
+     "type": "garage",
+     "name": "Boat Yard",
+     "lookTags": "slipway with a small rowboat on rollers, tar buckets, coiled ropes, wooden sheds",
+     "region": "driftwood_harbor",
+     "at": "nettas_dock",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "shrine_chest",
+     "type": "chest",
+     "name": "Shrine Chest",
+     "lookTags": "sunken stone chest covered in green moss and reeds, brass clasp",
+     "region": "reedwater_shallows",
+     "at": "sunk_shrine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "cork_vest",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "nest_chest",
+     "type": "chest",
+     "name": "Crab Nest Chest",
+     "lookTags": "driftwood chest wedged in sand among white crab shells, rusty iron bands",
+     "region": "gullrock_isles",
+     "at": "crab_nest",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "harpoon",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "signal_torch",
+     "type": "torch",
+     "name": "Signal Tower Torch",
+     "lookTags": "tall stone brazier atop a weathered signal tower, unlit, cold ash",
+     "region": "gullrock_isles",
+     "at": "signal_tower",
+     "gate": {
+      "kind": "items",
+      "ref": "beacon_oil",
+      "n": 1
+     },
+     "item": "",
+     "flag": "signal_tower_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "reach_torch_a",
+     "type": "torch",
+     "name": "Reach Torch A",
+     "lookTags": "mossy stone brazier on a broken pillar, unlit, pale blue mist around it",
+     "region": "the_grey_reach",
+     "at": "drowned_pillars",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "reach_torch_a_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "reach_torch_b",
+     "type": "torch",
+     "name": "Reach Torch B",
+     "lookTags": "mossy stone brazier by a fallen statue, unlit, grey mist",
+     "region": "the_grey_reach",
+     "at": "drowned_pillars",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "reach_torch_b_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "reach_torch_c",
+     "type": "torch",
+     "name": "Reach Torch C",
+     "lookTags": "carved stone brazier beside worn stairs, unlit, glowing green moss",
+     "region": "the_grey_reach",
+     "at": "lighthouse_steps",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "reach_torch_c_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "key_chest",
+     "type": "chest",
+     "name": "Key Chest",
+     "lookTags": "small iron-bound chest on stone steps, brass lock, salt crust",
+     "region": "the_grey_reach",
+     "at": "lighthouse_steps",
+     "gate": {
+      "kind": "flag",
+      "ref": "reach_torch_c_lit",
+      "n": 1
+     },
+     "item": "lighthouse_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lighthouse_door",
+     "type": "door",
+     "name": "Lighthouse Door",
+     "lookTags": "tall arched white temple door with brass lamp carving and iron hinges",
+     "region": "the_grey_reach",
+     "at": "lighthouse_steps",
+     "gate": {
+      "kind": "key",
+      "ref": "lighthouse_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lighthouse_portal",
+     "type": "portal",
+     "name": "Lighthouse Stairs",
+     "lookTags": "spiral stone staircase rising into pale light inside a white tower",
+     "region": "the_grey_reach",
+     "at": "lighthouse_steps",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "last_lighthouse",
+     "hidden": false
+    },
+    {
+     "id": "lamp_pylon",
+     "type": "pylon",
+     "name": "Lamp Pylon",
+     "lookTags": "brass lamp stand with a cracked glass lens, wrapped in grey fog",
+     "region": "last_lighthouse",
+     "at": "lamp_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "driftwood_harbor",
+     "name": "Driftwood Harbor",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "npc_3"
+      },
+      {
+       "beat": "landmark",
+       "ref": "home_hut"
+      },
+      {
+       "beat": "npc",
+       "ref": "keeper_netta"
+      },
+      {
+       "beat": "landmark",
+       "ref": "nettas_dock"
+      },
+      {
+       "beat": "shop",
+       "ref": "marlo"
+      },
+      {
+       "beat": "landmark",
+       "ref": "bait_shop"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "home_hut",
+       "name": "Home Hut",
+       "tags": "small driftwood hut, patched grey roof, hanging lantern, rowboat pulled onto the sand",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "nettas_dock",
+       "name": "Netta's Dock",
+       "tags": "long wooden pier, mossy posts, unlit stone beacon torch at the end, coiled rope",
+       "poi": "dock"
+      },
+      {
+       "id": "bait_shop",
+       "name": "Bait Shop",
+       "tags": "blue fish stall, striped awning, barrels of silver fish, hanging nets",
+       "poi": "shop",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "reedwater_shallows",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Driftwood Harbor: Keeper Netta waits at her dock. Reef Crabs roam the sand."
+    },
+    {
+     "id": "reedwater_shallows",
+     "name": "Reedwater Shallows",
+     "biome": "swamp",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "eerie",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "heron_camp"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sunk_shrine"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "heron_camp",
+       "name": "Heron Camp",
+       "tags": "reed tents on stilts, drying nets, grey heron feathers on poles, small campfire",
+       "poi": "camp"
+      },
+      {
+       "id": "sunk_shrine",
+       "name": "Sunk Shrine",
+       "tags": "half-sunken stone shrine, green moss, reeds around it, chest on the steps",
+       "poi": "ruin"
+      }
+     ],
+     "connections": [
+      {
+       "to": "driftwood_harbor",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gullrock_isles",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Reedwater Shallows: Pip waits at Heron Camp. Bog Eels hide in the reeds."
+    },
+    {
+     "id": "gullrock_isles",
+     "name": "Gullrock Isles",
+     "biome": "beach",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "gull_rock"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crab_nest"
+      },
+      {
+       "beat": "treasure",
+       "ref": "harpoon"
+      },
+      {
+       "beat": "landmark",
+       "ref": "signal_tower"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "gull_rock",
+       "name": "Gull Rock",
+       "tags": "tall grey rock covered in white gulls, hermit's driftwood shack at the base",
+       "poi": "hangout"
+      },
+      {
+       "id": "crab_nest",
+       "name": "Crab Nest",
+       "tags": "pile of blue shells and bones in a sand hollow, big crab claws sticking out",
+       "poi": "cave"
+      },
+      {
+       "id": "signal_tower",
+       "name": "Signal Tower",
+       "tags": "tall stone tower, rusted iron ladder, unlit brazier on top, faded red stripes",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "reedwater_shallows",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "the_grey_reach",
+       "gate": {
+        "kind": "flag",
+        "ref": "signal_tower_lit",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Gullrock Isles: Tide Hoppers and Gull Flocks guard the Crab Nest."
+    },
+    {
+     "id": "the_grey_reach",
+     "name": "The Grey Reach",
+     "biome": "ruins",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dark",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "drowned_pillars"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lighthouse_key"
+      },
+      {
+       "beat": "landmark",
+       "ref": "lighthouse_steps"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "drowned_pillars",
+       "name": "Drowned Pillars",
+       "tags": "broken stone pillars rising from dark water, pale green moss, drifting mist",
+       "poi": "ruin"
+      },
+      {
+       "id": "lighthouse_steps",
+       "name": "Lighthouse Steps",
+       "tags": "wide worn stairs up to a tall white lighthouse with a heavy iron door",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "gullrock_isles",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "last_lighthouse",
+       "gate": {
+        "kind": "key",
+        "ref": "lighthouse_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "The Grey Reach"
+    },
+    {
+     "id": "last_lighthouse",
+     "name": "Last Lighthouse",
+     "biome": "temple",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "lamp_room"
+      },
+      {
+       "beat": "boss",
+       "ref": "fogmaw"
+      }
+     ],
+     "boss": "fogmaw",
+     "landmarks": [
+      {
+       "id": "lamp_room",
+       "name": "Lamp Room",
+       "tags": "round stone chamber, giant dark brass lamp in the middle, glass windows, coiled grey fog"
+      }
+     ],
+     "connections": [
+      {
+       "to": "the_grey_reach",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Last Lighthouse: Lamp Guards hold the stairs. Fogmaw waits at the lamp."
+    }
+   ],
+   "start": "driftwood_harbor",
+   "quests": [],
+   "rules": [
+    {
+     "id": "signal_tower_lit_rule",
+     "on": "flag_set",
+     "ref": "signal_tower_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "dusk",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Signal Tower is lit. The way to The Grey Reach is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "lantern_found_rule",
+     "on": "item_collected",
+     "ref": "sea_lantern",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "grant_ability",
+       "ref": "light",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You learned Light. Your lantern now shows paths in the fog."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "fogmaw_phase_two",
+     "on": "boss_phase",
+     "ref": "fogmaw",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Fogmaw hides in fog. Break the Lamp Pylon."
+      },
+      {
+       "do": "spawn_enemy",
+       "ref": "fog_wisp",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "fogmaw_phase_three",
+     "on": "boss_phase",
+     "ref": "fogmaw",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Fogmaw is enraged. Dodge sideways and strike."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "pip_joins_rule",
+     "on": "enter_region",
+     "ref": "the_grey_reach",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_take_her",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Pip rows beside you. She will help you light the Torches."
+      },
+      {
+       "do": "give_item",
+       "ref": "kelp_bun",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "shells",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "fogmaw",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "netta_talk",
+     "npc": "keeper_netta",
+     "starts": [
+      {
+       "node": "after_all",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "relight_the_last_lamp",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "lamp_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "light_the_grey_reach",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "reach_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "pips_choice",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "plea_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "light_the_signal_tower",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "keeper_netta",
+       "text": "Wren, talk to Keeper Netta at Netta's Dock to start. Then use the Pier Torch there. You get Shells and thinner fog. It is a small light, little rower.",
+       "emote": "happy",
+       "next": "step2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "step2",
+       "who": "keeper_netta",
+       "text": "Once we have spoken, use the Pier Torch at Netta's Dock. After that I will send you to Pip with a letter, to the Heron Camp in the Reedwater Shallows.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "plea_step",
+       "who": "keeper_netta",
+       "text": "Talk to Keeper Netta at Netta's Dock about Pip's Plea. Pip wants to row with you into the Grey Reach. Decide whether to take her.",
+       "emote": "worried",
+       "next": "pip_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_choice",
+       "who": "keeper_netta",
+       "text": "Will you take Pip along? She can light torches, but you lose her Kelp Buns.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Take Pip (she helps light torches)",
+         "next": "took",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_take_pip",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Leave Pip (keep her Kelp Buns)",
+         "next": "left",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_leave_pip",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "took",
+       "who": "keeper_netta",
+       "text": "Good. Pip will meet you at the boat. Two lights burn brighter than one.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "left",
+       "who": "keeper_netta",
+       "text": "Then go alone and keep her Kelp Buns safe. Be careful, Wren.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "reach_step",
+       "who": "keeper_netta",
+       "text": "Reach the Drowned Pillars in the Grey Reach. Light the 3 Beacon Torches there to find the Lighthouse Key. Use your Sea Lantern to see.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "lamp_step",
+       "who": "keeper_netta",
+       "text": "Reach the Lamp Room in the Last Lighthouse. Beat the Fogmaw and relight the lamp. It charges in straight lines, so dodge sideways.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_all",
+       "who": "keeper_netta",
+       "text": "The Last Lamp shines again, Wren. The sea is safe because of you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "marlo_talk",
+     "npc": "marlo",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "fish_for_marlo",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "marlo",
+       "text": "Captain, defeat 3 Reef Crabs in the Last Lighthouse for Shells. Find 3 Kelp Buns at the Bait Shop for my Kelp job too. I do not like deep water.",
+       "emote": "happy",
+       "next": "shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shop",
+       "who": "marlo",
+       "text": "I sell Kelp Buns, which heal you in a pinch. Cork Vests let you swim. The Sea Lantern lets you light the fog. Pay in Shells.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "marlo",
+       "text": "Find 3 Kelp Buns at the Bait Shop and bring them to me, captain. Kelp Buns heal you, Cork Vests help you swim, and the Sea Lantern lights the fog.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "npc3_talk",
+     "npc": "npc_3",
+     "starts": [
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "npc_3",
+       "text": "Head on to the Reedwater Shallows next. Watch the reeds for Bog Eels. Good luck out there.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "fogmaw",
+     "intro": "I am the Fogmaw. I eat every light. When I rush at you in a straight line, step aside!",
+     "defeat": "The Fogmaw fades. The lamp burns bright and the fog lifts from the sea.",
+     "drops": [
+      {
+       "item": "shells",
+       "chance": 1
+      },
+      {
+       "item": "kelp_bun",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my tail sweep. Stay back, then strike me after it passes.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My fog protects me. Light the pylons to break it, then hit me.",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "fog_wisp"
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "fog_wisp"
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "arcane",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The lamp flickers. Run out of the marked spots before the rain lands!",
+       "attacks": [
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 3,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "driftwood_harbor",
+     "enemies": [
+      {
+       "enemy": "reef_crab",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "reedwater_shallows",
+     "enemies": [
+      {
+       "enemy": "bog_eel",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "reef_crab",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "gullrock_isles",
+     "enemies": [
+      {
+       "enemy": "gull_flock",
+       "weight": 2,
+       "when": "day"
+      },
+      {
+       "enemy": "tide_hopper",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "reef_crab",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "bog_eel",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "the_grey_reach",
+     "enemies": [
+      {
+       "enemy": "fog_wisp",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "tide_hopper",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "gull_flock",
+       "weight": 1,
+       "when": "night"
+      },
+      {
+       "enemy": "bog_eel",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "last_lighthouse",
+     "enemies": [
+      {
+       "enemy": "lamp_guard",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "fog_wisp",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "reef_crab",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Fogmaw in the Last Lighthouse and relight the Last Lamp.",
+   "tagline": "Row through foggy islands, swing your Oar at sea beasts and light the Beacon Torches.",
+   "synopsis": "You are Wren, a young rower who has watched the Last Lighthouse go dark every night. Row between foggy islands, swing your Oar at sea creatures and light Beacon Torches to thin the fog. Reach the Last Lighthouse and defeat Fogmaw to relight its lamp.",
+   "intro": [
+    "The Last Lighthouse has gone dark. Defeat Fogmaw in the Last Lighthouse to relight it.",
+    "Start in Driftwood Harbor. Talk to Keeper Netta at Netta's Dock.",
+    "Only your Sea Lantern can cut through the fog."
+   ],
+   "items": [
+    {
+     "id": "shells",
+     "desc": "Currency. Spend it at the Bait Shop on Kelp Buns and Cork Vests."
+    },
+    {
+     "id": "sea_lantern",
+     "desc": "Lets you see through fog so you can find hidden districts. Light Beacon Torches to push the fog back."
+    },
+    {
+     "id": "harpoon",
+     "desc": "Long stab that reaches Reef Crabs behind their shells. Found at the Crab Nest."
+    },
+    {
+     "id": "cork_vest",
+     "desc": "Lets you swim across shallow water. Found in the Sunk Shrine chest."
+    },
+    {
+     "id": "beacon_oil",
+     "desc": "Lights the Beacon Torches on the islands. Use it on a torch to thin the fog."
+    },
+    {
+     "id": "lighthouse_key",
+     "desc": "Opens the door of the Last Lighthouse. Found in a chest in The Grey Reach."
+    },
+    {
+     "id": "kelp_bun",
+     "desc": "Restores health. Buy it from Marlo at the Bait Shop for Shells."
+    }
+   ],
+   "winText": "You defeated Fogmaw in the Last Lighthouse and relit the Last Lamp. Driftwood Harbor can see the light again.",
+   "loseText": "Fogmaw knocked you out in the Last Lighthouse. Dodge its straight charges by stepping sideways, then strike again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "serene",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "driftwood_harbor",
+     "palette": "verdant_dawn"
+    },
+    {
+     "region": "reedwater_shallows",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "gullrock_isles",
+     "palette": "sunlit_shore"
+    },
+    {
+     "region": "the_grey_reach",
+     "palette": "ashen_ruin"
+    },
+    {
+     "region": "last_lighthouse",
+     "palette": "golden_hour"
+    }
+   ]
+  },
+  "open": {
+   "family": "core",
+   "briefOpen": {
+    "family": "core",
+    "size": "S",
+    "home": "home_hut",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 18,
+    "nights": 1,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "little_skiff",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Little Skiff",
+      "kind": "boat"
+     },
+     {
+      "name": "Fishing Dory",
+      "kind": "boat"
+     },
+     {
+      "name": "Reed Punt",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Harbor Folk",
+      "kind": "guild"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "driftwood_harbor",
+      "style": "harbor",
+      "density": 2,
+      "traffic": 1,
+      "peds": 2,
+      "water": "coast",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "reedwater_shallows",
+      "style": "wilds",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "lake",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "gullrock_isles",
+      "style": "shore",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "coast",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "the_grey_reach",
+      "style": "wasteland",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "coast",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "home_hut",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "nettas_dock",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "bait_shop",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "landmark": "heron_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "sunk_shrine",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "gull_rock",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "crab_nest",
+      "poi": "cave",
+      "interior": false
+     },
+     {
+      "landmark": "signal_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "drowned_pillars",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "lighthouse_steps",
+      "poi": "landmark",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "little_skiff",
+      "name": "Little Skiff",
+      "kind": "boat",
+      "lookTags": "small yellow rowboat, patched sail, brass lantern hook on the bow",
+      "speed": 2,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "fishing_dory",
+      "name": "Fishing Dory",
+      "kind": "boat",
+      "lookTags": "blue wooden fishing boat, wide hull, nets piled at the stern",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 3,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "driftwood_harbor",
+       "gullrock_isles"
+      ]
+     },
+     {
+      "id": "reed_punt",
+      "name": "Reed Punt",
+      "kind": "boat",
+      "lookTags": "flat green reed boat, long pole, tied bundles of reeds",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 2,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "reedwater_shallows"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "harbor_folk",
+      "name": "Harbor Folk",
+      "kind": "guild",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "fishing_dory",
+       "reed_punt"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "keeper_netta",
+       "marlo"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "harbor_fisher",
+      "name": "Harbor Fisher",
+      "lookTags": "weathered fisher, grey wool sweater, rubber boots, coil of rope",
+      "regions": [
+       "driftwood_harbor"
+      ]
+     },
+     {
+      "id": "net_mender",
+      "name": "Net Mender",
+      "lookTags": "old woman, green shawl, straw hat, wooden net needle",
+      "regions": [
+       "driftwood_harbor"
+      ]
+     }
+    ],
+    "guns": []
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "light_the_pier_torch",
+      "title": "Light the Pier Torch",
+      "desc": "Keeper Netta gives you Beacon Oil. Light the Pier Torch at Netta's Dock in Driftwood Harbor. Netta pays you Shells.",
+      "kind": "story",
+      "giver": "keeper_netta",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Keeper Netta at Netta's Dock",
+        "type": "talk",
+        "ref": "keeper_netta",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "give_item",
+          "ref": "beacon_oil",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Light the Pier Torch at Netta's Dock",
+        "type": "activate",
+        "ref": "pier_torch",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "pier_torch_lit",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "kelp_bun",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "letter_for_pip",
+      "title": "Letter for Pip",
+      "desc": "Row the Little Skiff to Heron Camp in Reedwater Shallows and bring Netta's letter to Pip. Netta pays you Shells.",
+      "kind": "story",
+      "giver": "keeper_netta",
+      "at": "",
+      "requires": [
+       "light_the_pier_torch"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Heron Camp in Reedwater Shallows",
+        "type": "reach",
+        "ref": "heron_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "little_skiff",
+         "n": 1,
+         "at": "nettas_dock",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "clear_the_bog_eels",
+      "title": "Clear the Bog Eels",
+      "desc": "Defeat 4 Bog Eels in Reedwater Shallows, then visit the Sunk Shrine. Pip gives you the Cork Vest so you can swim.",
+      "kind": "story",
+      "giver": "keeper_netta",
+      "at": "",
+      "requires": [
+       "letter_for_pip"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Bog Eels in Reedwater Shallows",
+        "type": "defeat",
+        "ref": "bog_eel",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "bog_eel",
+         "n": 4,
+         "at": "sunk_shrine",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Reach the Sunk Shrine in Reedwater Shallows",
+        "type": "reach",
+        "ref": "sunk_shrine",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "cork_vest",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "swim",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "gullrock_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "clear_the_crab_nest",
+      "title": "Clear the Crab Nest",
+      "desc": "Row to Gullrock Isles and defeat 4 Reef Crabs at the Crab Nest. Strike them after they snap. You win the Harpoon.",
+      "kind": "story",
+      "giver": "keeper_netta",
+      "at": "",
+      "requires": [
+       "clear_the_bog_eels"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Crab Nest on Gullrock Isles",
+        "type": "reach",
+        "ref": "crab_nest",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 4 Reef Crabs at the Crab Nest",
+        "type": "defeat",
+        "ref": "reef_crab",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "reef_crab",
+         "n": 4,
+         "at": "crab_nest",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "harpoon",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "light_the_signal_tower",
+      "title": "Light the Signal Tower",
+      "desc": "Climb the Signal Tower on Gullrock Isles and light its torch. Old Tamsin gives you the Sea Lantern and the Grey Reach opens.",
+      "kind": "story",
+      "giver": "keeper_netta",
+      "at": "",
+      "requires": [
+       "clear_the_crab_nest"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Light the Signal Tower torch on Gullrock Isles",
+        "type": "activate",
+        "ref": "signal_torch",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "sea_lantern",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "light",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "signal_tower_lit",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "pips_choice",
+      "title": "Pip's Plea",
+      "desc": "Pip asks to row with you into the Grey Reach. Take her and she helps light torches, or leave her and keep her Kelp Buns.",
+      "kind": "story",
+      "giver": "keeper_netta",
+      "at": "",
+      "requires": [
+       "light_the_signal_tower"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Choose whether Pip rows with you",
+        "type": "talk",
+        "ref": "keeper_netta",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "kelp_bun",
+        "n": 3
+       },
+       {
+        "do": "grant_ability",
+        "ref": "dash",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "light_the_grey_reach",
+      "title": "Light the Grey Reach Torches",
+      "desc": "Use the Sea Lantern to find and light 3 Beacon Torches in The Grey Reach. The last one reveals the Lighthouse Key at Lighthouse Steps.",
+      "kind": "story",
+      "giver": "keeper_netta",
+      "at": "",
+      "requires": [
+       "pips_choice"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Drowned Pillars in The Grey Reach",
+        "type": "reach",
+        "ref": "drowned_pillars",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Light 3 Beacon Torches in The Grey Reach",
+        "type": "activate",
+        "ref": "reach_torch_a",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "fog_wisp",
+         "n": 3,
+         "at": "drowned_pillars",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Lighthouse Key at Lighthouse Steps",
+        "type": "collect",
+        "ref": "lighthouse_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "lighthouse_key",
+         "n": 1,
+         "at": "lighthouse_steps",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "lighthouse_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "relight_the_last_lamp",
+      "title": "Relight the Last Lamp",
+      "desc": "Enter the Last Lighthouse with the Lighthouse Key and defeat the Fogmaw in the Lamp Room. The lamp burns again.",
+      "kind": "finale",
+      "giver": "keeper_netta",
+      "at": "",
+      "requires": [
+       "light_the_grey_reach"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Lamp Room in the Last Lighthouse",
+        "type": "reach",
+        "ref": "lamp_room",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat the Fogmaw in the Lamp Room",
+        "type": "defeat",
+        "ref": "fogmaw",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "gull_beach_sweep",
+      "title": "Gull Beach Sweep",
+      "desc": "Defeat 5 Gull Flocks on Gullrock Isles. Pays Shells every time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "gull_rock",
+      "requires": [
+       "light_the_pier_torch"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat 5 Gull Flocks on Gullrock Isles",
+        "type": "defeat",
+        "ref": "gull_flock",
+        "to": "",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "gull_flock",
+         "n": 5,
+         "at": "gull_rock",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "harbor_crab_hunt",
+      "title": "Harbor Crab Hunt",
+      "desc": "Defeat 3 Reef Crabs near the Bait Shop in Driftwood Harbor. Marlo pays you Shells.",
+      "kind": "activity",
+      "giver": "marlo",
+      "at": "",
+      "requires": [
+       "light_the_pier_torch"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 3 Reef Crabs near the Bait Shop",
+        "type": "defeat",
+        "ref": "reef_crab",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "reef_crab",
+         "n": 3,
+         "at": "bait_shop",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "fish_for_marlo",
+      "title": "Fetch Marlo's Kelp",
+      "desc": "Marlo is afraid of the water. Bring her 3 Kelp Buns' worth of kelp from the shallows. She gives you Shells.",
+      "kind": "side",
+      "giver": "marlo",
+      "at": "",
+      "requires": [
+       "letter_for_pip"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Collect 3 Kelp in Reedwater Shallows",
+        "type": "collect",
+        "ref": "kelp_bun",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "kelp_bun",
+         "n": 3,
+         "at": "heron_camp",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Kelp to Marlo at the Bait Shop",
+        "type": "deliver",
+        "ref": "kelp_bun",
+        "to": "marlo",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  },
+  "textFixes": {
+   "quests{pips_choice}.stages[0].text": "Talk to Keeper Netta at Netta's Dock"
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 6,
+   "seeds": [
+    9153,
+    24991
+   ],
+   "fixes": [
+    "clean: objects removed: pier_torch, signal_torch; 2 key gates no longer consume their key; gate on gullrock_isles -> the_grey_reach removed; rules removed: signal_tower_lit_rule",
+    "seed: another world seed (9153)",
+    "cut_story: story mission light_the_grey_reach cut; the chain goes around it",
+    "sure: the way from the_grey_reach to last_lighthouse is open (no items gate lighthouse_key); story mission pips_choice cut; the chain goes around it",
+    "sure: the way from the_grey_reach to last_lighthouse is open (no items gate lighthouse_key); story mission pips_choice cut; the chain goes around it; world seed 24991"
+   ],
+   "codes": [
+    "flag.never_set",
+    "flag.unused",
+    "rule.never_fires",
+    "world.count_short",
+    "world.check",
+    "playtest.open_mission_timeout",
+    "playtest.open_mission_stuck",
+    "dialogue.start_shadowed",
+    "item.key_unused"
+   ],
+   "runs": [
+    "first: 7s, playtests won/won/won/timeout/won/won/softlock/softlock, fail: world.count_short The torch pier_torch in driftwood_harbor needs 1 × beacon_oil; the built world places 0 and the spec gives 1 more in play, but none can be h | world.count_short The torch signal_torch in driftwood_harbor needs 1 × beacon_oil; the built world places 0 and the spec gives 1 more in play, but none can be | playtest.open_mission_timeout Mission \"Clear the Crab Nest\" (clear_the_crab_nest, story, seed 1234) was not finished within 240s of play; the bot was at Gullrock Isles (o",
+    "clean: 5.3s, playtests won/softlock/won/won/won/softlock/softlock, fail: playtest.open_mission_stuck Mission \"Pip's Plea\" (pips_choice, story, seed 1234) is stuck at Driftwood Harbor (open at x 21.5, y 48.5) on pips_choice (Pip's Plea): take | playtest.open_mission_stuck Mission \"Light the Grey Reach Torches\" (light_the_grey_reach, story, seed 1234) is stuck at The Grey Reach (open at x 100.2, y 48) on light_ | playtest.open_mission_stuck Mission \"Relight the Last Lamp\" (relight_the_last_lamp, finale, seed 1234) is stuck at Last Lighthouse (last_lighthouse at x 32.5, y 6.5) on",
+    "seed: 11.1s, playtests won/softlock/won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Pip's Plea\" (pips_choice, story, seed 9153) is stuck at Driftwood Harbor (open at x 170.5, y 50.5) on pips_choice (Pip's Plea): tak | playtest.open_mission_stuck Mission \"Light the Grey Reach Torches\" (light_the_grey_reach, story, seed 9153) is stuck at The Grey Reach (open at x 77, y 79.2) on light_t",
+    "cut_story: 6s, playtests won/softlock/won/won/won/won, fail: playtest.open_mission_stuck Mission \"Pip's Plea\" (pips_choice, story, seed 9153) is stuck at Driftwood Harbor (open at x 170.5, y 50.5) on pips_choice (Pip's Plea): tak",
+    "sure path: 1.9s, playtests won/won/won/timeout/won, fail: playtest.open_mission_timeout Mission \"Clear the Crab Nest\" (clear_the_crab_nest, story, seed 9153) was not finished within 240s of play; the bot was at Gullrock Isles (o",
+    "sure path: 1.8s, playtests won/won/won/won/timeout, fail: playtest.open_mission_timeout Mission \"Relight the Last Lamp\" (relight_the_last_lamp, finale, seed 24991) was not finished within 360s of play; the bot was at Reedwater S"
+   ],
+   "steps": [
+    "clean",
+    "seed",
+    "cut_story",
+    "sure",
+    "sure"
+   ],
+   "cut": [
+    "objects removed: pier_torch, signal_torch",
+    "2 key gates no longer consume their key",
+    "gate on gullrock_isles -> the_grey_reach removed",
+    "rules removed: signal_tower_lit_rule",
+    "story mission light_the_grey_reach cut; the chain goes around it",
+    "the way from the_grey_reach to last_lighthouse is open (no items gate lighthouse_key)",
+    "story mission pips_choice cut; the chain goes around it"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "unproven mission relight_the_last_lamp",
+   "playtest.open_mission_timeout quests[4].stages[0]: Mission \"Relight the Last Lamp\" (relight_the_last_lamp, finale, seed 24991) was not finished within 360s of play; the bot was at Reedwater Shallows (open at x 139.8, y 111.7), working on relight_the_last_lamp stage 1 (Reach the Lamp Room in the Last Lighthouse): guide: Reach the Lamp Room in the east of the Last Lighthouse. Its entrance is in the Grey Reach.: time cap of 360s reached; last route problem: guide: Reach the Lamp Room in the east of the Last Lighthouse.: no walkable path from 33.5,33.5 toward 62.5,19.5 in last_lighthouse; the target is in The Grey Reach; the way from Reedwater Shallows is blocked."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[5].stages[0].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Fogmaw in the Last Lighthouse and relight the Last Lamp.",
+     "firstStep": "Talk to Keeper Netta at Netta's Dock to start.",
+     "where": "Netta's Dock",
+     "confusing": "Keeper Netta's dialogue says to use the Pier Torch at Netta's Dock, while the map marker says Light the Pier Torch, and the Last Lamp and Sea Lantern are never explained relative to each other."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "seconds": 135.9,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 8881,
+   "tokensOut": 637,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 35.3,
+   "stop": "end_turn",
+   "tokensIn": 27639,
+   "tokensOut": 3651,
+   "cachedIn": 0,
+   "cacheWrite": 27227,
+   "images": 0,
+   "usd": 0.2108
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 29541,
+   "tokensOut": 538,
+   "cachedIn": 0,
+   "cacheWrite": 25745,
+   "images": 0,
+   "usd": 0.0773
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 27329,
+   "tokensOut": 527,
+   "cachedIn": 0,
+   "cacheWrite": 24430,
+   "images": 0,
+   "usd": 0.1443
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.7,
+   "stop": "end_turn",
+   "tokensIn": 12229,
+   "tokensOut": 778,
+   "cachedIn": 0,
+   "cacheWrite": 9504,
+   "images": 0,
+   "usd": 0.074
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.3,
+   "stop": "end_turn",
+   "tokensIn": 11820,
+   "tokensOut": 1178,
+   "cachedIn": 0,
+   "cacheWrite": 8390,
+   "images": 0,
+   "usd": 0.0396
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.5,
+   "stop": "end_turn",
+   "tokensIn": 30552,
+   "tokensOut": 1337,
+   "cachedIn": 0,
+   "cacheWrite": 26766,
+   "images": 0,
+   "usd": 0.0879
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 17444,
+   "tokensOut": 608,
+   "cachedIn": 0,
+   "cacheWrite": 12636,
+   "images": 0,
+   "usd": 0.0473
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 29914,
+   "tokensOut": 2135,
+   "cachedIn": 0,
+   "cacheWrite": 26091,
+   "images": 0,
+   "usd": 0.0942
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.5,
+   "stop": "end_turn",
+   "tokensIn": 29290,
+   "tokensOut": 1939,
+   "cachedIn": 0,
+   "cacheWrite": 25505,
+   "images": 0,
+   "usd": 0.0907
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.1,
+   "stop": "end_turn",
+   "tokensIn": 22615,
+   "tokensOut": 4583,
+   "cachedIn": 0,
+   "cacheWrite": 17799,
+   "images": 0,
+   "usd": 0.1
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 9894,
+   "tokensOut": 888,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 29404,
+   "tokensOut": 737,
+   "cachedIn": 0,
+   "cacheWrite": 22244,
+   "images": 0,
+   "usd": 0.0773
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.4,
+   "stop": "end_turn",
+   "tokensIn": 16959,
+   "tokensOut": 2503,
+   "cachedIn": 0,
+   "cacheWrite": 9235,
+   "images": 0,
+   "usd": 0.0032
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.4,
+   "stop": "end_turn",
+   "tokensIn": 20598,
+   "tokensOut": 1739,
+   "cachedIn": 0,
+   "cacheWrite": 12735,
+   "images": 0,
+   "usd": 0.065
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.1,
+   "stop": "end_turn",
+   "tokensIn": 913,
+   "tokensOut": 162,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.1,
+   "stop": "end_turn",
+   "tokensIn": 9605,
+   "tokensOut": 51,
+   "cachedIn": 7955,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0046
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 26791,
+   "tokensOut": 1275,
+   "cachedIn": 0,
+   "cacheWrite": 18855,
+   "images": 0,
+   "usd": 0.0758
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 36647,
+   "tokensOut": 4190,
+   "cachedIn": 9448,
+   "cacheWrite": 9235,
+   "usd": 0.0052,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 67197,
+   "tokensOut": 4956,
+   "cachedIn": 0,
+   "cacheWrite": 61161,
+   "usd": 0.4291,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 257574,
+   "tokensOut": 16120,
+   "cachedIn": 7955,
+   "cacheWrite": 196766,
+   "usd": 0.7597,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (missions not finished by the playtest: relight_the_last_lamp; playtest.open_mission_timeout)"
+ ],
+ "usd": 1.1938,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3958,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3958,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 39266,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 39267,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 44591,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 69148,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 69148,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 69149,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 83640,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 83640,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 85980,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 88425,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 100179,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 109820,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 115091,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 126200,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 132184,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  },
+  {
+   "t": 134055,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  }
+ ]
+}

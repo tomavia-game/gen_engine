@@ -1,0 +1,3754 @@
+{
+ "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:30:09.396Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fragile paper bird must leap through a burning library, racing the fire with tight, unforgiving jumps.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the burning library feel?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Urgent and fiery",
+      "hint": "Rising flames, pounding music and a race against the fire."
+     },
+     {
+      "id": "mysterious",
+      "label": "Smoky and mysterious",
+      "hint": "Slow-drifting smoke and hidden corners to explore."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet, bittersweet escape with a hopeful ending."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "progression",
+    "text": "How should the paper bird grow stronger as it flies?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New flight moves",
+      "hint": "Find feathers or gusts that unlock new jumps and glides."
+     },
+     {
+      "id": "collection",
+      "label": "Collect hidden pages",
+      "hint": "Hidden pages open the way forward through the library."
+     },
+     {
+      "id": "story",
+      "label": "Help the books",
+      "hint": "Helping trapped books and choices shape the route out."
+     }
+    ],
+    "default": "abilities"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "light"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 8879,
+   "tokensOut": 613,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "precision_platformer",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "precision_platformer",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "tough"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Kindling Wings",
+  "view": "side",
+  "regions": 5,
+  "enemies": 4,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 7,
+  "rules": 5,
+  "checklist": "7/8"
+ },
+ "timings": {
+  "brief": 30.2,
+  "brief_extras": 19,
+  "skeleton_fighters": 19,
+  "encounters": 19,
+  "skeleton_people": 19,
+  "skeleton_regions": 19,
+  "skeleton_logic": 19,
+  "skeleton": 19,
+  "asset_match": 2.6,
+  "tables": 4.4,
+  "rules": 4.4,
+  "narrative": 6.5,
+  "comprehension": 2,
+  "verify_static": 0.1,
+  "repair_skeleton": 16.2,
+  "verify_full": 31.7
+ },
+ "pipelineSeconds": 107.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 9,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857
+   ],
+   "fixes": [
+    "static: weapon none: melee_swing",
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "seed+2: world seed 9153 -> 24991",
+    "simplify:rain_gutter: region rain_gutter: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+3: world seed 24991 -> 48748",
+    "bosses:the_blaze: boss the_blaze: toughness 2, attacks one tier softer, 2 phases",
+    "trim: side quests cut: collect_ink_drops; 1 optional beats cut",
+    "open: 3 gates opened"
+   ],
+   "codes": [
+    "boss.too_tough",
+    "checklist.fail",
+    "inject.boss_phase",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.region_hard",
+    "playtest.unreachable"
+   ],
+   "runs": [
+    "first: 3.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region ink_stacks at x 153.8, y 23.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Take the  | inject.quest_stage From the situation where it begins, stage 3 of escape_the_library (\"Take the Updraft Quill at Quill Perch\") did not complete: time; the play",
+    "seed+1+counts: 4.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region rain_gutter at x 81.6, y 20.0 the bot cannot reach the next goal of \"escape_the_library stage 5: Reach the",
+    "seed+2: 3.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region rain_gutter at x 108.7, y 28.0 the bot cannot reach the next goal of \"escape_the_library stage 5: Reach t",
+    "simplify:rain_gutter: 3s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region rain_gutter at x 108.7, y 28.0 the bot cannot reach the next goal of \"escape_the_library stage 5: Reach t",
+    "seed+3: 3.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region rain_gutter at x 100.6, y 15.0 the bot cannot reach the next goal of \"escape_the_library stage 5: Reach t | inject.boss_phase Started at phase 1, the fight with the_blaze was not won within 120s (time; boss at 58% health, phase 1) even with the player invulnerable.",
+    "bosses:the_blaze: 3.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region rain_gutter at x 100.6, y 15.0 the bot cannot reach the next goal of \"escape_the_library stage 5: Reach t",
+    "trim: 2.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region rain_gutter at x 100.6, y 15.0 the bot cannot reach the next goal of \"escape_the_library stage 5: Reach t",
+    "trim, seed 135857: 2.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region burning_atrium at x 4.5, y 130.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Take | inject.quest_stage From the situation where it begins, stage 3 of escape_the_library (\"Take the Updraft Quill at Quill Perch\") did not complete: cannot reach b",
+    "open: 6.2s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open"
+   ],
+   "cut": [
+    "side quests cut: collect_ink_drops",
+    "1 optional beats cut",
+    "3 gates opened"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "item.unobtainable items[3]",
+   "item.key_unused items[4]",
+   "checklist.fail brief.checklist[0]",
+   "playtest.region_hard regions[2]",
+   "playtest.region_hard regions[3]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": false,
+    "note": "0 none weapon the player can uses (need 1)"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_has_ability_glide",
+    "pass": true,
+    "note": "glide is available"
+   },
+   {
+    "id": "c_uses_layout_side_vertical",
+    "pass": true,
+    "note": "1 side_vertical region (need 1)"
+   },
+   {
+    "id": "c_manual_4",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "c_boss_min_phases_the_blaze",
+    "pass": true,
+    "note": "2 phases (need 2)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "7/7 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: collect_ink_drops; 1 optional beats cut; 3 gates opened",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Blaze in the Bell Tower, then reach the Open Skylight in the Bell Tower.",
+     "firstStep": "Start in Reading Room and talk to Pell at Pell's Desk.",
+     "where": "Reading Room",
+     "confusing": "The quest log lists step 2 (find the Swift Feather in the Ink Stacks) before the screens say how to get there from Pell's Desk, and it is unclear whether the Swift Feather is required to defeat The Blaze or only to double jump."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3514,
+  "tokensIn": 209280,
+  "tokensOut": 14030,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (9 full runs, seeds 9153/24991/48748/135857, ladder trim > open)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Kindling Wings",
+   "tagline": "Fly a fragile paper bird up through a burning library to the open Bell Tower.",
+   "synopsis": "You are Folio, a paper bird torn from a book, and the Reading Room is on fire. Dash, wall jump and glide up through the Ink Stacks, the Burning Atrium and the Rain Gutter. Use heat vents to launch higher, then outfly The Blaze and escape through the Open Skylight.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Urgent and fiery, with a fragile, hopeful edge.",
+   "minutes": 12,
+   "difficulty": "tough"
+  },
+  "brief": {
+   "loop": "Dash, wall jump and glide through short fiery rooms, die in one touch, retry instantly, and feel each checkpoint as relief.",
+   "fantasy": "You are a tiny paper bird, outflying a fire that wants to turn you to ash.",
+   "twist": "The fire you flee also lifts you: hot air from flame jets launches your paper body upward.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "Folio starts with wall jump and dash, with no attack.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "The Swift Feather grants double jump in the Ink Stacks.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_glide",
+     "text": "The Updraft Quill grants glide in the Burning Atrium.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "The Burning Atrium is a vertical climb up a fiery shaft.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "id": "c_manual_4",
+     "text": "Heat vents beside flame jets launch Folio upward between bursts.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_blaze",
+     "text": "The Blaze has two phases dodged by movement alone in the Bell Tower.",
+     "check": "boss_min_phases",
+     "ref": "the_blaze",
+     "n": 2
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Five hidden Ink Drops reward a shorter dash cooldown.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "tense",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Folio",
+   "look": {
+    "tags": "small origami bird, cream paper, faint ink lines on wings, singed red-orange wing tips",
+    "asset": "chr_owl_scholar"
+   },
+   "hp": 1,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump",
+    "dash"
+   ],
+   "primary": "none",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "none",
+    "name": "None",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "no weapon, empty hands",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "ember_moth",
+    "name": "Ember Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "glowing orange moth, dusty wings, ember-bright body, small silhouette",
+     "asset": "enm_ember_bat"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 3,
+    "aggression": 2,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "lamp_turret",
+    "name": "Lamp Turret",
+    "archetype": "turret",
+    "look": {
+     "tags": "cracked brass oil lamp, glass chimney, flickering orange flame, bolted to a shelf",
+     "asset": "enm_cinder_turret"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "spark_swarm",
+    "name": "Spark Swarm",
+    "archetype": "swarm",
+    "look": {
+     "tags": "cloud of tiny yellow-white sparks, glowing specks, trailing smoke",
+     "asset": "enm_frost_wisp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "gutter_drip",
+    "name": "Gutter Drip",
+    "archetype": "lobber",
+    "look": {
+     "tags": "clogged rusty drain pipe, black tar blobs, dripping rainwater, grey tin",
+     "asset": "enm_cloud_puff"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_blaze",
+    "name": "The Blaze",
+    "title": "Heart of the Burning Library",
+    "look": {
+     "tags": "towering living flame, orange and white core, red embers, glowing eyes, burning book pages",
+     "scale": 2,
+     "asset": "bos_m_hollow_king"
+    },
+    "toughness": 2,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch the floor glow. Flame spikes pop up soon after, so jump or dash away. Then I charge!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 2,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "My fire beam sweeps across the room. Jump over it or glide above it. Slip through the gap in my wall!"
+     }
+    ],
+    "intro": "I am the Blaze, heart of the burning library. Fire erupts from the floor, so keep moving and jump the spikes!",
+    "defeat": "The Blaze fades to embers. The Open Skylight is clear. Fly out, Folio!",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "pell",
+    "name": "Pell",
+    "role": "mentor",
+    "look": {
+     "tags": "fat cream bookworm, round spectacles, tiny ink-stained scarf, soot-smudged skin, sits on a desk",
+     "asset": "npc_scholar"
+    },
+    "bible": {
+     "personality": "Kind, slow and brave in a quiet way. He cannot fly, so he cheers you on and hides his fear.",
+     "voice": "Short, warm sentences. Calls the player 'little Folio'. Ends tips with a gentle push like 'Go on.'",
+     "wants": "To see Folio reach the Bell Tower skylight and live. He wants someone from his library to get out."
+    },
+    "dialogue": "pell_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": "pells_desk"
+   },
+   {
+    "id": "gilda",
+    "name": "Gilda",
+    "role": "guide",
+    "look": {
+     "tags": "brass weathervane rooster, green-tarnished metal, spinning arrow tail, rain-beaded, perched on a spire",
+     "asset": "chr_m_captain"
+    },
+    "bible": {
+     "personality": "Blunt and watchful. She has seen the Blaze from above and does not sugarcoat it.",
+     "voice": "Clipped and direct, like a lookout calling orders. Calls the player 'paper wing'.",
+     "wants": "To see the Blaze stopped before it burns the Bell Tower. She wants Folio to be ready."
+    },
+    "dialogue": "gilda_talk",
+    "shop": [],
+    "region": "rain_gutter",
+    "at": "gildas_spire"
+   }
+  ],
+  "items": [
+   {
+    "id": "swift_feather",
+    "name": "Swift Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "long white feather, glowing pale blue edge, ink swirl on the quill",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Grants double jump. Use it in the Ink Stacks to reach high shelves. Found in the Feather Alcove.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "updraft_quill",
+    "name": "Updraft Quill",
+    "kind": "ability",
+    "look": {
+     "tags": "golden quill pen, curled orange vane, faint rising heat shimmer",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "Grants glide. Hold jump in the air to glide across the Rain Gutter gaps. Found on the Quill Perch.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "ink_drop",
+    "name": "Ink Drop",
+    "kind": "collectible",
+    "look": {
+     "tags": "small glossy black teardrop of ink, white shine highlight",
+     "asset": "itm_bug_jar"
+    },
+    "desc": "Collectible hidden in secret spots. Find all 5 for a shorter dash cooldown.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "wind_ribbon",
+    "name": "Wind Ribbon",
+    "kind": "upgrade",
+    "look": {
+     "tags": "thin cream ribbon, curling in the air, red stitched edge",
+     "asset": "itm_ancient_rune"
+    },
+    "desc": "Upgrade that shortens your dash cooldown. You get it after finding all 5 Ink Drops.",
+    "ref": "wind_ribbon_up",
+    "n": 0
+   },
+   {
+    "id": "tower_key",
+    "name": "Tower Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy bronze key, bell-shaped bow, green patina, small paper tag",
+     "asset": "itm_flame_key"
+    },
+    "desc": "Opens the Bell Tower door. Find it on the Tower Key Ledge in Rain Gutter.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "wind_ribbon_up",
+    "name": "Wind Ribbon",
+    "desc": "Your dash is ready sooner after each use.",
+    "stat": "dash_cooldown",
+    "amount": 20,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "reading_room_sign",
+    "type": "sign",
+    "name": "Pell's Sign",
+    "look": {
+     "tags": "scorched wooden sign on a post, cream paper note pinned, black ink arrow",
+     "asset": "obj_sign_wood"
+    },
+    "region": "reading_room",
+    "at": "pells_desk",
+    "item": "",
+    "flag": "",
+    "text": "Climb up to the Bell Tower skylight. Use wall jump and dash to cross the burning desks.",
+    "hidden": false
+   },
+   {
+    "id": "reading_room_checkpoint",
+    "type": "checkpoint",
+    "name": "Fireplace Checkpoint",
+    "look": {
+     "tags": "small brass lantern on a stone ledge, steady gold flame, soot marks",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "reading_room",
+    "at": "smoking_fireplace",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shelf_checkpoint",
+    "type": "checkpoint",
+    "name": "Shelf Checkpoint",
+    "look": {
+     "tags": "brass lantern hanging from a charred bookshelf, gold glow, ink stains",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "ink_stacks",
+    "at": "collapsing_shelf_bridge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "feather_chest",
+    "type": "chest",
+    "name": "Feather Chest",
+    "look": {
+     "tags": "small wooden book-shaped chest, brass clasp, glowing blue feather inside",
+     "asset": "obj_chest_wood"
+    },
+    "region": "ink_stacks",
+    "at": "feather_alcove",
+    "item": "swift_feather",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "atrium_vent",
+    "type": "bounce_pad",
+    "name": "Heat Vent",
+    "look": {
+     "tags": "orange iron floor grate, rising shimmering hot air, glowing red slats",
+     "asset": "obj_bounce_pad_crypt"
+    },
+    "region": "burning_atrium",
+    "at": "heat_vent_column",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "atrium_flame_jet",
+    "type": "flame_jet",
+    "name": "Atrium Flame Jet",
+    "look": {
+     "tags": "black iron nozzle in a wall, bursts of orange and yellow flame",
+     "asset": "obj_flame_jet_crypt"
+    },
+    "region": "burning_atrium",
+    "at": "heat_vent_column",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "quill_pickup",
+    "type": "pickup",
+    "name": "Updraft Quill",
+    "look": {
+     "tags": "long white quill feather, pale gold tip, soft glow, floating",
+     "asset": "obj_pickup_crypt"
+    },
+    "region": "burning_atrium",
+    "at": "quill_perch",
+    "item": "updraft_quill",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gutter_sign",
+    "type": "sign",
+    "name": "Gilda's Sign",
+    "look": {
+     "tags": "brass weathervane arrow on a rain-wet pole, green patina",
+     "asset": "obj_sign_tech"
+    },
+    "region": "rain_gutter",
+    "at": "gildas_spire",
+    "item": "",
+    "flag": "",
+    "text": "Find the Tower Key on the Tower Key Ledge. The Bell Tower door needs it.",
+    "hidden": false
+   },
+   {
+    "id": "tower_key_pickup",
+    "type": "pickup",
+    "name": "Tower Key",
+    "look": {
+     "tags": "heavy bronze key with bell-shaped handle, dripping rain",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "rain_gutter",
+    "at": "tower_key_ledge",
+    "item": "tower_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bell_tower_door",
+    "type": "door",
+    "name": "Bell Tower Door",
+    "look": {
+     "tags": "tall oak double door with iron bands, bell carving, bronze keyhole",
+     "asset": "obj_door_tech"
+    },
+    "region": "rain_gutter",
+    "at": "tower_key_ledge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "skylight_portal",
+    "type": "portal",
+    "name": "Open Skylight",
+    "look": {
+     "tags": "round glass skylight thrown open, pale blue dawn light, floating paper ash",
+     "asset": "obj_portal_wood"
+    },
+    "region": "bell_tower",
+    "at": "open_skylight",
+    "gate": {
+     "kind": "boss",
+     "ref": "the_blaze",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "bell_tower",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "reading_room",
+    "name": "Reading Room",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pell"
+     },
+     {
+      "beat": "teach",
+      "ref": "wall_jump"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "ink_drop"
+     },
+     {
+      "beat": "landmark",
+      "ref": "smoking_fireplace"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ink_drop"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ember_moth",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pells_desk",
+      "name": "Pell's Desk",
+      "tags": "scorched wooden desk, stacked singed books, small candle stub, green bookworm nook"
+     },
+     {
+      "id": "smoking_fireplace",
+      "name": "Smoking Fireplace",
+      "tags": "large brick fireplace, black smoke pouring out, glowing orange embers, scorched mantel"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ink_stacks"
+     }
+    ],
+    "intro": "Reading Room: Pell the bookworm waits at his desk. Ember Moths drift over gaps."
+   },
+   {
+    "id": "ink_stacks",
+    "name": "Ink Stacks",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "ember_dusk",
+    "lighting": "interior",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "collapsing_shelf_bridge"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "swift_feather"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "secret",
+      "ref": "ink_drop"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "lamp_turret",
+      "weight": 3
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "collapsing_shelf_bridge",
+      "name": "Collapsing Shelf Bridge",
+      "tags": "long burning bookshelf toppled across a gap, charred wood, flames licking planks"
+     },
+     {
+      "id": "feather_alcove",
+      "name": "Feather Alcove",
+      "tags": "small stone niche between shelves, glowing white feather, warm candlelight"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reading_room"
+     },
+     {
+      "to": "burning_atrium"
+     }
+    ],
+    "intro": "Ink Stacks: Lamp Turrets fire fireballs. Find the Swift Feather."
+   },
+   {
+    "id": "burning_atrium",
+    "name": "Burning Atrium",
+    "biome": "volcano",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "lava_core",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "heat_vent_column"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "ink_drop"
+     },
+     {
+      "beat": "treasure",
+      "ref": "updraft_quill"
+     },
+     {
+      "beat": "teach",
+      "ref": "glide"
+     },
+     {
+      "beat": "landmark",
+      "ref": "quill_perch"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "spark_swarm",
+      "weight": 3
+     },
+     {
+      "enemy": "lamp_turret",
+      "weight": 1.5
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "heat_vent_column",
+      "name": "Heat Vent Column",
+      "tags": "tall stone shaft, glowing orange floor vents, rising heat shimmer, flame jets beside"
+     },
+     {
+      "id": "quill_perch",
+      "name": "Quill Perch",
+      "tags": "high iron ledge, large glowing blue-white quill standing upright, soot-black walls"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ink_stacks"
+     },
+     {
+      "to": "rain_gutter"
+     }
+    ],
+    "intro": "Burning Atrium: Heat vents lift you. Spark Swarms chase from below."
+   },
+   {
+    "id": "rain_gutter",
+    "name": "Rain Gutter",
+    "biome": "city",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "gilda"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "ink_drop"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "tower_key"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "gutter_drip",
+      "weight": 3
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1.5
+     },
+     {
+      "enemy": "lamp_turret",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "gildas_spire",
+      "name": "Gilda's Spire",
+      "tags": "slim rooftop spire, brass weathervane arrow, green patina, wet slate tiles"
+     },
+     {
+      "id": "tower_key_ledge",
+      "name": "Tower Key Ledge",
+      "tags": "narrow stone ledge over a drop, rusty iron key glinting, rain streaks"
+     }
+    ],
+    "connections": [
+     {
+      "to": "burning_atrium"
+     },
+     {
+      "to": "bell_tower"
+     }
+    ],
+    "intro": "Rain Gutter: Gilda the weathervane is here. Gutter Drips lob hot tar."
+   },
+   {
+    "id": "bell_tower",
+    "name": "Bell Tower",
+    "biome": "castle",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "haunted_violet",
+    "lighting": "eerie",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_bell"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_blaze"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "spark_swarm",
+      "weight": 2
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1
+     }
+    ],
+    "boss": "the_blaze",
+    "landmarks": [
+     {
+      "id": "great_bell",
+      "name": "Great Bell",
+      "tags": "huge bronze bell hanging from beams, soot stains, orange firelight glow"
+     },
+     {
+      "id": "open_skylight",
+      "name": "Open Skylight",
+      "tags": "round open window in the roof, cool blue sky, drifting ash"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rain_gutter"
+     }
+    ],
+    "intro": "Bell Tower: The Blaze guards the Open Skylight. Dodge it to escape."
+   }
+  ],
+  "start": "reading_room",
+  "quests": [
+   {
+    "id": "escape_the_library",
+    "title": "Escape to the Bell Tower",
+    "desc": "The library is burning and the Open Skylight is your only way out.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Pell at Pell's Desk",
+      "objective": {
+       "type": "talk",
+       "ref": "pell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Swift Feather in the Ink Stacks",
+      "objective": {
+       "type": "collect",
+       "ref": "swift_feather",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Double Jump. The Burning Atrium is open."
+       }
+      ]
+     },
+     {
+      "text": "Take the Updraft Quill at Quill Perch",
+      "objective": {
+       "type": "collect",
+       "ref": "updraft_quill",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Glide. Hold jump while falling."
+       }
+      ]
+     },
+     {
+      "text": "Find the Tower Key in the Rain Gutter",
+      "objective": {
+       "type": "collect",
+       "ref": "tower_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Great Bell in the Bell Tower",
+      "objective": {
+       "type": "reach",
+       "ref": "great_bell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat The Blaze in the Bell Tower",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_blaze",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Open Skylight",
+      "objective": {
+       "type": "reach",
+       "ref": "open_skylight",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "pell_talk",
+    "starts": [
+     {
+      "node": "pell_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escape_the_library",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pell_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pell_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pell_first",
+      "who": "pell",
+      "text": "Little Folio, find the Swift Feather in the Ink Stacks. It lets you double jump. The fire is spreading, so go on.",
+      "emote": "worried",
+      "next": "pell_tip",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "escape_the_library",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pell_tip",
+      "who": "pell",
+      "text": "Then climb to the Bell Tower skylight. I cannot fly, but you can. Go on.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_repeat",
+      "who": "pell",
+      "text": "Find the Swift Feather in the Ink Stacks, little Folio. Use wall jump and dash to cross the burning desks. Go on.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_after",
+      "who": "pell",
+      "text": "You made it out, little Folio. I knew you could. Thank you for carrying our library with you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "gilda_talk",
+    "starts": [
+     {
+      "node": "gilda_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_gilda",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "gilda_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "gilda_first",
+      "who": "gilda",
+      "text": "Paper wing, head on to the Bell Tower next. You need the Tower Key to get through. Grab it from the Tower Key Ledge.",
+      "emote": "neutral",
+      "next": "gilda_warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_gilda",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "gilda_warn",
+      "who": "gilda",
+      "text": "The Blaze charges across the Bell Tower roof. Jump the floor flames, then dash through the charge. Be ready.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gilda_repeat",
+      "who": "gilda",
+      "text": "Paper wing, get the Tower Key from the Tower Key Ledge, then enter the Bell Tower. Jump the flames and dash the charge.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "timer_spark_swarm",
+    "on": "timer",
+    "ref": "",
+    "n": 25,
+    "if": [
+     {
+      "test": "in_region",
+      "ref": "burning_atrium",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "spawn_enemy",
+      "ref": "spark_swarm",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A Spark Swarm rushes up from below. Keep climbing."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "atrium_music",
+    "on": "enter_region",
+    "ref": "burning_atrium",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Jump on the heat vents between flame bursts. Hold jump to glide higher."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "quill_learned",
+    "on": "item_collected",
+    "ref": "updraft_quill",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Glide. Hold jump while falling. Go to the Rain Gutter."
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "blaze_phase_two",
+    "on": "boss_phase",
+    "ref": "the_blaze",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Blaze rises. Dodge its fire beams and walls."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "blaze_defeated_exit",
+    "on": "boss_defeated",
+    "ref": "the_blaze",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Blaze is out. Fly to the Open Skylight."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "escape_the_library",
+   "n": 0,
+   "text": "You defeated The Blaze and reached the Open Skylight. Folio flies free over the Bell Tower."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Blaze caught you in the Bell Tower. Stay on the move, jump its flame spikes, and dash past its charges."
+  },
+  "text": {
+   "goal": "Defeat The Blaze in the Bell Tower, then reach the Open Skylight in the Bell Tower.",
+   "intro": [
+    "The library is on fire. Defeat The Blaze in the Bell Tower, then reach the Open Skylight.",
+    "Start in Reading Room. Talk to Pell at Pell's Desk.",
+    "Without you, Pell is stuck below the flames."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Kindling Wings",
+   "tagline": "Fly a fragile paper bird up through a burning library to the open Bell Tower.",
+   "tone": "Urgent and fiery, with a fragile, hopeful edge.",
+   "minutes": 12,
+   "difficulty": "tough",
+   "fantasy": "You are a tiny paper bird, outflying a fire that wants to turn you to ash.",
+   "loop": "Dash, wall jump and glide through short fiery rooms, die in one touch, retry instantly, and feel each checkpoint as relief.",
+   "twist": "The fire you flee also lifts you: hot air from flame jets launches your paper body upward.",
+   "twistMechanics": "Bounce_pad heat vents sit beside flame_jet hazards, so you must time launches between bursts; glide lets you ride them farther; timer rules spawn Spark Swarms behind you.",
+   "player": {
+    "name": "Folio",
+    "concept": "A folded paper bird torn from a book, now alive and racing the flames.",
+    "lookTags": "small origami bird, cream paper, faint ink lines on wings, singed red-orange wing tips",
+    "startAbilities": [
+     "wall_jump",
+     "dash"
+    ],
+    "laterAbilities": [
+     "double_jump",
+     "glide"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "None",
+     "kind": "none",
+     "role": "primary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Swift Feather",
+     "kind": "ability",
+     "purpose": "Grants double jump in the Ink Stacks."
+    },
+    {
+     "name": "Updraft Quill",
+     "kind": "ability",
+     "purpose": "Grants glide in the Burning Atrium."
+    },
+    {
+     "name": "Ink Drop",
+     "kind": "collectible",
+     "purpose": "Hidden in secrets; find all 5 for a bonus ending line."
+    },
+    {
+     "name": "Wind Ribbon",
+     "kind": "upgrade",
+     "purpose": "Shorter dash cooldown, given for all 5 Ink Drops."
+    },
+    {
+     "name": "Tower Key",
+     "kind": "key",
+     "purpose": "Opens the Bell Tower door from the Rain Gutter."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Pell",
+     "role": "mentor",
+     "concept": "An old bookworm who cannot fly; he tells you to climb to the Bell Tower skylight.",
+     "region": "Reading Room"
+    },
+    {
+     "name": "Gilda",
+     "role": "guide",
+     "concept": "A brass weathervane who warns you the Blaze charges across the Bell Tower roof.",
+     "region": "Rain Gutter"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Reading Room",
+     "biome": "library",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Teaches wall jump and dash over burning desks; smoke spreads behind you.",
+     "gateIn": "",
+     "landmarks": [
+      "Pell's Desk",
+      "Smoking Fireplace"
+     ]
+    },
+    {
+     "name": "Ink Stacks",
+     "biome": "library",
+     "layout": "side_linear",
+     "difficulty": 4,
+     "purpose": "Falling burning shelves and moving ladders; earn the Swift Feather for double jump.",
+     "gateIn": "",
+     "landmarks": [
+      "Collapsing Shelf Bridge",
+      "Feather Alcove"
+     ]
+    },
+    {
+     "name": "Burning Atrium",
+     "biome": "volcano",
+     "layout": "side_vertical",
+     "difficulty": 6,
+     "purpose": "Climb a fiery shaft riding heat vents; earn the Updraft Quill and glide.",
+     "gateIn": "double_jump",
+     "landmarks": [
+      "Heat Vent Column",
+      "Quill Perch"
+     ]
+    },
+    {
+     "name": "Rain Gutter",
+     "biome": "city",
+     "layout": "side_linear",
+     "difficulty": 5,
+     "purpose": "A rainy rooftop breather with gentle gliding gaps before the finale.",
+     "gateIn": "glide",
+     "landmarks": [
+      "Gilda's Spire",
+      "Tower Key Ledge"
+     ]
+    },
+    {
+     "name": "Bell Tower",
+     "biome": "castle",
+     "layout": "side_arena",
+     "difficulty": 8,
+     "purpose": "Outlast the Blaze using every move, then fly out the open skylight.",
+     "gateIn": "Tower Key",
+     "landmarks": [
+      "Great Bell",
+      "Open Skylight"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Ember Moth",
+     "archetype": "flyer",
+     "concept": "A glowing moth drifting in waves over gaps; one touch burns you.",
+     "region": "Reading Room"
+    },
+    {
+     "name": "Lamp Turret",
+     "archetype": "turret",
+     "concept": "A cracked oil lamp spitting fireballs on a steady rhythm across jumps.",
+     "region": "Ink Stacks"
+    },
+    {
+     "name": "Spark Swarm",
+     "archetype": "swarm",
+     "concept": "A flock of sparks that rushes up from below and punishes waiting.",
+     "region": "Burning Atrium"
+    },
+    {
+     "name": "Gutter Drip",
+     "archetype": "lobber",
+     "concept": "A clogged drain lobbing hot tar onto marked landing spots.",
+     "region": "Rain Gutter"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Blaze",
+     "title": "Heart of the Burning Library",
+     "concept": "The living fire itself chases you round the bell; dodge by jump, dash and glide alone.",
+     "phases": [
+      "Patrol: spikes of flame from the floor, then a charge across the roof.",
+      "Hover: laser_sweep of fire, a wall with a gap, then spikes again."
+     ],
+     "region": "Bell Tower"
+    }
+   ],
+   "progression": "Wall jump and dash first; the Swift Feather's double jump opens the Atrium; the Updraft Quill's glide crosses the Rain Gutter.",
+   "beats": [
+    "The library catches fire and you, a paper bird, wake up.",
+    "Pell tells you to fly up to the Bell Tower skylight.",
+    "You find the Swift Feather as the Ink Stacks collapse.",
+    "Heat vents lift you up the Burning Atrium to the Updraft Quill.",
+    "Rain cools the roof; Gilda warns you about the Blaze.",
+    "You outfly the Blaze and escape through the Open Skylight."
+   ],
+   "choice": "",
+   "checklist": [
+    {
+     "text": "Folio starts with wall jump and dash, with no attack.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "text": "The Swift Feather grants double jump in the Ink Stacks.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "text": "The Updraft Quill grants glide in the Burning Atrium.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "text": "The Burning Atrium is a vertical climb up a fiery shaft.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "text": "Heat vents beside flame jets launch Folio upward between bursts.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The Blaze has two phases dodged by movement alone in the Bell Tower.",
+     "check": "boss_min_phases",
+     "ref": "The Blaze",
+     "n": 2
+    },
+    {
+     "text": "Five hidden Ink Drops reward a shorter dash cooldown.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "The fire that chases you also lifts you on its heat",
+    "One touch of flame and you burn; checkpoints are your relief",
+    "Find all 5 Ink Drops for a faster dash"
+   ],
+   "titleCard": "A tiny cream paper bird with singed orange wingtips soars up a vast burning library shaft, shelves aflame below, moonlit skylight glowing above."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Folio",
+    "lookTags": "small origami bird, cream paper, faint ink lines on wings, singed red-orange wing tips",
+    "hp": 1,
+    "speed": 4,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "wall_jump",
+     "dash"
+    ],
+    "primary": "none",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "none",
+     "name": "None",
+     "kind": "none",
+     "lookTags": "no weapon, empty hands",
+     "damage": 1,
+     "speed": 3,
+     "range": 1,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false
+    }
+   ],
+   "enemies": [
+    {
+     "id": "ember_moth",
+     "name": "Ember Moth",
+     "archetype": "flyer",
+     "lookTags": "glowing orange moth, dusty wings, ember-bright body, small silhouette",
+     "toughness": 1,
+     "speed": 2,
+     "power": 3,
+     "aggression": 2,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "lamp_turret",
+     "name": "Lamp Turret",
+     "archetype": "turret",
+     "lookTags": "cracked brass oil lamp, glass chimney, flickering orange flame, bolted to a shelf",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "spark_swarm",
+     "name": "Spark Swarm",
+     "archetype": "swarm",
+     "lookTags": "cloud of tiny yellow-white sparks, glowing specks, trailing smoke",
+     "toughness": 1,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "gutter_drip",
+     "name": "Gutter Drip",
+     "archetype": "lobber",
+     "lookTags": "clogged rusty drain pipe, black tar blobs, dripping rainwater, grey tin",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_blaze",
+     "name": "The Blaze",
+     "title": "Heart of the Burning Library",
+     "lookTags": "towering living flame, orange and white core, red embers, glowing eyes, burning book pages",
+     "toughness": 3,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "pell",
+     "name": "Pell",
+     "role": "mentor",
+     "lookTags": "fat cream bookworm, round spectacles, tiny ink-stained scarf, soot-smudged skin, sits on a desk",
+     "personality": "Kind, slow and brave in a quiet way. He cannot fly, so he cheers you on and hides his fear.",
+     "voice": "Short, warm sentences. Calls the player 'little Folio'. Ends tips with a gentle push like 'Go on.'",
+     "wants": "To see Folio reach the Bell Tower skylight and live. He wants someone from his library to get out.",
+     "region": "reading_room",
+     "at": "pells_desk",
+     "shop": []
+    },
+    {
+     "id": "gilda",
+     "name": "Gilda",
+     "role": "guide",
+     "lookTags": "brass weathervane rooster, green-tarnished metal, spinning arrow tail, rain-beaded, perched on a spire",
+     "personality": "Blunt and watchful. She has seen the Blaze from above and does not sugarcoat it.",
+     "voice": "Clipped and direct, like a lookout calling orders. Calls the player 'paper wing'.",
+     "wants": "To see the Blaze stopped before it burns the Bell Tower. She wants Folio to be ready.",
+     "region": "rain_gutter",
+     "at": "gildas_spire",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "swift_feather",
+     "name": "Swift Feather",
+     "kind": "ability",
+     "lookTags": "long white feather, glowing pale blue edge, ink swirl on the quill",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "updraft_quill",
+     "name": "Updraft Quill",
+     "kind": "ability",
+     "lookTags": "golden quill pen, curled orange vane, faint rising heat shimmer",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "ink_drop",
+     "name": "Ink Drop",
+     "kind": "collectible",
+     "lookTags": "small glossy black teardrop of ink, white shine highlight",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "wind_ribbon",
+     "name": "Wind Ribbon",
+     "kind": "upgrade",
+     "lookTags": "thin cream ribbon, curling in the air, red stitched edge",
+     "ref": "wind_ribbon_up",
+     "n": 0
+    },
+    {
+     "id": "tower_key",
+     "name": "Tower Key",
+     "kind": "key",
+     "lookTags": "heavy bronze key, bell-shaped bow, green patina, small paper tag",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "wind_ribbon_up",
+     "name": "Wind Ribbon",
+     "desc": "Your dash is ready sooner after each use.",
+     "stat": "dash_cooldown",
+     "amount": 20,
+     "maxStacks": 1
+    }
+   ],
+   "objects": [
+    {
+     "id": "reading_room_sign",
+     "type": "sign",
+     "name": "Pell's Sign",
+     "lookTags": "scorched wooden sign on a post, cream paper note pinned, black ink arrow",
+     "region": "reading_room",
+     "at": "pells_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Climb up to the Bell Tower skylight. Use wall jump and dash to cross the burning desks.",
+     "hidden": false
+    },
+    {
+     "id": "reading_room_checkpoint",
+     "type": "checkpoint",
+     "name": "Fireplace Checkpoint",
+     "lookTags": "small brass lantern on a stone ledge, steady gold flame, soot marks",
+     "region": "reading_room",
+     "at": "smoking_fireplace",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "shelf_checkpoint",
+     "type": "checkpoint",
+     "name": "Shelf Checkpoint",
+     "lookTags": "brass lantern hanging from a charred bookshelf, gold glow, ink stains",
+     "region": "ink_stacks",
+     "at": "collapsing_shelf_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "feather_chest",
+     "type": "chest",
+     "name": "Feather Chest",
+     "lookTags": "small wooden book-shaped chest, brass clasp, glowing blue feather inside",
+     "region": "ink_stacks",
+     "at": "feather_alcove",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "swift_feather",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "atrium_vent",
+     "type": "bounce_pad",
+     "name": "Heat Vent",
+     "lookTags": "orange iron floor grate, rising shimmering hot air, glowing red slats",
+     "region": "burning_atrium",
+     "at": "heat_vent_column",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "atrium_flame_jet",
+     "type": "flame_jet",
+     "name": "Atrium Flame Jet",
+     "lookTags": "black iron nozzle in a wall, bursts of orange and yellow flame",
+     "region": "burning_atrium",
+     "at": "heat_vent_column",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "quill_pickup",
+     "type": "pickup",
+     "name": "Updraft Quill",
+     "lookTags": "long white quill feather, pale gold tip, soft glow, floating",
+     "region": "burning_atrium",
+     "at": "quill_perch",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "updraft_quill",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "gutter_sign",
+     "type": "sign",
+     "name": "Gilda's Sign",
+     "lookTags": "brass weathervane arrow on a rain-wet pole, green patina",
+     "region": "rain_gutter",
+     "at": "gildas_spire",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Find the Tower Key on the Tower Key Ledge. The Bell Tower door needs it.",
+     "hidden": false
+    },
+    {
+     "id": "tower_key_pickup",
+     "type": "pickup",
+     "name": "Tower Key",
+     "lookTags": "heavy bronze key with bell-shaped handle, dripping rain",
+     "region": "rain_gutter",
+     "at": "tower_key_ledge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "tower_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bell_tower_door",
+     "type": "door",
+     "name": "Bell Tower Door",
+     "lookTags": "tall oak double door with iron bands, bell carving, bronze keyhole",
+     "region": "rain_gutter",
+     "at": "tower_key_ledge",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "skylight_portal",
+     "type": "portal",
+     "name": "Open Skylight",
+     "lookTags": "round glass skylight thrown open, pale blue dawn light, floating paper ash",
+     "region": "bell_tower",
+     "at": "open_skylight",
+     "gate": {
+      "kind": "boss",
+      "ref": "the_blaze",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "bell_tower",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "reading_room",
+     "name": "Reading Room",
+     "biome": "library",
+     "layout": "side_linear",
+     "size": "S",
+     "difficulty": 2,
+     "lighting": "interior",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "pell"
+      },
+      {
+       "beat": "teach",
+       "ref": "wall_jump"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "ink_drop"
+      },
+      {
+       "beat": "landmark",
+       "ref": "smoking_fireplace"
+      },
+      {
+       "beat": "treasure",
+       "ref": "ink_drop"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pells_desk",
+       "name": "Pell's Desk",
+       "tags": "scorched wooden desk, stacked singed books, small candle stub, green bookworm nook"
+      },
+      {
+       "id": "smoking_fireplace",
+       "name": "Smoking Fireplace",
+       "tags": "large brick fireplace, black smoke pouring out, glowing orange embers, scorched mantel"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ink_stacks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Reading Room: Pell the bookworm waits at his desk. Ember Moths drift over gaps."
+    },
+    {
+     "id": "ink_stacks",
+     "name": "Ink Stacks",
+     "biome": "library",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "interior",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "collapsing_shelf_bridge"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "swift_feather"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "secret",
+       "ref": "ink_drop"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "collapsing_shelf_bridge",
+       "name": "Collapsing Shelf Bridge",
+       "tags": "long burning bookshelf toppled across a gap, charred wood, flames licking planks"
+      },
+      {
+       "id": "feather_alcove",
+       "name": "Feather Alcove",
+       "tags": "small stone niche between shelves, glowing white feather, warm candlelight"
+      }
+     ],
+     "connections": [
+      {
+       "to": "reading_room",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "burning_atrium",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Ink Stacks: Lamp Turrets fire fireballs. Find the Swift Feather."
+    },
+    {
+     "id": "burning_atrium",
+     "name": "Burning Atrium",
+     "biome": "volcano",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "heat_vent_column"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "ink_drop"
+      },
+      {
+       "beat": "treasure",
+       "ref": "updraft_quill"
+      },
+      {
+       "beat": "teach",
+       "ref": "glide"
+      },
+      {
+       "beat": "landmark",
+       "ref": "quill_perch"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "heat_vent_column",
+       "name": "Heat Vent Column",
+       "tags": "tall stone shaft, glowing orange floor vents, rising heat shimmer, flame jets beside"
+      },
+      {
+       "id": "quill_perch",
+       "name": "Quill Perch",
+       "tags": "high iron ledge, large glowing blue-white quill standing upright, soot-black walls"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ink_stacks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "rain_gutter",
+       "gate": {
+        "kind": "ability",
+        "ref": "glide",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Burning Atrium: Heat vents lift you. Spark Swarms chase from below."
+    },
+    {
+     "id": "rain_gutter",
+     "name": "Rain Gutter",
+     "biome": "city",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dusk",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "gilda"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "ink_drop"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "tower_key"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "gildas_spire",
+       "name": "Gilda's Spire",
+       "tags": "slim rooftop spire, brass weathervane arrow, green patina, wet slate tiles"
+      },
+      {
+       "id": "tower_key_ledge",
+       "name": "Tower Key Ledge",
+       "tags": "narrow stone ledge over a drop, rusty iron key glinting, rain streaks"
+      }
+     ],
+     "connections": [
+      {
+       "to": "burning_atrium",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "bell_tower",
+       "gate": {
+        "kind": "key",
+        "ref": "tower_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Rain Gutter: Gilda the weathervane is here. Gutter Drips lob hot tar."
+    },
+    {
+     "id": "bell_tower",
+     "name": "Bell Tower",
+     "biome": "castle",
+     "layout": "side_arena",
+     "size": "M",
+     "difficulty": 8,
+     "lighting": "eerie",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "great_bell"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_blaze"
+      }
+     ],
+     "boss": "the_blaze",
+     "landmarks": [
+      {
+       "id": "great_bell",
+       "name": "Great Bell",
+       "tags": "huge bronze bell hanging from beams, soot stains, orange firelight glow"
+      },
+      {
+       "id": "open_skylight",
+       "name": "Open Skylight",
+       "tags": "round open window in the roof, cool blue sky, drifting ash"
+      }
+     ],
+     "connections": [
+      {
+       "to": "rain_gutter",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Bell Tower: The Blaze guards the Open Skylight. Dodge it to escape."
+    }
+   ],
+   "start": "reading_room",
+   "quests": [
+    {
+     "id": "escape_the_library",
+     "title": "Escape to the Bell Tower",
+     "desc": "The library is burning and the Open Skylight is your only way out.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Pell at Pell's Desk",
+       "objective": {
+        "type": "talk",
+        "ref": "pell",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Swift Feather in the Ink Stacks",
+       "objective": {
+        "type": "collect",
+        "ref": "swift_feather",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You learned Double Jump. The Burning Atrium is open."
+        }
+       ]
+      },
+      {
+       "text": "Take the Updraft Quill at Quill Perch",
+       "objective": {
+        "type": "collect",
+        "ref": "updraft_quill",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You learned Glide. Hold jump while falling."
+        }
+       ]
+      },
+      {
+       "text": "Find the Tower Key in the Rain Gutter",
+       "objective": {
+        "type": "collect",
+        "ref": "tower_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Great Bell in the Bell Tower",
+       "objective": {
+        "type": "reach",
+        "ref": "great_bell",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat The Blaze in the Bell Tower",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_blaze",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Open Skylight",
+       "objective": {
+        "type": "reach",
+        "ref": "open_skylight",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "collect_ink_drops",
+     "title": "Collect 5 Ink Drops",
+     "desc": "Hidden Ink Drops earn you the Wind Ribbon.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 5 Ink Drops in secret nooks",
+       "objective": {
+        "type": "collect",
+        "ref": "ink_drop",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "wind_ribbon",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Wind Ribbon earned. Your dash recharges faster."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "timer_spark_swarm",
+     "on": "timer",
+     "ref": "",
+     "n": 25,
+     "if": [
+      {
+       "test": "in_region",
+       "ref": "burning_atrium",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "spawn_enemy",
+       "ref": "spark_swarm",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "A Spark Swarm rushes up from below. Keep climbing."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "atrium_music",
+     "on": "enter_region",
+     "ref": "burning_atrium",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Jump on the heat vents between flame bursts. Hold jump to glide higher."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "quill_learned",
+     "on": "item_collected",
+     "ref": "updraft_quill",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You learned Glide. Hold jump while falling. Go to the Rain Gutter."
+      },
+      {
+       "do": "set_checkpoint",
+       "ref": "",
+       "n": 0,
+       "at": "quill_perch",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "blaze_phase_two",
+     "on": "boss_phase",
+     "ref": "the_blaze",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Blaze rises. Dodge its fire beams and walls."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "blaze_defeated_exit",
+     "on": "boss_defeated",
+     "ref": "the_blaze",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Blaze is out. Fly to the Open Skylight."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "escape_the_library",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "pell_talk",
+     "npc": "pell",
+     "starts": [
+      {
+       "node": "pell_after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escape_the_library",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pell_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pell",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pell_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pell_first",
+       "who": "pell",
+       "text": "Little Folio, find the Swift Feather in the Ink Stacks. It lets you double jump. The fire is spreading, so go on.",
+       "emote": "worried",
+       "next": "pell_tip",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pell",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "escape_the_library",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pell_tip",
+       "who": "pell",
+       "text": "Then climb to the Bell Tower skylight. I cannot fly, but you can. Go on.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pell_repeat",
+       "who": "pell",
+       "text": "Find the Swift Feather in the Ink Stacks, little Folio. Use wall jump and dash to cross the burning desks. Go on.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pell_after",
+       "who": "pell",
+       "text": "You made it out, little Folio. I knew you could. Thank you for carrying our library with you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "gilda_talk",
+     "npc": "gilda",
+     "starts": [
+      {
+       "node": "gilda_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_gilda",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "gilda_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "gilda_first",
+       "who": "gilda",
+       "text": "Paper wing, head on to the Bell Tower next. You need the Tower Key to get through. Grab it from the Tower Key Ledge.",
+       "emote": "neutral",
+       "next": "gilda_warn",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_gilda",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "gilda_warn",
+       "who": "gilda",
+       "text": "The Blaze charges across the Bell Tower roof. Jump the floor flames, then dash through the charge. Be ready.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "gilda_repeat",
+       "who": "gilda",
+       "text": "Paper wing, get the Tower Key from the Tower Key Ledge, then enter the Bell Tower. Jump the flames and dash the charge.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_blaze",
+     "intro": "I am the Blaze, heart of the burning library. Fire erupts from the floor, so keep moving and jump the spikes!",
+     "defeat": "The Blaze fades to embers. The Open Skylight is clear. Fly out, Folio!",
+     "drops": [
+      {
+       "item": "ink_drop",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "Watch the floor glow. Flame spikes pop up soon after, so jump or dash away. Then I charge!",
+       "attacks": [
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "My fire beam sweeps across the room. Jump over it or glide above it. Slip through the gap in my wall!",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "reading_room",
+     "enemies": [
+      {
+       "enemy": "ember_moth",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "ink_stacks",
+     "enemies": [
+      {
+       "enemy": "lamp_turret",
+       "weight": 3
+      },
+      {
+       "enemy": "ember_moth",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "burning_atrium",
+     "enemies": [
+      {
+       "enemy": "spark_swarm",
+       "weight": 3
+      },
+      {
+       "enemy": "lamp_turret",
+       "weight": 1.5
+      },
+      {
+       "enemy": "ember_moth",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "rain_gutter",
+     "enemies": [
+      {
+       "enemy": "gutter_drip",
+       "weight": 3
+      },
+      {
+       "enemy": "ember_moth",
+       "weight": 1.5
+      },
+      {
+       "enemy": "lamp_turret",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "bell_tower",
+     "enemies": [
+      {
+       "enemy": "spark_swarm",
+       "weight": 2
+      },
+      {
+       "enemy": "ember_moth",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat The Blaze in the Bell Tower, then reach the Open Skylight in the Bell Tower.",
+   "tagline": "Fly a fragile paper bird up through a burning library to the open Bell Tower.",
+   "synopsis": "You are Folio, a paper bird torn from a book, and the Reading Room is on fire. Dash, wall jump and glide up through the Ink Stacks, the Burning Atrium and the Rain Gutter. Use heat vents to launch higher, then outfly The Blaze and escape through the Open Skylight.",
+   "intro": [
+    "The library is on fire. Defeat The Blaze in the Bell Tower, then reach the Open Skylight.",
+    "Start in Reading Room. Talk to Pell at Pell's Desk.",
+    "Without you, Pell is stuck below the flames."
+   ],
+   "items": [
+    {
+     "id": "swift_feather",
+     "desc": "Grants double jump. Use it in the Ink Stacks to reach high shelves. Found in the Feather Alcove."
+    },
+    {
+     "id": "updraft_quill",
+     "desc": "Grants glide. Hold jump in the air to glide across the Rain Gutter gaps. Found on the Quill Perch."
+    },
+    {
+     "id": "ink_drop",
+     "desc": "Collectible hidden in secret spots. Find all 5 for a shorter dash cooldown."
+    },
+    {
+     "id": "wind_ribbon",
+     "desc": "Upgrade that shortens your dash cooldown. You get it after finding all 5 Ink Drops."
+    },
+    {
+     "id": "tower_key",
+     "desc": "Opens the Bell Tower door. Find it on the Tower Key Ledge in Rain Gutter."
+    }
+   ],
+   "winText": "You defeated The Blaze and reached the Open Skylight. Folio flies free over the Bell Tower.",
+   "loseText": "The Blaze caught you in the Bell Tower. Stay on the move, jump its flame spikes, and dash past its charges.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "tense",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "reading_room",
+     "palette": "library_candle"
+    },
+    {
+     "region": "ink_stacks",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "burning_atrium",
+     "palette": "lava_core"
+    },
+    {
+     "region": "rain_gutter",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "bell_tower",
+     "palette": "haunted_violet"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 120,
+  "generated": 0
+ },
+ "seconds": 111.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 8879,
+   "tokensOut": 613,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 30.2,
+   "stop": "end_turn",
+   "tokensIn": 19099,
+   "tokensOut": 2980,
+   "cachedIn": 15052,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0825
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19,
+   "stop": "end_turn",
+   "tokensIn": 18329,
+   "tokensOut": 485,
+   "cachedIn": 12313,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0399
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19,
+   "stop": "end_turn",
+   "tokensIn": 22349,
+   "tokensOut": 795,
+   "cachedIn": 15648,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0248
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19,
+   "stop": "end_turn",
+   "tokensIn": 10971,
+   "tokensOut": 857,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0148
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19,
+   "stop": "end_turn",
+   "tokensIn": 21289,
+   "tokensOut": 900,
+   "cachedIn": 14578,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0257
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19,
+   "stop": "end_turn",
+   "tokensIn": 21615,
+   "tokensOut": 2246,
+   "cachedIn": 14877,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0393
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19,
+   "stop": "end_turn",
+   "tokensIn": 22835,
+   "tokensOut": 2313,
+   "cachedIn": 16111,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.04
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.6,
+   "stop": "end_turn",
+   "tokensIn": 7246,
+   "tokensOut": 674,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 13186,
+   "tokensOut": 824,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 19237,
+   "tokensOut": 725,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0183
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.5,
+   "stop": "end_turn",
+   "tokensIn": 14138,
+   "tokensOut": 949,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0201
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2,
+   "stop": "end_turn",
+   "tokensIn": 842,
+   "tokensOut": 172,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.2,
+   "stop": "end_turn",
+   "tokensIn": 18144,
+   "tokensOut": 110,
+   "cachedIn": 0,
+   "cacheWrite": 13040,
+   "images": 0,
+   "usd": 0.0439
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 30153,
+   "tokensOut": 2283,
+   "cachedIn": 17522,
+   "cacheWrite": 0,
+   "usd": 0.0026,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37428,
+   "tokensOut": 3465,
+   "cachedIn": 27365,
+   "cacheWrite": 7336,
+   "usd": 0.1224,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 150578,
+   "tokensOut": 8895,
+   "cachedIn": 93189,
+   "cacheWrite": 27712,
+   "usd": 0.2269,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (9 full runs, seeds 9153/24991/48748/135857, ladder trim > open)"
+ ],
+ "usd": 0.3518,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3805,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3805,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 34033,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 34034,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 52986,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 53027,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 53027,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 53027,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 59581,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 59581,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 61648,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 61673,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 77888,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 82430,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 86695,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 89946,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 93005,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 96348,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (bosses)"
+  },
+  {
+   "t": 99575,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 104352,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 110600,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 111285,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 111285,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 111285,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

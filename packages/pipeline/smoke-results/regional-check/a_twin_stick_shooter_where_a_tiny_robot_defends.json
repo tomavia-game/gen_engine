@@ -1,0 +1,3776 @@
+{
+ "prompt": "a twin-stick shooter where a tiny robot defends a greenhouse from bugs",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:28:29.360Z",
+ "intake": {
+  "ok": true,
+  "summary": "A tiny robot shoots swarms of bugs with twin-stick controls to protect its glass greenhouse.",
+  "questions": [
+   {
+    "id": "difficulty",
+    "text": "How tough should the bug swarms be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle bugs",
+      "hint": "Slow bugs and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Fair fight",
+      "hint": "Waves that most players can hold off."
+     },
+     {
+      "id": "tough",
+      "label": "Swarm storm",
+      "hint": "Fast bugs and tight dodging for practised hands."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "tone",
+    "text": "What should the greenhouse feel like?",
+    "options": [
+     {
+      "id": "playful",
+      "label": "Silly and bouncy",
+      "hint": "Bouncy music, bold colours and cheerful bug squeaks."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and gentle",
+      "hint": "Soft colours, gentle music and friendly plant faces."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi garden",
+      "hint": "Glowing panels, synth music and a space-age greenhouse."
+     }
+    ],
+    "default": "playful"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     }
+    ],
+    "default": "level_ups"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8886,
+   "tokensOut": 795,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "twin_stick_shooter",
+  "view": "top",
+  "combat": "ranged",
+  "choice": {
+   "view": "top",
+   "genre": "twin_stick_shooter",
+   "combat": "ranged",
+   "structure": "arena",
+   "progression": "level_ups",
+   "narrative": "light",
+   "tone": "playful",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Bolt and Bloom",
+  "view": "top",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 7,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 47.5,
+  "brief_extras": 5.6,
+  "skeleton_regions": 6.2,
+  "encounters": 7.5,
+  "skeleton_fighters": 9.3,
+  "skeleton_logic": 11,
+  "skeleton_people": 11.5,
+  "skeleton": 11.5,
+  "tables": 4.2,
+  "asset_match": 4.2,
+  "rules": 5.2,
+  "narrative": 6.8,
+  "comprehension": 2.5,
+  "verify_static": 0.1,
+  "repair_skeleton": 18.7,
+  "verify_full": 13.1
+ },
+ "pipelineSeconds": 95.2,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "model",
+   "fullRuns": 6,
+   "seeds": [
+    9153,
+    24991,
+    48748
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:seedling_bench: region seedling_bench: top_arena, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "inject.quest_stage",
+    "playtest.softlock",
+    "region.layout_beats"
+   ],
+   "runs": [
+    "first: 2.1s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region seedling_bench at x 28.9, y 54.1 while working on \"save_the_sunflower stage 1: Talk to Garde | inject.quest_stage From the situation where it begins, stage 1 of save_the_sunflower (\"Talk to Gardener Fern at Seedling Bench\") did not complete: time; the pl",
+    "seed+1+counts: 1.3s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region seedling_bench at x 28.9, y 54.1 while working on \"save_the_sunflower stage 1: Talk to Garde | inject.quest_stage From the situation where it begins, stage 1 of save_the_sunflower (\"Talk to Gardener Fern at Seedling Bench\") did not complete: time; the pl",
+    "simplify:seedling_bench: 1.2s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region seedling_bench at x 28.9, y 54.1 while working on \"save_the_sunflower stage 1: Talk to Garde | inject.quest_stage From the situation where it begins, stage 1 of save_the_sunflower (\"Talk to Gardener Fern at Seedling Bench\") did not complete: time; the pl",
+    "seed+2: 0.7s, playtests softlock, fail: playtest.softlock Playtest (seed 24991) made no progress at region seedling_bench at x 28.9, y 54.1 while working on \"save_the_sunflower stage 1: Talk to Gard | inject.quest_stage From the situation where it begins, stage 1 of save_the_sunflower (\"Talk to Gardener Fern at Seedling Bench\") did not complete: time; the pl",
+    "seed+3: 0.8s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region seedling_bench at x 28.9, y 54.1 while working on \"save_the_sunflower stage 1: Talk to Gard | inject.quest_stage From the situation where it begins, stage 1 of save_the_sunflower (\"Talk to Gardener Fern at Seedling Bench\") did not complete: time; the pl",
+    "model repair: 7s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 2
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "region.layout_beats regions[1].beats[1]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_objective_defend",
+    "pass": true,
+    "note": "1 defend objective (need 1)"
+   },
+   {
+    "id": "c_has_waves_2",
+    "pass": true,
+    "note": "2 region with wavess (need 1)"
+   },
+   {
+    "id": "c_has_upgrades_3",
+    "pass": true,
+    "note": "13 upgrade sources (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_swarm",
+    "pass": true,
+    "note": "1 swarm enemy (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_locust_queen",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_layout_top_arena",
+    "pass": true,
+    "note": "2 top_arena regions (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "8/8 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Locust Queen in the Great Greenhouse and save the Giant Sunflower",
+     "firstStep": "Talk to Gardener Fern",
+     "where": "Potting Table",
+     "confusing": "The opening lines say to talk to Gardener Fern at the Potting Table, but the quest log says to talk to Gardener Fern at Seedling Bench."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3879,
+  "tokensIn": 247958,
+  "tokensOut": 16948,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after model repair (6 full runs, seeds 9153/24991/48748)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Bolt and Bloom",
+   "tagline": "Pilot a tiny robot, blast hungry bugs and guard the Giant Sunflower.",
+   "synopsis": "You are Sprocket, a thumb-sized garden robot with a seed blaster arm. Guard the Giant Sunflower in the Great Greenhouse from waves of bugs, collect Pollen to level up, and pick a new power-up each time. Defeat the Locust Queen to save the garden.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Silly, bouncy and bright: squeaky bugs, splashy seed shots, cheerful tiny-hero",
+   "minutes": 12,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Strafe and aim seed shots at bugs, grab Pollen they drop, and pick one of three power-ups each level.",
+   "fantasy": "You are Sprocket, a thumb-sized garden robot who turns a greenhouse into a seed-blasting fortress.",
+   "twist": "The Giant Sunflower in the middle must survive, so you guard it instead of just running away.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You aim seed shots in any direction with the Seed Shooter.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_defend",
+     "text": "You guard the Giant Sunflower from bugs in a defend objective.",
+     "check": "has_objective",
+     "ref": "defend",
+     "n": 1
+    },
+    {
+     "id": "c_has_waves_2",
+     "text": "Bugs attack in timed waves inside a big greenhouse arena.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_upgrades_3",
+     "text": "You pick one of three power-ups each time you level up.",
+     "check": "has_upgrades",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_swarm",
+     "text": "Hordes of tiny Aphids swarm the greenhouse.",
+     "check": "uses_archetype",
+     "ref": "swarm",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_locust_queen",
+     "text": "The Locust Queen fights you in three phases at the end.",
+     "check": "boss_min_phases",
+     "ref": "locust_queen",
+     "n": 3
+    },
+    {
+     "id": "c_uses_layout_top_arena",
+     "text": "The game uses open arena regions for the fighting.",
+     "check": "uses_layout",
+     "ref": "top_arena",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "playful",
+    "explore": "cozy",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Sprocket",
+   "look": {
+    "tags": "tiny round green robot, watering-can head, yellow wheels, leaf antenna, seed blaster arm",
+    "asset": "chr_robot_scout"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "seed_shooter",
+   "secondary": "sun_beam",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "seed_shooter",
+    "name": "Seed Shooter",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small round yellow seeds fired from a green blaster arm, tiny splash of sparkles",
+     "asset": "wpn_blaster"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "sun_beam",
+    "name": "Sun Beam",
+    "kind": "ranged_charge",
+    "look": {
+     "tags": "big glowing golden sun orb with warm rays, charged from the watering-can head",
+     "asset": "wpn_ray_gun"
+    },
+    "damage": 5,
+    "speed": 2,
+    "range": 4,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 3,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "compost_bomb",
+    "name": "Compost Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round brown lump of compost with green stink wisps and a tiny fuse",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "poison",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "bee_buddies",
+    "name": "Bee Buddies",
+    "kind": "orbit",
+    "look": {
+     "tags": "two chubby yellow and black striped bees with tiny wings circling in a ring",
+     "asset": "wpn_oak_staff"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "aphid",
+    "name": "Aphid",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny round bright green bug with big eyes and stubby legs",
+     "asset": "enm_bee_soldier"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "beetle",
+    "name": "Beetle",
+    "archetype": "chaser",
+    "look": {
+     "tags": "shiny round blue-black beetle with a glossy shell and little horns",
+     "asset": "enm_acorn_beetle"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.35
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.05
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "stinkbug",
+    "name": "Stinkbug",
+    "archetype": "exploder",
+    "look": {
+     "tags": "puffy brown shield-shaped bug with green stink clouds, swells up when angry",
+     "asset": "enm_bomb_beetle"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.35
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spit_mantis",
+    "name": "Spit Mantis",
+    "archetype": "shooter",
+    "look": {
+     "tags": "slim lime green mantis with folded arms, triangle head and goo-ball mouth",
+     "asset": "enm_alien_grunt"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.4
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "garden_snail",
+    "name": "Garden Snail",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge orange-brown snail with a swirly spiral shell and sleepy eyes on stalks",
+     "asset": "enm_cookie_golem"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.9
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "wasp_nest",
+    "name": "Wasp Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "round grey paper nest hanging with a dark hole and tiny buzzing bugs",
+     "asset": "enm_beehive_nest"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "aphid",
+    "drops": [
+     {
+      "item": "pollen",
+      "chance": 0.8
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "locust_queen",
+    "name": "Locust Queen",
+    "title": "Muncher of Every Leaf",
+    "look": {
+     "tags": "giant green locust with a gold leaf crown, long spiky back legs, red eyes",
+     "scale": 2,
+     "asset": "bos_alien_queen"
+    },
+    "toughness": 3,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my wings! I spray goo in a fan. Dash through the gap between shots."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "aphid"
+       }
+      ],
+      "bark": "Come, my swarm! Shoot the Aphids fast, and stay clear of my shot ring."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spiral",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I am so hungry! My beam sweeps across the floor. Dash over it when it glows."
+     }
+    ],
+    "intro": "I am the Locust Queen! I will eat the Giant Sunflower. Dodge my shots by dashing sideways, little robot!",
+    "defeat": "The Locust Queen flies away. The Giant Sunflower is safe, and the Great Greenhouse is calm again.",
+    "drops": [
+     {
+      "item": "spare_gear",
+      "chance": 1
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.6
+     },
+     {
+      "item": "pollen",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "gardener_fern",
+    "name": "Gardener Fern",
+    "role": "mentor",
+    "look": {
+     "tags": "kind older gardener, straw hat, green apron, muddy boots, round glasses, holding a small trowel",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Warm and patient. Proud of the garden. Quietly sentimental about the Giant Sunflower.",
+     "voice": "Short, friendly sentences. Gives the instruction first, then a gentle joke. Calls the player 'little Sprocket'.",
+     "wants": "Keep the seedlings and the Giant Sunflower safe from bugs."
+    },
+    "dialogue": "gardener_fern_talk",
+    "shop": [],
+    "region": "seedling_bench",
+    "at": "potting_table"
+   },
+   {
+    "id": "moth_mo",
+    "name": "Moth Mo",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "fuzzy round grey moth, big feathery antennae, tiny red scarf, carries a patchwork satchel",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Chatty and jumpy trader. Loves a bargain. Nervous about big bugs.",
+     "voice": "Quick and bouncy. Says the price plainly, then a fluttery aside. Calls the player 'Sprocket, my friend'.",
+     "wants": "Sell goods for Pollen and stay far from the Locust Queen."
+    },
+    "dialogue": "moth_mo_talk",
+    "shop": [
+     {
+      "item": "honey_drop",
+      "price": 8
+     },
+     {
+      "item": "compost_bomb",
+      "price": 25
+     },
+     {
+      "item": "bee_buddies",
+      "price": 35
+     },
+     {
+      "item": "spare_gear",
+      "price": 30
+     }
+    ],
+    "region": "great_greenhouse",
+    "at": "moth_mos_stall"
+   }
+  ],
+  "items": [
+   {
+    "id": "pollen",
+    "name": "Pollen",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing yellow dust puff, round golden grains",
+     "asset": "itm_magic_dust"
+    },
+    "desc": "Dropped by bugs. Fills your level bar, and you spend it at Moth Mo's Stall.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "honey_drop",
+    "name": "Honey Drop",
+    "kind": "heal",
+    "look": {
+     "tags": "golden teardrop of honey, glossy amber, tiny sparkle",
+     "asset": "itm_honey_jar"
+    },
+    "desc": "Restores your health when you pick it up. Grab one when you are low.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "magnet_petal",
+    "name": "Magnet Petal",
+    "kind": "ability",
+    "look": {
+     "tags": "pink flower petal with blue horseshoe pattern, glowing edge",
+     "asset": "itm_flower_pressing"
+    },
+    "desc": "Gives you magnet, so Pollen flies to you. Found on Seedling Bench.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "compost_bomb",
+    "name": "Compost Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "round brown clump bomb with a green sprout fuse, crumbly soil",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Lob it to clear crowds of bugs. Buy it from Moth Mo or find it in the bomb chest.",
+    "ref": "compost_bomb",
+    "n": 0
+   },
+   {
+    "id": "bee_buddies",
+    "name": "Bee Buddies",
+    "kind": "weapon",
+    "look": {
+     "tags": "two small fuzzy striped bees with tiny goggles, round and cheerful",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Two bees circle you and sting bugs. Find them in the bee chest in the Great Greenhouse.",
+    "ref": "bee_buddies",
+    "n": 0
+   },
+   {
+    "id": "spare_gear",
+    "name": "Spare Gear",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small brass cog with a green ribbon, shiny teeth",
+     "asset": "itm_gear"
+    },
+    "desc": "Raises your max health. Buy it from Moth Mo for Pollen.",
+    "ref": "tough_gear",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "tough_gear",
+    "name": "Tough Gear",
+    "desc": "Adds max health.",
+    "stat": "max_hp",
+    "amount": 15,
+    "maxStacks": 4
+   },
+   {
+    "id": "double_seed",
+    "name": "Double Seed",
+    "desc": "Shoot 1 extra seed each shot.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_seed",
+    "name": "Sharp Seed",
+    "desc": "Seeds pass through 1 more bug.",
+    "stat": "pierce",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_nozzle",
+    "name": "Quick Nozzle",
+    "desc": "Shoot faster.",
+    "stat": "attack_speed",
+    "amount": 12,
+    "maxStacks": 5
+   },
+   {
+    "id": "fertilizer",
+    "name": "Fertilizer",
+    "desc": "Seeds and bombs hurt bugs more.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 5
+   },
+   {
+    "id": "big_splash",
+    "name": "Big Splash",
+    "desc": "Bombs and bee stings reach farther.",
+    "stat": "area",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "turbo_wheels",
+    "name": "Turbo Wheels",
+    "desc": "Roll around faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 4
+   },
+   {
+    "id": "slick_dash",
+    "name": "Slick Dash",
+    "desc": "Dash comes back sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "lucky_clover",
+    "name": "Lucky Clover",
+    "desc": "Bugs drop more goodies.",
+    "stat": "luck",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "sweet_nectar",
+    "name": "Sweet Nectar",
+    "desc": "Heal a little for each bug defeated.",
+    "stat": "lifesteal",
+    "amount": 2,
+    "maxStacks": 3
+   },
+   {
+    "id": "pollen_sponge",
+    "name": "Pollen Sponge",
+    "desc": "Pull in Pollen from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 3
+   },
+   {
+    "id": "leaf_armor",
+    "name": "Leaf Armor",
+    "desc": "Take less damage from bugs.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "giant_sunflower_pylon",
+    "type": "pylon",
+    "name": "Giant Sunflower",
+    "look": {
+     "tags": "huge yellow sunflower, brown seed face, thick green stem, big leaves, bright petals",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "great_greenhouse",
+    "at": "giant_sunflower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fern_sign",
+    "type": "sign",
+    "name": "Bench Sign",
+    "look": {
+     "tags": "small wooden garden sign, painted green arrow, chalk letters",
+     "asset": "obj_sign_wood"
+    },
+    "region": "seedling_bench",
+    "at": "potting_table",
+    "item": "",
+    "flag": "",
+    "text": "Shoot bugs and grab Pollen. Dash to dodge. Guard the seedlings.",
+    "hidden": false
+   },
+   {
+    "id": "bench_checkpoint",
+    "type": "checkpoint",
+    "name": "Watering Can Rest",
+    "look": {
+     "tags": "blue watering can with a glowing sprout, shiny drops",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "seedling_bench",
+    "at": "watering_can_tower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "magnet_pickup",
+    "type": "pickup",
+    "name": "Magnet Petal",
+    "look": {
+     "tags": "pink glowing flower petal with a silver sparkle",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "seedling_bench",
+    "at": "watering_can_tower",
+    "item": "magnet_petal",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "bench_portal",
+    "type": "portal",
+    "name": "Greenhouse Door",
+    "look": {
+     "tags": "glass greenhouse door with white frame, green vines, warm light",
+     "asset": "obj_portal_wood"
+    },
+    "region": "seedling_bench",
+    "at": "potting_table",
+    "gate": {
+     "kind": "flag",
+     "ref": "bench_cleared",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "great_greenhouse",
+    "hidden": false
+   },
+   {
+    "id": "mo_checkpoint",
+    "type": "checkpoint",
+    "name": "Compost Rest",
+    "look": {
+     "tags": "small mound of rich compost with a glowing mushroom and a tiny flag",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "great_greenhouse",
+    "at": "compost_heap",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bomb_chest",
+    "type": "chest",
+    "name": "Bomb Crate",
+    "look": {
+     "tags": "small wooden crate, red lid, round black bomb painted on the side",
+     "asset": "obj_chest_wood"
+    },
+    "region": "great_greenhouse",
+    "at": "compost_heap",
+    "item": "compost_bomb",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bee_chest",
+    "type": "chest",
+    "name": "Hive Box",
+    "look": {
+     "tags": "yellow striped honeycomb box with a small lid, bee pattern",
+     "asset": "obj_chest_wood"
+    },
+    "region": "great_greenhouse",
+    "at": "moth_mos_stall",
+    "item": "bee_buddies",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   }
+  ],
+  "regions": [
+   {
+    "id": "seedling_bench",
+    "name": "Seedling Bench",
+    "biome": "farm",
+    "layout": "top_arena",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "gardener_fern"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "landmark",
+      "ref": "potting_table"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "magnet_petal"
+     },
+     {
+      "beat": "teach",
+      "ref": "magnet"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "aphid",
+      "weight": 4
+     },
+     {
+      "enemy": "beetle",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "potting_table",
+      "name": "Potting Table",
+      "tags": "wooden potting table with clay pots, tiny seedlings, trowel and watering can"
+     },
+     {
+      "id": "watering_can_tower",
+      "name": "Watering Can Tower",
+      "tags": "stack of tall green metal watering cans, dripping water, yellow spouts"
+     }
+    ],
+    "connections": [
+     {
+      "to": "great_greenhouse"
+     }
+    ],
+    "waves": {
+     "count": 4,
+     "seconds": 30
+    },
+    "intro": "Seedling Bench: Aphids and Beetles are nibbling the baby seedlings."
+   },
+   {
+    "id": "great_greenhouse",
+    "name": "Great Greenhouse",
+    "biome": "candyland",
+    "layout": "top_arena",
+    "size": "L",
+    "difficulty": 6,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "moth_mo"
+     },
+     {
+      "beat": "landmark",
+      "ref": "giant_sunflower"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "bee_buddies"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "locust_queen"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "aphid",
+      "weight": 2
+     },
+     {
+      "enemy": "beetle",
+      "weight": 1.5
+     },
+     {
+      "enemy": "stinkbug",
+      "weight": 2.5
+     },
+     {
+      "enemy": "spit_mantis",
+      "weight": 2
+     },
+     {
+      "enemy": "garden_snail",
+      "weight": 0.8
+     },
+     {
+      "enemy": "wasp_nest",
+      "weight": 1
+     }
+    ],
+    "boss": "locust_queen",
+    "landmarks": [
+     {
+      "id": "giant_sunflower",
+      "name": "Giant Sunflower",
+      "tags": "huge golden sunflower with a smiling brown face, thick green stem, big leaves"
+     },
+     {
+      "id": "moth_mos_stall",
+      "name": "Moth Mo's Stall",
+      "tags": "small striped market stall with jars of honey, glowing lantern, fuzzy moth seller"
+     },
+     {
+      "id": "compost_heap",
+      "name": "Compost Heap",
+      "tags": "steaming brown compost mound with sprouting leaves and orange peels"
+     }
+    ],
+    "connections": [
+     {
+      "to": "seedling_bench"
+     }
+    ],
+    "waves": {
+     "count": 6,
+     "seconds": 35
+    },
+    "intro": "Great Greenhouse: Guard the Giant Sunflower from the Locust Queen."
+   }
+  ],
+  "start": "seedling_bench",
+  "quests": [
+   {
+    "id": "save_the_sunflower",
+    "title": "Save the Giant Sunflower",
+    "desc": "Bugs want to eat the Giant Sunflower, so you must guard it.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Reach the Potting Table at Seedling Bench",
+      "objective": {
+       "type": "reach",
+       "ref": "potting_table",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Gardener Fern needs your help. Guard the seedlings from the bugs."
+       }
+      ]
+     },
+     {
+      "text": "Survive 4 waves at Seedling Bench",
+      "objective": {
+       "type": "survive",
+       "ref": "",
+       "to": "",
+       "n": 5
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "bench_cleared",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "reveal",
+        "ref": "magnet_pickup",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Greenhouse Door is open. Grab the Magnet Petal first."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Giant Sunflower in the Great Greenhouse",
+      "objective": {
+       "type": "reach",
+       "ref": "giant_sunflower",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "bee_chest",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defend the Giant Sunflower from bugs",
+      "objective": {
+       "type": "defend",
+       "ref": "giant_sunflower_pylon",
+       "to": "",
+       "n": 150
+      },
+      "then": [
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Locust Queen lands. Defeat her!"
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Locust Queen in the Great Greenhouse",
+      "objective": {
+       "type": "defeat",
+       "ref": "locust_queen",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Giant Sunflower is safe. Sprocket saved the greenhouse!"
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "gardener_fern_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "save_the_sunflower",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_fern",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "gardener_fern",
+      "text": "Little Sprocket, the next step is to survive the Aphid waves here on Seedling Bench. Shoot them all, then go to the Great Greenhouse.",
+      "emote": "happy",
+      "next": "second",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_fern",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "save_the_sunflower",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "who": "gardener_fern",
+      "text": "Dash to dodge bugs. Grab the Pollen they drop to level up. Keep the Giant Sunflower safe, it was my grandpa's gift.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "gardener_fern",
+      "text": "Little Sprocket, survive the Aphid waves on Seedling Bench, then go to the Great Greenhouse. Dash away from Beetles!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "gardener_fern",
+      "text": "The Giant Sunflower is safe, little Sprocket. Thank you! The garden is lucky to have a tiny robot like you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moth_mo_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_mo",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "moth_mo",
+      "text": "Sprocket, my friend! Pay Pollen for Honey Drops, which heal you, and Compost Bombs, a new weapon that clears bug crowds.",
+      "emote": "happy",
+      "next": "second",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_mo",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "who": "moth_mo",
+      "text": "I also sell Bee Buddies, a new weapon of two stinging bees, and Spare Gear, which raises your max health. Keep me far from the Locust Queen!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "moth_mo",
+      "text": "Sprocket, my friend! Defend the Giant Sunflower, and spend Pollen here on Honey Drops, Compost Bombs, Bee Buddies or Spare Gear.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "sunflower_falls",
+    "on": "player_hp_below",
+    "ref": "",
+    "n": 1,
+    "if": [
+     {
+      "test": "in_region",
+      "ref": "great_greenhouse",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "lose",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You fell while guarding. The bugs ate the Giant Sunflower and the greenhouse."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "sunflower_danger",
+    "on": "enter_landmark",
+    "ref": "giant_sunflower",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Guard the Giant Sunflower. If it falls, you lose."
+     },
+     {
+      "do": "set_music",
+      "ref": "frantic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "mid_wave_honey",
+    "on": "wave_cleared",
+    "ref": "",
+    "n": 3,
+    "if": [
+     {
+      "test": "hp_pct",
+      "ref": "",
+      "op": "lt",
+      "n": 60
+     }
+    ],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "honey_drop",
+      "n": 1,
+      "at": "giant_sunflower",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A Honey Drop fell by the Giant Sunflower. Grab it to heal."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "queen_rage",
+    "on": "boss_phase",
+    "ref": "locust_queen",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Locust Queen is enraged. Keep dodging!"
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_item",
+      "ref": "honey_drop",
+      "n": 1,
+      "at": "giant_sunflower",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "queen_arrives",
+    "on": "boss_phase",
+    "ref": "locust_queen",
+    "n": 1,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Locust Queen lands. Beat her to save the Sunflower."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "pollen",
+   "xp": true,
+   "draft": [
+    "tough_gear",
+    "double_seed",
+    "sharp_seed",
+    "quick_nozzle",
+    "fertilizer",
+    "big_splash",
+    "turbo_wheels",
+    "slick_dash",
+    "lucky_clover",
+    "sweet_nectar",
+    "pollen_sponge",
+    "leaf_armor"
+   ]
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_sunflower",
+   "n": 0,
+   "text": "You defeated the Locust Queen in the Great Greenhouse. The Giant Sunflower stands tall and the garden is safe."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The bugs broke the Giant Sunflower or wore you down. Stay close to Honey Drops, and dodge the Locust Queen's spray."
+  },
+  "text": {
+   "goal": "Defeat the Locust Queen in the Great Greenhouse and save the Giant Sunflower.",
+   "intro": [
+    "The Giant Sunflower is under attack. Defeat the Locust Queen in the Great Greenhouse to save it.",
+    "Start in Seedling Bench. Talk to Gardener Fern at the Potting Table.",
+    "Bugs are coming, little Sprocket. Keep the seedlings safe."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Bolt and Bloom",
+   "tagline": "Pilot a tiny robot and blast waves of hungry bugs to save the Giant Sunflower.",
+   "tone": "Silly, bouncy and bright: squeaky bugs, splashy seed shots, cheerful tiny-hero chaos.",
+   "minutes": 12,
+   "difficulty": "standard",
+   "fantasy": "You are Sprocket, a thumb-sized garden robot who turns a greenhouse into a seed-blasting fortress.",
+   "loop": "Strafe and aim seed shots at bugs, grab Pollen they drop, and pick one of three power-ups each level.",
+   "twist": "The Giant Sunflower in the middle must survive, so you guard it instead of just running away.",
+   "twistMechanics": "The Giant Sunflower is a pylon with a defend quest; bugs target it, a lose rule fires if it falls, Honey Drops heal you.",
+   "player": {
+    "name": "Sprocket",
+    "concept": "A tiny cheerful watering robot who rebuilt its nozzle into a seed blaster.",
+    "lookTags": "tiny round green robot, watering-can head, yellow wheels, leaf antenna, seed blaster arm",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "magnet"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Seed Shooter",
+     "kind": "ranged_shot",
+     "role": "primary"
+    },
+    {
+     "name": "Sun Beam",
+     "kind": "ranged_charge",
+     "role": "secondary"
+    },
+    {
+     "name": "Compost Bomb",
+     "kind": "thrown_bomb",
+     "role": "found later"
+    },
+    {
+     "name": "Bee Buddies",
+     "kind": "orbit",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Pollen",
+     "kind": "currency",
+     "purpose": "Dropped by bugs; fills your level bar and buys from Moth Mo."
+    },
+    {
+     "name": "Honey Drop",
+     "kind": "heal",
+     "purpose": "Restores your health on pickup."
+    },
+    {
+     "name": "Magnet Petal",
+     "kind": "ability",
+     "purpose": "Grants magnet so Pollen flies to you."
+    },
+    {
+     "name": "Compost Bomb",
+     "kind": "weapon",
+     "purpose": "Lobbed bomb that clears bug crowds."
+    },
+    {
+     "name": "Bee Buddies",
+     "kind": "weapon",
+     "purpose": "Two bees circle you and sting bugs."
+    },
+    {
+     "name": "Spare Gear",
+     "kind": "upgrade",
+     "purpose": "Raises your max health."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Gardener Fern",
+     "role": "mentor",
+     "concept": "A kind gardener who asks you to guard the Giant Sunflower; secretly planted it for her late grandpa.",
+     "region": "Seedling Bench"
+    },
+    {
+     "name": "Moth Mo",
+     "role": "shopkeeper",
+     "concept": "A fuzzy moth trader who sells Honey Drops and Compost Bombs for Pollen; secretly scared of the Locust Queen.",
+     "region": "Great Greenhouse"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Seedling Bench",
+     "biome": "farm",
+     "layout": "top_arena",
+     "difficulty": 2,
+     "purpose": "Teaches aiming, dashing and Pollen; a short warm-up of Aphid waves around baby seedlings.",
+     "gateIn": "",
+     "landmarks": [
+      "Potting Table",
+      "Watering Can Tower"
+     ]
+    },
+    {
+     "name": "Great Greenhouse",
+     "biome": "candyland",
+     "layout": "top_arena",
+     "difficulty": 6,
+     "purpose": "Defend the Giant Sunflower through escalating waves, then beat the Locust Queen.",
+     "gateIn": "Clear all waves at Seedling Bench",
+     "landmarks": [
+      "Giant Sunflower",
+      "Moth Mo's Stall",
+      "Compost Heap"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Aphid",
+     "archetype": "swarm",
+     "concept": "Tiny green squeakers in flocks that nibble you and the Sunflower.",
+     "region": "Seedling Bench"
+    },
+    {
+     "name": "Beetle",
+     "archetype": "chaser",
+     "concept": "Shiny round beetle that rolls straight at you once it spots you.",
+     "region": "Seedling Bench"
+    },
+    {
+     "name": "Stinkbug",
+     "archetype": "exploder",
+     "concept": "Puffs up, flashes, then bursts in a smelly cloud; keep moving.",
+     "region": "Great Greenhouse"
+    },
+    {
+     "name": "Spit Mantis",
+     "archetype": "shooter",
+     "concept": "Keeps its distance and spits goo balls after a little head wiggle.",
+     "region": "Great Greenhouse"
+    },
+    {
+     "name": "Garden Snail",
+     "archetype": "brute",
+     "concept": "Huge slow snail elite that slams its shell and makes a shockwave.",
+     "region": "Great Greenhouse"
+    },
+    {
+     "name": "Wasp Nest",
+     "archetype": "spawner",
+     "concept": "Paper nest that keeps popping out Aphids until you shoot it down.",
+     "region": "Great Greenhouse"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Locust Queen",
+     "title": "Muncher of Every Leaf",
+     "concept": "A giant crowned locust who wants the Sunflower; tests dodging, crowd control and aiming at once.",
+     "phases": [
+      "Hover and spray: fan, aimed_burst",
+      "Call the swarm: ring, wall, summon",
+      "Hungry rage: spiral, laser_sweep, enrage"
+     ],
+     "region": "Great Greenhouse"
+    }
+   ],
+   "progression": "Pollen levels you up for three-choice drafts; Magnet Petal at wave 4, Compost Bomb and Bee Buddies from waves and Moth Mo.",
+   "beats": [
+    "Gardener Fern asks you to guard the seedlings on Seedling Bench.",
+    "You clear the warm-up waves and roll into the Great Greenhouse.",
+    "Stinkbugs and Spit Mantises arrive; the Garden Snail elite crashes in.",
+    "Wasp Nests sprout as dusk falls and fireflies glow.",
+    "The Locust Queen lands by the Giant Sunflower; beat her to save it."
+   ],
+   "choice": "",
+   "checklist": [
+    {
+     "text": "You aim seed shots in any direction with the Seed Shooter.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "You guard the Giant Sunflower from bugs in a defend objective.",
+     "check": "has_objective",
+     "ref": "defend",
+     "n": 0
+    },
+    {
+     "text": "Bugs attack in timed waves inside a big greenhouse arena.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You pick one of three power-ups each time you level up.",
+     "check": "has_upgrades",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Hordes of tiny Aphids swarm the greenhouse.",
+     "check": "uses_archetype",
+     "ref": "swarm",
+     "n": 0
+    },
+    {
+     "text": "The Locust Queen fights you in three phases at the end.",
+     "check": "boss_min_phases",
+     "ref": "Locust Queen",
+     "n": 3
+    },
+    {
+     "text": "The game uses open arena regions for the fighting.",
+     "check": "uses_layout",
+     "ref": "top_arena",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Keep the Giant Sunflower alive or the bugs win",
+    "Grab Pollen to level up and pick a power-up",
+    "Stinkbugs pop, so keep your wheels rolling"
+   ],
+   "titleCard": "Tiny green robot Sprocket mid-dodge, firing a seed burst, before a towering Giant Sunflower under sunny greenhouse glass, cartoon bugs swarming."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Sprocket",
+    "lookTags": "tiny round green robot, watering-can head, yellow wheels, leaf antenna, seed blaster arm",
+    "hp": 3,
+    "speed": 4,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "seed_shooter",
+    "secondary": "sun_beam",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "seed_shooter",
+     "name": "Seed Shooter",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "small round yellow seeds fired from a green blaster arm, tiny splash of sparkles"
+    },
+    {
+     "id": "sun_beam",
+     "name": "Sun Beam",
+     "kind": "ranged_charge",
+     "damage": 5,
+     "speed": 2,
+     "range": 4,
+     "knockback": 3,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 3,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "big glowing golden sun orb with warm rays, charged from the watering-can head"
+    },
+    {
+     "id": "compost_bomb",
+     "name": "Compost Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 3,
+     "element": "poison",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "round brown lump of compost with green stink wisps and a tiny fuse"
+    },
+    {
+     "id": "bee_buddies",
+     "name": "Bee Buddies",
+     "kind": "orbit",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "two chubby yellow and black striped bees with tiny wings circling in a ring"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "aphid",
+     "name": "Aphid",
+     "archetype": "swarm",
+     "lookTags": "tiny round bright green bug with big eyes and stubby legs",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pollen",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "beetle",
+     "name": "Beetle",
+     "archetype": "chaser",
+     "lookTags": "shiny round blue-black beetle with a glossy shell and little horns",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pollen",
+       "chance": 0.35
+      },
+      {
+       "item": "honey_drop",
+       "chance": 0.05
+      }
+     ]
+    },
+    {
+     "id": "stinkbug",
+     "name": "Stinkbug",
+     "archetype": "exploder",
+     "lookTags": "puffy brown shield-shaped bug with green stink clouds, swells up when angry",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pollen",
+       "chance": 0.35
+      }
+     ]
+    },
+    {
+     "id": "spit_mantis",
+     "name": "Spit Mantis",
+     "archetype": "shooter",
+     "lookTags": "slim lime green mantis with folded arms, triangle head and goo-ball mouth",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pollen",
+       "chance": 0.4
+      },
+      {
+       "item": "honey_drop",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "garden_snail",
+     "name": "Garden Snail",
+     "archetype": "brute",
+     "lookTags": "huge orange-brown snail with a swirly spiral shell and sleepy eyes on stalks",
+     "toughness": 4,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pollen",
+       "chance": 0.9
+      },
+      {
+       "item": "honey_drop",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "wasp_nest",
+     "name": "Wasp Nest",
+     "archetype": "spawner",
+     "lookTags": "round grey paper nest hanging with a dark hole and tiny buzzing bugs",
+     "toughness": 3,
+     "speed": 1,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "aphid",
+     "drops": [
+      {
+       "item": "pollen",
+       "chance": 0.8
+      },
+      {
+       "item": "honey_drop",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "locust_queen",
+     "name": "Locust Queen",
+     "title": "Muncher of Every Leaf",
+     "lookTags": "giant green locust with a gold leaf crown, long spiky back legs, red eyes",
+     "toughness": 3,
+     "movement": "hover",
+     "flying": true,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "gardener_fern",
+     "name": "Gardener Fern",
+     "role": "mentor",
+     "lookTags": "kind older gardener, straw hat, green apron, muddy boots, round glasses, holding a small trowel",
+     "personality": "Warm and patient. Proud of the garden. Quietly sentimental about the Giant Sunflower.",
+     "voice": "Short, friendly sentences. Gives the instruction first, then a gentle joke. Calls the player 'little Sprocket'.",
+     "wants": "Keep the seedlings and the Giant Sunflower safe from bugs.",
+     "region": "seedling_bench",
+     "at": "potting_table",
+     "shop": []
+    },
+    {
+     "id": "moth_mo",
+     "name": "Moth Mo",
+     "role": "shopkeeper",
+     "lookTags": "fuzzy round grey moth, big feathery antennae, tiny red scarf, carries a patchwork satchel",
+     "personality": "Chatty and jumpy trader. Loves a bargain. Nervous about big bugs.",
+     "voice": "Quick and bouncy. Says the price plainly, then a fluttery aside. Calls the player 'Sprocket, my friend'.",
+     "wants": "Sell goods for Pollen and stay far from the Locust Queen.",
+     "region": "great_greenhouse",
+     "at": "moth_mos_stall",
+     "shop": [
+      {
+       "item": "honey_drop",
+       "price": 8
+      },
+      {
+       "item": "compost_bomb",
+       "price": 25
+      },
+      {
+       "item": "bee_buddies",
+       "price": 35
+      },
+      {
+       "item": "spare_gear",
+       "price": 30
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "id": "pollen",
+     "name": "Pollen",
+     "kind": "currency",
+     "lookTags": "small glowing yellow dust puff, round golden grains",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "honey_drop",
+     "name": "Honey Drop",
+     "kind": "heal",
+     "lookTags": "golden teardrop of honey, glossy amber, tiny sparkle",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "magnet_petal",
+     "name": "Magnet Petal",
+     "kind": "ability",
+     "lookTags": "pink flower petal with blue horseshoe pattern, glowing edge",
+     "ref": "magnet",
+     "n": 0
+    },
+    {
+     "id": "compost_bomb",
+     "name": "Compost Bomb",
+     "kind": "weapon",
+     "lookTags": "round brown clump bomb with a green sprout fuse, crumbly soil",
+     "ref": "compost_bomb",
+     "n": 0
+    },
+    {
+     "id": "bee_buddies",
+     "name": "Bee Buddies",
+     "kind": "weapon",
+     "lookTags": "two small fuzzy striped bees with tiny goggles, round and cheerful",
+     "ref": "bee_buddies",
+     "n": 0
+    },
+    {
+     "id": "spare_gear",
+     "name": "Spare Gear",
+     "kind": "upgrade",
+     "lookTags": "small brass cog with a green ribbon, shiny teeth",
+     "ref": "tough_gear",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "tough_gear",
+     "name": "Tough Gear",
+     "desc": "Adds max health.",
+     "stat": "max_hp",
+     "amount": 15,
+     "maxStacks": 4
+    },
+    {
+     "id": "double_seed",
+     "name": "Double Seed",
+     "desc": "Shoot 1 extra seed each shot.",
+     "stat": "projectile_count",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "sharp_seed",
+     "name": "Sharp Seed",
+     "desc": "Seeds pass through 1 more bug.",
+     "stat": "pierce",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "quick_nozzle",
+     "name": "Quick Nozzle",
+     "desc": "Shoot faster.",
+     "stat": "attack_speed",
+     "amount": 12,
+     "maxStacks": 5
+    },
+    {
+     "id": "fertilizer",
+     "name": "Fertilizer",
+     "desc": "Seeds and bombs hurt bugs more.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 5
+    },
+    {
+     "id": "big_splash",
+     "name": "Big Splash",
+     "desc": "Bombs and bee stings reach farther.",
+     "stat": "area",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "turbo_wheels",
+     "name": "Turbo Wheels",
+     "desc": "Roll around faster.",
+     "stat": "move_speed",
+     "amount": 10,
+     "maxStacks": 4
+    },
+    {
+     "id": "slick_dash",
+     "name": "Slick Dash",
+     "desc": "Dash comes back sooner.",
+     "stat": "dash_cooldown",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "lucky_clover",
+     "name": "Lucky Clover",
+     "desc": "Bugs drop more goodies.",
+     "stat": "luck",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "sweet_nectar",
+     "name": "Sweet Nectar",
+     "desc": "Heal a little for each bug defeated.",
+     "stat": "lifesteal",
+     "amount": 2,
+     "maxStacks": 3
+    },
+    {
+     "id": "pollen_sponge",
+     "name": "Pollen Sponge",
+     "desc": "Pull in Pollen from farther away.",
+     "stat": "pickup_range",
+     "amount": 25,
+     "maxStacks": 3
+    },
+    {
+     "id": "leaf_armor",
+     "name": "Leaf Armor",
+     "desc": "Take less damage from bugs.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "giant_sunflower_pylon",
+     "type": "pylon",
+     "name": "Giant Sunflower",
+     "lookTags": "huge yellow sunflower, brown seed face, thick green stem, big leaves, bright petals",
+     "region": "great_greenhouse",
+     "at": "giant_sunflower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fern_sign",
+     "type": "sign",
+     "name": "Bench Sign",
+     "lookTags": "small wooden garden sign, painted green arrow, chalk letters",
+     "region": "seedling_bench",
+     "at": "potting_table",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Shoot bugs and grab Pollen. Dash to dodge. Guard the seedlings.",
+     "hidden": false
+    },
+    {
+     "id": "bench_checkpoint",
+     "type": "checkpoint",
+     "name": "Watering Can Rest",
+     "lookTags": "blue watering can with a glowing sprout, shiny drops",
+     "region": "seedling_bench",
+     "at": "watering_can_tower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "magnet_pickup",
+     "type": "pickup",
+     "name": "Magnet Petal",
+     "lookTags": "pink glowing flower petal with a silver sparkle",
+     "region": "seedling_bench",
+     "at": "watering_can_tower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "magnet_petal",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "bench_portal",
+     "type": "portal",
+     "name": "Greenhouse Door",
+     "lookTags": "glass greenhouse door with white frame, green vines, warm light",
+     "region": "seedling_bench",
+     "at": "potting_table",
+     "gate": {
+      "kind": "flag",
+      "ref": "bench_cleared",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "great_greenhouse",
+     "hidden": false
+    },
+    {
+     "id": "mo_checkpoint",
+     "type": "checkpoint",
+     "name": "Compost Rest",
+     "lookTags": "small mound of rich compost with a glowing mushroom and a tiny flag",
+     "region": "great_greenhouse",
+     "at": "compost_heap",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bomb_chest",
+     "type": "chest",
+     "name": "Bomb Crate",
+     "lookTags": "small wooden crate, red lid, round black bomb painted on the side",
+     "region": "great_greenhouse",
+     "at": "compost_heap",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "compost_bomb",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bee_chest",
+     "type": "chest",
+     "name": "Hive Box",
+     "lookTags": "yellow striped honeycomb box with a small lid, bee pattern",
+     "region": "great_greenhouse",
+     "at": "moth_mos_stall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "bee_buddies",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    }
+   ],
+   "regions": [
+    {
+     "id": "seedling_bench",
+     "name": "Seedling Bench",
+     "biome": "farm",
+     "layout": "top_arena",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "gardener_fern"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "landmark",
+       "ref": "potting_table"
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "magnet_petal"
+      },
+      {
+       "beat": "teach",
+       "ref": "magnet"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "potting_table",
+       "name": "Potting Table",
+       "tags": "wooden potting table with clay pots, tiny seedlings, trowel and watering can"
+      },
+      {
+       "id": "watering_can_tower",
+       "name": "Watering Can Tower",
+       "tags": "stack of tall green metal watering cans, dripping water, yellow spouts"
+      }
+     ],
+     "connections": [
+      {
+       "to": "great_greenhouse",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Aphids and Beetles are nibbling the baby seedlings."
+    },
+    {
+     "id": "great_greenhouse",
+     "name": "Great Greenhouse",
+     "biome": "candyland",
+     "layout": "top_arena",
+     "size": "L",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "shop",
+       "ref": "moth_mo"
+      },
+      {
+       "beat": "landmark",
+       "ref": "giant_sunflower"
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "bee_buddies"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "locust_queen"
+      }
+     ],
+     "boss": "locust_queen",
+     "landmarks": [
+      {
+       "id": "giant_sunflower",
+       "name": "Giant Sunflower",
+       "tags": "huge golden sunflower with a smiling brown face, thick green stem, big leaves"
+      },
+      {
+       "id": "moth_mos_stall",
+       "name": "Moth Mo's Stall",
+       "tags": "small striped market stall with jars of honey, glowing lantern, fuzzy moth seller"
+      },
+      {
+       "id": "compost_heap",
+       "name": "Compost Heap",
+       "tags": "steaming brown compost mound with sprouting leaves and orange peels"
+      }
+     ],
+     "connections": [
+      {
+       "to": "seedling_bench",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Guard the Giant Sunflower from the Locust Queen."
+    }
+   ],
+   "start": "seedling_bench",
+   "quests": [
+    {
+     "id": "save_the_sunflower",
+     "title": "Save the Giant Sunflower",
+     "desc": "Bugs want to eat the Giant Sunflower, so you must guard it.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Reach the Potting Table at Seedling Bench",
+       "objective": {
+        "type": "reach",
+        "ref": "potting_table",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Gardener Fern needs your help. Guard the seedlings from the bugs."
+        }
+       ]
+      },
+      {
+       "text": "Survive 4 waves at Seedling Bench",
+       "objective": {
+        "type": "survive",
+        "ref": "",
+        "to": "",
+        "n": 5
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "bench_cleared",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "reveal",
+         "ref": "magnet_pickup",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Greenhouse Door is open. Grab the Magnet Petal first."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Giant Sunflower in the Great Greenhouse",
+       "objective": {
+        "type": "reach",
+        "ref": "giant_sunflower",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "reveal",
+         "ref": "bee_chest",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Defend the Giant Sunflower from bugs",
+       "objective": {
+        "type": "defend",
+        "ref": "giant_sunflower_pylon",
+        "to": "",
+        "n": 150
+       },
+       "then": [
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Locust Queen lands. Defeat her!"
+        }
+       ]
+      },
+      {
+       "text": "Defeat the Locust Queen in the Great Greenhouse",
+       "objective": {
+        "type": "defeat",
+        "ref": "locust_queen",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Giant Sunflower is safe. Sprocket saved the greenhouse!"
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "sunflower_falls",
+     "on": "player_hp_below",
+     "ref": "",
+     "n": 1,
+     "if": [
+      {
+       "test": "in_region",
+       "ref": "great_greenhouse",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "lose",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You fell while guarding. The bugs ate the Giant Sunflower and the greenhouse."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "sunflower_danger",
+     "on": "enter_landmark",
+     "ref": "giant_sunflower",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Guard the Giant Sunflower. If it falls, you lose."
+      },
+      {
+       "do": "set_music",
+       "ref": "frantic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "mid_wave_honey",
+     "on": "wave_cleared",
+     "ref": "",
+     "n": 3,
+     "if": [
+      {
+       "test": "hp_pct",
+       "ref": "",
+       "op": "lt",
+       "n": 60
+      }
+     ],
+     "do": [
+      {
+       "do": "spawn_item",
+       "ref": "honey_drop",
+       "n": 1,
+       "at": "giant_sunflower",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "A Honey Drop fell by the Giant Sunflower. Grab it to heal."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "queen_rage",
+     "on": "boss_phase",
+     "ref": "locust_queen",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Locust Queen is enraged. Keep dodging!"
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "spawn_item",
+       "ref": "honey_drop",
+       "n": 1,
+       "at": "giant_sunflower",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "queen_arrives",
+     "on": "boss_phase",
+     "ref": "locust_queen",
+     "n": 1,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Locust Queen lands. Beat her to save the Sunflower."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "pollen",
+    "xp": true,
+    "draft": [
+     "tough_gear",
+     "double_seed",
+     "sharp_seed",
+     "quick_nozzle",
+     "fertilizer",
+     "big_splash",
+     "turbo_wheels",
+     "slick_dash",
+     "lucky_clover",
+     "sweet_nectar",
+     "pollen_sponge",
+     "leaf_armor"
+    ]
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "save_the_sunflower",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "gardener_fern_talk",
+     "npc": "gardener_fern",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "save_the_sunflower",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_fern",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "gardener_fern",
+       "text": "Little Sprocket, the next step is to survive the Aphid waves here on Seedling Bench. Shoot them all, then go to the Great Greenhouse.",
+       "emote": "happy",
+       "next": "second",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_fern",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "save_the_sunflower",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "who": "gardener_fern",
+       "text": "Dash to dodge bugs. Grab the Pollen they drop to level up. Keep the Giant Sunflower safe, it was my grandpa's gift.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "gardener_fern",
+       "text": "Little Sprocket, survive the Aphid waves on Seedling Bench, then go to the Great Greenhouse. Dash away from Beetles!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "gardener_fern",
+       "text": "The Giant Sunflower is safe, little Sprocket. Thank you! The garden is lucky to have a tiny robot like you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "moth_mo_talk",
+     "npc": "moth_mo",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_mo",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "moth_mo",
+       "text": "Sprocket, my friend! Pay Pollen for Honey Drops, which heal you, and Compost Bombs, a new weapon that clears bug crowds.",
+       "emote": "happy",
+       "next": "second",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_mo",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "who": "moth_mo",
+       "text": "I also sell Bee Buddies, a new weapon of two stinging bees, and Spare Gear, which raises your max health. Keep me far from the Locust Queen!",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "moth_mo",
+       "text": "Sprocket, my friend! Defend the Giant Sunflower, and spend Pollen here on Honey Drops, Compost Bombs, Bee Buddies or Spare Gear.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "locust_queen",
+     "intro": "I am the Locust Queen! I will eat the Giant Sunflower. Dodge my shots by dashing sideways, little robot!",
+     "defeat": "The Locust Queen flies away. The Giant Sunflower is safe, and the Great Greenhouse is calm again.",
+     "drops": [
+      {
+       "item": "spare_gear",
+       "chance": 1
+      },
+      {
+       "item": "honey_drop",
+       "chance": 0.6
+      },
+      {
+       "item": "pollen",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my wings! I spray goo in a fan. Dash through the gap between shots.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Come, my swarm! Shoot the Aphids fast, and stay clear of my shot ring.",
+       "attacks": [
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "aphid"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "I am so hungry! My beam sweeps across the floor. Dash over it when it glows.",
+       "attacks": [
+        {
+         "pattern": "spiral",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "seedling_bench",
+     "enemies": [
+      {
+       "enemy": "aphid",
+       "weight": 4
+      },
+      {
+       "enemy": "beetle",
+       "weight": 2
+      }
+     ],
+     "waveCount": 4,
+     "waveSeconds": 30
+    },
+    {
+     "region": "great_greenhouse",
+     "enemies": [
+      {
+       "enemy": "aphid",
+       "weight": 2
+      },
+      {
+       "enemy": "beetle",
+       "weight": 1.5
+      },
+      {
+       "enemy": "stinkbug",
+       "weight": 2.5
+      },
+      {
+       "enemy": "spit_mantis",
+       "weight": 2
+      },
+      {
+       "enemy": "garden_snail",
+       "weight": 0.8
+      },
+      {
+       "enemy": "wasp_nest",
+       "weight": 1
+      }
+     ],
+     "waveCount": 6,
+     "waveSeconds": 35
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Locust Queen in the Great Greenhouse and save the Giant Sunflower.",
+   "tagline": "Pilot a tiny robot, blast hungry bugs and guard the Giant Sunflower.",
+   "synopsis": "You are Sprocket, a thumb-sized garden robot with a seed blaster arm. Guard the Giant Sunflower in the Great Greenhouse from waves of bugs, collect Pollen to level up, and pick a new power-up each time. Defeat the Locust Queen to save the garden.",
+   "intro": [
+    "The Giant Sunflower is under attack. Defeat the Locust Queen in the Great Greenhouse to save it.",
+    "Start in Seedling Bench. Talk to Gardener Fern at the Potting Table.",
+    "Bugs are coming, little Sprocket. Keep the seedlings safe."
+   ],
+   "items": [
+    {
+     "id": "pollen",
+     "desc": "Dropped by bugs. Fills your level bar, and you spend it at Moth Mo's Stall."
+    },
+    {
+     "id": "honey_drop",
+     "desc": "Restores your health when you pick it up. Grab one when you are low."
+    },
+    {
+     "id": "magnet_petal",
+     "desc": "Gives you magnet, so Pollen flies to you. Found on Seedling Bench."
+    },
+    {
+     "id": "compost_bomb",
+     "desc": "Lob it to clear crowds of bugs. Buy it from Moth Mo or find it in the bomb chest."
+    },
+    {
+     "id": "bee_buddies",
+     "desc": "Two bees circle you and sting bugs. Find them in the bee chest in the Great Greenhouse."
+    },
+    {
+     "id": "spare_gear",
+     "desc": "Raises your max health. Buy it from Moth Mo for Pollen."
+    }
+   ],
+   "winText": "You defeated the Locust Queen in the Great Greenhouse. The Giant Sunflower stands tall and the garden is safe.",
+   "loseText": "The bugs broke the Giant Sunflower or wore you down. Stay close to Honey Drops, and dodge the Locust Queen's spray.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "cozy",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "playful",
+     "explore": "cozy",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "seedling_bench",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "great_greenhouse",
+     "palette": "ember_dusk"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 76,
+  "generated": 0
+ },
+ "seconds": 100,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.6,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 8886,
+   "tokensOut": 795,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 47.5,
+   "stop": "end_turn",
+   "tokensIn": 18358,
+   "tokensOut": 2779,
+   "cachedIn": 14879,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0755
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 17684,
+   "tokensOut": 481,
+   "cachedIn": 12194,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0371
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.2,
+   "stop": "end_turn",
+   "tokensIn": 20922,
+   "tokensOut": 934,
+   "cachedIn": 14751,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0247
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 10971,
+   "tokensOut": 896,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0152
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 21637,
+   "tokensOut": 1597,
+   "cachedIn": 15503,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0313
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 22114,
+   "tokensOut": 1733,
+   "cachedIn": 15957,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0328
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.5,
+   "stop": "end_turn",
+   "tokensIn": 20600,
+   "tokensOut": 1780,
+   "cachedIn": 14456,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0331
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 12865,
+   "tokensOut": 804,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 11310,
+   "tokensOut": 1071,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 18857,
+   "tokensOut": 705,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0176
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.8,
+   "stop": "end_turn",
+   "tokensIn": 13887,
+   "tokensOut": 1010,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0203
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.5,
+   "stop": "end_turn",
+   "tokensIn": 906,
+   "tokensOut": 351,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 18845,
+   "tokensOut": 735,
+   "cachedIn": 0,
+   "cacheWrite": 13425,
+   "images": 0,
+   "usd": 0.0518
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 19603,
+   "tokensOut": 940,
+   "cachedIn": 13843,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0223
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.5,
+   "stop": "end_turn",
+   "tokensIn": 19399,
+   "tokensOut": 1132,
+   "cachedIn": 13994,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0235
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 33967,
+   "tokensOut": 3021,
+   "cachedIn": 17522,
+   "cacheWrite": 0,
+   "usd": 0.0034,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36042,
+   "tokensOut": 3260,
+   "cachedIn": 27073,
+   "cacheWrite": 6116,
+   "usd": 0.1126,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 186835,
+   "tokensOut": 11462,
+   "cachedIn": 120357,
+   "cacheWrite": 25657,
+   "usd": 0.2726,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after model repair (6 full runs, seeds 9153/24991/48748)"
+ ],
+ "usd": 0.3884,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4808,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4809,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 52279,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 52281,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 57881,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 63768,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 63768,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 63768,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 70602,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 70602,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 73167,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 73181,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 78133,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 80328,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 81601,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 82854,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 83612,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 84392,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 99934,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 100031,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 100031,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 100031,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

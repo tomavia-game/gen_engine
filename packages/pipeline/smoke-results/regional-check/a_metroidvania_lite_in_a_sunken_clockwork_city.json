@@ -1,0 +1,3457 @@
+{
+ "prompt": "a metroidvania-lite in a sunken clockwork city",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:22:21.553Z",
+ "intake": {
+  "ok": true,
+  "summary": "A connected sunken city of clockwork machinery where new powers open paths you have already seen.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your hero fight the clockwork creatures in the sunken city?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Close strikes plus throws",
+      "hint": "A short melee swing plus a thrown gear for reaching enemies at range."
+     },
+     {
+      "id": "close",
+      "label": "Close strikes only",
+      "hint": "Strike and dodge up close, with no ranged attack."
+     },
+     {
+      "id": "ranged",
+      "label": "Ranged shots only",
+      "hint": "Keep your distance and shoot gears or sparks at enemies."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the city tell?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to exploring."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters and a goal worth caring about."
+     }
+    ],
+    "default": "light"
+   },
+   {
+    "id": "tone",
+    "text": "Should the sunken city feel mysterious, spooky or bittersweet?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Foggy ruins with secrets",
+      "hint": "Quiet, hidden places and soft brass light."
+     },
+     {
+      "id": "spooky",
+      "label": "Creaking and eerie",
+      "hint": "Lanterns in the dark and things that go bump."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet journey toward a hopeful ending."
+     }
+    ],
+    "default": "mysterious"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8877,
+   "tokensOut": 782,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Brassdeep",
+  "view": "side",
+  "regions": 1,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 0,
+  "quests": 1,
+  "dialogueNodes": 0,
+  "rules": 0,
+  "checklist": "6/9"
+ },
+ "timings": {
+  "brief": 33.9,
+  "brief_extras": 5.4,
+  "encounters": 9.3,
+  "skeleton_fighters": 9.8,
+  "skeleton_people": 10.5,
+  "skeleton_regions": 10.7,
+  "skeleton_logic": 11.7,
+  "skeleton": 11.7,
+  "asset_match": 4,
+  "tables": 4.1,
+  "rules": 6.1,
+  "narrative": 8.8,
+  "comprehension": 3,
+  "text_repair": 1.4,
+  "verify_static": 0.2,
+  "repair_skeleton": 45.4,
+  "verify_full": 71.5
+ },
+ "pipelineSeconds": 159.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [
+   "text template: quests[0].title: quest title as an instruction"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 16,
+   "seeds": [
+    88343,
+    88343,
+    88343,
+    88343,
+    88343,
+    88343,
+    96262
+   ],
+   "fixes": [
+    "counts: no change",
+    "trim: 1 optional beats cut",
+    "open: 6 gates opened",
+    "layouts: region brass_plaza: side_hub -> side_linear; region brass_plaza: size M; region flooded_foundry: side_hub -> side_linear; region kelp_canals: side_vertical -> side_linear",
+    "softer: boss boiler_knight: toughness 1, attacks one tier softer, 2 phases; boss the_regulator: toughness 1, attacks one tier softer, 3 phases",
+    "bare:brass_plaza,flooded_foundry,kelp_canals,heart_chamber: region brass_plaza: 2 beats cut; region flooded_foundry: 3 beats cut; region kelp_canals: 3 beats cut",
+    "spine: spine only: brass_plaza -> heart_chamber; regions cut: flooded_foundry, kelp_canals; main quest talk -> defeat",
+    "single: single region: heart_chamber; regions cut: brass_plaza; main quest defeat"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.region_hard",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "quest.stage_unreachable",
+    "region.layout_beats",
+    "text.quest_giver_vague",
+    "win.unreachable"
+   ],
+   "runs": [
+    "first: 16.8s, playtests won/won, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed",
+    "counts: 14.4s, playtests won/won, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed",
+    "trim: 9.3s, playtests won/won, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed",
+    "trim, seed 88343: 8.5s, playtests softlock, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed | playtest.softlock Playtest (seed 88343) made no progress at region brass_plaza at x 31.1, y 13.0 while working on \"restart_clock stage 3: Bring the Mainspring",
+    "open: 3.1s, playtests softlock, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed | playtest.softlock Playtest (seed 1234) made no progress at region brass_plaza at x 100.8, y 39.0 while working on \"restart_clock stage 1: Defeat the Boiler Kn",
+    "open, seed 88343: 2.2s, playtests softlock, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed | playtest.softlock Playtest (seed 88343) made no progress at region brass_plaza at x 100.8, y 39.0 while working on \"restart_clock stage 1: Defeat the Boiler K",
+    "layouts: 6.4s, playtests won/won, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed | inject.quest_stage From the situation where it begins, stage 1 of restart_clock (\"Defeat the Boiler Knight in Flooded Foundry\") did not complete: time; the pla",
+    "layouts, seed 88343: 0.7s, playtests softlock, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed | playtest.softlock Playtest (seed 88343) made no progress at region brass_plaza at x 230.5, y 21.0 while working on \"restart_clock stage 1: Defeat the Boiler K",
+    "softer: 5.8s, playtests won/won, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed",
+    "softer, seed 88343: 0.5s, playtests softlock, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed | playtest.softlock Playtest (seed 88343) made no progress at region brass_plaza at x 230.5, y 21.0 while working on \"restart_clock stage 1: Defeat the Boiler K",
+    "bare: 0.4s, playtests softlock, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed | playtest.softlock Playtest (seed 1234) made no progress at region brass_plaza at x 208.5, y 26.0 while working on \"restart_clock stage 1: Defeat the Boiler Kn",
+    "bare, seed 88343: 0.9s, playtests softlock, fail: win.unreachable The win condition (quest restart_clock) can never be met: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never comple | quest.stage_unreachable Stage 5 of quest restart_clock can never be completed: stage 5 of restart_clock (deliver mainspring to great_clock_altar) is never completed | playtest.unreachable Playtest (seed 88343): from region brass_plaza at x 201.5, y 20.0 the bot cannot reach the next goal of \"restart_clock stage 1: Defeat the B",
+    "spine: 0.3s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region brass_plaza at x 208.4, y 26.0 while working on \"restart_clock stage 2: Defeat The Regulator | inject.quest_stage From the situation where it begins, stage 2 of restart_clock (\"Defeat The Regulator\") did not complete: time; the player ended at region bra",
+    "spine, seed 88343: 0.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 88343): from region brass_plaza at x 201.9, y 20.0 the bot cannot reach the next goal of \"restart_clock stage 2: Defeat The R",
+    "spine, seed 96262: 0.3s, playtests softlock, fail: playtest.softlock Playtest (seed 96262) made no progress at region brass_plaza at x 213.4, y 21.0 while working on \"restart_clock stage 2: Defeat The Regulato | inject.quest_stage From the situation where it begins, stage 2 of restart_clock (\"Defeat The Regulator\") did not complete: time; the player ended at region bra",
+    "single: 1.3s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine",
+    "single"
+   ],
+   "cut": [
+    "1 optional beats cut",
+    "6 gates opened",
+    "region brass_plaza: side_hub -> side_linear",
+    "region brass_plaza: size M",
+    "region flooded_foundry: side_hub -> side_linear",
+    "region kelp_canals: side_vertical -> side_linear",
+    "boss boiler_knight: toughness 1, attacks one tier softer, 2 phases",
+    "boss the_regulator: toughness 1, attacks one tier softer, 3 phases",
+    "region brass_plaza: 2 beats cut",
+    "region flooded_foundry: 3 beats cut",
+    "region kelp_canals: 3 beats cut",
+    "spine only: brass_plaza -> heart_chamber; regions cut: flooded_foundry, kelp_canals; main quest talk -> defeat",
+    "single region: heart_chamber; regions cut: brass_plaza; main quest defeat"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[3]",
+   "enemy.unused enemies[4]",
+   "enemy.unused enemies[5]",
+   "item.unobtainable items[0]",
+   "item.unobtainable items[1]",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[6]",
+   "checklist.fail brief.checklist[0]",
+   "checklist.fail brief.checklist[5]",
+   "checklist.fail brief.checklist[6]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_layout_side_hub",
+    "pass": false,
+    "note": "0 side_hub regions (need 1)"
+   },
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_wall_jump",
+    "pass": true,
+    "note": "wall_jump is available"
+   },
+   {
+    "id": "c_uses_weapon_kind_boomerang",
+    "pass": true,
+    "note": "1 boomerang weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_the_regulator",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": false,
+    "note": "0 shopkeepers (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": false,
+    "note": "1 region (need 4)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "4/4 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: 1 optional beats cut; 6 gates opened; region brass_plaza: side_hub -> side_linear; region brass_plaza: size M; region flooded_foundry: side_hub -> side_linear; region kelp_canals: side_vertical -> side_linear; boss boiler_knight: toughness 1, attacks one tier softer, 2 phases; boss the_regulator: toughness 1, attacks one tier softer, 3 phases; region brass_plaza: 2 beats cut; region flooded_foundry: 3 beats cut; region kelp_canals: 3 beats cut; spine only: brass_plaza -> heart_chamber; regions cut: flooded_foundry, kelp_canals; main quest talk -> defeat; single region: heart_chamber; regions cut: brass_plaza; main quest defeat",
+  "text: 21 names of removed things (Brass Plaza, Great Clock, Pip's Bell, Sunken Fountain, Flooded Foundry, Boiler Room); 6 lines naming them rewritten",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Regulator in the Heart Chamber and restart the Great Clock",
+     "firstStep": "Defeat the Boiler Knight in the Flooded Foundry",
+     "where": "Flooded Foundry",
+     "confusing": "The title screen names the Regulator in the Heart Chamber as the goal, but the quest log and Odile start with the Boiler Knight and 2 Mainsprings, and the screens never explain how those lead to the Regulator."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.9401,
+  "tokensIn": 273940,
+  "tokensOut": 23452,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (16 full runs, seeds 88343/88343/88343/88343/88343/88343/96262, ladder trim > open > layouts > softer > bare > spine > single)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Brassdeep",
+   "tagline": "Swing your Wrench, throw your Cog, and restart a drowned clockwork city.",
+   "synopsis": "You are Wren, a young diving mechanic in a sunken clockwork city. Then defeat the Regulator in the Heart Chamber to wake the city.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Mysterious and mechanical: foggy brass ruins, soft amber glow, quiet ticking in",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Swing your Wrench and throw your Cog at clockwork foes, explore chambers, and earn moves that open paths you saw earlier.",
+   "fantasy": "You are a small diving mechanic who wakes a sunken clockwork city one gear at a time.",
+   "twist": "Each Mainspring you bring to the Great Clock restarts city machines, opening new platforms and shortcuts in Brass Plaza.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_side_hub",
+     "text": "The world is a connected hub with ability-gated chambers you return to.",
+     "check": "uses_layout",
+     "ref": "side_hub",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_swim",
+     "text": "You earn swim from the Diving Valve to enter the Kelp Canals.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_wall_jump",
+     "text": "You earn wall jump from the Grip Gloves to climb shafts.",
+     "check": "has_ability",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_boomerang",
+     "text": "You fight with a Wrench swing and a thrown Cog that returns.",
+     "check": "uses_weapon_kind",
+     "ref": "boomerang",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_regulator",
+     "text": "The Regulator fights in 3 phases that test dash, jumps and wall jumps.",
+     "check": "boss_min_phases",
+     "ref": "the_regulator",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Pip's shop in Brass Plaza sells Oil Flasks and Heart Plates for Brass Cogs.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The city has at least 4 connected regions to explore.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wren",
+   "look": {
+    "tags": "small diver in brass helmet with round glass visor, teal patched coat, big wrench in hand, gear on belt",
+    "asset": "chr_diver"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "wrench",
+   "secondary": "cog_throw",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "wrench",
+    "name": "Wrench",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "heavy brass pipe wrench with worn red grip, swings in a bright amber arc",
+     "asset": "wpn_wrench"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "cog_throw",
+    "name": "Cog Throw",
+    "kind": "boomerang",
+    "look": {
+     "tags": "spinning brass cog with sharp teeth, amber glint, returns to hand",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "brass_beetle",
+    "name": "Brass Beetle",
+    "archetype": "walker",
+    "look": {
+     "tags": "round wind-up beetle, brass shell, tiny legs, key turning on its back",
+     "asset": "enm_rock_crab"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gear_moth",
+    "name": "Gear Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "moth with thin copper gear-shaped wings, glowing amber eyes, ticking body",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rivet_gunner",
+    "name": "Rivet Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "squat rusty turret-bot on small treads, single red lens, rivet barrel",
+     "asset": "enm_sentry_turret"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shell_crab",
+    "name": "Shell Crab",
+    "archetype": "shielded",
+    "look": {
+     "tags": "wide brass crab, riveted dome shell, big iron claws, green corrosion",
+     "asset": "enm_crab_soldier"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "eel_coil",
+    "name": "Eel Coil",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "coiled spring-bodied eel, dull copper, sparking jaws, hides in pipes",
+     "asset": "enm_angler_fish"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "electric",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bolt_lobber",
+    "name": "Bolt Lobber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "barnacle-covered round bot, short mortar tube on top, rusty bolts",
+     "asset": "enm_cannon_turret"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.7
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_regulator",
+    "name": "The Regulator",
+    "title": "Heart of the Drowned City",
+    "look": {
+     "tags": "huge clockwork engine with giant amber core, spinning gears, piston arms, brass and teal corrosion",
+     "scale": 2,
+     "asset": "bos_sand_wyrm"
+    },
+    "toughness": 1,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My arm swings wide. Back away, then rush in and hit me."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "brass_beetle"
+       }
+      ],
+      "bark": "Red marks show where my parts fall. Walk out of them before they land."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "electric",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Spikes rise after a warning. Wall jump up the shaft to stay safe."
+     }
+    ],
+    "intro": "I am the Regulator. I keep the city in time. Watch my tells and dodge each attack.",
+    "defeat": "The Regulator stops. The Heart Engine slows and the city lights glow again. You did it, Wren!",
+    "drops": [
+     {
+      "item": "heart_plate",
+      "chance": 1
+     },
+     {
+      "item": "brass_cog",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [],
+  "items": [
+   {
+    "id": "mainspring",
+    "name": "Mainspring",
+    "kind": "quest",
+    "look": {
+     "tags": "coiled golden spring wound in a tight spiral, glowing amber, brass end caps",
+     "asset": "itm_golden_idol"
+    },
+    "desc": "Quest item. You need 2 to open the Heart Chamber.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "diving_valve",
+    "name": "Diving Valve",
+    "kind": "ability",
+    "look": {
+     "tags": "round brass valve wheel with teal glass dial and short hose",
+     "asset": "itm_diving_mask"
+    },
+    "desc": "Lets you swim across deep water.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "grip_gloves",
+    "name": "Grip Gloves",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of thick leather gloves with brass studs and small claw grips",
+     "asset": "itm_climbing_gloves"
+    },
+    "desc": "Lets you wall jump.",
+    "ref": "wall_jump",
+    "n": 0
+   },
+   {
+    "id": "brass_cog",
+    "name": "Brass Cog",
+    "kind": "currency",
+    "look": {
+     "tags": "small shiny brass gear with eight teeth, warm amber glint",
+     "asset": "itm_gear_token"
+    },
+    "desc": "Currency.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "oil_flask",
+    "name": "Oil Flask",
+    "kind": "heal",
+    "look": {
+     "tags": "small glass flask of golden oil with cork stopper",
+     "asset": "itm_oil_flask"
+    },
+    "desc": "Restores health. Buy it from Pip for Brass Cogs.",
+    "ref": "",
+    "n": 35
+   },
+   {
+    "id": "heart_plate",
+    "name": "Heart Plate",
+    "kind": "upgrade",
+    "look": {
+     "tags": "heart-shaped brass plate with rivets, soft red glow",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Adds one heart of max health. Buy it from Pip for Brass Cogs.",
+    "ref": "hp_plate",
+    "n": 0
+   },
+   {
+    "id": "lost_gear",
+    "name": "Lost Gear",
+    "kind": "collectible",
+    "look": {
+     "tags": "tarnished silver gear with a star-shaped hole, flecks of rust",
+     "asset": "itm_silver_star"
+    },
+    "desc": "Find 5 hidden in secret spots to earn a Heart Plate.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hp_plate",
+    "name": "Heart Plate",
+    "desc": "Adds one heart of max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_wrench",
+    "name": "Sharp Wrench",
+    "desc": "Your attacks hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_dash",
+    "name": "Quick Dash",
+    "desc": "Dash is ready sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "brass_plating",
+    "name": "Brass Plating",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [],
+  "regions": [
+   {
+    "id": "heart_chamber",
+    "name": "Heart Chamber",
+    "biome": "ruins",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "lava_core",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "heart_engine"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_regulator"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "brass_beetle",
+      "weight": 2
+     },
+     {
+      "enemy": "gear_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "the_regulator",
+    "landmarks": [
+     {
+      "id": "heart_engine",
+      "name": "Heart Engine",
+      "tags": "huge central brass engine with pistons, glowing amber core, tall walls and ledges"
+     }
+    ],
+    "connections": [],
+    "intro": "Heart Chamber: The Regulator waits here. Use dash and wall jump."
+   }
+  ],
+  "start": "heart_chamber",
+  "quests": [
+   {
+    "id": "restart_clock",
+    "title": "Defeat The Regulator",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Defeat The Regulator",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_regulator",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Done."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "brass_cog",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "restart_clock",
+   "n": 0,
+   "text": "You defeated the Regulator. You won!"
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Regulator crushed you. Watch for its spinning sweep and jump over it, then try again."
+  },
+  "text": {
+   "goal": "Defeat the Regulator in the Heart Chamber.",
+   "intro": [
+    "Defeat the Regulator in the Heart Chamber.",
+    "Defeat the Regulator in the Heart Chamber."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Brassdeep",
+   "tagline": "Explore a drowned clockwork city, earn new moves, and restart its Great Clock.",
+   "tone": "Mysterious and mechanical: foggy brass ruins, soft amber glow, quiet ticking in the deep.",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are a small diving mechanic who wakes a sunken clockwork city one gear at a time.",
+   "loop": "Swing your Wrench and throw your Cog at clockwork foes, explore chambers, and earn moves that open paths you saw earlier.",
+   "twist": "Each Mainspring you bring to the Great Clock restarts city machines, opening new platforms and shortcuts in Brass Plaza.",
+   "twistMechanics": "Deliver quest to the Great Clock altar sets a flag; flag rules start moving_platform objects and open flag-gated shortcut doors in the hub.",
+   "player": {
+    "name": "Wren",
+    "concept": "A young diving mechanic who knows every gear by its sound.",
+    "lookTags": "small diver in brass helmet with round glass visor, teal patched coat, big wrench in hand, gear on belt",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "swim",
+     "wall_jump"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Wrench",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Cog Throw",
+     "kind": "boomerang",
+     "role": "secondary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Mainspring",
+     "kind": "quest",
+     "purpose": "Bring 2 to the Great Clock to open the Heart Chamber."
+    },
+    {
+     "name": "Diving Valve",
+     "kind": "ability",
+     "purpose": "Grants swim to cross deep water."
+    },
+    {
+     "name": "Grip Gloves",
+     "kind": "ability",
+     "purpose": "Grants wall jump to climb shafts."
+    },
+    {
+     "name": "Brass Cog",
+     "kind": "currency",
+     "purpose": "Spend at Pip's shop."
+    },
+    {
+     "name": "Oil Flask",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Heart Plate",
+     "kind": "upgrade",
+     "purpose": "Adds one heart of max health."
+    },
+    {
+     "name": "Lost Gear",
+     "kind": "collectible",
+     "purpose": "Find 5 hidden in secrets for a Heart Plate."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Odile",
+     "role": "mentor",
+     "concept": "A retired clockmaker who asks you to find 2 Mainsprings; she secretly built the Regulator.",
+     "region": "Brass Plaza"
+    },
+    {
+     "name": "Pip",
+     "role": "shopkeeper",
+     "concept": "A cheerful diving-bell merchant selling Oil Flasks and Heart Plates for Brass Cogs.",
+     "region": "Brass Plaza"
+    },
+    {
+     "name": "Gauge",
+     "role": "guide",
+     "concept": "A rusty helper robot who warns you about the Boiler Knight's charge and the Eel Coils.",
+     "region": "Flooded Foundry"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Brass Plaza",
+     "biome": "city",
+     "layout": "side_hub",
+     "difficulty": 2,
+     "purpose": "Learn moving and fighting; see high walls and deep pools you cannot pass yet.",
+     "gateIn": "",
+     "landmarks": [
+      "Great Clock",
+      "Pip's Bell",
+      "Sunken Fountain"
+     ]
+    },
+    {
+     "name": "Flooded Foundry",
+     "biome": "factory",
+     "layout": "side_hub",
+     "difficulty": 4,
+     "purpose": "Dash past crushers and beat the Boiler Knight to earn the Diving Valve.",
+     "gateIn": "",
+     "landmarks": [
+      "Boiler Room",
+      "Gear Lift"
+     ]
+    },
+    {
+     "name": "Kelp Canals",
+     "biome": "underwater",
+     "layout": "side_vertical",
+     "difficulty": 6,
+     "purpose": "Swim down drowned canals past ambushers to find the Grip Gloves and Mainspring.",
+     "gateIn": "swim",
+     "landmarks": [
+      "Drowned Bridge",
+      "Pearl Vault"
+     ]
+    },
+    {
+     "name": "Heart Chamber",
+     "biome": "ruins",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Rest, then fight the Regulator using dash, jumps and wall jumps.",
+     "gateIn": "Both Mainsprings delivered to the Great Clock",
+     "landmarks": [
+      "Heart Engine"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Brass Beetle",
+     "archetype": "walker",
+     "concept": "A slow wind-up beetle that patrols ledges; your first easy target.",
+     "region": "Brass Plaza"
+    },
+    {
+     "name": "Gear Moth",
+     "archetype": "flyer",
+     "concept": "A ticking moth that drifts in waves and swoops at you mid-jump.",
+     "region": "Brass Plaza"
+    },
+    {
+     "name": "Rivet Gunner",
+     "archetype": "shooter",
+     "concept": "A squat turret-bot that keeps away and fires rivets after a click.",
+     "region": "Flooded Foundry"
+    },
+    {
+     "name": "Shell Crab",
+     "archetype": "shielded",
+     "concept": "A brass crab blocking from the front; throw your Cog behind it.",
+     "region": "Flooded Foundry"
+    },
+    {
+     "name": "Eel Coil",
+     "archetype": "ambusher",
+     "concept": "A spring eel hiding in pipes that lunges when you swim close.",
+     "region": "Kelp Canals"
+    },
+    {
+     "name": "Bolt Lobber",
+     "archetype": "lobber",
+     "concept": "A barnacle bot lobbing bolt bombs onto marked spots.",
+     "region": "Kelp Canals"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Boiler Knight",
+     "title": "Guard of the Foundry",
+     "concept": "A steam-armoured guard holding the Diving Valve; tests dashing through charges.",
+     "phases": [
+      "charge, sweep_melee, aimed_burst"
+     ],
+     "region": "Flooded Foundry"
+    },
+    {
+     "name": "The Regulator",
+     "title": "Heart of the Drowned City",
+     "concept": "The city's runaway control engine; each phase tests dash, jumps and wall jumps.",
+     "phases": [
+      "sweep_melee, aimed_burst, charge",
+      "slam, rain, summon",
+      "dash_combo, laser_sweep, spikes, enrage"
+     ],
+     "region": "Heart Chamber"
+    }
+   ],
+   "progression": "Beat the Boiler Knight for swim, explore Kelp Canals for wall jump; both Mainsprings restart hub platforms and open the Heart Chamber.",
+   "beats": [
+    "Wren wakes in Brass Plaza; Odile asks for 2 Mainsprings.",
+    "Wren beats the Boiler Knight and takes the Diving Valve.",
+    "First Mainspring restarts the Great Clock's lifts in Brass Plaza.",
+    "Wren swims the Kelp Canals and finds the Grip Gloves.",
+    "Second Mainspring opens the Heart Chamber door.",
+    "Wren stops the Regulator and the city glows again."
+   ],
+   "choice": "",
+   "checklist": [
+    {
+     "text": "The world is a connected hub with ability-gated chambers you return to.",
+     "check": "uses_layout",
+     "ref": "side_hub",
+     "n": 0
+    },
+    {
+     "text": "You earn swim from the Diving Valve to enter the Kelp Canals.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "text": "You earn wall jump from the Grip Gloves to climb shafts.",
+     "check": "has_ability",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "text": "You fight with a Wrench swing and a thrown Cog that returns.",
+     "check": "uses_weapon_kind",
+     "ref": "boomerang",
+     "n": 0
+    },
+    {
+     "text": "The Regulator fights in 3 phases that test dash, jumps and wall jumps.",
+     "check": "boss_min_phases",
+     "ref": "The Regulator",
+     "n": 3
+    },
+    {
+     "text": "Pip's shop in Brass Plaza sells Oil Flasks and Heart Plates for Brass Cogs.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The city has at least 4 connected regions to explore.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    }
+   ],
+   "designNotes": [
+    "Each Mainspring wakes more of Brass Plaza",
+    "Throw your Cog behind a Shell Crab's shield",
+    "That deep pool in the plaza leads somewhere"
+   ],
+   "titleCard": "A small diver in a brass helmet stands on a broken ledge, wrench raised, before a towering sunken clock face glowing amber through teal fog, kelp drifting."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Wren",
+    "lookTags": "small diver in brass helmet with round glass visor, teal patched coat, big wrench in hand, gear on belt",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "wrench",
+    "secondary": "cog_throw",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "wrench",
+     "name": "Wrench",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "heavy brass pipe wrench with worn red grip, swings in a bright amber arc"
+    },
+    {
+     "id": "cog_throw",
+     "name": "Cog Throw",
+     "kind": "boomerang",
+     "damage": 2,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 2,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "spinning brass cog with sharp teeth, amber glint, returns to hand"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "brass_beetle",
+     "name": "Brass Beetle",
+     "archetype": "walker",
+     "lookTags": "round wind-up beetle, brass shell, tiny legs, key turning on its back",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 1,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "brass_cog",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "gear_moth",
+     "name": "Gear Moth",
+     "archetype": "flyer",
+     "lookTags": "moth with thin copper gear-shaped wings, glowing amber eyes, ticking body",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "brass_cog",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "rivet_gunner",
+     "name": "Rivet Gunner",
+     "archetype": "shooter",
+     "lookTags": "squat rusty turret-bot on small treads, single red lens, rivet barrel",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "brass_cog",
+       "chance": 0.6
+      },
+      {
+       "item": "oil_flask",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "shell_crab",
+     "name": "Shell Crab",
+     "archetype": "shielded",
+     "lookTags": "wide brass crab, riveted dome shell, big iron claws, green corrosion",
+     "toughness": 3,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "brass_cog",
+       "chance": 0.6
+      },
+      {
+       "item": "oil_flask",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "eel_coil",
+     "name": "Eel Coil",
+     "archetype": "ambusher",
+     "lookTags": "coiled spring-bodied eel, dull copper, sparking jaws, hides in pipes",
+     "toughness": 3,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "electric",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "brass_cog",
+       "chance": 0.6
+      },
+      {
+       "item": "oil_flask",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "bolt_lobber",
+     "name": "Bolt Lobber",
+     "archetype": "lobber",
+     "lookTags": "barnacle-covered round bot, short mortar tube on top, rusty bolts",
+     "toughness": 3,
+     "speed": 1,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "brass_cog",
+       "chance": 0.7
+      },
+      {
+       "item": "oil_flask",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "boiler_knight",
+     "name": "Boiler Knight",
+     "title": "Guard of the Foundry",
+     "lookTags": "tall steam-armoured knight, riveted brass plates, boiler on back venting white steam, glowing furnace visor",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 1.5
+    },
+    {
+     "id": "the_regulator",
+     "name": "The Regulator",
+     "title": "Heart of the Drowned City",
+     "lookTags": "huge clockwork engine with giant amber core, spinning gears, piston arms, brass and teal corrosion",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "odile",
+     "name": "Odile",
+     "role": "mentor",
+     "lookTags": "elderly woman, silver hair bun, brass monocle, ink-stained apron, cane with a small gear on top",
+     "personality": "Retired clockmaker. Calm, proud and warm. Hides that she built the Regulator and feels guilty about it.",
+     "voice": "Slow, clear sentences. Gives the task first, then a short dry joke. Calls the player 'little diver'.",
+     "wants": "She wants you to find 2 Mainsprings and bring them to the Great Clock so the city wakes up.",
+     "region": "brass_plaza",
+     "at": "great_clock",
+     "shop": []
+    },
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "shopkeeper",
+     "lookTags": "round merchant in a small brass diving bell with legs, red scarf, satchel of flasks, wide grin",
+     "personality": "Cheerful, chatty, always counting coins. Honest and a bit nervous about the deep.",
+     "voice": "Bouncy, upbeat. Says what is for sale and the price right away. Calls the player 'boss'.",
+     "wants": "He wants Brass Cogs and a safe route to sell wares in the Flooded Foundry.",
+     "region": "brass_plaza",
+     "at": "pips_bell",
+     "shop": [
+      {
+       "item": "oil_flask",
+       "price": 8
+      },
+      {
+       "item": "heart_plate",
+       "price": 30
+      }
+     ]
+    },
+    {
+     "id": "gauge",
+     "name": "Gauge",
+     "role": "guide",
+     "lookTags": "rusty tin robot, square head with one round lamp eye, bent antenna, copper pipe arms, squeaky legs",
+     "personality": "Gentle, worried, loyal. Has watched the Boiler Knight and the Eel Coils for years.",
+     "voice": "Short, flat, robot-like lines. Gives one warning at a time. Calls the player 'mechanic'.",
+     "wants": "He wants the Boiler Knight stopped so the Foundry can run safely again.",
+     "region": "flooded_foundry",
+     "at": "boiler_room",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "mainspring",
+     "name": "Mainspring",
+     "kind": "quest",
+     "lookTags": "coiled golden spring wound in a tight spiral, glowing amber, brass end caps",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "diving_valve",
+     "name": "Diving Valve",
+     "kind": "ability",
+     "lookTags": "round brass valve wheel with teal glass dial and short hose",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "grip_gloves",
+     "name": "Grip Gloves",
+     "kind": "ability",
+     "lookTags": "pair of thick leather gloves with brass studs and small claw grips",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "id": "brass_cog",
+     "name": "Brass Cog",
+     "kind": "currency",
+     "lookTags": "small shiny brass gear with eight teeth, warm amber glint",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "oil_flask",
+     "name": "Oil Flask",
+     "kind": "heal",
+     "lookTags": "small glass flask of golden oil with cork stopper",
+     "ref": "",
+     "n": 35
+    },
+    {
+     "id": "heart_plate",
+     "name": "Heart Plate",
+     "kind": "upgrade",
+     "lookTags": "heart-shaped brass plate with rivets, soft red glow",
+     "ref": "hp_plate",
+     "n": 0
+    },
+    {
+     "id": "lost_gear",
+     "name": "Lost Gear",
+     "kind": "collectible",
+     "lookTags": "tarnished silver gear with a star-shaped hole, flecks of rust",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "hp_plate",
+     "name": "Heart Plate",
+     "desc": "Adds one heart of max health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "sharp_wrench",
+     "name": "Sharp Wrench",
+     "desc": "Your attacks hit harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "quick_dash",
+     "name": "Quick Dash",
+     "desc": "Dash is ready sooner.",
+     "stat": "dash_cooldown",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "brass_plating",
+     "name": "Brass Plating",
+     "desc": "You take less damage.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "great_clock_altar",
+     "type": "altar",
+     "name": "Great Clock",
+     "lookTags": "tall brass clock tower with huge gear face, amber glow, two empty spring slots",
+     "region": "brass_plaza",
+     "at": "great_clock",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "plaza_lift",
+     "type": "moving_platform",
+     "name": "Plaza Lift",
+     "lookTags": "brass platform on chains, riveted edges, amber lamp",
+     "region": "brass_plaza",
+     "at": "sunken_fountain",
+     "gate": {
+      "kind": "flag",
+      "ref": "clock_restarted",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "plaza_shortcut_door",
+     "type": "door",
+     "name": "Shortcut Door",
+     "lookTags": "round brass hatch door with gear lock, teal rust streaks",
+     "region": "brass_plaza",
+     "at": "pips_bell",
+     "gate": {
+      "kind": "flag",
+      "ref": "clock_restarted",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "plaza_sign",
+     "type": "sign",
+     "name": "Plaza Sign",
+     "lookTags": "weathered wooden signpost with brass arrows",
+     "region": "brass_plaza",
+     "at": "pips_bell",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Flooded Foundry. Bring 2 Mainsprings to the Great Clock.",
+     "hidden": false
+    },
+    {
+     "id": "plaza_checkpoint",
+     "type": "checkpoint",
+     "name": "Plaza Lamp",
+     "lookTags": "brass street lamp with warm amber flame, teal base",
+     "region": "brass_plaza",
+     "at": "sunken_fountain",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "foundry_portal",
+     "type": "portal",
+     "name": "Foundry Hatch",
+     "lookTags": "circular brass hatch in floor with glowing rim",
+     "region": "flooded_foundry",
+     "at": "gear_lift",
+     "gate": {
+      "kind": "boss",
+      "ref": "boiler_knight",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "kelp_canals",
+     "hidden": false
+    },
+    {
+     "id": "valve_chest",
+     "type": "chest",
+     "name": "Valve Chest",
+     "lookTags": "heavy brass chest with steam pipes, amber latch",
+     "region": "flooded_foundry",
+     "at": "boiler_room",
+     "gate": {
+      "kind": "boss",
+      "ref": "boiler_knight",
+      "n": 1
+     },
+     "item": "diving_valve",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "vault_chest",
+     "type": "chest",
+     "name": "Pearl Vault Chest",
+     "lookTags": "pearl-white chest with brass bands, coral crust",
+     "region": "kelp_canals",
+     "at": "pearl_vault",
+     "gate": {
+      "kind": "ability",
+      "ref": "wall_jump",
+      "n": 1
+     },
+     "item": "mainspring",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "gloves_pickup",
+     "type": "pickup",
+     "name": "Grip Gloves",
+     "lookTags": "pair of teal leather gloves with brass studs, soft glow",
+     "region": "kelp_canals",
+     "at": "drowned_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "grip_gloves",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "heart_door",
+     "type": "door",
+     "name": "Heart Chamber Door",
+     "lookTags": "massive round brass vault door with gear teeth, amber light seams",
+     "region": "kelp_canals",
+     "at": "pearl_vault",
+     "gate": {
+      "kind": "flag",
+      "ref": "clock_heart_on",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "canal_mainspring",
+     "type": "pickup",
+     "name": "Canal Mainspring",
+     "lookTags": "coiled brass mainspring with amber glow, resting on a kelp-covered ledge",
+     "region": "kelp_canals",
+     "at": "drowned_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "mainspring",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "brass_plaza",
+     "name": "Brass Plaza",
+     "biome": "city",
+     "layout": "side_hub",
+     "size": "L",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "odile"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "shop",
+       "ref": "pip"
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_gear"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "great_clock"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sunken_fountain"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "great_clock",
+       "name": "Great Clock",
+       "tags": "giant brass clock face with stopped hands, cracked glass, green verdigris gears, amber glow"
+      },
+      {
+       "id": "pips_bell",
+       "name": "Pip's Bell",
+       "tags": "small brass diving bell with round windows, hanging lamp, market crates, warm amber light"
+      },
+      {
+       "id": "sunken_fountain",
+       "name": "Sunken Fountain",
+       "tags": "dry stone fountain with gear-shaped basin, rusted pipes, a deep pool beside it"
+      }
+     ],
+     "connections": [
+      {
+       "to": "flooded_foundry",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "kelp_canals",
+       "gate": {
+        "kind": "ability",
+        "ref": "swim",
+        "n": 0
+       }
+      },
+      {
+       "to": "heart_chamber",
+       "gate": {
+        "kind": "flag",
+        "ref": "clock_heart_on",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Brass Plaza: Odile waits here and Pip sells Oil Flasks."
+    },
+    {
+     "id": "flooded_foundry",
+     "name": "Flooded Foundry",
+     "biome": "factory",
+     "layout": "side_hub",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "interior",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "gauge"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "gear_lift"
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_gear"
+      },
+      {
+       "beat": "landmark",
+       "ref": "boiler_room"
+      },
+      {
+       "beat": "boss",
+       "ref": "boiler_knight"
+      },
+      {
+       "beat": "treasure",
+       "ref": "diving_valve"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      }
+     ],
+     "boss": "boiler_knight",
+     "landmarks": [
+      {
+       "id": "boiler_room",
+       "name": "Boiler Room",
+       "tags": "round iron chamber with huge rusted boilers, steam vents, orange furnace glow"
+      },
+      {
+       "id": "gear_lift",
+       "name": "Gear Lift",
+       "tags": "tall brass elevator platform on a toothed rail, big turning gears, chain pulleys"
+      }
+     ],
+     "connections": [
+      {
+       "to": "brass_plaza",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Flooded Foundry"
+    },
+    {
+     "id": "kelp_canals",
+     "name": "Kelp Canals",
+     "biome": "underwater",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dark",
+     "weather": "bubbles",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "drowned_bridge"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pearl_vault"
+      },
+      {
+       "beat": "treasure",
+       "ref": "grip_gloves"
+      },
+      {
+       "beat": "teach",
+       "ref": "wall_jump"
+      },
+      {
+       "beat": "treasure",
+       "ref": "mainspring"
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_gear"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "drowned_bridge",
+       "name": "Drowned Bridge",
+       "tags": "broken stone and brass bridge half buried in kelp, glowing lanterns, green water"
+      },
+      {
+       "id": "pearl_vault",
+       "name": "Pearl Vault",
+       "tags": "round brass vault door with pearl inlays, algae, soft teal glow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "brass_plaza",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Kelp Canals: Eel Coils lunge from pipes. Find the Grip Gloves and a Mainspring."
+    },
+    {
+     "id": "heart_chamber",
+     "name": "Heart Chamber",
+     "biome": "ruins",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "heart_engine"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_regulator"
+      }
+     ],
+     "boss": "the_regulator",
+     "landmarks": [
+      {
+       "id": "heart_engine",
+       "name": "Heart Engine",
+       "tags": "huge central brass engine with pistons, glowing amber core, tall walls and ledges"
+      }
+     ],
+     "connections": [
+      {
+       "to": "brass_plaza",
+       "gate": {
+        "kind": "boss",
+        "ref": "the_regulator",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Heart Chamber: The Regulator waits here. Use dash and wall jump."
+    }
+   ],
+   "start": "brass_plaza",
+   "quests": [
+    {
+     "id": "restart_clock",
+     "title": "Restart the Great Clock",
+     "desc": "The sunken city is silent until the Great Clock gets 2 Mainsprings.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Defeat the Boiler Knight in Flooded Foundry",
+       "objective": {
+        "type": "defeat",
+        "ref": "boiler_knight",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You can swim now. Take the Foundry Hatch to Kelp Canals."
+        }
+       ]
+      },
+      {
+       "text": "Find the first Mainspring at the Drowned Bridge",
+       "objective": {
+        "type": "collect",
+        "ref": "mainspring",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Bring the Mainspring to the Great Clock",
+       "objective": {
+        "type": "deliver",
+        "ref": "mainspring",
+        "to": "great_clock_altar",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "clock_restarted",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Plaza Lift runs and the Shortcut Door is open."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Pearl Vault in Kelp Canals",
+       "objective": {
+        "type": "reach",
+        "ref": "pearl_vault",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Open the chest in the Pearl Vault to get the second Mainspring."
+        }
+       ]
+      },
+      {
+       "text": "Bring the second Mainspring to the Great Clock",
+       "objective": {
+        "type": "deliver",
+        "ref": "mainspring",
+        "to": "great_clock_altar",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "clock_heart_on",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Heart Chamber is open."
+        }
+       ]
+      },
+      {
+       "text": "Defeat The Regulator in Heart Chamber",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_regulator",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Great Clock ticks again and Brassdeep glows."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "clock_first_spring",
+     "on": "interact",
+     "ref": "great_clock_altar",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "mainspring",
+       "op": "ge",
+       "n": 1
+      },
+      {
+       "test": "flag",
+       "ref": "clock_lifts_on",
+       "op": "not",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "take_item",
+       "ref": "mainspring",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "clock_lifts_on",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "open",
+       "ref": "plaza_shortcut_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Great Clock ticks. The Plaza Lift is moving."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "clock_second_spring",
+     "on": "interact",
+     "ref": "great_clock_altar",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "mainspring",
+       "op": "ge",
+       "n": 1
+      },
+      {
+       "test": "flag",
+       "ref": "clock_lifts_on",
+       "op": "is",
+       "n": 0
+      },
+      {
+       "test": "flag",
+       "ref": "clock_heart_on",
+       "op": "not",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "take_item",
+       "ref": "mainspring",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "clock_heart_on",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Heart Chamber is open. Go there and stop the Regulator."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "boiler_knight_down",
+     "on": "boss_defeated",
+     "ref": "boiler_knight",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Boiler Knight is down. Open the chest to get the Diving Valve."
+      },
+      {
+       "do": "set_music",
+       "ref": "mysterious",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "regulator_phase_two",
+     "on": "boss_phase",
+     "ref": "the_regulator",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Regulator slams the floor. Jump or dash over the shockwaves."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "regulator_phase_three",
+     "on": "boss_phase",
+     "ref": "the_regulator",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Regulator is enraged. Its attacks come faster."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "brass_cog",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "restart_clock",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "odile_talk",
+     "npc": "odile",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "restart_clock",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_odile",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "odile",
+       "text": "Little diver, head on to the Flooded Foundry next. Beat the Boiler Knight there to win the Diving Valve. I'd help, but my knees creak.",
+       "emote": "neutral",
+       "next": "first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_odile",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first2",
+       "who": "odile",
+       "text": "Then find 2 Mainsprings and bring them to the Great Clock in Brass Plaza. Each one wakes more of the city.",
+       "emote": "happy",
+       "next": "first3",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first3",
+       "who": "odile",
+       "text": "Dash through the Boiler Knight's charge, then hit it from behind. Even old machines turn slowly.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "odile",
+       "text": "Little diver, the Boiler Knight waits in the Flooded Foundry. Win the Diving Valve, then find 2 Mainsprings for the Great Clock.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "odile",
+       "text": "The city glows again, little diver. Thank you. I should have built it better.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pip_talk",
+     "npc": "pip",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pip",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "pip",
+       "text": "Welcome, boss! I sell Oil Flasks, which heal you, and Heart Plates, which add one heart of max health. Pay in Brass Cogs!",
+       "emote": "happy",
+       "next": "first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pip",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first2",
+       "who": "pip",
+       "text": "Next step: talk to Odile, then head to the Flooded Foundry. That deep pool in the plaza scares me.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "pip",
+       "text": "Oil Flasks heal you and Heart Plates add max health, boss. Pay in Brass Cogs. Your next step is the Boiler Knight in the Flooded Foundry.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "gauge_talk",
+     "npc": "gauge",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_gauge",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "gauge",
+       "text": "Mechanic, head on to the Kelp Canals next. You need swim from the Diving Valve to enter.",
+       "emote": "neutral",
+       "next": "first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_gauge",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first2",
+       "who": "gauge",
+       "text": "Warning: Shell Crabs block hits from the front. Throw your Cog Throw at their backs.",
+       "emote": "worried",
+       "next": "first3",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first3",
+       "who": "gauge",
+       "text": "Also, the Boiler Knight charges in a line. Dash through it. Stop it, mechanic.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "gauge",
+       "text": "Mechanic, beat the Boiler Knight in the Boiler Room for the Diving Valve. Then go to the Kelp Canals.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "boiler_knight",
+     "intro": "I guard the Diving Valve. I charge in a straight line after a long steam hiss. Dash through me when I hiss!",
+     "defeat": "My armor cracks. The Diving Valve is yours. Use it to swim the Kelp Canals.",
+     "drops": [
+      {
+       "item": "diving_valve",
+       "chance": 1
+      },
+      {
+       "item": "brass_cog",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 60,
+       "bark": "Hear the hiss? Dash through my charge, or jump over it.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "My steam burns hotter. Stay back when I swing, then hit me after.",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 1,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "the_regulator",
+     "intro": "I am the Regulator. I keep the city in time. Watch my tells and dodge each attack.",
+     "defeat": "The Regulator stops. The Heart Engine slows and the city lights glow again. You did it, Wren!",
+     "drops": [
+      {
+       "item": "heart_plate",
+       "chance": 1
+      },
+      {
+       "item": "brass_cog",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My arm swings wide. Back away, then rush in and hit me.",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Red marks show where my parts fall. Walk out of them before they land.",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "brass_beetle"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Spikes rise after a warning. Wall jump up the shaft to stay safe.",
+       "attacks": [
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 3,
+         "element": "electric",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 4,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "brass_plaza",
+     "enemies": [
+      {
+       "enemy": "brass_beetle",
+       "weight": 4
+      },
+      {
+       "enemy": "gear_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "flooded_foundry",
+     "enemies": [
+      {
+       "enemy": "brass_beetle",
+       "weight": 1.5
+      },
+      {
+       "enemy": "rivet_gunner",
+       "weight": 3
+      },
+      {
+       "enemy": "shell_crab",
+       "weight": 2.5
+      },
+      {
+       "enemy": "gear_moth",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "kelp_canals",
+     "enemies": [
+      {
+       "enemy": "eel_coil",
+       "weight": 3
+      },
+      {
+       "enemy": "bolt_lobber",
+       "weight": 2.5
+      },
+      {
+       "enemy": "gear_moth",
+       "weight": 1.5
+      },
+      {
+       "enemy": "shell_crab",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "heart_chamber",
+     "enemies": [
+      {
+       "enemy": "brass_beetle",
+       "weight": 2
+      },
+      {
+       "enemy": "gear_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Regulator in the Heart Chamber and restart the Great Clock.",
+   "tagline": "Swing your Wrench, throw your Cog, and restart a drowned clockwork city.",
+   "synopsis": "You are Wren, a young diving mechanic in a sunken clockwork city. Beat the Boiler Knight, swim the Kelp Canals, and bring 2 Mainsprings to the Great Clock. Then defeat the Regulator in the Heart Chamber to wake the city.",
+   "intro": [
+    "The Great Clock has stopped. Defeat the Regulator in the Heart Chamber to restart it.",
+    "Start in Brass Plaza. Defeat the Boiler Knight in the Flooded Foundry; Gauge will guide you.",
+    "The deep water is cold, and the city is waiting for you."
+   ],
+   "items": [
+    {
+     "id": "mainspring",
+     "desc": "Quest item. Bring it to the Great Clock altar in Brass Plaza. You need 2 to open the Heart Chamber."
+    },
+    {
+     "id": "diving_valve",
+     "desc": "Lets you swim across deep water. Use it to enter the Kelp Canals."
+    },
+    {
+     "id": "grip_gloves",
+     "desc": "Lets you wall jump. Use it to climb the shafts in the Kelp Canals."
+    },
+    {
+     "id": "brass_cog",
+     "desc": "Currency. Spend it at Pip's shop in Brass Plaza."
+    },
+    {
+     "id": "oil_flask",
+     "desc": "Restores health. Buy it from Pip for Brass Cogs."
+    },
+    {
+     "id": "heart_plate",
+     "desc": "Adds one heart of max health. Buy it from Pip for Brass Cogs."
+    },
+    {
+     "id": "lost_gear",
+     "desc": "Find 5 hidden in secret spots to earn a Heart Plate."
+    }
+   ],
+   "winText": "You defeated the Regulator in the Heart Chamber and restarted the Great Clock. Brass Plaza glows again.",
+   "loseText": "The Regulator crushed you. Watch for its spinning sweep and jump over it, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "brass_plaza",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "flooded_foundry",
+     "palette": "rust_works"
+    },
+    {
+     "region": "kelp_canals",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "heart_chamber",
+     "palette": "lava_core"
+    }
+   ]
+  },
+  "textFixes": {
+   "quests{restart_clock}.title": "Restart the Great Clock in Brass Plaza"
+  }
+ },
+ "slots": {
+  "resolved": 40,
+  "generated": 0
+ },
+ "seconds": 163.9,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 8877,
+   "tokensOut": 782,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 33.9,
+   "stop": "end_turn",
+   "tokensIn": 19145,
+   "tokensOut": 3505,
+   "cachedIn": 0,
+   "cacheWrite": 18665,
+   "images": 0,
+   "usd": 0.1653
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 18696,
+   "tokensOut": 503,
+   "cachedIn": 0,
+   "cacheWrite": 15926,
+   "images": 0,
+   "usd": 0.1008
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 11373,
+   "tokensOut": 1415,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.041
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.8,
+   "stop": "end_turn",
+   "tokensIn": 22766,
+   "tokensOut": 1468,
+   "cachedIn": 0,
+   "cacheWrite": 19261,
+   "images": 0,
+   "usd": 0.0698
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.5,
+   "stop": "end_turn",
+   "tokensIn": 21706,
+   "tokensOut": 1413,
+   "cachedIn": 0,
+   "cacheWrite": 18191,
+   "images": 0,
+   "usd": 0.0666
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.7,
+   "stop": "end_turn",
+   "tokensIn": 22032,
+   "tokensOut": 1815,
+   "cachedIn": 0,
+   "cacheWrite": 18490,
+   "images": 0,
+   "usd": 0.0715
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 23252,
+   "tokensOut": 1983,
+   "cachedIn": 0,
+   "cacheWrite": 19724,
+   "images": 0,
+   "usd": 0.0762
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 11383,
+   "tokensOut": 1054,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 13775,
+   "tokensOut": 844,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.002
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 19814,
+   "tokensOut": 964,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0565
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.8,
+   "stop": "end_turn",
+   "tokensIn": 14765,
+   "tokensOut": 1411,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0483
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3,
+   "stop": "end_turn",
+   "tokensIn": 916,
+   "tokensOut": 493,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 9011,
+   "tokensOut": 44,
+   "cachedIn": 0,
+   "cacheWrite": 7955,
+   "images": 0,
+   "usd": 0.0224
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.4,
+   "stop": "end_turn",
+   "tokensIn": 21473,
+   "tokensOut": 2230,
+   "cachedIn": 0,
+   "cacheWrite": 13966,
+   "images": 0,
+   "usd": 0.0722
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.4,
+   "stop": "end_turn",
+   "tokensIn": 23002,
+   "tokensOut": 2841,
+   "cachedIn": 0,
+   "cacheWrite": 15081,
+   "images": 0,
+   "usd": 0.082
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 20831,
+   "tokensOut": 1469,
+   "cachedIn": 0,
+   "cacheWrite": 14271,
+   "images": 0,
+   "usd": 0.0635
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 34951,
+   "tokensOut": 3173,
+   "cachedIn": 9448,
+   "cacheWrite": 8074,
+   "usd": 0.0044,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37841,
+   "tokensOut": 4008,
+   "cachedIn": 0,
+   "cacheWrite": 34591,
+   "usd": 0.2661,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 210025,
+   "tokensOut": 17053,
+   "cachedIn": 0,
+   "cacheWrite": 158914,
+   "usd": 0.67,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (16 full runs, seeds 88343/88343/88343/88343/88343/88343/96262, ladder trim > open > layouts > softer > bare > spine > single)"
+ ],
+ "usd": 0.9406,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4334,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4334,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 38251,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 38253,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 43675,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 50032,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 50032,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 50032,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 58929,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 58929,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 63428,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 63472,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 80902,
+   "stage": "repair",
+   "status": "running",
+   "pct": 86,
+   "note": "Fixing 2 problems (round 2)"
+  },
+  {
+   "t": 91558,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 108959,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts)"
+  },
+  {
+   "t": 123403,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 141313,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 146667,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 153824,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 160104,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 161429,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 162589,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Making a sure path"
+  },
+  {
+   "t": 163914,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 163930,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 163930,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 163930,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

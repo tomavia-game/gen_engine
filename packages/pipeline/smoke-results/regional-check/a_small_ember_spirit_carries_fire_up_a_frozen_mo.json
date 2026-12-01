@@ -1,0 +1,3597 @@
+{
+ "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:23:42.382Z",
+ "intake": {
+  "ok": true,
+  "summary": "A tiny ember spirit climbs a frozen mountain, carrying its flame upward to relight a great beacon.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "How should the climb up the frozen mountain feel?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Jumps and light fights",
+      "hint": "Run and jump up stages, with a few frost creatures to brave along the way."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumps, instant retries",
+      "hint": "Tight, tough climbs where a missed jump restarts you quickly at the last safe ledge."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected mountain",
+      "hint": "Find new powers that open paths you saw earlier on the way to the beacon."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "Does the ember spirit fight the creatures of the cold?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Fire bursts and dodges",
+      "hint": "Throw a small flame at frost foes and dodge their attacks."
+     },
+     {
+      "id": "none",
+      "label": "No fighting, just sneaking",
+      "hint": "Keep your flame safe by slipping past the cold creatures and using shadows."
+     },
+     {
+      "id": "hands_free",
+      "label": "Flames fire automatically",
+      "hint": "Your ember sparks on its own while you focus on climbing."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 8885,
+   "tokensOut": 670,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "mixed",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Last Ember",
+  "view": "side",
+  "regions": 2,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 1,
+  "quests": 1,
+  "dialogueNodes": 5,
+  "rules": 0,
+  "checklist": "6/9"
+ },
+ "timings": {
+  "brief": 92.6,
+  "brief_extras": 5.3,
+  "encounters": 6.6,
+  "skeleton_people": 9.7,
+  "skeleton_fighters": 9.7,
+  "skeleton_regions": 10.8,
+  "skeleton_logic": 18.1,
+  "skeleton": 18.1,
+  "asset_match": 4.5,
+  "tables": 4.7,
+  "rules": 5,
+  "narrative": 11.3,
+  "comprehension": 2.5,
+  "verify_static": 0.7,
+  "verify_full": 47.8
+ },
+ "pipelineSeconds": 174,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 14,
+   "seeds": [
+    9153,
+    96262,
+    96262,
+    96262,
+    96262,
+    96262
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "simplify:frozen_fortress: region frozen_fortress: side_linear, 1 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "trim: side quests cut: warm_coal_hunt; 1 optional beats cut",
+    "open: 5 gates opened; 1 lock and puzzle beats cut",
+    "layouts: region frost_climb: side_vertical -> side_linear",
+    "softer: boss frost_warden: toughness 2, attacks one tier softer, 3 phases",
+    "bare:frozen_fortress: region frozen_fortress: 4 beats cut",
+    "spine: spine only: foothill_trail -> beacon_summit; regions cut: frost_climb, frozen_fortress; main quest talk -> defeat"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.unreachable",
+    "progress.teach_order",
+    "text.quest_giver_vague"
+   ],
+   "runs": [
+    "first: 8.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region frozen_fortress at x 101.4, y 19.0 the bot cannot reach the next goal of \"relight_great_beacon stage 5: De",
+    "seed+1: 7.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region frozen_fortress at x 21.1, y 25.0 the bot cannot reach the next goal of \"relight_great_beacon stage 4: Fin | inject.quest_stage From the situation where it begins, stage 4 of relight_great_beacon (\"Find the Fortress Key at Brisk's Bridge\") did not complete: time; the ",
+    "simplify:frozen_fortress+counts: 7.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region frozen_fortress at x 23.1, y 28.0 the bot cannot reach the next goal of \"relight_great_beacon stage 4: Fin | inject.quest_stage From the situation where it begins, stage 4 of relight_great_beacon (\"Find the Fortress Key at Brisk's Bridge\") did not complete: time; the ",
+    "trim: 6.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region frozen_fortress at x 23.1, y 28.0 the bot cannot reach the next goal of \"relight_great_beacon stage 4: Fin | inject.quest_stage From the situation where it begins, stage 4 of relight_great_beacon (\"Find the Fortress Key at Brisk's Bridge\") did not complete: time; the ",
+    "trim, seed 96262: 2s, playtests softlock, fail: playtest.unreachable Playtest (seed 96262): from region frost_climb at x 4.5, y 148.0 the bot cannot reach the next goal of \"relight_great_beacon stage 3: Find t | inject.quest_stage From the situation where it begins, stage 3 of relight_great_beacon (\"Find the Gale Feather at Brute Ledge\") did not complete: cannot reach ",
+    "open: 3.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region foothill_trail at x 135.2, y 28.0 the bot cannot reach the next goal of \"relight_great_beacon stage 2: Fin | inject.quest_stage From the situation where it begins, stage 2 of relight_great_beacon (\"Find the Dash Spark at the Dash Shrine\") did not complete: time; the p",
+    "open, seed 96262: 1s, playtests softlock, fail: playtest.unreachable Playtest (seed 96262): from region frost_climb at x 4.5, y 138.0 the bot cannot reach the next goal of \"relight_great_beacon stage 3: Find t | inject.quest_stage From the situation where it begins, stage 3 of relight_great_beacon (\"Find the Gale Feather at Brute Ledge\") did not complete: cannot reach ",
+    "layouts: 2.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region foothill_trail at x 135.2, y 28.0 the bot cannot reach the next goal of \"relight_great_beacon stage 2: Fin | inject.quest_stage From the situation where it begins, stage 2 of relight_great_beacon (\"Find the Dash Spark at the Dash Shrine\") did not complete: time; the p",
+    "layouts, seed 96262: 1s, playtests softlock, fail: playtest.unreachable Playtest (seed 96262): from region frozen_fortress at x 20.1, y 27.0 the bot cannot reach the next goal of \"relight_great_beacon stage 4: Fi | inject.quest_stage From the situation where it begins, stage 4 of relight_great_beacon (\"Find the Fortress Key at Brisk's Bridge\") did not complete: time; the ",
+    "softer: 2.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region foothill_trail at x 135.2, y 28.0 the bot cannot reach the next goal of \"relight_great_beacon stage 2: Fin | inject.quest_stage From the situation where it begins, stage 2 of relight_great_beacon (\"Find the Dash Spark at the Dash Shrine\") did not complete: time; the p",
+    "softer, seed 96262: 0.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 96262): from region frozen_fortress at x 20.1, y 27.0 the bot cannot reach the next goal of \"relight_great_beacon stage 4: Fi | inject.quest_stage From the situation where it begins, stage 4 of relight_great_beacon (\"Find the Fortress Key at Brisk's Bridge\") did not complete: time; the ",
+    "bare: 2.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region foothill_trail at x 135.2, y 28.0 the bot cannot reach the next goal of \"relight_great_beacon stage 2: Fin | inject.quest_stage From the situation where it begins, stage 2 of relight_great_beacon (\"Find the Dash Spark at the Dash Shrine\") did not complete: time; the p",
+    "bare, seed 96262: 0.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 96262): from region frozen_fortress at x 99.2, y 25.0 the bot cannot reach the next goal of \"relight_great_beacon stage 4: Fi | inject.quest_stage From the situation where it begins, stage 4 of relight_great_beacon (\"Find the Fortress Key at Brisk's Bridge\") did not complete: time; the ",
+    "spine: 0.9s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: warm_coal_hunt",
+    "1 optional beats cut",
+    "5 gates opened",
+    "1 lock and puzzle beats cut",
+    "region frost_climb: side_vertical -> side_linear",
+    "boss frost_warden: toughness 2, attacks one tier softer, 3 phases",
+    "region frozen_fortress: 4 beats cut",
+    "spine only: foothill_trail -> beacon_summit; regions cut: frost_climb, frozen_fortress; main quest talk -> defeat"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[3]",
+   "enemy.unused enemies[4]",
+   "enemy.unused enemies[5]",
+   "enemy.unused enemies[6]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "flag.unused objects[0].flag",
+   "flag.unused objects[2].flag",
+   "item.unobtainable items[1]",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[4]",
+   "item.unobtainable items[6]",
+   "item.unobtainable items[7]",
+   "item.key_unused items[2]",
+   "checklist.fail brief.checklist[2]",
+   "checklist.fail brief.checklist[4]",
+   "checklist.fail brief.checklist[6]",
+   "text.quest_giver_vague dialogues[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_uses_layout_side_vertical",
+    "pass": false,
+    "note": "0 side_vertical regions (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_objective_activate",
+    "pass": false,
+    "note": "0 activate objectives (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_frost_warden",
+    "pass": true,
+    "note": "3 phases (need 2)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": false,
+    "note": "2 regions (need 4)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "5/5 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "brief: written by the fallback model after the first call failed",
+  "custom sprites skipped: behind schedule",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: warm_coal_hunt; 1 optional beats cut; 5 gates opened; 1 lock and puzzle beats cut; region frost_climb: side_vertical -> side_linear; boss frost_warden: toughness 2, attacks one tier softer, 3 phases; region frozen_fortress: 4 beats cut; spine only: foothill_trail -> beacon_summit; regions cut: frost_climb, frozen_fortress; main quest talk -> defeat",
+  "text: 13 names of removed things (Frost Climb, Pip's Camp, Brute Ledge, Frozen Fortress, Brisk's Bridge, Ice Gate); 6 lines naming them rewritten",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Frost Warden at Beacon Summit, then use the Great Beacon.",
+     "firstStep": "Talk to Old Wick at Old Wick's Hut.",
+     "where": "Old Wick's Hut",
+     "confusing": "Old Wick tells you to light the Torches with Spark Toss, but the screens never explain what Spark Toss is or how to get it."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3236,
+  "tokensIn": 200700,
+  "tokensOut": 16026,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (14 full runs, seeds 9153/96262/96262/96262/96262/96262, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Last Ember",
+   "tagline": "Wall-jump a frozen mountain as a tiny flame, melt ice with your fire, and defeat the Frost Warden.",
+   "synopsis": "You are Cinder, a tiny ember spirit. Climb from Foothill Trail to Beacon Summit, lighting Torches to melt ice walls and throwing Spark Toss at frost creatures. Defeat the Frost Warden, then use the Great Beacon to bring warmth back to the mountain.",
+   "seed": 9153,
+   "view": "side",
+   "render": "2d",
+   "tone": "Bright and heroic: a small warm light against a cold, lonely climb.",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Jump and wall-jump up each stage, throw flame at frost creatures, light Torches along the way, and rest at warm checkpoints.",
+   "fantasy": "You are Cinder, a tiny ember spirit whose small flame brings warmth back to a frozen mountain.",
+   "twist": "Your flame is also your light: lighting Torches melts ice walls and warms the path, and your warmth grows with each Torch.",
+   "checklist": [
+    {
+     "id": "c_has_ability_dash",
+     "text": "Cinder starts with wall jump and earns dash from the Dash Spark on Foothill Trail.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Cinder earns double jump from the Gale Feather in the Frost Climb.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "The Frost Climb is a vertical wall-jump stage up the mountain.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "Cinder throws fire with a ranged flame attack at frost creatures.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_activate",
+     "text": "Lighting Torches in each region is a quest objective that warms the path.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 1
+    },
+    {
+     "id": "c_boss_min_phases_frost_warden",
+     "text": "The Frost Warden fights in two phases at the Beacon Summit.",
+     "check": "boss_min_phases",
+     "ref": "frost_warden",
+     "n": 2
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The journey spans four stages from Foothill Trail to Beacon Summit.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Cinder",
+   "look": {
+    "tags": "tiny round ember spirit, orange and gold flame body, big eyes, small flame tuft on head, warm glow",
+    "asset": "chr_flame_sprite"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump"
+   ],
+   "primary": "flame_swipe",
+   "secondary": "spark_toss",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "flame_swipe",
+    "name": "Flame Swipe",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short orange fire arc, gold sparks, bright flame crescent",
+     "asset": "wpn_flame_sword"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "fire",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "spark_toss",
+    "name": "Spark Toss",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small glowing orange fireball, yellow core, tiny spark trail",
+     "asset": "wpn_blaster"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "cinder_bomb",
+    "name": "Cinder Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round black coal bomb, glowing red cracks, lit fuse, orange blast",
+     "asset": "wpn_ray_gun"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "frost_slug",
+    "name": "Frost Slug",
+    "archetype": "walker",
+    "look": {
+     "tags": "fat pale blue slug, frosty shell, white spikes, icy slime trail",
+     "asset": "enm_ice_slime"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_ember",
+      "chance": 0.05
+     },
+     {
+      "item": "warm_coal",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snow_moth",
+    "name": "Snow Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale white moth, frosted wings, light blue fuzzy body, small dark eyes",
+     "asset": "enm_snow_bat"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 3,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_ember",
+      "chance": 0.05
+     },
+     {
+      "item": "warm_coal",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ice_charger",
+    "name": "Ice Charger",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky ice boar, pale blue crystal horns, white fur, steamy breath",
+     "asset": "enm_rime_boar"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_ember",
+      "chance": 0.1
+     },
+     {
+      "item": "warm_coal",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "icicle_shooter",
+    "name": "Icicle Shooter",
+    "archetype": "shooter",
+    "look": {
+     "tags": "small frost sprite, cyan glowing body, spiky icicle crown, holds shard",
+     "asset": "enm_icicle_imp"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_ember",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "frost_brute",
+    "name": "Frost Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge snow giant, thick white fur, blue ice fists, heavy brow",
+     "asset": "enm_snow_yeti"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_ember",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shield_knight",
+    "name": "Shield Knight",
+    "archetype": "shielded",
+    "look": {
+     "tags": "ice armor knight, large frozen tower shield, blue plume helmet, silver trim",
+     "asset": "enm_castle_guard"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_ember",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snowball_lobber",
+    "name": "Snowball Lobber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "shaggy white yeti, long arms, holds big snowball, blue face",
+     "asset": "enm_snowball_golem"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_ember",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "frost_warden",
+    "name": "Frost Warden",
+    "title": "Keeper of the Cold",
+    "look": {
+     "tags": "giant ice guardian, crystal armor, glowing blue core, huge frozen hammer arms",
+     "scale": 2,
+     "asset": "bos_yeti_king"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My ice charge runs in a straight line. Dash or jump over me when I rear back!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Ice rain falls on marked spots. Step out of the circles!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": "frost_slug"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Come, little flame! I will freeze you with everything I have!"
+     }
+    ],
+    "intro": "I am the Frost Warden. The Great Beacon stays dark! Watch my arm: when it swings wide, jump over it.",
+    "defeat": "The cold breaks. The Great Beacon is open. Carry the Beacon Flame to it and light it!",
+    "drops": [
+     {
+      "item": "heart_ember",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_wick",
+    "name": "Old Wick",
+    "role": "mentor",
+    "look": {
+     "tags": "old candle-keeper, tall melted wax body, drooping wick hat, cream and amber robe, small lantern",
+     "asset": "npc_wizard_elder"
+    },
+    "bible": {
+     "personality": "Tired, kind and honest. He lit the Great Beacon last and failed, and he admits it.",
+     "voice": "Slow, short, warm sentences. Calls the player 'little flame'. Ends with a gentle word of hope.",
+     "wants": "To see the Great Beacon burn again and to make up for his failed lighting."
+    },
+    "dialogue": "old_wick_talk",
+    "shop": [],
+    "region": "foothill_trail",
+    "at": "old_wicks_hut"
+   }
+  ],
+  "items": [
+   {
+    "id": "dash_spark",
+    "name": "Dash Spark",
+    "kind": "ability",
+    "look": {
+     "tags": "bright gold spark, sharp star shape, trailing orange glow",
+     "asset": "itm_dash_boots"
+    },
+    "desc": "Gives you dash. Found in Foothill Trail.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "gale_feather",
+    "name": "Gale Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "long white feather, pale blue tip, soft glow",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Gives you double jump.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "fortress_key",
+    "name": "Fortress Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key, frost-covered, blue ice crystal in the bow",
+     "asset": "itm_ice_key"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warm_coal",
+    "name": "Warm Coal",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing coal, black rock with orange cracks",
+     "asset": "itm_sunstone"
+    },
+    "desc": "Is money.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "beacon_flame",
+    "name": "Beacon Flame",
+    "kind": "quest",
+    "look": {
+     "tags": "small golden flame floating in a glass drop, warm glow",
+     "asset": "itm_sun_medallion"
+    },
+    "desc": "Carry this flame to the Great Beacon on Beacon Summit to light it.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "heart_ember",
+    "name": "Heart Ember",
+    "kind": "upgrade",
+    "look": {
+     "tags": "red heart-shaped ember, orange glow, tiny sparks",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Raises your max health.",
+    "ref": "hp_up",
+    "n": 0
+   },
+   {
+    "id": "heal_berry",
+    "name": "Warm Berry",
+    "kind": "heal",
+    "look": {
+     "tags": "round red berry, steaming, green leaf",
+     "asset": "itm_soup_bowl"
+    },
+    "desc": "Warm Berry. Heals you.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "cinder_bomb_pickup",
+    "name": "Cinder Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "round black bomb, glowing orange fuse, ember cracks",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Gives you the Cinder Bomb. Throw it to break ice floors.",
+    "ref": "cinder_bomb",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hp_up",
+    "name": "Heart Ember",
+    "desc": "You get more max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "damage_up",
+    "name": "Hotter Flame",
+    "desc": "Your flame hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "torch_foothill",
+    "type": "torch",
+    "name": "Foothill Torch",
+    "look": {
+     "tags": "stone brazier with unlit wood, frosted rim, small iron stand, cold grey",
+     "asset": "obj_torch_wood"
+    },
+    "region": "foothill_trail",
+    "at": "old_wicks_hut",
+    "item": "",
+    "flag": "torch_foothill_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "dash_chest",
+    "type": "chest",
+    "name": "Dash Shrine Chest",
+    "look": {
+     "tags": "small carved stone chest, gold trim, orange glow, frost on lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "foothill_trail",
+    "at": "dash_shrine",
+    "item": "dash_spark",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "great_beacon_altar",
+    "type": "altar",
+    "name": "Great Beacon",
+    "look": {
+     "tags": "tall dark stone tower brazier, empty bowl at top, gold carvings",
+     "asset": "obj_altar_wood"
+    },
+    "region": "beacon_summit",
+    "at": "great_beacon",
+    "item": "beacon_flame",
+    "flag": "beacon_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "foothill_trail",
+    "name": "Foothill Trail",
+    "biome": "snow",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "day",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_wick"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "dash_shrine"
+     },
+     {
+      "beat": "treasure",
+      "ref": "dash_spark"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "frost_slug",
+      "weight": 3
+     },
+     {
+      "enemy": "snow_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "old_wicks_hut",
+      "name": "Old Wick's Hut",
+      "tags": "small snow-covered stone hut, warm orange window, smoking chimney, candle lantern at the door"
+     },
+     {
+      "id": "dash_shrine",
+      "name": "Dash Shrine",
+      "tags": "small stone shrine with a glowing gold spark on a carved pedestal, icicles hanging from the roof"
+     }
+    ],
+    "connections": [
+     {
+      "to": "beacon_summit"
+     }
+    ],
+    "intro": "Foothill Trail: Old Wick waits here. Find the Dash Spark."
+   },
+   {
+    "id": "beacon_summit",
+    "name": "Beacon Summit",
+    "biome": "sky_islands",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "starfield",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "frost_warden"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_beacon"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "frost_slug",
+      "weight": 2
+     },
+     {
+      "enemy": "snow_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "frost_warden",
+    "landmarks": [
+     {
+      "id": "great_beacon",
+      "name": "Great Beacon",
+      "tags": "tall dark stone brazier tower on a floating island, empty iron bowl, frost-covered steps"
+     }
+    ],
+    "connections": [
+     {
+      "to": "foothill_trail"
+     }
+    ],
+    "intro": "Beacon Summit: The Frost Warden guards the Great Beacon."
+   }
+  ],
+  "start": "foothill_trail",
+  "quests": [
+   {
+    "id": "relight_great_beacon",
+    "title": "Defeat Frost Warden",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Wick",
+      "objective": {
+       "type": "talk",
+       "ref": "old_wick",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Frost Warden",
+      "objective": {
+       "type": "defeat",
+       "ref": "frost_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Beacon burns. Warmth returns to the mountain."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_wick_talk",
+    "starts": [
+     {
+      "node": "wick_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wick_first",
+      "who": "old_wick",
+      "text": "Defeat the Frost Warden at Beacon Summit. Find the Dash Spark on Foothill Trail. It is in the chest at the Dash Shrine. Then climb up to the Great Beacon, little flame.",
+      "emote": "neutral",
+      "next": "wick_confess",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wick_confess",
+      "who": "old_wick",
+      "text": "I lit the Great Beacon last, and my flame failed. Yours is brave. Light the Torches on your way to melt the ice.",
+      "emote": "sad",
+      "next": "wick_hope",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wick_hope",
+      "who": "old_wick",
+      "text": "Hit each Torch with Spark Toss to light it. Go on, little flame. I believe in you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wick_repeat",
+      "who": "old_wick",
+      "text": "Find the Dash Spark at the Dash Shrine on Foothill Trail. Light the Torch to melt the ice wall, little flame.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wick_done",
+      "who": "old_wick",
+      "text": "The Great Beacon burns again. Thank you, little flame. The mountain is warm at last.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "warm_coal",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_great_beacon",
+   "n": 0,
+   "text": "You defeated the Frost Warden. You won!"
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Frost Warden knocked you off the summit. Dodge its slams by jumping, and dash through its charge, then try again."
+  },
+  "text": {
+   "goal": "Defeat the Frost Warden at Beacon Summit.",
+   "intro": [
+    "Defeat the Frost Warden at Beacon Summit.",
+    "Talk to Old Wick at Old Wick's Hut."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Last Ember",
+   "tagline": "Climb a frozen mountain as a tiny flame, melt the ice, and relight the Great Beacon.",
+   "tone": "Bright and heroic: a small warm light against a cold, lonely climb.",
+   "minutes": 13,
+   "difficulty": "standard",
+   "fantasy": "You are Cinder, a tiny ember spirit whose small flame brings warmth back to a frozen mountain.",
+   "loop": "Jump and wall-jump up each stage, throw flame at frost creatures, light Torches along the way, and rest at warm checkpoints.",
+   "twist": "Your flame is also your light: lighting Torches melts ice walls and warms the path, and your warmth grows with each Torch.",
+   "twistMechanics": "Each region has unlit torch objects. Interacting or hitting them with fire sets a flag; a rule on the flag opens a door (an ice wall) and sets weather to none. A quest activates Torches by shared tag; the Beacon altar needs the Torch count from every region. Cinder's fire-element ranged_shot lights them. The thrown_bomb is found later and breaks ice floors.",
+   "player": {
+    "name": "Cinder",
+    "concept": "A small ember spirit with a bright flame and a brave heart.",
+    "lookTags": "tiny round ember spirit, orange and gold flame body, big eyes, small flame tuft on head, warm glow",
+    "startAbilities": [
+     "wall_jump"
+    ],
+    "laterAbilities": [
+     "dash",
+     "double_jump"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Flame Swipe",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Spark Toss",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    },
+    {
+     "name": "Cinder Bomb",
+     "kind": "thrown_bomb",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Dash Spark",
+     "kind": "ability",
+     "purpose": "Grants dash and opens the Frost Climb"
+    },
+    {
+     "name": "Gale Feather",
+     "kind": "ability",
+     "purpose": "Grants double jump for the Frozen Fortress"
+    },
+    {
+     "name": "Fortress Key",
+     "kind": "key",
+     "purpose": "Opens the Ice Gate to the Beacon Summit"
+    },
+    {
+     "name": "Warm Coal",
+     "kind": "collectible",
+     "purpose": "Collect 5 to gain extra max health"
+    },
+    {
+     "name": "Beacon Flame",
+     "kind": "quest",
+     "purpose": "Carried to the Great Beacon"
+    },
+    {
+     "name": "Heart Ember",
+     "kind": "upgrade",
+     "purpose": "Adds max health"
+    }
+   ],
+   "cast": [
+    {
+     "name": "Old Wick",
+     "role": "mentor",
+     "concept": "A tired candle-keeper who asks you to light the Great Beacon; he secretly lit it last and failed.",
+     "region": "Foothill Trail"
+    },
+    {
+     "name": "Pip",
+     "role": "shopkeeper",
+     "concept": "A cheerful snow hare who trades Warm Coals for health; she warns about Ice Chargers.",
+     "region": "Frost Climb"
+    },
+    {
+     "name": "Brisk",
+     "role": "rival",
+     "concept": "A wind sprite who warns about the Frost Warden's slams and teases you to hurry.",
+     "region": "Frozen Fortress"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Foothill Trail",
+     "biome": "snow",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Teaches jumping, flame attacks and Torches; ends with the Dash Spark.",
+     "gateIn": "",
+     "landmarks": [
+      "Old Wick's Hut",
+      "Dash Shrine"
+     ]
+    },
+    {
+     "name": "Frost Climb",
+     "biome": "mountain",
+     "layout": "side_vertical",
+     "difficulty": 4,
+     "purpose": "Wall-jump shafts and moving platforms; a Frost Brute guards the Gale Feather.",
+     "gateIn": "dash",
+     "landmarks": [
+      "Pip's Camp",
+      "Brute Ledge"
+     ]
+    },
+    {
+     "name": "Frozen Fortress",
+     "biome": "castle",
+     "layout": "side_linear",
+     "difficulty": 6,
+     "purpose": "Shields, lobbers and ice hazards; find the Fortress Key and use double jump.",
+     "gateIn": "",
+     "landmarks": [
+      "Brisk's Bridge",
+      "Ice Gate"
+     ]
+    },
+    {
+     "name": "Beacon Summit",
+     "biome": "sky_islands",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Rest, then fight the Frost Warden and relight the Great Beacon.",
+     "gateIn": "Fortress Key",
+     "landmarks": [
+      "Great Beacon"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Frost Slug",
+     "archetype": "walker",
+     "concept": "A slow icy slug that patrols and hurts on touch.",
+     "region": "Foothill Trail"
+    },
+    {
+     "name": "Snow Moth",
+     "archetype": "flyer",
+     "concept": "A pale moth that drifts in waves and swoops down.",
+     "region": "Foothill Trail"
+    },
+    {
+     "name": "Ice Charger",
+     "archetype": "charger",
+     "concept": "A horned ice boar that winds up, then rushes; dash through it.",
+     "region": "Frost Climb"
+    },
+    {
+     "name": "Icicle Shooter",
+     "archetype": "shooter",
+     "concept": "A frost sprite that fires shards from a distance.",
+     "region": "Frost Climb"
+    },
+    {
+     "name": "Frost Brute",
+     "archetype": "brute",
+     "concept": "A heavy snow giant with a slow telegraphed slam.",
+     "region": "Frozen Fortress"
+    },
+    {
+     "name": "Shield Knight",
+     "archetype": "shielded",
+     "concept": "An ice knight who blocks from the front; hit from behind.",
+     "region": "Frozen Fortress"
+    },
+    {
+     "name": "Snowball Lobber",
+     "archetype": "lobber",
+     "concept": "A yeti who lobs snowballs onto marked spots.",
+     "region": "Frozen Fortress"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Frost Warden",
+     "title": "Keeper of the Cold",
+     "concept": "A giant ice guardian who keeps the Great Beacon dark; tests dash, jump and dodge.",
+     "phases": [
+      "Phase 1: sweep_melee, fan, charge",
+      "Phase 2: slam, rain, summon, dash_combo"
+     ],
+     "region": "Beacon Summit"
+    }
+   ],
+   "progression": "Dash opens the Frost Climb, double jump unlocks the Frozen Fortress, and the Fortress Key opens the Ice Gate. Warm Coals add max health. Torches warm each region.",
+   "beats": [
+    "Old Wick asks you to relight the Great Beacon on the summit.",
+    "Light the Torches and find the Dash Spark on Foothill Trail.",
+    "Wall-jump up the Frost Climb and take the Gale Feather.",
+    "Cross the Frozen Fortress and take the Fortress Key.",
+    "Defeat the Frost Warden and relight the Great Beacon."
+   ],
+   "choice": "Brisk offers a shortcut across a cracked bridge. Take it for fewer enemies but no Warm Coals; refuse it to find them.",
+   "checklist": [
+    {
+     "text": "Cinder starts with wall jump and earns dash from the Dash Spark on Foothill Trail.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "text": "Cinder earns double jump from the Gale Feather in the Frost Climb.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "text": "The Frost Climb is a vertical wall-jump stage up the mountain.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "text": "Cinder throws fire with a ranged flame attack at frost creatures.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "Lighting Torches in each region is a quest objective that warms the path.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 0
+    },
+    {
+     "text": "The Frost Warden fights in two phases at the Beacon Summit.",
+     "check": "boss_min_phases",
+     "ref": "Frost Warden",
+     "n": 2
+    },
+    {
+     "text": "The journey spans four stages from Foothill Trail to Beacon Summit.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    }
+   ],
+   "designNotes": [
+    "Your flame lights Torches, and Torches melt ice walls",
+    "Dash through an Ice Charger just as it rushes",
+    "Find 5 Warm Coals to grow your flame stronger"
+   ],
+   "titleCard": "A tiny glowing ember spirit leaps between snowy cliffs toward a dark stone beacon on a sky island peak, golden dawn light breaking through blue clouds behind it."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Cinder",
+    "lookTags": "tiny round ember spirit, orange and gold flame body, big eyes, small flame tuft on head, warm glow",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "wall_jump"
+    ],
+    "primary": "flame_swipe",
+    "secondary": "spark_toss",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "flame_swipe",
+     "name": "Flame Swipe",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "fire",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short orange fire arc, gold sparks, bright flame crescent"
+    },
+    {
+     "id": "spark_toss",
+     "name": "Spark Toss",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "small glowing orange fireball, yellow core, tiny spark trail"
+    },
+    {
+     "id": "cinder_bomb",
+     "name": "Cinder Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 3,
+     "range": 3,
+     "knockback": 3,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "round black coal bomb, glowing red cracks, lit fuse, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "frost_slug",
+     "name": "Frost Slug",
+     "archetype": "walker",
+     "lookTags": "fat pale blue slug, frosty shell, white spikes, icy slime trail",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 2,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_ember",
+       "chance": 0.05
+      },
+      {
+       "item": "warm_coal",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "snow_moth",
+     "name": "Snow Moth",
+     "archetype": "flyer",
+     "lookTags": "pale white moth, frosted wings, light blue fuzzy body, small dark eyes",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 3,
+     "element": "ice",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_ember",
+       "chance": 0.05
+      },
+      {
+       "item": "warm_coal",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "ice_charger",
+     "name": "Ice Charger",
+     "archetype": "charger",
+     "lookTags": "stocky ice boar, pale blue crystal horns, white fur, steamy breath",
+     "toughness": 3,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_ember",
+       "chance": 0.1
+      },
+      {
+       "item": "warm_coal",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "icicle_shooter",
+     "name": "Icicle Shooter",
+     "archetype": "shooter",
+     "lookTags": "small frost sprite, cyan glowing body, spiky icicle crown, holds shard",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "ice",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_ember",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "frost_brute",
+     "name": "Frost Brute",
+     "archetype": "brute",
+     "lookTags": "huge snow giant, thick white fur, blue ice fists, heavy brow",
+     "toughness": 4,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_ember",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "shield_knight",
+     "name": "Shield Knight",
+     "archetype": "shielded",
+     "lookTags": "ice armor knight, large frozen tower shield, blue plume helmet, silver trim",
+     "toughness": 3,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_ember",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "snowball_lobber",
+     "name": "Snowball Lobber",
+     "archetype": "lobber",
+     "lookTags": "shaggy white yeti, long arms, holds big snowball, blue face",
+     "toughness": 3,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_ember",
+       "chance": 0.15
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "frost_warden",
+     "name": "Frost Warden",
+     "title": "Keeper of the Cold",
+     "lookTags": "giant ice guardian, crystal armor, glowing blue core, huge frozen hammer arms",
+     "toughness": 3,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "old_wick",
+     "name": "Old Wick",
+     "role": "mentor",
+     "lookTags": "old candle-keeper, tall melted wax body, drooping wick hat, cream and amber robe, small lantern",
+     "personality": "Tired, kind and honest. He lit the Great Beacon last and failed, and he admits it.",
+     "voice": "Slow, short, warm sentences. Calls the player 'little flame'. Ends with a gentle word of hope.",
+     "wants": "To see the Great Beacon burn again and to make up for his failed lighting.",
+     "region": "foothill_trail",
+     "at": "old_wicks_hut",
+     "shop": []
+    },
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "shopkeeper",
+     "lookTags": "small white snow hare, long ears, red scarf, brown pack of goods, pink nose",
+     "personality": "Cheerful, quick and helpful. She likes a good trade and worries about Ice Chargers.",
+     "voice": "Bouncy and fast. Gives clear tips. Calls the player 'Sparky'.",
+     "wants": "Warm Coals to keep her camp warm, and a safe path up the mountain.",
+     "region": "frost_climb",
+     "at": "pips_camp",
+     "shop": [
+      {
+       "item": "heal_berry",
+       "price": 2
+      },
+      {
+       "item": "heart_ember",
+       "price": 5
+      }
+     ]
+    },
+    {
+     "id": "brisk",
+     "name": "Brisk",
+     "role": "rival",
+     "lookTags": "small wind sprite, pale blue swirling body, white streaks, sharp grin, scarf of cloud",
+     "personality": "Cocky, teasing and fast, but he truly cares about the mountain.",
+     "voice": "Quick, cheeky lines. Calls the player 'Slowpoke'. Gives one clear warning each time.",
+     "wants": "To beat Cinder to the summit and see the Beacon lit.",
+     "region": "frozen_fortress",
+     "at": "brisks_bridge",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "dash_spark",
+     "name": "Dash Spark",
+     "kind": "ability",
+     "lookTags": "bright gold spark, sharp star shape, trailing orange glow",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "gale_feather",
+     "name": "Gale Feather",
+     "kind": "ability",
+     "lookTags": "long white feather, pale blue tip, soft glow",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "fortress_key",
+     "name": "Fortress Key",
+     "kind": "key",
+     "lookTags": "heavy iron key, frost-covered, blue ice crystal in the bow",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "warm_coal",
+     "name": "Warm Coal",
+     "kind": "currency",
+     "lookTags": "small glowing coal, black rock with orange cracks",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "beacon_flame",
+     "name": "Beacon Flame",
+     "kind": "quest",
+     "lookTags": "small golden flame floating in a glass drop, warm glow",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "heart_ember",
+     "name": "Heart Ember",
+     "kind": "upgrade",
+     "lookTags": "red heart-shaped ember, orange glow, tiny sparks",
+     "ref": "hp_up",
+     "n": 0
+    },
+    {
+     "id": "heal_berry",
+     "name": "Warm Berry",
+     "kind": "heal",
+     "lookTags": "round red berry, steaming, green leaf",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "cinder_bomb_pickup",
+     "name": "Cinder Bomb",
+     "kind": "weapon",
+     "lookTags": "round black bomb, glowing orange fuse, ember cracks",
+     "ref": "cinder_bomb",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "hp_up",
+     "name": "Heart Ember",
+     "desc": "You get more max health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "damage_up",
+     "name": "Hotter Flame",
+     "desc": "Your flame hits harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "torch_foothill",
+     "type": "torch",
+     "name": "Foothill Torch",
+     "lookTags": "stone brazier with unlit wood, frosted rim, small iron stand, cold grey",
+     "region": "foothill_trail",
+     "at": "old_wicks_hut",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "torch_foothill_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ice_wall_foothill",
+     "type": "door",
+     "name": "Foothill Ice Wall",
+     "lookTags": "thick blue ice wall, pale cracks, frost crust",
+     "region": "foothill_trail",
+     "at": "dash_shrine",
+     "gate": {
+      "kind": "flag",
+      "ref": "torch_foothill_lit",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dash_chest",
+     "type": "chest",
+     "name": "Dash Shrine Chest",
+     "lookTags": "small carved stone chest, gold trim, orange glow, frost on lid",
+     "region": "foothill_trail",
+     "at": "dash_shrine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "dash_spark",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "torch_climb",
+     "type": "torch",
+     "name": "Climb Torch",
+     "lookTags": "iron brazier on a rock ledge, unlit logs, icicles hanging, grey",
+     "region": "frost_climb",
+     "at": "pips_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "torch_climb_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ice_wall_climb",
+     "type": "door",
+     "name": "Climb Ice Wall",
+     "lookTags": "blue ice slab blocking a rock ledge, white frost",
+     "region": "frost_climb",
+     "at": "brute_ledge",
+     "gate": {
+      "kind": "flag",
+      "ref": "torch_climb_lit",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "feather_chest",
+     "type": "chest",
+     "name": "Gale Feather Chest",
+     "lookTags": "pale blue chest with white feather carving, silver trim",
+     "region": "frost_climb",
+     "at": "brute_ledge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "gale_feather",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "torch_fortress",
+     "type": "torch",
+     "name": "Fortress Torch",
+     "lookTags": "tall castle wall brazier, unlit coals, dark stone, blue frost",
+     "region": "frozen_fortress",
+     "at": "brisks_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "torch_fortress_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "key_chest",
+     "type": "chest",
+     "name": "Fortress Key Chest",
+     "lookTags": "heavy iron chest, ice-blue lock, frost-covered banding",
+     "region": "frozen_fortress",
+     "at": "brisks_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "fortress_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ice_gate_door",
+     "type": "door",
+     "name": "Ice Gate",
+     "lookTags": "huge arched door of blue ice, silver hinges, keyhole glowing",
+     "region": "frozen_fortress",
+     "at": "ice_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "fortress_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "great_beacon_altar",
+     "type": "altar",
+     "name": "Great Beacon",
+     "lookTags": "tall dark stone tower brazier, empty bowl at top, gold carvings",
+     "region": "beacon_summit",
+     "at": "great_beacon",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "beacon_flame",
+     "flag": "beacon_lit",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "foothill_trail",
+     "name": "Foothill Trail",
+     "biome": "snow",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "day",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "old_wick"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "warm_coal"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "dash_shrine"
+      },
+      {
+       "beat": "treasure",
+       "ref": "dash_spark"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "old_wicks_hut",
+       "name": "Old Wick's Hut",
+       "tags": "small snow-covered stone hut, warm orange window, smoking chimney, candle lantern at the door"
+      },
+      {
+       "id": "dash_shrine",
+       "name": "Dash Shrine",
+       "tags": "small stone shrine with a glowing gold spark on a carved pedestal, icicles hanging from the roof"
+      }
+     ],
+     "connections": [
+      {
+       "to": "frost_climb",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Foothill Trail: Old Wick waits here. Find the Dash Spark."
+    },
+    {
+     "id": "frost_climb",
+     "name": "Frost Climb",
+     "biome": "mountain",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pips_camp"
+      },
+      {
+       "beat": "shop",
+       "ref": "pip"
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "warm_coal"
+      },
+      {
+       "beat": "landmark",
+       "ref": "brute_ledge"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "gale_feather"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pips_camp",
+       "name": "Pip's Camp",
+       "tags": "snug tent of patched cloth on a cliff ledge, small campfire, crates of coal, white hare shopkeeper"
+      },
+      {
+       "id": "brute_ledge",
+       "name": "Brute Ledge",
+       "tags": "wide icy rock ledge with cracked stone floor, giant snow footprints, a glowing green feather on a rock"
+      }
+     ],
+     "connections": [
+      {
+       "to": "foothill_trail",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "frozen_fortress",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Frost Climb: Pip sells goods here. A Frost Brute guards the Gale Feather."
+    },
+    {
+     "id": "frozen_fortress",
+     "name": "Frozen Fortress",
+     "biome": "castle",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "brisks_bridge"
+      },
+      {
+       "beat": "npc",
+       "ref": "brisk"
+      },
+      {
+       "beat": "secret",
+       "ref": "warm_coal"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "fortress_key"
+      },
+      {
+       "beat": "key_door",
+       "ref": "ice_gate_door"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "brisks_bridge",
+       "name": "Brisk's Bridge",
+       "tags": "long cracked stone bridge between two frozen towers, drifting wind swirls, blue banners"
+      },
+      {
+       "id": "ice_gate",
+       "name": "Ice Gate",
+       "tags": "huge door of blue ice in a castle wall, carved with a flame symbol, keyhole in the center"
+      }
+     ],
+     "connections": [
+      {
+       "to": "frost_climb",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "beacon_summit",
+       "gate": {
+        "kind": "key",
+        "ref": "fortress_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Frozen Fortress: Shield Knights and Snowball Lobbers guard the Fortress Key."
+    },
+    {
+     "id": "beacon_summit",
+     "name": "Beacon Summit",
+     "biome": "sky_islands",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "dusk",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "frost_warden"
+      },
+      {
+       "beat": "landmark",
+       "ref": "great_beacon"
+      }
+     ],
+     "boss": "frost_warden",
+     "landmarks": [
+      {
+       "id": "great_beacon",
+       "name": "Great Beacon",
+       "tags": "tall dark stone brazier tower on a floating island, empty iron bowl, frost-covered steps"
+      }
+     ],
+     "connections": [
+      {
+       "to": "frozen_fortress",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Beacon Summit: The Frost Warden guards the Great Beacon."
+    }
+   ],
+   "start": "foothill_trail",
+   "quests": [
+    {
+     "id": "relight_great_beacon",
+     "title": "Relight the Great Beacon",
+     "desc": "The mountain is frozen until the Great Beacon burns again.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Old Wick at Old Wick's Hut",
+       "objective": {
+        "type": "talk",
+        "ref": "old_wick",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Dash Spark at the Dash Shrine",
+       "objective": {
+        "type": "collect",
+        "ref": "dash_spark",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You learned Dash. The Frost Climb is open."
+        }
+       ]
+      },
+      {
+       "text": "Find the Gale Feather at Brute Ledge",
+       "objective": {
+        "type": "collect",
+        "ref": "gale_feather",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You learned Double Jump. Go to the Frozen Fortress."
+        }
+       ]
+      },
+      {
+       "text": "Find the Fortress Key at Brisk's Bridge",
+       "objective": {
+        "type": "collect",
+        "ref": "fortress_key",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Open the Ice Gate to reach Beacon Summit."
+        }
+       ]
+      },
+      {
+       "text": "Defeat the Frost Warden at Beacon Summit",
+       "objective": {
+        "type": "defeat",
+        "ref": "frost_warden",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light the Great Beacon at Beacon Summit",
+       "objective": {
+        "type": "activate",
+        "ref": "great_beacon_altar",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Great Beacon burns. Warmth returns to the mountain."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "warm_coal_hunt",
+     "title": "Collect 5 Warm Coals",
+     "desc": "Pip trades extra health for Warm Coals found on the mountain.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 5 Warm Coals on the mountain",
+       "objective": {
+        "type": "collect",
+        "ref": "warm_coal",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      },
+      {
+       "text": "Bring 5 Warm Coals to Pip at Pip's Camp",
+       "objective": {
+        "type": "deliver",
+        "ref": "warm_coal",
+        "to": "pip",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "grant_upgrade",
+       "ref": "hp_up",
+       "n": 1,
+       "at": "",
+       "text": "Your max health grew."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "foothill_torch_melts_ice",
+     "on": "flag_set",
+     "ref": "torch_foothill_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "open",
+       "ref": "ice_wall_foothill",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_weather",
+       "ref": "none",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Torch is lit. The Ice Wall melted. Go through."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "climb_torch_melts_ice",
+     "on": "flag_set",
+     "ref": "torch_climb_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "open",
+       "ref": "ice_wall_climb",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_weather",
+       "ref": "none",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Torch is lit. The Ice Wall melted. Keep climbing."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "fortress_torch_warms",
+     "on": "flag_set",
+     "ref": "torch_fortress_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "heal",
+       "ref": "",
+       "n": 30,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_lighting",
+       "ref": "day",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Torch warms the Fortress. Your health is restored a bit."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_enrage_phase",
+     "on": "boss_phase",
+     "ref": "frost_warden",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Frost Warden is enraged. Dodge its slams."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "brisk_shortcut_choice",
+     "on": "flag_set",
+     "ref": "chose_shortcut",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You took the shortcut. Fewer enemies, but no Warm Coals here."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "warm_coal",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "relight_great_beacon",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "old_wick_talk",
+     "npc": "old_wick",
+     "starts": [
+      {
+       "node": "wick_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "relight_great_beacon",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "wick_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "wick_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "wick_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "wick_first",
+       "who": "old_wick",
+       "text": "Find the Dash Spark on Foothill Trail. It is in the chest at the Dash Shrine. Then climb up to the Great Beacon, little flame.",
+       "emote": "neutral",
+       "next": "wick_confess",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "wick_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "wick_confess",
+       "who": "old_wick",
+       "text": "I lit the Great Beacon last, and my flame failed. Yours is brave. Light the Torches on your way to melt the ice.",
+       "emote": "sad",
+       "next": "wick_hope",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wick_hope",
+       "who": "old_wick",
+       "text": "Hit each Torch with Spark Toss to light it. Go on, little flame. I believe in you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wick_repeat",
+       "who": "old_wick",
+       "text": "Find the Dash Spark at the Dash Shrine on Foothill Trail. Light the Torch to melt the ice wall, little flame.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wick_done",
+       "who": "old_wick",
+       "text": "The Great Beacon burns again. Thank you, little flame. The mountain is warm at last.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pip_talk",
+     "npc": "pip",
+     "starts": [
+      {
+       "node": "pip_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "pip_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pip_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pip_first",
+       "who": "pip",
+       "text": "I sell Warm Berries and Heart Embers, Sparky! A Warm Berry heals you. A Heart Ember adds max health. Pay in Warm Coals.",
+       "emote": "happy",
+       "next": "pip_tip",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "pip_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pip_tip",
+       "who": "pip",
+       "text": "Watch out for Ice Chargers. They wind up, then rush. Dash through them as they rush, or step aside and hit them.",
+       "emote": "worried",
+       "next": "pip_next",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_next",
+       "who": "pip",
+       "text": "Next, climb to Brute Ledge for the Gale Feather. Bring me Warm Coals when you find them!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_repeat",
+       "who": "pip",
+       "text": "Warm Berries heal you. Heart Embers add max health. Climb to Brute Ledge for the Gale Feather, Sparky. Dash through Ice Chargers!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "brisk_talk",
+     "npc": "brisk",
+     "starts": [
+      {
+       "node": "brisk_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_shortcut",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "brisk_after2",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_refuse_shortcut",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "brisk_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "brisk_first",
+       "who": "brisk",
+       "text": "Head on to Beacon Summit next. You need the Fortress Key to get through. Keep up, Slowpoke!",
+       "emote": "smug",
+       "next": "brisk_offer",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "brisk_offer",
+       "who": "brisk",
+       "text": "Want a shortcut over the cracked bridge? You face fewer enemies, but you miss the Warm Coals here.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Take the shortcut (fewer enemies, no Warm Coals)",
+         "next": "brisk_take",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_shortcut",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Refuse the shortcut (keep the Warm Coals)",
+         "next": "brisk_refuse",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_refuse_shortcut",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "brisk_take",
+       "who": "brisk",
+       "text": "Smart, Slowpoke. Cross the cracked bridge and grab the Fortress Key. Shield Knights block the front, so hit them from behind.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "brisk_refuse",
+       "who": "brisk",
+       "text": "Fine, take the long way, Slowpoke. Search for the Warm Coals and the Fortress Key. Hit Shield Knights from behind.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "brisk_after",
+       "who": "brisk",
+       "text": "Take the shortcut and find the Fortress Key. Then go to Beacon Summit. Hurry, Slowpoke!",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "brisk_after2",
+       "who": "brisk",
+       "text": "Find the Fortress Key, then open the Ice Gate to Beacon Summit. The Frost Warden slams hard, so dodge it, Slowpoke!",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "frost_warden",
+     "intro": "I am the Frost Warden. The Great Beacon stays dark! Watch my arm: when it swings wide, jump over it.",
+     "defeat": "The cold breaks. The Great Beacon is open. Carry the Beacon Flame to it and light it!",
+     "drops": [
+      {
+       "item": "heart_ember",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 60,
+       "bark": "My ice charge runs in a straight line. Dash or jump over me when I rear back!",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 30,
+       "bark": "Ice rain falls on marked spots. Step out of the circles!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 3,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Come, little flame! I will freeze you with everything I have!",
+       "attacks": [
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": "frost_slug"
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 3,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 3,
+         "speed": 3,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "foothill_trail",
+     "enemies": [
+      {
+       "enemy": "frost_slug",
+       "weight": 3
+      },
+      {
+       "enemy": "snow_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "frost_climb",
+     "enemies": [
+      {
+       "enemy": "ice_charger",
+       "weight": 3
+      },
+      {
+       "enemy": "icicle_shooter",
+       "weight": 2
+      },
+      {
+       "enemy": "snow_moth",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "frozen_fortress",
+     "enemies": [
+      {
+       "enemy": "shield_knight",
+       "weight": 3
+      },
+      {
+       "enemy": "snowball_lobber",
+       "weight": 2.5
+      },
+      {
+       "enemy": "frost_brute",
+       "weight": 1.5
+      },
+      {
+       "enemy": "icicle_shooter",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "beacon_summit",
+     "enemies": [
+      {
+       "enemy": "frost_slug",
+       "weight": 2
+      },
+      {
+       "enemy": "snow_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Frost Warden at Beacon Summit, then use the Great Beacon.",
+   "tagline": "Wall-jump a frozen mountain as a tiny flame, melt ice with your fire, and defeat the Frost Warden.",
+   "synopsis": "You are Cinder, a tiny ember spirit. Climb from Foothill Trail to Beacon Summit, lighting Torches to melt ice walls and throwing Spark Toss at frost creatures. Defeat the Frost Warden, then use the Great Beacon to bring warmth back to the mountain.",
+   "intro": [
+    "The Great Beacon is out. Defeat the Frost Warden at Beacon Summit, then use the Great Beacon.",
+    "Start in Foothill Trail. Talk to Old Wick at Old Wick's Hut.",
+    "Without the Great Beacon, the mountain stays frozen."
+   ],
+   "items": [
+    {
+     "id": "dash_spark",
+     "desc": "Gives you dash. Use it to get through Ice Chargers and open the way to Frost Climb. Found in Foothill Trail."
+    },
+    {
+     "id": "gale_feather",
+     "desc": "Gives you double jump. Use it to reach the high ledges of the Frozen Fortress. Found in Frost Climb."
+    },
+    {
+     "id": "fortress_key",
+     "desc": "Opens the Ice Gate in the Frozen Fortress to reach Beacon Summit. Found in the Frozen Fortress."
+    },
+    {
+     "id": "warm_coal",
+     "desc": "Collect 5 Warm Coals and deliver them to Pip in Frost Climb to gain extra max health."
+    },
+    {
+     "id": "beacon_flame",
+     "desc": "Carry this flame to the Great Beacon on Beacon Summit to light it."
+    },
+    {
+     "id": "heart_ember",
+     "desc": "Raises your max health. Buy it from Pip in Frost Climb."
+    },
+    {
+     "id": "heal_berry",
+     "desc": "Warm Berry. Heals you. Buy it from Pip in Frost Climb."
+    },
+    {
+     "id": "cinder_bomb_pickup",
+     "desc": "Gives you the Cinder Bomb. Throw it to break ice floors."
+    }
+   ],
+   "winText": "You defeated the Frost Warden and used the Great Beacon. Beacon Summit glows warm again, and the mountain is safe.",
+   "loseText": "The Frost Warden knocked you off the summit. Dodge its slams by jumping, and dash through its charge, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "cozy",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "foothill_trail",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "frost_climb",
+     "palette": "frost_moon"
+    },
+    {
+     "region": "frozen_fortress",
+     "palette": "royal_hall"
+    },
+    {
+     "region": "beacon_summit",
+     "palette": "starfield"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 70,
+  "generated": 0
+ },
+ "seconds": 180.4,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.4,
+   "stop": "end_turn",
+   "tokensIn": 8885,
+   "tokensOut": 670,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 76.7,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  },
+  {
+   "label": "brief_mid",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.9,
+   "stop": "end_turn",
+   "tokensIn": 19123,
+   "tokensOut": 2249,
+   "cachedIn": 0,
+   "cacheWrite": 18682,
+   "images": 0,
+   "usd": 0.0701
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 18687,
+   "tokensOut": 519,
+   "cachedIn": 12313,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.042
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.6,
+   "stop": "end_turn",
+   "tokensIn": 11380,
+   "tokensOut": 977,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0168
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 21699,
+   "tokensOut": 1303,
+   "cachedIn": 14578,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0305
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 22759,
+   "tokensOut": 1552,
+   "cachedIn": 15648,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0331
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "end_turn",
+   "tokensIn": 22025,
+   "tokensOut": 1822,
+   "cachedIn": 14877,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0358
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.1,
+   "stop": "end_turn",
+   "tokensIn": 23245,
+   "tokensOut": 2220,
+   "cachedIn": 16111,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0399
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 12093,
+   "tokensOut": 1177,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0017
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 13915,
+   "tokensOut": 967,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 19938,
+   "tokensOut": 772,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0202
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 14907,
+   "tokensOut": 1977,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.032
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.5,
+   "stop": "end_turn",
+   "tokensIn": 929,
+   "tokensOut": 491,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 35822,
+   "tokensOut": 3305,
+   "cachedIn": 17522,
+   "cacheWrite": 0,
+   "usd": 0.0035,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 18687,
+   "tokensOut": 519,
+   "cachedIn": 12313,
+   "cacheWrite": 3630,
+   "usd": 0.042,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 155076,
+   "tokensOut": 12872,
+   "cachedIn": 93189,
+   "cacheWrite": 33202,
+   "usd": 0.2784,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (14 full runs, seeds 9153/96262/96262/96262/96262/96262, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 0.324,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 6441,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 6441,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 99036,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 99037,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 104318,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 117183,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 117183,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 117183,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 128533,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 128533,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 131131,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 131349,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 139815,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 148441,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 155816,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 164270,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 168536,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 172355,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 175926,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 179506,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 180419,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 180447,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 180447,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 180447,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

@@ -1,0 +1,4468 @@
+{
+ "prompt": "a paper boat saves the books of a library that is slowly flooding",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:25:05.512Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small paper boat sails through a slowly flooding library, rescuing books from rising water.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "Should the paper boat fight anything, or only dodge and rescue?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
+      "id": "none",
+      "label": "Dodge and rescue only",
+      "hint": "No fighting; the boat avoids hazards and collects books."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic splashes",
+      "hint": "The boat fires paper pellets on its own while you steer."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "tone",
+    "text": "Should the library feel calm and cosy, or tense as the water climbs?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Calm and cosy",
+      "hint": "Soft colours and gentle music while the water rises slowly."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and urgent",
+      "hint": "Faster rising water and pounding music pushing you on."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet mood that ends with the books safely on a shelf."
+     }
+    ],
+    "default": "cozy"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 8878,
+   "tokensOut": 683,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Paper Boat, Rising Tide",
+  "view": "side",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 2,
+  "dialogueNodes": 14,
+  "rules": 5,
+  "checklist": "8/9"
+ },
+ "timings": {
+  "brief": 36.7,
+  "brief_extras": 5,
+  "encounters": 5.7,
+  "skeleton_fighters": 56.8,
+  "skeleton_people": 56.8,
+  "skeleton_regions": 56.8,
+  "skeleton_logic": 56.8,
+  "skeleton": 56.8,
+  "asset_match": 3.9,
+  "tables": 4.6,
+  "rules": 4.7,
+  "narrative": 10.5,
+  "comprehension": 3.2,
+  "verify_static": 0.1,
+  "verify_full": 8.2
+ },
+ "pipelineSeconds": 116.3,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "first",
+   "fullRuns": 1,
+   "seeds": [],
+   "fixes": [],
+   "codes": [
+    "dialogue.unused",
+    "flag.unused",
+    "inject.quest_stage",
+    "rule.never_fires"
+   ],
+   "runs": [
+    "first: 8.2s, playtests won/won, pass: inject.quest_stage From the situation where it begins, stage 4 of save_the_library (\"Reach the Ladder Tower\") did not complete: time; the player ended at regio | inject.quest_stage From the situation where it begins, stage 7 of save_the_library (\"Pull the Drain Plug in the Great Drain\") did not complete: time; the playe"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "dialogue.unused dialogues[1]",
+   "flag.unused objects[8].flag",
+   "rule.never_fires rules[0]",
+   "rule.never_fires rules[1]",
+   "inject.quest_stage quests[0].stages[3]",
+   "inject.quest_stage quests[0].stages[6]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_stomp",
+    "pass": true,
+    "note": "stomp is available"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_gloomwater",
+    "pass": true,
+    "note": "2 phases (need 2)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "11/13 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Gloomwater in the Great Drain, then use the Drain Plug to stop the flood.",
+     "firstStep": "Talk to Hazel at Hazel's Desk",
+     "where": "Hazel's Desk in the Reading Room",
+     "confusing": "The screens never say how to reach the Great Drain or where the Drain Plug is, and Gloomwater's location is not given."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.346,
+  "tokensIn": 198696,
+  "tokensOut": 17281,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed full verification first time (1 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Paper Boat, Rising Tide",
+   "tagline": "Sail, bounce and swing through a flooding library to rescue every Lost Book.",
+   "synopsis": "You are Skiff, a little paper boat who sails the rising flood of a library. Bring 5 Lost Books to each Dry Shelf to open the next floor, bounce on Bookworms, and dodge Page Sharks. At the end, defeat Gloomwater in the Great Drain and pull the Drain Plug.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm and cosy, gentle and wistful, with a soft hint of urgency as the water",
+   "minutes": 12,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Bounce on bookworms, sail flooded aisles and swing your Toothpick Oar while gathering Lost Books. Each stack of Books you bring to a Dry Shelf opens the next floor.",
+   "fantasy": "You are a brave little paper boat who turns the flood into your road and saves every book.",
+   "twist": "Water is your friend: flooded shelves that block other creatures are safe, fast roads for the paper boat.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "Skiff can swim through flooded stacks from the start.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_stomp",
+     "text": "Skiff can stomp Bookworms and Dust Moths to bounce higher.",
+     "check": "has_ability",
+     "ref": "stomp",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "The Toothpick Oar is a close-up swinging weapon.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Lost Books are collectibles counted toward opening each Dry Shelf.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has four stages, from the Reading Room to the Great Drain.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_gloomwater",
+     "text": "Gloomwater fights in two phases in the Great Drain.",
+     "check": "boss_min_phases",
+     "ref": "gloomwater",
+     "n": 2
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "You choose to forgive or scold Hazel, and the reward changes.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "serene",
+    "combat": "adventurous",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Skiff",
+   "look": {
+    "tags": "small folded paper boat with tiny eyes, cream paper, blue ink lines, toothpick oar, little paper flag",
+    "asset": "chr_mouse_knight"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "swim",
+    "stomp"
+   ],
+   "primary": "toothpick_oar",
+   "secondary": "splash_jab",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "toothpick_oar",
+    "name": "Toothpick Oar",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "thin wooden toothpick oar with a small cream paper blade",
+     "asset": "wpn_wooden_sword"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 3,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "splash_jab",
+    "name": "Splash Jab",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "narrow blue water jet stabbing forward, white foam tip",
+     "asset": "wpn_water_pistol"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "dry_breeze",
+    "name": "Dry Breeze",
+    "kind": "heal_pulse",
+    "look": {
+     "tags": "soft warm pale gold wind swirl with tiny paper sparkles"
+    },
+    "damage": 1,
+    "speed": 1,
+    "range": 2,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bookworm",
+    "name": "Bookworm",
+    "archetype": "walker",
+    "look": {
+     "tags": "soft green worm with round glasses, chewed page crumbs, small and plump",
+     "asset": "enm_glow_worm"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.5
+     },
+     {
+      "item": "warm_tea",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dust_moth",
+    "name": "Dust Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "fluffy grey moth with dusty wings, tiny dark eyes, soft fuzz",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ink_toad",
+    "name": "Ink Toad",
+    "archetype": "hopper",
+    "look": {
+     "tags": "blotchy black and teal toad, ink drips, wide yellow eyes",
+     "asset": "enm_bog_frog"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.6
+     },
+     {
+      "item": "warm_tea",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "page_shark",
+    "name": "Page Shark",
+    "archetype": "charger",
+    "look": {
+     "tags": "folded newspaper fish with grey text lines, sharp paper fin, red eye dot",
+     "asset": "enm_angler_fish"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.7
+     },
+     {
+      "item": "warm_tea",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bookend_guard",
+    "name": "Bookend Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "heavy grey stone bookend with a tiny angry face, mossy edges",
+     "asset": "enm_angry_stump"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.8
+     },
+     {
+      "item": "warm_tea",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "inkpot",
+    "name": "Inkpot",
+    "archetype": "lobber",
+    "look": {
+     "tags": "tipped round glass inkpot with a cork, black ink sloshing, small stubby feet",
+     "asset": "enm_octopus_inker"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.7
+     },
+     {
+      "item": "warm_tea",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "gloomwater",
+    "name": "Gloomwater",
+    "title": "Keeper of the Great Drain",
+    "look": {
+     "tags": "giant dark ink blot with glowing white eyes, dripping tendrils, sewer slime sheen",
+     "scale": 2,
+     "asset": "bos_void_eye"
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I rush in a straight line. Dash sideways when I shake!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "bookworm"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Ink rains on marked spots. Move off the dark circles!"
+     }
+    ],
+    "intro": "I am Gloomwater. I clog the Great Drain. Watch my blob arms: they swing wide, so stay back or jump over them!",
+    "defeat": "Gloomwater melts away. The Drain Plug is free to pull, and the water can go down.",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 1
+     },
+     {
+      "item": "warm_tea",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "hazel",
+    "name": "Hazel",
+    "role": "mentor",
+    "look": {
+     "tags": "old grey mouse librarian, round spectacles, green cardigan, ink-stained paws, small brass bell",
+     "asset": "npc_librarian"
+    },
+    "bible": {
+     "personality": "Warm and fussy, loves books more than herself. Feels guilty because she left the Great Drain plugged with spilled ink.",
+     "voice": "Short, kind sentences. Calls the player 'little Skiff'. Gives the instruction first, then a gentle worry.",
+     "wants": "Every Lost Book saved and dry, and forgiveness for the leak she caused."
+    },
+    "dialogue": "hazel_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": "hazels_desk"
+   },
+   {
+    "id": "moss",
+    "name": "Moss",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "slow green snail, mossy spiral shell, tiny shop stall made of a book cart, yellow lantern",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Calm and patient, never hurries, proud of fair prices.",
+     "voice": "Slow, even sentences with plain prices. Calls the player 'friend'. Says what each item does before the price.",
+     "wants": "Ink Drops to keep her shop stocked, and a quiet aisle to trade in."
+    },
+    "dialogue": "moss_talk",
+    "shop": [
+     {
+      "item": "warm_tea",
+      "price": 5
+     },
+     {
+      "item": "paper_patch",
+      "price": 15
+     }
+    ],
+    "region": "drowned_stacks",
+    "at": "mosss_shop"
+   },
+   {
+    "id": "tock",
+    "name": "Tock",
+    "role": "quest giver",
+    "look": {
+     "tags": "small round wooden wall clock with legs, brass hands, cracked glass face, tiny pendulum tail",
+     "asset": "npc_robot_helper"
+    },
+    "bible": {
+     "personality": "Nervous and punctual, afraid of the water and the Bookend Guard, but brave when it counts.",
+     "voice": "Quick, clipped sentences with time words like 'hurry' and 'minutes'. Calls the player 'Boat'. Warns first, worries second.",
+     "wants": "The Bookend Guard beaten and his Lost Books returned before the water reaches Clock Landing."
+    },
+    "dialogue": "tock_talk",
+    "shop": [],
+    "region": "ladder_tower",
+    "at": "clock_landing"
+   }
+  ],
+  "items": [
+   {
+    "id": "lost_book",
+    "name": "Lost Book",
+    "kind": "collectible",
+    "look": {
+     "tags": "small floating book, blue cloth cover, gold spine, soggy page corners",
+     "asset": "itm_butterfly"
+    },
+    "desc": "Collect 5 to open the next Dry Shelf. Bring them to a Dry Shelf altar. Each one is a page saved from the water.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ink_drop",
+    "name": "Ink Drop",
+    "kind": "currency",
+    "look": {
+     "tags": "small shiny dark blue ink droplet, round highlight",
+     "asset": "itm_blue_gem",
+     "hue": -20
+    },
+    "desc": "Currency. Spend it at Moss's shop in the Drowned Stacks on Warm Tea and Paper Patches.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "gust_fold",
+    "name": "Gust Fold",
+    "kind": "ability",
+    "look": {
+     "tags": "folded paper arrow, pale cream with sky blue swirl lines",
+     "asset": "itm_glider_cape"
+    },
+    "desc": "Lets you dash. Dash past Ink Toads and opens the way into the Drowned Stacks.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "paper_sail",
+    "name": "Paper Sail",
+    "kind": "ability",
+    "look": {
+     "tags": "triangle paper sail on a toothpick mast, cream with blue ink lines",
+     "asset": "itm_swim_flippers"
+    },
+    "desc": "Lets you glide. Glide between ladders in the Ladder Tower.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "wing_crease",
+    "name": "Wing Crease",
+    "kind": "ability",
+    "look": {
+     "tags": "folded paper wings, white with golden creases, soft glow",
+     "asset": "itm_fairy_wings"
+    },
+    "desc": "Lets you double jump. Reach the Great Drain with it.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "brass_key",
+    "name": "Brass Key",
+    "kind": "key",
+    "look": {
+     "tags": "old brass key, round bow, book-shaped teeth, green tarnish",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the Map Room door in the Drowned Stacks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warm_tea",
+    "name": "Warm Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "small teacup with steam, cream porcelain, blue rim",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Restores your health. Buy it from Moss in the Drowned Stacks.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "paper_patch",
+    "name": "Paper Patch",
+    "kind": "upgrade",
+    "look": {
+     "tags": "square paper patch with stitched corners, cream and blue, heart mark",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Adds max health. Buy it from Moss, or get it as a reward from Hazel.",
+    "ref": "paper_patch_up",
+    "n": 0
+   },
+   {
+    "id": "dry_breeze_charm",
+    "name": "Dry Breeze Charm",
+    "kind": "weapon",
+    "look": {
+     "tags": "small paper fan with pale blue wind lines, tiny tassel",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "A heal pulse weapon. Hazel gives it to you if you forgive her.",
+    "ref": "dry_breeze",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "paper_patch_up",
+    "name": "Paper Patch",
+    "desc": "Adds 1 heart of maximum health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_oar",
+    "name": "Sharp Oar",
+    "desc": "Your oar hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "hazel_sign",
+    "type": "sign",
+    "name": "Reading Room Sign",
+    "look": {
+     "tags": "small wooden sign with cream paper note, blue ink arrow",
+     "asset": "obj_sign_wood"
+    },
+    "region": "reading_room",
+    "at": "hazels_desk",
+    "item": "",
+    "flag": "",
+    "text": "Stomp Bookworms to bounce. Collect 5 Lost Books and bring them to the First Dry Shelf.",
+    "hidden": false
+   },
+   {
+    "id": "first_shelf",
+    "type": "altar",
+    "name": "First Dry Shelf",
+    "look": {
+     "tags": "tall dry oak bookshelf with glowing lantern, empty slots for books",
+     "asset": "obj_altar_wood"
+    },
+    "region": "reading_room",
+    "at": "first_dry_shelf",
+    "gate": {
+     "kind": "items",
+     "ref": "lost_book",
+     "n": 5
+    },
+    "item": "",
+    "flag": "first_shelf_done",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gust_chest",
+    "type": "chest",
+    "name": "Gust Fold Chest",
+    "look": {
+     "tags": "small wooden chest with cream paper wings, brass latch",
+     "asset": "obj_chest_wood"
+    },
+    "region": "reading_room",
+    "at": "first_dry_shelf",
+    "gate": {
+     "kind": "flag",
+     "ref": "first_shelf_done",
+     "n": 1
+    },
+    "item": "gust_fold",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reading_checkpoint",
+    "type": "checkpoint",
+    "name": "Reading Room Lamp",
+    "look": {
+     "tags": "brass reading lamp with warm yellow glow on a stack of books",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_portal",
+    "type": "portal",
+    "name": "Flooded Aisle",
+    "look": {
+     "tags": "stairway of bookshelves sinking into blue water",
+     "asset": "obj_portal_wood"
+    },
+    "region": "reading_room",
+    "at": "first_dry_shelf",
+    "gate": {
+     "kind": "ability",
+     "ref": "dash",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "drowned_stacks",
+    "hidden": false
+   },
+   {
+    "id": "map_door",
+    "type": "door",
+    "name": "Map Room Door",
+    "look": {
+     "tags": "heavy oak door with brass lock and rolled map carved on it",
+     "asset": "obj_door_tech"
+    },
+    "region": "drowned_stacks",
+    "at": "map_room",
+    "gate": {
+     "kind": "key",
+     "ref": "brass_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sail_chest",
+    "type": "chest",
+    "name": "Paper Sail Chest",
+    "look": {
+     "tags": "sunken chest with white paper sail tied on top, blue ink lines",
+     "asset": "obj_chest_tech"
+    },
+    "region": "drowned_stacks",
+    "at": "map_room",
+    "item": "paper_sail",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "key_chest",
+    "type": "chest",
+    "name": "Brass Key Chest",
+    "look": {
+     "tags": "small coral-covered chest with green glow, brass edges",
+     "asset": "obj_chest_tech"
+    },
+    "region": "drowned_stacks",
+    "at": "",
+    "item": "brass_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "second_shelf",
+    "type": "altar",
+    "name": "Second Dry Shelf",
+    "look": {
+     "tags": "tall dry bookshelf on a platform above water, lantern on top",
+     "asset": "obj_altar_tech"
+    },
+    "region": "drowned_stacks",
+    "at": "second_dry_shelf",
+    "gate": {
+     "kind": "items",
+     "ref": "lost_book",
+     "n": 5
+    },
+    "item": "",
+    "flag": "second_shelf_done",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ladder_sign",
+    "type": "sign",
+    "name": "Tower Sign",
+    "look": {
+     "tags": "wooden sign shaped like a ladder rung, cream paper note",
+     "asset": "obj_sign_wood"
+    },
+    "region": "ladder_tower",
+    "at": "clock_landing",
+    "item": "",
+    "flag": "",
+    "text": "Glide with Paper Sail between ladders. Hit the Bookend Guard from behind.",
+    "hidden": false
+   },
+   {
+    "id": "top_shelf",
+    "type": "altar",
+    "name": "Top Dry Shelf",
+    "look": {
+     "tags": "tall gilded bookshelf at the tower top, warm lantern glow",
+     "asset": "obj_altar_wood"
+    },
+    "region": "ladder_tower",
+    "at": "top_dry_shelf",
+    "gate": {
+     "kind": "items",
+     "ref": "lost_book",
+     "n": 5
+    },
+    "item": "",
+    "flag": "top_shelf_done",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crease_chest",
+    "type": "chest",
+    "name": "Wing Crease Chest",
+    "look": {
+     "tags": "gilded chest with folded paper wings, blue ink swirls",
+     "asset": "obj_chest_wood"
+    },
+    "region": "ladder_tower",
+    "at": "top_dry_shelf",
+    "gate": {
+     "kind": "flag",
+     "ref": "top_shelf_done",
+     "n": 1
+    },
+    "item": "wing_crease",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "drain_plug_obj",
+    "type": "switch",
+    "name": "Drain Plug",
+    "look": {
+     "tags": "giant round rubber plug with iron chain at the bottom of a sewer pit",
+     "asset": "obj_switch_tech"
+    },
+    "region": "great_drain",
+    "at": "drain_plug",
+    "gate": {
+     "kind": "boss",
+     "ref": "gloomwater",
+     "n": 1
+    },
+    "item": "",
+    "flag": "drain_pulled",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "reading_room",
+    "name": "Reading Room",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "day",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "hazel"
+     },
+     {
+      "beat": "landmark",
+      "ref": "hazels_desk"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "gust_fold"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "landmark",
+      "ref": "first_dry_shelf"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bookworm",
+      "weight": 4
+     },
+     {
+      "enemy": "dust_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "hazels_desk",
+      "name": "Hazel's Desk",
+      "tags": "large oak desk with a green lamp, stacked books, a small mouse-sized chair"
+     },
+     {
+      "id": "first_dry_shelf",
+      "name": "First Dry Shelf",
+      "tags": "tall dry bookshelf with a glowing brass plaque, empty gaps for books, warm candle light"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_stacks",
+      "gate": {
+       "kind": "ability",
+       "ref": "dash",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Reading Room: Bookworms and Dust Moths guard the first Lost Books."
+   },
+   {
+    "id": "drowned_stacks",
+    "name": "Drowned Stacks",
+    "biome": "underwater",
+    "layout": "side_linear",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "misty_morning",
+    "lighting": "dusk",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "moss"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mosss_shop"
+     },
+     {
+      "beat": "secret",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_key"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "key_door",
+      "ref": "map_door"
+     },
+     {
+      "beat": "landmark",
+      "ref": "map_room"
+     },
+     {
+      "beat": "treasure",
+      "ref": "paper_sail"
+     },
+     {
+      "beat": "teach",
+      "ref": "glide"
+     },
+     {
+      "beat": "landmark",
+      "ref": "second_dry_shelf"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_toad",
+      "weight": 3
+     },
+     {
+      "enemy": "page_shark",
+      "weight": 2
+     },
+     {
+      "enemy": "bookworm",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "map_room",
+      "name": "Map Room",
+      "tags": "round study with faded wall maps, brass globe, sunken table, blue water glow"
+     },
+     {
+      "id": "mosss_shop",
+      "name": "Moss's Shop",
+      "tags": "small market stall on a sunken shelf, striped awning, hanging teacups, snail shell"
+     },
+     {
+      "id": "second_dry_shelf",
+      "name": "Second Dry Shelf",
+      "tags": "dry bookshelf rising above the water, brass plaque, warm lamp, coral-stained wood"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reading_room"
+     },
+     {
+      "to": "ladder_tower",
+      "gate": {
+       "kind": "items",
+       "ref": "lost_book",
+       "n": 5
+      }
+     }
+    ],
+    "intro": "Drowned Stacks: Ink Toads and Page Sharks lurk here; Moss runs a shop."
+   },
+   {
+    "id": "ladder_tower",
+    "name": "Ladder Tower",
+    "biome": "library",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "tock"
+     },
+     {
+      "beat": "landmark",
+      "ref": "clock_landing"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "moving_platforms",
+      "ref": ""
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "wing_crease"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "landmark",
+      "ref": "top_dry_shelf"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bookend_guard",
+      "weight": 2.5
+     },
+     {
+      "enemy": "inkpot",
+      "weight": 2.5
+     },
+     {
+      "enemy": "dust_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "ink_toad",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "clock_landing",
+      "name": "Clock Landing",
+      "tags": "wooden ledge with a tall grandfather clock, brass pendulum, worried painted face"
+     },
+     {
+      "id": "top_dry_shelf",
+      "name": "Top Dry Shelf",
+      "tags": "highest bookshelf under a skylight, gold plaque, soft sunbeams, neat rows of books"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_stacks"
+     },
+     {
+      "to": "great_drain",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Ladder Tower: Bookend Guards block you; hit them from behind."
+   },
+   {
+    "id": "great_drain",
+    "name": "Great Drain",
+    "biome": "sewer",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "deep_cave",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "gloomwater"
+     },
+     {
+      "beat": "landmark",
+      "ref": "drain_plug"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_toad",
+      "weight": 2
+     },
+     {
+      "enemy": "page_shark",
+      "weight": 2
+     },
+     {
+      "enemy": "inkpot",
+      "weight": 1.5
+     }
+    ],
+    "boss": "gloomwater",
+    "landmarks": [
+     {
+      "id": "drain_plug",
+      "name": "Drain Plug",
+      "tags": "huge round iron plug with a chain ring, set in a brick drain, dripping ink"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ladder_tower"
+     }
+    ],
+    "intro": "Great Drain: Gloomwater, a giant ink blot, clogs the drain."
+   }
+  ],
+  "start": "reading_room",
+  "quests": [
+   {
+    "id": "save_the_library",
+    "title": "Save the Library from the Flood",
+    "desc": "The library is flooding and only you can stop it.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Hazel at Hazel's Desk",
+      "objective": {
+       "type": "talk",
+       "ref": "hazel",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find 5 Lost Books in the Reading Room",
+      "objective": {
+       "type": "collect",
+       "ref": "lost_book",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Drowned Stacks",
+      "objective": {
+       "type": "reach",
+       "ref": "drowned_stacks",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Dash. Go to the Drowned Stacks."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Ladder Tower",
+      "objective": {
+       "type": "reach",
+       "ref": "ladder_tower",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Great Drain",
+      "objective": {
+       "type": "reach",
+       "ref": "great_drain",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Gloomwater in the Great Drain",
+      "objective": {
+       "type": "defeat",
+       "ref": "gloomwater",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Pull the Drain Plug in the Great Drain",
+      "objective": {
+       "type": "activate",
+       "ref": "drain_plug_obj",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   },
+   {
+    "id": "tocks_tea",
+    "title": "Find Warm Tea for Tock",
+    "desc": "Tock is nervous and wants a hot drink.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Bring Warm Tea to Tock at Clock Landing",
+      "objective": {
+       "type": "deliver",
+       "ref": "warm_tea",
+       "to": "tock",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "paper_patch",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "hazel_talk",
+    "starts": [
+     {
+      "node": "after_choice",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_forgive",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "after_choice",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_scold",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_hazel",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "hazel",
+      "text": "Find 5 Lost Books in the Reading Room, little Skiff. Bring them to the First Dry Shelf. I worry about every page.",
+      "emote": "worried",
+      "next": "first_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_hazel",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "save_the_library",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first_b",
+      "who": "hazel",
+      "text": "Stomp Bookworms to bounce high. Swim across the puddles. A chest near the end holds the Gust Fold.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "hazel",
+      "text": "Find 5 Lost Books in the Reading Room and bring them to the First Dry Shelf. Stay dry, little Skiff.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_choice",
+      "who": "hazel",
+      "text": "Go to the Great Drain and pull the Drain Plug, little Skiff. Beat Gloomwater first.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "hazel_confess",
+    "starts": [
+     {
+      "node": "confess",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "confess",
+      "who": "hazel",
+      "text": "I left the Great Drain plugged with spilled ink. That is why the library floods. I am so sorry, little Skiff.",
+      "emote": "sad",
+      "next": "pick",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pick",
+      "who": "player",
+      "text": "How do you answer Hazel?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Forgive her (she gives you Dry Breeze healing)",
+        "next": "forgiven",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_forgive",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "dry_breeze_charm",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Scold her (she gives you a Paper Patch)",
+        "next": "scolded",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_scold",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "paper_patch_up",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "forgiven",
+      "who": "hazel",
+      "text": "Thank you. Take the Dry Breeze Charm. It heals you. Now go beat Gloomwater in the Great Drain.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "scolded",
+      "who": "hazel",
+      "text": "You are right. Take this Paper Patch. It adds max health. Now go beat Gloomwater in the Great Drain.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moss_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_moss",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "moss",
+      "text": "Welcome, friend. I sell Warm Tea, which heals you, and Paper Patch, which makes you stronger. Pay in Ink Drops.",
+      "emote": "happy",
+      "next": "shop",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_moss",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "shop",
+      "who": "moss",
+      "text": "Find the Brass Key in the Drowned Stacks. It opens the Map Room door. Take your time, friend.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "moss",
+      "text": "Warm Tea heals you. Paper Patch makes you stronger. Pay in Ink Drops, friend. The Brass Key opens the Map Room.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tock_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tock",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tock",
+      "text": "Boat, Page Sharks wait in the Great Drain! They wind up, then dart. Dash aside, then hit them. Hurry, minutes count.",
+      "emote": "worried",
+      "next": "second",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tock",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "who": "tock",
+      "text": "The Bookend Guard only gets hurt from behind. Jump over it. Then head on to the Great Drain next.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tock",
+      "text": "Boat, hit the Bookend Guard from behind. Then head on to the Great Drain next. Hurry!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "forgive_hazel_reward",
+    "on": "flag_set",
+    "ref": "chose_forgive",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "dry_breeze_charm",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Dry Breeze Charm. Use it to heal."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "scold_hazel_reward",
+    "on": "flag_set",
+    "ref": "chose_scold",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "paper_patch",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got a Paper Patch. Your max health went up."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "first_shelf_open",
+    "on": "flag_set",
+    "ref": "first_shelf_done",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The First Dry Shelf is full. Go on to the Drowned Stacks."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "gloomwater_enrage",
+    "on": "boss_phase",
+    "ref": "gloomwater",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Gloomwater is angry. Stomp the ink and dodge the rain."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "drain_pulled_win",
+    "on": "flag_set",
+    "ref": "drain_pulled",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Drain Plug is out. The water is going down."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "ink_drop",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_library",
+   "n": 0,
+   "text": "You defeated Gloomwater and pulled the Drain Plug in the Great Drain. The water is going down and every Lost Book is safe."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Skiff was swept away by the flood. Bounce on Bookworms to reach higher ground, and try again."
+  },
+  "text": {
+   "goal": "Defeat Gloomwater in the Great Drain, then use the Drain Plug to stop the flood.",
+   "intro": [
+    "The library is flooding. Defeat Gloomwater in the Great Drain, then use the Drain Plug.",
+    "Start in the Reading Room. Talk to Hazel at Hazel's Desk.",
+    "Without the Drain Plug pulled, the water keeps rising."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Paper Boat, Rising Tide",
+   "tagline": "Sail, jump and fight through a flooding library to rescue its Lost Books.",
+   "tone": "Warm and cosy, gentle and wistful, with a soft hint of urgency as the water rises.",
+   "minutes": 12,
+   "difficulty": "relaxed",
+   "fantasy": "You are a brave little paper boat who turns the flood into your road and saves every book.",
+   "loop": "Bounce on bookworms, sail flooded aisles and swing your Toothpick Oar while gathering Lost Books. Each stack of Books you bring to a Dry Shelf opens the next floor.",
+   "twist": "Water is your friend: flooded shelves that block other creatures are safe, fast roads for the paper boat.",
+   "twistMechanics": "Player starts with swim; flooded stacks are water tiles that enemies avoid; Lost Books are collectibles delivered to Dry Shelf altars; items gates need 5 Books.",
+   "player": {
+    "name": "Skiff",
+    "concept": "A small paper boat folded from a library card, who wants every book kept dry.",
+    "lookTags": "small folded paper boat with tiny eyes, cream paper, blue ink lines, toothpick oar, little paper flag",
+    "startAbilities": [
+     "swim",
+     "stomp"
+    ],
+    "laterAbilities": [
+     "dash",
+     "glide",
+     "double_jump"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Toothpick Oar",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Splash Jab",
+     "kind": "melee_thrust",
+     "role": "secondary"
+    },
+    {
+     "name": "Dry Breeze",
+     "kind": "heal_pulse",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Lost Book",
+     "kind": "collectible",
+     "purpose": "Bring 5 to a Dry Shelf to open the next floor."
+    },
+    {
+     "name": "Ink Drop",
+     "kind": "currency",
+     "purpose": "Spend at Moss the Snail's shop."
+    },
+    {
+     "name": "Gust Fold",
+     "kind": "ability",
+     "purpose": "Grants dash; opens the Drowned Stacks."
+    },
+    {
+     "name": "Paper Sail",
+     "kind": "ability",
+     "purpose": "Grants glide; needed to climb the Ladder Tower."
+    },
+    {
+     "name": "Wing Crease",
+     "kind": "ability",
+     "purpose": "Grants double_jump; reaches the Great Drain."
+    },
+    {
+     "name": "Brass Key",
+     "kind": "key",
+     "purpose": "Opens the Map Room door in the Drowned Stacks."
+    },
+    {
+     "name": "Warm Tea",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Paper Patch",
+     "kind": "upgrade",
+     "purpose": "Adds max health; reward from Hazel's side quest."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Hazel",
+     "role": "mentor",
+     "concept": "An old mouse librarian who asks you to save the Books; she secretly caused the leak.",
+     "region": "Reading Room"
+    },
+    {
+     "name": "Moss",
+     "role": "shopkeeper",
+     "concept": "A slow snail who sells Warm Tea and Paper Patches for Ink Drops.",
+     "region": "Drowned Stacks"
+    },
+    {
+     "name": "Tock",
+     "role": "quest giver",
+     "concept": "A nervous clock who warns that the Bookend Guard only gets hurt from behind.",
+     "region": "Ladder Tower"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Reading Room",
+     "biome": "library",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Teaches stomp and swim across shallow puddles; ends with the Gust Fold dash.",
+     "gateIn": "",
+     "landmarks": [
+      "Hazel's Desk",
+      "First Dry Shelf"
+     ]
+    },
+    {
+     "name": "Drowned Stacks",
+     "biome": "underwater",
+     "layout": "side_hub",
+     "difficulty": 4,
+     "purpose": "Sail flooded aisles, dash past Ink Toads, find the Brass Key and Paper Sail.",
+     "gateIn": "dash",
+     "landmarks": [
+      "Map Room",
+      "Moss's Shop",
+      "Second Dry Shelf"
+     ]
+    },
+    {
+     "name": "Ladder Tower",
+     "biome": "library",
+     "layout": "side_vertical",
+     "difficulty": 5,
+     "purpose": "Glide between ladders and bounce pads; beat the Bookend Guard for the Wing Crease.",
+     "gateIn": "glide",
+     "landmarks": [
+      "Clock Landing",
+      "Top Dry Shelf"
+     ]
+    },
+    {
+     "name": "Great Drain",
+     "biome": "sewer",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Defeat Gloomwater and pull the Drain Plug to stop the flood.",
+     "gateIn": "double_jump",
+     "landmarks": [
+      "Drain Plug"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Bookworm",
+     "archetype": "walker",
+     "concept": "A soft green worm that patrols shelves; stomp it to bounce higher.",
+     "region": "Reading Room"
+    },
+    {
+     "name": "Dust Moth",
+     "archetype": "flyer",
+     "concept": "A grey moth drifting over gaps; bounce on it to reach secrets.",
+     "region": "Reading Room"
+    },
+    {
+     "name": "Ink Toad",
+     "archetype": "hopper",
+     "concept": "A blotchy toad that jumps at you from the flooded aisles.",
+     "region": "Drowned Stacks"
+    },
+    {
+     "name": "Page Shark",
+     "archetype": "charger",
+     "concept": "A folded newspaper fish that winds up, then darts through water; dash aside.",
+     "region": "Drowned Stacks"
+    },
+    {
+     "name": "Bookend Guard",
+     "archetype": "shielded",
+     "concept": "A heavy stone bookend that blocks from the front; hit it from behind.",
+     "region": "Ladder Tower"
+    },
+    {
+     "name": "Inkpot",
+     "archetype": "lobber",
+     "concept": "A tipped inkpot that lobs ink blots at marked spots on the ladders.",
+     "region": "Ladder Tower"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Gloomwater",
+     "title": "Keeper of the Great Drain",
+     "concept": "A giant ink blot clogging the Drain; tests stomp, dash and glide together.",
+     "phases": [
+      "sweep_melee, fan, charge",
+      "slam, rain, summon, dash_combo"
+     ],
+     "region": "Great Drain"
+    }
+   ],
+   "progression": "Gust Fold dash opens the Drowned Stacks, Paper Sail glide opens the Ladder Tower, Wing Crease double_jump opens the Great Drain; 5 Books open each Dry Shelf.",
+   "beats": [
+    "Hazel finds you, a paper boat, as the library starts to flood.",
+    "You save the first Books and earn the Gust Fold dash.",
+    "In the Drowned Stacks you find the Paper Sail.",
+    "Tock warns you about the Bookend Guard in the Ladder Tower.",
+    "Hazel admits she left the Great Drain plugged with spilled ink.",
+    "You beat Gloomwater, pull the Drain Plug, and the water goes down."
+   ],
+   "choice": "Forgive Hazel and she gives you Dry Breeze healing, or scold her and take a Paper Patch instead.",
+   "checklist": [
+    {
+     "text": "Skiff can swim through flooded stacks from the start.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "text": "Skiff can stomp Bookworms and Dust Moths to bounce higher.",
+     "check": "has_ability",
+     "ref": "stomp",
+     "n": 0
+    },
+    {
+     "text": "The Toothpick Oar is a close-up swinging weapon.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Lost Books are collectibles counted toward opening each Dry Shelf.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "text": "The game has four stages, from the Reading Room to the Great Drain.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Gloomwater fights in two phases in the Great Drain.",
+     "check": "boss_min_phases",
+     "ref": "Gloomwater",
+     "n": 2
+    },
+    {
+     "text": "You choose to forgive or scold Hazel, and the reward changes.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "The flood is your road: sail where others cannot",
+    "Bounce on Bookworms to reach the high shelves",
+    "Bring 5 Lost Books to each Dry Shelf"
+   ],
+   "titleCard": "A small cream paper boat with a toothpick oar rides a gentle wave between towering bookshelves, warm golden lamplight on rising water, floating books drifting around it."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Skiff",
+    "lookTags": "small folded paper boat with tiny eyes, cream paper, blue ink lines, toothpick oar, little paper flag",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "swim",
+     "stomp"
+    ],
+    "primary": "toothpick_oar",
+    "secondary": "splash_jab",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "toothpick_oar",
+     "name": "Toothpick Oar",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 3,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "thin wooden toothpick oar with a small cream paper blade"
+    },
+    {
+     "id": "splash_jab",
+     "name": "Splash Jab",
+     "kind": "melee_thrust",
+     "damage": 2,
+     "speed": 3,
+     "range": 4,
+     "knockback": 2,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "narrow blue water jet stabbing forward, white foam tip"
+    },
+    {
+     "id": "dry_breeze",
+     "name": "Dry Breeze",
+     "kind": "heal_pulse",
+     "damage": 1,
+     "speed": 1,
+     "range": 2,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "soft warm pale gold wind swirl with tiny paper sparkles"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "bookworm",
+     "name": "Bookworm",
+     "archetype": "walker",
+     "lookTags": "soft green worm with round glasses, chewed page crumbs, small and plump",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "ink_drop",
+       "chance": 0.5
+      },
+      {
+       "item": "warm_tea",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "dust_moth",
+     "name": "Dust Moth",
+     "archetype": "flyer",
+     "lookTags": "fluffy grey moth with dusty wings, tiny dark eyes, soft fuzz",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "ink_drop",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "ink_toad",
+     "name": "Ink Toad",
+     "archetype": "hopper",
+     "lookTags": "blotchy black and teal toad, ink drips, wide yellow eyes",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "ink_drop",
+       "chance": 0.6
+      },
+      {
+       "item": "warm_tea",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "page_shark",
+     "name": "Page Shark",
+     "archetype": "charger",
+     "lookTags": "folded newspaper fish with grey text lines, sharp paper fin, red eye dot",
+     "toughness": 3,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "ink_drop",
+       "chance": 0.7
+      },
+      {
+       "item": "warm_tea",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "bookend_guard",
+     "name": "Bookend Guard",
+     "archetype": "shielded",
+     "lookTags": "heavy grey stone bookend with a tiny angry face, mossy edges",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "ink_drop",
+       "chance": 0.8
+      },
+      {
+       "item": "warm_tea",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "inkpot",
+     "name": "Inkpot",
+     "archetype": "lobber",
+     "lookTags": "tipped round glass inkpot with a cork, black ink sloshing, small stubby feet",
+     "toughness": 3,
+     "speed": 1,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "ink_drop",
+       "chance": 0.7
+      },
+      {
+       "item": "warm_tea",
+       "chance": 0.2
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "gloomwater",
+     "name": "Gloomwater",
+     "title": "Keeper of the Great Drain",
+     "lookTags": "giant dark ink blot with glowing white eyes, dripping tendrils, sewer slime sheen",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": true,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "hazel",
+     "name": "Hazel",
+     "role": "mentor",
+     "lookTags": "old grey mouse librarian, round spectacles, green cardigan, ink-stained paws, small brass bell",
+     "personality": "Warm and fussy, loves books more than herself. Feels guilty because she left the Great Drain plugged with spilled ink.",
+     "voice": "Short, kind sentences. Calls the player 'little Skiff'. Gives the instruction first, then a gentle worry.",
+     "wants": "Every Lost Book saved and dry, and forgiveness for the leak she caused.",
+     "region": "reading_room",
+     "at": "hazels_desk",
+     "shop": []
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "role": "shopkeeper",
+     "lookTags": "slow green snail, mossy spiral shell, tiny shop stall made of a book cart, yellow lantern",
+     "personality": "Calm and patient, never hurries, proud of fair prices.",
+     "voice": "Slow, even sentences with plain prices. Calls the player 'friend'. Says what each item does before the price.",
+     "wants": "Ink Drops to keep her shop stocked, and a quiet aisle to trade in.",
+     "region": "drowned_stacks",
+     "at": "mosss_shop",
+     "shop": [
+      {
+       "item": "warm_tea",
+       "price": 5
+      },
+      {
+       "item": "paper_patch",
+       "price": 15
+      }
+     ]
+    },
+    {
+     "id": "tock",
+     "name": "Tock",
+     "role": "quest giver",
+     "lookTags": "small round wooden wall clock with legs, brass hands, cracked glass face, tiny pendulum tail",
+     "personality": "Nervous and punctual, afraid of the water and the Bookend Guard, but brave when it counts.",
+     "voice": "Quick, clipped sentences with time words like 'hurry' and 'minutes'. Calls the player 'Boat'. Warns first, worries second.",
+     "wants": "The Bookend Guard beaten and his Lost Books returned before the water reaches Clock Landing.",
+     "region": "ladder_tower",
+     "at": "clock_landing",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "lost_book",
+     "name": "Lost Book",
+     "kind": "collectible",
+     "lookTags": "small floating book, blue cloth cover, gold spine, soggy page corners",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ink_drop",
+     "name": "Ink Drop",
+     "kind": "currency",
+     "lookTags": "small shiny dark blue ink droplet, round highlight",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "gust_fold",
+     "name": "Gust Fold",
+     "kind": "ability",
+     "lookTags": "folded paper arrow, pale cream with sky blue swirl lines",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "paper_sail",
+     "name": "Paper Sail",
+     "kind": "ability",
+     "lookTags": "triangle paper sail on a toothpick mast, cream with blue ink lines",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "wing_crease",
+     "name": "Wing Crease",
+     "kind": "ability",
+     "lookTags": "folded paper wings, white with golden creases, soft glow",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "brass_key",
+     "name": "Brass Key",
+     "kind": "key",
+     "lookTags": "old brass key, round bow, book-shaped teeth, green tarnish",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "warm_tea",
+     "name": "Warm Tea",
+     "kind": "heal",
+     "lookTags": "small teacup with steam, cream porcelain, blue rim",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "paper_patch",
+     "name": "Paper Patch",
+     "kind": "upgrade",
+     "lookTags": "square paper patch with stitched corners, cream and blue, heart mark",
+     "ref": "paper_patch_up",
+     "n": 0
+    },
+    {
+     "id": "dry_breeze_charm",
+     "name": "Dry Breeze Charm",
+     "kind": "weapon",
+     "lookTags": "small paper fan with pale blue wind lines, tiny tassel",
+     "ref": "dry_breeze",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "paper_patch_up",
+     "name": "Paper Patch",
+     "desc": "Adds 1 heart of maximum health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "sharp_oar",
+     "name": "Sharp Oar",
+     "desc": "Your oar hits harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "hazel_sign",
+     "type": "sign",
+     "name": "Reading Room Sign",
+     "lookTags": "small wooden sign with cream paper note, blue ink arrow",
+     "region": "reading_room",
+     "at": "hazels_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Stomp Bookworms to bounce. Collect 5 Lost Books and bring them to the First Dry Shelf.",
+     "hidden": false
+    },
+    {
+     "id": "first_shelf",
+     "type": "altar",
+     "name": "First Dry Shelf",
+     "lookTags": "tall dry oak bookshelf with glowing lantern, empty slots for books",
+     "region": "reading_room",
+     "at": "first_dry_shelf",
+     "gate": {
+      "kind": "items",
+      "ref": "lost_book",
+      "n": 5
+     },
+     "item": "",
+     "flag": "first_shelf_done",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "gust_chest",
+     "type": "chest",
+     "name": "Gust Fold Chest",
+     "lookTags": "small wooden chest with cream paper wings, brass latch",
+     "region": "reading_room",
+     "at": "first_dry_shelf",
+     "gate": {
+      "kind": "flag",
+      "ref": "first_shelf_done",
+      "n": 1
+     },
+     "item": "gust_fold",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "reading_checkpoint",
+     "type": "checkpoint",
+     "name": "Reading Room Lamp",
+     "lookTags": "brass reading lamp with warm yellow glow on a stack of books",
+     "region": "reading_room",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stacks_portal",
+     "type": "portal",
+     "name": "Flooded Aisle",
+     "lookTags": "stairway of bookshelves sinking into blue water",
+     "region": "reading_room",
+     "at": "first_dry_shelf",
+     "gate": {
+      "kind": "ability",
+      "ref": "dash",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "drowned_stacks",
+     "hidden": false
+    },
+    {
+     "id": "map_door",
+     "type": "door",
+     "name": "Map Room Door",
+     "lookTags": "heavy oak door with brass lock and rolled map carved on it",
+     "region": "drowned_stacks",
+     "at": "map_room",
+     "gate": {
+      "kind": "key",
+      "ref": "brass_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sail_chest",
+     "type": "chest",
+     "name": "Paper Sail Chest",
+     "lookTags": "sunken chest with white paper sail tied on top, blue ink lines",
+     "region": "drowned_stacks",
+     "at": "map_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "paper_sail",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "key_chest",
+     "type": "chest",
+     "name": "Brass Key Chest",
+     "lookTags": "small coral-covered chest with green glow, brass edges",
+     "region": "drowned_stacks",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "second_shelf",
+     "type": "altar",
+     "name": "Second Dry Shelf",
+     "lookTags": "tall dry bookshelf on a platform above water, lantern on top",
+     "region": "drowned_stacks",
+     "at": "second_dry_shelf",
+     "gate": {
+      "kind": "items",
+      "ref": "lost_book",
+      "n": 5
+     },
+     "item": "",
+     "flag": "second_shelf_done",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ladder_sign",
+     "type": "sign",
+     "name": "Tower Sign",
+     "lookTags": "wooden sign shaped like a ladder rung, cream paper note",
+     "region": "ladder_tower",
+     "at": "clock_landing",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Glide with Paper Sail between ladders. Hit the Bookend Guard from behind.",
+     "hidden": false
+    },
+    {
+     "id": "top_shelf",
+     "type": "altar",
+     "name": "Top Dry Shelf",
+     "lookTags": "tall gilded bookshelf at the tower top, warm lantern glow",
+     "region": "ladder_tower",
+     "at": "top_dry_shelf",
+     "gate": {
+      "kind": "items",
+      "ref": "lost_book",
+      "n": 5
+     },
+     "item": "",
+     "flag": "top_shelf_done",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crease_chest",
+     "type": "chest",
+     "name": "Wing Crease Chest",
+     "lookTags": "gilded chest with folded paper wings, blue ink swirls",
+     "region": "ladder_tower",
+     "at": "top_dry_shelf",
+     "gate": {
+      "kind": "flag",
+      "ref": "top_shelf_done",
+      "n": 1
+     },
+     "item": "wing_crease",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "drain_plug_obj",
+     "type": "switch",
+     "name": "Drain Plug",
+     "lookTags": "giant round rubber plug with iron chain at the bottom of a sewer pit",
+     "region": "great_drain",
+     "at": "drain_plug",
+     "gate": {
+      "kind": "boss",
+      "ref": "gloomwater",
+      "n": 1
+     },
+     "item": "",
+     "flag": "drain_pulled",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "reading_room",
+     "name": "Reading Room",
+     "biome": "library",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "day",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "hazel"
+      },
+      {
+       "beat": "landmark",
+       "ref": "hazels_desk"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "gust_fold"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "landmark",
+       "ref": "first_dry_shelf"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_book"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_book"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "hazels_desk",
+       "name": "Hazel's Desk",
+       "tags": "large oak desk with a green lamp, stacked books, a small mouse-sized chair"
+      },
+      {
+       "id": "first_dry_shelf",
+       "name": "First Dry Shelf",
+       "tags": "tall dry bookshelf with a glowing brass plaque, empty gaps for books, warm candle light"
+      }
+     ],
+     "connections": [
+      {
+       "to": "drowned_stacks",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Reading Room: Bookworms and Dust Moths guard the first Lost Books."
+    },
+    {
+     "id": "drowned_stacks",
+     "name": "Drowned Stacks",
+     "biome": "underwater",
+     "layout": "side_linear",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "bubbles",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "shop",
+       "ref": "moss"
+      },
+      {
+       "beat": "landmark",
+       "ref": "mosss_shop"
+      },
+      {
+       "beat": "secret",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_key"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_book"
+      },
+      {
+       "beat": "key_door",
+       "ref": "map_door"
+      },
+      {
+       "beat": "landmark",
+       "ref": "map_room"
+      },
+      {
+       "beat": "treasure",
+       "ref": "paper_sail"
+      },
+      {
+       "beat": "teach",
+       "ref": "glide"
+      },
+      {
+       "beat": "landmark",
+       "ref": "second_dry_shelf"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_book"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "map_room",
+       "name": "Map Room",
+       "tags": "round study with faded wall maps, brass globe, sunken table, blue water glow"
+      },
+      {
+       "id": "mosss_shop",
+       "name": "Moss's Shop",
+       "tags": "small market stall on a sunken shelf, striped awning, hanging teacups, snail shell"
+      },
+      {
+       "id": "second_dry_shelf",
+       "name": "Second Dry Shelf",
+       "tags": "dry bookshelf rising above the water, brass plaque, warm lamp, coral-stained wood"
+      }
+     ],
+     "connections": [
+      {
+       "to": "reading_room",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "ladder_tower",
+       "gate": {
+        "kind": "items",
+        "ref": "lost_book",
+        "n": 5
+       }
+      }
+     ],
+     "intro": "Drowned Stacks: Ink Toads and Page Sharks lurk here; Moss runs a shop."
+    },
+    {
+     "id": "ladder_tower",
+     "name": "Ladder Tower",
+     "biome": "library",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "tock"
+      },
+      {
+       "beat": "landmark",
+       "ref": "clock_landing"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "wing_crease"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "landmark",
+       "ref": "top_dry_shelf"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_book"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "clock_landing",
+       "name": "Clock Landing",
+       "tags": "wooden ledge with a tall grandfather clock, brass pendulum, worried painted face"
+      },
+      {
+       "id": "top_dry_shelf",
+       "name": "Top Dry Shelf",
+       "tags": "highest bookshelf under a skylight, gold plaque, soft sunbeams, neat rows of books"
+      }
+     ],
+     "connections": [
+      {
+       "to": "drowned_stacks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "great_drain",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Ladder Tower: Bookend Guards block you; hit them from behind."
+    },
+    {
+     "id": "great_drain",
+     "name": "Great Drain",
+     "biome": "sewer",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "eerie",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "gloomwater"
+      },
+      {
+       "beat": "landmark",
+       "ref": "drain_plug"
+      }
+     ],
+     "boss": "gloomwater",
+     "landmarks": [
+      {
+       "id": "drain_plug",
+       "name": "Drain Plug",
+       "tags": "huge round iron plug with a chain ring, set in a brick drain, dripping ink"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ladder_tower",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Great Drain: Gloomwater, a giant ink blot, clogs the drain."
+    }
+   ],
+   "start": "reading_room",
+   "quests": [
+    {
+     "id": "save_the_library",
+     "title": "Save the Library from the Flood",
+     "desc": "The library is flooding and only you can stop it.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Hazel at Hazel's Desk",
+       "objective": {
+        "type": "talk",
+        "ref": "hazel",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find 5 Lost Books in the Reading Room",
+       "objective": {
+        "type": "collect",
+        "ref": "lost_book",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Drowned Stacks",
+       "objective": {
+        "type": "reach",
+        "ref": "drowned_stacks",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You learned Dash. Go to the Drowned Stacks."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Ladder Tower",
+       "objective": {
+        "type": "reach",
+        "ref": "ladder_tower",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Great Drain",
+       "objective": {
+        "type": "reach",
+        "ref": "great_drain",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat Gloomwater in the Great Drain",
+       "objective": {
+        "type": "defeat",
+        "ref": "gloomwater",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Pull the Drain Plug in the Great Drain",
+       "objective": {
+        "type": "activate",
+        "ref": "drain_plug_obj",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "tocks_tea",
+     "title": "Find Warm Tea for Tock",
+     "desc": "Tock is nervous and wants a hot drink.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Bring Warm Tea to Tock at Clock Landing",
+       "objective": {
+        "type": "deliver",
+        "ref": "warm_tea",
+        "to": "tock",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "paper_patch",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "forgive_hazel_reward",
+     "on": "flag_set",
+     "ref": "chose_forgive",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "dry_breeze_charm",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got the Dry Breeze Charm. Use it to heal."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "scold_hazel_reward",
+     "on": "flag_set",
+     "ref": "chose_scold",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "paper_patch",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got a Paper Patch. Your max health went up."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "first_shelf_open",
+     "on": "flag_set",
+     "ref": "first_shelf_done",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "adventurous",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The First Dry Shelf is full. Go on to the Drowned Stacks."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "gloomwater_enrage",
+     "on": "boss_phase",
+     "ref": "gloomwater",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Gloomwater is angry. Stomp the ink and dodge the rain."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "drain_pulled_win",
+     "on": "flag_set",
+     "ref": "drain_pulled",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_weather",
+       "ref": "none",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Drain Plug is out. The water is going down."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "ink_drop",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "save_the_library",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "hazel_talk",
+     "npc": "hazel",
+     "starts": [
+      {
+       "node": "after_choice",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_forgive",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "after_choice",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_scold",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_hazel",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "hazel",
+       "text": "Find 5 Lost Books in the Reading Room, little Skiff. Bring them to the First Dry Shelf. I worry about every page.",
+       "emote": "worried",
+       "next": "first_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_hazel",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "save_the_library",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first_b",
+       "who": "hazel",
+       "text": "Stomp Bookworms to bounce high. Swim across the puddles. A chest near the end holds the Gust Fold.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "hazel",
+       "text": "Find 5 Lost Books in the Reading Room and bring them to the First Dry Shelf. Stay dry, little Skiff.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_choice",
+       "who": "hazel",
+       "text": "Go to the Great Drain and pull the Drain Plug, little Skiff. Beat Gloomwater first.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "hazel_confess",
+     "npc": "hazel",
+     "starts": [
+      {
+       "node": "confess",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "confess",
+       "who": "hazel",
+       "text": "I left the Great Drain plugged with spilled ink. That is why the library floods. I am so sorry, little Skiff.",
+       "emote": "sad",
+       "next": "pick",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pick",
+       "who": "player",
+       "text": "How do you answer Hazel?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Forgive her (she gives you Dry Breeze healing)",
+         "next": "forgiven",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_forgive",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "dry_breeze_charm",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Scold her (she gives you a Paper Patch)",
+         "next": "scolded",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_scold",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "grant_upgrade",
+           "ref": "paper_patch_up",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "forgiven",
+       "who": "hazel",
+       "text": "Thank you. Take the Dry Breeze Charm. It heals you. Now go beat Gloomwater in the Great Drain.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "scolded",
+       "who": "hazel",
+       "text": "You are right. Take this Paper Patch. It adds max health. Now go beat Gloomwater in the Great Drain.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "moss_talk",
+     "npc": "moss",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_moss",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "moss",
+       "text": "Welcome, friend. I sell Warm Tea, which heals you, and Paper Patch, which makes you stronger. Pay in Ink Drops.",
+       "emote": "happy",
+       "next": "shop",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_moss",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "shop",
+       "who": "moss",
+       "text": "Find the Brass Key in the Drowned Stacks. It opens the Map Room door. Take your time, friend.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "moss",
+       "text": "Warm Tea heals you. Paper Patch makes you stronger. Pay in Ink Drops, friend. The Brass Key opens the Map Room.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tock_talk",
+     "npc": "tock",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tock",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tock",
+       "text": "Boat, Page Sharks wait in the Great Drain! They wind up, then dart. Dash aside, then hit them. Hurry, minutes count.",
+       "emote": "worried",
+       "next": "second",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tock",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "who": "tock",
+       "text": "The Bookend Guard only gets hurt from behind. Jump over it. Then head on to the Great Drain next.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "tock",
+       "text": "Boat, hit the Bookend Guard from behind. Then head on to the Great Drain next. Hurry!",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "gloomwater",
+     "intro": "I am Gloomwater. I clog the Great Drain. Watch my blob arms: they swing wide, so stay back or jump over them!",
+     "defeat": "Gloomwater melts away. The Drain Plug is free to pull, and the water can go down.",
+     "drops": [
+      {
+       "item": "ink_drop",
+       "chance": 1
+      },
+      {
+       "item": "warm_tea",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "I rush in a straight line. Dash sideways when I shake!",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Ink rains on marked spots. Move off the dark circles!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "bookworm"
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "reading_room",
+     "enemies": [
+      {
+       "enemy": "bookworm",
+       "weight": 4
+      },
+      {
+       "enemy": "dust_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "drowned_stacks",
+     "enemies": [
+      {
+       "enemy": "ink_toad",
+       "weight": 3
+      },
+      {
+       "enemy": "page_shark",
+       "weight": 2
+      },
+      {
+       "enemy": "bookworm",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "ladder_tower",
+     "enemies": [
+      {
+       "enemy": "bookend_guard",
+       "weight": 2.5
+      },
+      {
+       "enemy": "inkpot",
+       "weight": 2.5
+      },
+      {
+       "enemy": "dust_moth",
+       "weight": 2
+      },
+      {
+       "enemy": "ink_toad",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "great_drain",
+     "enemies": [
+      {
+       "enemy": "ink_toad",
+       "weight": 2
+      },
+      {
+       "enemy": "page_shark",
+       "weight": 2
+      },
+      {
+       "enemy": "inkpot",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Gloomwater in the Great Drain, then use the Drain Plug to stop the flood.",
+   "tagline": "Sail, bounce and swing through a flooding library to rescue every Lost Book.",
+   "synopsis": "You are Skiff, a little paper boat who sails the rising flood of a library. Bring 5 Lost Books to each Dry Shelf to open the next floor, bounce on Bookworms, and dodge Page Sharks. At the end, defeat Gloomwater in the Great Drain and pull the Drain Plug.",
+   "intro": [
+    "The library is flooding. Defeat Gloomwater in the Great Drain, then use the Drain Plug.",
+    "Start in the Reading Room. Talk to Hazel at Hazel's Desk.",
+    "Without the Drain Plug pulled, the water keeps rising."
+   ],
+   "items": [
+    {
+     "id": "lost_book",
+     "desc": "Collect 5 to open the next Dry Shelf. Bring them to a Dry Shelf altar. Each one is a page saved from the water."
+    },
+    {
+     "id": "ink_drop",
+     "desc": "Currency. Spend it at Moss's shop in the Drowned Stacks on Warm Tea and Paper Patches."
+    },
+    {
+     "id": "gust_fold",
+     "desc": "Lets you dash. Dash past Ink Toads and opens the way into the Drowned Stacks."
+    },
+    {
+     "id": "paper_sail",
+     "desc": "Lets you glide. Glide between ladders in the Ladder Tower."
+    },
+    {
+     "id": "wing_crease",
+     "desc": "Lets you double jump. Reach the Great Drain with it."
+    },
+    {
+     "id": "brass_key",
+     "desc": "Opens the Map Room door in the Drowned Stacks."
+    },
+    {
+     "id": "warm_tea",
+     "desc": "Restores your health. Buy it from Moss in the Drowned Stacks."
+    },
+    {
+     "id": "paper_patch",
+     "desc": "Adds max health. Buy it from Moss, or get it as a reward from Hazel."
+    },
+    {
+     "id": "dry_breeze_charm",
+     "desc": "A heal pulse weapon. Hazel gives it to you if you forgive her."
+    }
+   ],
+   "winText": "You defeated Gloomwater and pulled the Drain Plug in the Great Drain. The water is going down and every Lost Book is safe.",
+   "loseText": "Skiff was swept away by the flood. Bounce on Bookworms to reach higher ground, and try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "cozy",
+     "explore": "serene",
+     "combat": "adventurous",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "reading_room",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "drowned_stacks",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "ladder_tower",
+     "palette": "library_candle"
+    },
+    {
+     "region": "great_drain",
+     "palette": "deep_cave"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 111,
+  "generated": 0
+ },
+ "seconds": 120.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 8878,
+   "tokensOut": 683,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.7,
+   "stop": "end_turn",
+   "tokensIn": 18952,
+   "tokensOut": 3614,
+   "cachedIn": 15052,
+   "cacheWrite": 3468,
+   "images": 0,
+   "usd": 0.0944
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 18540,
+   "tokensOut": 481,
+   "cachedIn": 12313,
+   "cacheWrite": 3468,
+   "images": 0,
+   "usd": 0.0405
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 11416,
+   "tokensOut": 845,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0156
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 56.8,
+   "stop": "end_turn",
+   "tokensIn": 22615,
+   "tokensOut": 1494,
+   "cachedIn": 15648,
+   "cacheWrite": 3468,
+   "images": 0,
+   "usd": 0.0322
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 56.8,
+   "stop": "end_turn",
+   "tokensIn": 21555,
+   "tokensOut": 1446,
+   "cachedIn": 14578,
+   "cacheWrite": 3468,
+   "images": 0,
+   "usd": 0.0316
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 56.8,
+   "stop": "end_turn",
+   "tokensIn": 21881,
+   "tokensOut": 1876,
+   "cachedIn": 14877,
+   "cacheWrite": 3468,
+   "images": 0,
+   "usd": 0.036
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 56.8,
+   "stop": "end_turn",
+   "tokensIn": 23101,
+   "tokensOut": 2417,
+   "cachedIn": 16111,
+   "cacheWrite": 3468,
+   "images": 0,
+   "usd": 0.0415
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 10645,
+   "tokensOut": 1003,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 14046,
+   "tokensOut": 954,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 20068,
+   "tokensOut": 722,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.02
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.5,
+   "stop": "end_turn",
+   "tokensIn": 15011,
+   "tokensOut": 1903,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0314
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.2,
+   "stop": "end_turn",
+   "tokensIn": 866,
+   "tokensOut": 526,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 34435,
+   "tokensOut": 3166,
+   "cachedIn": 17522,
+   "cacheWrite": 0,
+   "usd": 0.0034,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37492,
+   "tokensOut": 4095,
+   "cachedIn": 27365,
+   "cacheWrite": 6936,
+   "usd": 0.1349,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 135647,
+   "tokensOut": 10703,
+   "cachedIn": 93189,
+   "cacheWrite": 13872,
+   "usd": 0.2083,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed full verification first time (1 full runs)"
+ ],
+ "usd": 0.3465,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3885,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3885,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 40547,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 40548,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 45551,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 97357,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 97357,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 97357,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 107962,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 107962,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 111178,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 111276,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 119441,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 120214,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 120214,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 120214,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

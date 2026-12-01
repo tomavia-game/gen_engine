@@ -1,0 +1,4990 @@
+{
+ "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:26:42.836Z",
+ "intake": {
+  "ok": true,
+  "summary": "A goblin accountant descends through a dragon's hoard vaults, checking the books and fighting off what guards the gold.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your goblin fight the creatures guarding the hoard?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Ledger club and coin throws",
+      "hint": "A close-range swing plus coins you can throw at a distance."
+     },
+     {
+      "id": "close",
+      "label": "Swing your ledger up close",
+      "hint": "Strike and dodge at short range only."
+     },
+     {
+      "id": "ranged",
+      "label": "Throw coins from afar",
+      "hint": "Keep your distance and aim your coin throws."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should come with the audit?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A few vault characters",
+      "hint": "A handful of characters and a clear goal to finish the audit."
+     },
+     {
+      "id": "light",
+      "label": "Just the audit",
+      "hint": "A line or two of setup, then straight into the vaults."
+     },
+     {
+      "id": "rich",
+      "label": "Full case file",
+      "hint": "Many characters, side jobs and a choice that changes the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     }
+    ],
+    "default": "gear"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8887,
+   "tokensOut": 761,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "dungeon_crawler",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "dungeon_crawler",
+   "combat": "mixed",
+   "structure": "town_and_dungeons",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "playful",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Hoard Audit",
+  "view": "top",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 15,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 35.5,
+  "brief_extras": 5.1,
+  "encounters": 6.8,
+  "skeleton_fighters": 9.5,
+  "skeleton_regions": 12.5,
+  "skeleton_people": 14.7,
+  "skeleton_logic": 18,
+  "skeleton": 18,
+  "rules": 4.3,
+  "asset_match": 4.9,
+  "tables": 8.9,
+  "narrative": 13.4,
+  "comprehension": 3.5,
+  "text_repair": 1.4,
+  "verify_static": 0.3,
+  "verify_full": 19.5,
+  "repair_skeleton": 21.7
+ },
+ "pipelineSeconds": 102.8,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "model",
+   "fullRuns": 7,
+   "seeds": [
+    9153,
+    24991,
+    48748
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "bosses:pocketfang: boss pocketfang: toughness 1, attacks one tier softer, 3 phases",
+    "simplify:coin_cellars: region coin_cellars: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "simplify:coin_cellars,gem_vaults: region coin_cellars: top_dungeon, 0 optional beats dropped, soft gates opened; region gem_vaults: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748"
+   ],
+   "codes": [
+    "inject.boss_phase",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.timeout"
+   ],
+   "runs": [
+    "first: 3.9s, playtests timeout, fail: playtest.timeout Playtest (seed 1234) ran out of time after 1260s of play, at region coin_cellars (landmark beat) at x 60.4, y 21.5, while working on: main_a | inject.boss_phase Started at phase 1, the fight with pocketfang was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerable | inject.quest_stage From the situation where it begins, stage 4 of main_audit (\"Find 6 Hoard Tallies to open the Counting Hall\") did not complete: time; the pla",
+    "seed+1+counts+bosses:pocketfang: 2.6s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region coin_cellars (landmark beat) at x 6.6, y 34.7, while working on: main_au | inject.gate_open Holding hoard_tally, the player still could not get through the items gate (hoard_tally) door gem_vaults_door_o1 in gem_vaults at region gem | inject.quest_stage From the situation where it begins, stage 4 of main_audit (\"Find 6 Hoard Tallies to open the Counting Hall\") did not complete: time; the pla",
+    "simplify:coin_cellars: 2.4s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region coin_cellars (landmark beat) at x 6.6, y 34.7, while working on: main_au | inject.gate_open Holding hoard_tally, the player still could not get through the items gate (hoard_tally) door gem_vaults_door_o1 in gem_vaults at region gem | inject.quest_stage From the situation where it begins, stage 4 of main_audit (\"Find 6 Hoard Tallies to open the Counting Hall\") did not complete: time; the pla",
+    "simplify:coin_cellars,gem_vaults: 2.3s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region coin_cellars (landmark beat) at x 6.6, y 34.7, while working on: main_au | inject.quest_stage From the situation where it begins, stage 4 of main_audit (\"Find 6 Hoard Tallies to open the Counting Hall\") did not complete: time; the pla",
+    "seed+2: 2.3s, playtests timeout, fail: playtest.timeout Playtest (seed 24991) ran out of time after 1260s of play, at region coin_cellars (landmark beat) at x 41.7, y 33.5, while working on: main_ | inject.quest_stage From the situation where it begins, stage 4 of main_audit (\"Find 6 Hoard Tallies to open the Counting Hall\") did not complete: time; the pla",
+    "seed+3: 2.2s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1260s of play, at region coin_cellars (rest beat) at x 44.5, y 46.5, while working on: main_audi | inject.quest_stage From the situation where it begins, stage 4 of main_audit (\"Find 6 Hoard Tallies to open the Counting Hall\") did not complete: time; the pla",
+    "model repair: 3.9s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "item.unobtainable items[10]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_has_shop_3",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_pocketfang",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "12/12 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.wordy rules[0].do[0].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Pocketfang in Counting Hall",
+     "firstStep": "Talk to Grizelda at the Audit Office",
+     "where": "Audit Office",
+     "confusing": "Grizelda says to find the Copper Key in the Coin Cellars and take the Vault Stairs from Ledgerton, but the screens never say how to reach the Coin Cellars or where the Vault Stairs are. Also, the quest log's step 1 is already talking to Grizelda, so it's unclear whether the Copper Key is needed before Counting Hall."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.5089,
+  "tokensIn": 255306,
+  "tokensOut": 24597,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after model repair (7 full runs, seeds 9153/24991/48748)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Hoard Audit",
+   "tagline": "Count a dragon's gold, bonk vault pests, and catch the thief who ate it.",
+   "synopsis": "You are Nib, a goblin accountant hired to audit a dragon's hoard. Swing your Ledger Club, throw Coin Toss at far foes, smash pots for gold, and find 6 Hoard Tallies to open the Counting Hall. Then defeat the thief Pocketfang before the dragon's gold is gone for good.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Silly and witty, with a dusty treasure-vault feel and paperwork jokes",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Bonk pests with your Ledger Club, throw coins at far foes, smash pots for gold, and find Hoard Tallies to open deeper vaults.",
+   "fantasy": "You are a tiny goblin accountant so good at sums that a dragon trusts you with her hoard.",
+   "twist": "The hoard is short, and every Hoard Tally you count shows exactly where the missing gold went.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You swing the Ledger Club as your main attack.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You throw coins at far enemies with Coin Toss.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Hoard Tallies are a counted set that opens the Counting Hall.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_3",
+     "text": "Pip's Shop in Ledgerton sells gear for Gold Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has a town and three dungeon floors.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_pocketfang",
+     "text": "Pocketfang fights in three phases in the Thief's Vault.",
+     "check": "boss_min_phases",
+     "ref": "pocketfang",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "You choose to take or refuse Emberhoard's bribe.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "playful",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nib",
+   "look": {
+    "tags": "small green goblin, round spectacles, brown waistcoat, ink-stained sleeves, heavy ledger book, coin pouch",
+    "asset": "chr_chef"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "light"
+   ],
+   "primary": "ledger_club",
+   "secondary": "coin_toss",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "ledger_club",
+    "name": "Ledger Club",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "heavy leather ledger book swung like a club, brass corners, loose paper pages",
+     "asset": "wpn_baseball_bat",
+     "hue": -20
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "coin_toss",
+    "name": "Coin Toss",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "spinning gold coin, shiny round, small sparkle trail",
+     "asset": "wpn_crossbow"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 1,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "tax_bomb",
+    "name": "Tax Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round black bomb stamped with red TAX seal, short lit fuse",
+     "asset": "wpn_short_bow"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "penny_mite",
+    "name": "Penny Mite",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny copper coin bug, six legs, round shiny shell, green eyes",
+     "asset": "enm_bee_soldier"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rolling_pot",
+    "name": "Rolling Pot",
+    "archetype": "hopper",
+    "look": {
+     "tags": "round clay pot with angry painted eyes, cracked brown glaze, stubby legs",
+     "asset": "enm_moss_slime"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "ink_tea",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "vault_guard",
+    "name": "Vault Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "armoured iron lockbox on legs, big padlock face, steel front plate, grey and brass",
+     "asset": "enm_rock_crab"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.6
+     },
+     {
+      "item": "ink_tea",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mimic_nest",
+    "name": "Mimic Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "fake wooden treasure chest, toothy lid, spilled coins, purple tongue",
+     "asset": "enm_bone_pile"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "penny_mite",
+    "drops": [
+     {
+      "item": "ink_tea",
+      "chance": 0.5
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.8
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gem_sprite",
+    "name": "Gem Sprite",
+    "archetype": "shooter",
+    "look": {
+     "tags": "floating glowing blue crystal shard, tiny sparkling face, pale cyan light",
+     "asset": "enm_crystal_shard"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "arcane",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gold_golem",
+    "name": "Gold Golem",
+    "archetype": "brute",
+    "look": {
+     "tags": "big stack of gold coins shaped like a hulking golem, shiny yellow, dark eye slots",
+     "asset": "enm_cookie_golem"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 1
+     },
+     {
+      "item": "ink_tea",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "pocketfang",
+    "name": "Pocketfang",
+    "title": "Thief of the Hoard",
+    "look": {
+     "tags": "huge greedy mimic chest, wide toothy lid, long purple tongue, gold coins spilling out, red gem eyes",
+     "scale": 2,
+     "asset": "bos_scarab_king"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "penny_mite"
+       }
+      ],
+      "bark": "My chomp swings wide around me. Dash out of the circle when I open my lid!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "gold_golem"
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My Fake Coin Stacks keep me safe. Smash all the stacks to make me hittable!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "bomb_lob",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Nothing is stolen, it is all mine! Jump or dash over my slam waves!"
+     }
+    ],
+    "intro": "I am Pocketfang! I ate the gold, and I will eat your audit too. Dodge my wide chomp by dashing away from me!",
+    "defeat": "Pocketfang spits out the gold. The hoard is whole again. Nib, finish the audit!",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 1
+     },
+     {
+      "item": "ink_tea",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "grizelda",
+    "name": "Grizelda",
+    "role": "mentor",
+    "look": {
+     "tags": "stout grey-green goblin, tall stack of ledgers on head, red stamp pen, patched purple coat",
+     "asset": "npc_wizard_elder"
+    },
+    "bible": {
+     "personality": "Gruff, strict head auditor who loves rules. Secretly owes the dragon a favour and hides it badly.",
+     "voice": "Short barked sentences. Says 'Auditor' for the player. Mutters about paperwork after giving orders.",
+     "wants": "Wants Nib to finish the audit quickly, before anyone finds out about her favour to the dragon."
+    },
+    "dialogue": "grizelda_talk",
+    "shop": [],
+    "region": "ledgerton",
+    "at": "audit_office"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "tiny cheerful goblin, oversized apron, bottle cap necklace, market stall with tea pots and bombs",
+     "asset": "npc_innkeeper"
+    },
+    "bible": {
+     "personality": "Chirpy, fast-talking and friendly. Hoards bottle caps and is proud of every one.",
+     "voice": "Quick and bouncy. Calls the player 'boss'. Names the price of every item. Mentions bottle caps now and then.",
+     "wants": "Wants more bottle caps for a collection and a steady stream of customers."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "ink_tea",
+      "price": 15
+     },
+     {
+      "item": "tax_bomb_pack",
+      "price": 30
+     },
+     {
+      "item": "thick_ledger",
+      "price": 60
+     }
+    ],
+    "region": "ledgerton",
+    "at": "pips_shop"
+   },
+   {
+    "id": "old_tallow",
+    "name": "Old Tallow",
+    "role": "side quest giver",
+    "look": {
+     "tags": "pale blue ghost goblin, floaty green eyeshade, no spectacles, translucent sleeves, wispy ink trail",
+     "asset": "npc_ghost_lady"
+    },
+    "bible": {
+     "personality": "Polite, worried ghost of the last accountant. Sad about his lost glasses and protective of Nib.",
+     "voice": "Gentle and formal. Calls the player 'young colleague'. Warns about Vault Guards in plain words.",
+     "wants": "Wants his Lost Spectacles back so he can read the hoard books one last time."
+    },
+    "dialogue": "old_tallow_talk",
+    "shop": [],
+    "region": "gem_vaults",
+    "at": "tallows_desk"
+   },
+   {
+    "id": "emberhoard",
+    "name": "Emberhoard",
+    "role": "client",
+    "look": {
+     "tags": "huge red dragon, gold-flecked scales, tiny monocle, curled around a heap of coins, wisps of smoke",
+     "asset": "npc_merchant"
+    },
+    "bible": {
+     "personality": "Grand, vain and sure her hoard is short. Secretly offers bribes for a nicer total.",
+     "voice": "Booming and dramatic. Calls the player 'little counter'. Speaks in full, clear sentences with smug asides.",
+     "wants": "Wants the thief caught and a total that looks big, honest or not."
+    },
+    "dialogue": "emberhoard_talk",
+    "shop": [],
+    "region": "counting_hall",
+    "at": "dragons_desk"
+   }
+  ],
+  "items": [
+   {
+    "id": "gold_coin",
+    "name": "Gold Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small round shiny gold coin with a stamped star",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Spend at Pip's Shop in Ledgerton to buy gear. Pick up coins to collect more.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "hoard_tally",
+    "name": "Hoard Tally",
+    "kind": "collectible",
+    "look": {
+     "tags": "small parchment scroll tied with red string, tally marks in ink",
+     "asset": "itm_blueprint_scroll",
+     "hue": 150
+    },
+    "desc": "Find 6 of them to open the Counting Hall. Each one points to where the missing gold went.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "copper_key",
+    "name": "Copper Key",
+    "kind": "key",
+    "look": {
+     "tags": "small copper key with a round clover handle, green tarnish",
+     "asset": "itm_iron_key",
+     "hue": 20
+    },
+    "desc": "Opens the Copper Door in the Coin Cellars.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "silver_key",
+    "name": "Silver Key",
+    "kind": "key",
+    "look": {
+     "tags": "slim silver key with a diamond handle, pale blue shine",
+     "asset": "itm_silver_key"
+    },
+    "desc": "Opens the Silver Door in the Gem Vaults.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "coin_magnet",
+    "name": "Coin Magnet",
+    "kind": "ability",
+    "look": {
+     "tags": "red horseshoe magnet with silver tips, gold coins stuck to it",
+     "asset": "itm_magnet_charm"
+    },
+    "desc": "Pulls nearby coins and pickups to you. Found in the Coin Cellars.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "abacus_shield",
+    "name": "Abacus Shield",
+    "kind": "ability",
+    "look": {
+     "tags": "round wooden shield made from an abacus frame, coloured beads",
+     "asset": "itm_shield_emblem"
+    },
+    "desc": "Hold to block attacks and bounce back shots. Found after the Mimic Nest in the Gem Vaults.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "lost_spectacles",
+    "name": "Lost Spectacles",
+    "kind": "quest",
+    "look": {
+     "tags": "small round wire glasses, cracked left lens, thin silver frame",
+     "asset": "itm_lost_ring"
+    },
+    "desc": "Bring to Old Tallow in the Gem Vaults for a reward. He wants to read the hoard books again.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ink_tea",
+    "name": "Ink Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "steaming dark blue teacup with a quill-shaped spoon",
+     "asset": "itm_tea_cup",
+     "hue": -80
+    },
+    "desc": "Restores health when picked up. Buy it at Pip's Shop for Gold Coins.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "thick_ledger",
+    "name": "Thick Ledger",
+    "kind": "upgrade",
+    "look": {
+     "tags": "fat brown leather ledger book with brass corners and a red ribbon",
+     "asset": "itm_leather"
+    },
+    "desc": "Gives you 1 extra permanent heart. Sold at Pip's Shop in Ledgerton.",
+    "ref": "thick_ledger_up",
+    "n": 0
+   },
+   {
+    "id": "tax_bomb_pack",
+    "name": "Tax Bomb Pack",
+    "kind": "consumable",
+    "look": {
+     "tags": "round black bomb with a paper tax stamp and short fuse",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "A pack of Tax Bombs to throw at groups of enemies. Buy it at Pip's Shop.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "bribe_purse",
+    "name": "Bribe Purse",
+    "kind": "quest",
+    "look": {
+     "tags": "fat red velvet purse tied with gold cord, coins spilling out",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Holds the bribe from Emberhoard. Choose whether to take it in the Counting Hall.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sharp_quill",
+    "name": "Sharp Quill",
+    "kind": "upgrade",
+    "look": {
+     "tags": "long white feather quill with a glinting steel tip",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "Permanent upgrade that raises your Ledger Club damage. Sold at Pip's Shop.",
+    "ref": "sharp_quill_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "thick_ledger_up",
+    "name": "Thick Ledger",
+    "desc": "You gain more max health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_quill_up",
+    "name": "Sharp Quill",
+    "desc": "Your attacks deal more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "padded_waistcoat",
+    "name": "Padded Waistcoat",
+    "desc": "You take less damage from hits.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "lucky_penny",
+    "name": "Lucky Penny",
+    "desc": "Enemies and pots drop better loot.",
+    "stat": "luck",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "sign_vault_stairs",
+    "type": "sign",
+    "name": "Vault Stairs Sign",
+    "look": {
+     "tags": "wooden signpost, chalk arrows, stack of paper receipts pinned on",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "ledgerton",
+    "at": "vault_stairs",
+    "item": "",
+    "flag": "",
+    "text": "Down the Vault Stairs: Coin Cellars. Find the Copper Key to go deeper.",
+    "hidden": false
+   },
+   {
+    "id": "portal_to_cellars",
+    "type": "portal",
+    "name": "Vault Stairs Hatch",
+    "look": {
+     "tags": "round iron hatch in stone floor, brass hinges, glowing gold light below",
+     "asset": "obj_portal_wood"
+    },
+    "region": "ledgerton",
+    "at": "vault_stairs",
+    "item": "",
+    "flag": "",
+    "text": "coin_cellars",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_ledgerton",
+    "type": "checkpoint",
+    "name": "Audit Office Stool",
+    "look": {
+     "tags": "tall wooden stool with green cushion and inkwell beside it",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "ledgerton",
+    "at": "audit_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pot_tally_cellars",
+    "type": "breakable",
+    "name": "Fat Clay Pot",
+    "look": {
+     "tags": "round brown clay pot, cracked rim, gold coins glinting inside",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "coin_cellars",
+    "at": "rolling_pot_pit",
+    "item": "hoard_tally",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_copper_key",
+    "type": "chest",
+    "name": "Penny Chest",
+    "look": {
+     "tags": "small wooden chest, copper bands, pile of pennies around it",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "coin_cellars",
+    "at": "penny_pile_room",
+    "item": "copper_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_coin_magnet",
+    "type": "chest",
+    "name": "Magnet Chest",
+    "look": {
+     "tags": "red and silver horseshoe-shaped chest buried in coins",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "coin_cellars",
+    "at": "penny_pile_room",
+    "item": "coin_magnet",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "door_copper",
+    "type": "door",
+    "name": "Copper Door",
+    "look": {
+     "tags": "heavy stone door, large copper plate, round copper keyhole",
+     "asset": "obj_door_crypt"
+    },
+    "region": "coin_cellars",
+    "at": "copper_door",
+    "gate": {
+     "kind": "key",
+     "ref": "copper_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_cellars",
+    "type": "checkpoint",
+    "name": "Cellar Lantern",
+    "look": {
+     "tags": "hanging brass lantern, warm yellow flame, barrels beneath",
+     "asset": "obj_checkpoint_crypt"
+    },
+    "region": "coin_cellars",
+    "at": "copper_door",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_tally_gems",
+    "type": "chest",
+    "name": "Hidden Tally Chest",
+    "look": {
+     "tags": "small purple-lined chest tucked behind glowing blue crystals",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "gem_vaults",
+    "at": "tallows_desk",
+    "item": "hoard_tally",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "pickup_spectacles",
+    "type": "pickup",
+    "name": "Lost Spectacles",
+    "look": {
+     "tags": "round gold spectacles with cracked lens lying on crystal floor",
+     "asset": "obj_pickup_crypt"
+    },
+    "region": "gem_vaults",
+    "at": "mimic_nest_chamber",
+    "item": "lost_spectacles",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_silver_key",
+    "type": "chest",
+    "name": "Silver Chest",
+    "look": {
+     "tags": "silver chest with glowing blue gem lock",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "gem_vaults",
+    "at": "mimic_nest_chamber",
+    "item": "silver_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_abacus_shield",
+    "type": "chest",
+    "name": "Abacus Chest",
+    "look": {
+     "tags": "wooden chest with colourful sliding beads on the lid",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "gem_vaults",
+    "at": "silver_door",
+    "item": "abacus_shield",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "door_silver",
+    "type": "door",
+    "name": "Silver Door",
+    "look": {
+     "tags": "tall crystal-framed door, silver plate, round silver keyhole",
+     "asset": "obj_door_crypt"
+    },
+    "region": "gem_vaults",
+    "at": "silver_door",
+    "gate": {
+     "kind": "key",
+     "ref": "silver_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "portal_to_hall",
+    "type": "portal",
+    "name": "Counting Hall Gate",
+    "look": {
+     "tags": "tall golden gate with carved coin pattern, glowing edges",
+     "asset": "obj_portal_crypt"
+    },
+    "region": "gem_vaults",
+    "at": "silver_door",
+    "gate": {
+     "kind": "items",
+     "ref": "hoard_tally",
+     "n": 6
+    },
+    "item": "",
+    "flag": "",
+    "text": "counting_hall",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_gems",
+    "type": "checkpoint",
+    "name": "Crystal Campfire",
+    "look": {
+     "tags": "small blue-flamed fire ringed by glowing crystals",
+     "asset": "obj_checkpoint_crypt"
+    },
+    "region": "gem_vaults",
+    "at": "tallows_desk",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_hall",
+    "type": "checkpoint",
+    "name": "Dragon's Desk Lamp",
+    "look": {
+     "tags": "green banker's lamp on huge stone desk, candle gold glow",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "counting_hall",
+    "at": "dragons_desk",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pylon_stack_one",
+    "type": "pylon",
+    "name": "Fake Coin Stack",
+    "look": {
+     "tags": "tall stack of painted tin coins, gold paint peeling",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "counting_hall",
+    "at": "thiefs_vault",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pylon_stack_two",
+    "type": "pylon",
+    "name": "Fake Coin Stack",
+    "look": {
+     "tags": "tall stack of painted tin coins, gold paint peeling",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "counting_hall",
+    "at": "great_scale",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "ledgerton",
+    "name": "Ledgerton",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "grizelda"
+     },
+     {
+      "beat": "landmark",
+      "ref": "audit_office"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "shop",
+      "ref": "pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pips_shop"
+     },
+     {
+      "beat": "secret",
+      "ref": "hoard_tally"
+     },
+     {
+      "beat": "landmark",
+      "ref": "vault_stairs"
+     },
+     {
+      "beat": "treasure",
+      "ref": "hoard_tally"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "audit_office",
+      "name": "Audit Office",
+      "tags": "small stone office, crooked sign, stacked ledgers in windows, green door"
+     },
+     {
+      "id": "pips_shop",
+      "name": "Pip's Shop",
+      "tags": "striped market stall, bottle cap garlands, shelves of tea and bombs"
+     },
+     {
+      "id": "vault_stairs",
+      "name": "Vault Stairs",
+      "tags": "wide stone stairs sinking into the ground, iron railings, lantern on each post"
+     }
+    ],
+    "connections": [
+     {
+      "to": "coin_cellars"
+     }
+    ],
+    "intro": "Ledgerton: Talk to Grizelda, then shop at Pip's before you descend."
+   },
+   {
+    "id": "coin_cellars",
+    "name": "Coin Cellars",
+    "biome": "dungeon",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 3,
+    "palette": "deep_cave",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "rolling_pot_pit"
+     },
+     {
+      "beat": "treasure",
+      "ref": "copper_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "door_copper"
+     },
+     {
+      "beat": "landmark",
+      "ref": "penny_pile_room"
+     },
+     {
+      "beat": "treasure",
+      "ref": "coin_magnet"
+     },
+     {
+      "beat": "teach",
+      "ref": "magnet"
+     },
+     {
+      "beat": "secret",
+      "ref": "hoard_tally"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "penny_mite",
+      "weight": 3
+     },
+     {
+      "enemy": "rolling_pot",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "penny_pile_room",
+      "name": "Penny Pile Room",
+      "tags": "room full of copper coin heaps, glittering piles, spilled sacks"
+     },
+     {
+      "id": "copper_door",
+      "name": "Copper Door",
+      "tags": "heavy brown door with copper rivets and a big keyhole"
+     },
+     {
+      "id": "rolling_pot_pit",
+      "name": "Rolling Pot Pit",
+      "tags": "sunken brick pit crowded with cracked clay pots"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ledgerton"
+     },
+     {
+      "to": "gem_vaults",
+      "gate": {
+       "kind": "key",
+       "ref": "copper_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Coin Cellars: Rolling Pots hop at you here. Find the Copper Key."
+   },
+   {
+    "id": "gem_vaults",
+    "name": "Gem Vaults",
+    "biome": "crystal_cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_tallow"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tallows_desk"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "silver_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "door_silver"
+     },
+     {
+      "beat": "landmark",
+      "ref": "silver_door"
+     },
+     {
+      "beat": "secret",
+      "ref": "hoard_tally"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "mimic_nest_chamber"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "abacus_shield"
+     },
+     {
+      "beat": "teach",
+      "ref": "shield_block"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "penny_mite",
+      "weight": 1.5
+     },
+     {
+      "enemy": "vault_guard",
+      "weight": 2.5
+     },
+     {
+      "enemy": "gem_sprite",
+      "weight": 2
+     },
+     {
+      "enemy": "mimic_nest",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "tallows_desk",
+      "name": "Tallow's Desk",
+      "tags": "dusty wooden desk, glowing blue ghost candle, scattered papers"
+     },
+     {
+      "id": "silver_door",
+      "name": "Silver Door",
+      "tags": "tall grey door with silver studs and a round lock"
+     },
+     {
+      "id": "mimic_nest_chamber",
+      "name": "Mimic Nest Chamber",
+      "tags": "round cavern lit by pink crystals, fake chests with teeth"
+     }
+    ],
+    "connections": [
+     {
+      "to": "coin_cellars"
+     },
+     {
+      "to": "counting_hall"
+     }
+    ],
+    "intro": "Gem Vaults: Vault Guards and Gem Sprites lurk here. Old Tallow needs help."
+   },
+   {
+    "id": "counting_hall",
+    "name": "Counting Hall",
+    "biome": "castle",
+    "layout": "top_dungeon",
+    "size": "L",
+    "difficulty": 8,
+    "palette": "royal_hall",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_scale"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "emberhoard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dragons_desk"
+     },
+     {
+      "beat": "choice",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "thiefs_vault"
+     },
+     {
+      "beat": "boss",
+      "ref": "pocketfang"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "gold_golem",
+      "weight": 2
+     },
+     {
+      "enemy": "vault_guard",
+      "weight": 2
+     },
+     {
+      "enemy": "gem_sprite",
+      "weight": 2
+     },
+     {
+      "enemy": "rolling_pot",
+      "weight": 1
+     }
+    ],
+    "boss": "pocketfang",
+    "landmarks": [
+     {
+      "id": "dragons_desk",
+      "name": "Dragon's Desk",
+      "tags": "giant red lacquered desk, towering gold coin stacks, huge quill"
+     },
+     {
+      "id": "great_scale",
+      "name": "Great Scale",
+      "tags": "enormous brass balance scales, heaped coin pans, hanging chains"
+     },
+     {
+      "id": "thiefs_vault",
+      "name": "Thief's Vault",
+      "tags": "dark round vault, open iron doors, scattered stolen gold"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gem_vaults"
+     }
+    ],
+    "intro": "Counting Hall: Emberhoard waits here and the thief hides in the Thief's Vault."
+   }
+  ],
+  "start": "ledgerton",
+  "quests": [
+   {
+    "id": "main_audit",
+    "title": "Audit Emberhoard's Hoard",
+    "desc": "The dragon's hoard is short and you must find who took the gold.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Grizelda at the Audit Office",
+      "objective": {
+       "type": "talk",
+       "ref": "grizelda",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Copper Key in the Coin Cellars",
+      "objective": {
+       "type": "collect",
+       "ref": "copper_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Silver Key in the Gem Vaults",
+      "objective": {
+       "type": "collect",
+       "ref": "silver_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find 4 Hoard Tallies in the vaults and town",
+      "objective": {
+       "type": "collect",
+       "ref": "hoard_tally",
+       "to": "",
+       "n": 4
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "hoard_tally",
+        "n": 2,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You found 4 Hoard Tallies and 2 more were on file. The Counting Hall Gate is open. Go in."
+       }
+      ]
+     },
+     {
+      "text": "Talk to Emberhoard at the Dragon's Desk",
+      "objective": {
+       "type": "talk",
+       "ref": "emberhoard",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Pocketfang in the Thief's Vault",
+      "objective": {
+       "type": "defeat",
+       "ref": "pocketfang",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The audit is done. The hoard total is finally right."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_spectacles",
+    "title": "Return Old Tallow's Spectacles",
+    "desc": "Old Tallow cannot read his ledger without them.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find the Lost Spectacles in the Gem Vaults",
+      "objective": {
+       "type": "collect",
+       "ref": "lost_spectacles",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Lost Spectacles to Old Tallow",
+      "objective": {
+       "type": "deliver",
+       "ref": "lost_spectacles",
+       "to": "old_tallow",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "ink_tea",
+      "n": 2,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Old Tallow can read again. You got 2 Ink Tea."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "grizelda_talk",
+    "starts": [
+     {
+      "node": "done_line",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "main_audit",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "copper_key",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_grizelda",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "grizelda",
+      "text": "Auditor, find the Copper Key in the Coin Cellars. Take the Vault Stairs from Ledgerton. Count the hoard. Do not ask about my favour.",
+      "emote": "angry",
+      "next": "second",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_grizelda",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "who": "grizelda",
+      "text": "Swing your Ledger Club at pests and dash away from hits. Now go. Paperwork waits for no one.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "grizelda",
+      "text": "Auditor, the Copper Key is in the Coin Cellars. Use the Vault Stairs. Open the Copper Door with it. Move!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done_line",
+      "who": "grizelda",
+      "text": "The audit is done, Auditor. Good work. I never owed anyone anything, understand?",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Welcome, boss! Ink Tea heals you. Tax Bomb Pack helps in a pinch. Thick Ledger gives you an extra heart. Pay in Gold Coins. I love bottle caps too!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "pip",
+      "text": "Back again, boss! Ink Tea heals, Tax Bomb Pack blasts, Thick Ledger adds a heart. Next step: find the Copper Key in the Coin Cellars.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "old_tallow_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "side_spectacles",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tallow",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_tallow",
+      "text": "Young colleague, a Vault Guard blocks hits from the front. Dash behind it and swing your Ledger Club. Please find my Lost Spectacles here in the Gem Vaults.",
+      "emote": "worried",
+      "next": "second",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tallow",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "who": "old_tallow",
+      "text": "A mimic named Pocketfang ate the missing gold. Collect 6 Hoard Tallies to open the Counting Hall.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_tallow",
+      "text": "Young colleague, find my Lost Spectacles in the Gem Vaults. Then head on to Counting Hall. You need 6 Hoard Tallies to get through.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "old_tallow",
+      "text": "Thank you, young colleague. Head on to Counting Hall next. You need 6 Hoard Tallies to get through.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "emberhoard_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "bribe_decided",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "emberhoard",
+      "text": "Little counter, defeat Pocketfang in the Thief's Vault, past the Great Scale in Counting Hall. He ate my gold! Also, my total could look bigger, couldn't it?",
+      "emote": "smug",
+      "next": "offer",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "offer",
+      "who": "emberhoard",
+      "text": "Take this Bribe Purse of 50 Gold Coins and write a nicer total. Or refuse and I'll sharpen your club.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take the bribe (get 50 Gold Coins, dishonest ending)",
+        "next": "took",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_take_bribe",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "bribe_decided",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "gold_coin",
+          "n": 50,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Refuse (get Sharp Quill upgrade, honest ending)",
+        "next": "refused",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_refuse_bribe",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "bribe_decided",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "sharp_quill",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "took",
+      "who": "emberhoard",
+      "text": "Splendid. Now defeat Pocketfang in the Thief's Vault. Go!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "refused",
+      "who": "emberhoard",
+      "text": "Honest little counter. Use the Sharp Quill and defeat Pocketfang in the Thief's Vault.",
+      "emote": "surprised",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "emberhoard",
+      "text": "Defeat Pocketfang in Counting Hall, little counter. His Thief's Vault is past the Dragon's Desk. Swing, block shots, and dash.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "tally_clue",
+    "on": "item_collected",
+    "ref": "hoard_tally",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Hoard Tally found. Find 6 to open the Counting Hall. Pocketfang took the gold."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "bribe_taken",
+    "on": "flag_set",
+    "ref": "chose_take_bribe",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "gold_coin",
+      "n": 50,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You took 50 Gold Coins. Now go to the Thief's Vault and defeat Pocketfang."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "bribe_refused",
+    "on": "flag_set",
+    "ref": "chose_refuse_bribe",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "sharp_quill",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You refused the bribe and got the Sharp Quill. Your damage is up."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "boss_shield_phase",
+    "on": "boss_phase",
+    "ref": "pocketfang",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pocketfang is shielded. Smash the 2 Fake Coin Stacks."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "boss_enrage_phase",
+    "on": "boss_phase",
+    "ref": "pocketfang",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pocketfang is enraged. Dash through its attacks."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "gold_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_audit",
+   "n": 0,
+   "text": "You defeated Pocketfang in the Thief's Vault and finished Emberhoard's audit. The hoard is counted and the dragon is happy."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Pocketfang ate you in the Counting Hall. Dash away from its wide lid attack, then swing when it stops to gulp, and try again."
+  },
+  "text": {
+   "goal": "Defeat Pocketfang in Counting Hall.",
+   "intro": [
+    "Emberhoard's hoard is short, and you must find out where the gold went.",
+    "Start in Ledgerton. Talk to Grizelda at the Audit Office.",
+    "A greedy mimic has been eating the dragon's coins."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Hoard Audit",
+   "tagline": "Count a dragon's treasure, bonk vault pests, and catch the thief stealing her gold.",
+   "tone": "Silly and witty, with a dusty treasure-vault feel and paperwork jokes",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are a tiny goblin accountant so good at sums that a dragon trusts you with her hoard.",
+   "loop": "Bonk pests with your Ledger Club, throw coins at far foes, smash pots for gold, and find Hoard Tallies to open deeper vaults.",
+   "twist": "The hoard is short, and every Hoard Tally you count shows exactly where the missing gold went.",
+   "twistMechanics": "Hoard Tally collectibles sit in secrets, treasure and breakables; an items gate needs 6 of 10 to open the Counting Hall, and item_collected rules toast clues.",
+   "player": {
+    "name": "Nib",
+    "concept": "A fussy goblin accountant who loves neat sums and hates missing coins.",
+    "lookTags": "small green goblin, round spectacles, brown waistcoat, ink-stained sleeves, holds a heavy ledger book and coin pouch",
+    "startAbilities": [
+     "dash",
+     "light"
+    ],
+    "laterAbilities": [
+     "magnet",
+     "shield_block"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Ledger Club",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Coin Toss",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    },
+    {
+     "name": "Tax Bomb",
+     "kind": "thrown_bomb",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Gold Coin",
+     "kind": "currency",
+     "purpose": "Spend at Pip's Shop in Ledgerton."
+    },
+    {
+     "name": "Hoard Tally",
+     "kind": "collectible",
+     "purpose": "Find 6 of 10 to open the Counting Hall."
+    },
+    {
+     "name": "Copper Key",
+     "kind": "key",
+     "purpose": "Opens the locked door in the Coin Cellars."
+    },
+    {
+     "name": "Silver Key",
+     "kind": "key",
+     "purpose": "Opens the locked door in the Gem Vaults."
+    },
+    {
+     "name": "Coin Magnet",
+     "kind": "ability",
+     "purpose": "Pulls nearby coins and pickups to you."
+    },
+    {
+     "name": "Abacus Shield",
+     "kind": "ability",
+     "purpose": "Block attacks and bounce back shots."
+    },
+    {
+     "name": "Lost Spectacles",
+     "kind": "quest",
+     "purpose": "Bring to Old Tallow for a reward."
+    },
+    {
+     "name": "Ink Tea",
+     "kind": "heal",
+     "purpose": "Restores health when picked up."
+    },
+    {
+     "name": "Thick Ledger",
+     "kind": "upgrade",
+     "purpose": "Permanent extra heart, sold at Pip's Shop."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Grizelda",
+     "role": "mentor",
+     "concept": "Gruff head auditor who sends you to the Coin Cellars; secretly owes the dragon a favour.",
+     "region": "Ledgerton"
+    },
+    {
+     "name": "Pip",
+     "role": "shopkeeper",
+     "concept": "Chirpy goblin who sells Ink Tea, Tax Bombs and Thick Ledgers; hoards bottle caps.",
+     "region": "Ledgerton"
+    },
+    {
+     "name": "Old Tallow",
+     "role": "side quest giver",
+     "concept": "Ghost of the last accountant; wants his Lost Spectacles and warns about Vault Guards.",
+     "region": "Gem Vaults"
+    },
+    {
+     "name": "Emberhoard",
+     "role": "client",
+     "concept": "Grand dragon who is sure her hoard is short; secretly offers bribes for a nicer total.",
+     "region": "Counting Hall"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Ledgerton",
+     "biome": "village",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Safe goblin town: meet Grizelda, shop at Pip's, learn to swing and throw coins.",
+     "gateIn": "",
+     "landmarks": [
+      "Audit Office",
+      "Pip's Shop",
+      "Vault Stairs"
+     ]
+    },
+    {
+     "name": "Coin Cellars",
+     "biome": "dungeon",
+     "layout": "top_dungeon",
+     "difficulty": 3,
+     "purpose": "Teaches keys, pots and coin throwing; a coin-pile room hides the Coin Magnet.",
+     "gateIn": "",
+     "landmarks": [
+      "Penny Pile Room",
+      "Copper Door",
+      "Rolling Pot Pit"
+     ]
+    },
+    {
+     "name": "Gem Vaults",
+     "biome": "crystal_cave",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Dark vaults test your light; break the Mimic Nest and earn the Abacus Shield.",
+     "gateIn": "Copper Key",
+     "landmarks": [
+      "Tallow's Desk",
+      "Silver Door",
+      "Mimic Nest Chamber"
+     ]
+    },
+    {
+     "name": "Counting Hall",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Final audit: a rest at the Dragon's Desk, then catch the thief Pocketfang.",
+     "gateIn": "6 Hoard Tallies",
+     "landmarks": [
+      "Dragon's Desk",
+      "Great Scale",
+      "Thief's Vault"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Penny Mite",
+     "archetype": "swarm",
+     "concept": "Tiny coin bugs that flock at you; one club swing scatters them.",
+     "region": "Coin Cellars"
+    },
+    {
+     "name": "Rolling Pot",
+     "archetype": "hopper",
+     "concept": "Clay pot that hops at you and makes small shockwaves when it lands.",
+     "region": "Coin Cellars"
+    },
+    {
+     "name": "Vault Guard",
+     "archetype": "shielded",
+     "concept": "Armoured lockbox that blocks from the front; dash behind it to hit.",
+     "region": "Gem Vaults"
+    },
+    {
+     "name": "Mimic Nest",
+     "archetype": "spawner",
+     "concept": "Fake treasure chest that keeps spitting out Penny Mites until smashed.",
+     "region": "Gem Vaults"
+    },
+    {
+     "name": "Gem Sprite",
+     "archetype": "shooter",
+     "concept": "Glowing crystal that keeps away and fires shards you can block back.",
+     "region": "Gem Vaults"
+    },
+    {
+     "name": "Gold Golem",
+     "archetype": "brute",
+     "concept": "Slow stack of coins with a huge telegraphed slam.",
+     "region": "Counting Hall"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Pocketfang",
+     "title": "Thief of the Hoard",
+     "concept": "A greedy mimic chest eating the dragon's gold; tests swinging, blocking shots and dashing.",
+     "phases": [
+      "sweep_melee, aimed_burst, summon",
+      "shield_phase with Fake Coin Stack pylons, ring",
+      "slam, bomb_lob, dash_combo, enrage"
+     ],
+     "region": "Counting Hall"
+    }
+   ],
+   "progression": "Gold buys Ink Tea, Tax Bombs and Thick Ledgers; Coin Magnet and Abacus Shield come from dungeon treasure; 6 Hoard Tallies open the Counting Hall.",
+   "beats": [
+    "Grizelda sends you to audit Emberhoard's hoard, starting in the Coin Cellars.",
+    "You find the hoard is short and Mimic Nests hiding stolen coins.",
+    "Old Tallow says a mimic named Pocketfang ate the missing gold.",
+    "Emberhoard offers a bribe to make the total look bigger.",
+    "You defeat Pocketfang in the Thief's Vault and finish the audit."
+   ],
+   "choice": "Take Emberhoard's bribe for 50 Gold Coins, or refuse it and get a damage upgrade plus an honest ending.",
+   "checklist": [
+    {
+     "text": "You swing the Ledger Club as your main attack.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "You throw coins at far enemies with Coin Toss.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "Hoard Tallies are a counted set that opens the Counting Hall.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "text": "Pip's Shop in Ledgerton sells gear for Gold Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The game has a town and three dungeon floors.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Pocketfang fights in three phases in the Thief's Vault.",
+     "check": "boss_min_phases",
+     "ref": "Pocketfang",
+     "n": 3
+    },
+    {
+     "text": "You choose to take or refuse Emberhoard's bribe.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every Hoard Tally you count points to the missing gold",
+    "Throw coins at pests, but remember: that is your pay",
+    "Smash the pots. The dragon said it was fine. Probably."
+   ],
+   "titleCard": "A tiny goblin in round spectacles stands atop a mountain of gold, ledger raised, as a vast dragon eye glows behind in torchlit dust."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Nib",
+    "lookTags": "small green goblin, round spectacles, brown waistcoat, ink-stained sleeves, heavy ledger book, coin pouch",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "light"
+    ],
+    "primary": "ledger_club",
+    "secondary": "coin_toss",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "ledger_club",
+     "name": "Ledger Club",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 3,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "heavy leather ledger book swung like a club, brass corners, loose paper pages"
+    },
+    {
+     "id": "coin_toss",
+     "name": "Coin Toss",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 1,
+     "homing": false,
+     "arc": false,
+     "lookTags": "spinning gold coin, shiny round, small sparkle trail"
+    },
+    {
+     "id": "tax_bomb",
+     "name": "Tax Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "round black bomb stamped with red TAX seal, short lit fuse"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "penny_mite",
+     "name": "Penny Mite",
+     "archetype": "swarm",
+     "lookTags": "tiny copper coin bug, six legs, round shiny shell, green eyes",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "rolling_pot",
+     "name": "Rolling Pot",
+     "archetype": "hopper",
+     "lookTags": "round clay pot with angry painted eyes, cracked brown glaze, stubby legs",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 0.5
+      },
+      {
+       "item": "ink_tea",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "vault_guard",
+     "name": "Vault Guard",
+     "archetype": "shielded",
+     "lookTags": "armoured iron lockbox on legs, big padlock face, steel front plate, grey and brass",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 0.6
+      },
+      {
+       "item": "ink_tea",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "mimic_nest",
+     "name": "Mimic Nest",
+     "archetype": "spawner",
+     "lookTags": "fake wooden treasure chest, toothy lid, spilled coins, purple tongue",
+     "toughness": 3,
+     "speed": 1,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "penny_mite",
+     "drops": [
+      {
+       "item": "ink_tea",
+       "chance": 0.5
+      },
+      {
+       "item": "gold_coin",
+       "chance": 0.8
+      }
+     ]
+    },
+    {
+     "id": "gem_sprite",
+     "name": "Gem Sprite",
+     "archetype": "shooter",
+     "lookTags": "floating glowing blue crystal shard, tiny sparkling face, pale cyan light",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "arcane",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "gold_golem",
+     "name": "Gold Golem",
+     "archetype": "brute",
+     "lookTags": "big stack of gold coins shaped like a hulking golem, shiny yellow, dark eye slots",
+     "toughness": 3,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 1
+      },
+      {
+       "item": "ink_tea",
+       "chance": 0.4
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "pocketfang",
+     "name": "Pocketfang",
+     "title": "Thief of the Hoard",
+     "lookTags": "huge greedy mimic chest, wide toothy lid, long purple tongue, gold coins spilling out, red gem eyes",
+     "toughness": 1,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "grizelda",
+     "name": "Grizelda",
+     "role": "mentor",
+     "lookTags": "stout grey-green goblin, tall stack of ledgers on head, red stamp pen, patched purple coat",
+     "personality": "Gruff, strict head auditor who loves rules. Secretly owes the dragon a favour and hides it badly.",
+     "voice": "Short barked sentences. Says 'Auditor' for the player. Mutters about paperwork after giving orders.",
+     "wants": "Wants Nib to finish the audit quickly, before anyone finds out about her favour to the dragon.",
+     "region": "ledgerton",
+     "at": "audit_office",
+     "shop": []
+    },
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "shopkeeper",
+     "lookTags": "tiny cheerful goblin, oversized apron, bottle cap necklace, market stall with tea pots and bombs",
+     "personality": "Chirpy, fast-talking and friendly. Hoards bottle caps and is proud of every one.",
+     "voice": "Quick and bouncy. Calls the player 'boss'. Names the price of every item. Mentions bottle caps now and then.",
+     "wants": "Wants more bottle caps for a collection and a steady stream of customers.",
+     "region": "ledgerton",
+     "at": "pips_shop",
+     "shop": [
+      {
+       "item": "ink_tea",
+       "price": 15
+      },
+      {
+       "item": "tax_bomb_pack",
+       "price": 30
+      },
+      {
+       "item": "thick_ledger",
+       "price": 60
+      }
+     ]
+    },
+    {
+     "id": "old_tallow",
+     "name": "Old Tallow",
+     "role": "side quest giver",
+     "lookTags": "pale blue ghost goblin, floaty green eyeshade, no spectacles, translucent sleeves, wispy ink trail",
+     "personality": "Polite, worried ghost of the last accountant. Sad about his lost glasses and protective of Nib.",
+     "voice": "Gentle and formal. Calls the player 'young colleague'. Warns about Vault Guards in plain words.",
+     "wants": "Wants his Lost Spectacles back so he can read the hoard books one last time.",
+     "region": "gem_vaults",
+     "at": "tallows_desk",
+     "shop": []
+    },
+    {
+     "id": "emberhoard",
+     "name": "Emberhoard",
+     "role": "client",
+     "lookTags": "huge red dragon, gold-flecked scales, tiny monocle, curled around a heap of coins, wisps of smoke",
+     "personality": "Grand, vain and sure her hoard is short. Secretly offers bribes for a nicer total.",
+     "voice": "Booming and dramatic. Calls the player 'little counter'. Speaks in full, clear sentences with smug asides.",
+     "wants": "Wants the thief caught and a total that looks big, honest or not.",
+     "region": "counting_hall",
+     "at": "dragons_desk",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "gold_coin",
+     "name": "Gold Coin",
+     "kind": "currency",
+     "lookTags": "small round shiny gold coin with a stamped star",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "hoard_tally",
+     "name": "Hoard Tally",
+     "kind": "collectible",
+     "lookTags": "small parchment scroll tied with red string, tally marks in ink",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "copper_key",
+     "name": "Copper Key",
+     "kind": "key",
+     "lookTags": "small copper key with a round clover handle, green tarnish",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "silver_key",
+     "name": "Silver Key",
+     "kind": "key",
+     "lookTags": "slim silver key with a diamond handle, pale blue shine",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "coin_magnet",
+     "name": "Coin Magnet",
+     "kind": "ability",
+     "lookTags": "red horseshoe magnet with silver tips, gold coins stuck to it",
+     "ref": "magnet",
+     "n": 0
+    },
+    {
+     "id": "abacus_shield",
+     "name": "Abacus Shield",
+     "kind": "ability",
+     "lookTags": "round wooden shield made from an abacus frame, coloured beads",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "lost_spectacles",
+     "name": "Lost Spectacles",
+     "kind": "quest",
+     "lookTags": "small round wire glasses, cracked left lens, thin silver frame",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ink_tea",
+     "name": "Ink Tea",
+     "kind": "heal",
+     "lookTags": "steaming dark blue teacup with a quill-shaped spoon",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "thick_ledger",
+     "name": "Thick Ledger",
+     "kind": "upgrade",
+     "lookTags": "fat brown leather ledger book with brass corners and a red ribbon",
+     "ref": "thick_ledger_up",
+     "n": 0
+    },
+    {
+     "id": "tax_bomb_pack",
+     "name": "Tax Bomb Pack",
+     "kind": "consumable",
+     "lookTags": "round black bomb with a paper tax stamp and short fuse",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "bribe_purse",
+     "name": "Bribe Purse",
+     "kind": "quest",
+     "lookTags": "fat red velvet purse tied with gold cord, coins spilling out",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "sharp_quill",
+     "name": "Sharp Quill",
+     "kind": "upgrade",
+     "lookTags": "long white feather quill with a glinting steel tip",
+     "ref": "sharp_quill_up",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "thick_ledger_up",
+     "name": "Thick Ledger",
+     "desc": "You gain more max health.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 3
+    },
+    {
+     "id": "sharp_quill_up",
+     "name": "Sharp Quill",
+     "desc": "Your attacks deal more damage.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "padded_waistcoat",
+     "name": "Padded Waistcoat",
+     "desc": "You take less damage from hits.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 3
+    },
+    {
+     "id": "lucky_penny",
+     "name": "Lucky Penny",
+     "desc": "Enemies and pots drop better loot.",
+     "stat": "luck",
+     "amount": 15,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "sign_vault_stairs",
+     "type": "sign",
+     "name": "Vault Stairs Sign",
+     "lookTags": "wooden signpost, chalk arrows, stack of paper receipts pinned on",
+     "region": "ledgerton",
+     "at": "vault_stairs",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Down the Vault Stairs: Coin Cellars. Find the Copper Key to go deeper.",
+     "hidden": false
+    },
+    {
+     "id": "portal_to_cellars",
+     "type": "portal",
+     "name": "Vault Stairs Hatch",
+     "lookTags": "round iron hatch in stone floor, brass hinges, glowing gold light below",
+     "region": "ledgerton",
+     "at": "vault_stairs",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "coin_cellars",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_ledgerton",
+     "type": "checkpoint",
+     "name": "Audit Office Stool",
+     "lookTags": "tall wooden stool with green cushion and inkwell beside it",
+     "region": "ledgerton",
+     "at": "audit_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pot_tally_cellars",
+     "type": "breakable",
+     "name": "Fat Clay Pot",
+     "lookTags": "round brown clay pot, cracked rim, gold coins glinting inside",
+     "region": "coin_cellars",
+     "at": "rolling_pot_pit",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "hoard_tally",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chest_copper_key",
+     "type": "chest",
+     "name": "Penny Chest",
+     "lookTags": "small wooden chest, copper bands, pile of pennies around it",
+     "region": "coin_cellars",
+     "at": "penny_pile_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "copper_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chest_coin_magnet",
+     "type": "chest",
+     "name": "Magnet Chest",
+     "lookTags": "red and silver horseshoe-shaped chest buried in coins",
+     "region": "coin_cellars",
+     "at": "penny_pile_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "coin_magnet",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "door_copper",
+     "type": "door",
+     "name": "Copper Door",
+     "lookTags": "heavy stone door, large copper plate, round copper keyhole",
+     "region": "coin_cellars",
+     "at": "copper_door",
+     "gate": {
+      "kind": "key",
+      "ref": "copper_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_cellars",
+     "type": "checkpoint",
+     "name": "Cellar Lantern",
+     "lookTags": "hanging brass lantern, warm yellow flame, barrels beneath",
+     "region": "coin_cellars",
+     "at": "copper_door",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chest_tally_gems",
+     "type": "chest",
+     "name": "Hidden Tally Chest",
+     "lookTags": "small purple-lined chest tucked behind glowing blue crystals",
+     "region": "gem_vaults",
+     "at": "tallows_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "hoard_tally",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "pickup_spectacles",
+     "type": "pickup",
+     "name": "Lost Spectacles",
+     "lookTags": "round gold spectacles with cracked lens lying on crystal floor",
+     "region": "gem_vaults",
+     "at": "mimic_nest_chamber",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "lost_spectacles",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chest_silver_key",
+     "type": "chest",
+     "name": "Silver Chest",
+     "lookTags": "silver chest with glowing blue gem lock",
+     "region": "gem_vaults",
+     "at": "mimic_nest_chamber",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "silver_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chest_abacus_shield",
+     "type": "chest",
+     "name": "Abacus Chest",
+     "lookTags": "wooden chest with colourful sliding beads on the lid",
+     "region": "gem_vaults",
+     "at": "silver_door",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "abacus_shield",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "door_silver",
+     "type": "door",
+     "name": "Silver Door",
+     "lookTags": "tall crystal-framed door, silver plate, round silver keyhole",
+     "region": "gem_vaults",
+     "at": "silver_door",
+     "gate": {
+      "kind": "key",
+      "ref": "silver_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "portal_to_hall",
+     "type": "portal",
+     "name": "Counting Hall Gate",
+     "lookTags": "tall golden gate with carved coin pattern, glowing edges",
+     "region": "gem_vaults",
+     "at": "silver_door",
+     "gate": {
+      "kind": "items",
+      "ref": "hoard_tally",
+      "n": 6
+     },
+     "item": "",
+     "flag": "",
+     "text": "counting_hall",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_gems",
+     "type": "checkpoint",
+     "name": "Crystal Campfire",
+     "lookTags": "small blue-flamed fire ringed by glowing crystals",
+     "region": "gem_vaults",
+     "at": "tallows_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_hall",
+     "type": "checkpoint",
+     "name": "Dragon's Desk Lamp",
+     "lookTags": "green banker's lamp on huge stone desk, candle gold glow",
+     "region": "counting_hall",
+     "at": "dragons_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pylon_stack_one",
+     "type": "pylon",
+     "name": "Fake Coin Stack",
+     "lookTags": "tall stack of painted tin coins, gold paint peeling",
+     "region": "counting_hall",
+     "at": "thiefs_vault",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pylon_stack_two",
+     "type": "pylon",
+     "name": "Fake Coin Stack",
+     "lookTags": "tall stack of painted tin coins, gold paint peeling",
+     "region": "counting_hall",
+     "at": "great_scale",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "ledgerton",
+     "name": "Ledgerton",
+     "biome": "village",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "grizelda"
+      },
+      {
+       "beat": "landmark",
+       "ref": "audit_office"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "shop",
+       "ref": "pip"
+      },
+      {
+       "beat": "landmark",
+       "ref": "pips_shop"
+      },
+      {
+       "beat": "secret",
+       "ref": "hoard_tally"
+      },
+      {
+       "beat": "landmark",
+       "ref": "vault_stairs"
+      },
+      {
+       "beat": "treasure",
+       "ref": "hoard_tally"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "audit_office",
+       "name": "Audit Office",
+       "tags": "small stone office, crooked sign, stacked ledgers in windows, green door"
+      },
+      {
+       "id": "pips_shop",
+       "name": "Pip's Shop",
+       "tags": "striped market stall, bottle cap garlands, shelves of tea and bombs"
+      },
+      {
+       "id": "vault_stairs",
+       "name": "Vault Stairs",
+       "tags": "wide stone stairs sinking into the ground, iron railings, lantern on each post"
+      }
+     ],
+     "connections": [
+      {
+       "to": "coin_cellars",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Ledgerton: Talk to Grizelda, then shop at Pip's before you descend."
+    },
+    {
+     "id": "coin_cellars",
+     "name": "Coin Cellars",
+     "biome": "dungeon",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 3,
+     "lighting": "interior",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "rolling_pot_pit"
+      },
+      {
+       "beat": "treasure",
+       "ref": "copper_key"
+      },
+      {
+       "beat": "key_door",
+       "ref": "door_copper"
+      },
+      {
+       "beat": "landmark",
+       "ref": "penny_pile_room"
+      },
+      {
+       "beat": "treasure",
+       "ref": "coin_magnet"
+      },
+      {
+       "beat": "teach",
+       "ref": "magnet"
+      },
+      {
+       "beat": "secret",
+       "ref": "hoard_tally"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "penny_pile_room",
+       "name": "Penny Pile Room",
+       "tags": "room full of copper coin heaps, glittering piles, spilled sacks"
+      },
+      {
+       "id": "copper_door",
+       "name": "Copper Door",
+       "tags": "heavy brown door with copper rivets and a big keyhole"
+      },
+      {
+       "id": "rolling_pot_pit",
+       "name": "Rolling Pot Pit",
+       "tags": "sunken brick pit crowded with cracked clay pots"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ledgerton",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gem_vaults",
+       "gate": {
+        "kind": "key",
+        "ref": "copper_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Coin Cellars: Rolling Pots hop at you here. Find the Copper Key."
+    },
+    {
+     "id": "gem_vaults",
+     "name": "Gem Vaults",
+     "biome": "crystal_cave",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "spores",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "old_tallow"
+      },
+      {
+       "beat": "landmark",
+       "ref": "tallows_desk"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "silver_key"
+      },
+      {
+       "beat": "key_door",
+       "ref": "door_silver"
+      },
+      {
+       "beat": "landmark",
+       "ref": "silver_door"
+      },
+      {
+       "beat": "secret",
+       "ref": "hoard_tally"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "mimic_nest_chamber"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "abacus_shield"
+      },
+      {
+       "beat": "teach",
+       "ref": "shield_block"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "tallows_desk",
+       "name": "Tallow's Desk",
+       "tags": "dusty wooden desk, glowing blue ghost candle, scattered papers"
+      },
+      {
+       "id": "silver_door",
+       "name": "Silver Door",
+       "tags": "tall grey door with silver studs and a round lock"
+      },
+      {
+       "id": "mimic_nest_chamber",
+       "name": "Mimic Nest Chamber",
+       "tags": "round cavern lit by pink crystals, fake chests with teeth"
+      }
+     ],
+     "connections": [
+      {
+       "to": "coin_cellars",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "counting_hall",
+       "gate": {
+        "kind": "items",
+        "ref": "hoard_tally",
+        "n": 6
+       }
+      }
+     ],
+     "intro": "Gem Vaults: Vault Guards and Gem Sprites lurk here. Old Tallow needs help."
+    },
+    {
+     "id": "counting_hall",
+     "name": "Counting Hall",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "size": "L",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "great_scale"
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "emberhoard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dragons_desk"
+      },
+      {
+       "beat": "choice",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "thiefs_vault"
+      },
+      {
+       "beat": "boss",
+       "ref": "pocketfang"
+      }
+     ],
+     "boss": "pocketfang",
+     "landmarks": [
+      {
+       "id": "dragons_desk",
+       "name": "Dragon's Desk",
+       "tags": "giant red lacquered desk, towering gold coin stacks, huge quill"
+      },
+      {
+       "id": "great_scale",
+       "name": "Great Scale",
+       "tags": "enormous brass balance scales, heaped coin pans, hanging chains"
+      },
+      {
+       "id": "thiefs_vault",
+       "name": "Thief's Vault",
+       "tags": "dark round vault, open iron doors, scattered stolen gold"
+      }
+     ],
+     "connections": [
+      {
+       "to": "gem_vaults",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Emberhoard waits here and the thief hides in the Thief's Vault."
+    }
+   ],
+   "start": "ledgerton",
+   "quests": [
+    {
+     "id": "main_audit",
+     "title": "Audit Emberhoard's Hoard",
+     "desc": "The dragon's hoard is short and you must find who took the gold.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Grizelda at the Audit Office",
+       "objective": {
+        "type": "talk",
+        "ref": "grizelda",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Copper Key in the Coin Cellars",
+       "objective": {
+        "type": "collect",
+        "ref": "copper_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Silver Key in the Gem Vaults",
+       "objective": {
+        "type": "collect",
+        "ref": "silver_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find 4 Hoard Tallies in the vaults and town",
+       "objective": {
+        "type": "collect",
+        "ref": "hoard_tally",
+        "to": "",
+        "n": 4
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "hoard_tally",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You found 4 Hoard Tallies and 2 more were on file. The Counting Hall Gate is open. Go in."
+        }
+       ]
+      },
+      {
+       "text": "Talk to Emberhoard at the Dragon's Desk",
+       "objective": {
+        "type": "talk",
+        "ref": "emberhoard",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat Pocketfang in the Thief's Vault",
+       "objective": {
+        "type": "defeat",
+        "ref": "pocketfang",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The audit is done. The hoard total is finally right."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "side_spectacles",
+     "title": "Return Old Tallow's Spectacles",
+     "desc": "Old Tallow cannot read his ledger without them.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find the Lost Spectacles in the Gem Vaults",
+       "objective": {
+        "type": "collect",
+        "ref": "lost_spectacles",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Bring the Lost Spectacles to Old Tallow",
+       "objective": {
+        "type": "deliver",
+        "ref": "lost_spectacles",
+        "to": "old_tallow",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "ink_tea",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Old Tallow can read again. You got 2 Ink Tea."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "tally_clue",
+     "on": "item_collected",
+     "ref": "hoard_tally",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Hoard Tally counted. The missing gold went to Pocketfang. Find 6 to open the Counting Hall."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "bribe_taken",
+     "on": "flag_set",
+     "ref": "chose_take_bribe",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "gold_coin",
+       "n": 50,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You took 50 Gold Coins. Now go to the Thief's Vault and defeat Pocketfang."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "bribe_refused",
+     "on": "flag_set",
+     "ref": "chose_refuse_bribe",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "sharp_quill",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You refused the bribe and got the Sharp Quill. Your damage is up."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "boss_shield_phase",
+     "on": "boss_phase",
+     "ref": "pocketfang",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Pocketfang is shielded. Smash the 2 Fake Coin Stacks."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "boss_enrage_phase",
+     "on": "boss_phase",
+     "ref": "pocketfang",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Pocketfang is enraged. Dash through its attacks."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "gold_coin",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "main_audit",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "grizelda_talk",
+     "npc": "grizelda",
+     "starts": [
+      {
+       "node": "done_line",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "main_audit",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "copper_key",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_grizelda",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "grizelda",
+       "text": "Auditor, find the Copper Key in the Coin Cellars. Take the Vault Stairs from Ledgerton. Count the hoard. Do not ask about my favour.",
+       "emote": "angry",
+       "next": "second",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_grizelda",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "who": "grizelda",
+       "text": "Swing your Ledger Club at pests and dash away from hits. Now go. Paperwork waits for no one.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "grizelda",
+       "text": "Auditor, the Copper Key is in the Coin Cellars. Use the Vault Stairs. Open the Copper Door with it. Move!",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "done_line",
+       "who": "grizelda",
+       "text": "The audit is done, Auditor. Good work. I never owed anyone anything, understand?",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pip_talk",
+     "npc": "pip",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pip",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "pip",
+       "text": "Welcome, boss! Ink Tea heals you. Tax Bomb Pack helps in a pinch. Thick Ledger gives you an extra heart. Pay in Gold Coins. I love bottle caps too!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pip",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "pip",
+       "text": "Back again, boss! Ink Tea heals, Tax Bomb Pack blasts, Thick Ledger adds a heart. Next step: find the Copper Key in the Coin Cellars.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "old_tallow_talk",
+     "npc": "old_tallow",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "side_spectacles",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tallow",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "old_tallow",
+       "text": "Young colleague, a Vault Guard blocks hits from the front. Dash behind it and swing your Ledger Club. Please find my Lost Spectacles here in the Gem Vaults.",
+       "emote": "worried",
+       "next": "second",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tallow",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "who": "old_tallow",
+       "text": "A mimic named Pocketfang ate the missing gold. Collect 6 Hoard Tallies to open the Counting Hall.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "old_tallow",
+       "text": "Young colleague, find my Lost Spectacles in the Gem Vaults. Then head on to Counting Hall. You need 6 Hoard Tallies to get through.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "old_tallow",
+       "text": "Thank you, young colleague. Head on to Counting Hall next. You need 6 Hoard Tallies to get through.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "emberhoard_talk",
+     "npc": "emberhoard",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "bribe_decided",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "emberhoard",
+       "text": "Little counter, defeat Pocketfang in the Thief's Vault, past the Great Scale in Counting Hall. He ate my gold! Also, my total could look bigger, couldn't it?",
+       "emote": "smug",
+       "next": "offer",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "offer",
+       "who": "emberhoard",
+       "text": "Take this Bribe Purse of 50 Gold Coins and write a nicer total. Or refuse and I'll sharpen your club.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Take the bribe (get 50 Gold Coins, dishonest ending)",
+         "next": "took",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_take_bribe",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "bribe_decided",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "gold_coin",
+           "n": 50,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Refuse (get Sharp Quill upgrade, honest ending)",
+         "next": "refused",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_refuse_bribe",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "bribe_decided",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "sharp_quill",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "took",
+       "who": "emberhoard",
+       "text": "Splendid. Now defeat Pocketfang in the Thief's Vault. Go!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "refused",
+       "who": "emberhoard",
+       "text": "Honest little counter. Use the Sharp Quill and defeat Pocketfang in the Thief's Vault.",
+       "emote": "surprised",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "emberhoard",
+       "text": "Defeat Pocketfang in Counting Hall, little counter. His Thief's Vault is past the Dragon's Desk. Swing, block shots, and dash.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "pocketfang",
+     "intro": "I am Pocketfang! I ate the gold, and I will eat your audit too. Dodge my wide chomp by dashing away from me!",
+     "defeat": "Pocketfang spits out the gold. The hoard is whole again. Nib, finish the audit!",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 1
+      },
+      {
+       "item": "ink_tea",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My chomp swings wide around me. Dash out of the circle when I open my lid!",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 1,
+         "element": "none",
+         "minion": "penny_mite"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My Fake Coin Stacks keep me safe. Smash all the stacks to make me hittable!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "gold_golem"
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Nothing is stolen, it is all mine! Jump or dash over my slam waves!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "bomb_lob",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "coin_cellars",
+     "enemies": [
+      {
+       "enemy": "penny_mite",
+       "weight": 3
+      },
+      {
+       "enemy": "rolling_pot",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "gem_vaults",
+     "enemies": [
+      {
+       "enemy": "penny_mite",
+       "weight": 1.5
+      },
+      {
+       "enemy": "vault_guard",
+       "weight": 2.5
+      },
+      {
+       "enemy": "gem_sprite",
+       "weight": 2
+      },
+      {
+       "enemy": "mimic_nest",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "counting_hall",
+     "enemies": [
+      {
+       "enemy": "gold_golem",
+       "weight": 2
+      },
+      {
+       "enemy": "vault_guard",
+       "weight": 2
+      },
+      {
+       "enemy": "gem_sprite",
+       "weight": 2
+      },
+      {
+       "enemy": "rolling_pot",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Pocketfang in Counting Hall.",
+   "tagline": "Count a dragon's gold, bonk vault pests, and catch the thief who ate it.",
+   "synopsis": "You are Nib, a goblin accountant hired to audit a dragon's hoard. Swing your Ledger Club, throw Coin Toss at far foes, smash pots for gold, and find 6 Hoard Tallies to open the Counting Hall. Then defeat the thief Pocketfang before the dragon's gold is gone for good.",
+   "intro": [
+    "Emberhoard's hoard is short, and you must find out where the gold went.",
+    "Start in Ledgerton. Talk to Grizelda at the Audit Office.",
+    "A greedy mimic has been eating the dragon's coins."
+   ],
+   "items": [
+    {
+     "id": "gold_coin",
+     "desc": "Spend at Pip's Shop in Ledgerton to buy gear. Pick up coins to collect more."
+    },
+    {
+     "id": "hoard_tally",
+     "desc": "Find 6 of them to open the Counting Hall. Each one points to where the missing gold went."
+    },
+    {
+     "id": "copper_key",
+     "desc": "Opens the Copper Door in the Coin Cellars."
+    },
+    {
+     "id": "silver_key",
+     "desc": "Opens the Silver Door in the Gem Vaults."
+    },
+    {
+     "id": "coin_magnet",
+     "desc": "Pulls nearby coins and pickups to you. Found in the Coin Cellars."
+    },
+    {
+     "id": "abacus_shield",
+     "desc": "Hold to block attacks and bounce back shots. Found after the Mimic Nest in the Gem Vaults."
+    },
+    {
+     "id": "lost_spectacles",
+     "desc": "Bring to Old Tallow in the Gem Vaults for a reward. He wants to read the hoard books again."
+    },
+    {
+     "id": "ink_tea",
+     "desc": "Restores health when picked up. Buy it at Pip's Shop for Gold Coins."
+    },
+    {
+     "id": "thick_ledger",
+     "desc": "Gives you 1 extra permanent heart. Sold at Pip's Shop in Ledgerton."
+    },
+    {
+     "id": "tax_bomb_pack",
+     "desc": "A pack of Tax Bombs to throw at groups of enemies. Buy it at Pip's Shop."
+    },
+    {
+     "id": "bribe_purse",
+     "desc": "Holds the bribe from Emberhoard. Choose whether to take it in the Counting Hall."
+    },
+    {
+     "id": "sharp_quill",
+     "desc": "Permanent upgrade that raises your Ledger Club damage. Sold at Pip's Shop."
+    }
+   ],
+   "winText": "You defeated Pocketfang in the Thief's Vault and finished Emberhoard's audit. The hoard is counted and the dragon is happy.",
+   "loseText": "Pocketfang ate you in the Counting Hall. Dash away from its wide lid attack, then swing when it stops to gulp, and try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "playful",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "ledgerton",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "coin_cellars",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "gem_vaults",
+     "palette": "crystal_glow"
+    },
+    {
+     "region": "counting_hall",
+     "palette": "royal_hall"
+    }
+   ]
+  },
+  "textFixes": {
+   "rules{tally_clue}.do[0].text": "Hoard Tally found. Find 6 to open the Counting Hall. Pocketfang took the gold."
+  }
+ },
+ "slots": {
+  "resolved": 150,
+  "generated": 0
+ },
+ "seconds": 106.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 8887,
+   "tokensOut": 761,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 35.5,
+   "stop": "end_turn",
+   "tokensIn": 18270,
+   "tokensOut": 3588,
+   "cachedIn": 14879,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0913
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 18127,
+   "tokensOut": 473,
+   "cachedIn": 12194,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0386
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.8,
+   "stop": "end_turn",
+   "tokensIn": 11819,
+   "tokensOut": 969,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0176
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.5,
+   "stop": "end_turn",
+   "tokensIn": 22384,
+   "tokensOut": 1512,
+   "cachedIn": 15503,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0319
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.5,
+   "stop": "end_turn",
+   "tokensIn": 21669,
+   "tokensOut": 2177,
+   "cachedIn": 14751,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0386
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.7,
+   "stop": "end_turn",
+   "tokensIn": 21347,
+   "tokensOut": 1997,
+   "cachedIn": 14456,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0367
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18,
+   "stop": "end_turn",
+   "tokensIn": 22861,
+   "tokensOut": 3132,
+   "cachedIn": 15957,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0482
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 20695,
+   "tokensOut": 668,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0209
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 13005,
+   "tokensOut": 1311,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0019
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.9,
+   "stop": "end_turn",
+   "tokensIn": 14855,
+   "tokensOut": 2135,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.4,
+   "stop": "end_turn",
+   "tokensIn": 15889,
+   "tokensOut": 2262,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0368
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.5,
+   "stop": "end_turn",
+   "tokensIn": 845,
+   "tokensOut": 530,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 9444,
+   "tokensOut": 65,
+   "cachedIn": 7955,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0044
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "end_turn",
+   "tokensIn": 21421,
+   "tokensOut": 1593,
+   "cachedIn": 0,
+   "cacheWrite": 13994,
+   "images": 0,
+   "usd": 0.0658
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 22675,
+   "tokensOut": 2185,
+   "cachedIn": 0,
+   "cacheWrite": 13843,
+   "images": 0,
+   "usd": 0.0741
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 37592,
+   "tokensOut": 4737,
+   "cachedIn": 17522,
+   "cacheWrite": 0,
+   "usd": 0.0045,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36397,
+   "tokensOut": 4061,
+   "cachedIn": 27073,
+   "cacheWrite": 5910,
+   "usd": 0.1299,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 190204,
+   "tokensOut": 16560,
+   "cachedIn": 100475,
+   "cacheWrite": 39657,
+   "usd": 0.375,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after model repair (7 full runs, seeds 9153/24991/48748)"
+ ],
+ "usd": 0.5093,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3754,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3754,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 39230,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 39231,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 44364,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 57242,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 57242,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 57242,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 70702,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 70702,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 75710,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 75766,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 79675,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts, bosses)"
+  },
+  {
+   "t": 82340,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 84769,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 87070,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 89359,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 91604,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 106467,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 106521,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 106521,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 106521,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

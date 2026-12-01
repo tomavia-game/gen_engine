@@ -1,0 +1,4468 @@
+{
+ "prompt": "a cosy story adventure about a mole who runs a tiny post office under the hill",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:32:00.683Z",
+ "intake": {
+  "ok": true,
+  "summary": "A gentle story adventure where a mole runs a tiny underground post office and delivers letters to friends across the hill.",
+  "questions": [
+   {
+    "id": "length",
+    "text": "How long should one trip of mail delivery take?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A short round",
+      "hint": "About five to eight minutes with a few deliveries."
+     },
+     {
+      "id": "standard",
+      "label": "A full post round",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "A long mail season",
+      "hint": "Twenty to thirty minutes with more letters and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0003,
+   "tokensIn": 8883,
+   "tokensOut": 462,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Under the Hill Post",
+  "view": "top",
+  "regions": 4,
+  "enemies": 4,
+  "bosses": 0,
+  "npcs": 5,
+  "quests": 3,
+  "dialogueNodes": 18,
+  "rules": 5,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 40.8,
+  "brief_extras": 5.4,
+  "skeleton_fighters": 5.7,
+  "encounters": 6,
+  "skeleton_regions": 11.7,
+  "skeleton_people": 12.4,
+  "skeleton_logic": 17.9,
+  "skeleton": 17.9,
+  "asset_match": 3.3,
+  "tables": 4.8,
+  "rules": 5.2,
+  "narrative": 15.8,
+  "comprehension": 3.3,
+  "verify_static": 10.1,
+  "repair_skeleton": 7.8,
+  "verify_full": 19.8
+ },
+ "pipelineSeconds": 115.8,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "dialogue repeat: no usable nodes; dropped"
+  ],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 4,
+   "seeds": [
+    9153,
+    24991
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "simplify:sunny_hillside: region sunny_hillside: top_overworld, 1 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "seed+2: world seed 9153 -> 24991"
+   ],
+   "codes": [
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "playtest.timeout",
+    "world.count_lowered"
+   ],
+   "runs": [
+    "first: 5.4s, playtests won/won, fail: inject.gate_leaks The ability gate (light) door sunny_hillside_door_o1 in sunny_hillside let the player through without light.",
+    "seed+1: 6.9s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region sunny_hillside at x 30.5, y 16.4, while working on: main_round stage 5:  | inject.gate_leaks The ability gate (light) door sunny_hillside_door_o1 in sunny_hillside let the player through without light. | inject.quest_stage From the situation where it begins, stage 5 of main_round (\"Bring the Unsent Letter to Clover\") did not complete: time; the player ended at ",
+    "simplify:sunny_hillside+counts: 4.6s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1260s of play, at region old_sorting_hall (hazards beat) at x 76.0, y 48.0, while working on: mai | inject.quest_stage From the situation where it begins, stage 5 of main_round (\"Bring the Unsent Letter to Clover\") did not complete: time; the player ended at ",
+    "seed+2: 3s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused quests[0].stages[4].then[0]",
+   "flag.unused quests[1].stages[0].then[0]",
+   "flag.unused quests[2].rewards[1]",
+   "flag.unused dialogues[2].nodes[0].do[0]",
+   "flag.unused dialogues[4].nodes[1].choices[1].do[0]",
+   "flag.unused rules[1].do[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "1 none weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_layout_top_town",
+    "pass": true,
+    "note": "1 top_town region (need 1)"
+   },
+   {
+    "id": "c_min_regions_3",
+    "pass": true,
+    "note": "4 regions (need 3)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "2 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "5 NPCs (need 4)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "7/7 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Deliver Grandpa Burr's Unsent Letter to Clover at Clover's Desk in the Old Sorting Hall and report back to Grandpa Burr.",
+     "firstStep": "Talk to Grandpa Burr at the Post Office",
+     "where": "Post Office",
+     "confusing": "Grandpa Burr says to talk to Wren at Wren's Nook in the Glowroot Tunnels, but also to get the Seed Parcel in town and bring it to Fern at the Old Oak first. The Seed Parcel is never explained, and the quest log's step order doesn't match what he says."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3741,
+  "tokensIn": 211375,
+  "tokensOut": 19484,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after code repair (4 full runs, seeds 9153/24991)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Under the Hill Post",
+   "tagline": "Deliver mail as a little mole, light the dark tunnels, and bring home one very late letter.",
+   "synopsis": "You are Tuck, a short-sighted mole who runs the post office under the hill. Carry letters and parcels across Burrowtown, Sunny Hillside and the dark Glowroot Tunnels, using your Glowworm Lantern to see. Reach the Old Sorting Hall and deliver the Unsent Letter to Clover.",
+   "seed": 24991,
+   "view": "top",
+   "render": "2d",
+   "tone": "Warm, snug and gently wistful, like a small-town post office at golden hour.",
+   "minutes": 14,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Pick up a letter, find the way to its owner past gentle critters and simple puzzles, then watch their face light up.",
+   "fantasy": "You are Tuck, the mole who runs the tiny post office everyone under the hill depends on.",
+   "twist": "Every letter you deliver lights a lamp in the dark tunnels, so kindness literally lights your way home.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "You have no attack; the game is about delivering mail, not fighting.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_top_town",
+     "text": "The round starts in Burrowtown, a safe town with the Post Office.",
+     "check": "uses_layout",
+     "ref": "top_town",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_3",
+     "text": "At least three regions, including dark tunnels under the hill.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "You earn the light ability from the Glowworm Lantern to see in Glowroot Tunnels.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "You deliver letters and parcels to their owners as quests.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You choose to tell Clover the truth or say the letter got lost.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least four characters to meet, including Grandpa Burr and Clover.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "cozy",
+    "combat": "playful",
+    "boss": "melancholy"
+   }
+  },
+  "player": {
+   "name": "Tuck",
+   "look": {
+    "tags": "small velvety brown mole, round spectacles, red postal cap, blue satchel full of letters",
+    "asset": "chr_ranger_girl"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "no_attack",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_attack",
+    "name": "No Attack",
+    "kind": "none",
+    "look": {
+     "tags": "empty paws, no weapon"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bumble_beetle",
+    "name": "Bumble Beetle",
+    "archetype": "walker",
+    "look": {
+     "tags": "round fuzzy beetle, golden brown shell, black spots, tiny legs, meadow path",
+     "asset": "enm_acorn_beetle"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamp",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "hop_toad",
+    "name": "Hop Toad",
+    "archetype": "hopper",
+    "look": {
+     "tags": "plump green toad, pale belly, big round eyes, small splashy puddles",
+     "asset": "enm_moss_slime"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamp",
+      "chance": 0.4
+     },
+     {
+      "item": "dandelion_tea",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dust_bat",
+    "name": "Dust Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small sleepy grey bat, dusty fur, droopy wings, half-closed eyes",
+     "asset": "enm_forest_bat",
+     "hue": -20
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamp",
+      "chance": 0.4
+     },
+     {
+      "item": "dandelion_tea",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "paper_moth",
+    "name": "Paper Moth",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny moths folded from cream envelopes, stamp-pattern wings, flock",
+     "asset": "enm_bee_soldier"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamp",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "grandpa_burr",
+    "name": "Grandpa Burr",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old grey-furred mole, white whiskers, tiny half-moon glasses, faded blue postmaster coat, walking cane",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Warm, gruff and forgetful. Proud of the post office. Carries guilt about one letter he never sent.",
+     "voice": "Slow, short sentences. Calls the player 'young Tuck'. Says 'back in my day' once per chat, after the instruction.",
+     "wants": "To finally get his Unsent Letter to his old friend Clover."
+    },
+    "dialogue": "grandpa_burr_talk",
+    "shop": [],
+    "region": "burrowtown",
+    "at": "post_office"
+   },
+   {
+    "id": "mabel",
+    "name": "Mabel",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "plump cream rabbit, floppy ears, green apron, wicker basket of tea tins, shop counter",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Chatty, generous and a bit nosy. Worries about anyone going into the dark tunnels.",
+     "voice": "Quick and bubbly, long friendly sentences. Calls the player 'dear Tuck'. Says what she sells first.",
+     "wants": "Fresh news from every letter, and for Tuck to stay safe."
+    },
+    "dialogue": "mabel_talk",
+    "shop": [
+     {
+      "item": "dandelion_tea",
+      "price": 3
+     }
+    ],
+    "region": "burrowtown",
+    "at": "mabels_shop"
+   },
+   {
+    "id": "fern",
+    "name": "Fern",
+    "role": "side errand",
+    "look": {
+     "tags": "old green tortoise, mossy shell with small flowers, straw sun hat, watering can",
+     "asset": "npc_squirrel_courier"
+    },
+    "bible": {
+     "personality": "Slow, kind and patient. Loves her garden and never hurries anyone.",
+     "voice": "Calm, unhurried, gentle. Calls the player 'little postie'. Thanks people plainly.",
+     "wants": "Her Seed Parcel, so she can plant a new garden at the Old Oak."
+    },
+    "dialogue": "fern_talk",
+    "shop": [],
+    "region": "sunny_hillside",
+    "at": "old_oak"
+   },
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "guide",
+    "look": {
+     "tags": "small glowing yellow-green glowworm, soft light trail, tiny shy face, brass key on a thread",
+     "asset": "npc_mole_digger"
+    },
+    "bible": {
+     "personality": "Shy but brave. Happy to help anyone who is kind to others.",
+     "voice": "Soft, short, polite sentences. Calls the player 'Mister Tuck'. Always says what to do first, then adds a shy note.",
+     "wants": "The tunnel lamps lit again so the tunnels are no longer lonely."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "glowroot_tunnels",
+    "at": "wrens_nook"
+   },
+   {
+    "id": "clover",
+    "name": "Clover",
+    "role": "letter recipient",
+    "look": {
+     "tags": "elderly badger, black and white striped face, purple shawl, round reading glasses, dusty desk",
+     "asset": "chr_owl_scholar"
+    },
+    "bible": {
+     "personality": "Lonely, proud and softly hopeful. Has waited many years for word from Burr.",
+     "voice": "Dry, measured, a little teasing. Calls the player 'courier'. Says what she wants plainly.",
+     "wants": "To hear from her old friend Burr at last."
+    },
+    "dialogue": "clover_talk",
+    "shop": [],
+    "region": "old_sorting_hall",
+    "at": "clovers_desk"
+   }
+  ],
+  "items": [
+   {
+    "id": "stamp",
+    "name": "Stamp",
+    "kind": "currency",
+    "look": {
+     "tags": "small square paper stamp, red border, gold post horn",
+     "asset": "itm_banknote_roll"
+    },
+    "desc": "Currency. Spend Stamps at Mabel's Shop to buy Dandelion Tea. Earned by making deliveries.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "dandelion_tea",
+    "name": "Dandelion Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "small steaming yellow teacup, dandelion flower on top",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Heals you by one heart after a critter bump. Buy it at Mabel's Shop for Stamps.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "seed_parcel",
+    "name": "Seed Parcel",
+    "kind": "quest",
+    "look": {
+     "tags": "small brown paper parcel tied with green string, seeds peeking out",
+     "asset": "itm_seed_pouch"
+    },
+    "desc": "Quest item. Deliver it to Fern at the Old Oak on Sunny Hillside. She will plant a new garden.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "glowworm_lantern",
+    "name": "Glowworm Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "tiny glass lantern, warm yellow glow, glowworm inside, brass handle",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Gives you light so you can see in the Glowroot Tunnels. Wren lends it to you there.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "paddle_fins",
+    "name": "Paddle Fins",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of green rubber flippers, bright orange straps",
+     "asset": "itm_swim_flippers",
+     "hue": -60
+    },
+    "desc": "Lets you swim across the Rootwater Stream. Fern gives them to you.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "brass_postbox_key",
+    "name": "Brass Postbox Key",
+    "kind": "key",
+    "look": {
+     "tags": "small shiny brass key, round head shaped like a mailbox",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the hall_door of the Old Sorting Hall. Find it in the Glowroot Tunnels.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "unsent_letter",
+    "name": "Unsent Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "old cream envelope, yellowed edges, faded blue ink, unbroken red wax seal",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Quest item. Deliver it to Clover at Clover's Desk in the Old Sorting Hall.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lost_postcard",
+    "name": "Lost Postcard",
+    "kind": "collectible",
+    "look": {
+     "tags": "small postcard with painted hill scene, curled corners, tiny stamp",
+     "asset": "itm_postcard"
+    },
+    "desc": "Collectible. Find all 5 to earn a bonus line in the ending. Look in every region.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tuck_snack",
+    "name": "Acorn Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round golden biscuit with acorn cap on top",
+     "asset": "itm_golden_heart"
+    },
+    "desc": "Heals you by one heart. Eat it when a critter bumps you.",
+    "ref": "",
+    "n": 25
+   }
+  ],
+  "upgrades": [],
+  "objects": [
+   {
+    "id": "post_office_sign",
+    "type": "sign",
+    "name": "Post Office Sign",
+    "look": {
+     "tags": "small wooden sign shaped like an envelope, painted red and cream, hanging over a round door",
+     "asset": "obj_sign_wood"
+    },
+    "region": "burrowtown",
+    "at": "post_office",
+    "item": "",
+    "flag": "",
+    "text": "Post Office. Talk to Grandpa Burr to get today's round. East: Sunny Hillside.",
+    "hidden": false
+   },
+   {
+    "id": "hill_portal",
+    "type": "portal",
+    "name": "Hillside Path",
+    "look": {
+     "tags": "round burrow doorway framed with roots and flowers, warm golden light inside",
+     "asset": "obj_portal_wood"
+    },
+    "region": "burrowtown",
+    "at": "burrowtown_square",
+    "item": "",
+    "flag": "",
+    "text": "sunny_hillside",
+    "hidden": false
+   },
+   {
+    "id": "town_checkpoint",
+    "type": "checkpoint",
+    "name": "Cosy Armchair",
+    "look": {
+     "tags": "small plush green armchair with a patchwork quilt and a teacup beside it",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "burrowtown",
+    "at": "burrowtown_square",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "seed_pickup",
+    "type": "pickup",
+    "name": "Seed Parcel",
+    "look": {
+     "tags": "small brown paper parcel tied with green string, seeds peeking out",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "burrowtown",
+    "at": "post_office",
+    "item": "seed_parcel",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hilltop_sign",
+    "type": "sign",
+    "name": "Hilltop Sign",
+    "look": {
+     "tags": "leaning wooden signpost with a red mailbox beside it, wildflowers at its base",
+     "asset": "obj_sign_wood"
+    },
+    "region": "sunny_hillside",
+    "at": "hilltop_mailbox",
+    "item": "",
+    "flag": "",
+    "text": "Old Oak: Fern waits for her seeds. South: Glowroot Tunnels (needs the Glowworm Lantern).",
+    "hidden": false
+   },
+   {
+    "id": "hill_block",
+    "type": "push_block",
+    "name": "Mossy Block",
+    "look": {
+     "tags": "square grey stone block covered in green moss and small daisies",
+     "asset": "obj_push_block_wood"
+    },
+    "region": "sunny_hillside",
+    "at": "old_oak",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tunnel_portal",
+    "type": "portal",
+    "name": "Tunnel Entrance",
+    "look": {
+     "tags": "dark round hole under tree roots, faint amber glow deep inside",
+     "asset": "obj_portal_wood"
+    },
+    "region": "sunny_hillside",
+    "at": "hilltop_mailbox",
+    "gate": {
+     "kind": "ability",
+     "ref": "light",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "glowroot_tunnels",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Wren's Lantern Chest",
+    "look": {
+     "tags": "tiny mossy wooden chest with a glowing green glowworm painted on the lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "glowroot_tunnels",
+    "at": "wrens_nook",
+    "item": "glowworm_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tunnel_lamp_one",
+    "type": "torch",
+    "name": "First Tunnel Lamp",
+    "look": {
+     "tags": "small brass lamp on a root post, warm yellow flame, unlit glass",
+     "asset": "obj_torch_wood"
+    },
+    "region": "glowroot_tunnels",
+    "at": "wrens_nook",
+    "item": "",
+    "flag": "lamp_one_lit",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "tunnel_lamp_two",
+    "type": "torch",
+    "name": "Second Tunnel Lamp",
+    "look": {
+     "tags": "small brass lamp hung from a tunnel beam, warm yellow flame, unlit glass",
+     "asset": "obj_torch_wood"
+    },
+    "region": "glowroot_tunnels",
+    "at": "rootwater_stream",
+    "item": "",
+    "flag": "lamp_two_lit",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "tunnel_key_pickup",
+    "type": "pickup",
+    "name": "Brass Postbox Key",
+    "look": {
+     "tags": "small old brass key with a mailbox-shaped handle on a faded blue ribbon",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "glowroot_tunnels",
+    "at": "wrens_nook",
+    "item": "brass_postbox_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hall_door",
+    "type": "door",
+    "name": "Old Sorting Hall Door",
+    "look": {
+     "tags": "tall oak double door with brass mail slots and a faded postal horn carved above",
+     "asset": "obj_door_wood"
+    },
+    "region": "glowroot_tunnels",
+    "at": "rootwater_stream",
+    "gate": {
+     "kind": "key",
+     "ref": "brass_postbox_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "clover_altar",
+    "type": "altar",
+    "name": "Clover's Desk",
+    "look": {
+     "tags": "old wooden desk with a brass lamp, stacked envelopes and a empty tea cup",
+     "asset": "obj_altar_wood"
+    },
+    "region": "old_sorting_hall",
+    "at": "clovers_desk",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "burrowtown",
+    "name": "Burrowtown",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "post_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "grandpa_burr"
+     },
+     {
+      "beat": "landmark",
+      "ref": "burrowtown_square"
+     },
+     {
+      "beat": "shop",
+      "ref": "mabel"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mabels_shop"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "unsent_letter"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_postcard"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "post_office",
+      "name": "Post Office",
+      "tags": "tiny round-doored burrow with a red awning, brass mail slot, hanging lantern"
+     },
+     {
+      "id": "mabels_shop",
+      "name": "Mabel's Shop",
+      "tags": "wooden market stall with striped yellow canopy, baskets of tea tins and stamps"
+     },
+     {
+      "id": "burrowtown_square",
+      "name": "Burrowtown Square",
+      "tags": "round cobbled square with a stone well, bunting strings and warm lamp posts"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunny_hillside"
+     }
+    ],
+    "intro": "Burrowtown: Grandpa Burr has your first letters. Mabel sells tea."
+   },
+   {
+    "id": "sunny_hillside",
+    "name": "Sunny Hillside",
+    "biome": "meadow",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "sprint"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_oak"
+     },
+     {
+      "beat": "npc",
+      "ref": "fern"
+     },
+     {
+      "beat": "secret",
+      "ref": "lost_postcard"
+     },
+     {
+      "beat": "treasure",
+      "ref": "glowworm_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "hilltop_mailbox"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_postcard"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bumble_beetle",
+      "weight": 3
+     },
+     {
+      "enemy": "hop_toad",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "old_oak",
+      "name": "Old Oak",
+      "tags": "huge gnarled oak with a hollow door, hanging seed pots, tortoise garden beds"
+     },
+     {
+      "id": "hilltop_mailbox",
+      "name": "Hilltop Mailbox",
+      "tags": "leaning blue mailbox on a post, flower-covered hilltop, red flag up"
+     }
+    ],
+    "connections": [
+     {
+      "to": "burrowtown"
+     },
+     {
+      "to": "glowroot_tunnels"
+     }
+    ],
+    "intro": "Sunny Hillside: Fern waits at the Old Oak. Hop Toads jump here."
+   },
+   {
+    "id": "glowroot_tunnels",
+    "name": "Glowroot Tunnels",
+    "biome": "cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "wrens_nook"
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "rootwater_stream"
+     },
+     {
+      "beat": "secret",
+      "ref": "lost_postcard"
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_postbox_key"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dust_bat",
+      "weight": 3
+     },
+     {
+      "enemy": "bumble_beetle",
+      "weight": 1.5
+     },
+     {
+      "enemy": "hop_toad",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "wrens_nook",
+      "name": "Wren's Nook",
+      "tags": "small cave alcove with glowing green worm threads, mossy stool, tiny tea cups"
+     },
+     {
+      "id": "rootwater_stream",
+      "name": "Rootwater Stream",
+      "tags": "slow dark stream between tangled tree roots, glowing mushrooms on the banks"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunny_hillside"
+     },
+     {
+      "to": "old_sorting_hall",
+      "gate": {
+       "kind": "key",
+       "ref": "brass_postbox_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Glowroot Tunnels: Wren lights the way. Dust Bats drift in the dark."
+   },
+   {
+    "id": "old_sorting_hall",
+    "name": "Old Sorting Hall",
+    "biome": "library",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sorting_machine"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lost_postcard"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "clovers_desk"
+     },
+     {
+      "beat": "npc",
+      "ref": "clover"
+     },
+     {
+      "beat": "choice",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "paper_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "dust_bat",
+      "weight": 2
+     },
+     {
+      "enemy": "hop_toad",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sorting_machine",
+      "name": "Sorting Machine",
+      "tags": "brass and wood mail sorter with pigeonholes, slow saw blades, dusty gears"
+     },
+     {
+      "id": "clovers_desk",
+      "name": "Clover's Desk",
+      "tags": "big oak desk with green lamp, stacked envelopes, tea mug, old badger chair"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glowroot_tunnels"
+     }
+    ],
+    "intro": "Old Sorting Hall: Clover waits at the desk. Paper Moths flutter in the halls."
+   }
+  ],
+  "start": "burrowtown",
+  "quests": [
+   {
+    "id": "main_round",
+    "title": "Deliver Burr's Unsent Letter",
+    "desc": "Burr never sent a letter to his old friend Clover, and you can finally bring it.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Grandpa Burr at the Post Office",
+      "objective": {
+       "type": "talk",
+       "ref": "grandpa_burr",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "start_quest",
+        "ref": "side_seeds",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Find Wren in the Glowroot Tunnels",
+      "objective": {
+       "type": "talk",
+       "ref": "wren",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "hint",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Wren gave you the Glowworm Lantern. Use it to see in the dark."
+       }
+      ]
+     },
+     {
+      "text": "Take the Brass Postbox Key at Wren's Nook",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_postbox_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You have the key. Open the Old Sorting Hall Door."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Old Sorting Hall",
+      "objective": {
+       "type": "reach",
+       "ref": "old_sorting_hall",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Unsent Letter to Clover",
+      "objective": {
+       "type": "deliver",
+       "ref": "unsent_letter",
+       "to": "clover",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "letter_delivered",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Return to Grandpa Burr in Burrowtown",
+      "objective": {
+       "type": "talk",
+       "ref": "grandpa_burr",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "stamp",
+      "n": 5,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The lamps glow. Your round is done."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_seeds",
+    "title": "Bring Fern her Seed Parcel",
+    "desc": "Fern the tortoise has waited a long time for her seeds.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Bring the Seed Parcel to Fern at the Old Oak",
+      "objective": {
+       "type": "deliver",
+       "ref": "seed_parcel",
+       "to": "fern",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "lamp_one_lit",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "reveal",
+        "ref": "tunnel_lamp_one",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "grant_ability",
+        "ref": "swim",
+        "n": 0,
+        "at": "",
+        "text": "You learned Swim from Fern's Paddle Fins."
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Fern gave you Paddle Fins. A lamp lit in Glowroot Tunnels."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "stamp",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_postcards",
+    "title": "Find 5 Lost Postcards",
+    "desc": "Old postcards are hidden around the hill and waiting to come home.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find 5 Lost Postcards around the hill",
+      "objective": {
+       "type": "collect",
+       "ref": "lost_postcard",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "stamp",
+      "n": 5,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "all_postcards",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "grandpa_burr_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "main_round",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "burr_briefed",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "grandpa_burr",
+      "text": "Young Tuck, talk to Wren at Wren's Nook in the Glowroot Tunnels. Take my Unsent Letter for Clover. Back in my day, I was braver.",
+      "emote": "worried",
+      "next": "give",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "burr_briefed",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "give",
+      "who": "grandpa_burr",
+      "text": "Get the Seed Parcel here in town and bring it to Fern at the Old Oak first. She will pay you well, and it is on your way.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "main_round",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "grandpa_burr",
+      "text": "Young Tuck, talk to Wren at Wren's Nook in the Glowroot Tunnels. Get the Glowworm Lantern from the chest on the way. Back in my day, I walked faster.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "grandpa_burr",
+      "text": "Young Tuck, you did it. Thank you for taking my letter to Clover. Back in my day, I never dared. The lamps look lovely.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mabel_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_mabel",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mabel",
+      "text": "I sell Dandelion Tea, dear Tuck. It heals you after a critter bump. Pay in Stamps. And do be careful in the dark tunnels!",
+      "emote": "happy",
+      "next": "menu",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_mabel",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "menu",
+      "who": "mabel",
+      "text": "Would you like some Dandelion Tea for 1 Stamp?",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Buy Dandelion Tea (costs 1 Stamp, heals you)",
+        "next": "bought",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "stamp",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "stamp",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "dandelion_tea",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not now",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "bought",
+      "who": "mabel",
+      "text": "Here you are, dear Tuck. Drink it when you get bumped. Now go and talk to Grandpa Burr at the Post Office if you have not yet.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "mabel",
+      "text": "Dear Tuck, I sell Dandelion Tea. It heals you. Your next step is to talk to Wren at Wren's Nook in the Glowroot Tunnels.",
+      "emote": "neutral",
+      "next": "menu",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "fern_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "fern",
+      "text": "Thank you, little postie. Head on to the Glowroot Tunnels next. Take these Paddle Fins, I never use them. They let you swim the Rootwater Stream.",
+      "emote": "happy",
+      "next": "warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_fern",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "paddle_fins",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "warn",
+      "who": "fern",
+      "text": "Bumble Beetles trundle along set paths. Wait at the side until one passes, then slip behind it. There is no rush.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_wren",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "wren",
+      "text": "Mister Tuck, find the Brass Postbox Key in the Glowroot Tunnels. It opens the Old Sorting Hall. I am a little shy, but I will light your way.",
+      "emote": "happy",
+      "next": "more",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_wren",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "main_round",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "more",
+      "who": "wren",
+      "text": "Every letter you deliver lights a lamp here. Dust Bats drift in the dark, so keep moving and stay near the lamps.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "wren",
+      "text": "Mister Tuck, the Brass Postbox Key is still somewhere in the Glowroot Tunnels. Cross the Rootwater Stream with your Paddle Fins. I hope you find it.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "clover_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "clover_told",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "clover",
+      "text": "You have come a long way, courier. The Old Sorting Hall is the last stop. Do you have a letter for me?",
+      "emote": "smug",
+      "next": "ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ask",
+      "who": "clover",
+      "text": "Give me Burr's Unsent Letter. Then tell me why it took so long.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Tell the truth: Burr was afraid (Clover visits Burrowtown)",
+        "next": "truth",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_truth",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "clover_told",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Say the letter got lost (Clover stays in the Hall)",
+        "next": "lost",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_lost_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "clover_told",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "truth",
+      "who": "clover",
+      "text": "Afraid, that old mole? Good. Tell Burr I will visit Burrowtown. Now go back and talk to Grandpa Burr at the Post Office.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "main_round",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "lost",
+      "who": "clover",
+      "text": "Lost, then. Well, it found me. Go back and talk to Grandpa Burr at the Post Office. Bumble Beetles walk straight, so step aside.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "main_round",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "after",
+      "who": "clover",
+      "text": "Go back and talk to Grandpa Burr at the Post Office, courier. He is waiting for my reply.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "seed_delivery_lights_lamp",
+    "on": "quest_done",
+    "ref": "side_seeds",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "lamp_one_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "reveal",
+      "ref": "tunnel_lamp_one",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Fern got her seeds. A lamp is lit in Glowroot Tunnels."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "letter_delivery_lights_lamp",
+    "on": "quest_stage",
+    "ref": "main_round",
+    "n": 5,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "lamp_two_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "reveal",
+      "ref": "tunnel_lamp_two",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Clover has her letter. Another tunnel lamp is lit. Go home to Burr."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "tunnels_dark_music",
+    "on": "enter_region",
+    "ref": "glowroot_tunnels",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Your lantern shows the way. Find Wren at Wren's Nook."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "truth_told_visit",
+    "on": "flag_set",
+    "ref": "chose_truth",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "cozy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Clover will visit Burrowtown. Go home and tell Burr."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lost_story_gift",
+    "on": "quest_stage",
+    "ref": "main_round",
+    "n": 5,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_truth",
+      "op": "not",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "stamp",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Clover thanks you. You get 3 Stamps. Go home to Burr."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "stamp",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_round",
+   "n": 0,
+   "text": "You delivered the Unsent Letter to Clover at Clover's Desk. Grandpa Burr can finally rest easy."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "A critter or a dark tunnel stopped you before you reached Clover. Use Dandelion Tea to heal, and light your path with the Glowworm Lantern."
+  },
+  "text": {
+   "goal": "Deliver Grandpa Burr's Unsent Letter to Clover at Clover's Desk in the Old Sorting Hall and report back to Grandpa Burr.",
+   "intro": [
+    "Deliver the Unsent Letter to Clover at Clover's Desk in the Old Sorting Hall.",
+    "Start in Burrowtown. Talk to Grandpa Burr at the Post Office.",
+    "Without his letter, Clover has waited many years for word from an old friend."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Under the Hill Post",
+   "tagline": "Deliver the mail as a little mole, light the dark tunnels, and bring home one very late letter.",
+   "tone": "Warm, snug and gently wistful, like a small-town post office at golden hour.",
+   "minutes": 14,
+   "difficulty": "relaxed",
+   "fantasy": "You are Tuck, the mole who runs the tiny post office everyone under the hill depends on.",
+   "loop": "Pick up a letter, find the way to its owner past gentle critters and simple puzzles, then watch their face light up.",
+   "twist": "Every letter you deliver lights a lamp in the dark tunnels, so kindness literally lights your way home.",
+   "twistMechanics": "Each deliver quest's completion rule runs set_flag and reveal on an unlit torch in Glowroot Tunnels, which use dark lighting and need the light ability.",
+   "player": {
+    "name": "Tuck",
+    "concept": "A small, short-sighted mole who took over Grandpa Burr's post office under the hill.",
+    "lookTags": "small velvety brown mole, round spectacles, red postal cap, blue satchel full of letters",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "light",
+     "swim"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "No Attack",
+     "kind": "none",
+     "role": "primary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Stamp",
+     "kind": "currency",
+     "purpose": "Paid for deliveries; spend at Mabel's Shop."
+    },
+    {
+     "name": "Dandelion Tea",
+     "kind": "heal",
+     "purpose": "Restores one heart after a critter bump."
+    },
+    {
+     "name": "Seed Parcel",
+     "kind": "quest",
+     "purpose": "Seeds for Fern at the Old Oak on Sunny Hillside."
+    },
+    {
+     "name": "Glowworm Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see in Glowroot Tunnels."
+    },
+    {
+     "name": "Paddle Fins",
+     "kind": "ability",
+     "purpose": "Grants swim to cross the Rootwater Stream."
+    },
+    {
+     "name": "Brass Postbox Key",
+     "kind": "key",
+     "purpose": "Opens the door of the Old Sorting Hall."
+    },
+    {
+     "name": "Unsent Letter",
+     "kind": "quest",
+     "purpose": "Burr's old letter for Clover in the Old Sorting Hall."
+    },
+    {
+     "name": "Lost Postcard",
+     "kind": "collectible",
+     "purpose": "Hidden postcards; find all 5 for a bonus ending line."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Grandpa Burr",
+     "role": "mentor and quest giver",
+     "concept": "Retired postmaster who gives you the round; secretly never delivered one letter to his old friend Clover.",
+     "region": "Burrowtown"
+    },
+    {
+     "name": "Mabel",
+     "role": "shopkeeper",
+     "concept": "Chatty rabbit who sells Dandelion Tea for Stamps and warns you about the dark tunnels.",
+     "region": "Burrowtown"
+    },
+    {
+     "name": "Fern",
+     "role": "side errand",
+     "concept": "Slow, kind tortoise gardener waiting for seeds; she gives you Paddle Fins she never uses.",
+     "region": "Sunny Hillside"
+    },
+    {
+     "name": "Wren",
+     "role": "guide",
+     "concept": "Shy glowworm who lights your way and holds the Brass Postbox Key she found long ago.",
+     "region": "Glowroot Tunnels"
+    },
+    {
+     "name": "Clover",
+     "role": "letter recipient",
+     "concept": "Lonely old badger guarding the Old Sorting Hall, still waiting for word from Burr.",
+     "region": "Old Sorting Hall"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Burrowtown",
+     "biome": "village",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Learn to talk, shop and take letters; your round starts at the Post Office.",
+     "gateIn": "",
+     "landmarks": [
+      "Post Office",
+      "Mabel's Shop",
+      "Burrowtown Square"
+     ]
+    },
+    {
+     "name": "Sunny Hillside",
+     "biome": "meadow",
+     "layout": "top_overworld",
+     "difficulty": 2,
+     "purpose": "Dodge hopping critters and push blocks to reach Fern at the Old Oak.",
+     "gateIn": "",
+     "landmarks": [
+      "Old Oak",
+      "Hilltop Mailbox"
+     ]
+    },
+    {
+     "name": "Glowroot Tunnels",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "difficulty": 4,
+     "purpose": "Explore the dark with your lantern; each delivery lights another tunnel lamp.",
+     "gateIn": "light",
+     "landmarks": [
+      "Wren's Nook",
+      "Rootwater Stream"
+     ]
+    },
+    {
+     "name": "Old Sorting Hall",
+     "biome": "library",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Time past sorting saws and solve the mail chute puzzle to reach Clover.",
+     "gateIn": "Brass Postbox Key",
+     "landmarks": [
+      "Sorting Machine",
+      "Clover's Desk"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Bumble Beetle",
+     "archetype": "walker",
+     "concept": "Round fuzzy beetle that trundles along paths and bumps you if you get in its way.",
+     "region": "Sunny Hillside"
+    },
+    {
+     "name": "Hop Toad",
+     "archetype": "hopper",
+     "concept": "Plump toad that hops toward you; step away from its splashy landings.",
+     "region": "Sunny Hillside"
+    },
+    {
+     "name": "Dust Bat",
+     "archetype": "flyer",
+     "concept": "Sleepy little bat that drifts and swoops in the dark; your lantern shows it coming.",
+     "region": "Glowroot Tunnels"
+    },
+    {
+     "name": "Paper Moth",
+     "archetype": "swarm",
+     "concept": "Flocks of moths made of old envelopes flutter across the halls; slip around them.",
+     "region": "Old Sorting Hall"
+    }
+   ],
+   "bosses": [],
+   "progression": "Deliveries earn Stamps and story flags; the Glowworm Lantern opens Glowroot Tunnels, Paddle Fins cross the stream, and the Brass Postbox Key opens the Old Sorting Hall.",
+   "beats": [
+    "Grandpa Burr hands you today's round at the Post Office.",
+    "Fern gets her seeds and gives you Paddle Fins.",
+    "Wren lends her lantern; your deliveries light the tunnel lamps.",
+    "Burr admits he never sent the Unsent Letter to Clover.",
+    "You cross the Old Sorting Hall and deliver the letter to Clover.",
+    "Back in Burrowtown, the lamps glow and Burr reads Clover's reply."
+   ],
+   "choice": "Tell Clover the truth that Burr was afraid, or say the letter got lost; truth brings Clover to visit Burrowtown at the end.",
+   "checklist": [
+    {
+     "text": "You have no attack; the game is about delivering mail, not fighting.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "text": "The round starts in Burrowtown, a safe town with the Post Office.",
+     "check": "uses_layout",
+     "ref": "top_town",
+     "n": 0
+    },
+    {
+     "text": "At least three regions, including dark tunnels under the hill.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "text": "You earn the light ability from the Glowworm Lantern to see in Glowroot Tunnels.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "You deliver letters and parcels to their owners as quests.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 0
+    },
+    {
+     "text": "You choose to tell Clover the truth or say the letter got lost.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "At least four characters to meet, including Grandpa Burr and Clover.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    }
+   ],
+   "designNotes": [
+    "Every letter you deliver lights a lamp in the tunnels",
+    "Find all 5 Lost Postcards for a special ending",
+    "One letter has waited many years to be sent"
+   ],
+   "titleCard": "A small mole in a red postal cap and round spectacles holds up a glowing lantern at a round hillside door, golden evening light spilling from tiny windows while warm lamps glow down a dark root tunnel behind him."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Tuck",
+    "lookTags": "small velvety brown mole, round spectacles, red postal cap, blue satchel full of letters",
+    "hp": 3,
+    "speed": 4,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "no_attack",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "no_attack",
+     "name": "No Attack",
+     "kind": "none",
+     "damage": 1,
+     "speed": 3,
+     "range": 1,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "empty paws, no weapon"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "bumble_beetle",
+     "name": "Bumble Beetle",
+     "archetype": "walker",
+     "lookTags": "round fuzzy beetle, golden brown shell, black spots, tiny legs, meadow path",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 1,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamp",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "hop_toad",
+     "name": "Hop Toad",
+     "archetype": "hopper",
+     "lookTags": "plump green toad, pale belly, big round eyes, small splashy puddles",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamp",
+       "chance": 0.4
+      },
+      {
+       "item": "dandelion_tea",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "dust_bat",
+     "name": "Dust Bat",
+     "archetype": "flyer",
+     "lookTags": "small sleepy grey bat, dusty fur, droopy wings, half-closed eyes",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamp",
+       "chance": 0.4
+      },
+      {
+       "item": "dandelion_tea",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "paper_moth",
+     "name": "Paper Moth",
+     "archetype": "swarm",
+     "lookTags": "tiny moths folded from cream envelopes, stamp-pattern wings, flock",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamp",
+       "chance": 0.5
+      }
+     ]
+    }
+   ],
+   "bosses": [],
+   "npcs": [
+    {
+     "id": "grandpa_burr",
+     "name": "Grandpa Burr",
+     "role": "mentor and quest giver",
+     "lookTags": "old grey-furred mole, white whiskers, tiny half-moon glasses, faded blue postmaster coat, walking cane",
+     "personality": "Warm, gruff and forgetful. Proud of the post office. Carries guilt about one letter he never sent.",
+     "voice": "Slow, short sentences. Calls the player 'young Tuck'. Says 'back in my day' once per chat, after the instruction.",
+     "wants": "To finally get his Unsent Letter to his old friend Clover.",
+     "region": "burrowtown",
+     "at": "post_office",
+     "shop": []
+    },
+    {
+     "id": "mabel",
+     "name": "Mabel",
+     "role": "shopkeeper",
+     "lookTags": "plump cream rabbit, floppy ears, green apron, wicker basket of tea tins, shop counter",
+     "personality": "Chatty, generous and a bit nosy. Worries about anyone going into the dark tunnels.",
+     "voice": "Quick and bubbly, long friendly sentences. Calls the player 'dear Tuck'. Says what she sells first.",
+     "wants": "Fresh news from every letter, and for Tuck to stay safe.",
+     "region": "burrowtown",
+     "at": "mabels_shop",
+     "shop": [
+      {
+       "item": "dandelion_tea",
+       "price": 3
+      }
+     ]
+    },
+    {
+     "id": "fern",
+     "name": "Fern",
+     "role": "side errand",
+     "lookTags": "old green tortoise, mossy shell with small flowers, straw sun hat, watering can",
+     "personality": "Slow, kind and patient. Loves her garden and never hurries anyone.",
+     "voice": "Calm, unhurried, gentle. Calls the player 'little postie'. Thanks people plainly.",
+     "wants": "Her Seed Parcel, so she can plant a new garden at the Old Oak.",
+     "region": "sunny_hillside",
+     "at": "old_oak",
+     "shop": []
+    },
+    {
+     "id": "wren",
+     "name": "Wren",
+     "role": "guide",
+     "lookTags": "small glowing yellow-green glowworm, soft light trail, tiny shy face, brass key on a thread",
+     "personality": "Shy but brave. Happy to help anyone who is kind to others.",
+     "voice": "Soft, short, polite sentences. Calls the player 'Mister Tuck'. Always says what to do first, then adds a shy note.",
+     "wants": "The tunnel lamps lit again so the tunnels are no longer lonely.",
+     "region": "glowroot_tunnels",
+     "at": "wrens_nook",
+     "shop": []
+    },
+    {
+     "id": "clover",
+     "name": "Clover",
+     "role": "letter recipient",
+     "lookTags": "elderly badger, black and white striped face, purple shawl, round reading glasses, dusty desk",
+     "personality": "Lonely, proud and softly hopeful. Has waited many years for word from Burr.",
+     "voice": "Dry, measured, a little teasing. Calls the player 'courier'. Says what she wants plainly.",
+     "wants": "To hear from her old friend Burr at last.",
+     "region": "old_sorting_hall",
+     "at": "clovers_desk",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "stamp",
+     "name": "Stamp",
+     "kind": "currency",
+     "lookTags": "small square paper stamp, red border, gold post horn",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "dandelion_tea",
+     "name": "Dandelion Tea",
+     "kind": "heal",
+     "lookTags": "small steaming yellow teacup, dandelion flower on top",
+     "ref": "",
+     "n": 34
+    },
+    {
+     "id": "seed_parcel",
+     "name": "Seed Parcel",
+     "kind": "quest",
+     "lookTags": "small brown paper parcel tied with green string, seeds peeking out",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "glowworm_lantern",
+     "name": "Glowworm Lantern",
+     "kind": "ability",
+     "lookTags": "tiny glass lantern, warm yellow glow, glowworm inside, brass handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "paddle_fins",
+     "name": "Paddle Fins",
+     "kind": "ability",
+     "lookTags": "pair of green rubber flippers, bright orange straps",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "brass_postbox_key",
+     "name": "Brass Postbox Key",
+     "kind": "key",
+     "lookTags": "small shiny brass key, round head shaped like a mailbox",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "unsent_letter",
+     "name": "Unsent Letter",
+     "kind": "quest",
+     "lookTags": "old cream envelope, yellowed edges, faded blue ink, unbroken red wax seal",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "lost_postcard",
+     "name": "Lost Postcard",
+     "kind": "collectible",
+     "lookTags": "small postcard with painted hill scene, curled corners, tiny stamp",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "tuck_snack",
+     "name": "Acorn Biscuit",
+     "kind": "heal",
+     "lookTags": "round golden biscuit with acorn cap on top",
+     "ref": "",
+     "n": 25
+    }
+   ],
+   "upgrades": [],
+   "objects": [
+    {
+     "id": "post_office_sign",
+     "type": "sign",
+     "name": "Post Office Sign",
+     "lookTags": "small wooden sign shaped like an envelope, painted red and cream, hanging over a round door",
+     "region": "burrowtown",
+     "at": "post_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Post Office. Talk to Grandpa Burr to get today's round. East: Sunny Hillside.",
+     "hidden": false
+    },
+    {
+     "id": "hill_portal",
+     "type": "portal",
+     "name": "Hillside Path",
+     "lookTags": "round burrow doorway framed with roots and flowers, warm golden light inside",
+     "region": "burrowtown",
+     "at": "burrowtown_square",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "sunny_hillside",
+     "hidden": false
+    },
+    {
+     "id": "town_checkpoint",
+     "type": "checkpoint",
+     "name": "Cosy Armchair",
+     "lookTags": "small plush green armchair with a patchwork quilt and a teacup beside it",
+     "region": "burrowtown",
+     "at": "burrowtown_square",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "seed_pickup",
+     "type": "pickup",
+     "name": "Seed Parcel",
+     "lookTags": "small brown paper parcel tied with green string, seeds peeking out",
+     "region": "burrowtown",
+     "at": "post_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "seed_parcel",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hilltop_sign",
+     "type": "sign",
+     "name": "Hilltop Sign",
+     "lookTags": "leaning wooden signpost with a red mailbox beside it, wildflowers at its base",
+     "region": "sunny_hillside",
+     "at": "hilltop_mailbox",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Old Oak: Fern waits for her seeds. South: Glowroot Tunnels (needs the Glowworm Lantern).",
+     "hidden": false
+    },
+    {
+     "id": "hill_block",
+     "type": "push_block",
+     "name": "Mossy Block",
+     "lookTags": "square grey stone block covered in green moss and small daisies",
+     "region": "sunny_hillside",
+     "at": "old_oak",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tunnel_portal",
+     "type": "portal",
+     "name": "Tunnel Entrance",
+     "lookTags": "dark round hole under tree roots, faint amber glow deep inside",
+     "region": "sunny_hillside",
+     "at": "hilltop_mailbox",
+     "gate": {
+      "kind": "ability",
+      "ref": "light",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "glowroot_tunnels",
+     "hidden": false
+    },
+    {
+     "id": "lantern_chest",
+     "type": "chest",
+     "name": "Wren's Lantern Chest",
+     "lookTags": "tiny mossy wooden chest with a glowing green glowworm painted on the lid",
+     "region": "glowroot_tunnels",
+     "at": "wrens_nook",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "glowworm_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tunnel_lamp_one",
+     "type": "torch",
+     "name": "First Tunnel Lamp",
+     "lookTags": "small brass lamp on a root post, warm yellow flame, unlit glass",
+     "region": "glowroot_tunnels",
+     "at": "wrens_nook",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "lamp_one_lit",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "tunnel_lamp_two",
+     "type": "torch",
+     "name": "Second Tunnel Lamp",
+     "lookTags": "small brass lamp hung from a tunnel beam, warm yellow flame, unlit glass",
+     "region": "glowroot_tunnels",
+     "at": "rootwater_stream",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "lamp_two_lit",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "tunnel_key_pickup",
+     "type": "pickup",
+     "name": "Brass Postbox Key",
+     "lookTags": "small old brass key with a mailbox-shaped handle on a faded blue ribbon",
+     "region": "glowroot_tunnels",
+     "at": "wrens_nook",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_postbox_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hall_door",
+     "type": "door",
+     "name": "Old Sorting Hall Door",
+     "lookTags": "tall oak double door with brass mail slots and a faded postal horn carved above",
+     "region": "glowroot_tunnels",
+     "at": "rootwater_stream",
+     "gate": {
+      "kind": "key",
+      "ref": "brass_postbox_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "clover_altar",
+     "type": "altar",
+     "name": "Clover's Desk",
+     "lookTags": "old wooden desk with a brass lamp, stacked envelopes and a empty tea cup",
+     "region": "old_sorting_hall",
+     "at": "clovers_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "burrowtown",
+     "name": "Burrowtown",
+     "biome": "village",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "post_office"
+      },
+      {
+       "beat": "npc",
+       "ref": "grandpa_burr"
+      },
+      {
+       "beat": "landmark",
+       "ref": "burrowtown_square"
+      },
+      {
+       "beat": "shop",
+       "ref": "mabel"
+      },
+      {
+       "beat": "landmark",
+       "ref": "mabels_shop"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "unsent_letter"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_postcard"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "post_office",
+       "name": "Post Office",
+       "tags": "tiny round-doored burrow with a red awning, brass mail slot, hanging lantern"
+      },
+      {
+       "id": "mabels_shop",
+       "name": "Mabel's Shop",
+       "tags": "wooden market stall with striped yellow canopy, baskets of tea tins and stamps"
+      },
+      {
+       "id": "burrowtown_square",
+       "name": "Burrowtown Square",
+       "tags": "round cobbled square with a stone well, bunting strings and warm lamp posts"
+      }
+     ],
+     "connections": [
+      {
+       "to": "sunny_hillside",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Burrowtown: Grandpa Burr has your first letters. Mabel sells tea."
+    },
+    {
+     "id": "sunny_hillside",
+     "name": "Sunny Hillside",
+     "biome": "meadow",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "sprint"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_oak"
+      },
+      {
+       "beat": "npc",
+       "ref": "fern"
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_postcard"
+      },
+      {
+       "beat": "treasure",
+       "ref": "glowworm_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "landmark",
+       "ref": "hilltop_mailbox"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_postcard"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "old_oak",
+       "name": "Old Oak",
+       "tags": "huge gnarled oak with a hollow door, hanging seed pots, tortoise garden beds"
+      },
+      {
+       "id": "hilltop_mailbox",
+       "name": "Hilltop Mailbox",
+       "tags": "leaning blue mailbox on a post, flower-covered hilltop, red flag up"
+      }
+     ],
+     "connections": [
+      {
+       "to": "burrowtown",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glowroot_tunnels",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Sunny Hillside: Fern waits at the Old Oak. Hop Toads jump here."
+    },
+    {
+     "id": "glowroot_tunnels",
+     "name": "Glowroot Tunnels",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dark",
+     "weather": "spores",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "wrens_nook"
+      },
+      {
+       "beat": "npc",
+       "ref": "wren"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "rootwater_stream"
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_postcard"
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_postbox_key"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "wrens_nook",
+       "name": "Wren's Nook",
+       "tags": "small cave alcove with glowing green worm threads, mossy stool, tiny tea cups"
+      },
+      {
+       "id": "rootwater_stream",
+       "name": "Rootwater Stream",
+       "tags": "slow dark stream between tangled tree roots, glowing mushrooms on the banks"
+      }
+     ],
+     "connections": [
+      {
+       "to": "sunny_hillside",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "old_sorting_hall",
+       "gate": {
+        "kind": "key",
+        "ref": "brass_postbox_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Glowroot Tunnels: Wren lights the way. Dust Bats drift in the dark."
+    },
+    {
+     "id": "old_sorting_hall",
+     "name": "Old Sorting Hall",
+     "biome": "library",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "interior",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "sorting_machine"
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_postcard"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "clovers_desk"
+      },
+      {
+       "beat": "npc",
+       "ref": "clover"
+      },
+      {
+       "beat": "choice",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "sorting_machine",
+       "name": "Sorting Machine",
+       "tags": "brass and wood mail sorter with pigeonholes, slow saw blades, dusty gears"
+      },
+      {
+       "id": "clovers_desk",
+       "name": "Clover's Desk",
+       "tags": "big oak desk with green lamp, stacked envelopes, tea mug, old badger chair"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glowroot_tunnels",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Old Sorting Hall: Clover waits at the desk. Paper Moths flutter in the halls."
+    }
+   ],
+   "start": "burrowtown",
+   "quests": [
+    {
+     "id": "main_round",
+     "title": "Deliver Burr's Unsent Letter",
+     "desc": "Burr never sent a letter to his old friend Clover, and you can finally bring it.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Grandpa Burr at the Post Office",
+       "objective": {
+        "type": "talk",
+        "ref": "grandpa_burr",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "start_quest",
+         "ref": "side_seeds",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Find Wren in the Glowroot Tunnels",
+       "objective": {
+        "type": "talk",
+        "ref": "wren",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "hint",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Wren gave you the Glowworm Lantern. Use it to see in the dark."
+        }
+       ]
+      },
+      {
+       "text": "Take the Brass Postbox Key at Wren's Nook",
+       "objective": {
+        "type": "collect",
+        "ref": "brass_postbox_key",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You have the key. Open the Old Sorting Hall Door."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Old Sorting Hall",
+       "objective": {
+        "type": "reach",
+        "ref": "old_sorting_hall",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Bring the Unsent Letter to Clover",
+       "objective": {
+        "type": "deliver",
+        "ref": "unsent_letter",
+        "to": "clover",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "letter_delivered",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Return to Grandpa Burr in Burrowtown",
+       "objective": {
+        "type": "talk",
+        "ref": "grandpa_burr",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "stamp",
+       "n": 5,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The lamps glow. Your round is done."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "side_seeds",
+     "title": "Bring Fern her Seed Parcel",
+     "desc": "Fern the tortoise has waited a long time for her seeds.",
+     "main": false,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Bring the Seed Parcel to Fern at the Old Oak",
+       "objective": {
+        "type": "deliver",
+        "ref": "seed_parcel",
+        "to": "fern",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "lamp_one_lit",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "reveal",
+         "ref": "tunnel_lamp_one",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "grant_ability",
+         "ref": "swim",
+         "n": 0,
+         "at": "",
+         "text": "You learned Swim from Fern's Paddle Fins."
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Fern gave you Paddle Fins. A lamp lit in Glowroot Tunnels."
+        }
+       ]
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "stamp",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "side_postcards",
+     "title": "Find 5 Lost Postcards",
+     "desc": "Old postcards are hidden around the hill and waiting to come home.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 5 Lost Postcards around the hill",
+       "objective": {
+        "type": "collect",
+        "ref": "lost_postcard",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "stamp",
+       "n": 5,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "all_postcards",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "seed_delivery_lights_lamp",
+     "on": "quest_done",
+     "ref": "side_seeds",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "lamp_one_lit",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "reveal",
+       "ref": "tunnel_lamp_one",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Fern got her seeds. A lamp is lit in Glowroot Tunnels."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "letter_delivery_lights_lamp",
+     "on": "quest_stage",
+     "ref": "main_round",
+     "n": 5,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "lamp_two_lit",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "reveal",
+       "ref": "tunnel_lamp_two",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Clover has her letter. Another tunnel lamp is lit. Go home to Burr."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "tunnels_dark_music",
+     "on": "enter_region",
+     "ref": "glowroot_tunnels",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "mysterious",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Your lantern shows the way. Find Wren at Wren's Nook."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "truth_told_visit",
+     "on": "flag_set",
+     "ref": "chose_truth",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "cozy",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Clover will visit Burrowtown. Go home and tell Burr."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "lost_story_gift",
+     "on": "quest_stage",
+     "ref": "main_round",
+     "n": 5,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_truth",
+       "op": "not",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "stamp",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Clover thanks you. You get 3 Stamps. Go home to Burr."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "stamp",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "main_round",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "grandpa_burr_talk",
+     "npc": "grandpa_burr",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "main_round",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "burr_briefed",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "grandpa_burr",
+       "text": "Young Tuck, talk to Wren at Wren's Nook in the Glowroot Tunnels. Take my Unsent Letter for Clover. Back in my day, I was braver.",
+       "emote": "worried",
+       "next": "give",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "burr_briefed",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "give",
+       "who": "grandpa_burr",
+       "text": "Get the Seed Parcel here in town and bring it to Fern at the Old Oak first. She will pay you well, and it is on your way.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "advance_quest",
+         "ref": "main_round",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "grandpa_burr",
+       "text": "Young Tuck, talk to Wren at Wren's Nook in the Glowroot Tunnels. Get the Glowworm Lantern from the chest on the way. Back in my day, I walked faster.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "grandpa_burr",
+       "text": "Young Tuck, you did it. Thank you for taking my letter to Clover. Back in my day, I never dared. The lamps look lovely.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mabel_talk",
+     "npc": "mabel",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_mabel",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mabel",
+       "text": "I sell Dandelion Tea, dear Tuck. It heals you after a critter bump. Pay in Stamps. And do be careful in the dark tunnels!",
+       "emote": "happy",
+       "next": "menu",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_mabel",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "menu",
+       "who": "mabel",
+       "text": "Would you like some Dandelion Tea for 1 Stamp?",
+       "emote": "happy",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Buy Dandelion Tea (costs 1 Stamp, heals you)",
+         "next": "bought",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "stamp",
+           "op": "ge",
+           "n": 1
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "stamp",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "dandelion_tea",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Not now",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "bought",
+       "who": "mabel",
+       "text": "Here you are, dear Tuck. Drink it when you get bumped. Now go and talk to Grandpa Burr at the Post Office if you have not yet.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "mabel",
+       "text": "Dear Tuck, I sell Dandelion Tea. It heals you. Your next step is to talk to Wren at Wren's Nook in the Glowroot Tunnels.",
+       "emote": "neutral",
+       "next": "menu",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "fern_talk",
+     "npc": "fern",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_fern",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "fern",
+       "text": "Thank you, little postie. Head on to the Glowroot Tunnels next. Take these Paddle Fins, I never use them. They let you swim the Rootwater Stream.",
+       "emote": "happy",
+       "next": "warn",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_fern",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "paddle_fins",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "warn",
+       "who": "fern",
+       "text": "Bumble Beetles trundle along set paths. Wait at the side until one passes, then slip behind it. There is no rush.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "repeat",
+     "npc": "fern",
+     "starts": [],
+     "nodes": []
+    },
+    {
+     "id": "wren_talk",
+     "npc": "wren",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_wren",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "wren",
+       "text": "Mister Tuck, find the Brass Postbox Key in the Glowroot Tunnels. It opens the Old Sorting Hall. I am a little shy, but I will light your way.",
+       "emote": "happy",
+       "next": "more",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_wren",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "main_round",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "more",
+       "who": "wren",
+       "text": "Every letter you deliver lights a lamp here. Dust Bats drift in the dark, so keep moving and stay near the lamps.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "wren",
+       "text": "Mister Tuck, the Brass Postbox Key is still somewhere in the Glowroot Tunnels. Cross the Rootwater Stream with your Paddle Fins. I hope you find it.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "clover_talk",
+     "npc": "clover",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "clover_told",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "clover",
+       "text": "You have come a long way, courier. The Old Sorting Hall is the last stop. Do you have a letter for me?",
+       "emote": "smug",
+       "next": "ask",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ask",
+       "who": "clover",
+       "text": "Give me Burr's Unsent Letter. Then tell me why it took so long.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Tell the truth: Burr was afraid (Clover visits Burrowtown)",
+         "next": "truth",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_truth",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "clover_told",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Say the letter got lost (Clover stays in the Hall)",
+         "next": "lost",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_lost_letter",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "clover_told",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "truth",
+       "who": "clover",
+       "text": "Afraid, that old mole? Good. Tell Burr I will visit Burrowtown. Now go back and talk to Grandpa Burr at the Post Office.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "advance_quest",
+         "ref": "main_round",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "lost",
+       "who": "clover",
+       "text": "Lost, then. Well, it found me. Go back and talk to Grandpa Burr at the Post Office. Bumble Beetles walk straight, so step aside.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "advance_quest",
+         "ref": "main_round",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "after",
+       "who": "clover",
+       "text": "Go back and talk to Grandpa Burr at the Post Office, courier. He is waiting for my reply.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [],
+   "regions": [
+    {
+     "region": "burrowtown",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "sunny_hillside",
+     "enemies": [
+      {
+       "enemy": "bumble_beetle",
+       "weight": 3
+      },
+      {
+       "enemy": "hop_toad",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glowroot_tunnels",
+     "enemies": [
+      {
+       "enemy": "dust_bat",
+       "weight": 3
+      },
+      {
+       "enemy": "bumble_beetle",
+       "weight": 1.5
+      },
+      {
+       "enemy": "hop_toad",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "old_sorting_hall",
+     "enemies": [
+      {
+       "enemy": "paper_moth",
+       "weight": 3
+      },
+      {
+       "enemy": "dust_bat",
+       "weight": 2
+      },
+      {
+       "enemy": "hop_toad",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Deliver Grandpa Burr's Unsent Letter to Clover at Clover's Desk in the Old Sorting Hall and report back to Grandpa Burr.",
+   "tagline": "Deliver mail as a little mole, light the dark tunnels, and bring home one very late letter.",
+   "synopsis": "You are Tuck, a short-sighted mole who runs the post office under the hill. Carry letters and parcels across Burrowtown, Sunny Hillside and the dark Glowroot Tunnels, using your Glowworm Lantern to see. Reach the Old Sorting Hall and deliver the Unsent Letter to Clover.",
+   "intro": [
+    "Deliver the Unsent Letter to Clover at Clover's Desk in the Old Sorting Hall.",
+    "Start in Burrowtown. Talk to Grandpa Burr at the Post Office.",
+    "Without his letter, Clover has waited many years for word from an old friend."
+   ],
+   "items": [
+    {
+     "id": "stamp",
+     "desc": "Currency. Spend Stamps at Mabel's Shop to buy Dandelion Tea. Earned by making deliveries."
+    },
+    {
+     "id": "dandelion_tea",
+     "desc": "Heals you by one heart after a critter bump. Buy it at Mabel's Shop for Stamps."
+    },
+    {
+     "id": "seed_parcel",
+     "desc": "Quest item. Deliver it to Fern at the Old Oak on Sunny Hillside. She will plant a new garden."
+    },
+    {
+     "id": "glowworm_lantern",
+     "desc": "Gives you light so you can see in the Glowroot Tunnels. Wren lends it to you there."
+    },
+    {
+     "id": "paddle_fins",
+     "desc": "Lets you swim across the Rootwater Stream. Fern gives them to you."
+    },
+    {
+     "id": "brass_postbox_key",
+     "desc": "Opens the hall_door of the Old Sorting Hall. Find it in the Glowroot Tunnels."
+    },
+    {
+     "id": "unsent_letter",
+     "desc": "Quest item. Deliver it to Clover at Clover's Desk in the Old Sorting Hall."
+    },
+    {
+     "id": "lost_postcard",
+     "desc": "Collectible. Find all 5 to earn a bonus line in the ending. Look in every region."
+    },
+    {
+     "id": "tuck_snack",
+     "desc": "Heals you by one heart. Eat it when a critter bumps you."
+    }
+   ],
+   "winText": "You delivered the Unsent Letter to Clover at Clover's Desk. Grandpa Burr can finally rest easy.",
+   "loseText": "A critter or a dark tunnel stopped you before you reached Clover. Use Dandelion Tea to heal, and light your path with the Glowworm Lantern.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "cozy",
+     "explore": "cozy",
+     "combat": "playful",
+     "boss": "melancholy"
+    }
+   },
+   "regions": [
+    {
+     "region": "burrowtown",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "sunny_hillside",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "glowroot_tunnels",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "old_sorting_hall",
+     "palette": "library_candle"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 139,
+  "generated": 0
+ },
+ "seconds": 118,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.2,
+   "stop": "end_turn",
+   "tokensIn": 8883,
+   "tokensOut": 462,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.8,
+   "stop": "end_turn",
+   "tokensIn": 18136,
+   "tokensOut": 4012,
+   "cachedIn": 14879,
+   "cacheWrite": 2944,
+   "images": 0,
+   "usd": 0.0992
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 17671,
+   "tokensOut": 481,
+   "cachedIn": 12194,
+   "cacheWrite": 2944,
+   "images": 0,
+   "usd": 0.0369
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 21829,
+   "tokensOut": 796,
+   "cachedIn": 15503,
+   "cacheWrite": 2944,
+   "images": 0,
+   "usd": 0.0236
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 11304,
+   "tokensOut": 326,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0101
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 21114,
+   "tokensOut": 1940,
+   "cachedIn": 14751,
+   "cacheWrite": 2944,
+   "images": 0,
+   "usd": 0.0351
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 20792,
+   "tokensOut": 1663,
+   "cachedIn": 14456,
+   "cacheWrite": 2944,
+   "images": 0,
+   "usd": 0.0322
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.9,
+   "stop": "end_turn",
+   "tokensIn": 22306,
+   "tokensOut": 3069,
+   "cachedIn": 15957,
+   "cacheWrite": 2944,
+   "images": 0,
+   "usd": 0.0465
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.3,
+   "stop": "end_turn",
+   "tokensIn": 8188,
+   "tokensOut": 806,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 14008,
+   "tokensOut": 1057,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 19919,
+   "tokensOut": 774,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0204
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.8,
+   "stop": "end_turn",
+   "tokensIn": 15163,
+   "tokensOut": 2821,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0409
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.3,
+   "stop": "end_turn",
+   "tokensIn": 926,
+   "tokensOut": 552,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.8,
+   "stop": "end_turn",
+   "tokensIn": 20019,
+   "tokensOut": 1187,
+   "cachedIn": 13425,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0264
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 32005,
+   "tokensOut": 2877,
+   "cachedIn": 17522,
+   "cacheWrite": 0,
+   "usd": 0.0031,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 35807,
+   "tokensOut": 4493,
+   "cachedIn": 27073,
+   "cacheWrite": 5888,
+   "usd": 0.1361,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 152446,
+   "tokensOut": 12576,
+   "cachedIn": 105945,
+   "cacheWrite": 11776,
+   "usd": 0.2352,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after code repair (4 full runs, seeds 9153/24991)"
+ ],
+ "usd": 0.3744,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 2207,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 2207,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 43010,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 43011,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 48367,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 60947,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 60947,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 60947,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 76813,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 76813,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 80210,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 82483,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 92316,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 97707,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 106619,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 113092,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 117906,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 117971,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 117971,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 117971,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

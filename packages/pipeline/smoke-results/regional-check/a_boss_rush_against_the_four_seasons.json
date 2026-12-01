@@ -1,0 +1,5563 @@
+{
+ "prompt": "a boss rush against the four seasons",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:29:21.613Z",
+ "intake": {
+  "ok": true,
+  "summary": "A run of nothing but big handcrafted boss fights, each one a season that the player must beat in turn.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     }
+    ],
+    "default": "side"
+   },
+   {
+    "id": "difficulty",
+    "text": "How tough should the seasons be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle seasons",
+      "hint": "Slower attacks and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced fights",
+      "hint": "A fair challenge most players can beat."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Fast attacks and tricky patterns for practised hands."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "tone",
+    "text": "What should the seasons feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and bold",
+      "hint": "Sunny spring, brave music and big sweeping fights."
+     },
+     {
+      "id": "mysterious",
+      "label": "Misty and mysterious",
+      "hint": "Fog, rain and quiet arenas that hide surprises."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and wild",
+      "hint": "Storms, pounding music and fights that test you."
+     }
+    ],
+    "default": "heroic"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8869,
+   "tokensOut": 727,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "boss_rush",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "boss_rush",
+   "combat": "close",
+   "structure": "bosses",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Four Crowns",
+  "view": "side",
+  "regions": 6,
+  "enemies": 4,
+  "bosses": 5,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 14,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 49.6,
+  "brief_extras": 5.1,
+  "skeleton_people": 8.5,
+  "skeleton_fighters": 9.1,
+  "skeleton_regions": 12.4,
+  "skeleton_logic": 14,
+  "skeleton": 14,
+  "tables": 4.3,
+  "rules": 4.6,
+  "encounters": 19.4,
+  "narrative": 12.7,
+  "comprehension": 1.9,
+  "verify_static": 0.6,
+  "verify_full": 31.7,
+  "asset_match": 32.8,
+  "repair_skeleton": 19.8
+ },
+ "pipelineSeconds": 121.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 7,
+   "seeds": [
+    9153,
+    24991,
+    48748
+   ],
+   "fixes": [
+    "simplify:solstice_gate: region solstice_gate: side_linear, 0 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "seed+1: world seed 1234 -> 9153",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "open: 5 gates opened"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "inject.gate_leaks",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "playtest.lost",
+    "playtest.unreachable",
+    "world.check"
+   ],
+   "runs": [
+    "first: 4.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region solstice_gate at x 31.5, y 39.0 the bot cannot reach the next goal of \"collect_crowns stage 3: Defeat Sunb | inject.gate_open Holding solstice_gate_short_0, the player still could not get through the flag gate (solstice_gate_short_0) door solstice_gate_door_o1 in so | inject.gate_leaks The ability gate (glide) door solstice_gate_door_o3 in solstice_gate let the player through without glide.",
+    "simplify:solstice_gate+counts: 3.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region solstice_gate at x 15.1, y 28.0 the bot cannot reach the next goal of \"collect_crowns stage 3: Defeat Sunb | inject.quest_stage From the situation where it begins, stage 3 of collect_crowns (\"Defeat Sunbright in Sunfire Dunes\") did not complete: cannot reach solstice_",
+    "seed+1: 2.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region solstice_gate at x 14.0, y 27.0 the bot cannot reach the next goal of \"collect_crowns stage 3: Defeat Sunb | inject.quest_stage From the situation where it begins, stage 3 of collect_crowns (\"Defeat Sunbright in Sunfire Dunes\") did not complete: cannot reach solstice_",
+    "seed+2: 2.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region solstice_gate at x 16.0, y 27.0 the bot cannot reach the next goal of \"collect_crowns stage 3: Defeat Sun | inject.quest_stage From the situation where it begins, stage 3 of collect_crowns (\"Defeat Sunbright in Sunfire Dunes\") did not complete: cannot reach solstice_",
+    "seed+3: 3.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region solstice_gate at x 15.0, y 29.0 the bot cannot reach the next goal of \"collect_crowns stage 3: Defeat Sun | inject.quest_stage From the situation where it begins, stage 3 of collect_crowns (\"Defeat Sunbright in Sunfire Dunes\") did not complete: cannot reach solstice_",
+    "model repair: 1.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region solstice_gate at x 39.0, y 22.0 the bot cannot reach the next goal of \"collect_crowns stage 3: Defeat Sun | inject.quest_stage From the situation where it begins, stage 3 of collect_crowns (\"Defeat Sunbright in Sunfire Dunes\") did not complete: cannot reach solstice_",
+    "open: 12.6s, playtests lost/won, pass"
+   ],
+   "steps": [
+    "open"
+   ],
+   "cut": [
+    "5 gates opened"
+   ],
+   "authoredRegions": 6
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "playtest.lost regions[4].beats[1]",
+   "balance.boss_window bosses[2]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_boss_5",
+    "pass": true,
+    "note": "5 placed bosss (need 5)"
+   },
+   {
+    "id": "c_boss_min_phases_the_turning_year",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_ability_glide",
+    "pass": true,
+    "note": "glide is available"
+   },
+   {
+    "id": "c_uses_layout_side_arena",
+    "pass": true,
+    "note": "5 side_arena regions (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_quest",
+    "pass": true,
+    "note": "1 quest item (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "4 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "19/19 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "asset matching model failed; offline search picks used",
+  "simplified to make it playable: 5 gates opened",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Turning Year in Year's End after winning back 4 Season Crowns.",
+     "firstStep": "Talk to Dial at the Great Sundial in Solstice Gate.",
+     "where": "Solstice Gate",
+     "confusing": "The quest log's step 1 says to talk to Dial at the Solstice Gate, and the opening lines say Dial is at the Great Sundial, while Dial's own dialogue then sends you to the Bloom Garden door in the hub to face the Bloom Knight."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.5355,
+  "tokensIn": 233502,
+  "tokensOut": 23827,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (7 full runs, seeds 9153/24991/48748, ladder open)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Four Crowns",
+   "tagline": "Duel four seasons, steal each season's power, then face The Turning Year.",
+   "synopsis": "You are Rowan, a fearless young knight. Beat the Bloom Knight, Sunbright, Old Harrow and the Frost Marshal to win back the 4 Season Crowns. Each win gives you a new move, such as glide or ground pound, that you need for the next arena.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Bright, bold and heroic, with each arena bursting into its own season's weather",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Read a boss's windup, dodge with dash and jumps, then punish its opening with sword combos. Each win grants a new move.",
+   "fantasy": "You are Rowan, a fearless young knight who outfights the seasons themselves and wears their powers.",
+   "twist": "Every season you beat gives you its power, and the next season's fight is built around using it.",
+   "checklist": [
+    {
+     "id": "c_has_boss_5",
+     "text": "Four season bosses plus a final boss, the Turning Year.",
+     "check": "has_boss",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_boss_min_phases_the_turning_year",
+     "text": "The Turning Year fights in at least 3 phases.",
+     "check": "boss_min_phases",
+     "ref": "the_turning_year",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Rowan fights up close with a sword swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_glide",
+     "text": "Beating seasons grants new moves like glide.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_arena",
+     "text": "Each boss gets its own arena region.",
+     "check": "uses_layout",
+     "ref": "side_arena",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Dial offers a choice between two permanent upgrades.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_quest",
+     "text": "Win all 4 Season Crowns to open the Year Gate.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rowan",
+   "look": {
+    "tags": "small human knight, green tunic, bright gold cape, short sword, round leather cap, freckles",
+    "asset": "chr_sky_pilot"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "double_jump"
+   ],
+   "primary": "dawn_sword",
+   "secondary": "thorn_lunge",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "dawn_sword",
+    "name": "Dawn Sword",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short bright steel sword, golden crossguard, warm glowing edge, green grip",
+     "asset": "wpn_steel_shortsword"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "thorn_lunge",
+    "name": "Thorn Lunge",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long green thorn-shaped blade, narrow spike tip, pink blossom guard",
+     "asset": "wpn_knight_longsword"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "petal_sprite",
+    "name": "Petal Sprite",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny pink flower fairy, translucent wings, petal skirt, glowing white dot",
+     "asset": "enm_m_shadow_imp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_berry",
+      "chance": 0.25
+     },
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ember_moth",
+    "name": "Ember Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "orange glowing moth, ember-speckled wings, dark furry body, small flame trail",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 2,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_berry",
+      "chance": 0.2
+     },
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "acorn_roller",
+    "name": "Acorn Roller",
+    "archetype": "walker",
+    "look": {
+     "tags": "round brown acorn critter, scaly cap, tiny feet, red autumn leaf scarf",
+     "asset": "enm_acorn_beetle"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_berry",
+      "chance": 0.25
+     },
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snow_pup",
+    "name": "Snow Pup",
+    "archetype": "chaser",
+    "look": {
+     "tags": "small white wolf pup, icy blue fur tufts, frosty breath, bright eyes",
+     "asset": "enm_m_gloom_wolf"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_berry",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "bloom_knight",
+    "name": "Bloom Knight",
+    "title": "Duelist of Spring",
+    "look": {
+     "tags": "tall knight in pink petal armour, green vine cape, thin rapier, flower-crest helm",
+     "scale": 1.2,
+     "asset": "bos_alien_queen"
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my sword wind up. Dash through the slash, then hit me!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "teleport_strike",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "petal_sprite"
+       }
+      ],
+      "bark": "Petals hide me! Look for the flash before I blink beside you."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Spring blooms fast! Keep dashing and keep swinging."
+     }
+    ],
+    "intro": "I am the Bloom Knight. My sword sweeps wide, so dash through my slashes, then strike back!",
+    "defeat": "You win. The Petal Cloak is yours now. Jump twice, then glide over gaps.",
+    "drops": [
+     {
+      "item": "season_crown",
+      "chance": 1
+     },
+     {
+      "item": "petal_cloak",
+      "chance": 1
+     },
+     {
+      "item": "heart_berry",
+      "chance": 0.5
+     }
+    ]
+   },
+   {
+    "id": "sunbright",
+    "name": "Sunbright",
+    "title": "Blaze of Summer",
+    "look": {
+     "tags": "floating golden sun spirit, fiery orange mane, glowing white face, flame rays",
+     "scale": 1.5,
+     "asset": "bos_m_hollow_king"
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "My fire fans out toward you. Move to the gap between flames."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "spiral",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "fire",
+        "minion": "ember_moth"
+       }
+      ],
+      "bark": "Feel the heat! Glide across the gaps when my wall of fire comes."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Full summer blaze! My beam sweeps slowly. Jump over it."
+     }
+    ],
+    "intro": "I am Sunbright! My fire flies in lanes. Glide over the sand gaps and slip between shots.",
+    "defeat": "My fire fades. Take the Sun Shield. Hold block to stop shots and falling rocks.",
+    "drops": [
+     {
+      "item": "season_crown",
+      "chance": 1
+     },
+     {
+      "item": "sun_shield",
+      "chance": 1
+     },
+     {
+      "item": "heart_berry",
+      "chance": 0.5
+     }
+    ]
+   },
+   {
+    "id": "old_harrow",
+    "name": "Old Harrow",
+    "title": "Giant of Autumn",
+    "look": {
+     "tags": "huge oak tree giant, red and gold leaf crown, bark arms, glowing amber eyes",
+     "scale": 2,
+     "asset": "bos_elder_treant"
+    },
+    "toughness": 3,
+    "movement": "stationary",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My fist shakes the ground. Jump when I raise it!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "acorn_roller"
+       }
+      ],
+      "bark": "Roots burst from the ground at marked spots. Step away from the warning!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "rain",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Autumn is falling hard! Raise your shield when acorns drop."
+     }
+    ],
+    "intro": "I am Old Harrow. Acorns fall from my branches. Block them with your shield. Jump my shockwaves!",
+    "defeat": "I fall at last. Take the Acorn Boots. Press down in the air to ground pound.",
+    "drops": [
+     {
+      "item": "season_crown",
+      "chance": 1
+     },
+     {
+      "item": "acorn_boots",
+      "chance": 1
+     },
+     {
+      "item": "heart_berry",
+      "chance": 0.6
+     }
+    ]
+   },
+   {
+    "id": "frost_marshal",
+    "name": "Frost Marshal",
+    "title": "Commander of Winter",
+    "look": {
+     "tags": "icy general, pale blue crystal armour, white fur cloak, long frost spear",
+     "scale": 1.4,
+     "asset": "bos_frost_dragon"
+    },
+    "toughness": 3,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "ice",
+        "minion": "snow_pup"
+       }
+      ],
+      "bark": "I charge in a straight line. Dash past me when I lower my spear!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": "snow_pup"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "My pylons shield me. Ground pound them to break my guard!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Winter marches on! Keep dashing and do not stand still."
+     }
+    ],
+    "intro": "I am the Frost Marshal. Ground pound my pylons to break my guard, then hit me!",
+    "defeat": "My ice cracks. The fourth Season Crown is yours. Go to the Year Gate.",
+    "drops": [
+     {
+      "item": "season_crown",
+      "chance": 1
+     },
+     {
+      "item": "heart_berry",
+      "chance": 0.6
+     }
+    ]
+   },
+   {
+    "id": "the_turning_year",
+    "name": "The Turning Year",
+    "title": "All Seasons at Once",
+    "look": {
+     "tags": "giant masked spirit, four season masks, robe of petals, flames, leaves and snow",
+     "scale": 1.8,
+     "asset": "bos_dragon"
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Spring mask: I cleave wide. Dash through it. Autumn mask: jump the shockwaves."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": "snow_pup"
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Winter mask: break my guard! Ground pound the pylons."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 4,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "All four seasons at once! Block the rain and dash my combos."
+     }
+    ],
+    "intro": "I am the Turning Year. I use every season's attack. Dash, glide, block and ground pound!",
+    "defeat": "The year is free. The seasons turn again, and you saved them all, Rowan.",
+    "drops": [
+     {
+      "item": "heart_berry",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "dial",
+    "name": "Dial",
+    "role": "mentor",
+    "look": {
+     "tags": "old sundial keeper, bronze sun-disc hat, long cream robe, brass walking staff, gentle smile",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Kind and calm on the surface. He hides a secret: he locked the year away himself.",
+     "voice": "Slow, warm, short sentences. Calls the player 'young Rowan'.",
+     "wants": "Wants Rowan to win back the 4 Season Crowns and open the Year Gate."
+    },
+    "dialogue": "dial_talk",
+    "shop": [],
+    "region": "solstice_gate",
+    "at": "great_sundial"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "guide",
+    "look": {
+     "tags": "small brown sparrow, bright round eyes, tiny red scarf, fluffy chest feathers",
+     "asset": "npc_sky_captain"
+    },
+    "bible": {
+     "personality": "Chatty, excitable and brave. Always warns about the boss's biggest attack.",
+     "voice": "Fast and bouncy. Starts with the warning, then adds a joke. Calls the player 'Sir Rowan'.",
+     "wants": "Wants Rowan to survive each duel and see the seasons turn again."
+    },
+    "dialogue": "pip_talk",
+    "shop": [],
+    "region": "bloom_garden",
+    "at": ""
+   },
+   {
+    "id": "marlo",
+    "name": "Marlo",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round grumpy hedgehog, brown quills, green apron, wooden cart of red berries",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Grumpy and gruff, but secretly cheers for Rowan in every fight.",
+     "voice": "Short, grumbling lines. Complains first, then helps. Calls the player 'kid'.",
+     "wants": "Wants Rowan to buy Heart Berries and come back alive."
+    },
+    "dialogue": "marlo_talk",
+    "shop": [
+     {
+      "item": "heart_berry",
+      "price": 10
+     },
+     {
+      "item": "heart_berry",
+      "price": 10
+     }
+    ],
+    "region": "solstice_gate",
+    "at": ""
+   }
+  ],
+  "items": [
+   {
+    "id": "season_crown",
+    "name": "Season Crown",
+    "kind": "quest",
+    "look": {
+     "tags": "small floating golden crown with a glowing season gem",
+     "asset": "itm_royal_crown"
+    },
+    "desc": "Quest item. Each season boss drops one. Bring all 4 to the Year Gate in Solstice Gate to open it.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "petal_cloak",
+    "name": "Petal Cloak",
+    "kind": "ability",
+    "look": {
+     "tags": "pink cloak made of layered blossom petals, light and wavy",
+     "asset": "itm_cloak_of_shadows"
+    },
+    "desc": "Lets you glide. Hold jump in the air to glide over the burning gaps in Sunfire Dunes.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "sun_shield",
+    "name": "Sun Shield",
+    "kind": "ability",
+    "look": {
+     "tags": "round golden shield with a red sun face, glowing rim",
+     "asset": "itm_shield_emblem"
+    },
+    "desc": "Lets you block. Raise your shield to stop the falling acorns in Harvest Hollow.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "acorn_boots",
+    "name": "Acorn Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "chunky brown boots with acorn-cap toes, leaf laces",
+     "asset": "itm_winged_boots"
+    },
+    "desc": "Lets you ground pound. Drop hard onto the Frozen Pylons in Frost Peak to smash them.",
+    "ref": "ground_pound",
+    "n": 0
+   },
+   {
+    "id": "heart_berry",
+    "name": "Heart Berry",
+    "kind": "heal",
+    "look": {
+     "tags": "small red heart-shaped berry with a green leaf",
+     "asset": "itm_red_heart"
+    },
+    "desc": "Heals you. Buy them from Marlo in Solstice Gate or pick them up after Petal Sprites.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "amber_heart",
+    "name": "Amber Heart",
+    "kind": "upgrade",
+    "look": {
+     "tags": "heart-shaped orange amber gem, warm glow",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Permanent upgrade: raises your max health. Dial offers it before the finale.",
+    "ref": "amber_heart",
+    "n": 0
+   },
+   {
+    "id": "swift_feather",
+    "name": "Swift Feather",
+    "kind": "upgrade",
+    "look": {
+     "tags": "long white feather with a blue tip, faint trailing sparkle",
+     "asset": "itm_long_sword"
+    },
+    "desc": "Permanent upgrade: shortens your dash cooldown. Dial offers it before the finale.",
+    "ref": "swift_feather",
+    "n": 0
+   },
+   {
+    "id": "coin",
+    "name": "Gold Acorn",
+    "kind": "currency",
+    "look": {
+     "tags": "small shiny gold acorn coin",
+     "asset": "itm_acorn_coin"
+    },
+    "desc": "Gold Acorn. Spend it at Marlo's shop in Solstice Gate.",
+    "ref": "",
+    "n": 1
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "amber_heart",
+    "name": "Amber Heart",
+    "desc": "Gain more max health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 2
+   },
+   {
+    "id": "swift_feather",
+    "name": "Swift Feather",
+    "desc": "Dash again sooner.",
+    "stat": "dash_cooldown",
+    "amount": 20,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "hub_checkpoint",
+    "type": "checkpoint",
+    "name": "Gate Checkpoint",
+    "look": {
+     "tags": "small stone shrine with a gold flame, meadow grass around the base",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hub_sign",
+    "type": "sign",
+    "name": "Gate Sign",
+    "look": {
+     "tags": "wooden signpost with four carved arrows, spring green paint",
+     "asset": "prop_meadow_meadow_sign"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "item": "",
+    "flag": "",
+    "text": "Beat each season boss to win its Season Crown. 4 Crowns open the Year Gate.",
+    "hidden": false
+   },
+   {
+    "id": "portal_bloom",
+    "type": "portal",
+    "name": "Spring Door",
+    "look": {
+     "tags": "round wooden door wreathed in pink blossoms, glowing edge",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "item": "",
+    "flag": "",
+    "text": "bloom_garden",
+    "hidden": false
+   },
+   {
+    "id": "portal_sunfire",
+    "type": "portal",
+    "name": "Summer Door",
+    "look": {
+     "tags": "sandstone arch with a golden sun carving, heat shimmer",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "item": "",
+    "flag": "",
+    "text": "sunfire_dunes",
+    "hidden": false
+   },
+   {
+    "id": "portal_harvest",
+    "type": "portal",
+    "name": "Autumn Door",
+    "look": {
+     "tags": "oak door covered in red and gold leaves, acorn handle",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "item": "",
+    "flag": "",
+    "text": "harvest_hollow",
+    "hidden": false
+   },
+   {
+    "id": "portal_frost",
+    "type": "portal",
+    "name": "Winter Door",
+    "look": {
+     "tags": "ice-blue arched door with frost crystals and icicles",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "great_sundial",
+    "item": "",
+    "flag": "",
+    "text": "frost_peak",
+    "hidden": false
+   },
+   {
+    "id": "year_gate_door",
+    "type": "door",
+    "name": "Year Gate",
+    "look": {
+     "tags": "huge gold double gate with four season emblems and a swirling sky behind",
+     "asset": "obj_door_wood"
+    },
+    "region": "solstice_gate",
+    "at": "year_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "portal_year",
+    "type": "portal",
+    "name": "Year Portal",
+    "look": {
+     "tags": "swirling ring of light in four season colours",
+     "asset": "obj_portal_wood"
+    },
+    "region": "solstice_gate",
+    "at": "year_gate",
+    "item": "",
+    "flag": "",
+    "text": "years_end",
+    "hidden": false
+   },
+   {
+    "id": "dial_chest",
+    "type": "chest",
+    "name": "Dial's Gift",
+    "look": {
+     "tags": "small wooden chest with a brass sundial lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "solstice_gate",
+    "at": "year_gate",
+    "item": "amber_heart",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bloom_rest",
+    "type": "checkpoint",
+    "name": "Garden Checkpoint",
+    "look": {
+     "tags": "stone bench with pink blossoms and a small gold flame",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "bloom_garden",
+    "at": "blossom_ring",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sun_rest",
+    "type": "checkpoint",
+    "name": "Dunes Checkpoint",
+    "look": {
+     "tags": "sandstone pillar with a lit orange brazier",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "sunfire_dunes",
+    "at": "sun_dais",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "harvest_rest",
+    "type": "checkpoint",
+    "name": "Hollow Checkpoint",
+    "look": {
+     "tags": "mossy log with a lantern and red leaves",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "harvest_hollow",
+    "at": "great_stump",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "frost_rest",
+    "type": "checkpoint",
+    "name": "Peak Checkpoint",
+    "look": {
+     "tags": "ice block holding a warm blue flame",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "frost_peak",
+    "at": "ice_throne",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "frost_pylon",
+    "type": "pylon",
+    "name": "Frozen Pylon",
+    "look": {
+     "tags": "tall pale blue ice crystal pillar with a glowing core",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "frost_peak",
+    "at": "frozen_pylons",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "end_rest",
+    "type": "checkpoint",
+    "name": "Wheel Checkpoint",
+    "look": {
+     "tags": "floating cloud stone with a rainbow flame",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "years_end",
+    "at": "turning_wheel",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "solstice_gate",
+    "name": "Solstice Gate",
+    "biome": "meadow",
+    "layout": "side_linear",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "dial"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_sundial"
+     },
+     {
+      "beat": "shop",
+      "ref": "marlo"
+     },
+     {
+      "beat": "landmark",
+      "ref": "year_gate"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "great_sundial",
+      "name": "Great Sundial",
+      "tags": "huge stone sundial, gold pointer, carved sun rays, green grass around"
+     },
+     {
+      "id": "year_gate",
+      "name": "Year Gate",
+      "tags": "tall white stone arch, four empty crown sockets, gold trim, glowing seam"
+     }
+    ],
+    "connections": [
+     {
+      "to": "bloom_garden"
+     },
+     {
+      "to": "sunfire_dunes"
+     },
+     {
+      "to": "harvest_hollow"
+     },
+     {
+      "to": "frost_peak"
+     },
+     {
+      "to": "years_end"
+     }
+    ],
+    "intro": "Solstice Gate: Dial waits by the Great Sundial to start your quest."
+   },
+   {
+    "id": "bloom_garden",
+    "name": "Bloom Garden",
+    "biome": "meadow",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 3,
+    "palette": "blossom_spring",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "blossom_ring"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "season_crown"
+     },
+     {
+      "beat": "boss",
+      "ref": "bloom_knight"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "petal_sprite",
+      "weight": 3
+     }
+    ],
+    "boss": "bloom_knight",
+    "landmarks": [
+     {
+      "id": "blossom_ring",
+      "name": "Blossom Ring",
+      "tags": "round stone dueling ring, pink blossom trees, petals on the ground"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate"
+     }
+    ],
+    "intro": "Bloom Garden: The Bloom Knight duels you; dash through his combos."
+   },
+   {
+    "id": "sunfire_dunes",
+    "name": "Sunfire Dunes",
+    "biome": "desert",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "desert_gold",
+    "lighting": "day",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sun_dais"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "season_crown"
+     },
+     {
+      "beat": "boss",
+      "ref": "sunbright"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ember_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "petal_sprite",
+      "weight": 1
+     }
+    ],
+    "boss": "sunbright",
+    "landmarks": [
+     {
+      "id": "sun_dais",
+      "name": "Sun Dais",
+      "tags": "round golden platform, sandstone steps, burning sun carvings, hot sand gaps"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate"
+     }
+    ],
+    "intro": "Sunfire Dunes: Sunbright fires bullet patterns; glide over the sand gaps."
+   },
+   {
+    "id": "harvest_hollow",
+    "name": "Harvest Hollow",
+    "biome": "autumn_woods",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "autumn_rust",
+    "lighting": "dusk",
+    "weather": "leaves",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_stump"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "old_harrow"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "acorn_roller",
+      "weight": 3
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1.5
+     }
+    ],
+    "boss": "old_harrow",
+    "landmarks": [
+     {
+      "id": "great_stump",
+      "name": "Great Stump",
+      "tags": "giant mossy tree stump, red and gold leaves, thick roots, carved face"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate"
+     }
+    ],
+    "intro": "Harvest Hollow: Old Harrow slams the ground; block the acorn rain."
+   },
+   {
+    "id": "frost_peak",
+    "name": "Frost Peak",
+    "biome": "snow",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "frost_moon",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "frozen_pylons"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ice_throne"
+     },
+     {
+      "beat": "boss",
+      "ref": "frost_marshal"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "snow_pup",
+      "weight": 3
+     },
+     {
+      "enemy": "acorn_roller",
+      "weight": 1.5
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 1
+     }
+    ],
+    "boss": "frost_marshal",
+    "landmarks": [
+     {
+      "id": "ice_throne",
+      "name": "Ice Throne",
+      "tags": "tall blue ice chair, jagged spikes, frosted banners"
+     },
+     {
+      "id": "frozen_pylons",
+      "name": "Frozen Pylons",
+      "tags": "three pale blue crystal pillars, ice crust, cold glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate"
+     }
+    ],
+    "intro": "Frost Peak: Ground pound the Frozen Pylons to hurt the Frost Marshal."
+   },
+   {
+    "id": "years_end",
+    "name": "Year's End",
+    "biome": "sky_islands",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 9,
+    "palette": "sky_blue",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "turning_wheel"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "the_turning_year"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "snow_pup",
+      "weight": 2
+     },
+     {
+      "enemy": "ember_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "acorn_roller",
+      "weight": 2
+     },
+     {
+      "enemy": "petal_sprite",
+      "weight": 1.5
+     }
+    ],
+    "boss": "the_turning_year",
+    "landmarks": [
+     {
+      "id": "turning_wheel",
+      "name": "Turning Wheel",
+      "tags": "giant floating wheel, four seasonal colour quarters, gold spokes, clouds"
+     }
+    ],
+    "connections": [
+     {
+      "to": "solstice_gate"
+     }
+    ],
+    "intro": "Year's End: The Turning Year uses an attack from every season."
+   }
+  ],
+  "start": "solstice_gate",
+  "quests": [
+   {
+    "id": "collect_crowns",
+    "title": "Win back the 4 Season Crowns",
+    "desc": "Dial says the seasons stole the year, so you must beat each season boss.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Dial at the Solstice Gate",
+      "objective": {
+       "type": "talk",
+       "ref": "dial",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "open",
+        "ref": "portal_bloom",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Bloom Knight in Bloom Garden",
+      "objective": {
+       "type": "defeat",
+       "ref": "bloom_knight",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "season_crown",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "open",
+        "ref": "portal_sunfire",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got the Petal Cloak. The Summer Door is open."
+       }
+      ]
+     },
+     {
+      "text": "Defeat Sunbright in Sunfire Dunes",
+      "objective": {
+       "type": "defeat",
+       "ref": "sunbright",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "season_crown",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "open",
+        "ref": "portal_harvest",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got the Sun Shield. The Autumn Door is open."
+       }
+      ]
+     },
+     {
+      "text": "Defeat Old Harrow in Harvest Hollow",
+      "objective": {
+       "type": "defeat",
+       "ref": "old_harrow",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "season_crown",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "open",
+        "ref": "portal_frost",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got the Acorn Boots. The Winter Door is open."
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Frost Marshal on Frost Peak",
+      "objective": {
+       "type": "defeat",
+       "ref": "frost_marshal",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "season_crown",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "open",
+        "ref": "portal_year",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You have 4 Season Crowns. Go to the Year Gate."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Year Gate in Solstice Gate",
+      "objective": {
+       "type": "reach",
+       "ref": "year_gate",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Turning Year at Year's End",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_turning_year",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The seasons turn again. You won back the year."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "dial_talk",
+    "starts": [
+     {
+      "node": "dial_done",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_amber_heart",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "dial_done",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_swift_feather",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "dial_choice",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "collect_crowns",
+        "op": "active",
+        "n": 0
+       },
+       {
+        "test": "has_item",
+        "ref": "season_crown",
+        "op": "ge",
+        "n": 4
+       }
+      ]
+     },
+     {
+      "node": "dial_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_dial",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "dial_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "dial_first",
+      "who": "dial",
+      "text": "Young Rowan, defeat the Bloom Knight in the Bloom Garden. Win his Season Crown. The seasons stole our year, and we must win it back.",
+      "emote": "neutral",
+      "next": "dial_first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_dial",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "collect_crowns",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "dial_first2",
+      "who": "dial",
+      "text": "Take the Bloom Garden door in the hub. Win all 4 Season Crowns to open the Year Gate.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "dial_repeat",
+      "who": "dial",
+      "text": "Young Rowan, win 4 Season Crowns, one from each season arena. Each win gives you a new power to open the next door.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "dial_choice",
+      "who": "dial",
+      "text": "You have 4 Crowns, young Rowan. Before the Year Gate, pick one gift. Amber Heart gives more health. Swift Feather makes your dash ready sooner.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take the Amber Heart (more max health)",
+        "next": "dial_amber",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_amber_heart",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "amber_heart",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Take the Swift Feather (faster dash)",
+        "next": "dial_feather",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_swift_feather",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "swift_feather",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "dial_amber",
+      "who": "dial",
+      "text": "The Amber Heart is yours. Go through the Year Gate and defeat the Turning Year at Year's End. I have a secret to tell you after.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "dial_feather",
+      "who": "dial",
+      "text": "The Swift Feather is yours. Go through the Year Gate and defeat the Turning Year at Year's End. I have a secret to tell you after.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "dial_done",
+      "who": "dial",
+      "text": "Go through the Year Gate and defeat the Turning Year at Year's End. I locked the year away, and I am sorry. Set it free, young Rowan.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "pip_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "collect_crowns",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pip_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pip_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pip_first",
+      "who": "pip",
+      "text": "Sir Rowan, the Bloom Knight's dash combo is his biggest attack. Dash through it, then hit him from behind. I would help, but I am a sparrow!",
+      "emote": "surprised",
+      "next": "pip_first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pip_first2",
+      "who": "pip",
+      "text": "After you win, take the Petal Cloak. Then head on to the Sunfire Dunes next. Petal Sprites flock at you, so hit them one by one.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_repeat",
+      "who": "pip",
+      "text": "Sir Rowan, dash through the Bloom Knight's combo, then strike. After that, head on to the Sunfire Dunes. You have got this!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_after",
+      "who": "pip",
+      "text": "The year turns again, Sir Rowan! Thank you for flying so high with me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "marlo_talk",
+    "starts": [
+     {
+      "node": "marlo_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_marlo",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "marlo_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "marlo_first",
+      "who": "marlo",
+      "text": "Kid, I sell Heart Berries. Each Heart Berry heals you. You get 2 to start. Pay in Gold Acorns. Don't waste them.",
+      "emote": "angry",
+      "next": "marlo_shop",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_marlo",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "marlo_shop",
+      "who": "marlo",
+      "text": "Buy a berry before each arena door in the hub. Not that I worry about you.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "marlo_repeat",
+      "who": "marlo",
+      "text": "Kid, Heart Berries heal you, and I have 2 for sale. Buy before you go into an arena, and come back alive.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "bloom_knight_reward",
+    "on": "boss_defeated",
+    "ref": "bloom_knight",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "petal_cloak",
+      "n": 1,
+      "at": "blossom_ring",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Bloom Knight beaten. Take the Petal Cloak to learn glide."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "sunbright_reward",
+    "on": "boss_defeated",
+    "ref": "sunbright",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "sun_shield",
+      "n": 1,
+      "at": "sun_dais",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Sunbright beaten. Take the Sun Shield to block attacks."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "old_harrow_reward",
+    "on": "boss_defeated",
+    "ref": "old_harrow",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "acorn_boots",
+      "n": 1,
+      "at": "great_stump",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Old Harrow beaten. Take the Acorn Boots to ground pound."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "frost_marshal_down",
+    "on": "boss_defeated",
+    "ref": "frost_marshal",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "year_gate_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Frost Marshal beaten. Return to the Year Gate."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "turning_year_enrage",
+    "on": "boss_phase",
+    "ref": "the_turning_year",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "frantic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Turning Year is enraged. Use every move you learned."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "collect_crowns",
+   "n": 0,
+   "text": "You defeated The Turning Year in Year's End and the seasons turn again. Dial's year is free."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Turning Year knocked you down. Watch for its wheel attack, dash through its combos and strike after, then try again."
+  },
+  "text": {
+   "goal": "Defeat The Turning Year in Year's End after winning back 4 Season Crowns.",
+   "intro": [
+    "The seasons are stolen and the year is stuck. Defeat The Turning Year in Year's End.",
+    "Start in Solstice Gate. Talk to Dial at the Great Sundial.",
+    "Dial says the Season Crowns can restore the year."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Four Crowns",
+   "tagline": "Duel Spring, Summer, Autumn and Winter, steal each season's power, then face the Turning Year.",
+   "tone": "Bright, bold and heroic, with each arena bursting into its own season's weather and colour.",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are Rowan, a fearless young knight who outfights the seasons themselves and wears their powers.",
+   "loop": "Read a boss's windup, dodge with dash and jumps, then punish its opening with sword combos. Each win grants a new move.",
+   "twist": "Every season you beat gives you its power, and the next season's fight is built around using it.",
+   "twistMechanics": "A boss_defeated rule drops an ability item per season; the next arena's ability gate and boss attacks reward that ability.",
+   "player": {
+    "name": "Rowan",
+    "concept": "A cheerful young knight who swore to win back the stolen year, one season at a time.",
+    "lookTags": "small human knight, green tunic, bright gold cape, short sword, round leather cap, freckles",
+    "startAbilities": [
+     "dash",
+     "double_jump"
+    ],
+    "laterAbilities": [
+     "glide",
+     "shield_block",
+     "ground_pound"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Dawn Sword",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Thorn Lunge",
+     "kind": "melee_thrust",
+     "role": "secondary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Season Crown",
+     "kind": "quest",
+     "purpose": "Each boss drops one; 4 open the Year Gate."
+    },
+    {
+     "name": "Petal Cloak",
+     "kind": "ability",
+     "purpose": "Grants glide after beating the Bloom Knight."
+    },
+    {
+     "name": "Sun Shield",
+     "kind": "ability",
+     "purpose": "Grants shield_block after beating Sunbright."
+    },
+    {
+     "name": "Acorn Boots",
+     "kind": "ability",
+     "purpose": "Grants ground_pound after beating Old Harrow."
+    },
+    {
+     "name": "Heart Berry",
+     "kind": "heal",
+     "purpose": "Restores health; some boss adds drop them."
+    },
+    {
+     "name": "Amber Heart",
+     "kind": "upgrade",
+     "purpose": "Permanent max_hp boost, a choice from Dial."
+    },
+    {
+     "name": "Swift Feather",
+     "kind": "upgrade",
+     "purpose": "Permanent dash_cooldown boost, a choice from Dial."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Dial",
+     "role": "mentor",
+     "concept": "Kind sundial keeper who asks you to win back 4 Season Crowns; secretly he locked the year away.",
+     "region": "Solstice Gate"
+    },
+    {
+     "name": "Pip",
+     "role": "guide",
+     "concept": "Chatty sparrow who warns you about each boss's biggest attack before the fight.",
+     "region": "Bloom Garden"
+    },
+    {
+     "name": "Marlo",
+     "role": "shopkeeper",
+     "concept": "Grumpy hedgehog who trades Heart Berries and secretly cheers for you every fight.",
+     "region": "Solstice Gate"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Solstice Gate",
+     "biome": "meadow",
+     "layout": "side_hub",
+     "difficulty": 1,
+     "purpose": "Learn sword, dash and double jump on training posts; four season doors ring the hub.",
+     "gateIn": "",
+     "landmarks": [
+      "Great Sundial",
+      "Year Gate"
+     ]
+    },
+    {
+     "name": "Bloom Garden",
+     "biome": "meadow",
+     "layout": "side_arena",
+     "difficulty": 3,
+     "purpose": "Duel a fast swordsman under falling petals; dash through his combos.",
+     "gateIn": "",
+     "landmarks": [
+      "Blossom Ring"
+     ]
+    },
+    {
+     "name": "Sunfire Dunes",
+     "biome": "desert",
+     "layout": "side_arena",
+     "difficulty": 4,
+     "purpose": "Glide over burning sand gaps while dodging bullet patterns from the sky.",
+     "gateIn": "glide",
+     "landmarks": [
+      "Sun Dais"
+     ]
+    },
+    {
+     "name": "Harvest Hollow",
+     "biome": "autumn_woods",
+     "layout": "side_arena",
+     "difficulty": 6,
+     "purpose": "Block falling acorn rain with your shield and punish a giant's slams.",
+     "gateIn": "shield_block",
+     "landmarks": [
+      "Great Stump"
+     ]
+    },
+    {
+     "name": "Frost Peak",
+     "biome": "snow",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Ground pound through ice to smash shield pylons and break the Frost Marshal's guard.",
+     "gateIn": "ground_pound",
+     "landmarks": [
+      "Ice Throne",
+      "Frozen Pylons"
+     ]
+    },
+    {
+     "name": "Year's End",
+     "biome": "sky_islands",
+     "layout": "side_arena",
+     "difficulty": 9,
+     "purpose": "Final exam: one attack from every season, then a fast, furious last stand.",
+     "gateIn": "4 Season Crowns",
+     "landmarks": [
+      "Turning Wheel"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Petal Sprite",
+     "archetype": "swarm",
+     "concept": "Tiny pink flower fairies that flock at you; easy hits that sometimes drop Heart Berries.",
+     "region": "Bloom Garden"
+    },
+    {
+     "name": "Ember Moth",
+     "archetype": "flyer",
+     "concept": "Glowing orange moths that drift and swoop, keeping you moving during bullet patterns.",
+     "region": "Sunfire Dunes"
+    },
+    {
+     "name": "Acorn Roller",
+     "archetype": "walker",
+     "concept": "Rolling acorn critters that patrol the floor and crowd your landing spots.",
+     "region": "Harvest Hollow"
+    },
+    {
+     "name": "Snow Pup",
+     "archetype": "chaser",
+     "concept": "Frosty wolf pups that chase you so you cannot stand still near the pylons.",
+     "region": "Frost Peak"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Bloom Knight",
+     "title": "Duelist of Spring",
+     "concept": "A petal-armoured swordsman who stalks you; teaches you to dash through combos and strike after.",
+     "phases": [
+      "sweep_melee, dash_combo",
+      "teleport_strike, sweep_melee, summon",
+      "dash_combo, teleport_strike, enrage"
+     ],
+     "region": "Bloom Garden"
+    },
+    {
+     "name": "Sunbright",
+     "title": "Blaze of Summer",
+     "concept": "A hovering sun spirit spraying fire patterns; tests gliding gaps and reading bullet lanes.",
+     "phases": [
+      "fan, ring, leap",
+      "spiral, wall, summon",
+      "ring, wall, laser_sweep, enrage"
+     ],
+     "region": "Sunfire Dunes"
+    },
+    {
+     "name": "Old Harrow",
+     "title": "Giant of Autumn",
+     "concept": "A huge oak giant rooted in the Great Stump; tests shield blocks and jumping shockwaves.",
+     "phases": [
+      "slam, rain",
+      "spikes, slam, summon",
+      "rain, slam, spikes, enrage"
+     ],
+     "region": "Harvest Hollow"
+    },
+    {
+     "name": "Frost Marshal",
+     "title": "Commander of Winter",
+     "concept": "An icy general who patrols and hides behind pylons; tests ground pound and dash charges.",
+     "phases": [
+      "aimed_burst, charge, summon",
+      "shield_phase, aimed_burst, charge",
+      "charge, aimed_burst, enrage"
+     ],
+     "region": "Frost Peak"
+    },
+    {
+     "name": "The Turning Year",
+     "title": "All Seasons at Once",
+     "concept": "Dial's locked year made flesh, swapping season masks to remix every attack you learned.",
+     "phases": [
+      "sweep_melee, ring, slam",
+      "shield_phase, charge, wall",
+      "dash_combo, rain, enrage"
+     ],
+     "region": "Year's End"
+    }
+   ],
+   "progression": "Each boss drops a Season Crown and a power item that opens the next arena; 4 Crowns open the Year Gate.",
+   "beats": [
+    "Dial says the seasons stole the year; win back 4 Season Crowns.",
+    "Beat the Bloom Knight and catch spring winds with the Petal Cloak.",
+    "Beat Sunbright and Old Harrow, gaining the Sun Shield and Acorn Boots.",
+    "Smash the Frozen Pylons and beat the Frost Marshal on Frost Peak.",
+    "Dial admits he locked the year; open the Year Gate.",
+    "Defeat the Turning Year and let the seasons turn again."
+   ],
+   "choice": "Dial offers the Amber Heart for more health or the Swift Feather for faster dashes before the finale.",
+   "checklist": [
+    {
+     "text": "Four season bosses plus a final boss, the Turning Year.",
+     "check": "has_boss",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "The Turning Year fights in at least 3 phases.",
+     "check": "boss_min_phases",
+     "ref": "The Turning Year",
+     "n": 3
+    },
+    {
+     "text": "Rowan fights up close with a sword swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Beating seasons grants new moves like glide.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "text": "Each boss gets its own arena region.",
+     "check": "uses_layout",
+     "ref": "side_arena",
+     "n": 0
+    },
+    {
+     "text": "Dial offers a choice between two permanent upgrades.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Win all 4 Season Crowns to open the Year Gate.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every season you beat gives you its power",
+    "Glide over burning sand to reach Sunbright",
+    "Ground pound the Frozen Pylons to break the Frost Marshal"
+   ],
+   "titleCard": "Rowan leaps mid-air, gold cape flaring, sword raised before a giant wheel split into spring, summer, autumn and winter skies, sunlight bursting behind."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Rowan",
+    "lookTags": "small human knight, green tunic, bright gold cape, short sword, round leather cap, freckles",
+    "hp": 3,
+    "speed": 4,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "double_jump"
+    ],
+    "primary": "dawn_sword",
+    "secondary": "thorn_lunge",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "dawn_sword",
+     "name": "Dawn Sword",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short bright steel sword, golden crossguard, warm glowing edge, green grip"
+    },
+    {
+     "id": "thorn_lunge",
+     "name": "Thorn Lunge",
+     "kind": "melee_thrust",
+     "damage": 4,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "long green thorn-shaped blade, narrow spike tip, pink blossom guard"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "petal_sprite",
+     "name": "Petal Sprite",
+     "archetype": "swarm",
+     "lookTags": "tiny pink flower fairy, translucent wings, petal skirt, glowing white dot",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_berry",
+       "chance": 0.25
+      },
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "ember_moth",
+     "name": "Ember Moth",
+     "archetype": "flyer",
+     "lookTags": "orange glowing moth, ember-speckled wings, dark furry body, small flame trail",
+     "toughness": 1,
+     "speed": 3,
+     "power": 2,
+     "aggression": 2,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_berry",
+       "chance": 0.2
+      },
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "acorn_roller",
+     "name": "Acorn Roller",
+     "archetype": "walker",
+     "lookTags": "round brown acorn critter, scaly cap, tiny feet, red autumn leaf scarf",
+     "toughness": 1,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_berry",
+       "chance": 0.25
+      },
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "snow_pup",
+     "name": "Snow Pup",
+     "archetype": "chaser",
+     "lookTags": "small white wolf pup, icy blue fur tufts, frosty breath, bright eyes",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_berry",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "bloom_knight",
+     "name": "Bloom Knight",
+     "title": "Duelist of Spring",
+     "lookTags": "tall knight in pink petal armour, green vine cape, thin rapier, flower-crest helm",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 1.2
+    },
+    {
+     "id": "sunbright",
+     "name": "Sunbright",
+     "title": "Blaze of Summer",
+     "lookTags": "floating golden sun spirit, fiery orange mane, glowing white face, flame rays",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": true,
+     "scale": 1.5
+    },
+    {
+     "id": "old_harrow",
+     "name": "Old Harrow",
+     "title": "Giant of Autumn",
+     "lookTags": "huge oak tree giant, red and gold leaf crown, bark arms, glowing amber eyes",
+     "toughness": 3,
+     "movement": "stationary",
+     "flying": false,
+     "scale": 2
+    },
+    {
+     "id": "frost_marshal",
+     "name": "Frost Marshal",
+     "title": "Commander of Winter",
+     "lookTags": "icy general, pale blue crystal armour, white fur cloak, long frost spear",
+     "toughness": 3,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.4
+    },
+    {
+     "id": "the_turning_year",
+     "name": "The Turning Year",
+     "title": "All Seasons at Once",
+     "lookTags": "giant masked spirit, four season masks, robe of petals, flames, leaves and snow",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": true,
+     "scale": 1.8
+    }
+   ],
+   "npcs": [
+    {
+     "id": "dial",
+     "name": "Dial",
+     "role": "mentor",
+     "lookTags": "old sundial keeper, bronze sun-disc hat, long cream robe, brass walking staff, gentle smile",
+     "personality": "Kind and calm on the surface. He hides a secret: he locked the year away himself.",
+     "voice": "Slow, warm, short sentences. Calls the player 'young Rowan'.",
+     "wants": "Wants Rowan to win back the 4 Season Crowns and open the Year Gate.",
+     "region": "solstice_gate",
+     "at": "great_sundial",
+     "shop": []
+    },
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "guide",
+     "lookTags": "small brown sparrow, bright round eyes, tiny red scarf, fluffy chest feathers",
+     "personality": "Chatty, excitable and brave. Always warns about the boss's biggest attack.",
+     "voice": "Fast and bouncy. Starts with the warning, then adds a joke. Calls the player 'Sir Rowan'.",
+     "wants": "Wants Rowan to survive each duel and see the seasons turn again.",
+     "region": "bloom_garden",
+     "at": "",
+     "shop": []
+    },
+    {
+     "id": "marlo",
+     "name": "Marlo",
+     "role": "shopkeeper",
+     "lookTags": "round grumpy hedgehog, brown quills, green apron, wooden cart of red berries",
+     "personality": "Grumpy and gruff, but secretly cheers for Rowan in every fight.",
+     "voice": "Short, grumbling lines. Complains first, then helps. Calls the player 'kid'.",
+     "wants": "Wants Rowan to buy Heart Berries and come back alive.",
+     "region": "solstice_gate",
+     "at": "",
+     "shop": [
+      {
+       "item": "heart_berry",
+       "price": 10
+      },
+      {
+       "item": "heart_berry",
+       "price": 10
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "id": "season_crown",
+     "name": "Season Crown",
+     "kind": "quest",
+     "lookTags": "small floating golden crown with a glowing season gem",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "petal_cloak",
+     "name": "Petal Cloak",
+     "kind": "ability",
+     "lookTags": "pink cloak made of layered blossom petals, light and wavy",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "sun_shield",
+     "name": "Sun Shield",
+     "kind": "ability",
+     "lookTags": "round golden shield with a red sun face, glowing rim",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "acorn_boots",
+     "name": "Acorn Boots",
+     "kind": "ability",
+     "lookTags": "chunky brown boots with acorn-cap toes, leaf laces",
+     "ref": "ground_pound",
+     "n": 0
+    },
+    {
+     "id": "heart_berry",
+     "name": "Heart Berry",
+     "kind": "heal",
+     "lookTags": "small red heart-shaped berry with a green leaf",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "amber_heart",
+     "name": "Amber Heart",
+     "kind": "upgrade",
+     "lookTags": "heart-shaped orange amber gem, warm glow",
+     "ref": "amber_heart",
+     "n": 0
+    },
+    {
+     "id": "swift_feather",
+     "name": "Swift Feather",
+     "kind": "upgrade",
+     "lookTags": "long white feather with a blue tip, faint trailing sparkle",
+     "ref": "swift_feather",
+     "n": 0
+    },
+    {
+     "id": "coin",
+     "name": "Gold Acorn",
+     "kind": "currency",
+     "lookTags": "small shiny gold acorn coin",
+     "ref": "",
+     "n": 1
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "amber_heart",
+     "name": "Amber Heart",
+     "desc": "Gain more max health.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 2
+    },
+    {
+     "id": "swift_feather",
+     "name": "Swift Feather",
+     "desc": "Dash again sooner.",
+     "stat": "dash_cooldown",
+     "amount": 20,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "hub_checkpoint",
+     "type": "checkpoint",
+     "name": "Gate Checkpoint",
+     "lookTags": "small stone shrine with a gold flame, meadow grass around the base",
+     "region": "solstice_gate",
+     "at": "great_sundial",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hub_sign",
+     "type": "sign",
+     "name": "Gate Sign",
+     "lookTags": "wooden signpost with four carved arrows, spring green paint",
+     "region": "solstice_gate",
+     "at": "great_sundial",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Beat each season boss to win its Season Crown. 4 Crowns open the Year Gate.",
+     "hidden": false
+    },
+    {
+     "id": "portal_bloom",
+     "type": "portal",
+     "name": "Spring Door",
+     "lookTags": "round wooden door wreathed in pink blossoms, glowing edge",
+     "region": "solstice_gate",
+     "at": "great_sundial",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "bloom_garden",
+     "hidden": false
+    },
+    {
+     "id": "portal_sunfire",
+     "type": "portal",
+     "name": "Summer Door",
+     "lookTags": "sandstone arch with a golden sun carving, heat shimmer",
+     "region": "solstice_gate",
+     "at": "great_sundial",
+     "gate": {
+      "kind": "ability",
+      "ref": "glide",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "sunfire_dunes",
+     "hidden": false
+    },
+    {
+     "id": "portal_harvest",
+     "type": "portal",
+     "name": "Autumn Door",
+     "lookTags": "oak door covered in red and gold leaves, acorn handle",
+     "region": "solstice_gate",
+     "at": "great_sundial",
+     "gate": {
+      "kind": "ability",
+      "ref": "shield_block",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "harvest_hollow",
+     "hidden": false
+    },
+    {
+     "id": "portal_frost",
+     "type": "portal",
+     "name": "Winter Door",
+     "lookTags": "ice-blue arched door with frost crystals and icicles",
+     "region": "solstice_gate",
+     "at": "great_sundial",
+     "gate": {
+      "kind": "ability",
+      "ref": "ground_pound",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "frost_peak",
+     "hidden": false
+    },
+    {
+     "id": "year_gate_door",
+     "type": "door",
+     "name": "Year Gate",
+     "lookTags": "huge gold double gate with four season emblems and a swirling sky behind",
+     "region": "solstice_gate",
+     "at": "year_gate",
+     "gate": {
+      "kind": "items",
+      "ref": "season_crown",
+      "n": 4
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "portal_year",
+     "type": "portal",
+     "name": "Year Portal",
+     "lookTags": "swirling ring of light in four season colours",
+     "region": "solstice_gate",
+     "at": "year_gate",
+     "gate": {
+      "kind": "quest",
+      "ref": "collect_crowns",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "years_end",
+     "hidden": false
+    },
+    {
+     "id": "dial_chest",
+     "type": "chest",
+     "name": "Dial's Gift",
+     "lookTags": "small wooden chest with a brass sundial lid",
+     "region": "solstice_gate",
+     "at": "year_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "amber_heart",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bloom_rest",
+     "type": "checkpoint",
+     "name": "Garden Checkpoint",
+     "lookTags": "stone bench with pink blossoms and a small gold flame",
+     "region": "bloom_garden",
+     "at": "blossom_ring",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sun_rest",
+     "type": "checkpoint",
+     "name": "Dunes Checkpoint",
+     "lookTags": "sandstone pillar with a lit orange brazier",
+     "region": "sunfire_dunes",
+     "at": "sun_dais",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "harvest_rest",
+     "type": "checkpoint",
+     "name": "Hollow Checkpoint",
+     "lookTags": "mossy log with a lantern and red leaves",
+     "region": "harvest_hollow",
+     "at": "great_stump",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "frost_rest",
+     "type": "checkpoint",
+     "name": "Peak Checkpoint",
+     "lookTags": "ice block holding a warm blue flame",
+     "region": "frost_peak",
+     "at": "ice_throne",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "frost_pylon",
+     "type": "pylon",
+     "name": "Frozen Pylon",
+     "lookTags": "tall pale blue ice crystal pillar with a glowing core",
+     "region": "frost_peak",
+     "at": "frozen_pylons",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "end_rest",
+     "type": "checkpoint",
+     "name": "Wheel Checkpoint",
+     "lookTags": "floating cloud stone with a rainbow flame",
+     "region": "years_end",
+     "at": "turning_wheel",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "solstice_gate",
+     "name": "Solstice Gate",
+     "biome": "meadow",
+     "layout": "side_hub",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "dial"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "landmark",
+       "ref": "great_sundial"
+      },
+      {
+       "beat": "shop",
+       "ref": "marlo"
+      },
+      {
+       "beat": "landmark",
+       "ref": "year_gate"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "great_sundial",
+       "name": "Great Sundial",
+       "tags": "huge stone sundial, gold pointer, carved sun rays, green grass around"
+      },
+      {
+       "id": "year_gate",
+       "name": "Year Gate",
+       "tags": "tall white stone arch, four empty crown sockets, gold trim, glowing seam"
+      }
+     ],
+     "connections": [
+      {
+       "to": "bloom_garden",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "sunfire_dunes",
+       "gate": {
+        "kind": "ability",
+        "ref": "glide",
+        "n": 1
+       }
+      },
+      {
+       "to": "harvest_hollow",
+       "gate": {
+        "kind": "ability",
+        "ref": "shield_block",
+        "n": 1
+       }
+      },
+      {
+       "to": "frost_peak",
+       "gate": {
+        "kind": "ability",
+        "ref": "ground_pound",
+        "n": 1
+       }
+      },
+      {
+       "to": "years_end",
+       "gate": {
+        "kind": "items",
+        "ref": "season_crown",
+        "n": 4
+       }
+      }
+     ],
+     "intro": "Solstice Gate: Dial waits by the Great Sundial to start your quest."
+    },
+    {
+     "id": "bloom_garden",
+     "name": "Bloom Garden",
+     "biome": "meadow",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "pip"
+      },
+      {
+       "beat": "landmark",
+       "ref": "blossom_ring"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "season_crown"
+      },
+      {
+       "beat": "boss",
+       "ref": "bloom_knight"
+      }
+     ],
+     "boss": "bloom_knight",
+     "landmarks": [
+      {
+       "id": "blossom_ring",
+       "name": "Blossom Ring",
+       "tags": "round stone dueling ring, pink blossom trees, petals on the ground"
+      }
+     ],
+     "connections": [
+      {
+       "to": "solstice_gate",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Bloom Garden: The Bloom Knight duels you; dash through his combos."
+    },
+    {
+     "id": "sunfire_dunes",
+     "name": "Sunfire Dunes",
+     "biome": "desert",
+     "layout": "side_arena",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "sun_dais"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "season_crown"
+      },
+      {
+       "beat": "boss",
+       "ref": "sunbright"
+      }
+     ],
+     "boss": "sunbright",
+     "landmarks": [
+      {
+       "id": "sun_dais",
+       "name": "Sun Dais",
+       "tags": "round golden platform, sandstone steps, burning sun carvings, hot sand gaps"
+      }
+     ],
+     "connections": [
+      {
+       "to": "solstice_gate",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Sunfire Dunes: Sunbright fires bullet patterns; glide over the sand gaps."
+    },
+    {
+     "id": "harvest_hollow",
+     "name": "Harvest Hollow",
+     "biome": "autumn_woods",
+     "layout": "side_arena",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "leaves",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "great_stump"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "old_harrow"
+      }
+     ],
+     "boss": "old_harrow",
+     "landmarks": [
+      {
+       "id": "great_stump",
+       "name": "Great Stump",
+       "tags": "giant mossy tree stump, red and gold leaves, thick roots, carved face"
+      }
+     ],
+     "connections": [
+      {
+       "to": "solstice_gate",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Harvest Hollow: Old Harrow slams the ground; block the acorn rain."
+    },
+    {
+     "id": "frost_peak",
+     "name": "Frost Peak",
+     "biome": "snow",
+     "layout": "side_arena",
+     "size": "M",
+     "difficulty": 7,
+     "lighting": "dusk",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "frozen_pylons"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "ice_throne"
+      },
+      {
+       "beat": "boss",
+       "ref": "frost_marshal"
+      }
+     ],
+     "boss": "frost_marshal",
+     "landmarks": [
+      {
+       "id": "ice_throne",
+       "name": "Ice Throne",
+       "tags": "tall blue ice chair, jagged spikes, frosted banners"
+      },
+      {
+       "id": "frozen_pylons",
+       "name": "Frozen Pylons",
+       "tags": "three pale blue crystal pillars, ice crust, cold glow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "solstice_gate",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Frost Peak: Ground pound the Frozen Pylons to hurt the Frost Marshal."
+    },
+    {
+     "id": "years_end",
+     "name": "Year's End",
+     "biome": "sky_islands",
+     "layout": "side_arena",
+     "size": "M",
+     "difficulty": 9,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "turning_wheel"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "the_turning_year"
+      }
+     ],
+     "boss": "the_turning_year",
+     "landmarks": [
+      {
+       "id": "turning_wheel",
+       "name": "Turning Wheel",
+       "tags": "giant floating wheel, four seasonal colour quarters, gold spokes, clouds"
+      }
+     ],
+     "connections": [
+      {
+       "to": "solstice_gate",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Year's End: The Turning Year uses an attack from every season."
+    }
+   ],
+   "start": "solstice_gate",
+   "quests": [
+    {
+     "id": "collect_crowns",
+     "title": "Win back the 4 Season Crowns",
+     "desc": "Dial says the seasons stole the year, so you must beat each season boss.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Dial at the Solstice Gate",
+       "objective": {
+        "type": "talk",
+        "ref": "dial",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "open",
+         "ref": "portal_bloom",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Defeat the Bloom Knight in Bloom Garden",
+       "objective": {
+        "type": "defeat",
+        "ref": "bloom_knight",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "season_crown",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "open",
+         "ref": "portal_sunfire",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You got the Petal Cloak. The Summer Door is open."
+        }
+       ]
+      },
+      {
+       "text": "Defeat Sunbright in Sunfire Dunes",
+       "objective": {
+        "type": "defeat",
+        "ref": "sunbright",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "season_crown",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "open",
+         "ref": "portal_harvest",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You got the Sun Shield. The Autumn Door is open."
+        }
+       ]
+      },
+      {
+       "text": "Defeat Old Harrow in Harvest Hollow",
+       "objective": {
+        "type": "defeat",
+        "ref": "old_harrow",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "season_crown",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "open",
+         "ref": "portal_frost",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You got the Acorn Boots. The Winter Door is open."
+        }
+       ]
+      },
+      {
+       "text": "Defeat the Frost Marshal on Frost Peak",
+       "objective": {
+        "type": "defeat",
+        "ref": "frost_marshal",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "season_crown",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "open",
+         "ref": "portal_year",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You have 4 Season Crowns. Go to the Year Gate."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Year Gate in Solstice Gate",
+       "objective": {
+        "type": "reach",
+        "ref": "year_gate",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat the Turning Year at Year's End",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_turning_year",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The seasons turn again. You won back the year."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "bloom_knight_reward",
+     "on": "boss_defeated",
+     "ref": "bloom_knight",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "spawn_item",
+       "ref": "petal_cloak",
+       "n": 1,
+       "at": "blossom_ring",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Bloom Knight beaten. Take the Petal Cloak to learn glide."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "sunbright_reward",
+     "on": "boss_defeated",
+     "ref": "sunbright",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "spawn_item",
+       "ref": "sun_shield",
+       "n": 1,
+       "at": "sun_dais",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Sunbright beaten. Take the Sun Shield to block attacks."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "old_harrow_reward",
+     "on": "boss_defeated",
+     "ref": "old_harrow",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "spawn_item",
+       "ref": "acorn_boots",
+       "n": 1,
+       "at": "great_stump",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Old Harrow beaten. Take the Acorn Boots to ground pound."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "frost_marshal_down",
+     "on": "boss_defeated",
+     "ref": "frost_marshal",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "open",
+       "ref": "year_gate_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Frost Marshal beaten. Return to the Year Gate."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "turning_year_enrage",
+     "on": "boss_phase",
+     "ref": "the_turning_year",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "frantic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Turning Year is enraged. Use every move you learned."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "coin",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "collect_crowns",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "dial_talk",
+     "npc": "dial",
+     "starts": [
+      {
+       "node": "dial_done",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_amber_heart",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "dial_done",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_swift_feather",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "dial_choice",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "collect_crowns",
+         "op": "active",
+         "n": 0
+        },
+        {
+         "test": "has_item",
+         "ref": "season_crown",
+         "op": "ge",
+         "n": 4
+        }
+       ]
+      },
+      {
+       "node": "dial_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_dial",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "dial_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "dial_first",
+       "who": "dial",
+       "text": "Young Rowan, defeat the Bloom Knight in the Bloom Garden. Win his Season Crown. The seasons stole our year, and we must win it back.",
+       "emote": "neutral",
+       "next": "dial_first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_dial",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "collect_crowns",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "dial_first2",
+       "who": "dial",
+       "text": "Take the Bloom Garden door in the hub. Win all 4 Season Crowns to open the Year Gate.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "dial_repeat",
+       "who": "dial",
+       "text": "Young Rowan, win 4 Season Crowns, one from each season arena. Each win gives you a new power to open the next door.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "dial_choice",
+       "who": "dial",
+       "text": "You have 4 Crowns, young Rowan. Before the Year Gate, pick one gift. Amber Heart gives more health. Swift Feather makes your dash ready sooner.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Take the Amber Heart (more max health)",
+         "next": "dial_amber",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_amber_heart",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "amber_heart",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Take the Swift Feather (faster dash)",
+         "next": "dial_feather",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_swift_feather",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "swift_feather",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "dial_amber",
+       "who": "dial",
+       "text": "The Amber Heart is yours. Go through the Year Gate and defeat the Turning Year at Year's End. I have a secret to tell you after.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "dial_feather",
+       "who": "dial",
+       "text": "The Swift Feather is yours. Go through the Year Gate and defeat the Turning Year at Year's End. I have a secret to tell you after.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "dial_done",
+       "who": "dial",
+       "text": "Go through the Year Gate and defeat the Turning Year at Year's End. I locked the year away, and I am sorry. Set it free, young Rowan.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pip_talk",
+     "npc": "pip",
+     "starts": [
+      {
+       "node": "pip_after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "collect_crowns",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pip_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pip",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pip_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pip_first",
+       "who": "pip",
+       "text": "Sir Rowan, the Bloom Knight's dash combo is his biggest attack. Dash through it, then hit him from behind. I would help, but I am a sparrow!",
+       "emote": "surprised",
+       "next": "pip_first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pip",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pip_first2",
+       "who": "pip",
+       "text": "After you win, take the Petal Cloak. Then head on to the Sunfire Dunes next. Petal Sprites flock at you, so hit them one by one.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_repeat",
+       "who": "pip",
+       "text": "Sir Rowan, dash through the Bloom Knight's combo, then strike. After that, head on to the Sunfire Dunes. You have got this!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_after",
+       "who": "pip",
+       "text": "The year turns again, Sir Rowan! Thank you for flying so high with me.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "marlo_talk",
+     "npc": "marlo",
+     "starts": [
+      {
+       "node": "marlo_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_marlo",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "marlo_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "marlo_first",
+       "who": "marlo",
+       "text": "Kid, I sell Heart Berries. Each Heart Berry heals you. You get 2 to start. Pay in Gold Acorns. Don't waste them.",
+       "emote": "angry",
+       "next": "marlo_shop",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_marlo",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "marlo_shop",
+       "who": "marlo",
+       "text": "Buy a berry before each arena door in the hub. Not that I worry about you.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "marlo_repeat",
+       "who": "marlo",
+       "text": "Kid, Heart Berries heal you, and I have 2 for sale. Buy before you go into an arena, and come back alive.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "bloom_knight",
+     "intro": "I am the Bloom Knight. My sword sweeps wide, so dash through my slashes, then strike back!",
+     "defeat": "You win. The Petal Cloak is yours now. Jump twice, then glide over gaps.",
+     "drops": [
+      {
+       "item": "season_crown",
+       "chance": 1
+      },
+      {
+       "item": "petal_cloak",
+       "chance": 1
+      },
+      {
+       "item": "heart_berry",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my sword wind up. Dash through the slash, then hit me!",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Petals hide me! Look for the flash before I blink beside you.",
+       "attacks": [
+        {
+         "pattern": "teleport_strike",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "petal_sprite"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Spring blooms fast! Keep dashing and keep swinging.",
+       "attacks": [
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "teleport_strike",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "sunbright",
+     "intro": "I am Sunbright! My fire flies in lanes. Glide over the sand gaps and slip between shots.",
+     "defeat": "My fire fades. Take the Sun Shield. Hold block to stop shots and falling rocks.",
+     "drops": [
+      {
+       "item": "season_crown",
+       "chance": 1
+      },
+      {
+       "item": "sun_shield",
+       "chance": 1
+      },
+      {
+       "item": "heart_berry",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My fire fans out toward you. Move to the gap between flames.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "leap",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Feel the heat! Glide across the gaps when my wall of fire comes.",
+       "attacks": [
+        {
+         "pattern": "spiral",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "fire",
+         "minion": "ember_moth"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Full summer blaze! My beam sweeps slowly. Jump over it.",
+       "attacks": [
+        {
+         "pattern": "ring",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 2,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "old_harrow",
+     "intro": "I am Old Harrow. Acorns fall from my branches. Block them with your shield. Jump my shockwaves!",
+     "defeat": "I fall at last. Take the Acorn Boots. Press down in the air to ground pound.",
+     "drops": [
+      {
+       "item": "season_crown",
+       "chance": 1
+      },
+      {
+       "item": "acorn_boots",
+       "chance": 1
+      },
+      {
+       "item": "heart_berry",
+       "chance": 0.6
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My fist shakes the ground. Jump when I raise it!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Roots burst from the ground at marked spots. Step away from the warning!",
+       "attacks": [
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "acorn_roller"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Autumn is falling hard! Raise your shield when acorns drop.",
+       "attacks": [
+        {
+         "pattern": "rain",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "frost_marshal",
+     "intro": "I am the Frost Marshal. Ground pound my pylons to break my guard, then hit me!",
+     "defeat": "My ice cracks. The fourth Season Crown is yours. Go to the Year Gate.",
+     "drops": [
+      {
+       "item": "season_crown",
+       "chance": 1
+      },
+      {
+       "item": "heart_berry",
+       "chance": 0.6
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "I charge in a straight line. Dash past me when I lower my spear!",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "ice",
+         "minion": "snow_pup"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My pylons shield me. Ground pound them to break my guard!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": "snow_pup"
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Winter marches on! Keep dashing and do not stand still.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 3,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 2,
+         "speed": 3,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "the_turning_year",
+     "intro": "I am the Turning Year. I use every season's attack. Dash, glide, block and ground pound!",
+     "defeat": "The year is free. The seasons turn again, and you saved them all, Rowan.",
+     "drops": [
+      {
+       "item": "heart_berry",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Spring mask: I cleave wide. Dash through it. Autumn mask: jump the shockwaves.",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Winter mask: break my guard! Ground pound the pylons.",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": "snow_pup"
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "All four seasons at once! Block the rain and dash my combos.",
+       "attacks": [
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 3,
+         "speed": 3,
+         "element": "arcane",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 4,
+         "element": "arcane",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "solstice_gate",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "bloom_garden",
+     "enemies": [
+      {
+       "enemy": "petal_sprite",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "sunfire_dunes",
+     "enemies": [
+      {
+       "enemy": "ember_moth",
+       "weight": 3
+      },
+      {
+       "enemy": "petal_sprite",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "harvest_hollow",
+     "enemies": [
+      {
+       "enemy": "acorn_roller",
+       "weight": 3
+      },
+      {
+       "enemy": "ember_moth",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "frost_peak",
+     "enemies": [
+      {
+       "enemy": "snow_pup",
+       "weight": 3
+      },
+      {
+       "enemy": "acorn_roller",
+       "weight": 1.5
+      },
+      {
+       "enemy": "ember_moth",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "years_end",
+     "enemies": [
+      {
+       "enemy": "snow_pup",
+       "weight": 2
+      },
+      {
+       "enemy": "ember_moth",
+       "weight": 2
+      },
+      {
+       "enemy": "acorn_roller",
+       "weight": 2
+      },
+      {
+       "enemy": "petal_sprite",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat The Turning Year in Year's End after winning back 4 Season Crowns.",
+   "tagline": "Duel four seasons, steal each season's power, then face The Turning Year.",
+   "synopsis": "You are Rowan, a fearless young knight. Beat the Bloom Knight, Sunbright, Old Harrow and the Frost Marshal to win back the 4 Season Crowns. Each win gives you a new move, such as glide or ground pound, that you need for the next arena.",
+   "intro": [
+    "The seasons are stolen and the year is stuck. Defeat The Turning Year in Year's End.",
+    "Start in Solstice Gate. Talk to Dial at the Great Sundial.",
+    "Dial says the Season Crowns can restore the year."
+   ],
+   "items": [
+    {
+     "id": "season_crown",
+     "desc": "Quest item. Each season boss drops one. Bring all 4 to the Year Gate in Solstice Gate to open it."
+    },
+    {
+     "id": "petal_cloak",
+     "desc": "Lets you glide. Hold jump in the air to glide over the burning gaps in Sunfire Dunes."
+    },
+    {
+     "id": "sun_shield",
+     "desc": "Lets you block. Raise your shield to stop the falling acorns in Harvest Hollow."
+    },
+    {
+     "id": "acorn_boots",
+     "desc": "Lets you ground pound. Drop hard onto the Frozen Pylons in Frost Peak to smash them."
+    },
+    {
+     "id": "heart_berry",
+     "desc": "Heals you. Buy them from Marlo in Solstice Gate or pick them up after Petal Sprites."
+    },
+    {
+     "id": "amber_heart",
+     "desc": "Permanent upgrade: raises your max health. Dial offers it before the finale."
+    },
+    {
+     "id": "swift_feather",
+     "desc": "Permanent upgrade: shortens your dash cooldown. Dial offers it before the finale."
+    },
+    {
+     "id": "coin",
+     "desc": "Gold Acorn. Spend it at Marlo's shop in Solstice Gate."
+    }
+   ],
+   "winText": "You defeated The Turning Year in Year's End and the seasons turn again. Dial's year is free.",
+   "loseText": "The Turning Year knocked you down. Watch for its wheel attack, dash through its combos and strike after, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "playful",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "solstice_gate",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "bloom_garden",
+     "palette": "blossom_spring"
+    },
+    {
+     "region": "sunfire_dunes",
+     "palette": "desert_gold"
+    },
+    {
+     "region": "harvest_hollow",
+     "palette": "autumn_rust"
+    },
+    {
+     "region": "frost_peak",
+     "palette": "frost_moon"
+    },
+    {
+     "region": "years_end",
+     "palette": "sky_blue"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 143,
+  "generated": 0
+ },
+ "seconds": 125.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 8869,
+   "tokensOut": 727,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 49.6,
+   "stop": "end_turn",
+   "tokensIn": 18244,
+   "tokensOut": 4983,
+   "cachedIn": 15052,
+   "cacheWrite": 2816,
+   "images": 0,
+   "usd": 0.1183
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 18251,
+   "tokensOut": 447,
+   "cachedIn": 12313,
+   "cacheWrite": 2816,
+   "images": 0,
+   "usd": 0.038
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.5,
+   "stop": "end_turn",
+   "tokensIn": 21391,
+   "tokensOut": 1260,
+   "cachedIn": 14578,
+   "cacheWrite": 2816,
+   "images": 0,
+   "usd": 0.0291
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.1,
+   "stop": "end_turn",
+   "tokensIn": 22451,
+   "tokensOut": 1429,
+   "cachedIn": 15648,
+   "cacheWrite": 2816,
+   "images": 0,
+   "usd": 0.0309
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 21717,
+   "tokensOut": 2133,
+   "cachedIn": 14877,
+   "cacheWrite": 2816,
+   "images": 0,
+   "usd": 0.0379
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14,
+   "stop": "end_turn",
+   "tokensIn": 22937,
+   "tokensOut": 2582,
+   "cachedIn": 16111,
+   "cacheWrite": 2816,
+   "images": 0,
+   "usd": 0.0425
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 14867,
+   "tokensOut": 953,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 20777,
+   "tokensOut": 703,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0212
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.4,
+   "stop": "end_turn",
+   "tokensIn": 11918,
+   "tokensOut": 3377,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0419
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.7,
+   "stop": "end_turn",
+   "tokensIn": 15732,
+   "tokensOut": 2108,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0349
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.9,
+   "stop": "end_turn",
+   "tokensIn": 849,
+   "tokensOut": 175,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 32.8,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.2,
+   "stop": "end_turn",
+   "tokensIn": 21418,
+   "tokensOut": 1482,
+   "cachedIn": 0,
+   "cacheWrite": 14113,
+   "images": 0,
+   "usd": 0.0647
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.5,
+   "stop": "end_turn",
+   "tokensIn": 22950,
+   "tokensOut": 2195,
+   "cachedIn": 0,
+   "cacheWrite": 13966,
+   "images": 0,
+   "usd": 0.0748
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 24585,
+   "tokensOut": 1855,
+   "cachedIn": 16916,
+   "cacheWrite": 0,
+   "usd": 0.0019,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36495,
+   "tokensOut": 5430,
+   "cachedIn": 27365,
+   "cacheWrite": 5632,
+   "usd": 0.1563,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 181291,
+   "tokensOut": 17269,
+   "cachedIn": 93189,
+   "cacheWrite": 39343,
+   "usd": 0.3779,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (7 full runs, seeds 9153/24991/48748, ladder open)"
+ ],
+ "usd": 0.536,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4178,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4178,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 53764,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 53764,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 58871,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 67804,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 67804,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 67804,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 80523,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 80523,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 82520,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 82735,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 87539,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 91205,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 94140,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 96853,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 100712,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 112941,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 125561,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 125633,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 125633,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 125634,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
