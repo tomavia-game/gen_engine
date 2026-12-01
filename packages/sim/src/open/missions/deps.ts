@@ -1,10 +1,10 @@
 /**
  * What missions need from the systems built in parallel (vehicles S2, crime S3), behind
  * one function each. The defaults read only contract data (state.open.vehicle,
- * state.open.wanted, entity fields), so missions work with whatever has landed; a
- * system that offers something better replaces its entry with `setMissionDeps`, and
- * tests substitute fakes the same way. Survival (S4) needs no entry: missions count its
- * `crafted` and `block_placed` signals and inventory gains (see objectives.ts).
+ * state.open.wanted, entity fields); connect.ts replaces the vehicle entries with the
+ * vehicle system's own functions, and tests substitute fakes the same way. Survival (S4)
+ * needs no entry: missions count its `crafted` and `block_placed` signals and its
+ * gathered counter.
  */
 import { VEHICLE, type GameSpec } from "@gen/spec";
 import type { Entity } from "../../entity";

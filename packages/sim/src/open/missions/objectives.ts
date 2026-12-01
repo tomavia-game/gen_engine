@@ -14,6 +14,7 @@ import { missionDeps } from "./deps";
 import { tickEscort } from "./escort";
 import { destination, destroyVehicles, landmarkPoint, objectsBroken, tagged } from "./places";
 import { tickRace } from "./race";
+import { gathered } from "../survival/api";
 
 const counter = (g: Game, q: QuestData, key: string): number => stageOf(g, q.id)?.c[key] ?? 0;
 
@@ -50,11 +51,11 @@ for (const impl of Object.values(MISSION_OBJECTIVES)) {
   impl.progress = (g, o, q) => (g.spec.open ? progress(g, o, q) : Math.max(1, impl.goal?.(g, o) ?? o.n));
 }
 
-/** Inventory counts a gather stage starts from. */
+/** Counters a stage starts from (the survival system's gathered count for gather). */
 export function initCounters(g: Game, s: StageData, o: Objective): void {
   s.c = {};
   s.inv = {};
-  if (o.type === "gather") s.inv[o.ref] = g.d.state.player.inventory[o.ref] ?? 0;
+  if (o.type === "gather") s.inv[o.ref] = gathered(g, o.ref);
 }
 
 /** Per playing tick, for one active stage. */
@@ -62,14 +63,10 @@ export function tickObjective(g: Game, s: StageData, o: Objective): void {
   const deps = missionDeps();
   const p = g.player;
   switch (o.type) {
-    case "gather": {
-      // Gathering counts gains, not holdings: spending some on the way does not undo it.
-      const now = g.d.state.player.inventory[o.ref] ?? 0;
-      const was = s.inv[o.ref] ?? now;
-      if (now > was) s.c.gathered = (s.c.gathered ?? 0) + (now - was);
-      s.inv[o.ref] = now;
+    case "gather":
+      // Gathering counts what was mined or harvested during the stage, not what is held.
+      s.c.gathered = Math.max(0, gathered(g, o.ref) - (s.inv[o.ref] ?? 0));
       break;
-    }
     case "chase": {
       const list = tagged(g, s.quest).filter((e) => e.ref === o.ref);
       const alive = list.filter((e) => !deps.wrecked(g, e) && e.alive);

@@ -15,6 +15,7 @@ import { core } from "../core";
 import { live, openGame, openSpec, place, quest, rule } from "../core/test-helpers";
 import { missions } from "./data";
 import { setMissionDeps } from "./deps";
+import { survivalData } from "../survival/api";
 import { landmarkPoint } from "./places";
 
 /* ------------------------------------------------------------- fakes */
@@ -30,14 +31,9 @@ beforeEach(() => {
   wanted = 0;
   seen = false;
   restore = setMissionDeps({ vehicle: () => driving, wanted: () => wanted, seenBy: () => seen });
-  for (const k of ["spawn_vehicle", "add_wanted"]) saved[k] = ACTION_IMPLS[k];
-  // Stand-ins for S2 and S3: a parked vehicle entity at the landmark, a wanted level.
-  ACTION_IMPLS.spawn_vehicle = (g, a) => {
-    const at = landmarkPoint(g, a.at);
-    if (!at || at.area !== g.area.id) return;
-    const e = g.newEntity("vehicle", a.ref, at.x + 2, at.y, 1.9, 1);
-    e.hp = e.maxHp = 100;
-  };
+  for (const k of ["add_wanted"]) saved[k] = ACTION_IMPLS[k];
+  // Stand-in for S3: a wanted level. Vehicles are the vehicle system's own; which one the
+  // player is in is faked so tests need not drive.
   ACTION_IMPLS.add_wanted = (_g, a) => void (wanted += a.n);
 });
 
@@ -393,12 +389,14 @@ describe("destroy", () => {
 describe("gather, craft, build", () => {
   it("gather counts what is gathered during the stage, not what is held; leaving the area fails it", () => {
     const g = game(VALE, [mission("m", [{ text: "x", objective: { type: "gather", ref: "stone", n: 4 }, fail: [{ kind: "left_area", ref: "greenhollow" }] }], { giver: "bramble" })]);
+    const got = survivalData(g).got;
+    got.stone = 5;
     g.inject({ items: { stone: 5 } });
     start(g, "m");
     expect(view(g, "m").instruction).toBe("Mine 4 Stone in Greenhollow.");
     expect(view(g, "m").fails).toEqual(["Stay in Greenhollow"]);
-    g.inject({ items: { stone: 7 } });
-    run(g, 1);
+    // Two mined; spending stone does not undo it.
+    got.stone = 7;
     g.inject({ items: { stone: 1 } });
     run(g, 1);
     expect(qstate(g, "m").progress).toBe(2);
@@ -409,8 +407,9 @@ describe("gather, craft, build", () => {
     expect(g.state.open!.failed?.why).toBe("You left Greenhollow.");
     place(g, 30, 30);
     run(g, 1, { ui: { type: "retry" } });
+    run(g, 1);
     expect(qstate(g, "m").progress).toBe(0);
-    g.inject({ items: { stone: 5 } });
+    got.stone = 11;
     run(g, 2);
     expect(qstate(g, "m").state).toBe("done");
   });
@@ -465,8 +464,9 @@ describe("drive", () => {
     expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in the Palm Heights. Get in a vehicle first.");
     run(g, Math.ceil(MISSION.leaveGrace * 60) - 29);
     expect(g.state.open!.failed?.why).toBe("You left the Scooter.");
-    run(g, 1, { ui: { type: "retry" } });
+    // Back in the scooter (as retry would put the player), then to the destination.
     driving = { id: 999, ref: "scooter", kind: "bike" };
+    run(g, 1, { ui: { type: "retry" } });
     const gz = lm(g, "palm_gazebo");
     place(g, gz.x, gz.y);
     run(g, 3);

@@ -13,6 +13,7 @@ import { OBJECTIVE_IMPLS } from "../../logic/quests";
 import { OBJECT_IMPLS } from "../../objects";
 import { MISSION_FAIL_IMPLS } from "../impls";
 import { registerOpenSystem } from "../systems";
+import { connectVehicles } from "./connect";
 import { registerMissionGuides } from "./describe";
 import { MISSION_FAILS_IMPL } from "./fails";
 import { MISSION_OBJECTIVES } from "./objectives";
@@ -34,5 +35,6 @@ Object.assign(ACTION_IMPLS, {
     failStage(g, q.id, a.text ? sentence(a.text) : "The job went wrong.");
   },
 });
+connectVehicles();
 registerOpenGuide();
 registerMissionGuides();

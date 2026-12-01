@@ -21,6 +21,7 @@ import { openInject } from "../systems";
 import { missions, questDef, stageDef, stageOf, type StageData } from "./data";
 import { missionDeps, tierOf, vehicleSpeed } from "./deps";
 import { beginEscort, endEscort } from "./escort";
+import { removeSpawned } from "./connect";
 import { checkFails, deathFails, missionVehicle } from "./fails";
 import { initCounters, respawnedSince, tickObjective } from "./objectives";
 import { beginOf, destroyObjects, destination, landmarkPoint, tagged } from "./places";
@@ -199,7 +200,7 @@ export function retryStage(g: Game): void {
   const qd = questDef(g, f.quest);
   if (!q || !qd || q.state !== "active") return;
   const old = m.stages[f.quest];
-  for (const e of tagged(g, f.quest)) if (e.ai.owStage === q.stage) g.remove(e);
+  for (const e of tagged(g, f.quest)) if (e.ai.owStage === q.stage) removeSpawned(g, e);
   const start = old?.start;
   if (start) {
     if (start.area === g.area.id) {
@@ -228,7 +229,7 @@ export function abandonMission(g: Game): void {
   const q = g.d.quests.find((x) => x.id === quest);
   const qd = questDef(g, quest);
   if (!q || !qd) return;
-  for (const e of tagged(g, quest)) g.remove(e);
+  for (const e of tagged(g, quest)) removeSpawned(g, e);
   const st = qd.stages[q.stage];
   if (st?.objective.type === "escort") endEscort(g, st.objective);
   delete m.stages[quest];

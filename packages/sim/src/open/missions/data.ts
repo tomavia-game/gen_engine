@@ -28,7 +28,7 @@ export interface StageData {
   live: number;
   /** Counters by objective: gathered, crafted, placed, destroyed, checkpoint, phase... */
   c: Record<string, number>;
-  /** Inventory counts last seen, for gather counting by gains. */
+  /** Survival counters when the stage began (gathered items by id). */
   inv: Record<string, number>;
   /** Race checkpoints along the roads, in order. */
   gates: { x: number; y: number }[];
