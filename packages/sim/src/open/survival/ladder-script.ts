@@ -8,7 +8,7 @@
 import { Button, NO_INPUT, type InputFrame } from "@gen/spec";
 import type { Game } from "../../game";
 import { MASK } from "../../world/grid";
-import { findRecipe, nearestSource, nearestStation, placeCheck } from "./api";
+import { findRecipe, nearestStation, placeCheck } from "./api";
 import { blockTable } from "./data";
 import { blockIdxAt, nearestCell } from "./layer";
 import { mineCheck } from "./tools";
@@ -69,55 +69,73 @@ export class LadderScript {
     return false;
   }
 
-  /** Stand next to a block cell and hit it until it is gone. */
-  mine(cell: number): void {
+  /**
+   * Stand next to a block cell and hit it until it is gone. Returns false when the block
+   * cannot be reached (walled in by cliffs or water), so the caller picks another one.
+   * When the way is shut by a seal the tools can break, it breaks through first.
+   */
+  mine(cell: number, breakSeals = true): boolean {
     const g = this.g;
     const w = g.area.w;
     const bx = (cell % w) + 0.5;
     const by = Math.floor(cell / w) + 0.5;
     const idx = blockIdxAt(g, cell);
     this.doing = `mining ${blockTable(g).ids[idx]} at ${bx},${by}`;
-    // Walk to the free neighbour nearest the player.
     const p = g.player;
-    let goal = -1;
-    let gd = Infinity;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const x = Math.floor(bx) + dx;
-      const y = Math.floor(by) + dy;
-      if (g.grid.blocked(x, y, MASK.player)) continue;
-      const d = (x + 0.5 - p.x) ** 2 + (y + 0.5 - p.y) ** 2;
-      if (d < gd) (gd = d), (goal = y * w + x);
-    }
-    if (goal < 0) throw new Error(`no free side at ${this.doing}`);
-    if (!this.walkTo((goal % w) + 0.5, Math.floor(goal / w) + 0.5, 0.3)) this.breakThrough(bx, by);
+    const side = (): number => {
+      let goal = -1;
+      let gd = Infinity;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const x = Math.floor(bx) + dx;
+        const y = Math.floor(by) + dy;
+        if (g.grid.blocked(x, y, MASK.player)) continue;
+        const d = (x + 0.5 - p.x) ** 2 + (y + 0.5 - p.y) ** 2;
+        if (d < gd) (gd = d), (goal = y * w + x);
+      }
+      return goal;
+    };
+    const reach = (): boolean => {
+      const goal = side();
+      return goal >= 0 && this.walkTo((goal % w) + 0.5, Math.floor(goal / w) + 0.5, 0.3);
+    };
+    if (!reach() && !(breakSeals && this.breakThrough() && reach())) return false;
     for (let t = 0; blockIdxAt(g, cell) === idx; t++) {
-      if (t > 600) throw new Error(`could not finish ${this.doing}`);
+      if (t > 600) return false;
       const dx = bx - p.x;
       const dy = by - p.y;
       const d = Math.hypot(dx, dy) || 1;
       this.step({ moveX: (dx / d) * 0.4, moveY: (dy / d) * 0.4, buttons: t % 12 === 0 ? Button.Attack : 0 });
     }
+    return true;
   }
 
-  /** When the way is shut, mine the nearest seal block the tools can break, and walk again. */
-  private breakThrough(tx: number, ty: number): void {
+  /** The way is shut: mine through the nearest seal the tools can break. False when there is none to break. */
+  private breakThrough(): boolean {
     const g = this.g;
     const t = blockTable(g);
     const seals = t.defs.flatMap((b, i) => (b?.kind === "seal" && mineCheck(g, b).hits !== Infinity ? [i] : []));
-    for (let k = 0; k < 9; k++) {
-      const c = nearestCell(g, seals, g.player.x, g.player.y, 1e6);
-      if (c < 0) throw new Error(`no way through while ${this.doing}`);
-      this.mine(c);
-      if (this.walkTo(tx, ty, 1.2)) return;
+    const skip = new Set<number>();
+    let broke = 0;
+    // A crossing is three blocks deep: mine the nearest reachable seal blocks until a few are gone.
+    for (let k = 0; k < 12 && broke < 4; k++) {
+      const c = nearestCell(g, seals, g.player.x, g.player.y, 1e6, (x) => !skip.has(x));
+      if (c < 0) break;
+      if (this.mine(c, false)) broke++;
+      else skip.add(c);
     }
+    return broke > 0;
   }
 
-  /** Mine sources until n of the item are held. */
+  /** Mine sources until n of the item are held, skipping blocks that cannot be reached. */
   gather(item: string, n: number): void {
+    const g = this.g;
+    const t = blockTable(g);
+    const skip = new Set<number>();
     while (this.inv(item) < n) {
-      const src = nearestSource(this.g, item, 1e6, true);
-      if (!src) throw new Error(`no minable source of ${item}`);
-      this.mine(src.cell);
+      const idxs = (t.dropsOf.get(item) ?? []).filter((i) => mineCheck(g, t.defs[i]!).hits !== Infinity);
+      const cell = nearestCell(g, idxs, g.player.x, g.player.y, 1e6, (c) => !skip.has(c));
+      if (cell < 0) throw new Error(`no reachable source of ${item} (${skip.size} unreachable)`);
+      if (!this.mine(cell)) skip.add(cell);
     }
   }
 
@@ -138,21 +156,35 @@ export class LadderScript {
   }
 
   /** Place a block item on a free cell next to the player, through build mode and the pointer. */
-  place(item: string): void {
+  place(item: string, retry = 4): void {
     const g = this.g;
     this.doing = `placing ${item}`;
     this.step({ ui: { type: "build", item } });
     const p = g.player;
     const px = Math.floor(p.x);
     const py = Math.floor(p.y);
-    for (const [dx, dy] of [[0, -2], [2, 0], [-2, 0], [0, 2], [1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [0, 1]] as const) {
-      if (!placeCheck(g, item, px + dx, py + dy).ok) continue;
+    // Cells around the player, two tiles out first so its own way stays clear; the first the ghost allows.
+    const ring: [number, number][] = [];
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x || y) ring.push([x, y]);
+    ring.sort((a, b) => Math.abs(b[0]) + Math.abs(b[1]) - (Math.abs(a[0]) + Math.abs(a[1])));
+    const why = new Set<string>();
+    for (const [dx, dy] of ring) {
+      const chk = placeCheck(g, item, px + dx, py + dy);
+      if (!chk.ok) {
+        why.add(chk.why);
+        continue;
+      }
       const before = this.inv(item);
       this.step({ buttons: Button.Attack, cursor: { x: px + dx + 0.5, y: py + dy + 0.5 } });
       this.step({ ui: { type: "build", item: "" } });
       if (this.inv(item) < before) return;
     }
-    throw new Error(`nowhere to place ${item}`);
+    // Nothing free here (roads, water, trees): step aside and try again.
+    if (retry > 0) {
+      this.walkTo(p.x + 3, p.y + 3, 1);
+      return this.place(item, retry - 1);
+    }
+    throw new Error(`nowhere to place ${item}: ${[...why].join(" ")}`);
   }
 
   /** Walk back to the base: a spot off the road beside the home landmark. */
