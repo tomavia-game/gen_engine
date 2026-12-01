@@ -38,7 +38,7 @@ export const PROTECTED_NAMES: readonly string[] = [
   "Kirby", "King Dedede", "Meta Knight", "Waddle Dee",
   // Bounty hunter, vampire hunters
   "Metroid", "Samus", "Samus Aran", "Mother Brain", "Zebes", "Castlevania", "Alucard", "Simon Belmont", "Richter Belmont",
-  "Symphony of the Night", "Metroidvania",
+  "Symphony of the Night",
   // Blue bomber, retro arcade
   "Mega Man", "Megaman", "Rockman", "Dr Wily", "Proto Man", "Pac-Man", "Ms Pac-Man", "Galaga", "Galaxian", "Space Invaders",
   "Tetris", "Frogger", "Q*bert", "Dig Dug", "Donkey Kong Jr", "Bomberman", "Ninja Gaiden", "Street Fighter",
@@ -98,7 +98,7 @@ export const PROTECTED_NAMES: readonly string[] = [
   "Lego", "Peppa Pig", "Paw Patrol", "Ghibli", "Totoro", "Naruto", "Goku", "Dragon Ball", "Sailor Moon", "Pac-Land",
   "Hunger Games", "Katniss", "Scooby-Doo", "Teenage Mutant Ninja Turtles", "Ninja Turtles", "Power Rangers",
   // Late additions
-  "Inscryption", "Spiritfarer", "Soulslike",
+  "Inscryption", "Spiritfarer",
 ];
 
 /**
@@ -117,11 +117,13 @@ export const CASE_SENSITIVE_NAMES: readonly string[] = [
 ];
 
 /**
- * Deliberately not matched: ordinary words that are also famous names. Kept
- * here so future editors know they were considered. Their distinctive paired
- * forms are in the lists above where they matter.
+ * Deliberately not matched: ordinary words that are also famous names, and
+ * genre terms derived from titles (the engine's own vocabulary says
+ * "Metroidvania-lite"). Kept here so future editors know they were considered.
+ * Distinctive paired forms are in the lists above where they matter.
  */
 export const EXCLUDED_COMMON_WORDS: readonly string[] = [
+  "Metroidvania", "Soulslike", "Roguelike", "Roguelite",
   "Link", "Sonic", "Tails", "Knuckles", "Shadow", "Toad", "Peach", "Daisy", "Boo", "Isaac", "Halo", "Doom", "Control",
   "Prey", "Contra", "Pong", "Asteroids", "Centipede", "Creeper", "Steve", "Nether", "Rapture", "Mother", "Ness",
   "Frisk", "Sans", "Papyrus", "Hornet", "Madeline", "Ori", "Zero", "Snake", "Big Boss", "Raiden", "Pit", "Tracer",
