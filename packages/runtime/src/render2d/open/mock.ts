@@ -355,7 +355,9 @@ export function mockOpenView(over: Partial<OpenView> = {}): OpenView {
 /** The clock for an hour, as S1 is expected to report it (sun: 0 at midnight, 1 at noon). */
 export function mockClock(hour: number): OpenView["clock"] {
   const phase = hour >= 20 || hour < 5 ? "night" : hour < 7 ? "dawn" : hour < 18 ? "day" : "dusk";
-  const sun = Math.max(0, Math.min(1, 0.5 - 0.5 * Math.cos(((hour % 24) / 24) * 2 * Math.PI)));
+  // The sim core's curve (sunAt in packages/sim/src/open/core/clock.ts).
+  const x = 1 - Math.abs((hour % 24) - 12) / 12;
+  const sun = Math.round(x * x * (3 - 2 * x) * 1000) / 1000;
   return { hour, day: 1, phase, sun };
 }
 

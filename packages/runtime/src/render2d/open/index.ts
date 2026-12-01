@@ -113,7 +113,7 @@ export function openSlotKeys(spec: GameSpec, area: Area): Set<string> {
   if (!o) return k;
   const biomes = new Set(o.districts.map((d) => d.biome));
   for (const b of biomes) {
-    for (const part of ["ground", "floor", "path", "wall", "road", "sidewalk", "plaza"]) k.add(`terrain:${b}:${part}`);
+    for (const part of ["ground", "floor", "path", "wall", "road", "sidewalk", "plaza", "marking"]) k.add(`terrain:${b}:${part}`);
     for (const c of ["tall", "bush", "rock", "light", "small", "structure"]) k.add(`prop:${b}:${c}`);
   }
   for (const b of o.buildings) {
@@ -122,6 +122,7 @@ export function openSlotKeys(spec: GameSpec, area: Area): Set<string> {
   }
   for (const b of spec.blocks ?? []) k.add(`block:${b.id}`);
   for (const v of spec.vehicles ?? []) k.add(`vehicle:${v.id}`);
+  for (const w of ["car", "heavy", "bike"]) k.add(`vehicle:_wreck_${w}`);
   for (const p of spec.peds ?? []) k.add(`ped:${p.id}`);
   for (const p of o.pois) k.add(`poi:${p.kind}:${o.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome}`);
   return k;

@@ -33,6 +33,8 @@ interface Gfx {
   key: string;
   seen: boolean;
   burn: number;
+  /** Drawn upright from the wreck art (three-quarter view), not rotated. */
+  upright: boolean;
 }
 
 export interface VehicleArt {
@@ -81,8 +83,8 @@ export class VehicleLayer {
       const d = g.pd + angleDelta(g.pd, g.cd) * alpha;
       g.root.position.set(x * T, y * T);
       g.root.zIndex = y * T + 1;
-      g.body.rotation = d;
-      g.shadow.rotation = d;
+      g.body.rotation = g.upright ? 0 : d;
+      g.shadow.rotation = g.upright ? 0 : d;
       const visible = x > cam.left - 4 && x < cam.left + cam.viewW + 4 && y > cam.top - 4 && y < cam.top + cam.viewH + 4;
       g.root.visible = visible;
       if (!visible) continue;
@@ -105,18 +107,46 @@ export class VehicleLayer {
     body.anchor.set(0.5);
     root.addChild(shadow, body);
     this.layer.addChild(root);
-    const g: Gfx = { root, body, shadow, px: e.x, py: e.y, pd: e.dir, cx: e.x, cy: e.y, cd: e.dir, tick: -1, key: "", seen: true, burn: 0 };
+    const g: Gfx = { root, body, shadow, px: e.x, py: e.y, pd: e.dir, cx: e.x, cy: e.y, cd: e.dir, tick: -1, key: "", seen: true, burn: 0, upright: false };
     this.applyArt(g, e);
     return g;
   }
 
   private artKey(e: EntityView): string {
     // Rider shown on bikes and mounts while someone drives; the library frame may load later.
-    return `${e.ref}|${e.flags & Flag.Driving ? 1 : 0}|${this.lib.has(`vehicle:${e.ref}`) ? this.lib.visual(`vehicle:${e.ref}`, "", () => emptyArt()).placeholder : "x"}`;
+    const wreck = e.hp <= 0 && e.maxHp > 0 ? (this.wreck(e.ref) ? "w" : "b") : "";
+    return `${e.ref}|${e.flags & Flag.Driving ? 1 : 0}|${wreck}|${this.lib.has(`vehicle:${e.ref}`) ? this.lib.visual(`vehicle:${e.ref}`, "", () => emptyArt()).placeholder : "x"}`;
+  }
+
+  /** The burnt-out frame for a vehicle's size class (front three-quarter view, bottom pivot), or null. */
+  private wreck(ref: string): { tex: Texture; ax: number; ay: number } | null {
+    const kind = this.kinds.get(ref)?.kind ?? "car";
+    const cls = kind === "heavy" || kind === "cart" ? "heavy" : kind === "bike" ? "bike" : "car";
+    const key = `vehicle:_wreck_${cls}`;
+    if (!this.lib.has(key)) return null;
+    const v = this.lib.visual(key, `ph:wreck:${cls}`, () => emptyArt());
+    if (v.placeholder) return null;
+    return v.frames.wreck?.[0] ?? v.frames.idle?.[0] ?? null;
   }
 
   private applyArt(g: Gfx, e: EntityView): void {
     g.key = this.artKey(e);
+    const info = this.kinds.get(e.ref);
+    const size = VEHICLE.kind[(info?.kind ?? "car") as keyof typeof VEHICLE.kind] ?? VEHICLE.kind.car;
+    const wreck = e.hp <= 0 && e.maxHp > 0 ? this.wreck(e.ref) : null;
+    g.upright = !!wreck;
+    if (wreck) {
+      g.body.texture = wreck.tex;
+      g.body.anchor.set(wreck.ax, wreck.ay);
+      const k = (size.w * T) / wreck.tex.width;
+      g.body.scale.set(k);
+      g.body.position.set(0, size.h * 0.5 * T);
+      g.shadow.scale.set(((size.w + 0.3) * T) / 128, ((size.h + 0.4) * T) / 128);
+      g.shadow.position.set(0, size.h * 0.35 * T);
+      return;
+    }
+    g.body.anchor.set(0.5);
+    g.body.position.set(0, 0);
     const art = this.art(e.ref, (e.flags & Flag.Driving) !== 0);
     g.body.texture = art.tex;
     const k = (art.len * T) / art.tex.width;
@@ -143,7 +173,7 @@ export class VehicleLayer {
     const fx = Math.cos(d), fy = Math.sin(d);
     const wrecking = (e.flags & Flag.Wrecking) !== 0;
     g.burn = wrecking ? Math.min(1, g.burn + dt) : Math.max(0, g.burn - dt);
-    g.body.tint = wrecking ? mix(0xffffff, 0x3a2a26, 0.65) : 0xffffff;
+    g.body.tint = wrecking && !g.upright ? mix(0xffffff, 0x3a2a26, 0.65) : 0xffffff;
     if (wrecking) {
       const f = 0.75 + 0.25 * Math.sin(this.time * 23 + e.id);
       lights.add(cam, x, y, 2.6 * f, 0xff7a2a, 0.9, 1, 1);

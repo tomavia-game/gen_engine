@@ -339,7 +339,8 @@ function drawBuilding(shadow: Graphics, body: Graphics, env: PaintEnv, bi: numbe
   const facade = ctx.lib.texture(b.facade, x, y);
   const wall = mix(look.wall, roofColor(biome, seed >> 3), 0.3);
   if (facade) {
-    const k = fhh / facade.tex.height;
+    // Facade textures are one storey per tile; the strip shows the lowest storeys foreshortened.
+    const k = Math.max(fhh, T * 0.8) / facade.tex.height;
     body.rect(x * T, fy, fw, fhh).fill({ texture: facade.tex, matrix: new Matrix().scale(k, k).translate(x * T, fy), textureSpace: "global" });
   } else {
     body.rect(x * T, fy, fw, fhh).fill(wall);
