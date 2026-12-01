@@ -160,6 +160,7 @@ export class Driver {
     const moved = Math.hypot(v.x - this.lastPos.x, v.y - this.lastPos.y);
     this.lastPos = { x: v.x, y: v.y, t };
     if (moved < 1.5 && t >= this.reverseUntil) {
+      if (bot.opts.debug) bot.say(`no headway at ${v.x.toFixed(1)},${v.y.toFixed(1)} dir ${v.dir.toFixed(2)} speed ${Math.hypot(v.vx, v.vy).toFixed(1)} route ${JSON.stringify(this.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))} reverses ${this.reverses}`);
       this.reverses++;
       if (this.reverses > 3 && !stay) {
         bot.say("vehicle stuck: getting out to walk");

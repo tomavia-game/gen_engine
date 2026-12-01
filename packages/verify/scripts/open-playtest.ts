@@ -9,12 +9,10 @@
 import { parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
-import { enableOpenVocab } from "../src/open/testkit";
 import { missionPlan } from "../src/open/plan";
 import { playMission, runOrder } from "../src/dynamic/open/playtest";
 import { runLadder } from "../src/dynamic/open/ladder";
 
-enableOpenVocab();
 const [name = "open_saltmarrow", seedArg = "1", which = "all"] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const log = process.argv.includes("--log");
 const spec = parseSpec(OPEN_FIXTURES[name]);

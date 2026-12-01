@@ -10,11 +10,9 @@
 import { parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
-import { enableOpenVocab } from "../src/open/testkit";
 import { missionPlan } from "../src/open/plan";
 import { openPlaytests } from "../src/dynamic/open/playtest";
 
-enableOpenVocab();
 const [name = "open_saltmarrow", seedArg] = process.argv.slice(2);
 const raw = OPEN_FIXTURES[name];
 if (!raw) throw new Error(`unknown open fixture ${name}`);

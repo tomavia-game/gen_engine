@@ -9,11 +9,9 @@ import { NO_INPUT, parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { createSim } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
-import { enableOpenVocab } from "../src/open/testkit";
 import { verify } from "../src/index";
 import { dynForDebug } from "../src/dynamic/shared";
 
-enableOpenVocab();
 const [name = "open_saltmarrow", seedArg = "1"] = process.argv.slice(2);
 const spec = parseSpec(OPEN_FIXTURES[name]);
 const seeds = seedArg.split(",").map(Number);
