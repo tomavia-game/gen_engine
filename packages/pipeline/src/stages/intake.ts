@@ -5,7 +5,7 @@
  */
 import type { IntakeOutput, PipelineHost } from "@gen/spec";
 import { axesFromChoice, choiceFromIntake, engagingDefaults, questionsFromIntake, type IntakeState } from "../authoring/axes";
-import { intakeSchema, type IntakeOut } from "../authoring/schemas";
+import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
 import { createModels } from "../providers/router";

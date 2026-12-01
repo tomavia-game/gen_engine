@@ -10,8 +10,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
-  assetMatchSchema, briefSchema, encountersSchema, intakeSchema, narrativeSchema, skeletonSchema, tablesSchema, visualSchema,
+  assetMatchSchema, briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema, visualSchema,
 } from "../src/authoring/schemas";
+import { intakeSchema } from "../src/authoring/intake";
 import { loosen, pick, schemaSize, type JsonSchema } from "../src/schema/builder";
 
 const [outDir = "smoke-results", model = "claude-sonnet-5-5"] = process.argv.slice(2);
