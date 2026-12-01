@@ -1,6 +1,6 @@
 # Open worlds
 
-The design for open-world games in gen_engine: one seamless world with clear missions and a final goal, in two sandbox families (city and survival) over one shared core. It is written so that the work packages at the end can be built in parallel. The contracts it describes are already in `packages/spec` (listed in [Contracts](#contracts-in-packagesspec)); the two reference games are `packages/spec/src/fixtures/open_saltmarrow.ts` (city) and `open_sundered_vale.ts` (survival). Art is in [OPENWORLD-ASSETS.md](OPENWORLD-ASSETS.md).
+The design for open-world games in gen_engine: one seamless world with clear missions and a final goal, in two sandbox families (city and survival) over one shared core. It is built and merged; the body describes the design, [Status](#status) says what each work package delivered and measured, and [As built](#as-built) lists where the build differs. It was written so that the work packages at the end could be built in parallel, which is why it names owners (W1, S1 and so on) throughout. The contracts it describes are already in `packages/spec` (listed in [Contracts](#contracts-in-packagesspec)); the two reference games are `packages/spec/src/fixtures/open_saltmarrow.ts` (city) and `open_sundered_vale.ts` (survival). Art is in [OPENWORLD-ASSETS.md](OPENWORLD-ASSETS.md).
 
 Read first: [ARCHITECTURE.md](ARCHITECTURE.md), [SPEC.md](SPEC.md), `packages/sim/ARCHITECTURE.md`.
 
@@ -19,7 +19,7 @@ Read first: [ARCHITECTURE.md](ARCHITECTURE.md), [SPEC.md](SPEC.md), `packages/si
 11. [Contracts in packages/spec](#contracts-in-packagesspec)
 12. [Work packages](#work-packages)
 13. [Risks and what to cut](#risks-and-what-to-cut)
-14. [Decisions wanted before implementation](#decisions-wanted-before-implementation)
+14. [Decisions taken](#decisions-taken)
 
 ## Boundary
 
@@ -586,11 +586,13 @@ If time runs short, cut in this order. Each step leaves a coherent product:
 
 Never cut: missions with explicit text and waypoints, the map and minimap, saving, day and night, verification of the main chain, the 2D fallback, the four content limits.
 
-## Decisions wanted before implementation
+## Decisions taken
 
-1. **Mature games in the gallery**: listed with a Mature tag (this design), or hidden from the public gallery unless the viewer opts in?
-2. **World scale**: M is 256 tiles a side (about 45 seconds on foot, 16 by car). Is that the right density for 30 to 45 minute games, or should open worlds be longer and larger (which raises verification time)?
-3. **Pipeline time**: open-world games add a skeleton section or two and per-mission playtests. Accept a longer generation (estimated 180 to 240 seconds) or require the 170-second deadline, which forces fewer missions?
-4. **Art budget**: the shopping list in OPENWORLD-ASSETS.md costs an estimated $11 to $16 of the remaining $89. Approve?
-5. **Saves**: browser-only (this design) is enough for now, or are accounts and cloud saves expected later (which would change the save format's home)?
-6. **3D by default**: open worlds always start in 3D on capable devices with the automatic fallback (this design), or should the creator choose?
+The six questions this design put to the owner, and what was built:
+
+1. **Mature games in the gallery** are listed with a Mature tag, and their play page shows a content notice before play. The owner chose that only creators confirm their age.
+2. **World scale**: M is 256 tiles a side, as designed. Generated games use five districts.
+3. **Pipeline time**: the 170-second deadline stays, but open worlds always play their missions, with up to 60 seconds of grace for the repair ladder. Measured with Claude: see [STATUS.md](STATUS.md).
+4. **Art**: the open-world set cost $9.25 (396 assets), inside the estimate.
+5. **Saves** are in the browser only (`localStorage`, one slot per game and version). Accounts and cloud saves are not built.
+6. **3D by default** (the owner's choice), with the automatic fall back to 2D on devices without WebGL2 or with slow frames, and a Graphics setting in the pause menu.
