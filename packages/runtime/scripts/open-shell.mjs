@@ -121,6 +121,36 @@ try {
   await page.focus("[data-gen-player]");
   console.log("playing:", JSON.stringify(await S()));
   await shot("start");
+  if (renderer === "auto") {
+    // Software GL is always slow: the shell must fall back to 2D by itself, keep the game, say so once
+    // and offer the way back; then the pause menu setting switches again.
+    const before = await S();
+    await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.kind === "2d", null, { timeout: 600000, polling: 500 });
+    await page.waitForSelector("[data-gen-fallback]", { timeout: 60000 });
+    await waitTicks(30);
+    const after = await S();
+    report.checks.fallback = {
+      notice: await page.textContent("[data-gen-fallback]"),
+      kind: after.kind, tickBefore: before.tick, tickAfter: after.tick, areaKept: before.area === after.area,
+      moved: Math.hypot(after.x - before.x, after.y - before.y), canvases: await ctl(() => document.querySelectorAll("[data-gen-player] > canvas").length),
+    };
+    console.log("fallback:", JSON.stringify(report.checks.fallback));
+    await page.screenshot({ path: join(out, `${tag}_fallback_2d.png`) });
+    await page.click("[data-gen-fallback] button");
+    await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.kind === "3d", null, { timeout: 300000, polling: 500 });
+    await settle();
+    report.checks.backTo3d = { kind: (await S()).kind, notice: !!(await page.$("[data-gen-fallback]")) };
+    await page.screenshot({ path: join(out, `${tag}_back_3d.png`) });
+    // The pause menu's Graphics setting.
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[data-gx-graphics]", { timeout: 60000 });
+    await page.screenshot({ path: join(out, `${tag}_pause_graphics.png`) });
+    await page.click("[data-gx-graphics]");
+    await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.kind === "2d", null, { timeout: 300000, polling: 500 });
+    report.checks.pauseSetting = { kind: (await S()).kind, label: await page.textContent("[data-gx-graphics]") };
+    console.log("back to 3D, then the pause setting:", JSON.stringify([report.checks.backTo3d, report.checks.pauseSetting]));
+    throw new Error("probe done");
+  }
   if (arg("probe", "")) {
     console.log((await ctl(() => window.__ins)).join("\n"));
     console.log(JSON.stringify(await ctl(() => [...document.querySelectorAll("canvas")].map((c) => `${c.width}x${c.height} parent=${c.parentElement?.tagName}.${c.parentElement?.className} mine=${c === document.querySelector("[data-gen-player]").__genPlayer.canvas} used=${c.dataset.used} ctx=${!!c.getContext("webgl2")}`)), null, 1));
@@ -131,7 +161,24 @@ try {
     throw new Error("probe done");
   }
 
-  // "Up" walks away from the camera at any heading: turn, walk, compare.
+  // "Up" walks away from the camera at any heading: turn, walk, compare. In the open (the middle of the
+  // widest road near the start, or the start in the wilds), so no wall deflects the walk.
+  const home = await S();
+  const open = await ctl(([sx, sy]) => {
+    const a = document.querySelector("[data-gen-player]").__genPlayer.builtWorld.areas.open;
+    const g = a.open.roads;
+    let best = null, bs = Infinity;
+    g.edges.forEach((e) => {
+      if (e.kind !== "avenue" && e.kind !== "street") return;
+      const A = g.nodes[e.a], B = g.nodes[e.b];
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      const s = Math.hypot(mx - sx, my - sy) - e.w * 4 - Math.hypot(B.x - A.x, B.y - A.y) * 0.3;
+      if (s < bs) (bs = s), (best = { x: mx, y: my, a: { x: A.x, y: A.y }, b: { x: B.x, y: B.y } });
+    });
+    return best;
+  }, [home.x, home.y]);
+  if (open) await inject({ pos: { x: open.x, y: open.y } });
+  await waitTicks(10);
   const dirs = [];
   for (const turnTicks of [0, 45, 45, 45]) {
     if (turnTicks) {
@@ -142,28 +189,30 @@ try {
     await waitTicks(5);
     const a = await S();
     await down("KeyW");
-    await waitTicks(50);
+    await waitTicks(20);
     await up("KeyW");
-    await waitTicks(10);
     const b = await S();
     const dx = b.x - a.x, dy = b.y - a.y;
     const moved = Math.hypot(dx, dy);
-    // Camera forward on the ground for yaw (clockwise from north, y down): (sin yaw, -cos yaw).
-    const fx = Math.sin(b.yaw), fy = -Math.cos(b.yaw);
+    // Camera forward on the ground for the heading held when the walk began (clockwise from north,
+    // y down): (sin yaw, -cos yaw). A wall in the way deflects the walk, so the start is in the open.
+    const fx = Math.sin(a.yaw), fy = -Math.cos(a.yaw);
     const err = moved > 0.3 ? (Math.acos(Math.max(-1, Math.min(1, (dx * fx + dy * fy) / moved))) * 180) / Math.PI : null;
     dirs.push({ yawDeg: +((b.yaw * 180) / Math.PI).toFixed(1), moved: +moved.toFixed(2), errDeg: err === null ? null : +err.toFixed(1) });
   }
   report.checks.upIsAway = dirs;
   console.log("up is away from the camera:", JSON.stringify(dirs));
   await shot("turned");
+  if (open) await inject({ pos: { x: home.x, y: home.y } });
 
   // A minute of play toward the guide's target, steering by turning the camera (X and Z) and holding W.
-  const steer = async (ticks) => {
+  const steer = async (ticks, target = null, stopArea = null) => {
     let left = ticks;
     await down("KeyW");
     while (left > 0) {
       const s = await S();
-      const t = s.guide?.t;
+      if (stopArea && s.area !== stopArea) break;
+      const t = target ? { ...target, area: s.area } : s.guide?.t;
       let turn = 0;
       if (t && t.area === s.area && s.x !== undefined) {
         const bx = t.x - s.x, by = t.y - s.y;
@@ -196,23 +245,39 @@ try {
   if (city) {
     // Driving: a car of the game's own, owned, then accelerate and steer along the street.
     const veh = await ctl(() => document.querySelector("[data-gen-player]").__genPlayer.spec.vehicles?.find((v) => v.kind === "car")?.id);
-    if (veh) {
+    if (veh && open) {
+      // From one end of that road toward the other, steering by "where I want to go" as a pad player does.
+      await inject({ pos: open.a });
       await inject({ vehicle: veh });
       await waitTicks(10);
+      await steer(200, open.b);
       await down("KeyW");
-      await waitTicks(150);
       await shot("drive");
-      await inject({ hour: 20 });
-      await waitTicks(120);
-      await shot("drive_dusk");
+      await up("KeyW");
+      await inject({ hour: 20.5 });
+      await inject({ pos: open.b });
+      await inject({ vehicle: veh });
+      await waitTicks(10);
+      await steer(200, open.a);
+      await down("KeyW");
+      await shot("drive_night");
       await up("KeyW");
       await inject({ hour: 10 });
     }
-    // An interior entered through its door.
-    const int = await ctl(() => Object.keys(document.querySelector("[data-gen-player]").__genPlayer.builtWorld.areas).find((a) => a.startsWith("int_")));
-    if (int) {
-      await inject({ area: int, anchor: "from:open" });
-      await waitTicks(60);
+    // An interior entered on foot through its door, as a player does.
+    const door = await ctl(() => {
+      const w = document.querySelector("[data-gen-player]").__genPlayer.builtWorld;
+      const a = w.areas.open;
+      const ex = a.exits.find((e) => e.toArea.startsWith("int_"));
+      const poi = ex && a.open.pois.find((p) => p.interior === ex.toArea);
+      return ex && poi ? { door: poi.door, exit: { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 } } : null;
+    });
+    if (door) {
+      await up("KeyW");
+      await inject({ pos: door.door });
+      await waitTicks(30);
+      await steer(600, door.exit, "open");
+      await waitTicks(90);
       await shot("interior");
     }
   }

@@ -132,7 +132,7 @@ describe("camera-relative input", () => {
 });
 
 describe("right-button drag turns the camera", () => {
-  const withDrag = (by: number[]) => ({ ...renderer(0, () => {}), turnCameraBy: (r: number) => by.push(r) });
+  const withDrag = (by: number[]): FrameContext["renderer"] => ({ ...renderer(0, () => {})!, turnCameraBy: (r: number) => void by.push(r) });
 
   it("a sideways drag turns the camera and never presses Secondary", () => {
     const c = core();

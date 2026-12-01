@@ -67,6 +67,8 @@ export class PlayerController {
   private unwatchContext: (() => void) | null = null;
   /** The first renderer is mounted. */
   private ready = false;
+  /** The area the renderer was last told to show. */
+  private areaShown = "";
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
     this.seed = props.seed ?? props.spec.meta.seed;
@@ -284,6 +286,13 @@ export class PlayerController {
         this.ended = true;
         this.props.onEnd?.(e.result, sim.state);
       }
+    }
+    // An area change without its event (a save loaded, a test or verification injection) still shows.
+    const shown = sim.state.areaId;
+    if (shown && shown !== this.areaShown) {
+      const area = this.world!.areas[shown];
+      if (area && this.areaShown && !events.some((e) => e.t === "area")) void renderer.setArea(area);
+      this.areaShown = shown;
     }
     this.saves?.handle(events);
     this.audio!.handle(events, sim.state);

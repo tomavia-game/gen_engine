@@ -128,33 +128,43 @@ scripts/heavy.sh --browser node packages/runtime/scripts/open2d-shots.mjs --out 
 
 | Module | Does |
 |---|---|
-| `OpenWorld3D.ts` | Orchestrates: streaming, day and night, vehicles, edits, lamps, build ghost |
+| `OpenWorld3D.ts` | Orchestrates: streaming, day and night, vehicles, pedestrians, edits, lamps, cutaway, POI fronts, build ghost |
 | `streamer.ts` | Chunks within the draw radius (96 tiles high, 64 low), nearest first, one build per frame in a 3 ms slice, released beyond radius plus a chunk (keeps about 40) |
-| `chunk.ts` | One chunk's geometry as arrays: smooth ground with elevation, water beds and surfaces, cliffs, buildings (plinth, storeys, cornice, parapet, roof boxes), block cubes, lane paint and zebra crossings. One draw for the opaque part, one for water |
+| `chunk.ts` | One chunk's geometry as arrays: smooth ground with elevation, water beds and surfaces, cliffs, buildings (plinth, storeys, cornice, parapet and roof boxes, or a hipped roof on low buildings outside the city centre, `roofRise`; a floor inside for the cutaway), block cubes, lane paint and zebra crossings. One draw for the opaque part, one for water |
 | `heights.ts` | Ground height on tile corners from `OpenArea.elev`; entities, shadows, particles and telegraphs stand on it |
-| `layers.ts`, `fallbackArt.ts` | Every surface in one texture array (256 px high, 128 low). Procedural asphalt, pavers, paint, facades with a window grid, roofs, rock and block faces until art loads; art replaces a layer only when its roles name the part |
-| `worldMaterial.ts` | Lambert patched for the texture array, decal cut-out, windows lit at night by a hash per window, glowing blocks, see-through hole in buildings in front of the player; animated water |
+| `layers.ts`, `fallbackArt.ts` | Every surface in one texture array (256 px high, 128 low). Procedural asphalt, pavers, paint, facades with a window grid, roofs, rock and block faces until art loads; art replaces a layer only when its roles name the part. Library facades fill a whole layer once (two tiles of wall, so 128 px per tile on high, 64 on low) and the shader repeats them |
+| `glass.ts` | Where a library facade's windows are, found once when the art loads (wall colour by median, cells far from it, curtain walls inverted, majority filter, implausible shares rejected) and written into the layer's alpha; facades without windows (sheds, siding the detector cannot separate) never light |
+| `worldMaterial.ts` | Lambert patched for the texture array (both faces), decal cut-out, windows lit at night by a hash per window on the glass mask, glowing blocks, the cutaway, see-through hole in buildings in front of the player; animated water |
+| `cutaway.ts` | Buildings between the camera and the player (segments from feet, head and both sides to the camera against each building's box) drop to a low rim and grow back when the view clears; the start heading is the clearest of eight, preferring to look at the building the player starts beside |
+| `crowd.ts` | `DynCards`: moving cards in per-texture instanced batches refilled each frame; `Peds3` draws pedestrians with it (walk cycle, facing, hurt flash by tint, shadow). Vehicles with directional art use the same batches, so a crowd costs one draw per look |
+| `poiFronts.ts` | A POI that is a building wears its set piece (`landmark:<id>`, else `poi:<kind>:<biome>`) flat on the wall with the door, lit a little at night; POIs in the open keep their card (at most 4.2 tiles tall) |
 | `daynight.ts`, `sky.ts` | `state.open.clock.hour` to sky, sun and moon, fog, hemisphere and key light, street lamps, windows and headlights |
 | `vehicles.ts`, `vehicleModel.ts` | Directional billboards (5 drawn frames, 3 mirrored, chosen from heading against camera yaw) when `vehicle:<id>` has `frames.dir`; otherwise low-poly models in the vehicle's colour with glass, wheels, lights and siren bars. Light pools, siren flashes, wrecks burn |
 | `glows.ts` | One instanced additive batch for lamp halos, headlights and ground light pools |
-| `orbitCam.ts` | Orbit camera: pitch 50 on foot, 40 driving, trails the vehicle heading, pulls back with speed; `Renderer.view().yaw` reports it, `Renderer3D.turnCamera(rad)` turns it |
+| `orbitCam.ts` | Orbit camera: pitch 50 on foot, 40 driving, trails the vehicle heading, pulls back with speed, stays 2.5 tiles above the ground behind it; `Renderer.view().yaw` reports it; `turnCamera(rate)` takes the held input (-1..1, 2.2 rad/s), `turnCameraBy(rad)` a drag |
 | `build.ts` | Ghost block at `BuildView` (green or red) and crack shells on mined blocks |
 
-Art (docs/ASSETS.md, "Open-world art"): directional sheets are scaled by their shared frame scale with `tiles` as the vehicle's length; wrecks draw from `vehicle:_wreck_car|heavy|bike`; square facade art (one storey per tile) is repeated every two tiles of wall and lights its windows by bay on dark, cool pixels; `marking` strips tile along the centre lines; stations are cubes until their prop loads, then cards. `OpenWorld3D.artReady` resolves when that art has loaded.
+Art (docs/ASSETS.md, "Open-world art"): directional sheets are scaled by their shared frame scale with `tiles` as the vehicle's length; wrecks draw from `vehicle:_wreck_car|heavy|bike`; square facade art (one storey per tile) is repeated every two tiles of wall and lights its windows on its glass mask; `marking` strips tile along the centre lines; stations are cubes until their prop loads, then cards; street lights take the lamp from a light slot's pool (signs, clocks and vending machines stand in for one light in seven). `OpenWorld3D.artReady` resolves when that art has loaded.
 
-On-screen extent of the orbit camera at 16:9 (ground at the focus height): on foot about 17 tiles ahead, 6 behind and 21 to each side at the far edge; driving at speed up to 45 ahead and 49 to each side. It turns with the camera, so anything that must happen off screen should use a radius (about 28 tiles on foot, 66 driving), not a fixed box.
+On-screen extent of the orbit camera (`scripts/view-extent.ts`, ground at the focus height, farthest visible ground point from the player): on foot 27 tiles at 16:9, 31 on a phone held sideways (19.5:9), 28 upright (9:19.5, where the camera pulls back); driving at 22 tiles per second 68, 76 and 63. It turns with the camera, so anything that must happen off screen should use a radius, not a fixed box.
 
-The renderer choice lives in `player/deps.ts` (`chooseRenderer`): open worlds draw in 3D unless WebGL2 is missing or the device reports under 2 GB; `SlowFrameWatch` is the 120-frame, 30 ms rule for the shell's fallback to 2D.
+**Renderer choice and fallback** (`player/controller.ts`, `player/deps.ts`): open worlds draw in 3D unless WebGL2 is missing or the device reports under 2 GB (`chooseRenderer`), the host forces one (`GamePlayerProps.renderer`), or the player chose 2D in the pause menu (Graphics: 3D or 2D, remembered on the device as `gx.renderer`; `HudProps.graphics`). An automatic 3D choice is watched for its first 120 frames after ten of warm-up (`SlowFrameWatch`, frame-to-frame time): over 30 ms on average the shell switches to the 2D open-world renderer and shows one line, "3D was running slowly here, so the game switched to 2D", with Back to 3D. A switch keeps the sim, input, audio and HUD; only the canvas and renderer change, and the new renderer opens on the area the sim is in. A 3D renderer that fails to start plays in 2D the same way. The shell also follows an area change that came without its event (a loaded save, an injection).
 
-Dev harness for open worlds (mocked world and state until the generator and the sim's open core land):
+**Camera control in the shell**: Z and X (or the right stick when it does not aim) turn the camera at 2.2 rad/s; a right-button drag turns it by 0.0065 rad per pixel (the right button waits 110 ms or 6 px of sideways movement to tell a drag from Secondary, and a click still counts once). Movement and stick aim are rotated by `view().yaw`; the minimap turns by the same yaw. On touch the camera turns only by recentring behind the walk.
+
+Dev harness and checks for open worlds:
 
 ```bash
 npx tsx packages/runtime/scripts/build-open3d.ts      # bundles in dev/dist/open3d (real buildWorld when it makes open areas, else dev/openMock.ts)
 scripts/heavy.sh --browser node packages/runtime/scripts/shots-open3d.mjs --out /tmp/open-shots   # screenshots and perf counters
+scripts/heavy.sh --browser node packages/runtime/scripts/open-shell.mjs --game open_saltmarrow --seed 1 --out /tmp/shell   # the real shell: real world, sim and HUD
+npx tsx packages/runtime/scripts/view-extent.ts                                                     # ground the camera shows per aspect
 npx tsx packages/runtime/scripts/open-preview.ts /tmp/open-preview                                  # top-down PPM of the worlds
 ```
 
-Harness query (`dev/harnessOpen.html`): `game=open_saltmarrow|open_sundered_vale`, `hour=`, `sweep=<hours per second>`, `drive=1`, `chase=1`, `build=1`, `yaw=<degrees>`, `quality=low`, `perf=<frames>`, `sim=1` (real sim instead of `dev/openState.ts`).
+Harness query (`dev/harnessOpen.html`): `game=open_saltmarrow|open_sundered_vale`, `hour=`, `sweep=<hours per second>`, `drive=1`, `chase=1`, `build=1`, `yaw=<degrees>`, `quality=low`, `perf=<frames>`, `sim=1` (real sim instead of `dev/openState.ts`), `crowd=<n>` (n extra pedestrians and cars in the state the renderer draws, never the sim's, to measure the renderer at the sim's entity cap).
+
+`scripts/open-shell.mjs` mounts the real `<GamePlayer>` (`dev/player.html?bundle=../open3d/<game>&seed=<n>&renderer=3d`) and plays it by keyboard: the start, a check that "up" walks away from the camera at four headings, a minute of walking to the guide's target steered by turning the camera, dusk and night, driving along a road and at night (city), an interior entered through its door. It waits on sim ticks and renderer counters, never the clock, and writes `<game>_s<seed>_report.json` with the counters at each shot. `renderer=auto` shows the slow-frame fallback (software GL is always slow).
 
 ## Gotchas
 
