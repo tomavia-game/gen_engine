@@ -7,8 +7,8 @@
  * reconciles any reference that still differs (aliases and nearest match).
  */
 import { selectCards, genreRecipe } from "../adapters/design";
-import { SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
-import { briefSystem, briefUser, cardsText, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
+import { BRIEF_EXTRA_KEYS, SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
+import { briefExtrasUser, briefSystem, briefUser, cardsText, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
 import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
@@ -19,14 +19,37 @@ export function designContext(run: Run): string {
   return cardsText(cards, genreRecipe(run.axes.genre), run.axes.genre);
 }
 
+/** The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras. */
 export async function stageBrief(run: Run): Promise<BriefOut> {
-  return timed(run, "brief", () =>
+  const full = briefSchema(run.axes.view).json;
+  const coreKeys = Object.keys(full.properties ?? {}).filter((k) => !(BRIEF_EXTRA_KEYS as readonly string[]).includes(k));
+  const core = await timed(run, "brief", () =>
     run.models.json<BriefOut>({
       role: "top", label: "brief", system: briefSystem(run.axes.view), context: designContext(run),
-      user: briefUser(run.prompt, run.axes, run.preferences), schema: briefSchema(run.axes.view).json, schemaName: "brief",
+      user: briefUser(run.prompt, run.axes, run.preferences), schema: pick(full, coreKeys), schemaName: "brief",
       effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(80_000),
     }),
   );
+  return { ...core, checklist: [], designNotes: [], titleCard: "" };
+}
+
+/** Second top-model call, run alongside the skeleton. Failure leaves the extras empty (compile copes). */
+export async function stageBriefExtras(run: Run, brief: BriefOut): Promise<Pick<BriefOut, "checklist" | "designNotes" | "titleCard">> {
+  try {
+    const out = await timed(run, "brief_extras", () =>
+      run.models.json<Pick<BriefOut, "checklist" | "designNotes" | "titleCard">>({
+        role: "top", label: "brief_extras", system: briefSystem(run.axes.view), context: designContext(run),
+        user: briefExtrasUser(run.prompt, run.axes, run.preferences, JSON.stringify(brief)),
+        schema: pick(briefSchema(run.axes.view).json, [...BRIEF_EXTRA_KEYS]), schemaName: "brief_extras",
+        effort: "low", maxTokens: 8000, timeoutMs: run.deadline.callTimeout(60_000),
+      }),
+    );
+    return { checklist: out.checklist ?? [], designNotes: out.designNotes ?? [], titleCard: out.titleCard ?? "" };
+  } catch (err) {
+    run.log(`[brief_extras] failed: ${String((err as Error).message).slice(0, 200)}`);
+    run.notes.push("brief extras failed; no checklist or design notes");
+    return { checklist: [], designNotes: [], titleCard: "" };
+  }
 }
 
 /** Ids for every named entity in the brief, one line per entity. */

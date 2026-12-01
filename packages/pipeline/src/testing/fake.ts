@@ -77,6 +77,7 @@ export class FakeModels implements Models {
         tags: ["dash"], questions: [{ id: "pace", text: "How fast?", default: "calm", options: [{ id: "calm", label: "Calm", hint: "", axis: "difficulty", value: "relaxed" }, { id: "wild", label: "Wild", hint: "", axis: "difficulty", value: "tough" }] }],
       },
       brief: d.brief,
+      brief_extras: { checklist: d.brief.checklist, designNotes: ["A note."], titleCard: "A scene." },
       skeleton_cast: d.skeleton,
       skeleton_regions: d.skeleton,
       skeleton_logic: d.skeleton,

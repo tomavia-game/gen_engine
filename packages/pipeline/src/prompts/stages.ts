@@ -85,6 +85,10 @@ Match the request's scope and tone exactly. If the request is odd or small, make
 Be concise: every text field is one sentence of at most 20 words; lists stay at the sizes given. Names are short and distinct; later stages turn every name you give into an id.`;
 }
 
+export function briefExtrasUser(prompt: string, axes: Axes, preferences: string[], briefJson: string): string {
+  return `${briefUser(prompt, axes, preferences).replace(/Write the brief\.$/, "")}The brief so far:\n${briefJson}\n\nNow write only the requirement checklist, the loading-screen design notes and the title card scene for this brief.`;
+}
+
 export function briefUser(prompt: string, axes: Axes, preferences: string[]): string {
   return [
     `Player's request:\n"""${prompt.slice(0, 1200)}"""`,
@@ -112,11 +116,11 @@ Contract (the engine relies on it):
 - Bosses: one per boss arena; toughness tier, movement, scale 1-2.
 - NPCs: personality, voice and wants make the character bible used to write their dialogue. Place each in a region (and at a landmark id of that region when it fits). Shopkeepers list shop items with integer prices in the currency.
 - Items: ability items name the ability in ref; weapon items name a weapon id; upgrade items name an upgrade id; keys open gates; heal and consumable items set n as a heal percent; the currency item sets n as its value.
-- Objects: doors and gated objects carry a gate; chests give an item; switches, plates and torches set a flag; signs carry text; portals carry a destination region id in text.
+- Objects: at most 10 that matter; doors and gated objects carry a gate; chests give an item; switches, plates and torches set a flag; signs carry text; portals carry a destination region id in text.
 - Regions: 2-6 in play order with ids, biome, layout, size (S, M, L), difficulty 1-10 rising, lighting, weather, 6-12 ordered beats, landmarks (with ids), and connections to other regions with optional gates. Beat refs: teach -> ability id; npc and shop -> npc id; landmark -> landmark id of this region; treasure and secret -> item id (or ""); key_door -> door object id; boss -> boss id; others "". Start with an intro beat; put a rest beat after each hard stretch; the boss beat comes last in its region. A region with a boss sets boss to its id.
 - Lock and key: every gate must be openable before the player reaches it. A key or ability item appears as a treasure beat (or chest, shop, drop, dialogue gift) in a region reachable without that gate, before the gate. Ability gates use abilities the player earns; teach each ability right after its pickup.
-- Quests: one main quest (main true, auto true) whose stages follow the narrative beats and end the game; optional side quests started by dialogue (start_quest) or auto. Objectives complete by themselves when the player does the thing. Stage text is a short tracker line. then and rewards are actions. Every main-quest stage must be completable whichever dialogue choices the player made: let choices change lines, rewards, rules and side content, never which object a main objective needs. Hidden objects that a main objective needs must be revealed by a rule or action that always fires.
-- Rules: 3-6 rules that make the world react: banners on entering key regions, the twist's mechanics, consequences of the choice, music or lighting changes, boss phase moments. Each rule has a trigger, optional conditions and actions.
+- Quests: one main quest (main true, auto true) of 4-7 stages that follow the narrative beats and end the game; at most two side quests, started by dialogue (start_quest) or auto. Use then actions only where something must happen at that moment. Objectives complete by themselves when the player does the thing. Stage text is a short tracker line. then and rewards are actions. Every main-quest stage must be completable whichever dialogue choices the player made: let choices change lines, rewards, rules and side content, never which object a main objective needs. Hidden objects that a main objective needs must be revealed by a rule or action that always fires.
+- Rules: 3-5 rules that make the world react: banners on entering key regions, the twist's mechanics, consequences of the choice, music or lighting changes, boss phase moments. Each rule has a trigger, optional conditions and actions.
 - Progression: currency item id when there is a shop; xp true with a draft of upgrade ids for survivor or roguelite games (6-10 upgrades that change how the player plays).
 - Win: kind quest with the main quest id (most games), boss with the final boss id, flag with a flag a rule or dialogue sets, or survive with n seconds. Lose: respawn unless the game is a run-based roguelite.
 - Look tags everywhere something is visible: concrete, visual, under 140 characters (species or form, silhouette, colours, materials, held items). They are used to find and paint art, so be specific and consistent with the world's palette. No names of existing characters.

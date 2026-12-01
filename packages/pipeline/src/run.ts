@@ -16,7 +16,7 @@ import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
 import { createModels } from "./providers/router";
 import type { Models } from "./providers/types";
-import { idPlan, stageBrief, stageSkeleton } from "./stages/design";
+import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
 import { stageNarrative, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
 import { verifyAndRepair, type RepairResult } from "./stages/repair";
@@ -96,9 +96,14 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     tagline: clip(brief.tagline, 120),
     cast: [brief.player?.name, ...(brief.cast ?? []).map((c) => c.name)].filter(Boolean).slice(0, 6) as string[],
     regions: (brief.regions ?? []).map((r) => r.name).slice(0, 8),
-    notes: (brief.designNotes ?? []).map((n) => clip(n, 90)).slice(0, 4),
+    notes: [brief.twist, brief.fantasy].filter(Boolean).map((n) => clip(n, 90)),
   };
   await run.progress("brief", "done", 20, { reveal });
+  // Checklist, loading-screen notes and the title-card scene arrive while the skeleton is written.
+  const extras = stageBriefExtras(run, brief).then(async (x) => {
+    Object.assign(brief, x);
+    if (x.designNotes.length) await run.progress("skeleton", "running", 23, { reveal: { notes: x.designNotes.map((n) => clip(n, 90)).slice(0, 4) } });
+  });
 
   const assets = new AssetJob(run);
   void assets.loadLibrary();
@@ -124,6 +129,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await run.progress("fill", "done", 72);
 
   /* ----------------------------------------------------- verify / repair */
+  await extras;
   const sections: Sections = { brief, skeleton, ...fill };
   const rr = await verifyAndRepair(run, sections);
 

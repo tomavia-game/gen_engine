@@ -145,6 +145,9 @@ export const briefSchema = (view: View) =>
   });
 export type BriefOut = Infer<ReturnType<typeof briefSchema>>;
 
+/** Written by a second top-model call alongside the skeleton, so the critical path carries a shorter brief. */
+export const BRIEF_EXTRA_KEYS = ["checklist", "designNotes", "titleCard"] as const;
+
 /* ---------------------------------------------------------------- shared */
 
 const action = () =>

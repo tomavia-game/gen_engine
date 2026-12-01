@@ -73,7 +73,7 @@ export class AssetJob {
     }
     this.imagesUsed++;
     const prompt = [
-      `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard}`,
+      `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
       `The hero: ${brief.player?.lookTags ?? ""}.`,
       `Mood: ${brief.tone}.`,
       "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
