@@ -8,7 +8,8 @@ export interface Point {
 
 /** What the brain wants done next. Positions are in the target area's tiles. */
 export type Task =
-  | { kind: "go"; area: string; x: number; y: number; r: number; why: string }
+  /** `exit`: the point is inside an exit of the area and the bot should walk through it (a guide follower uses this). */
+  | { kind: "go"; area: string; x: number; y: number; r: number; why: string; exit?: boolean }
   | { kind: "talk"; area: string; npc: string; x: number; y: number; why: string }
   | { kind: "use"; area: string; ref: string; x: number; y: number; why: string }
   | { kind: "boss"; area: string; ref: string; x: number; y: number; why: string }
