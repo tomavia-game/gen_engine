@@ -7,7 +7,7 @@ import { Container, Sprite } from "pixi.js";
 import type { Decor } from "@gen/spec";
 import { hex, mix } from "../assets/color";
 import { hashStr } from "../assets/hash";
-import { propArt } from "../assets/placeholders";
+import { objectArt, propArt } from "../assets/placeholders";
 import { T, type SceneCtx } from "./context";
 import type { TerrainLight } from "./terrain/side";
 
@@ -65,7 +65,11 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
   const top = ctx.view === "top";
   for (const d of ctx.area.decor) {
     const cat = categoryOf(d.key);
-    const v = ctx.lib.visual(d.key, `prop:${ctx.area.biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, ctx.look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), d.x, d.y);
+    // Generators may dress scenery with object looks (a door on a house front): use the object placeholder.
+    const objType = d.key.startsWith("objtype:") ? d.key.split(":")[1]! : "";
+    const v = objType
+      ? ctx.lib.visual(d.key, `ph:obj:${objType}:${ctx.area.biome}`, () => objectArt(objType, ctx.look, hex(ctx.palette.accent)), d.x, d.y)
+      : ctx.lib.visual(d.key, `prop:${ctx.area.biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, ctx.look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), d.x, d.y);
     const f = v.frames.idle?.[0];
     if (!f) continue;
     const s = new Sprite(f.tex);
@@ -88,7 +92,8 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
       y1: d.y + hTiles * (1 - f.ay),
       sway: d.sway || FOLIAGE.test(d.key) ? (cat === "tall" ? 0.025 : 0.05) : 0,
       phase: (d.x * 0.7 + d.y * 0.3) % 6.28,
-      front: d.layer === "front",
+      // Front props always fade over the player; in top view, mid props sorted in front of the player do too.
+      front: d.layer === "front" || (top && d.layer === "mid"),
       baseAlpha: d.layer === "front" && !top ? 0.92 : 1,
     };
     s.alpha = item.baseAlpha;
@@ -119,7 +124,7 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
         if (it.sway) it.sprite.skew.x = Math.sin(t * 1.4 + it.phase) * it.sway + Math.sin(t * 2.9 + it.phase * 2) * it.sway * 0.3;
         if (it.front && player) {
           // Foreground props fade when they would cover the player.
-          const over = player.x > it.x0 - 0.5 && player.x < it.x1 + 0.5 && player.y > it.y0 && player.y < it.y1 + 1.5;
+          const over = player.x > it.x0 - 0.3 && player.x < it.x1 + 0.3 && player.y > it.y0 && player.y < it.y1 + (top ? -0.05 : 1.5) && player.y - 1.6 < it.y1;
           const want = over ? 0.4 : it.baseAlpha;
           it.sprite.alpha += (want - it.sprite.alpha) * 0.15;
         }

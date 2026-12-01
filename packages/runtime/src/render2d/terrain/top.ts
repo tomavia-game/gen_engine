@@ -184,8 +184,18 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
   ground.addChild(contact);
 
   // Walls, one strip per row, sorted with entities by their foot line.
-  const wallFace = surfaceFill(ctx, [`terrain:${area.biome}:wall`], look.wallStyle, mix(look.wall, hex(palette.mid), 0.1), 2.5, "wall");
-  const wallTopFill = surfaceFill(ctx, look.indoor ? [`terrain:${area.biome}:wall`] : [`terrain:${area.biome}:ground`], look.indoor ? look.wallStyle : look.floorStyle === "grass" ? "grass" : look.wallStyle, look.wallTop, 2.5, "walltop");
+  // Walls use the material most solid cells carry, then the biome's wall slot.
+  const wallMats = new Map<number, number>();
+  for (let i = 0; i < area.tiles.length; i++) if (isWall(area.tiles[i]!) && area.mat[i]) wallMats.set(area.mat[i]!, (wallMats.get(area.mat[i]!) ?? 0) + 1);
+  const wallMat = [...wallMats.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+  let wallFace = surfaceFill(ctx, [area.materials[wallMat]?.key, `terrain:${area.biome}:wall`], look.wallStyle, mix(look.wall, hex(palette.mid), 0.1), 2.5, "wall");
+  // Outdoors, solid masses read as hedges and overgrown cliffs (a dark leafy top) where the biome is green;
+  // indoors and in bare biomes they keep the masonry or rock of the wall.
+  const leafy = !look.indoor && (look.floorStyle === "grass" || look.capKind === "grass" || look.capKind === "moss" || look.capKind === "leaves");
+  if (leafy && !wallFace.real) wallFace = surfaceFill(ctx, [], "grass", mix(darken(look.foliage, 0.45), shadowCol, 0.3), 2.5, "wallface-leafy");
+  const wallTopFill = leafy
+    ? surfaceFill(ctx, [], "grass", mix(darken(look.foliage, 0.25), shadowCol, 0.25), 2.5, "walltop-leafy")
+    : surfaceFill(ctx, look.indoor ? [`terrain:${area.biome}:wall`] : [`terrain:${area.biome}:ground`], look.indoor ? look.wallStyle : look.wallStyle, look.wallTop, 2.5, "walltop");
   const outline = mix(darken(look.wall, 0.65), shadowCol, 0.5);
   const breakables = new Map<number, Graphics>();
   for (let y = 0; y < area.h; y++) {
