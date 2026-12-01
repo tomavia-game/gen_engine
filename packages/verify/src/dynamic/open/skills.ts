@@ -1,0 +1,52 @@
+/**
+ * Objectives where the guide has no single place to point, or where following it is
+ * not enough to finish: the bot's own skills take over. Everything else follows the
+ * guide (director.ts).
+ *
+ * - escape: lose the wanted level (drive.ts).
+ * - gather: mine the nearest block that drops the item (a better tool first if needed).
+ * - craft: plan the recipe tree and craft the remaining count.
+ * - build: get the block items, then place them on the sparse grid around home (or the
+ *   stage's `to` landmark).
+ * - collect of something mined or crafted: make it.
+ */
+import type { Objective } from "@gen/spec";
+import type { OpenBot } from "./bot";
+import type { Goal } from "./types";
+
+export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | null {
+  const st = bot.state;
+  const qv = st.quests.find((q) => q.id === quest);
+  const left = qv ? Math.max(1, qv.goal - qv.progress) : Math.max(1, o.n);
+  const s = bot.survival;
+  switch (o.type) {
+    case "escape":
+      if ((st.open?.wanted?.level ?? 0) > 0) return { kind: "escape", why: "lose the wanted level" };
+      return null;
+    case "gather": {
+      if (!s) return null;
+      return s.mineFor(o.ref, `gather ${o.ref} (${left} more)`, 0, new Set()) ?? null;
+    }
+    case "craft": {
+      if (!s) return null;
+      const r = s.recipeFor(o.ref);
+      if (!r) return { kind: "stuck", why: `craft ${o.ref}`, note: `no known recipe makes ${o.ref}` };
+      return s.make(r, Math.ceil(left / Math.max(1, r.n ?? 1)), `craft ${left} ${o.ref}`);
+    }
+    case "build": {
+      if (!s) return null;
+      const b = s.blocks.get(o.ref);
+      if (!b?.item) return { kind: "stuck", why: `build ${o.ref}`, note: `block ${o.ref} has no item to place` };
+      if (s.have(b.item) < 1) return s.need(b.item, left, `build ${left} ${o.ref}`);
+      const to = o.to ? bot.body.know.anchor(o.to)[0] : undefined;
+      return s.placeGoal(b.item, `place ${o.ref} (${left} more)`, to && to.area === st.areaId ? to : undefined);
+    }
+    case "collect": {
+      if (!s || s.have(o.ref) >= Math.max(1, o.n)) return null;
+      const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref));
+      return made ? s.need(o.ref, Math.max(1, o.n), `have ${o.n} ${o.ref}`) : null;
+    }
+    default:
+      return null;
+  }
+}
