@@ -241,9 +241,25 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
       else cards.push({ i, x: x + 0.5, y: y + 0.5, z: H.at(x + 0.5, y + 0.5), def });
     }
 
-  for (const b of buildings) building(g, env, b, span);
+  // A building belongs to the chunk of its centre but may reach into its neighbours, whose ground
+  // leaves its tiles to it: the chunk's culling box must cover the whole footprint, or the building
+  // (and the floor under it) is culled while the neighbour shows a hole to the sky where it stood.
+  let bx0 = x0, bx1 = x1, by0 = y0, by1 = y1;
+  for (const b of buildings) {
+    building(g, env, b, span);
+    bx0 = Math.min(bx0, b.rect.x - 1);
+    by0 = Math.min(by0, b.rect.y - 1);
+    bx1 = Math.max(bx1, b.rect.x + b.rect.w + 1);
+    by1 = Math.max(by1, b.rect.y + b.rect.h + 1);
+  }
 
   for (const d of decals) {
+    for (const [px, py] of d.p) {
+      bx0 = Math.min(bx0, px);
+      bx1 = Math.max(bx1, px);
+      by0 = Math.min(by0, py);
+      by1 = Math.max(by1, py);
+    }
     const q = d.p.map(([px, py], k) => [px, H.at(px, py) + 0.035, py, d.uv[k]![0], d.uv[k]![1]]);
     g.quad(q[0]!, q[1]!, q[2]!, q[3]!, env.layer(d.layer), K.Decal, 0);
   }
@@ -252,7 +268,7 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
     opaque: g.arrays(),
     water: wat.n ? wat.arrays() : null,
     cards,
-    box: { x0, x1, y0, y1, z0: Number.isFinite(zlo) ? zlo : 0, z1: Number.isFinite(zhi) ? zhi : 1 },
+    box: { x0: bx0, x1: bx1, y0: by0, y1: by1, z0: Number.isFinite(zlo) ? zlo : 0, z1: Number.isFinite(zhi) ? zhi : 1 },
   };
 }
 
