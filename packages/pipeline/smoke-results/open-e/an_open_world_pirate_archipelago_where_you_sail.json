@@ -1,0 +1,5716 @@
+{
+ "prompt": "an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:17:11.461Z",
+ "intake": {
+  "ok": true,
+  "summary": "Sail a wide sea of islands, take jobs for harbor towns, beat back raiders and finally take on the giant kraken in its cove.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What mood should the sea have?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Sunny and bold",
+      "hint": "Bright skies, brave music and a big sea adventure."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and secretive",
+      "hint": "Mist, sunken ruins and quiet coves that hide secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Dark and eerie",
+      "hint": "Lanterns at night, ghostly wrecks and things that go bump."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and jolly harbor folk."
+     }
+    ],
+    "default": "heroic"
+   },
+   {
+    "id": "length",
+    "text": "How long should one voyage last?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "Short voyage",
+      "hint": "About five to eight minutes."
+     },
+     {
+      "id": "standard",
+      "label": "Full voyage",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Epic voyage",
+      "hint": "Twenty to thirty minutes with more islands and secrets."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "difficulty",
+    "text": "How tough should the sea raiders and the kraken be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle waters",
+      "hint": "Friendly raiders and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Fair fights",
+      "hint": "A balanced challenge most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Stormy and fierce",
+      "hint": "Hard fights for practised hands."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8910,
+   "tokensOut": 798,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "open_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "open_adventure",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:461:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:134:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:227:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:224:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Kraken Cove",
+   "tagline": "Sail between islands, take jobs from harbor towns, beat sea raiders and slay the Kraken.",
+   "synopsis": "You are Captain Wren, a young sailor with your first sloop and a curved cutlass. Sail between the islands, finish jobs for Captain Rosa and Mayor Tula, and spend Doubloons on Powder Kegs and Hull Plates. Blow the Kraken's tentacles apart with Powder Kegs, then light the dark Kraken Lair to beat the beast.",
+   "seed": 24991,
+   "view": "top",
+   "render": "3d",
+   "tone": "Sunny, bold and salty: bright skies, brave music, a big sea adventure.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Sail your sloop to a marked island, fight raiders and crabs ashore, finish the job, and spend Doubloons on better gear.",
+   "fantasy": "You are a young captain with your own sloop, cutlass in hand, becoming the hero of the islands.",
+   "twist": "The Kraken hides behind its tentacles, and only Powder Kegs you bought with job money can blow them apart.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "You sail between at least four island districts.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_min_enemies_5",
+     "text": "Sea raiders and island creatures fight you across the islands.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_boss_2",
+     "text": "The Kraken waits as the final boss in Kraken Lair.",
+     "check": "has_boss",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_kraken",
+     "text": "The Kraken fights in three phases, including a tentacle shield phase.",
+     "check": "boss_min_phases",
+     "ref": "the_kraken",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_4",
+     "text": "Finn's Shop sells Powder Kegs, Grog Flasks and Hull Plates for Doubloons.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "Harbor towns give you at least five jobs to do.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_uses_weapon_kind_thrown_bomb",
+     "text": "You throw Powder Kegs to blow apart the Kraken's tentacles.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "serene",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Captain Wren",
+   "look": {
+    "tags": "young pirate girl, red bandana, blue coat, white shirt, brown boots, curved cutlass"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "cutlass",
+   "secondary": "flintlock",
+   "special": "powder_keg",
+   "items": [
+    {
+     "item": "doubloons",
+     "n": 2
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "cutlass",
+    "name": "Cutlass",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "curved steel sailor's sword, brass guard, silver blade arc"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "flintlock",
+    "name": "Flintlock",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "old brass pistol, wooden grip, small lead shot, puff of smoke"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "musket_balls",
+    "mag": 1
+   },
+   {
+    "id": "powder_keg",
+    "name": "Powder Keg",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "small brown wooden barrel, iron bands, lit rope fuse, orange blast"
+    },
+    "damage": 5,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "reef_crab",
+    "name": "Reef Crab",
+    "archetype": "charger",
+    "look": {
+     "tags": "big red crab, two large claws, round shell, sandy beach"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gull_swarm",
+    "name": "Gull Swarm",
+    "archetype": "flyer",
+    "look": {
+     "tags": "angry white seagull, grey wings, yellow beak, swooping"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "deck_raider",
+    "name": "Deck Raider",
+    "archetype": "chaser",
+    "look": {
+     "tags": "burly sea raider, black vest, striped trousers, wooden club, scruffy beard"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.5
+     },
+     {
+      "item": "grog_flask",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "red_gull_raiders"
+   },
+   {
+    "id": "musket_raider",
+    "name": "Musket Raider",
+    "archetype": "shooter",
+    "look": {
+     "tags": "raider in tricorn hat, dark red coat, long musket, powder pouch"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.5
+     },
+     {
+      "item": "grog_flask",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "red_gull_raiders"
+   },
+   {
+    "id": "storm_eel",
+    "name": "Storm Eel",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "long green sea eel, sharp teeth, yellow sparks, tide pool"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "electric",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ink_squid",
+    "name": "Ink Squid",
+    "archetype": "lobber",
+    "look": {
+     "tags": "purple squid, big round eyes, dripping black ink blobs, cave rock"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "grog_flask",
+      "chance": 0.3
+     },
+     {
+      "item": "doubloons",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_kraken",
+    "name": "The Kraken",
+    "title": "Terror of the Islands",
+    "look": {
+     "tags": "giant purple squid, huge glowing eyes, thick suckered tentacles, dark cave pool",
+     "scale": 2
+    },
+    "toughness": 3,
+    "movement": "stationary",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my arm swing wide. Dash away when it winds up, and step off the red spots!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ink_squid"
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ink_squid"
+       },
+       {
+        "pattern": "bomb_lob",
+        "power": 3,
+        "speed": 2,
+        "element": "poison",
+        "minion": ""
+       }
+      ],
+      "bark": "My tentacles guard me now. Throw Powder Kegs at them to break my shield!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spiral",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Enough! Find the gap in my wall of ink and slip through it!"
+     }
+    ],
+    "intro": "I am the Kraken, Terror of the Islands! Dodge my sweeping arm by running behind it, little captain.",
+    "defeat": "The Kraken sinks into the dark. The seas are safe, and the islands call you a hero, Captain Wren!",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 1
+     },
+     {
+      "item": "hull_plate",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "captain_rosa",
+    "name": "Captain Rosa",
+    "role": "Main quest giver. Retired captain who lost her ship to the",
+    "look": {
+     "tags": "older woman pirate, grey braid, red captain coat, gold buttons, wooden peg leg, tricorn hat"
+    },
+    "bible": {
+     "personality": "Gruff, proud and warm underneath. She wants the Kraken beaten and trusts you to do it.",
+     "voice": "Short, firm sentences. Calls the player 'Captain' or 'kid'. Ends with a salty remark.",
+     "wants": "Beat the Kraken that sank her ship and get her Brass Spyglass back."
+    },
+    "dialogue": "captain_rosa_talk",
+    "shop": [],
+    "region": "gull_harbor",
+    "at": "rosas_tavern",
+    "faction": "harbor_guild"
+   },
+   {
+    "id": "finn",
+    "name": "Finn",
+    "role": "Shopkeeper who sells Powder Kegs, Grog Flasks and Hull",
+    "look": {
+     "tags": "cheerful old trader, white beard, green apron, straw hat, large backpack of barrels"
+    },
+    "bible": {
+     "personality": "Friendly and chatty. Knows Powder Kegs break the Kraken's tentacles and says so plainly.",
+     "voice": "Upbeat and quick. Calls the player 'friend'. Says what an item does first, then jokes.",
+     "wants": "Sell good gear and see the islands safe for trade."
+    },
+    "dialogue": "finn_talk",
+    "shop": [
+     {
+      "item": "grog_flask",
+      "price": 20
+     },
+     {
+      "item": "powder_keg",
+      "price": 20
+     },
+     {
+      "item": "hull_plate",
+      "price": 150
+     },
+     {
+      "item": "flintlock_shot",
+      "price": 20
+     }
+    ],
+    "region": "gull_harbor",
+    "at": "finns_shop",
+    "faction": "harbor_guild"
+   },
+   {
+    "id": "mayor_tula",
+    "name": "Mayor Tula",
+    "role": "Second quest giver. Mayor of Palm Key, robbed by raiders",
+    "look": {
+     "tags": "stout woman, yellow sash, flowered hat, gold chain of office, brown skin, big smile"
+    },
+    "bible": {
+     "personality": "Proud and bossy but fair. Worried about her town.",
+     "voice": "Formal and clear. Calls the player 'Captain Wren'. Gives orders politely.",
+     "wants": "Get the raiders at Raider Camp stopped and the town's goods back."
+    },
+    "dialogue": "mayor_tula_talk",
+    "shop": [],
+    "region": "palm_key",
+    "at": "palm_town_hall",
+    "faction": "harbor_guild"
+   },
+   {
+    "id": "navigator_pip",
+    "name": "Navigator Pip",
+    "role": "Escort traveller who knows the way through the Storm Isles.",
+    "look": {
+     "tags": "thin young man, round glasses, oversized green coat, rolled maps under arm, messy hair"
+    },
+    "bible": {
+     "personality": "Nervous but brave when it counts. Knows sea routes better than anyone.",
+     "voice": "Quick and worried, but always full sentences. Calls the player 'Captain'.",
+     "wants": "Reach the Old Watchtower safely and chart the Storm Isles."
+    },
+    "dialogue": "navigator_pip_talk",
+    "shop": [],
+    "region": "raider_reef",
+    "at": "raider_camp"
+   }
+  ],
+  "items": [
+   {
+    "id": "doubloons",
+    "name": "Doubloons",
+    "kind": "currency",
+    "look": {
+     "tags": "gold coin with a skull stamp, small, shiny"
+    },
+    "desc": "Currency. Spend it at Finn's Shop in Gull Harbor on Powder Kegs, Grog Flasks and Hull Plates. Earn it from jobs and chests.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "brass_spyglass",
+    "name": "Brass Spyglass",
+    "kind": "quest",
+    "look": {
+     "tags": "brass telescope, brown leather grip, gold shine"
+    },
+    "desc": "Quest item. Find it at the Gull Lighthouse and bring it to Captain Rosa at Rosa's Tavern.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "rosas_letter",
+    "name": "Rosa's Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream letter, red wax seal, rope tie"
+    },
+    "desc": "Quest item. Bring it to Mayor Tula at the Palm Town Hall in Palm Key.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sun_lantern",
+    "name": "Sun Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "brass lantern, glowing yellow flame, glass sides, ring handle"
+    },
+    "desc": "Ability. Lets you see in the dark Kraken Lair. Find it in the Sunken Temple in the Storm Isles.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "cove_key",
+    "name": "Cove Key",
+    "kind": "key",
+    "look": {
+     "tags": "old iron key, barnacles, teal tint, big round head"
+    },
+    "desc": "Key. Opens the gate into the Kraken Lair. Find it in the Sunken Temple in the Storm Isles.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "grog_flask",
+    "name": "Grog Flask",
+    "kind": "consumable",
+    "look": {
+     "tags": "small brown flask, cork stopper, amber drink"
+    },
+    "desc": "Restores your health when you drink it. Buy it at Finn's Shop.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "hull_plate",
+    "name": "Hull Plate",
+    "kind": "upgrade",
+    "look": {
+     "tags": "riveted iron plate, grey metal, blue trim"
+    },
+    "desc": "Upgrade. Adds maximum health. Buy it at Finn's Shop.",
+    "ref": "hull_plate_up",
+    "n": 0
+   },
+   {
+    "id": "powder_keg",
+    "name": "Powder Keg",
+    "kind": "weapon",
+    "look": {
+     "tags": "small wooden barrel, black powder, short lit fuse, iron bands"
+    },
+    "desc": "Throw it to blow apart the Kraken's tentacle pylons. Buy it at Finn's Shop.",
+    "ref": "powder_keg",
+    "n": 0
+   },
+   {
+    "id": "flintlock_shot",
+    "name": "Flintlock Shot",
+    "kind": "ammo",
+    "look": {
+     "tags": "small pouch of lead balls, brown leather, grey shot"
+    },
+    "desc": "Ammo for the Flintlock. Buy it at Finn's Shop.",
+    "ref": "flintlock",
+    "n": 3
+   },
+   {
+    "id": "flintlock_pickup",
+    "name": "Flintlock",
+    "kind": "weapon",
+    "look": {
+     "tags": "flintlock pistol, dark wood grip, brass barrel"
+    },
+    "desc": "Ranged weapon. Fires shots at enemies from afar. Win it at the Raider Camp in Raider Reef.",
+    "ref": "flintlock",
+    "n": 0
+   },
+   {
+    "id": "musket_balls",
+    "name": "Musket Balls",
+    "kind": "ammo",
+    "look": {
+     "tags": "musket balls box"
+    },
+    "desc": "Ammo for the Flintlock. Fire them at Musket Raiders from afar.",
+    "ref": "flintlock",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hull_plate_up",
+    "name": "Hull Plate",
+    "desc": "Adds max health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_edge",
+    "name": "Sharp Edge",
+    "desc": "Your attacks hit harder.",
+    "stat": "damage",
+    "amount": 10,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Rosa's Cot",
+    "look": {
+     "tags": "small wooden cot with blue blanket and lantern inside a tavern corner"
+    },
+    "region": "gull_harbor",
+    "at": "rosas_tavern",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "harbor_garage",
+    "type": "garage",
+    "name": "Gull Boatyard",
+    "look": {
+     "tags": "wooden slipway with a small sloop on blocks, rope coils, barrels, tarred planks"
+    },
+    "region": "gull_harbor",
+    "at": "gull_lighthouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "spyglass_chest",
+    "type": "chest",
+    "name": "Lighthouse Chest",
+    "look": {
+     "tags": "small brass-bound wooden chest with a round lock, weathered blue paint"
+    },
+    "region": "gull_harbor",
+    "at": "gull_lighthouse",
+    "item": "brass_spyglass",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "harbor_sign",
+    "type": "sign",
+    "name": "Harbor Sign",
+    "look": {
+     "tags": "wooden signpost with painted arrows, white paint on weathered brown planks"
+    },
+    "region": "gull_harbor",
+    "at": "finns_shop",
+    "item": "",
+    "flag": "",
+    "text": "Finn's Shop sells Powder Kegs. Kegs break the Kraken's tentacles.",
+    "hidden": false
+   },
+   {
+    "id": "raider_chest",
+    "type": "chest",
+    "name": "Chief's Chest",
+    "look": {
+     "tags": "heavy dark wood chest with gold coins spilling out, iron straps"
+    },
+    "region": "raider_reef",
+    "at": "raider_camp",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "doubloons",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "raider_crate_a",
+    "type": "breakable",
+    "name": "Raider Crate",
+    "look": {
+     "tags": "splintered wooden crate with black skull mark and rope"
+    },
+    "region": "raider_reef",
+    "at": "raider_camp",
+    "item": "grog_flask",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "raider_crate_b",
+    "type": "breakable",
+    "name": "Raider Crate",
+    "look": {
+     "tags": "splintered wooden crate with black skull mark and rope"
+    },
+    "region": "raider_reef",
+    "at": "old_watchtower",
+    "item": "doubloons",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "temple_lantern",
+    "type": "chest",
+    "name": "Temple Chest",
+    "look": {
+     "tags": "ancient stone chest with sun carvings and golden glow, moss on the lid"
+    },
+    "region": "storm_isles",
+    "at": "sunken_temple",
+    "item": "sun_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "temple_key_chest",
+    "type": "chest",
+    "name": "Cove Key Chest",
+    "look": {
+     "tags": "small iron chest with an octopus carved on it, green sea rust"
+    },
+    "region": "storm_isles",
+    "at": "sunken_temple",
+    "item": "cove_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cove_door",
+    "type": "door",
+    "name": "Cove Gate",
+    "look": {
+     "tags": "huge rock gate with iron bars and a tentacle carving, wet stone"
+    },
+    "region": "storm_isles",
+    "at": "storm_pass",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cove_portal",
+    "type": "portal",
+    "name": "Cove Mouth",
+    "look": {
+     "tags": "dark cave mouth in a cliff with dripping water and glowing blue eyes of foam"
+    },
+    "region": "storm_isles",
+    "at": "storm_pass",
+    "item": "",
+    "flag": "",
+    "text": "kraken_lair",
+    "hidden": false
+   },
+   {
+    "id": "kraken_pylon_a",
+    "type": "pylon",
+    "name": "Tentacle",
+    "look": {
+     "tags": "thick purple squid tentacle with pale suckers rising from dark water"
+    },
+    "region": "kraken_lair",
+    "at": "kraken_pool",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "kraken_pylon_b",
+    "type": "pylon",
+    "name": "Tentacle",
+    "look": {
+     "tags": "thick purple squid tentacle with pale suckers rising from dark water"
+    },
+    "region": "kraken_lair",
+    "at": "kraken_pool",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "gull_harbor",
+    "name": "Gull Harbor",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "captain_rosa"
+     },
+     {
+      "beat": "shop",
+      "ref": "finn"
+     },
+     {
+      "beat": "landmark",
+      "ref": "gull_lighthouse"
+     },
+     {
+      "beat": "landmark",
+      "ref": "rosas_tavern"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "rosas_tavern",
+      "name": "Rosa's Tavern",
+      "tags": "wooden harbor tavern, blue door, hanging anchor sign, barrels outside",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "finns_shop",
+      "name": "Finn's Shop",
+      "tags": "striped red awning stall, crates of kegs and flasks, rope and lanterns",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "id": "gull_lighthouse",
+      "name": "Gull Lighthouse",
+      "tags": "tall white tower with red stripes, round lamp room, rocky base",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "palm_key"
+     }
+    ],
+    "intro": "Gull Harbor: Captain Rosa waits at Rosa's Tavern with your first job.",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 1,
+     "peds": 3,
+     "water": "coast",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "palm_key",
+    "name": "Palm Key",
+    "biome": "beach",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "sunlit_shore",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mayor_tula"
+     },
+     {
+      "beat": "landmark",
+      "ref": "palm_town_hall"
+     },
+     {
+      "beat": "landmark",
+      "ref": "coconut_dock"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "reef_crab",
+      "weight": 3
+     },
+     {
+      "enemy": "gull_swarm",
+      "weight": 2,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "palm_town_hall",
+      "name": "Palm Town Hall",
+      "tags": "white plaster hall, yellow roof, flag pole, palm trees",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "coconut_dock",
+      "name": "Coconut Dock",
+      "tags": "wooden pier, stacked coconuts, moored sloops, rope posts",
+      "poi": "dock"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gull_harbor"
+     },
+     {
+      "to": "raider_reef"
+     }
+    ],
+    "intro": "Palm Key: Reef Crabs charge you on the sand.",
+    "district": {
+     "style": "shore",
+     "density": 2,
+     "traffic": 0,
+     "peds": 2,
+     "water": "coast",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "raider_reef",
+    "name": "Raider Reef",
+    "biome": "jungle",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "jungle_canopy",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "raider_camp"
+     },
+     {
+      "beat": "npc",
+      "ref": "navigator_pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_watchtower"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "deck_raider",
+      "weight": 3
+     },
+     {
+      "enemy": "musket_raider",
+      "weight": 2
+     },
+     {
+      "enemy": "reef_crab",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "raider_camp",
+      "name": "Raider Camp",
+      "tags": "jungle clearing with torn black sails, spiked fence, campfires, loot chests",
+      "poi": "camp"
+     },
+     {
+      "id": "old_watchtower",
+      "name": "Old Watchtower",
+      "tags": "crumbling stone tower covered in vines, tall lookout",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "palm_key"
+     },
+     {
+      "to": "storm_isles"
+     }
+    ],
+    "intro": "Raider Reef: Deck Raiders and Musket Raiders guard the Raider Camp.",
+    "district": {
+     "style": "wilds",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "coast",
+     "safe": false,
+     "turf": "red_gull_raiders"
+    }
+   },
+   {
+    "id": "storm_isles",
+    "name": "Storm Isles",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "storm_pass"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunken_temple"
+     },
+     {
+      "beat": "treasure",
+      "ref": "sun_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "treasure",
+      "ref": "cove_key"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "storm_eel",
+      "weight": 3
+     },
+     {
+      "enemy": "musket_raider",
+      "weight": 2
+     },
+     {
+      "enemy": "gull_swarm",
+      "weight": 2,
+      "when": "day"
+     },
+     {
+      "enemy": "deck_raider",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sunken_temple",
+      "name": "Sunken Temple",
+      "tags": "half-flooded stone temple, mossy pillars, glowing blue pools",
+      "poi": "ruin",
+      "interior": true
+     },
+     {
+      "id": "storm_pass",
+      "name": "Storm Pass",
+      "tags": "narrow windy cliff path, jagged grey rocks, tide pools below",
+      "poi": "cave"
+     }
+    ],
+    "connections": [
+     {
+      "to": "raider_reef"
+     },
+     {
+      "to": "kraken_lair"
+     }
+    ],
+    "intro": "Storm Isles",
+    "district": {
+     "style": "highlands",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "coast",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "kraken_lair",
+    "name": "Kraken Lair",
+    "biome": "cave",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "kraken_pool"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_kraken"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_squid",
+      "weight": 3
+     },
+     {
+      "enemy": "storm_eel",
+      "weight": 2
+     },
+     {
+      "enemy": "deck_raider",
+      "weight": 1
+     }
+    ],
+    "boss": "the_kraken",
+    "landmarks": [
+     {
+      "id": "kraken_pool",
+      "name": "Kraken Pool",
+      "tags": "dark round cave pool, huge purple tentacles, glowing eyes, wrecked ship masts"
+     }
+    ],
+    "connections": [
+     {
+      "to": "storm_isles"
+     }
+    ],
+    "intro": "Kraken Lair: The Kraken waits here. Break its tentacles with Powder Kegs."
+   }
+  ],
+  "start": "gull_harbor",
+  "quests": [
+   {
+    "id": "m1_spyglass",
+    "title": "Bring the Spyglass to Rosa",
+    "desc": "Fetch the Brass Spyglass at Gull Lighthouse and bring it to Captain Rosa at Rosa's Tavern. Rosa pays you and gives you Wren's Sloop.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Gull Lighthouse in Gull Harbor",
+      "objective": {
+       "type": "reach",
+       "ref": "gull_lighthouse",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "brass_spyglass",
+        "n": 1,
+        "at": "gull_lighthouse",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Find the Brass Spyglass at Gull Lighthouse",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_spyglass",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Brass Spyglass to Captain Rosa",
+      "objective": {
+       "type": "deliver",
+       "ref": "brass_spyglass",
+       "to": "captain_rosa",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_vehicle",
+      "ref": "wrens_sloop",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "rosas_letter",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_rosa",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "harbor_guild",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m3_raider_camp",
+    "title": "Clear the Raider Camp",
+    "desc": "Sail to Raider Reef and defeat the raiders at Raider Camp. You win the Flintlock and choose the chief's fate.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Raider Camp on Raider Reef",
+      "objective": {
+       "type": "reach",
+       "ref": "raider_camp",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat 4 Deck Raiders at Raider Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "deck_raider",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "deck_raider",
+        "n": 4,
+        "at": "raider_camp",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defeat 2 Musket Raiders at Raider Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "musket_raider",
+       "to": "",
+       "n": 2
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "musket_raider",
+        "n": 2,
+        "at": "raider_camp",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "flintlock_pickup",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mayor_tula",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_spyglass",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "red_gull_raiders",
+       "n": -2
+      },
+      {
+       "faction": "harbor_guild",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m4_pip",
+    "title": "Escort Pip to the Watchtower",
+    "desc": "Take Navigator Pip safely to the Old Watchtower on Raider Reef. Pip then shows the way to Storm Isles, and you earn a Hull Plate.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Escort Navigator Pip to the Old Watchtower",
+      "objective": {
+       "type": "escort",
+       "ref": "navigator_pip",
+       "to": "old_watchtower",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "deck_raider",
+        "n": 3,
+        "at": "old_watchtower",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "navigator_pip",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "storm_isles_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "hull_plate",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "navigator_pip",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m3_raider_camp",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "harbor_guild",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "finale_kraken",
+    "title": "Defeat the Kraken",
+    "desc": "Sail to Kraken Lair, light the dark with the Sun Lantern and blow up the tentacles with Powder Kegs. Defeat The Kraken in Kraken Pool.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat The Kraken in Kraken Pool",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_kraken",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated The Kraken in the Kraken Lair. The sea around the islands is safe, and Captain Rosa has her Brass Spyglass back."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "captain_rosa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m4_pip",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "harbor_guild",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "act_crab_hunt",
+    "title": "Palm Key Crab Hunt",
+    "desc": "Defeat 4 Reef Crabs on Palm Key beaches. Mayor Tula pays Doubloons every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Reef Crabs on Palm Key",
+      "objective": {
+       "type": "defeat",
+       "ref": "reef_crab",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "reef_crab",
+        "n": 4,
+        "at": "coconut_dock",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "mayor_tula",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_spyglass",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "harbor_guild",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "act_harbor_run",
+    "title": "Harbor Sprint",
+    "desc": "Sail from Gull Harbor to Coconut Dock on Palm Key before time runs out. Pays Doubloons each win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Sail Wren's Sloop to Coconut Dock",
+      "objective": {
+       "type": "drive",
+       "ref": "boat",
+       "to": "coconut_dock",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "wrens_sloop",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "rosas_tavern",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_spyglass",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "side_raider_cutter",
+    "title": "Sink the Raider Cutter",
+    "desc": "Destroy a Raider Cutter that circles Raider Reef. You earn Doubloons and the Harbor Guild's thanks.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Destroy the Raider Cutter near Raider Reef",
+      "objective": {
+       "type": "destroy",
+       "ref": "raider_cutter",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "raider_cutter",
+        "n": 1,
+        "at": "raider_camp",
+        "text": "deck_raider"
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "finn",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m3_raider_camp",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "red_gull_raiders",
+       "n": -1
+      },
+      {
+       "faction": "harbor_guild",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "captain_rosa_talk",
+    "starts": [
+     {
+      "node": "rosa_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "finale_kraken",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "rosa_finale",
+      "if": []
+     },
+     {
+      "node": "rosa_lantern",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m4_pip",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "rosa_letter",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m1_spyglass",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "rosa_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "rosa_first",
+      "who": "captain_rosa",
+      "text": "Reach the Gull Lighthouse in the Gull Harbor and bring me my Brass Spyglass. You get your own sloop. Move, kid.",
+      "emote": "neutral",
+      "next": "rosa_first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_first_b",
+      "who": "captain_rosa",
+      "text": "The Kraken sank my ship. Prove yourself and you can finish what I started. The sea does not wait.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_letter",
+      "who": "captain_rosa",
+      "text": "Drive to Coconut Dock in Palm Key and give Rosa's Letter to Mayor Tula. Palm Key has crabs, so keep your cutlass ready. Salt air is good for you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_lantern",
+      "who": "captain_rosa",
+      "text": "Reach the Storm Pass in the Storm Isles. Find the Sun Lantern and the Cove Key there. You need both to enter Kraken Cove. Watch for eels.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_finale",
+      "who": "captain_rosa",
+      "text": "Reach the Kraken Pool in the Kraken Lair and defeat the Kraken. Throw Powder Kegs at its tentacles. Make me proud, Captain.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_done",
+      "who": "captain_rosa",
+      "text": "The Kraken is gone and the islands are safe. The sea is yours now, Captain.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "finn_talk",
+    "starts": [
+     {
+      "node": "finn_repeat",
+      "if": []
+     },
+     {
+      "node": "finn_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "finn_first",
+      "who": "finn",
+      "text": "Reach Finn's Shop in the Gull Harbor and get Powder Kegs. They blow apart the Kraken's tentacles. Pay in Doubloons, friend.",
+      "emote": "happy",
+      "next": "finn_goods",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finn_goods",
+      "who": "finn",
+      "text": "Grog Flask heals you in a pinch. Powder Keg is a thrown bomb. Hull Plate adds max health. Flintlock Shot is ammo for your Flintlock.",
+      "emote": "happy",
+      "next": "finn_cutter",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finn_cutter",
+      "who": "finn",
+      "text": "Also, destroy the Raider Cutter sailing near the islands. I will pay you Doubloons. It scares off my customers!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finn_repeat",
+      "who": "finn",
+      "text": "Buy Powder Kegs here, friend. You need them for the Kraken. Destroy the Raider Cutter for extra Doubloons.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mayor_tula_talk",
+    "starts": [
+     {
+      "node": "tula_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_raider_camp",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tula_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tula_first",
+      "who": "mayor_tula",
+      "text": "Captain Wren, reach the Raider Camp in the Raider Reef and stop the raiders. You get our thanks and Doubloons.",
+      "emote": "neutral",
+      "next": "tula_crab",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tula_crab",
+      "who": "mayor_tula",
+      "text": "Also defeat 4 Reef Crabs on our beach. I will pay you Doubloons. They keep charging at my citizens.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tula_repeat",
+      "who": "mayor_tula",
+      "text": "Reach the Raider Camp in the Raider Reef, Captain Wren. Beat the Deck Raiders and the Musket Raiders. Crabs on the beach need clearing too.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "navigator_pip_talk",
+    "starts": [
+     {
+      "node": "pip_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m4_pip",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pip_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pip_first",
+      "who": "navigator_pip",
+      "text": "Captain, take me to the Old Watchtower in the Raider Reef. I will chart the way and open the Storm Isles for you.",
+      "emote": "worried",
+      "next": "pip_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_b",
+      "who": "navigator_pip",
+      "text": "Stay close and keep raiders away from me. I am scared, but I know the routes.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_repeat",
+      "who": "navigator_pip",
+      "text": "Take me to the Old Watchtower in the Raider Reef, Captain. Protect me from raiders on the way.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "quest_pip_opens_storm_isles",
+    "on": "quest_done",
+    "ref": "m4_pip",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "storm_isles_open",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Storm Isles are open. Sail there from Raider Reef."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "kraken_shield_phase",
+    "on": "boss_phase",
+    "ref": "the_kraken",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Throw Powder Kegs at the 2 tentacles to break the shield."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enter_kraken_lair_hint",
+    "on": "enter_region",
+    "ref": "kraken_lair",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_ability",
+      "ref": "light",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Your Sun Lantern lights the dark. Buy Powder Kegs first."
+     }
+    ],
+    "once": false
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "wrens_sloop",
+    "name": "Wren's Sloop",
+    "kind": "boat",
+    "look": {
+     "tags": "small blue sloop, white sail, red flag on the mast"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "raider_cutter",
+    "name": "Raider Cutter",
+    "kind": "boat",
+    "look": {
+     "tags": "black narrow cutter, torn red sail, skull on the bow"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "raider_reef",
+     "storm_isles"
+    ],
+    "price": 0
+   },
+   {
+    "id": "island_pony",
+    "name": "Island Pony",
+    "kind": "mount",
+    "look": {
+     "tags": "sandy brown pony, white socks, rope bridle"
+    },
+    "speed": 2,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "gull_harbor",
+     "palm_key"
+    ],
+    "price": 2
+   },
+   {
+    "id": "cargo_cart",
+    "name": "Cargo Cart",
+    "kind": "cart",
+    "look": {
+     "tags": "wooden cart, barrel load, patched canvas cover"
+    },
+    "speed": 1,
+    "handling": 2,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "gull_harbor",
+     "palm_key"
+    ],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "red_gull_raiders",
+    "name": "Red Gull Raiders",
+    "kind": "raiders",
+    "color": "#3a6fd8",
+    "members": [
+     "deck_raider",
+     "musket_raider"
+    ],
+    "vehicles": [
+     "raider_cutter"
+    ],
+    "turf": [
+     "raider_reef"
+    ],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": [
+     "harbor_guild"
+    ]
+   },
+   {
+    "id": "harbor_guild",
+    "name": "Harbor Guild",
+    "kind": "guild",
+    "color": "#d8a93a",
+    "members": [],
+    "vehicles": [
+     "cargo_cart"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "red_gull_raiders"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "dock_sailor",
+    "name": "Dock Sailor",
+    "look": {
+     "tags": "striped shirt, blue cap, rolled trousers"
+    },
+    "regions": [
+     "gull_harbor",
+     "palm_key"
+    ]
+   },
+   {
+    "id": "fish_seller",
+    "name": "Fish Seller",
+    "look": {
+     "tags": "yellow apron, straw hat, basket of fish"
+    },
+    "regions": [
+     "gull_harbor"
+    ]
+   },
+   {
+    "id": "beach_child",
+    "name": "Beach Child",
+    "look": {
+     "tags": "green shorts, bare feet, small bucket"
+    },
+    "regions": [
+     "palm_key"
+    ]
+   }
+  ],
+  "open": {
+   "family": "core",
+   "size": "M",
+   "home": "rosas_tavern",
+   "clock": {
+    "dayLength": 3,
+    "startHour": 9,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "wrens_sloop",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "doubloons",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "the_kraken",
+   "n": 0,
+   "text": "You defeated The Kraken in the Kraken Lair. The sea around the islands is safe, and Captain Rosa has her Brass Spyglass back."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Kraken pulled your sloop under. Throw Powder Kegs at its tentacle pylons to break its shield, then attack its body."
+  },
+  "text": {
+   "goal": "Defeat The Kraken in the Kraken Lair and win back the Brass Spyglass for Captain Rosa.",
+   "intro": [
+    "The Kraken sank Captain Rosa's ship, and it must be stopped. Defeat The Kraken in the Kraken Lair.",
+    "Start in Gull Harbor. Talk to Captain Rosa at Rosa's Tavern.",
+    "Rosa wants her Brass Spyglass back from the Gull Lighthouse."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Kraken Cove",
+   "tagline": "Sail between islands, take jobs from harbor towns, beat sea raiders and slay the Kraken.",
+   "tone": "Sunny, bold and salty: bright skies, brave music, a big sea adventure.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are a young captain with your own sloop, cutlass in hand, becoming the hero of the islands.",
+   "loop": "Sail your sloop to a marked island, fight raiders and crabs ashore, finish the job, and spend Doubloons on better gear.",
+   "twist": "The Kraken hides behind its tentacles, and only Powder Kegs you bought with job money can blow them apart.",
+   "twistMechanics": "Boss shield_phase is broken by destroying pylon tentacles with the thrown_bomb Powder Keg sold at Finn's Shop; Kraken Cove is dark, so you need the light ability from the Sun Lantern.",
+   "player": {
+    "name": "Captain Wren",
+    "concept": "A brave young sailor who just got her first boat and wants to earn her name.",
+    "lookTags": "young pirate girl, red bandana, blue coat, white shirt, brown boots, curved cutlass",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Cutlass",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Flintlock",
+     "kind": "ranged_shot",
+     "role": "found later"
+    },
+    {
+     "name": "Powder Keg",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Doubloons",
+     "kind": "currency",
+     "purpose": "Pay for gear at Finn's Shop."
+    },
+    {
+     "name": "Brass Spyglass",
+     "kind": "quest",
+     "purpose": "First job: bring it to Captain Rosa."
+    },
+    {
+     "name": "Rosa's Letter",
+     "kind": "quest",
+     "purpose": "Deliver to Mayor Tula on Palm Key."
+    },
+    {
+     "name": "Sun Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see in dark Kraken Cove."
+    },
+    {
+     "name": "Cove Key",
+     "kind": "key",
+     "purpose": "Opens the gate into Kraken Cove."
+    },
+    {
+     "name": "Grog Flask",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Hull Plate",
+     "kind": "upgrade",
+     "purpose": "Adds max health, sold at Finn's Shop."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Captain Rosa",
+     "role": "main quest giver",
+     "concept": "A retired captain who lost her ship to the Kraken and wants you to finish the job.",
+     "region": "Gull Harbor"
+    },
+    {
+     "name": "Finn",
+     "role": "shopkeeper",
+     "concept": "Cheerful old trader who sells Powder Kegs, Grog Flasks and Hull Plates; warns kegs break the Kraken's tentacles.",
+     "region": "Gull Harbor"
+    },
+    {
+     "name": "Mayor Tula",
+     "role": "second quest giver",
+     "concept": "Proud mayor of Palm Key whose town is robbed by raiders from Raider Reef.",
+     "region": "Palm Key"
+    },
+    {
+     "name": "Navigator Pip",
+     "role": "escort traveller",
+     "concept": "Nervous map maker who secretly knows the way through the Storm Isles.",
+     "region": "Raider Reef"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Gull Harbor",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Safe home town: learn to move, talk, shop and board your sloop at the dock.",
+     "gateIn": "",
+     "landmarks": [
+      "Rosa's Tavern",
+      "Finn's Shop",
+      "Gull Lighthouse"
+     ]
+    },
+    {
+     "name": "Palm Key",
+     "biome": "beach",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "First sail: dodge charging crabs on the sand and deliver a letter.",
+     "gateIn": "",
+     "landmarks": [
+      "Palm Town Hall",
+      "Coconut Dock"
+     ]
+    },
+    {
+     "name": "Raider Reef",
+     "biome": "jungle",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Storm the raider camp in the jungle and win the Flintlock.",
+     "gateIn": "",
+     "landmarks": [
+      "Raider Camp",
+      "Old Watchtower"
+     ]
+    },
+    {
+     "name": "Storm Isles",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Windy cliffs with hidden eels; find the Sun Lantern and the Cove Key.",
+     "gateIn": "Flag set by escorting Navigator Pip to the Old Watchtower.",
+     "landmarks": [
+      "Sunken Temple",
+      "Storm Pass"
+     ]
+    },
+    {
+     "name": "Kraken Lair",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Dark sea cave: fight through tentacles with your lantern lit, then face the Kraken.",
+     "gateIn": "Cove Key",
+     "landmarks": [
+      "Kraken Pool"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Reef Crab",
+     "archetype": "charger",
+     "concept": "Big red crab that scuttles sideways, then rushes in a straight line.",
+     "region": "Palm Key"
+    },
+    {
+     "name": "Gull Swarm",
+     "archetype": "flyer",
+     "concept": "Angry seagulls that drift and swoop at you on the beach.",
+     "region": "Palm Key"
+    },
+    {
+     "name": "Deck Raider",
+     "archetype": "chaser",
+     "concept": "Sea raider with a club who runs at you in groups.",
+     "region": "Raider Reef"
+    },
+    {
+     "name": "Musket Raider",
+     "archetype": "shooter",
+     "concept": "Raider who keeps back and fires musket shots after a flash.",
+     "region": "Raider Reef"
+    },
+    {
+     "name": "Storm Eel",
+     "archetype": "ambusher",
+     "concept": "Eel hiding in tide pools that lunges out and hides again.",
+     "region": "Storm Isles"
+    },
+    {
+     "name": "Ink Squid",
+     "archetype": "lobber",
+     "concept": "Squid that lobs ink blobs at marked spots in the cave.",
+     "region": "Kraken Lair"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Kraken",
+     "title": "Terror of the Islands",
+     "concept": "The giant squid sinking ships; tests dodging, shooting and bombing its tentacle pylons with Powder Kegs.",
+     "phases": [
+      "Phase 1: sweep_melee, fan, rain",
+      "Phase 2: shield_phase, summon, bomb_lob",
+      "Phase 3: spiral, wall, enrage"
+     ],
+     "region": "Kraken Lair"
+    }
+   ],
+   "progression": "Mission 1 gives your sloop; mission 3 the Flintlock; mission 4 opens Storm Isles; mission 5 gives Sun Lantern and Cove Key; Doubloons buy Kegs and Hull Plates.",
+   "beats": [
+    "Bring the Brass Spyglass from Gull Lighthouse to Captain Rosa.",
+    "Sail to Palm Key and deliver Rosa's Letter to Mayor Tula.",
+    "Clear the Raider Camp on Raider Reef and take the Flintlock.",
+    "Escort Navigator Pip to the Old Watchtower to open Storm Isles.",
+    "Find the Sun Lantern and Cove Key in the Sunken Temple.",
+    "Enter Kraken Lair and defeat The Kraken."
+   ],
+   "choice": "At the Raider Camp, spare the raider chief for a free Powder Keg stock, or take her chest of Doubloons.",
+   "checklist": [
+    {
+     "text": "You sail between at least four island districts.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Sea raiders and island creatures fight you across the islands.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "The Kraken waits as the final boss in Kraken Lair.",
+     "check": "has_boss",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The Kraken fights in three phases, including a tentacle shield phase.",
+     "check": "boss_min_phases",
+     "ref": "The Kraken",
+     "n": 3
+    },
+    {
+     "text": "Finn's Shop sells Powder Kegs, Grog Flasks and Hull Plates for Doubloons.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Harbor towns give you at least five jobs to do.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "You throw Powder Kegs to blow apart the Kraken's tentacles.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Powder Kegs are the only thing that breaks the Kraken's tentacles",
+    "Escort Navigator Pip to open the way to the Storm Isles",
+    "Spend your Doubloons at Finn's Shop before you enter Kraken Cove"
+   ],
+   "titleCard": "Captain Wren stands on her sloop's bow, cutlass raised, as huge tentacles rise from a glowing cove under golden sunset light."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Captain Wren",
+    "lookTags": "young pirate girl, red bandana, blue coat, white shirt, brown boots, curved cutlass",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "cutlass",
+    "secondary": "flintlock",
+    "special": "powder_keg",
+    "startItems": [
+     {
+      "item": "doubloons",
+      "n": 2
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "cutlass",
+     "name": "Cutlass",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "curved steel sailor's sword, brass guard, silver blade arc"
+    },
+    {
+     "id": "flintlock",
+     "name": "Flintlock",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 3,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "musket_balls",
+     "mag": 1,
+     "lookTags": "old brass pistol, wooden grip, small lead shot, puff of smoke"
+    },
+    {
+     "id": "powder_keg",
+     "name": "Powder Keg",
+     "kind": "thrown_bomb",
+     "damage": 5,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "small brown wooden barrel, iron bands, lit rope fuse, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "reef_crab",
+     "name": "Reef Crab",
+     "archetype": "charger",
+     "lookTags": "big red crab, two large claws, round shell, sandy beach",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "gull_swarm",
+     "name": "Gull Swarm",
+     "archetype": "flyer",
+     "lookTags": "angry white seagull, grey wings, yellow beak, swooping",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "deck_raider",
+     "name": "Deck Raider",
+     "archetype": "chaser",
+     "lookTags": "burly sea raider, black vest, striped trousers, wooden club, scruffy beard",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.5
+      },
+      {
+       "item": "grog_flask",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "musket_raider",
+     "name": "Musket Raider",
+     "archetype": "shooter",
+     "lookTags": "raider in tricorn hat, dark red coat, long musket, powder pouch",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.5
+      },
+      {
+       "item": "grog_flask",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "storm_eel",
+     "name": "Storm Eel",
+     "archetype": "ambusher",
+     "lookTags": "long green sea eel, sharp teeth, yellow sparks, tide pool",
+     "toughness": 3,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "electric",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "ink_squid",
+     "name": "Ink Squid",
+     "archetype": "lobber",
+     "lookTags": "purple squid, big round eyes, dripping black ink blobs, cave rock",
+     "toughness": 4,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "grog_flask",
+       "chance": 0.3
+      },
+      {
+       "item": "doubloons",
+       "chance": 0.5
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_kraken",
+     "name": "The Kraken",
+     "title": "Terror of the Islands",
+     "lookTags": "giant purple squid, huge glowing eyes, thick suckered tentacles, dark cave pool",
+     "toughness": 3,
+     "movement": "stationary",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "captain_rosa",
+     "name": "Captain Rosa",
+     "role": "Main quest giver. Retired captain who lost her ship to the",
+     "lookTags": "older woman pirate, grey braid, red captain coat, gold buttons, wooden peg leg, tricorn hat",
+     "personality": "Gruff, proud and warm underneath. She wants the Kraken beaten and trusts you to do it.",
+     "voice": "Short, firm sentences. Calls the player 'Captain' or 'kid'. Ends with a salty remark.",
+     "wants": "Beat the Kraken that sank her ship and get her Brass Spyglass back.",
+     "region": "gull_harbor",
+     "at": "rosas_tavern",
+     "shop": []
+    },
+    {
+     "id": "finn",
+     "name": "Finn",
+     "role": "Shopkeeper who sells Powder Kegs, Grog Flasks and Hull",
+     "lookTags": "cheerful old trader, white beard, green apron, straw hat, large backpack of barrels",
+     "personality": "Friendly and chatty. Knows Powder Kegs break the Kraken's tentacles and says so plainly.",
+     "voice": "Upbeat and quick. Calls the player 'friend'. Says what an item does first, then jokes.",
+     "wants": "Sell good gear and see the islands safe for trade.",
+     "region": "gull_harbor",
+     "at": "finns_shop",
+     "shop": [
+      {
+       "item": "grog_flask",
+       "price": 1
+      },
+      {
+       "item": "powder_keg",
+       "price": 1
+      },
+      {
+       "item": "hull_plate",
+       "price": 3
+      },
+      {
+       "item": "flintlock_shot",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "mayor_tula",
+     "name": "Mayor Tula",
+     "role": "Second quest giver. Mayor of Palm Key, robbed by raiders",
+     "lookTags": "stout woman, yellow sash, flowered hat, gold chain of office, brown skin, big smile",
+     "personality": "Proud and bossy but fair. Worried about her town.",
+     "voice": "Formal and clear. Calls the player 'Captain Wren'. Gives orders politely.",
+     "wants": "Get the raiders at Raider Camp stopped and the town's goods back.",
+     "region": "palm_key",
+     "at": "palm_town_hall",
+     "shop": []
+    },
+    {
+     "id": "navigator_pip",
+     "name": "Navigator Pip",
+     "role": "Escort traveller who knows the way through the Storm Isles.",
+     "lookTags": "thin young man, round glasses, oversized green coat, rolled maps under arm, messy hair",
+     "personality": "Nervous but brave when it counts. Knows sea routes better than anyone.",
+     "voice": "Quick and worried, but always full sentences. Calls the player 'Captain'.",
+     "wants": "Reach the Old Watchtower safely and chart the Storm Isles.",
+     "region": "raider_reef",
+     "at": "raider_camp",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "doubloons",
+     "name": "Doubloons",
+     "kind": "currency",
+     "lookTags": "gold coin with a skull stamp, small, shiny",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "brass_spyglass",
+     "name": "Brass Spyglass",
+     "kind": "quest",
+     "lookTags": "brass telescope, brown leather grip, gold shine",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "rosas_letter",
+     "name": "Rosa's Letter",
+     "kind": "quest",
+     "lookTags": "folded cream letter, red wax seal, rope tie",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "sun_lantern",
+     "name": "Sun Lantern",
+     "kind": "ability",
+     "lookTags": "brass lantern, glowing yellow flame, glass sides, ring handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "cove_key",
+     "name": "Cove Key",
+     "kind": "key",
+     "lookTags": "old iron key, barnacles, teal tint, big round head",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "grog_flask",
+     "name": "Grog Flask",
+     "kind": "consumable",
+     "lookTags": "small brown flask, cork stopper, amber drink",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "hull_plate",
+     "name": "Hull Plate",
+     "kind": "upgrade",
+     "lookTags": "riveted iron plate, grey metal, blue trim",
+     "ref": "hull_plate_up",
+     "n": 0
+    },
+    {
+     "id": "powder_keg",
+     "name": "Powder Keg",
+     "kind": "weapon",
+     "lookTags": "small wooden barrel, black powder, short lit fuse, iron bands",
+     "ref": "powder_keg",
+     "n": 0
+    },
+    {
+     "id": "flintlock_shot",
+     "name": "Flintlock Shot",
+     "kind": "ammo",
+     "lookTags": "small pouch of lead balls, brown leather, grey shot",
+     "ref": "flintlock",
+     "n": 3
+    },
+    {
+     "id": "flintlock_pickup",
+     "name": "Flintlock",
+     "kind": "weapon",
+     "lookTags": "flintlock pistol, dark wood grip, brass barrel",
+     "ref": "flintlock",
+     "n": 0
+    },
+    {
+     "id": "musket_balls",
+     "name": "Musket Balls",
+     "kind": "ammo",
+     "lookTags": "musket balls box",
+     "ref": "flintlock",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "hull_plate_up",
+     "name": "Hull Plate",
+     "desc": "Adds max health.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 3
+    },
+    {
+     "id": "sharp_edge",
+     "name": "Sharp Edge",
+     "desc": "Your attacks hit harder.",
+     "stat": "damage",
+     "amount": 10,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Rosa's Cot",
+     "lookTags": "small wooden cot with blue blanket and lantern inside a tavern corner",
+     "region": "gull_harbor",
+     "at": "rosas_tavern",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "harbor_garage",
+     "type": "garage",
+     "name": "Gull Boatyard",
+     "lookTags": "wooden slipway with a small sloop on blocks, rope coils, barrels, tarred planks",
+     "region": "gull_harbor",
+     "at": "gull_lighthouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "spyglass_chest",
+     "type": "chest",
+     "name": "Lighthouse Chest",
+     "lookTags": "small brass-bound wooden chest with a round lock, weathered blue paint",
+     "region": "gull_harbor",
+     "at": "gull_lighthouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_spyglass",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "harbor_sign",
+     "type": "sign",
+     "name": "Harbor Sign",
+     "lookTags": "wooden signpost with painted arrows, white paint on weathered brown planks",
+     "region": "gull_harbor",
+     "at": "finns_shop",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Finn's Shop sells Powder Kegs. Kegs break the Kraken's tentacles.",
+     "hidden": false
+    },
+    {
+     "id": "raider_chest",
+     "type": "chest",
+     "name": "Chief's Chest",
+     "lookTags": "heavy dark wood chest with gold coins spilling out, iron straps",
+     "region": "raider_reef",
+     "at": "raider_camp",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "doubloons",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "raider_crate_a",
+     "type": "breakable",
+     "name": "Raider Crate",
+     "lookTags": "splintered wooden crate with black skull mark and rope",
+     "region": "raider_reef",
+     "at": "raider_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "grog_flask",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "raider_crate_b",
+     "type": "breakable",
+     "name": "Raider Crate",
+     "lookTags": "splintered wooden crate with black skull mark and rope",
+     "region": "raider_reef",
+     "at": "old_watchtower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "doubloons",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "temple_lantern",
+     "type": "chest",
+     "name": "Temple Chest",
+     "lookTags": "ancient stone chest with sun carvings and golden glow, moss on the lid",
+     "region": "storm_isles",
+     "at": "sunken_temple",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "sun_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "temple_key_chest",
+     "type": "chest",
+     "name": "Cove Key Chest",
+     "lookTags": "small iron chest with an octopus carved on it, green sea rust",
+     "region": "storm_isles",
+     "at": "sunken_temple",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "cove_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cove_door",
+     "type": "door",
+     "name": "Cove Gate",
+     "lookTags": "huge rock gate with iron bars and a tentacle carving, wet stone",
+     "region": "storm_isles",
+     "at": "storm_pass",
+     "gate": {
+      "kind": "key",
+      "ref": "cove_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cove_portal",
+     "type": "portal",
+     "name": "Cove Mouth",
+     "lookTags": "dark cave mouth in a cliff with dripping water and glowing blue eyes of foam",
+     "region": "storm_isles",
+     "at": "storm_pass",
+     "gate": {
+      "kind": "key",
+      "ref": "cove_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "kraken_lair",
+     "hidden": false
+    },
+    {
+     "id": "kraken_pylon_a",
+     "type": "pylon",
+     "name": "Tentacle",
+     "lookTags": "thick purple squid tentacle with pale suckers rising from dark water",
+     "region": "kraken_lair",
+     "at": "kraken_pool",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "kraken_pylon_b",
+     "type": "pylon",
+     "name": "Tentacle",
+     "lookTags": "thick purple squid tentacle with pale suckers rising from dark water",
+     "region": "kraken_lair",
+     "at": "kraken_pool",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "gull_harbor",
+     "name": "Gull Harbor",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "captain_rosa"
+      },
+      {
+       "beat": "shop",
+       "ref": "finn"
+      },
+      {
+       "beat": "landmark",
+       "ref": "gull_lighthouse"
+      },
+      {
+       "beat": "landmark",
+       "ref": "rosas_tavern"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "rosas_tavern",
+       "name": "Rosa's Tavern",
+       "tags": "wooden harbor tavern, blue door, hanging anchor sign, barrels outside",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "finns_shop",
+       "name": "Finn's Shop",
+       "tags": "striped red awning stall, crates of kegs and flasks, rope and lanterns",
+       "poi": "shop",
+       "interior": true
+      },
+      {
+       "id": "gull_lighthouse",
+       "name": "Gull Lighthouse",
+       "tags": "tall white tower with red stripes, round lamp room, rocky base",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "palm_key",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Gull Harbor: Captain Rosa waits at Rosa's Tavern with your first job."
+    },
+    {
+     "id": "palm_key",
+     "name": "Palm Key",
+     "biome": "beach",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "mayor_tula"
+      },
+      {
+       "beat": "landmark",
+       "ref": "palm_town_hall"
+      },
+      {
+       "beat": "landmark",
+       "ref": "coconut_dock"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "palm_town_hall",
+       "name": "Palm Town Hall",
+       "tags": "white plaster hall, yellow roof, flag pole, palm trees",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "coconut_dock",
+       "name": "Coconut Dock",
+       "tags": "wooden pier, stacked coconuts, moored sloops, rope posts",
+       "poi": "dock"
+      }
+     ],
+     "connections": [
+      {
+       "to": "gull_harbor",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "raider_reef",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Palm Key: Reef Crabs charge you on the sand."
+    },
+    {
+     "id": "raider_reef",
+     "name": "Raider Reef",
+     "biome": "jungle",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "raider_camp"
+      },
+      {
+       "beat": "npc",
+       "ref": "navigator_pip"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_watchtower"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "raider_camp",
+       "name": "Raider Camp",
+       "tags": "jungle clearing with torn black sails, spiked fence, campfires, loot chests",
+       "poi": "camp"
+      },
+      {
+       "id": "old_watchtower",
+       "name": "Old Watchtower",
+       "tags": "crumbling stone tower covered in vines, tall lookout",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "palm_key",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "storm_isles",
+       "gate": {
+        "kind": "flag",
+        "ref": "storm_isles_open",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Raider Reef: Deck Raiders and Musket Raiders guard the Raider Camp."
+    },
+    {
+     "id": "storm_isles",
+     "name": "Storm Isles",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "storm_pass"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sunken_temple"
+      },
+      {
+       "beat": "treasure",
+       "ref": "sun_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "treasure",
+       "ref": "cove_key"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "sunken_temple",
+       "name": "Sunken Temple",
+       "tags": "half-flooded stone temple, mossy pillars, glowing blue pools",
+       "poi": "ruin",
+       "interior": true
+      },
+      {
+       "id": "storm_pass",
+       "name": "Storm Pass",
+       "tags": "narrow windy cliff path, jagged grey rocks, tide pools below",
+       "poi": "cave"
+      }
+     ],
+     "connections": [
+      {
+       "to": "raider_reef",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "kraken_lair",
+       "gate": {
+        "kind": "key",
+        "ref": "cove_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Storm Isles"
+    },
+    {
+     "id": "kraken_lair",
+     "name": "Kraken Lair",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "dark",
+     "weather": "bubbles",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "kraken_pool"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_kraken"
+      }
+     ],
+     "boss": "the_kraken",
+     "landmarks": [
+      {
+       "id": "kraken_pool",
+       "name": "Kraken Pool",
+       "tags": "dark round cave pool, huge purple tentacles, glowing eyes, wrecked ship masts"
+      }
+     ],
+     "connections": [
+      {
+       "to": "storm_isles",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Kraken Lair: The Kraken waits here. Break its tentacles with Powder Kegs."
+    }
+   ],
+   "start": "gull_harbor",
+   "quests": [],
+   "rules": [
+    {
+     "id": "quest_pip_opens_storm_isles",
+     "on": "quest_done",
+     "ref": "m4_pip",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "storm_isles_open",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Storm Isles are open. Sail there from Raider Reef."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "spare_chief_kegs",
+     "on": "flag_set",
+     "ref": "chose_spare_chief",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "powder_keg",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The chief gives you 3 Powder Kegs."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "take_chest_doubloons",
+     "on": "flag_set",
+     "ref": "chose_take_chest",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You take the chest. Spend Doubloons at Finn's Shop."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "kraken_shield_phase",
+     "on": "boss_phase",
+     "ref": "the_kraken",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Throw Powder Kegs at the 2 tentacles to break the shield."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "enter_kraken_lair_hint",
+     "on": "enter_region",
+     "ref": "kraken_lair",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_ability",
+       "ref": "light",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Your Sun Lantern lights the dark. Buy Powder Kegs first."
+      }
+     ],
+     "once": false
+    }
+   ],
+   "progression": {
+    "currency": "doubloons",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "the_kraken",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "captain_rosa_talk",
+     "npc": "captain_rosa",
+     "starts": [
+      {
+       "node": "rosa_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "finale_kraken",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "rosa_finale",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m6_kegs",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "rosa_lantern",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_pip",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "rosa_letter",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_spyglass",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "rosa_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "rosa_first",
+       "who": "captain_rosa",
+       "text": "Reach the Gull Lighthouse in the Gull Harbor and bring me my Brass Spyglass. You get your own sloop. Move, kid.",
+       "emote": "neutral",
+       "next": "rosa_first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_first_b",
+       "who": "captain_rosa",
+       "text": "The Kraken sank my ship. Prove yourself and you can finish what I started. The sea does not wait.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_letter",
+       "who": "captain_rosa",
+       "text": "Drive to Coconut Dock in Palm Key and give Rosa's Letter to Mayor Tula. Palm Key has crabs, so keep your cutlass ready. Salt air is good for you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_lantern",
+       "who": "captain_rosa",
+       "text": "Reach the Storm Pass in the Storm Isles. Find the Sun Lantern and the Cove Key there. You need both to enter Kraken Cove. Watch for eels.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_finale",
+       "who": "captain_rosa",
+       "text": "Reach the Kraken Pool in the Kraken Lair and defeat the Kraken. Throw Powder Kegs at its tentacles. Make me proud, Captain.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_done",
+       "who": "captain_rosa",
+       "text": "The Kraken is gone and the islands are safe. The sea is yours now, Captain.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "finn_talk",
+     "npc": "finn",
+     "starts": [
+      {
+       "node": "finn_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m6_kegs",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "finn_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "finn_first",
+       "who": "finn",
+       "text": "Reach Finn's Shop in the Gull Harbor and get Powder Kegs. They blow apart the Kraken's tentacles. Pay in Doubloons, friend.",
+       "emote": "happy",
+       "next": "finn_goods",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "finn_goods",
+       "who": "finn",
+       "text": "Grog Flask heals you in a pinch. Powder Keg is a thrown bomb. Hull Plate adds max health. Flintlock Shot is ammo for your Flintlock.",
+       "emote": "happy",
+       "next": "finn_cutter",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "finn_cutter",
+       "who": "finn",
+       "text": "Also, destroy the Raider Cutter sailing near the islands. I will pay you Doubloons. It scares off my customers!",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "finn_repeat",
+       "who": "finn",
+       "text": "Buy Powder Kegs here, friend. You need them for the Kraken. Destroy the Raider Cutter for extra Doubloons.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mayor_tula_talk",
+     "npc": "mayor_tula",
+     "starts": [
+      {
+       "node": "tula_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_raider_camp",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tula_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "tula_first",
+       "who": "mayor_tula",
+       "text": "Captain Wren, reach the Raider Camp in the Raider Reef and stop the raiders. You get our thanks and Doubloons.",
+       "emote": "neutral",
+       "next": "tula_crab",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tula_crab",
+       "who": "mayor_tula",
+       "text": "Also defeat 4 Reef Crabs on our beach. I will pay you Doubloons. They keep charging at my citizens.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tula_repeat",
+       "who": "mayor_tula",
+       "text": "Reach the Raider Camp in the Raider Reef, Captain Wren. Beat the Deck Raiders and the Musket Raiders. Crabs on the beach need clearing too.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "navigator_pip_talk",
+     "npc": "navigator_pip",
+     "starts": [
+      {
+       "node": "pip_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_pip",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pip_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pip_first",
+       "who": "navigator_pip",
+       "text": "Captain, take me to the Old Watchtower in the Raider Reef. I will chart the way and open the Storm Isles for you.",
+       "emote": "worried",
+       "next": "pip_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_b",
+       "who": "navigator_pip",
+       "text": "Stay close and keep raiders away from me. I am scared, but I know the routes.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_repeat",
+       "who": "navigator_pip",
+       "text": "Take me to the Old Watchtower in the Raider Reef, Captain. Protect me from raiders on the way.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_kraken",
+     "intro": "I am the Kraken, Terror of the Islands! Dodge my sweeping arm by running behind it, little captain.",
+     "defeat": "The Kraken sinks into the dark. The seas are safe, and the islands call you a hero, Captain Wren!",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 1
+      },
+      {
+       "item": "hull_plate",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my arm swing wide. Dash away when it winds up, and step off the red spots!",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My tentacles guard me now. Throw Powder Kegs at them to break my shield!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "ink_squid"
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "ink_squid"
+        },
+        {
+         "pattern": "bomb_lob",
+         "power": 3,
+         "speed": 2,
+         "element": "poison",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Enough! Find the gap in my wall of ink and slip through it!",
+       "attacks": [
+        {
+         "pattern": "spiral",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "gull_harbor",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "palm_key",
+     "enemies": [
+      {
+       "enemy": "reef_crab",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "gull_swarm",
+       "weight": 2,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "raider_reef",
+     "enemies": [
+      {
+       "enemy": "deck_raider",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "musket_raider",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "reef_crab",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "storm_isles",
+     "enemies": [
+      {
+       "enemy": "storm_eel",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "musket_raider",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "gull_swarm",
+       "weight": 2,
+       "when": "day"
+      },
+      {
+       "enemy": "deck_raider",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "kraken_lair",
+     "enemies": [
+      {
+       "enemy": "ink_squid",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "storm_eel",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "deck_raider",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat The Kraken in the Kraken Lair and win back the Brass Spyglass for Captain Rosa.",
+   "tagline": "Sail between islands, take jobs from harbor towns, beat sea raiders and slay the Kraken.",
+   "synopsis": "You are Captain Wren, a young sailor with your first sloop and a curved cutlass. Sail between the islands, finish jobs for Captain Rosa and Mayor Tula, and spend Doubloons on Powder Kegs and Hull Plates. Blow the Kraken's tentacles apart with Powder Kegs, then light the dark Kraken Lair to beat the beast.",
+   "intro": [
+    "The Kraken sank Captain Rosa's ship, and it must be stopped. Defeat The Kraken in the Kraken Lair.",
+    "Start in Gull Harbor. Talk to Captain Rosa at Rosa's Tavern.",
+    "Rosa wants her Brass Spyglass back from the Gull Lighthouse."
+   ],
+   "items": [
+    {
+     "id": "doubloons",
+     "desc": "Currency. Spend it at Finn's Shop in Gull Harbor on Powder Kegs, Grog Flasks and Hull Plates. Earn it from jobs and chests."
+    },
+    {
+     "id": "brass_spyglass",
+     "desc": "Quest item. Find it at the Gull Lighthouse and bring it to Captain Rosa at Rosa's Tavern."
+    },
+    {
+     "id": "rosas_letter",
+     "desc": "Quest item. Bring it to Mayor Tula at the Palm Town Hall in Palm Key."
+    },
+    {
+     "id": "sun_lantern",
+     "desc": "Ability. Lets you see in the dark Kraken Lair. Find it in the Sunken Temple in the Storm Isles."
+    },
+    {
+     "id": "cove_key",
+     "desc": "Key. Opens the gate into the Kraken Lair. Find it in the Sunken Temple in the Storm Isles."
+    },
+    {
+     "id": "grog_flask",
+     "desc": "Restores your health when you drink it. Buy it at Finn's Shop."
+    },
+    {
+     "id": "hull_plate",
+     "desc": "Upgrade. Adds maximum health. Buy it at Finn's Shop."
+    },
+    {
+     "id": "powder_keg",
+     "desc": "Throw it to blow apart the Kraken's tentacle pylons. Buy it at Finn's Shop."
+    },
+    {
+     "id": "flintlock_shot",
+     "desc": "Ammo for the Flintlock. Buy it at Finn's Shop."
+    },
+    {
+     "id": "flintlock_pickup",
+     "desc": "Ranged weapon. Fires shots at enemies from afar. Win it at the Raider Camp in Raider Reef."
+    },
+    {
+     "id": "musket_balls",
+     "desc": "Ammo for the Flintlock. Fire them at Musket Raiders from afar."
+    }
+   ],
+   "winText": "You defeated The Kraken in the Kraken Lair. The sea around the islands is safe, and Captain Rosa has her Brass Spyglass back.",
+   "loseText": "The Kraken pulled your sloop under. Throw Powder Kegs at its tentacle pylons to break its shield, then attack its body.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "serene",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "gull_harbor",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "palm_key",
+     "palette": "sunlit_shore"
+    },
+    {
+     "region": "raider_reef",
+     "palette": "jungle_canopy"
+    },
+    {
+     "region": "storm_isles",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "kraken_lair",
+     "palette": "crystal_glow"
+    }
+   ]
+  },
+  "open": {
+   "family": "core",
+   "briefOpen": {
+    "family": "core",
+    "size": "M",
+    "home": "rosas_tavern",
+    "goal": "",
+    "dayLength": 3,
+    "startHour": 9,
+    "nights": 1,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "wrens_sloop",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Wren's Sloop",
+      "kind": "boat"
+     },
+     {
+      "name": "Raider Cutter",
+      "kind": "boat"
+     },
+     {
+      "name": "Island Pony",
+      "kind": "mount"
+     },
+     {
+      "name": "Cargo Cart",
+      "kind": "cart"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Red Gull Raiders",
+      "kind": "raiders"
+     },
+     {
+      "name": "Harbor Guild",
+      "kind": "guild"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "gull_harbor",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 1,
+      "peds": 3,
+      "water": "coast",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "palm_key",
+      "style": "shore",
+      "density": 2,
+      "traffic": 0,
+      "peds": 2,
+      "water": "coast",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "raider_reef",
+      "style": "wilds",
+      "density": 2,
+      "traffic": 0,
+      "peds": 0,
+      "water": "coast",
+      "safe": false,
+      "turf": "red_gull_raiders"
+     },
+     {
+      "region": "storm_isles",
+      "style": "highlands",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "coast",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "rosas_tavern",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "finns_shop",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "landmark": "gull_lighthouse",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "palm_town_hall",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "coconut_dock",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "raider_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "old_watchtower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "sunken_temple",
+      "poi": "ruin",
+      "interior": true
+     },
+     {
+      "landmark": "storm_pass",
+      "poi": "cave",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "wrens_sloop",
+      "name": "Wren's Sloop",
+      "kind": "boat",
+      "lookTags": "small blue sloop, white sail, red flag on the mast",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "raider_cutter",
+      "name": "Raider Cutter",
+      "kind": "boat",
+      "lookTags": "black narrow cutter, torn red sail, skull on the bow",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "raider_reef",
+       "storm_isles"
+      ]
+     },
+     {
+      "id": "island_pony",
+      "name": "Island Pony",
+      "kind": "mount",
+      "lookTags": "sandy brown pony, white socks, rope bridle",
+      "speed": 2,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 3,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "gull_harbor",
+       "palm_key"
+      ]
+     },
+     {
+      "id": "cargo_cart",
+      "name": "Cargo Cart",
+      "kind": "cart",
+      "lookTags": "wooden cart, barrel load, patched canvas cover",
+      "speed": 1,
+      "handling": 2,
+      "toughness": 3,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "gull_harbor",
+       "palm_key"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "red_gull_raiders",
+      "name": "Red Gull Raiders",
+      "kind": "raiders",
+      "attitude": "hostile",
+      "members": [
+       "deck_raider",
+       "musket_raider"
+      ],
+      "vehicles": [
+       "raider_cutter"
+      ],
+      "turf": [
+       "raider_reef"
+      ],
+      "rivals": [
+       "harbor_guild"
+      ],
+      "allies": [],
+      "ranks": []
+     },
+     {
+      "id": "harbor_guild",
+      "name": "Harbor Guild",
+      "kind": "guild",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "cargo_cart"
+      ],
+      "turf": [],
+      "rivals": [
+       "red_gull_raiders"
+      ],
+      "allies": [
+       "captain_rosa",
+       "finn",
+       "mayor_tula"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "dock_sailor",
+      "name": "Dock Sailor",
+      "lookTags": "striped shirt, blue cap, rolled trousers",
+      "regions": [
+       "gull_harbor",
+       "palm_key"
+      ]
+     },
+     {
+      "id": "fish_seller",
+      "name": "Fish Seller",
+      "lookTags": "yellow apron, straw hat, basket of fish",
+      "regions": [
+       "gull_harbor"
+      ]
+     },
+     {
+      "id": "beach_child",
+      "name": "Beach Child",
+      "lookTags": "green shorts, bare feet, small bucket",
+      "regions": [
+       "palm_key"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "flintlock",
+      "ammo": "musket_balls",
+      "mag": 1
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "m1_spyglass",
+      "title": "Bring the Spyglass to Rosa",
+      "desc": "Fetch the Brass Spyglass at Gull Lighthouse and bring it to Captain Rosa at Rosa's Tavern. Rosa pays you and gives you Wren's Sloop.",
+      "kind": "story",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Gull Lighthouse in Gull Harbor",
+        "type": "reach",
+        "ref": "gull_lighthouse",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "brass_spyglass",
+         "n": 1,
+         "at": "gull_lighthouse",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Find the Brass Spyglass at Gull Lighthouse",
+        "type": "collect",
+        "ref": "brass_spyglass",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Brass Spyglass to Captain Rosa",
+        "type": "deliver",
+        "ref": "brass_spyglass",
+        "to": "captain_rosa",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_vehicle",
+        "ref": "wrens_sloop",
+        "n": 0
+       },
+       {
+        "do": "give_item",
+        "ref": "rosas_letter",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m2_letter",
+      "title": "Sail to Palm Key",
+      "desc": "Sail Wren's Sloop to Palm Key and bring Rosa's Letter to Mayor Tula at Palm Town Hall. Beat the crabs on the sand. Tula pays you.",
+      "kind": "story",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [
+       "m1_spyglass"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Sail to Coconut Dock on Palm Key",
+        "type": "drive",
+        "ref": "boat",
+        "to": "coconut_dock",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 2 Reef Crabs on Palm Key",
+        "type": "defeat",
+        "ref": "reef_crab",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "reef_crab",
+         "n": 2,
+         "at": "coconut_dock",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring Rosa's Letter to Mayor Tula",
+        "type": "deliver",
+        "ref": "rosas_letter",
+        "to": "mayor_tula",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "grog_flask",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "m3_raider_camp",
+      "title": "Clear the Raider Camp",
+      "desc": "Sail to Raider Reef and defeat the raiders at Raider Camp. You win the Flintlock and choose the chief's fate.",
+      "kind": "story",
+      "giver": "mayor_tula",
+      "at": "",
+      "requires": [
+       "m2_letter"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "red_gull_raiders",
+        "n": -2
+       },
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Raider Camp on Raider Reef",
+        "type": "reach",
+        "ref": "raider_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 4 Deck Raiders at Raider Camp",
+        "type": "defeat",
+        "ref": "deck_raider",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "deck_raider",
+         "n": 4,
+         "at": "raider_camp",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 2 Musket Raiders at Raider Camp",
+        "type": "defeat",
+        "ref": "musket_raider",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "musket_raider",
+         "n": 2,
+         "at": "raider_camp",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "flintlock_pickup",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m4_pip",
+      "title": "Escort Pip to the Watchtower",
+      "desc": "Take Navigator Pip safely to the Old Watchtower on Raider Reef. Pip then shows the way to Storm Isles, and you earn a Hull Plate.",
+      "kind": "story",
+      "giver": "navigator_pip",
+      "at": "",
+      "requires": [
+       "m3_raider_camp"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Escort Navigator Pip to the Old Watchtower",
+        "type": "escort",
+        "ref": "navigator_pip",
+        "to": "old_watchtower",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "navigator_pip",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "deck_raider",
+         "n": 3,
+         "at": "old_watchtower",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "storm_isles_open",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "hull_plate",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m5_lantern",
+      "title": "Find the Sun Lantern",
+      "desc": "Sail to Storm Isles and search the Sunken Temple for the Sun Lantern and the Cove Key. Watch for Storm Eels in the tide pools.",
+      "kind": "story",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [
+       "m4_pip"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Storm Pass on Storm Isles",
+        "type": "reach",
+        "ref": "storm_pass",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 3 Storm Eels near Storm Pass",
+        "type": "defeat",
+        "ref": "storm_eel",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "storm_eel",
+         "n": 3,
+         "at": "storm_pass",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Find the Sun Lantern in the Sunken Temple",
+        "type": "collect",
+        "ref": "sun_lantern",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "sun_lantern",
+         "n": 1,
+         "at": "sunken_temple",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "grant_ability",
+          "ref": "light",
+          "n": 0,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Find the Cove Key in the Sunken Temple",
+        "type": "collect",
+        "ref": "cove_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "cove_key",
+         "n": 1,
+         "at": "sunken_temple",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "grog_flask",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "m6_kegs",
+      "title": "Stock Up on Powder Kegs",
+      "desc": "Buy Powder Kegs at Finn's Shop in Gull Harbor, then sail back to Coconut Dock. Kegs are the only thing that breaks the Kraken's tentacles.",
+      "kind": "story",
+      "giver": "finn",
+      "at": "",
+      "requires": [
+       "m5_lantern"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Finn's Shop in Gull Harbor",
+        "type": "reach",
+        "ref": "finns_shop",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Buy 3 Powder Kegs at Finn's Shop",
+        "type": "collect",
+        "ref": "powder_keg",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "kegs_ready",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "finale_kraken",
+      "title": "Defeat the Kraken",
+      "desc": "Sail to Kraken Lair, light the dark with the Sun Lantern and blow up the tentacles with Powder Kegs. Defeat The Kraken in Kraken Pool.",
+      "kind": "finale",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [
+       "m6_kegs"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Kraken Pool in Kraken Lair",
+        "type": "reach",
+        "ref": "kraken_pool",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat The Kraken in Kraken Pool",
+        "type": "defeat",
+        "ref": "the_kraken",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "act_crab_hunt",
+      "title": "Palm Key Crab Hunt",
+      "desc": "Defeat 4 Reef Crabs on Palm Key beaches. Mayor Tula pays Doubloons every time.",
+      "kind": "activity",
+      "giver": "mayor_tula",
+      "at": "",
+      "requires": [
+       "m1_spyglass"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Reef Crabs on Palm Key",
+        "type": "defeat",
+        "ref": "reef_crab",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "reef_crab",
+         "n": 4,
+         "at": "coconut_dock",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "act_harbor_run",
+      "title": "Harbor Sprint",
+      "desc": "Sail from Gull Harbor to Coconut Dock on Palm Key before time runs out. Pays Doubloons each win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "rosas_tavern",
+      "requires": [
+       "m1_spyglass"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Sail Wren's Sloop to Coconut Dock",
+        "type": "drive",
+        "ref": "boat",
+        "to": "coconut_dock",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "wrens_sloop",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "side_raider_cutter",
+      "title": "Sink the Raider Cutter",
+      "desc": "Destroy a Raider Cutter that circles Raider Reef. You earn Doubloons and the Harbor Guild's thanks.",
+      "kind": "side",
+      "giver": "finn",
+      "at": "",
+      "requires": [
+       "m3_raider_camp"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "red_gull_raiders",
+        "n": -1
+       },
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Destroy the Raider Cutter near Raider Reef",
+        "type": "destroy",
+        "ref": "raider_cutter",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "raider_cutter",
+         "n": 1,
+         "at": "raider_camp",
+         "text": "deck_raider"
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 7,
+   "seeds": [
+    9153,
+    24991
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "simplify: mission m2_letter stage 1: drive stage dropped; mission m6_kegs stage 2: collect powder_keg 3 -> 1; mission finale_kraken stage 1: reach stage dropped",
+    "cut_story: story mission m2_letter cut; the chain goes around it",
+    "cut_story: story mission m6_kegs cut; the chain goes around it",
+    "sure: the way from raider_reef to storm_isles is open (no flag gate storm_isles_open); the way from storm_isles to kraken_lair is open (no key gate cove_key); story mission m5_lantern cut; the chain goes around it",
+    "sure: the way from raider_reef to storm_isles is open (no flag gate storm_isles_open); the way from storm_isles to kraken_lair is open (no key gate cove_key); story mission m5_lantern cut; the chain goes around it; world seed 24991"
+   ],
+   "codes": [
+    "flag.unused",
+    "item.unobtainable",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_timeout",
+    "dialogue.start_shadowed",
+    "rule.never_fires",
+    "item.key_unused"
+   ],
+   "runs": [
+    "first: 4.4s, playtests won/softlock/won/won/won/softlock/softlock, fail: playtest.open_mission_stuck Mission \"Sail to Palm Key\" (m2_letter, story, seed 1234) is stuck at Palm Key (open at x 63.3, y 157.2) on m2_letter stage 1 (Sail to Coconu | playtest.open_mission_stuck Mission \"Stock Up on Powder Kegs\" (m6_kegs, story, seed 1234) is stuck at Gull Harbor (int_finns_shop at x 9.2, y 2.6) on m6_kegs stage 2 (B | playtest.open_mission_stuck Mission \"Defeat the Kraken\" (finale_kraken, finale, seed 1234) is stuck at Palm Key (open at x 116.1, y 170.2) on finale_kraken stage 1 (Rea",
+    "seed: 6.2s, playtests won/softlock/softlock/won/won/softlock/timeout, fail: playtest.open_mission_stuck Mission \"Sail to Palm Key\" (m2_letter, story, seed 9153) is stuck at Palm Key (open at x 218.5, y 121.6) on m2_letter stage 1 (Sail to Cocon | playtest.open_mission_stuck Mission \"Clear the Raider Camp\" (m3_raider_camp, story, seed 9153) is stuck at Raider Reef (open at x 74.5, y 145.5) on m3_raider_camp stage | playtest.open_mission_stuck Mission \"Stock Up on Powder Kegs\" (m6_kegs, story, seed 9153) is stuck at Gull Harbor (int_finns_shop at x 9.2, y 2.6) on m6_kegs stage 2 (B",
+    "simplify: 10.9s, playtests won/softlock/softlock/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Sail to Palm Key\" (m2_letter, story, seed 9153) is stuck at Gull Harbor (int_rosas_tavern at x 4.4, y 4.5) on m2_letter stage 1 (De | playtest.open_mission_stuck Mission \"Clear the Raider Camp\" (m3_raider_camp, story, seed 9153) is stuck at Raider Reef (open at x 74.5, y 145.5) on m3_raider_camp stage | playtest.open_mission_stuck Mission \"Stock Up on Powder Kegs\" (m6_kegs, story, seed 9153) is stuck at Gull Harbor (int_finns_shop at x 9.2, y 2.6) on m6_kegs stage 2 (B",
+    "cut_story: 8.2s, playtests won/won/won/softlock/softlock/won, fail: playtest.open_mission_stuck Mission \"Find the Sun Lantern\" (m5_lantern, story, seed 9153) is stuck at Gull Harbor (open at x 143.7, y 55.5) on m5_lantern (Find the Sun  | playtest.open_mission_stuck Mission \"Stock Up on Powder Kegs\" (m6_kegs, story, seed 9153) is stuck at Gull Harbor (int_finns_shop at x 8.5, y 3.3) on m6_kegs stage 2 (B",
+    "cut_story: 7.9s, playtests won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Find the Sun Lantern\" (m5_lantern, story, seed 9153) is stuck at Gull Harbor (open at x 143.7, y 55.5) on m5_lantern (Find the Sun ",
+    "sure path: 1.8s, playtests won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Defeat the Kraken\" (finale_kraken, finale, seed 9153) is stuck at Gull Harbor (open at x 144.8, y 64.5) on finale_kraken (Defeat th",
+    "sure path: 1.6s, playtests won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Defeat the Kraken\" (finale_kraken, finale, seed 24991) is stuck at Gull Harbor (open at x 102.8, y 192.5) on finale_kraken (Defeat "
+   ],
+   "steps": [
+    "seed",
+    "simplify",
+    "cut_story",
+    "cut_story",
+    "sure",
+    "sure"
+   ],
+   "cut": [
+    "mission m2_letter stage 1: drive stage dropped",
+    "mission m6_kegs stage 2: collect powder_keg 3 -> 1",
+    "mission finale_kraken stage 1: reach stage dropped",
+    "story mission m2_letter cut; the chain goes around it",
+    "story mission m6_kegs cut; the chain goes around it",
+    "the way from raider_reef to storm_isles is open (no flag gate storm_isles_open)",
+    "the way from storm_isles to kraken_lair is open (no key gate cove_key)",
+    "story mission m5_lantern cut; the chain goes around it"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "unproven mission finale_kraken",
+   "playtest.open_mission_stuck quests[3]: Mission \"Defeat the Kraken\" (finale_kraken, finale, seed 24991) is stuck at Gull Harbor (open at x 102.8, y 192.5) on finale_kraken (Defeat the Kraken): take the mission: guide: Talk to Captain Rosa in Rosa's Tavern in the Gull Harbor.: no progress for 60s."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Kraken in the Kraken Lair and win back the Brass Spyglass for Captain Rosa.",
+     "firstStep": "Talk to Captain Rosa at Rosa's Tavern in Gull Harbor.",
+     "where": "Rosa's Tavern",
+     "confusing": "The map marker says to bring the Spyglass to Rosa, but Rosa says to reach the Gull Lighthouse first, and the Spyglass is at the Lighthouse. It's unclear whether you collect it there before returning to her."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 124.9,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 8910,
+   "tokensOut": 798,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.7,
+   "stop": "end_turn",
+   "tokensIn": 28805,
+   "tokensOut": 3637,
+   "cachedIn": 23673,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.1027
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 28507,
+   "tokensOut": 490,
+   "cachedIn": 20876,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0492
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 11807,
+   "tokensOut": 1102,
+   "cachedIn": 8390,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0187
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.2,
+   "stop": "end_turn",
+   "tokensIn": 12295,
+   "tokensOut": 800,
+   "cachedIn": 9504,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0291
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.9,
+   "stop": "end_turn",
+   "tokensIn": 31726,
+   "tokensOut": 1452,
+   "cachedIn": 23212,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0362
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 30464,
+   "tokensOut": 1686,
+   "cachedIn": 21951,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0384
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.5,
+   "stop": "end_turn",
+   "tokensIn": 31088,
+   "tokensOut": 1949,
+   "cachedIn": 22537,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0412
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.7,
+   "stop": "end_turn",
+   "tokensIn": 30715,
+   "tokensOut": 1754,
+   "cachedIn": 22191,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0392
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.6,
+   "stop": "end_turn",
+   "tokensIn": 17550,
+   "tokensOut": 885,
+   "cachedIn": 0,
+   "cacheWrite": 12636,
+   "images": 0,
+   "usd": 0.0503
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.3,
+   "stop": "end_turn",
+   "tokensIn": 22721,
+   "tokensOut": 4434,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.056
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 29669,
+   "tokensOut": 731,
+   "cachedIn": 22244,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0244
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 13468,
+   "tokensOut": 1300,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0019
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 17406,
+   "tokensOut": 1229,
+   "cachedIn": 9235,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.1,
+   "stop": "end_turn",
+   "tokensIn": 20765,
+   "tokensOut": 2073,
+   "cachedIn": 12735,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0381
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.3,
+   "stop": "end_turn",
+   "tokensIn": 910,
+   "tokensOut": 405,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 40694,
+   "tokensOut": 3732,
+   "cachedIn": 18683,
+   "cacheWrite": 0,
+   "usd": 0.0042,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 69607,
+   "tokensOut": 4927,
+   "cachedIn": 54053,
+   "cacheWrite": 9374,
+   "usd": 0.181,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 226505,
+   "tokensOut": 16066,
+   "cachedIn": 151059,
+   "cacheWrite": 31384,
+   "usd": 0.3425,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (missions not finished by the playtest: finale_kraken; playtest.open_mission_stuck)"
+ ],
+ "usd": 0.5275,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3902,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3903,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 38565,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 38566,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 43547,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 68094,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 68094,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 68094,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 81264,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 81264,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 83667,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 83898,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 88346,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 94574,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 105445,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 113620,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 121498,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  },
+  {
+   "t": 123318,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  }
+ ]
+}

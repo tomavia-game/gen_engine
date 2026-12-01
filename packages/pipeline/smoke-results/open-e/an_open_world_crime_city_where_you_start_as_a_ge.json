@@ -1,0 +1,6880 @@
+{
+ "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:04:18.394Z",
+ "intake": {
+  "ok": true,
+  "summary": "Start as a getaway driver in an open city, steal cars and run jobs for a garage boss, then dodge the police and take down the harbor syndicate.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What mood should the city have?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Gritty and tense",
+      "hint": "Rainy streets, pounding music and danger around every corner."
+     },
+     {
+      "id": "playful",
+      "label": "Loud and cheeky",
+      "hint": "Bold colours and a silly, wink-at-the-camera feel."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon night city",
+      "hint": "Glowing signs, synth music and a futuristic harbor."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should carry the crime plot?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A clear rise to the top",
+      "hint": "A few named bosses and a satisfying takedown of the harbor syndicate."
+     },
+     {
+      "id": "rich",
+      "label": "Full crime saga",
+      "hint": "Memorable characters, side jobs and choices that change the ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the jobs",
+      "hint": "Short briefings, then straight into the next job."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0015,
+   "tokensIn": 8912,
+   "tokensOut": 789,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "guns",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "violence",
+   "guns",
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Getaway Heat",
+  "view": "top",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 10,
+  "dialogueNodes": 17,
+  "rules": 3,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 41.3,
+  "brief_extras": 5.2,
+  "encounters": 7.7,
+  "brief_open": 8,
+  "skeleton_fighters": 10,
+  "skeleton_logic": 11.9,
+  "skeleton_regions": 13.3,
+  "skeleton_people": 13.3,
+  "skeleton": 13.3,
+  "sandbox": 9.9,
+  "missions": 23.8,
+  "open_parts": 23.8,
+  "rules": 5,
+  "narrative": 12.5,
+  "tables": 13.2,
+  "asset_match": 14.1,
+  "comprehension": 1.3,
+  "verify_static": 0.8,
+  "repair_narrative": 13.7,
+  "verify_full": 27.5,
+  "content_review": 3
+ },
+ "pipelineSeconds": 133.2,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "rule ledger_to_dutch: waits on flag chose_give_ledger_to_dutch, which nothing sets; dropped",
+   "rule ledger_to_hale: waits on flag chose_give_ledger_to_hale, which nothing sets; dropped",
+   "text template: quests[2].stages[3].text: stage line from its objective",
+   "text template: quests[0].stages[1].text: stage line from its objective",
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[2].stages[2].text: stage line from its objective",
+   "text template: quests[4].stages[2].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 3,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "simplify: mission catch_the_courier stage 3: escape stage dropped"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "playtest.open_mission_failed",
+    "playtest.open_mission_stuck",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 13.8s, playtests won/lost/softlock/won/won/won/won, fail: playtest.open_mission_failed Mission \"Drive the Union Bank Getaway\" (bank_getaway, story, seed 1234) failed even after a retry, at Brickside (open at x 101.5, y 64.5), w | playtest.open_mission_stuck Mission \"Chase the Syndicate Courier\" (catch_the_courier, story, seed 1234) is stuck at Cedar Row (open at x 211.2, y 125) on catch_the_cour",
+    "seed: 7.5s, playtests won/won/softlock/won/won/won/won, fail: playtest.open_mission_stuck Mission \"Chase the Syndicate Courier\" (catch_the_courier, story, seed 9153) is stuck at Brickside (open at x 120.1, y 97.8) on catch_the_cou",
+    "simplify: 6.3s, playtests won/won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "simplify"
+   ],
+   "cut": [
+    "mission catch_the_courier stage 3: escape stage dropped"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 7,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "flag.unused dialogues[0].nodes[4].choices[0].do[4]",
+   "flag.unused dialogues[0].nodes[4].choices[1].do[1]",
+   "world.shop_unaffordable npcs[0].shop[0].price",
+   "world.shop_unaffordable npcs[1].shop[0].price",
+   "world.shop_unaffordable npcs[1].shop[1].price",
+   "world.shop_unaffordable npcs[1].shop[2].price",
+   "world.shop_unaffordable npcs[1].shop[3].price"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_has_objective_escape",
+    "pass": true,
+    "note": "3 escape objectives (need 1)"
+   },
+   {
+    "id": "c_min_quests_6",
+    "pass": true,
+    "note": "10 quests (need 6)"
+   },
+   {
+    "id": "c_boss_min_phases_marlo_crane",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "2 shopkeepers (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "changed to make every mission playable: mission catch_the_courier stage 3: escape stage dropped",
+  "playtested: 6 story missions and the finale won by the bot",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[2].stages[3].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Marlo Crane in Crane Warehouse to end the Tide Syndicate.",
+     "firstStep": "Talk to Dutch Moreno at Dutch's Garage in Brickside.",
+     "where": "Dutch's Garage",
+     "confusing": "Every job pays only after you lose the City Police, but the screens never say how to lose the City Police, and the quest log is empty."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "cost": {
+  "usd": 1.3705,
+  "tokensIn": 401617,
+  "tokensOut": 33027,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (3 full runs, steps seed > simplify)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Getaway Heat",
+   "tagline": "Steal cars, outrun the police and break the Tide Syndicate.",
+   "synopsis": "You are Nico Lane, a getaway driver in Brickside who owes Dutch Moreno money. Steal cars, shake the City Police and take jobs for Dutch and Detective Hale. Then storm Crane Warehouse and take down Marlo Crane.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Gritty, tense and rain-soaked, with neon reflections, pounding music and real",
+   "minutes": 25,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Take a job from Dutch, steal a ride, hit the target, then lose the police before the drop-off counts. Spend the pay on guns and a faster car.",
+   "fantasy": "You are the best getaway driver in a rotten city, climbing from car thief to the one who ends the Tide Syndicate.",
+   "twist": "Every story job ends in a getaway: the job only pays once you shake the police and reach the drop-off.",
+   "checklist": [
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "You start with hotwire so you can steal any car in the city.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The city has at least four open districts plus the Crane Warehouse finale.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_objective_escape",
+     "text": "Story jobs make you lose the police with an escape objective.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 1
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "You run at least six jobs for Dutch and Detective Hale, ending in the takedown.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_boss_min_phases_marlo_crane",
+     "text": "Marlo Crane fights in three phases in the Crane Office.",
+     "check": "boss_min_phases",
+     "ref": "marlo_crane",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Tess's Armory sells guns, ammo and Body Armor for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "You choose who gets the Syndicate Ledger: Detective Hale or Dutch.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "mysterious",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nico Lane",
+   "look": {
+    "tags": "lean young driver, black rain jacket, grey hoodie, fingerless gloves, car keys in hand, wet dark hair",
+    "asset": "chr_m_driver"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "fists",
+   "secondary": "pistol",
+   "special": "",
+   "items": [
+    {
+     "item": "cash",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "fists",
+    "name": "Fists",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "bare gloved fists, quick punches, white impact flash",
+     "asset": "wpn_baseball_bat"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 1,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "compact black semi-auto pistol, yellow muzzle flash, small brass bullets",
+     "asset": "wpn_pistol"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "ammo_box",
+    "mag": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "short dark submachine gun, long magazine, rapid orange tracer shots",
+     "asset": "wpn_assault_rifle"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "ammo_box",
+    "mag": 4
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "short grey metal pipe, taped ends, red blinking fuse, orange blast",
+     "asset": "wpn_short_bow"
+    },
+    "damage": 5,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_cop",
+    "name": "Patrol Cop",
+    "archetype": "chaser",
+    "look": {
+     "tags": "police officer on foot, navy uniform, peaked cap, baton, radio on shoulder",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "squad_gunner",
+    "name": "Squad Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police gunner, dark tactical vest, navy cap, pistol raised, blue and red light glow",
+     "asset": "enm_m_officer_pistol"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "ammo_box",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "riot_cop",
+    "name": "Riot Cop",
+    "archetype": "shielded",
+    "look": {
+     "tags": "riot officer, clear tall shield, black helmet with visor, heavy grey armor, baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "syndicate_bruiser",
+    "name": "Syndicate Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge dock thug, sleeveless teal vest, shaved head, tattooed arms, steel chain",
+     "asset": "enm_m_dock_bruiser"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "tide_syndicate"
+   },
+   {
+    "id": "rooftop_marksman",
+    "name": "Rooftop Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "hooded sniper, long dark rifle, red laser sight, teal armband, crouched pose",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "ammo_box",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "warehouse_guard",
+    "name": "Warehouse Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "syndicate guard, black suit, teal tie, wooden club, stands at post, dim lamp light",
+     "asset": "enm_m_security_guard"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "tide_syndicate"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "marlo_crane",
+    "name": "Marlo Crane",
+    "title": "King of the Harbor",
+    "look": {
+     "tags": "broad grey-haired crime boss, long teal coat, gold rings, revolver, cane, bodyguard shield",
+     "scale": 1.4,
+     "asset": "bos_mech_titan"
+    },
+    "toughness": 3,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "warehouse_guard"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My shots go where you stand. Strafe sideways and they miss. Kill the men I call."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "warehouse_guard"
+       }
+      ],
+      "bark": "My bodyguards cover me now. Shoot them down to break my shield."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The red beam sweeps the floor. Run the other way and keep shooting."
+     }
+    ],
+    "intro": "You took my docks, Nico Lane. Now you take my bullets. Watch my gun hand and keep moving sideways.",
+    "defeat": "Marlo Crane drops. The Tide Syndicate is finished. Walk out and leave the city behind.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "dutch_moreno",
+    "name": "Dutch Moreno",
+    "role": "Garage boss and main quest giver",
+    "look": {
+     "tags": "broad older man, grease-stained grey coveralls, salt-and-pepper beard, oil rag on shoulder, scarred knuckles",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Gruff and guarded. Wants the Tide Syndicate gone and hides that he once drove for Marlo Crane. Pays fair and expects results.",
+     "voice": "Short flat sentences. Grunts before orders. Calls the player kid. Swears once in a while when angry.",
+     "wants": "To see the Tide Syndicate and Marlo Crane finished, and to keep his own past buried."
+    },
+    "dialogue": "dutch_talk",
+    "shop": [
+     {
+      "item": "night_viper",
+      "price": 400
+     }
+    ],
+    "region": "brickside",
+    "at": "dutchs_garage",
+    "faction": "brick_crew"
+   },
+   {
+    "id": "tess",
+    "name": "Tess",
+    "role": "Armory owner and shopkeeper",
+    "look": {
+     "tags": "short woman, burn scar on one forearm, canvas apron, cropped black hair, heavy leather gloves",
+     "asset": "npc_blacksmith"
+    },
+    "bible": {
+     "personality": "Blunt and practical. Her old shop burned in a Syndicate fire. Respects people who pay and aim straight.",
+     "voice": "Quick and dry. States prices plainly. Calls the player driver. No small talk.",
+     "wants": "To arm anyone who will hit the Syndicate, and to be paid on time."
+    },
+    "dialogue": "tess_talk",
+    "shop": [
+     {
+      "item": "ammo_box",
+      "price": 20
+     },
+     {
+      "item": "med_kit",
+      "price": 20
+     },
+     {
+      "item": "submachine_gun_pickup",
+      "price": 150
+     },
+     {
+      "item": "body_armor",
+      "price": 150
+     }
+    ],
+    "region": "brickside",
+    "at": "tesss_armory",
+    "faction": "brick_crew"
+   },
+   {
+    "id": "detective_hale",
+    "name": "Detective Hale",
+    "role": "Detective and second giver",
+    "look": {
+     "tags": "tired woman in a rumpled tan trench coat, badge on belt, dark circles under eyes, damp ponytail",
+     "asset": "chr_m_detective"
+    },
+    "bible": {
+     "personality": "Worn out and honest, but bends rules to catch the Syndicate. Offers a deal and means it.",
+     "voice": "Calm and low. Speaks in full, careful sentences. Calls the player Lane.",
+     "wants": "The Syndicate Ledger, to take the Tide Syndicate to court."
+    },
+    "dialogue": "hale_talk",
+    "shop": [],
+    "region": "neon_mile",
+    "at": "central_station",
+    "faction": "city_police"
+   },
+   {
+    "id": "ines_ward",
+    "name": "Ines Ward",
+    "role": "Witness hiding in Cedar Row",
+    "look": {
+     "tags": "slim woman, green raincoat, glasses, messenger bag, nervous posture, short brown hair",
+     "asset": "chr_m_courier",
+     "hue": 120
+    },
+    "bible": {
+     "personality": "Scared but brave. Knows the Syndicate's warehouse codes and thinks she is next on their list.",
+     "voice": "Quiet and fast. Says exactly what she needs in full sentences. Calls the player Mr. Lane.",
+     "wants": "To get out of Cedar Row alive and reach the safety of Nico's Flat."
+    },
+    "dialogue": "ines_talk",
+    "shop": [],
+    "region": "cedar_row",
+    "at": "iness_house",
+    "faction": "tide_syndicate"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "fold of green bills with a rubber band",
+     "asset": "itm_banknote_roll"
+    },
+    "desc": "Buys guns, armor, ammo and the Night Viper. You earn it by finishing jobs with a clean getaway.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black semi-automatic pistol, worn grip",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Your first gun, Dutch's pay for the first job. Shoot cops and rivals from range.",
+    "ref": "pistol",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun_pickup",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "short black submachine gun with a long magazine",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Fires fast bursts for close fights. Tess sells it at Tess's Armory for Cash.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "pipe_bomb_pickup",
+    "name": "Pipe Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "steel pipe with taped ends and a short fuse",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Throw it to blow up a group of enemies or a gate in one blast.",
+    "ref": "pipe_bomb",
+    "n": 0
+   },
+   {
+    "id": "syndicate_ledger",
+    "name": "Syndicate Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick black account book with a blue wave stamp, water-stained cover",
+     "asset": "itm_magic_tome"
+    },
+    "desc": "Proof of the Tide Syndicate's crimes. Give it to Detective Hale or Dutch Moreno to choose your reward.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warehouse_key",
+    "name": "Warehouse Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy brass key on a steel ring with a red tag",
+     "asset": "itm_key_ring"
+    },
+    "desc": "Opens Crane Warehouse in Saltline Docks. You find it after the Fuel Tanks are destroyed.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "med_kit",
+    "name": "Med Kit",
+    "kind": "consumable",
+    "look": {
+     "tags": "small white case with a red cross, bandages poking out",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores health when you pick it up. Found in Brickside and sold at Tess's Armory.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "body_armor",
+    "name": "Body Armor",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark grey kevlar vest with straps",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Permanent armor that takes less damage from every hit. Sold at Tess's Armory for Cash.",
+    "ref": "armor_plate",
+    "n": 0
+   },
+   {
+    "id": "ammo_box",
+    "name": "Ammo Box",
+    "kind": "ammo",
+    "look": {
+     "tags": "olive cardboard box of bullets, brass showing",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Reloads your guns. Buy it at Tess's Armory for Cash.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "night_viper",
+    "name": "Night Viper",
+    "kind": "vehicle",
+    "look": {
+     "tags": "low glossy black sports car, violet underglow, tinted windows",
+     "asset": "itm_car_keys_plain"
+    },
+    "desc": "Fast black sports car. Buy it at Dutch's Garage for Cash.",
+    "ref": "night_viper",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "armor_plate",
+    "name": "Body Armor",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 1
+   },
+   {
+    "id": "tough_hide",
+    "name": "Street Toughness",
+    "desc": "Raises your maximum health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "safehouse_flat",
+    "type": "safehouse",
+    "name": "Nico's Safehouse",
+    "look": {
+     "tags": "small flat door with a neon sign, wet brick wall, dim yellow window, steel mailbox",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "brickside",
+    "at": "nicos_flat",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "garage_dutch",
+    "type": "garage",
+    "name": "Dutch's Garage",
+    "look": {
+     "tags": "roll-up steel door, oil stains, red neon sign, tool racks, wet concrete forecourt",
+     "asset": "prop_garage_bay"
+    },
+    "region": "brickside",
+    "at": "dutchs_garage",
+    "item": "",
+    "flag": "",
+    "text": "Drive in to repair your car and clear your stars for cash.",
+    "hidden": false
+   },
+   {
+    "id": "sign_brickside",
+    "type": "sign",
+    "name": "Brickside Sign",
+    "look": {
+     "tags": "rusty street sign on a pole, white letters, rain streaks, pink neon glow",
+     "asset": "prop_city_street_sign"
+    },
+    "region": "brickside",
+    "at": "tesss_armory",
+    "item": "",
+    "flag": "",
+    "text": "Tess's Armory sells guns, ammo and Body Armor. Dutch's Garage clears your wanted stars.",
+    "hidden": false
+   },
+   {
+    "id": "chest_med_kit",
+    "type": "chest",
+    "name": "Med Kit Locker",
+    "look": {
+     "tags": "green metal locker, white cross, dented door, wet alley floor",
+     "asset": "obj_chest_tech"
+    },
+    "region": "brickside",
+    "at": "nicos_flat",
+    "item": "med_kit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "garage_neon",
+    "type": "garage",
+    "name": "Station Garage",
+    "look": {
+     "tags": "concrete parking bay, blue neon strip, hanging chains, oil-slick floor, yellow lines",
+     "asset": "prop_garage_bay"
+    },
+    "region": "neon_mile",
+    "at": "central_station",
+    "item": "",
+    "flag": "",
+    "text": "Drive in to repair your car and clear your stars for cash.",
+    "hidden": false
+   },
+   {
+    "id": "race_gate_neon",
+    "type": "race_gate",
+    "name": "Neon Mile Race Ring",
+    "look": {
+     "tags": "glowing magenta ring on steel posts, checkered flag, wet asphalt reflections",
+     "asset": "prop_race_gate"
+    },
+    "region": "neon_mile",
+    "at": "neon_mile_race_start",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bed_ines",
+    "type": "bed",
+    "name": "Ines's Cot",
+    "look": {
+     "tags": "narrow cot, grey blanket, small lamp, suburban bedroom, rain on window",
+     "asset": "prop_hospital_bed"
+    },
+    "region": "cedar_row",
+    "at": "iness_house",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_a",
+    "type": "breakable",
+    "name": "Fuel Tank A",
+    "look": {
+     "tags": "round red fuel tank, steel bands, hazard stripes, rust, harbor lamp glow",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltline_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_b",
+    "type": "breakable",
+    "name": "Fuel Tank B",
+    "look": {
+     "tags": "round red fuel tank, steel bands, hazard stripes, rust, harbor lamp glow",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltline_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_c",
+    "type": "breakable",
+    "name": "Fuel Tank C",
+    "look": {
+     "tags": "round red fuel tank, steel bands, hazard stripes, rust, harbor lamp glow",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltline_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "door_warehouse",
+    "type": "door",
+    "name": "Crane Warehouse Door",
+    "look": {
+     "tags": "huge steel sliding door, chipped green paint, padlock, yellow warning light",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "saltline_docks",
+    "at": "crane_warehouse_gate",
+    "gate": {
+     "kind": "key",
+     "ref": "warehouse_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "portal_warehouse",
+    "type": "portal",
+    "name": "Warehouse Entrance",
+    "look": {
+     "tags": "dark doorway in a steel wall, orange lamp above, wet footprints",
+     "asset": "obj_portal_crypt"
+    },
+    "region": "saltline_docks",
+    "at": "crane_warehouse_gate",
+    "gate": {
+     "kind": "key",
+     "ref": "warehouse_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "crane_warehouse",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_loading",
+    "type": "checkpoint",
+    "name": "Loading Floor Cot",
+    "look": {
+     "tags": "stack of crates with a lantern, first aid box, concrete floor",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "crane_warehouse",
+    "at": "loading_floor",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "brickside",
+    "name": "Brickside",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "nicos_flat"
+     },
+     {
+      "beat": "npc",
+      "ref": "dutch_moreno"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dutchs_garage"
+     },
+     {
+      "beat": "shop",
+      "ref": "tess"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tesss_armory"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_cop",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "nicos_flat",
+      "name": "Nico's Flat",
+      "tags": "narrow brick apartment block, green door, glowing window, fire escape, wet street",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "dutchs_garage",
+      "name": "Dutch's Garage",
+      "tags": "corrugated steel garage, roll-up door, orange work lamps, tire stacks, oil stains",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "id": "tesss_armory",
+      "name": "Tess's Armory",
+      "tags": "small shopfront, barred windows, red neon gun sign, steel counter, rain-slick sidewalk",
+      "poi": "armory",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "neon_mile"
+     },
+     {
+      "to": "cedar_row"
+     }
+    ],
+    "intro": "Brickside: Dutch Moreno waits at his garage with the first job.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "neon_mile",
+    "name": "Neon Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "union_bank"
+     },
+     {
+      "beat": "npc",
+      "ref": "detective_hale"
+     },
+     {
+      "beat": "landmark",
+      "ref": "central_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "neon_mile_race_start"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_cop",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "union_bank",
+      "name": "Union Bank",
+      "tags": "stone bank facade, tall columns, glowing sign, wet marble steps, parked getaway lane",
+      "poi": "landmark"
+     },
+     {
+      "id": "central_station",
+      "name": "Central Station",
+      "tags": "blue-lit police station, glass doors, patrol cars, flashing lights, concrete steps",
+      "poi": "station"
+     },
+     {
+      "id": "neon_mile_race_start",
+      "name": "Neon Mile Race Start",
+      "tags": "wide avenue, painted start line, magenta and cyan neon signs, checkered banner, wet asphalt",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "brickside"
+     },
+     {
+      "to": "cedar_row"
+     }
+    ],
+    "intro": "Neon Mile: Squad Gunners patrol the streets and Detective Hale watches.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "cedar_row",
+    "name": "Cedar Row",
+    "biome": "suburbs",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "autumn_rust",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "ines_ward"
+     },
+     {
+      "beat": "landmark",
+      "ref": "iness_house"
+     },
+     {
+      "beat": "landmark",
+      "ref": "cedar_park"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "riot_cop",
+      "weight": 3
+     },
+     {
+      "enemy": "patrol_cop",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "iness_house",
+      "name": "Ines's House",
+      "tags": "small grey house, drawn curtains, picket fence, porch light, dented mailbox",
+      "poi": "hangout"
+     },
+     {
+      "id": "cedar_park",
+      "name": "Cedar Park",
+      "tags": "wet lawn, cedar trees, iron benches, streetlamps, muddy path",
+      "poi": "clinic"
+     }
+    ],
+    "connections": [
+     {
+      "to": "brickside"
+     },
+     {
+      "to": "neon_mile"
+     },
+     {
+      "to": "saltline_docks",
+      "gate": {
+       "kind": "flag",
+       "ref": "docks_open",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Cedar Row: Ines Ward hides here. Riot Cops are close.",
+    "district": {
+     "style": "residential",
+     "density": 2,
+     "traffic": 2,
+     "peds": 2,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "saltline_docks",
+    "name": "Saltline Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "night",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pier_nine"
+     },
+     {
+      "beat": "landmark",
+      "ref": "fuel_yard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_warehouse_gate"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "syndicate_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "rooftop_marksman",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pier_nine",
+      "name": "Pier Nine",
+      "tags": "long wooden pier, mooring posts, hanging lamps, stacked crates, black water",
+      "poi": "dock"
+     },
+     {
+      "id": "fuel_yard",
+      "name": "Fuel Yard",
+      "tags": "round steel fuel tanks, pipes, chain fence, orange hazard lamps, puddles"
+     },
+     {
+      "id": "crane_warehouse_gate",
+      "name": "Crane Warehouse Gate",
+      "tags": "huge rusted warehouse door, red lamp, tall crane behind, steel padlock, container wall",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "cedar_row"
+     },
+     {
+      "to": "crane_warehouse",
+      "gate": {
+       "kind": "key",
+       "ref": "warehouse_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Saltline Docks: Syndicate Bruisers and Rooftop Marksmen hold the docks.",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 2,
+     "peds": 1,
+     "water": "coast",
+     "safe": false,
+     "turf": "tide_syndicate"
+    }
+   },
+   {
+    "id": "crane_warehouse",
+    "name": "Crane Warehouse",
+    "biome": "factory",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "loading_floor"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "marlo_crane"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "warehouse_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "syndicate_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "rooftop_marksman",
+      "weight": 1
+     }
+    ],
+    "boss": "marlo_crane",
+    "landmarks": [
+     {
+      "id": "loading_floor",
+      "name": "Loading Floor",
+      "tags": "concrete floor, forklifts, stacked crates, hanging work lights, conveyor belts"
+     },
+     {
+      "id": "crane_office",
+      "name": "Crane Office",
+      "tags": "glass-walled office, big desk, red carpet, city map, dim desk lamp"
+     }
+    ],
+    "connections": [
+     {
+      "to": "saltline_docks"
+     }
+    ],
+    "intro": "Crane Warehouse: Marlo Crane waits upstairs in his office."
+   }
+  ],
+  "start": "brickside",
+  "quests": [
+   {
+    "id": "wheels_of_your_own",
+    "title": "Steal the Box Van",
+    "desc": "Steal the Box Van near Dutch's Garage in Brickside and drive it to Nico's Flat. Dutch wipes part of your debt and gives you a Pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Box Van near Dutch's Garage",
+      "objective": {
+       "type": "steal",
+       "ref": "box_van",
+       "to": "dutchs_garage",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "box_van",
+        "n": 1,
+        "at": "dutchs_garage",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Drive to Nico's Flat",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "nicos_flat",
+       "n": 1
+      },
+      "then": [],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dutch_moreno",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "brick_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "bank_getaway",
+    "title": "Drive the Union Bank Getaway",
+    "desc": "Pick up the crew at Union Bank in Neon Mile, then lose two stars of police. Dutch pays you and the Brick Crew back you.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Union Bank in Neon Mile",
+      "objective": {
+       "type": "reach",
+       "ref": "union_bank",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "city_sedan",
+        "n": 1,
+        "at": "dutchs_garage",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Drive to Dutch's Garage",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "dutchs_garage",
+       "n": 1
+      },
+      "then": [],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dutch_moreno",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brick_crew",
+       "n": 2
+      },
+      {
+       "faction": "city_police",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "catch_the_courier",
+    "title": "Chase the Syndicate Courier",
+    "desc": "Chase the Courier Coupe from Central Station in Neon Mile and wreck it before it reaches Union Bank. Take the Syndicate Ledger it carries.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Chase the Courier Coupe from Central Station",
+      "objective": {
+       "type": "chase",
+       "ref": "courier_coupe",
+       "to": "union_bank",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "spawn_item",
+        "ref": "syndicate_ledger",
+        "n": 1,
+        "at": "union_bank",
+        "text": ""
+       }
+      ],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "courier_coupe",
+        "n": 1,
+        "at": "central_station",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "target_escapes",
+        "ref": "",
+        "n": 0
+       },
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Collect the Syndicate Ledger at Union Bank",
+      "objective": {
+       "type": "collect",
+       "ref": "syndicate_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Dutch Moreno at Dutch's Garage",
+      "objective": {
+       "type": "talk",
+       "ref": "dutch_moreno",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dutch_moreno",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "bank_getaway",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "tide_syndicate",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "escort_ines",
+    "title": "Take Ines to Nico's Flat",
+    "desc": "Walk Ines Ward from Ines's House in Cedar Row to Nico's Flat past the Riot Cops. She opens Saltline Docks for you.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Ines Ward at Ines's House",
+      "objective": {
+       "type": "talk",
+       "ref": "ines_ward",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Take Ines to Cedar Park",
+      "objective": {
+       "type": "escort",
+       "ref": "ines_ward",
+       "to": "cedar_park",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "riot_cop",
+        "n": 3,
+        "at": "cedar_park",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "ines_ward",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Take Ines to Nico's Flat",
+      "objective": {
+       "type": "escort",
+       "ref": "ines_ward",
+       "to": "nicos_flat",
+       "n": 1
+      },
+      "then": [],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       },
+       {
+        "kind": "npc_dies",
+        "ref": "ines_ward",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "docks_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "detective_hale",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "catch_the_courier",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "city_police",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "burn_the_fuel_yard",
+    "title": "Blow Up the Fuel Tanks",
+    "desc": "Destroy 3 Fuel Tanks at the Fuel Yard in Saltline Docks, then lose the police. Dutch gives you Pipe Bombs and the Warehouse Key.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Fuel Yard in Saltline Docks",
+      "objective": {
+       "type": "reach",
+       "ref": "fuel_yard",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "pipe_bomb_pickup",
+        "n": 3,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "night_viper",
+        "n": 1,
+        "at": "dutchs_garage",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Destroy 3 Fuel Tanks at the Fuel Yard",
+      "objective": {
+       "type": "destroy",
+       "ref": "fuel_tank",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "syndicate_bruiser",
+        "n": 3,
+        "at": "fuel_yard",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 3,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Collect the Warehouse Key at Pier Nine",
+      "objective": {
+       "type": "collect",
+       "ref": "warehouse_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "warehouse_key",
+        "n": 1,
+        "at": "pier_nine",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "warehouse_key",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dutch_moreno",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "escort_ines",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "tide_syndicate",
+       "n": -3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "gear_up",
+    "title": "Gear Up at Tess's Armory",
+    "desc": "Talk to Tess at Tess's Armory in Brickside, then bring her the Syndicate Ledger copy so she opens her best stock. You get a Submachine Gun.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Tess's Armory in Brickside",
+      "objective": {
+       "type": "reach",
+       "ref": "tesss_armory",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Tess at Tess's Armory",
+      "objective": {
+       "type": "talk",
+       "ref": "tess",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "submachine_gun_pickup",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "ammo_box",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "tess",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "burn_the_fuel_yard",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brick_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "end_the_syndicate",
+    "title": "Beat Marlo Crane",
+    "desc": "Use the Warehouse Key at Crane Warehouse Gate in Saltline Docks, then defeat Marlo Crane in the Crane Office. This ends the Tide Syndicate.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Crane Warehouse Gate",
+      "objective": {
+       "type": "reach",
+       "ref": "crane_warehouse",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Marlo Crane in the Crane Office",
+      "objective": {
+       "type": "defeat",
+       "ref": "marlo_crane",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Marlo Crane in Crane Warehouse and broke the Tide Syndicate. Dutch and Tess can finally sleep."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "dutch_moreno",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "gear_up",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "tide_syndicate",
+       "n": -3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "neon_mile_sprint",
+    "title": "Neon Mile Sprint",
+    "desc": "Race the Courier Coupe from Neon Mile Race Start through 6 checkpoints to Union Bank before time runs out. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to Union Bank in Neon Mile",
+      "objective": {
+       "type": "race",
+       "ref": "neon_mile_race_start",
+       "to": "union_bank",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "courier_coupe",
+        "n": 1,
+        "at": "neon_mile_race_start",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "neon_mile_race_start",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "brickside_turf",
+    "title": "Clear the Brickside Cops",
+    "desc": "Defeat 4 Patrol Cops who stop you near Dutch's Garage in Brickside. The Brick Crew likes you more for it.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Patrol Cops in Brickside",
+      "objective": {
+       "type": "defeat",
+       "ref": "patrol_cop",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "patrol_cop",
+        "n": 4,
+        "at": "dutchs_garage",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "dutch_moreno",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "brick_crew",
+       "n": 1
+      },
+      {
+       "faction": "city_police",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "dock_run",
+    "title": "Ride to Pier Nine",
+    "desc": "Drive the Night Viper from Cedar Park in Cedar Row to Pier Nine in Saltline Docks before time runs out. Pays cash.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to Pier Nine in Saltline Docks",
+      "objective": {
+       "type": "drive",
+       "ref": "fast_car",
+       "to": "pier_nine",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "night_viper",
+        "n": 1,
+        "at": "cedar_park",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "cedar_park",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "escort_ines",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "dutch_talk",
+    "starts": [
+     {
+      "node": "after_finale",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "end_the_syndicate",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "finale_offer",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "gear_up",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "fuel_offer",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escort_ines",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ledger_choice",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "syndicate_ledger",
+        "op": "ge",
+        "n": 1
+       },
+       {
+        "test": "flag",
+        "ref": "ledger_decided",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "dutch_moreno",
+      "text": "Steal the Box Van and drive it to Dutch's Garage in Brickside. Do it and your debt shrinks and you get a Pistol. Don't scratch it, kid.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "dutch_moreno",
+      "text": "I also pay for Brickside cops gone: Defeat 4 Patrol Cops. Cash for each job. And the Night Viper is for sale here: a fast black sports car.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bank_offer",
+      "who": "dutch_moreno",
+      "text": "Reach the Union Bank in Neon Mile. Drive the getaway, then lose the cops. You earn cash and the Brick Crew's trust. Don't get caught, kid.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "courier_offer",
+      "who": "dutch_moreno",
+      "text": "Catch the Courier Coupe before it reaches Union Bank in Neon Mile. Take the Syndicate Ledger from the courier. Pay is good. Don't lose him.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger_choice",
+      "who": "dutch_moreno",
+      "text": "You have the Syndicate Ledger. Give it to me for Body Armor and Cash, or take it to Detective Hale in Neon Mile. Your call, kid.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Ledger to Dutch (get Body Armor and Cash)",
+        "next": "ledger_dutch",
+        "if": [],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "syndicate_ledger",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "body_armor",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "cash",
+          "n": 3,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_decided",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_to_dutch",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it for Detective Hale (she skips police stars later)",
+        "next": "ledger_hale",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "ledger_decided",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_to_hale",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "ledger_dutch",
+      "who": "dutch_moreno",
+      "text": "Good. Here is Body Armor and Cash. Now go to Cedar Row and find Ines Ward.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger_hale",
+      "who": "dutch_moreno",
+      "text": "Fine. Take the Ledger to Detective Hale in Neon Mile. Then go to Cedar Row and find Ines Ward.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "fuel_offer",
+      "who": "dutch_moreno",
+      "text": "Reach the Fuel Yard at the Saltline Docks. Blow up 3 Fuel Tanks, lose the cops, and you get the Warehouse Key. Syndicate Bruisers are on guard.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finale_offer",
+      "who": "dutch_moreno",
+      "text": "Reach Crane Warehouse. Go through the guards and beat Marlo Crane in his office. That ends the Syndicate. Night Viper is here if you need speed.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_finale",
+      "who": "dutch_moreno",
+      "text": "Marlo Crane is finished. The Garage is yours any time, kid. Night Viper is still for sale: it is the fastest car in the city.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tess_talk",
+    "starts": [
+     {
+      "node": "shop",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "gear_up",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tess",
+      "text": "Reach Tess's Armory in Brickside and talk to me. You get a Submachine Gun deal and Body Armor. The Syndicate burned my old shop, driver.",
+      "emote": "neutral",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop",
+      "who": "tess",
+      "text": "Ammo Box reloads your guns. Med Kit heals you in a pinch. Submachine Gun fires fast. Body Armor makes you tougher. Pay in Cash.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "hale_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escort_ines",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escort_ines",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "detective_hale",
+      "text": "Talk to Ines Ward at Ines's House in Cedar Row. She knows the Syndicate's codes. Keep her alive and I will call off patrols. I mean it, Lane.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "detective_hale",
+      "text": "Talk to Ines Ward at Ines's House in Cedar Row, then get her safe to Nico's Flat. Riot Cops will be around.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "detective_hale",
+      "text": "Ines is safe. Saltline Docks is open now. Stay out of sight of my patrols, Lane.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ines_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escort_ines",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ines_ward",
+      "text": "Take Ines Ward to Cedar Park in Cedar Row. Riot Cops are looking for me. Hit them after they swing, Mr. Lane. Their shields block shots.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "ines_ward",
+      "text": "Thank you, Mr. Lane. The Syndicate warehouse codes are yours. Saltline Docks is open.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "police_heat_hint",
+    "on": "wanted_changed",
+    "ref": "",
+    "n": 1,
+    "if": [],
+    "do": [
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The City Police are after you. Break line of sight and leave the search circle, or pay at Dutch's Garage."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "docks_music",
+    "on": "enter_region",
+    "ref": "saltline_docks",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Syndicate turf. Watch for Rooftop Marksmen and red laser sights."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "crane_enrage",
+    "on": "boss_phase",
+    "ref": "marlo_crane",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Marlo Crane is enraged. Keep moving and dodge his beam."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "rust_scooter",
+    "name": "Rust Scooter",
+    "kind": "bike",
+    "look": {
+     "tags": "faded orange city scooter, dented fender, one cracked mirror"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [],
+    "price": 1
+   },
+   {
+    "id": "city_sedan",
+    "name": "City Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "dull grey four-door sedan, rain-streaked, one dented door"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [
+     "brickside",
+     "neon_mile",
+     "cedar_row"
+    ],
+    "price": 2
+   },
+   {
+    "id": "night_viper",
+    "name": "Night Viper",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low black sports car with a violet neon strip under the body"
+    },
+    "speed": 5,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 4
+   },
+   {
+    "id": "box_van",
+    "name": "Box Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "white delivery van, scuffed sides, faded stripe, rear shutter door"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "brickside",
+     "neon_mile",
+     "saltline_docks"
+    ],
+    "price": 3
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "blue and white patrol car, roof light bar, steel push bumper"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "courier_coupe",
+    "name": "Courier Coupe",
+    "kind": "fast_car",
+    "look": {
+     "tags": "dark teal two-door coupe, tinted windows, gold wave badge"
+    },
+    "speed": 4,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "neon_mile",
+     "saltline_docks"
+    ],
+    "price": 0
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "rusty grey motor launch, open deck, red hull stripe"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "saltline_docks",
+     "cedar_row"
+    ],
+    "price": 3
+   }
+  ],
+  "factions": [
+   {
+    "id": "city_police",
+    "name": "City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_cop",
+     "squad_gunner",
+     "riot_cop",
+     "rooftop_marksman"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_cop",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_cop",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "squad_gunner",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_cop",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 5,
+      "enemy": "rooftop_marksman",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "tide_syndicate",
+    "name": "Tide Syndicate",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "syndicate_bruiser",
+     "rooftop_marksman",
+     "warehouse_guard"
+    ],
+    "vehicles": [
+     "courier_coupe",
+     "box_van",
+     "harbor_launch"
+    ],
+    "turf": [
+     "saltline_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "brick_crew"
+    ]
+   },
+   {
+    "id": "brick_crew",
+    "name": "Brick Crew",
+    "kind": "crew",
+    "color": "#8a3ad8",
+    "members": [],
+    "vehicles": [
+     "city_sedan"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "tide_syndicate"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "rain_commuter",
+    "name": "Rain Commuter",
+    "look": {
+     "tags": "hooded raincoat, dark umbrella, briefcase"
+    },
+    "regions": []
+   },
+   {
+    "id": "night_clubber",
+    "name": "Night Clubber",
+    "look": {
+     "tags": "bright neon jacket, silver boots, glowing wristband"
+    },
+    "regions": [
+     "neon_mile",
+     "brickside"
+    ]
+   },
+   {
+    "id": "dock_worker",
+    "name": "Dock Worker",
+    "look": {
+     "tags": "yellow slicker, orange hard hat, heavy gloves"
+    },
+    "regions": [
+     "saltline_docks",
+     "cedar_row"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "nicos_flat",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "city_police",
+    "max": 5,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "rust_scooter",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "marlo_crane",
+   "n": 0,
+   "text": "You defeated Marlo Crane in Crane Warehouse and broke the Tide Syndicate. Dutch and Tess can finally sleep."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Marlo Crane's guards stopped you in Crane Warehouse. Use a Med Kit before each room and take cover when his burst fire starts."
+  },
+  "text": {
+   "goal": "Defeat Marlo Crane in Crane Warehouse to end the Tide Syndicate.",
+   "intro": [
+    "Marlo Crane runs the Tide Syndicate from Crane Warehouse. Defeat him to end it.",
+    "Start in Brickside. Talk to Dutch Moreno at Dutch's Garage.",
+    "Every job pays only after you lose the City Police."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Getaway Heat",
+   "tagline": "Drive getaways, steal cars, shake the police and take down the Tide Syndicate.",
+   "tone": "Gritty, tense and rain-soaked, with neon reflections, pounding music and real consequences for every job.",
+   "minutes": 25,
+   "difficulty": "standard",
+   "fantasy": "You are the best getaway driver in a rotten city, climbing from car thief to the one who ends the Tide Syndicate.",
+   "loop": "Take a job from Dutch, steal a ride, hit the target, then lose the police before the drop-off counts. Spend the pay on guns and a faster car.",
+   "twist": "Every story job ends in a getaway: the job only pays once you shake the police and reach the drop-off.",
+   "twistMechanics": "Each story mission's action stage has add_wanted in its begin actions, followed by an escape stage (n=1) before a drive stage to the drop-off; Dutch's Garage clears stars for cash.",
+   "player": {
+    "name": "Nico Lane",
+    "concept": "A quiet getaway driver who owes Dutch money and knows every alley in Brickside.",
+    "lookTags": "lean young driver, black rain jacket, grey hoodie, fingerless gloves, car keys in hand, wet dark hair",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Fists",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "secondary, from mission one"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later at Tess's Armory"
+    },
+    {
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "role": "special, given in mission five"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, armor, ammo and the Night Viper."
+    },
+    {
+     "name": "Pistol",
+     "kind": "weapon",
+     "purpose": "Your first gun, Dutch's pay for mission one."
+    },
+    {
+     "name": "Syndicate Ledger",
+     "kind": "quest",
+     "purpose": "Proof of the Tide Syndicate's crimes, taken from the courier."
+    },
+    {
+     "name": "Warehouse Key",
+     "kind": "key",
+     "purpose": "Opens Crane Warehouse in Saltline Docks."
+    },
+    {
+     "name": "Med Kit",
+     "kind": "heal",
+     "purpose": "Restores health on pickup."
+    },
+    {
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "purpose": "Permanent armor, sold at Tess's Armory."
+    },
+    {
+     "name": "Ammo Box",
+     "kind": "ammo",
+     "purpose": "Reloads your guns."
+    },
+    {
+     "name": "Night Viper",
+     "kind": "vehicle",
+     "purpose": "Fast black sports car sold at Dutch's Garage."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Dutch Moreno",
+     "role": "main quest giver",
+     "concept": "Gruff garage boss who wants the Syndicate gone; secretly he once drove for Marlo Crane.",
+     "region": "Brickside"
+    },
+    {
+     "name": "Tess",
+     "role": "shopkeeper",
+     "concept": "Blunt armory owner selling guns, ammo and Body Armor; she hates the Syndicate for burning her old shop.",
+     "region": "Brickside"
+    },
+    {
+     "name": "Detective Hale",
+     "role": "second giver",
+     "concept": "Tired detective who wants the Syndicate Ledger; she will call off patrols if you trust her.",
+     "region": "Neon Mile"
+    },
+    {
+     "name": "Ines Ward",
+     "role": "witness",
+     "concept": "Dock clerk hiding in Cedar Row who knows the Syndicate's warehouse codes and fears she is next.",
+     "region": "Cedar Row"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Brickside",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home streets: steal your first car and learn one wanted star.",
+     "gateIn": "",
+     "landmarks": [
+      "Nico's Flat",
+      "Dutch's Garage",
+      "Tess's Armory"
+     ]
+    },
+    {
+     "name": "Neon Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Busy downtown: drive the bank getaway and chase the Syndicate courier.",
+     "gateIn": "",
+     "landmarks": [
+      "Union Bank",
+      "Central Station",
+      "Neon Mile Race Start"
+     ]
+    },
+    {
+     "name": "Cedar Row",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Quiet breather: escort Ines on foot past Riot Cops.",
+     "gateIn": "",
+     "landmarks": [
+      "Ines's House",
+      "Cedar Park"
+     ]
+    },
+    {
+     "name": "Saltline Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Syndicate turf: blow up 3 Fuel Tanks under a timer, then escape.",
+     "gateIn": "flag docks_open from the escort mission",
+     "landmarks": [
+      "Pier Nine",
+      "Fuel Yard",
+      "Crane Warehouse Gate"
+     ]
+    },
+    {
+     "name": "Crane Warehouse",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight floor by floor through guards to Marlo Crane's office.",
+     "gateIn": "Warehouse Key",
+     "landmarks": [
+      "Loading Floor",
+      "Crane Office"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Patrol Cop",
+     "archetype": "chaser",
+     "concept": "Officer on foot who runs you down at one star.",
+     "region": "Brickside"
+    },
+    {
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "concept": "Cop with a pistol who stops, aims, then fires from behind cars.",
+     "region": "Neon Mile"
+    },
+    {
+     "name": "Riot Cop",
+     "archetype": "shielded",
+     "concept": "Riot shield blocks shots from the front; hit him after he swings.",
+     "region": "Cedar Row"
+    },
+    {
+     "name": "Syndicate Bruiser",
+     "archetype": "charger",
+     "concept": "Big dock thug who winds up and rushes in a straight line.",
+     "region": "Saltline Docks"
+    },
+    {
+     "name": "Rooftop Marksman",
+     "archetype": "sniper",
+     "concept": "Red laser sight, then one heavy rifle shot; break line of sight.",
+     "region": "Saltline Docks"
+    },
+    {
+     "name": "Warehouse Guard",
+     "archetype": "guard",
+     "concept": "Holds his post with a club and only fights inside his zone.",
+     "region": "Crane Warehouse"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Marlo Crane",
+     "title": "King of the Harbor",
+     "concept": "Syndicate boss in his office; tests dodging, shooting behind cover and breaking his bodyguard shield.",
+     "phases": [
+      "aimed_burst, summon, sweep_melee",
+      "fan, dash_combo, shield_phase",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Crane Warehouse"
+    }
+   ],
+   "progression": "Mission one gives the Pistol; two earns cash and Brick crew goodwill; three takes the Syndicate Ledger; four sets docks_open; five gives the Warehouse Key. Cash buys the Submachine Gun, Body Armor and Night Viper.",
+   "beats": [
+    "Dutch says steal a van in Brickside to clear your debt. Pay: a Pistol.",
+    "Drive the getaway from Union Bank in Neon Mile and lose two stars.",
+    "Chase the Syndicate courier through Neon Mile and take the Syndicate Ledger.",
+    "Escort Ines from Cedar Row to Nico's Flat. She opens Saltline Docks.",
+    "Blow up 3 Fuel Tanks at the Fuel Yard, escape, and take the Warehouse Key.",
+    "Storm Crane Warehouse and beat Marlo Crane in the Crane Office."
+   ],
+   "choice": "Give the Syndicate Ledger to Detective Hale to skip police stars in mission five, or to Dutch for Body Armor and cash.",
+   "checklist": [
+    {
+     "text": "You start with hotwire so you can steal any car in the city.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "The city has at least four open districts plus the Crane Warehouse finale.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Story jobs make you lose the police with an escape objective.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 0
+    },
+    {
+     "text": "You run at least six jobs for Dutch and Detective Hale, ending in the takedown.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "Marlo Crane fights in three phases in the Crane Office.",
+     "check": "boss_min_phases",
+     "ref": "Marlo Crane",
+     "n": 3
+    },
+    {
+     "text": "Tess's Armory sells guns, ammo and Body Armor for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You choose who gets the Syndicate Ledger: Detective Hale or Dutch.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "The job only pays once you lose the police",
+    "Dutch's Garage wipes your stars, for a price",
+    "Marlo Crane owns the harbor. Not for long."
+   ],
+   "titleCard": "Nico Lane leans on a stolen car in the rain on a neon-lit pier, Saltline Docks cranes and police lights glowing behind."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Nico Lane",
+    "lookTags": "lean young driver, black rain jacket, grey hoodie, fingerless gloves, car keys in hand, wet dark hair",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "fists",
+    "secondary": "pistol",
+    "special": "",
+    "startItems": [
+     {
+      "item": "cash",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "fists",
+     "name": "Fists",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 1,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "bare gloved fists, quick punches, white impact flash"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 4,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "ammo_box",
+     "mag": 2,
+     "lookTags": "compact black semi-auto pistol, yellow muzzle flash, small brass bullets"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "ammo_box",
+     "mag": 4,
+     "lookTags": "short dark submachine gun, long magazine, rapid orange tracer shots"
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "damage": 5,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "short grey metal pipe, taped ends, red blinking fuse, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "patrol_cop",
+     "name": "Patrol Cop",
+     "archetype": "chaser",
+     "lookTags": "police officer on foot, navy uniform, peaked cap, baton, radio on shoulder",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "squad_gunner",
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "lookTags": "police gunner, dark tactical vest, navy cap, pistol raised, blue and red light glow",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "ammo_box",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "riot_cop",
+     "name": "Riot Cop",
+     "archetype": "shielded",
+     "lookTags": "riot officer, clear tall shield, black helmet with visor, heavy grey armor, baton",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "syndicate_bruiser",
+     "name": "Syndicate Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge dock thug, sleeveless teal vest, shaved head, tattooed arms, steel chain",
+     "toughness": 3,
+     "speed": 4,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "rooftop_marksman",
+     "name": "Rooftop Marksman",
+     "archetype": "sniper",
+     "lookTags": "hooded sniper, long dark rifle, red laser sight, teal armband, crouched pose",
+     "toughness": 2,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "ammo_box",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "warehouse_guard",
+     "name": "Warehouse Guard",
+     "archetype": "guard",
+     "lookTags": "syndicate guard, black suit, teal tie, wooden club, stands at post, dim lamp light",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "marlo_crane",
+     "name": "Marlo Crane",
+     "title": "King of the Harbor",
+     "lookTags": "broad grey-haired crime boss, long teal coat, gold rings, revolver, cane, bodyguard shield",
+     "toughness": 3,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.4
+    }
+   ],
+   "npcs": [
+    {
+     "id": "dutch_moreno",
+     "name": "Dutch Moreno",
+     "role": "Garage boss and main quest giver",
+     "lookTags": "broad older man, grease-stained grey coveralls, salt-and-pepper beard, oil rag on shoulder, scarred knuckles",
+     "personality": "Gruff and guarded. Wants the Tide Syndicate gone and hides that he once drove for Marlo Crane. Pays fair and expects results.",
+     "voice": "Short flat sentences. Grunts before orders. Calls the player kid. Swears once in a while when angry.",
+     "wants": "To see the Tide Syndicate and Marlo Crane finished, and to keep his own past buried.",
+     "region": "brickside",
+     "at": "dutchs_garage",
+     "shop": [
+      {
+       "item": "night_viper",
+       "price": 4
+      }
+     ]
+    },
+    {
+     "id": "tess",
+     "name": "Tess",
+     "role": "Armory owner and shopkeeper",
+     "lookTags": "short woman, burn scar on one forearm, canvas apron, cropped black hair, heavy leather gloves",
+     "personality": "Blunt and practical. Her old shop burned in a Syndicate fire. Respects people who pay and aim straight.",
+     "voice": "Quick and dry. States prices plainly. Calls the player driver. No small talk.",
+     "wants": "To arm anyone who will hit the Syndicate, and to be paid on time.",
+     "region": "brickside",
+     "at": "tesss_armory",
+     "shop": [
+      {
+       "item": "ammo_box",
+       "price": 1
+      },
+      {
+       "item": "med_kit",
+       "price": 1
+      },
+      {
+       "item": "submachine_gun_pickup",
+       "price": 3
+      },
+      {
+       "item": "body_armor",
+       "price": 3
+      }
+     ]
+    },
+    {
+     "id": "detective_hale",
+     "name": "Detective Hale",
+     "role": "Detective and second giver",
+     "lookTags": "tired woman in a rumpled tan trench coat, badge on belt, dark circles under eyes, damp ponytail",
+     "personality": "Worn out and honest, but bends rules to catch the Syndicate. Offers a deal and means it.",
+     "voice": "Calm and low. Speaks in full, careful sentences. Calls the player Lane.",
+     "wants": "The Syndicate Ledger, to take the Tide Syndicate to court.",
+     "region": "neon_mile",
+     "at": "central_station",
+     "shop": []
+    },
+    {
+     "id": "ines_ward",
+     "name": "Ines Ward",
+     "role": "Witness hiding in Cedar Row",
+     "lookTags": "slim woman, green raincoat, glasses, messenger bag, nervous posture, short brown hair",
+     "personality": "Scared but brave. Knows the Syndicate's warehouse codes and thinks she is next on their list.",
+     "voice": "Quiet and fast. Says exactly what she needs in full sentences. Calls the player Mr. Lane.",
+     "wants": "To get out of Cedar Row alive and reach the safety of Nico's Flat.",
+     "region": "cedar_row",
+     "at": "iness_house",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "fold of green bills with a rubber band",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "weapon",
+     "lookTags": "compact black semi-automatic pistol, worn grip",
+     "ref": "pistol",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun_pickup",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "short black submachine gun with a long magazine",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "pipe_bomb_pickup",
+     "name": "Pipe Bomb",
+     "kind": "weapon",
+     "lookTags": "steel pipe with taped ends and a short fuse",
+     "ref": "pipe_bomb",
+     "n": 0
+    },
+    {
+     "id": "syndicate_ledger",
+     "name": "Syndicate Ledger",
+     "kind": "quest",
+     "lookTags": "thick black account book with a blue wave stamp, water-stained cover",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "warehouse_key",
+     "name": "Warehouse Key",
+     "kind": "key",
+     "lookTags": "heavy brass key on a steel ring with a red tag",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "med_kit",
+     "name": "Med Kit",
+     "kind": "consumable",
+     "lookTags": "small white case with a red cross, bandages poking out",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "body_armor",
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "lookTags": "dark grey kevlar vest with straps",
+     "ref": "armor_plate",
+     "n": 0
+    },
+    {
+     "id": "ammo_box",
+     "name": "Ammo Box",
+     "kind": "ammo",
+     "lookTags": "olive cardboard box of bullets, brass showing",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "night_viper",
+     "name": "Night Viper",
+     "kind": "vehicle",
+     "lookTags": "low glossy black sports car, violet underglow, tinted windows",
+     "ref": "night_viper",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "armor_plate",
+     "name": "Body Armor",
+     "desc": "Take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 1
+    },
+    {
+     "id": "tough_hide",
+     "name": "Street Toughness",
+     "desc": "Raises your maximum health.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "safehouse_flat",
+     "type": "safehouse",
+     "name": "Nico's Safehouse",
+     "lookTags": "small flat door with a neon sign, wet brick wall, dim yellow window, steel mailbox",
+     "region": "brickside",
+     "at": "nicos_flat",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "garage_dutch",
+     "type": "garage",
+     "name": "Dutch's Garage",
+     "lookTags": "roll-up steel door, oil stains, red neon sign, tool racks, wet concrete forecourt",
+     "region": "brickside",
+     "at": "dutchs_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Drive in to repair your car and clear your stars for cash.",
+     "hidden": false
+    },
+    {
+     "id": "sign_brickside",
+     "type": "sign",
+     "name": "Brickside Sign",
+     "lookTags": "rusty street sign on a pole, white letters, rain streaks, pink neon glow",
+     "region": "brickside",
+     "at": "tesss_armory",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Tess's Armory sells guns, ammo and Body Armor. Dutch's Garage clears your wanted stars.",
+     "hidden": false
+    },
+    {
+     "id": "chest_med_kit",
+     "type": "chest",
+     "name": "Med Kit Locker",
+     "lookTags": "green metal locker, white cross, dented door, wet alley floor",
+     "region": "brickside",
+     "at": "nicos_flat",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "med_kit",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "garage_neon",
+     "type": "garage",
+     "name": "Station Garage",
+     "lookTags": "concrete parking bay, blue neon strip, hanging chains, oil-slick floor, yellow lines",
+     "region": "neon_mile",
+     "at": "central_station",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Drive in to repair your car and clear your stars for cash.",
+     "hidden": false
+    },
+    {
+     "id": "race_gate_neon",
+     "type": "race_gate",
+     "name": "Neon Mile Race Ring",
+     "lookTags": "glowing magenta ring on steel posts, checkered flag, wet asphalt reflections",
+     "region": "neon_mile",
+     "at": "neon_mile_race_start",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bed_ines",
+     "type": "bed",
+     "name": "Ines's Cot",
+     "lookTags": "narrow cot, grey blanket, small lamp, suburban bedroom, rain on window",
+     "region": "cedar_row",
+     "at": "iness_house",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_a",
+     "type": "breakable",
+     "name": "Fuel Tank A",
+     "lookTags": "round red fuel tank, steel bands, hazard stripes, rust, harbor lamp glow",
+     "region": "saltline_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_b",
+     "type": "breakable",
+     "name": "Fuel Tank B",
+     "lookTags": "round red fuel tank, steel bands, hazard stripes, rust, harbor lamp glow",
+     "region": "saltline_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_c",
+     "type": "breakable",
+     "name": "Fuel Tank C",
+     "lookTags": "round red fuel tank, steel bands, hazard stripes, rust, harbor lamp glow",
+     "region": "saltline_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "door_warehouse",
+     "type": "door",
+     "name": "Crane Warehouse Door",
+     "lookTags": "huge steel sliding door, chipped green paint, padlock, yellow warning light",
+     "region": "saltline_docks",
+     "at": "crane_warehouse_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "warehouse_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "portal_warehouse",
+     "type": "portal",
+     "name": "Warehouse Entrance",
+     "lookTags": "dark doorway in a steel wall, orange lamp above, wet footprints",
+     "region": "saltline_docks",
+     "at": "crane_warehouse_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "warehouse_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "crane_warehouse",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_loading",
+     "type": "checkpoint",
+     "name": "Loading Floor Cot",
+     "lookTags": "stack of crates with a lantern, first aid box, concrete floor",
+     "region": "crane_warehouse",
+     "at": "loading_floor",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "brickside",
+     "name": "Brickside",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "nicos_flat"
+      },
+      {
+       "beat": "npc",
+       "ref": "dutch_moreno"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dutchs_garage"
+      },
+      {
+       "beat": "shop",
+       "ref": "tess"
+      },
+      {
+       "beat": "landmark",
+       "ref": "tesss_armory"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "nicos_flat",
+       "name": "Nico's Flat",
+       "tags": "narrow brick apartment block, green door, glowing window, fire escape, wet street",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "dutchs_garage",
+       "name": "Dutch's Garage",
+       "tags": "corrugated steel garage, roll-up door, orange work lamps, tire stacks, oil stains",
+       "poi": "garage",
+       "interior": true
+      },
+      {
+       "id": "tesss_armory",
+       "name": "Tess's Armory",
+       "tags": "small shopfront, barred windows, red neon gun sign, steel counter, rain-slick sidewalk",
+       "poi": "armory",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "neon_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cedar_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Brickside: Dutch Moreno waits at his garage with the first job."
+    },
+    {
+     "id": "neon_mile",
+     "name": "Neon Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "union_bank"
+      },
+      {
+       "beat": "npc",
+       "ref": "detective_hale"
+      },
+      {
+       "beat": "landmark",
+       "ref": "central_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "neon_mile_race_start"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "union_bank",
+       "name": "Union Bank",
+       "tags": "stone bank facade, tall columns, glowing sign, wet marble steps, parked getaway lane",
+       "poi": "landmark"
+      },
+      {
+       "id": "central_station",
+       "name": "Central Station",
+       "tags": "blue-lit police station, glass doors, patrol cars, flashing lights, concrete steps",
+       "poi": "station"
+      },
+      {
+       "id": "neon_mile_race_start",
+       "name": "Neon Mile Race Start",
+       "tags": "wide avenue, painted start line, magenta and cyan neon signs, checkered banner, wet asphalt",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "brickside",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cedar_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Neon Mile: Squad Gunners patrol the streets and Detective Hale watches."
+    },
+    {
+     "id": "cedar_row",
+     "name": "Cedar Row",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "ines_ward"
+      },
+      {
+       "beat": "landmark",
+       "ref": "iness_house"
+      },
+      {
+       "beat": "landmark",
+       "ref": "cedar_park"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "iness_house",
+       "name": "Ines's House",
+       "tags": "small grey house, drawn curtains, picket fence, porch light, dented mailbox",
+       "poi": "hangout",
+       "interior": false
+      },
+      {
+       "id": "cedar_park",
+       "name": "Cedar Park",
+       "tags": "wet lawn, cedar trees, iron benches, streetlamps, muddy path",
+       "poi": "clinic"
+      }
+     ],
+     "connections": [
+      {
+       "to": "brickside",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "neon_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "saltline_docks",
+       "gate": {
+        "kind": "flag",
+        "ref": "docks_open",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Cedar Row: Ines Ward hides here. Riot Cops are close."
+    },
+    {
+     "id": "saltline_docks",
+     "name": "Saltline Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "night",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pier_nine"
+      },
+      {
+       "beat": "landmark",
+       "ref": "fuel_yard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_warehouse_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pier_nine",
+       "name": "Pier Nine",
+       "tags": "long wooden pier, mooring posts, hanging lamps, stacked crates, black water",
+       "poi": "dock"
+      },
+      {
+       "id": "fuel_yard",
+       "name": "Fuel Yard",
+       "tags": "round steel fuel tanks, pipes, chain fence, orange hazard lamps, puddles"
+      },
+      {
+       "id": "crane_warehouse_gate",
+       "name": "Crane Warehouse Gate",
+       "tags": "huge rusted warehouse door, red lamp, tall crane behind, steel padlock, container wall",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "cedar_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "crane_warehouse",
+       "gate": {
+        "kind": "key",
+        "ref": "warehouse_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Saltline Docks: Syndicate Bruisers and Rooftop Marksmen hold the docks."
+    },
+    {
+     "id": "crane_warehouse",
+     "name": "Crane Warehouse",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "loading_floor"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_office"
+      },
+      {
+       "beat": "boss",
+       "ref": "marlo_crane"
+      }
+     ],
+     "boss": "marlo_crane",
+     "landmarks": [
+      {
+       "id": "loading_floor",
+       "name": "Loading Floor",
+       "tags": "concrete floor, forklifts, stacked crates, hanging work lights, conveyor belts"
+      },
+      {
+       "id": "crane_office",
+       "name": "Crane Office",
+       "tags": "glass-walled office, big desk, red carpet, city map, dim desk lamp"
+      }
+     ],
+     "connections": [
+      {
+       "to": "saltline_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Crane Warehouse: Marlo Crane waits upstairs in his office."
+    }
+   ],
+   "start": "brickside",
+   "quests": [],
+   "rules": [
+    {
+     "id": "police_heat_hint",
+     "on": "wanted_changed",
+     "ref": "",
+     "n": 1,
+     "if": [],
+     "do": [
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The City Police are after you. Break line of sight and leave the search circle, or pay at Dutch's Garage."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_to_hale",
+     "on": "flag_set",
+     "ref": "chose_give_ledger_to_hale",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "city_police",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Hale takes the Ledger. Police stars are lower on your next job."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_to_dutch",
+     "on": "flag_set",
+     "ref": "chose_give_ledger_to_dutch",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "cash",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "grant_upgrade",
+       "ref": "armor_plate",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Dutch pays you in Cash and Body Armor. Hale is angry."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "docks_music",
+     "on": "enter_region",
+     "ref": "saltline_docks",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Syndicate turf. Watch for Rooftop Marksmen and red laser sights."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "crane_enrage",
+     "on": "boss_phase",
+     "ref": "marlo_crane",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Marlo Crane is enraged. Keep moving and dodge his beam."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "marlo_crane",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "dutch_talk",
+     "npc": "dutch_moreno",
+     "starts": [
+      {
+       "node": "after_finale",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "end_the_syndicate",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "finale_offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "gear_up",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "fuel_offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_ines",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ledger_choice",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "syndicate_ledger",
+         "op": "ge",
+         "n": 1
+        },
+        {
+         "test": "flag",
+         "ref": "ledger_decided",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "courier_offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "bank_getaway",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "bank_offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wheels_of_your_own",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "dutch_moreno",
+       "text": "Steal the Box Van and drive it to Dutch's Garage in Brickside. Do it and your debt shrinks and you get a Pistol. Don't scratch it, kid.",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "dutch_moreno",
+       "text": "I also pay for Brickside cops gone: Defeat 4 Patrol Cops. Cash for each job. And the Night Viper is for sale here: a fast black sports car.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bank_offer",
+       "who": "dutch_moreno",
+       "text": "Reach the Union Bank in Neon Mile. Drive the getaway, then lose the cops. You earn cash and the Brick Crew's trust. Don't get caught, kid.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "courier_offer",
+       "who": "dutch_moreno",
+       "text": "Catch the Courier Coupe before it reaches Union Bank in Neon Mile. Take the Syndicate Ledger from the courier. Pay is good. Don't lose him.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ledger_choice",
+       "who": "dutch_moreno",
+       "text": "You have the Syndicate Ledger. Give it to me for Body Armor and Cash, or take it to Detective Hale in Neon Mile. Your call, kid.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give the Ledger to Dutch (get Body Armor and Cash)",
+         "next": "ledger_dutch",
+         "if": [],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "syndicate_ledger",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "body_armor",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "cash",
+           "n": 3,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_decided",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_to_dutch",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep it for Detective Hale (she skips police stars later)",
+         "next": "ledger_hale",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "ledger_decided",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_to_hale",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "ledger_dutch",
+       "who": "dutch_moreno",
+       "text": "Good. Here is Body Armor and Cash. Now go to Cedar Row and find Ines Ward.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ledger_hale",
+       "who": "dutch_moreno",
+       "text": "Fine. Take the Ledger to Detective Hale in Neon Mile. Then go to Cedar Row and find Ines Ward.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "fuel_offer",
+       "who": "dutch_moreno",
+       "text": "Reach the Fuel Yard at the Saltline Docks. Blow up 3 Fuel Tanks, lose the cops, and you get the Warehouse Key. Syndicate Bruisers are on guard.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "finale_offer",
+       "who": "dutch_moreno",
+       "text": "Reach Crane Warehouse. Go through the guards and beat Marlo Crane in his office. That ends the Syndicate. Night Viper is here if you need speed.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_finale",
+       "who": "dutch_moreno",
+       "text": "Marlo Crane is finished. The Garage is yours any time, kid. Night Viper is still for sale: it is the fastest car in the city.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tess_talk",
+     "npc": "tess",
+     "starts": [
+      {
+       "node": "shop",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "gear_up",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tess",
+       "text": "Reach Tess's Armory in Brickside and talk to me. You get a Submachine Gun deal and Body Armor. The Syndicate burned my old shop, driver.",
+       "emote": "neutral",
+       "next": "shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shop",
+       "who": "tess",
+       "text": "Ammo Box reloads your guns. Med Kit heals you in a pinch. Submachine Gun fires fast. Body Armor makes you tougher. Pay in Cash.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "hale_talk",
+     "npc": "detective_hale",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_ines",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_ines",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "detective_hale",
+       "text": "Talk to Ines Ward at Ines's House in Cedar Row. She knows the Syndicate's codes. Keep her alive and I will call off patrols. I mean it, Lane.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "detective_hale",
+       "text": "Talk to Ines Ward at Ines's House in Cedar Row, then get her safe to Nico's Flat. Riot Cops will be around.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "detective_hale",
+       "text": "Ines is safe. Saltline Docks is open now. Stay out of sight of my patrols, Lane.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ines_talk",
+     "npc": "ines_ward",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_ines",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "ines_ward",
+       "text": "Take Ines Ward to Cedar Park in Cedar Row. Riot Cops are looking for me. Hit them after they swing, Mr. Lane. Their shields block shots.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "ines_ward",
+       "text": "Thank you, Mr. Lane. The Syndicate warehouse codes are yours. Saltline Docks is open.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "marlo_crane",
+     "intro": "You took my docks, Nico Lane. Now you take my bullets. Watch my gun hand and keep moving sideways.",
+     "defeat": "Marlo Crane drops. The Tide Syndicate is finished. Walk out and leave the city behind.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My shots go where you stand. Strafe sideways and they miss. Kill the men I call.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "warehouse_guard"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My bodyguards cover me now. Shoot them down to break my shield.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "warehouse_guard"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The red beam sweeps the floor. Run the other way and keep shooting.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "brickside",
+     "enemies": [
+      {
+       "enemy": "patrol_cop",
+       "weight": 3,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "neon_mile",
+     "enemies": [
+      {
+       "enemy": "patrol_cop",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 1.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "cedar_row",
+     "enemies": [
+      {
+       "enemy": "riot_cop",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_cop",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "saltline_docks",
+     "enemies": [
+      {
+       "enemy": "syndicate_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "rooftop_marksman",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "rooftop_marksman",
+       "weight": 1.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "crane_warehouse",
+     "enemies": [
+      {
+       "enemy": "warehouse_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "syndicate_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "rooftop_marksman",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Marlo Crane in Crane Warehouse to end the Tide Syndicate.",
+   "tagline": "Steal cars, outrun the police and break the Tide Syndicate.",
+   "synopsis": "You are Nico Lane, a getaway driver in Brickside who owes Dutch Moreno money. Steal cars, shake the City Police and take jobs for Dutch and Detective Hale. Then storm Crane Warehouse and take down Marlo Crane.",
+   "intro": [
+    "Marlo Crane runs the Tide Syndicate from Crane Warehouse. Defeat him to end it.",
+    "Start in Brickside. Talk to Dutch Moreno at Dutch's Garage.",
+    "Every job pays only after you lose the City Police."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, armor, ammo and the Night Viper. You earn it by finishing jobs with a clean getaway."
+    },
+    {
+     "id": "pistol",
+     "desc": "Your first gun, Dutch's pay for the first job. Shoot cops and rivals from range."
+    },
+    {
+     "id": "submachine_gun_pickup",
+     "desc": "Fires fast bursts for close fights. Tess sells it at Tess's Armory for Cash."
+    },
+    {
+     "id": "pipe_bomb_pickup",
+     "desc": "Throw it to blow up a group of enemies or a gate in one blast."
+    },
+    {
+     "id": "syndicate_ledger",
+     "desc": "Proof of the Tide Syndicate's crimes. Give it to Detective Hale or Dutch Moreno to choose your reward."
+    },
+    {
+     "id": "warehouse_key",
+     "desc": "Opens Crane Warehouse in Saltline Docks. You find it after the Fuel Tanks are destroyed."
+    },
+    {
+     "id": "med_kit",
+     "desc": "Restores health when you pick it up. Found in Brickside and sold at Tess's Armory."
+    },
+    {
+     "id": "body_armor",
+     "desc": "Permanent armor that takes less damage from every hit. Sold at Tess's Armory for Cash."
+    },
+    {
+     "id": "ammo_box",
+     "desc": "Reloads your guns. Buy it at Tess's Armory for Cash."
+    },
+    {
+     "id": "night_viper",
+     "desc": "Fast black sports car. Buy it at Dutch's Garage for Cash."
+    }
+   ],
+   "winText": "You defeated Marlo Crane in Crane Warehouse and broke the Tide Syndicate. Dutch and Tess can finally sleep.",
+   "loseText": "Marlo Crane's guards stopped you in Crane Warehouse. Use a Med Kit before each room and take cover when his burst fire starts.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "mysterious",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "brickside",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "neon_mile",
+     "palette": "neon_night"
+    },
+    {
+     "region": "cedar_row",
+     "palette": "autumn_rust"
+    },
+    {
+     "region": "saltline_docks",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "crane_warehouse",
+     "palette": "rust_works"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "nicos_flat",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "law": "city_police",
+    "maxStars": 5,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "rust_scooter",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Rust Scooter",
+      "kind": "bike"
+     },
+     {
+      "name": "City Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Night Viper",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Box Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Police Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Courier Coupe",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Harbor Launch",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Tide Syndicate",
+      "kind": "gang"
+     },
+     {
+      "name": "Brick Crew",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "brickside",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 2,
+      "peds": 3,
+      "water": "none",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "neon_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "cedar_row",
+      "style": "residential",
+      "density": 2,
+      "traffic": 2,
+      "peds": 2,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "saltline_docks",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 2,
+      "peds": 1,
+      "water": "coast",
+      "safe": false,
+      "turf": "tide_syndicate"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "nicos_flat",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "dutchs_garage",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "landmark": "tesss_armory",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "landmark": "union_bank",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "central_station",
+      "poi": "station",
+      "interior": false
+     },
+     {
+      "landmark": "neon_mile_race_start",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "iness_house",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "cedar_park",
+      "poi": "clinic",
+      "interior": false
+     },
+     {
+      "landmark": "pier_nine",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "fuel_yard",
+      "poi": "",
+      "interior": false
+     },
+     {
+      "landmark": "crane_warehouse_gate",
+      "poi": "tower",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "rust_scooter",
+      "name": "Rust Scooter",
+      "kind": "bike",
+      "lookTags": "faded orange city scooter, dented fender, one cracked mirror",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 2,
+      "price": 1,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "city_sedan",
+      "name": "City Sedan",
+      "kind": "car",
+      "lookTags": "dull grey four-door sedan, rain-streaked, one dented door",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "brickside",
+       "neon_mile",
+       "cedar_row"
+      ]
+     },
+     {
+      "id": "night_viper",
+      "name": "Night Viper",
+      "kind": "fast_car",
+      "lookTags": "low black sports car with a violet neon strip under the body",
+      "speed": 5,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 4,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "box_van",
+      "name": "Box Van",
+      "kind": "heavy",
+      "lookTags": "white delivery van, scuffed sides, faded stripe, rear shutter door",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 5,
+      "traffic": 3,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "brickside",
+       "neon_mile",
+       "saltline_docks"
+      ]
+     },
+     {
+      "id": "police_cruiser",
+      "name": "Police Cruiser",
+      "kind": "car",
+      "lookTags": "blue and white patrol car, roof light bar, steel push bumper",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "courier_coupe",
+      "name": "Courier Coupe",
+      "kind": "fast_car",
+      "lookTags": "dark teal two-door coupe, tinted windows, gold wave badge",
+      "speed": 4,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "neon_mile",
+       "saltline_docks"
+      ]
+     },
+     {
+      "id": "harbor_launch",
+      "name": "Harbor Launch",
+      "kind": "boat",
+      "lookTags": "rusty grey motor launch, open deck, red hull stripe",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 2,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "saltline_docks",
+       "cedar_row"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "city_police",
+      "name": "City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "patrol_cop",
+       "squad_gunner",
+       "riot_cop",
+       "rooftop_marksman"
+      ],
+      "vehicles": [
+       "police_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "detective_hale"
+      ],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "patrol_cop",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "patrol_cop",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "squad_gunner",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_cop",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 5,
+        "enemy": "rooftop_marksman",
+        "vehicle": "police_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "tide_syndicate",
+      "name": "Tide Syndicate",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "syndicate_bruiser",
+       "rooftop_marksman",
+       "warehouse_guard"
+      ],
+      "vehicles": [
+       "courier_coupe",
+       "box_van",
+       "harbor_launch"
+      ],
+      "turf": [
+       "saltline_docks"
+      ],
+      "rivals": [
+       "brick_crew"
+      ],
+      "allies": [
+       "ines_ward"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "brick_crew",
+      "name": "Brick Crew",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "city_sedan"
+      ],
+      "turf": [],
+      "rivals": [
+       "tide_syndicate"
+      ],
+      "allies": [
+       "dutch_moreno",
+       "tess"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "rain_commuter",
+      "name": "Rain Commuter",
+      "lookTags": "hooded raincoat, dark umbrella, briefcase",
+      "regions": []
+     },
+     {
+      "id": "night_clubber",
+      "name": "Night Clubber",
+      "lookTags": "bright neon jacket, silver boots, glowing wristband",
+      "regions": [
+       "neon_mile",
+       "brickside"
+      ]
+     },
+     {
+      "id": "dock_worker",
+      "name": "Dock Worker",
+      "lookTags": "yellow slicker, orange hard hat, heavy gloves",
+      "regions": [
+       "saltline_docks",
+       "cedar_row"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "ammo_box",
+      "mag": 2
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "ammo_box",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "wheels_of_your_own",
+      "title": "Steal the Box Van",
+      "desc": "Steal the Box Van near Dutch's Garage in Brickside and drive it to Nico's Flat. Dutch wipes part of your debt and gives you a Pistol.",
+      "kind": "story",
+      "giver": "dutch_moreno",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brick_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Box Van near Dutch's Garage",
+        "type": "steal",
+        "ref": "box_van",
+        "to": "dutchs_garage",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "box_van",
+         "n": 1,
+         "at": "dutchs_garage",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Patrol Cops",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Drive to Nico's Flat",
+        "type": "drive",
+        "ref": "",
+        "to": "nicos_flat",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "bank_getaway",
+      "title": "Drive the Union Bank Getaway",
+      "desc": "Pick up the crew at Union Bank in Neon Mile, then lose two stars of police. Dutch pays you and the Brick Crew back you.",
+      "kind": "story",
+      "giver": "dutch_moreno",
+      "at": "",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brick_crew",
+        "n": 2
+       },
+       {
+        "faction": "city_police",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Union Bank in Neon Mile",
+        "type": "reach",
+        "ref": "union_bank",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "city_sedan",
+         "n": 1,
+         "at": "dutchs_garage",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Squad Gunners",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Drive to Dutch's Garage",
+        "type": "drive",
+        "ref": "",
+        "to": "dutchs_garage",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "catch_the_courier",
+      "title": "Chase the Syndicate Courier",
+      "desc": "Chase the Courier Coupe from Central Station in Neon Mile and wreck it before it reaches Union Bank. Take the Syndicate Ledger it carries.",
+      "kind": "story",
+      "giver": "dutch_moreno",
+      "at": "",
+      "requires": [
+       "bank_getaway"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "tide_syndicate",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Chase the Courier Coupe from Central Station",
+        "type": "chase",
+        "ref": "courier_coupe",
+        "to": "union_bank",
+        "n": 1,
+        "timer": 3,
+        "fail": "target_escapes",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "courier_coupe",
+         "n": 1,
+         "at": "central_station",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "spawn_item",
+          "ref": "syndicate_ledger",
+          "n": 1,
+          "at": "union_bank"
+         }
+        ]
+       },
+       {
+        "text": "Collect the Syndicate Ledger at Union Bank",
+        "type": "collect",
+        "ref": "syndicate_ledger",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Squad Gunners",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Choose who gets the Ledger",
+        "type": "talk",
+        "ref": "dutch_moreno",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "escort_ines",
+      "title": "Take Ines to Nico's Flat",
+      "desc": "Walk Ines Ward from Ines's House in Cedar Row to Nico's Flat past the Riot Cops. She opens Saltline Docks for you.",
+      "kind": "story",
+      "giver": "detective_hale",
+      "at": "",
+      "requires": [
+       "catch_the_courier"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "city_police",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Ines Ward at Ines's House",
+        "type": "talk",
+        "ref": "ines_ward",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Take Ines to Cedar Park",
+        "type": "escort",
+        "ref": "ines_ward",
+        "to": "cedar_park",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "ines_ward",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "riot_cop",
+         "n": 3,
+         "at": "cedar_park",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Take Ines to Nico's Flat",
+        "type": "escort",
+        "ref": "ines_ward",
+        "to": "nicos_flat",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "docks_open",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "med_kit",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "burn_the_fuel_yard",
+      "title": "Blow Up the Fuel Tanks",
+      "desc": "Destroy 3 Fuel Tanks at the Fuel Yard in Saltline Docks, then lose the police. Dutch gives you Pipe Bombs and the Warehouse Key.",
+      "kind": "story",
+      "giver": "dutch_moreno",
+      "at": "",
+      "requires": [
+       "escort_ines"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "tide_syndicate",
+        "n": -3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Fuel Yard in Saltline Docks",
+        "type": "reach",
+        "ref": "fuel_yard",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "night_viper",
+         "n": 1,
+         "at": "dutchs_garage",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "give_item",
+          "ref": "pipe_bomb_pickup",
+          "n": 3,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Destroy 3 Fuel Tanks at the Fuel Yard",
+        "type": "destroy",
+        "ref": "fuel_tank",
+        "to": "",
+        "n": 3,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "syndicate_bruiser",
+         "n": 3,
+         "at": "fuel_yard",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 3,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Warehouse Key at Pier Nine",
+        "type": "collect",
+        "ref": "warehouse_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "warehouse_key",
+         "n": 1,
+         "at": "pier_nine",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "warehouse_key",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "gear_up",
+      "title": "Gear Up at Tess's Armory",
+      "desc": "Talk to Tess at Tess's Armory in Brickside, then bring her the Syndicate Ledger copy so she opens her best stock. You get a Submachine Gun.",
+      "kind": "story",
+      "giver": "tess",
+      "at": "",
+      "requires": [
+       "burn_the_fuel_yard"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brick_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Tess's Armory in Brickside",
+        "type": "reach",
+        "ref": "tesss_armory",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Tess at Tess's Armory",
+        "type": "talk",
+        "ref": "tess",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "submachine_gun_pickup",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "ammo_box",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "end_the_syndicate",
+      "title": "Beat Marlo Crane",
+      "desc": "Use the Warehouse Key at Crane Warehouse Gate in Saltline Docks, then defeat Marlo Crane in the Crane Office. This ends the Tide Syndicate.",
+      "kind": "finale",
+      "giver": "dutch_moreno",
+      "at": "",
+      "requires": [
+       "gear_up"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "tide_syndicate",
+        "n": -3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Crane Warehouse Gate",
+        "type": "reach",
+        "ref": "crane_warehouse",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Marlo Crane in the Crane Office",
+        "type": "defeat",
+        "ref": "marlo_crane",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "neon_mile_sprint",
+      "title": "Neon Mile Sprint",
+      "desc": "Race the Courier Coupe from Neon Mile Race Start through 6 checkpoints to Union Bank before time runs out. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "neon_mile_race_start",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race to Union Bank in 6 checkpoints",
+        "type": "race",
+        "ref": "neon_mile_race_start",
+        "to": "union_bank",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "courier_coupe",
+         "n": 1,
+         "at": "neon_mile_race_start",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "brickside_turf",
+      "title": "Clear the Brickside Cops",
+      "desc": "Defeat 4 Patrol Cops who stop you near Dutch's Garage in Brickside. The Brick Crew likes you more for it.",
+      "kind": "activity",
+      "giver": "dutch_moreno",
+      "at": "",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "brick_crew",
+        "n": 1
+       },
+       {
+        "faction": "city_police",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Patrol Cops in Brickside",
+        "type": "defeat",
+        "ref": "patrol_cop",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "patrol_cop",
+         "n": 4,
+         "at": "dutchs_garage",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "dock_run",
+      "title": "Ride to Pier Nine",
+      "desc": "Drive the Night Viper from Cedar Park in Cedar Row to Pier Nine in Saltline Docks before time runs out. Pays cash.",
+      "kind": "activity",
+      "giver": "",
+      "at": "cedar_park",
+      "requires": [
+       "escort_ines"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Drive to Pier Nine in Saltline Docks",
+        "type": "drive",
+        "ref": "fast_car",
+        "to": "pier_nine",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "night_viper",
+         "n": 1,
+         "at": "cedar_park",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 172,
+  "generated": 0
+ },
+ "seconds": 137.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 8912,
+   "tokensOut": 789,
+   "cachedIn": 0,
+   "cacheWrite": 8842,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 41.3,
+   "stop": "end_turn",
+   "tokensIn": 30503,
+   "tokensOut": 4361,
+   "cachedIn": 0,
+   "cacheWrite": 30020,
+   "images": 0,
+   "usd": 0.2393
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 30365,
+   "tokensOut": 465,
+   "cachedIn": 0,
+   "cacheWrite": 27223,
+   "images": 0,
+   "usd": 0.158
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 14449,
+   "tokensOut": 1189,
+   "cachedIn": 0,
+   "cacheWrite": 10692,
+   "images": 0,
+   "usd": 0.0461
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "end_turn",
+   "tokensIn": 14792,
+   "tokensOut": 950,
+   "cachedIn": 0,
+   "cacheWrite": 11806,
+   "images": 0,
+   "usd": 0.09
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 33722,
+   "tokensOut": 1672,
+   "cachedIn": 0,
+   "cacheWrite": 29559,
+   "images": 0,
+   "usd": 0.0989
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.9,
+   "stop": "end_turn",
+   "tokensIn": 32460,
+   "tokensOut": 1800,
+   "cachedIn": 0,
+   "cacheWrite": 28298,
+   "images": 0,
+   "usd": 0.0971
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "end_turn",
+   "tokensIn": 33084,
+   "tokensOut": 2194,
+   "cachedIn": 0,
+   "cacheWrite": 28884,
+   "images": 0,
+   "usd": 0.1026
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "end_turn",
+   "tokensIn": 32711,
+   "tokensOut": 1739,
+   "cachedIn": 0,
+   "cacheWrite": 28538,
+   "images": 0,
+   "usd": 0.0971
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 20306,
+   "tokensOut": 1550,
+   "cachedIn": 0,
+   "cacheWrite": 14938,
+   "images": 0,
+   "usd": 0.0636
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.8,
+   "stop": "end_turn",
+   "tokensIn": 25477,
+   "tokensOut": 4545,
+   "cachedIn": 0,
+   "cacheWrite": 20101,
+   "images": 0,
+   "usd": 0.1065
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 32321,
+   "tokensOut": 723,
+   "cachedIn": 0,
+   "cacheWrite": 24546,
+   "images": 0,
+   "usd": 0.0841
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.5,
+   "stop": "end_turn",
+   "tokensIn": 23433,
+   "tokensOut": 1984,
+   "cachedIn": 0,
+   "cacheWrite": 15037,
+   "images": 0,
+   "usd": 0.0742
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.2,
+   "stop": "end_turn",
+   "tokensIn": 20029,
+   "tokensOut": 3032,
+   "cachedIn": 0,
+   "cacheWrite": 11537,
+   "images": 0,
+   "usd": 0.0038
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 14172,
+   "tokensOut": 3544,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0032
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.3,
+   "stop": "end_turn",
+   "tokensIn": 897,
+   "tokensOut": 132,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 33125,
+   "tokensOut": 2681,
+   "cachedIn": 0,
+   "cacheWrite": 23254,
+   "images": 0,
+   "usd": 0.1047
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3,
+   "stop": "end_turn",
+   "tokensIn": 9771,
+   "tokensOut": 466,
+   "cachedIn": 0,
+   "cacheWrite": 825,
+   "images": 0,
+   "usd": 0.0012
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 53781,
+   "tokensOut": 7963,
+   "cachedIn": 0,
+   "cacheWrite": 21810,
+   "usd": 0.0099,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75660,
+   "tokensOut": 5776,
+   "cachedIn": 0,
+   "cacheWrite": 69049,
+   "usd": 0.4873,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 281088,
+   "tokensOut": 20077,
+   "cachedIn": 0,
+   "cacheWrite": 223847,
+   "usd": 0.8749,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (3 full runs, steps seed > simplify)"
+ ],
+ "usd": 1.372,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4482,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4483,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 45801,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 45803,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 51046,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 77722,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 77722,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 77722,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 91053,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 91053,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 92460,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 92825,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 106928,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 120690,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 128179,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 134451,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 137709,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 137709,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 137710,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

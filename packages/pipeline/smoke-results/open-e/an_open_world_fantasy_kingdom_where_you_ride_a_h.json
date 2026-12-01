@@ -1,0 +1,6020 @@
+{
+ "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:08:27.700Z",
+ "intake": {
+  "ok": true,
+  "summary": "Ride a horse across an open fantasy kingdom, take jobs from village folk, then climb the mountain to face a dragon.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What should the kingdom feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and brave",
+      "hint": "Sunny fields, brave music and a big adventure."
+     },
+     {
+      "id": "mysterious",
+      "label": "Misty and secret",
+      "hint": "Fog over the hills and quiet places that hide secrets."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and friendly",
+      "hint": "Soft colours, gentle music and kind villagers."
+     }
+    ],
+    "default": "heroic"
+   },
+   {
+    "id": "combat",
+    "text": "How should your rider fight the dragon and the roads between villages?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Sword and bow",
+      "hint": "A close strike plus a ranged shot for distance."
+     },
+     {
+      "id": "close",
+      "label": "Sword only",
+      "hint": "Strike up close, dodge and strike again."
+     },
+     {
+      "id": "ranged",
+      "label": "Bow and spells",
+      "hint": "Keep your distance and aim every shot."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     }
+    ],
+    "default": "story"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8901,
+   "tokensOut": 737,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "open_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "open_adventure",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "story",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:461:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:134:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:227:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:224:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Cinderwing Peak",
+   "tagline": "Ride between villages, help the people, then fight Cinderwing on Dragon's Peak.",
+   "synopsis": "You are Rowan, a young squire riding between the kingdom's villages on your chestnut horse. Deliver letters, clear bandits and help the folk you meet, because their gifts of apples, arrows and a shield will aid you against Cinderwing. Then open the Peak Gate and defeat the dragon.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Bright, brave and hopeful: sunny fields, heroic music, friendly folk.",
+   "minutes": 20,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Ride to a marker, fight bandits and beasts with sword and bow, finish the job, and watch the map open.",
+   "fantasy": "You are the kingdom's newest knight, riding from village to village as the hero everyone trusts.",
+   "twist": "Every person you help sends real aid into the dragon fight: apples, arrows and a shield.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "The kingdom is an open world of at least four districts you ride between.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You fight with a sword up close and a bow from range.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_cinderwing",
+     "text": "Cinderwing the dragon waits on Dragon's Peak with three phases.",
+     "check": "boss_min_phases",
+     "ref": "cinderwing",
+     "n": 3
+    },
+    {
+     "id": "c_min_quests_5",
+     "text": "At least five jobs for the people of the kingdom carry the story.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_choice_4",
+     "text": "You choose to return the Bandit Camp loot to Tobin or keep it.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Pell's Forge sells Red Apples and Sword Polish for Crowns.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_shield_block",
+     "text": "The Knight Shield lets you block and reflect dragon fire.",
+     "check": "has_ability",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "serene",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rowan",
+   "look": {
+    "tags": "young human squire, blue tabard with gold sun, short red hair, steel sword, riding a chestnut horse"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "squire_sword",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "squire_sword",
+    "name": "Squire Sword",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short steel sword, silver blade, gold crossguard, leather grip"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "hunter_bow",
+    "name": "Hunter Bow",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "curved oak hunting bow, green string, wooden arrows with white feathers"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "arrows",
+    "mag": 3
+   }
+  ],
+  "enemies": [
+   {
+    "id": "road_bandit",
+    "name": "Road Bandit",
+    "archetype": "chaser",
+    "look": {
+     "tags": "human thief, green hood, brown leather vest, short dagger, stubble"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "red_apple",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "road_bandits"
+   },
+   {
+    "id": "bandit_archer",
+    "name": "Bandit Archer",
+    "archetype": "shooter",
+    "look": {
+     "tags": "human archer, dark green cloak, hooded, wooden short bow, quiver"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "red_apple",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "road_bandits"
+   },
+   {
+    "id": "thorn_lurker",
+    "name": "Thorn Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "walking bush creature, tangled green thorny vines, brown twig limbs, yellow eyes"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "crowns",
+      "chance": 0.4
+     },
+     {
+      "item": "red_apple",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "road_bandits"
+   },
+   {
+    "id": "rock_troll",
+    "name": "Rock Troll",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge grey stone giant, mossy shoulders, thick arms, small angry eyes, club"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "crowns",
+      "chance": 0.8
+     },
+     {
+      "item": "red_apple",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fire_imp",
+    "name": "Fire Imp",
+    "archetype": "lobber",
+    "look": {
+     "tags": "tiny red imp, small horns, orange glowing hands, pointed tail, fireball"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "red_apple",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ember_drake",
+    "name": "Ember Drake",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small orange dragon, bat wings, dark scales, glowing ember belly, long tail"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "red_apple",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "cinderwing",
+    "name": "Cinderwing",
+    "title": "Terror of Stormcrag",
+    "look": {
+     "tags": "huge red dragon, black horns, ember-lit scales, wide leathery wings, glowing orange jaws",
+     "scale": 2
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My fire fans out in a spread. Ride through the gaps between flames!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ember_drake"
+       }
+      ],
+      "bark": "Ember Drakes, to me! Watch the red marks. Fire falls there, so move off them."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "spiral",
+        "power": 2,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Burn! My rings of fire have gaps. Find the gap and slip through!"
+     }
+    ],
+    "intro": "I am Cinderwing! When I flap and charge, step aside. Then hit me from behind!",
+    "defeat": "Cinderwing falls. The roads are safe, and the kingdom calls you a true knight!",
+    "drops": [
+     {
+      "item": "crowns",
+      "chance": 1
+     },
+     {
+      "item": "sword_polish",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "captain_elsa",
+    "name": "Captain Elsa",
+    "role": "Mentor and main giver",
+    "look": {
+     "tags": "old woman knight, grey braid, dented silver armor, blue cloak with gold sun, warm smile"
+    },
+    "bible": {
+     "personality": "Cheerful, brave and kind. Secretly once fled from Cinderwing and feels guilty about it.",
+     "voice": "Short, warm sentences. Calls the player 'squire' and ends orders with a friendly push like 'Off you go.'",
+     "wants": "She wants Rowan to earn a knight's cloak and stop Cinderwing, so nobody else runs like she did."
+    },
+    "dialogue": "captain_elsa_dialogue",
+    "shop": [],
+    "region": "brightwater_village",
+    "at": "elsas_inn",
+    "faction": "brightwater_folk"
+   },
+   {
+    "id": "miller_tobin",
+    "name": "Miller Tobin",
+    "role": "Second giver",
+    "look": {
+     "tags": "stocky farmer, straw hat, flour-dusted brown apron, rosy cheeks, basket of red apples"
+    },
+    "bible": {
+     "personality": "Worried, generous and polite. Pays back kindness with food.",
+     "voice": "Talks fast when nervous, then slows to say thanks. Calls the player 'Ser Rowan' even though she is not a knight yet.",
+     "wants": "He wants the bandits gone from Goldfield Farms and his mill safe."
+    },
+    "dialogue": "miller_tobin_dialogue",
+    "shop": [],
+    "region": "goldfield_farms",
+    "at": "tobins_mill",
+    "faction": "brightwater_folk"
+   },
+   {
+    "id": "pell",
+    "name": "Pell",
+    "role": "Shopkeeper and smith",
+    "look": {
+     "tags": "broad bald smith, leather apron, soot-black arms, big hammer, red beard"
+    },
+    "bible": {
+     "personality": "Loud, proud and honest. Forged the Knight Shield long ago and likes to brag about it.",
+     "voice": "Booming and short. Shouts prices plainly. Calls the player 'kid'.",
+     "wants": "He wants his old shield to be used well against the dragon."
+    },
+    "dialogue": "pell_dialogue",
+    "shop": [
+     {
+      "item": "red_apple",
+      "price": 20
+     },
+     {
+      "item": "sword_polish",
+      "price": 150
+     }
+    ],
+    "region": "brightwater_village",
+    "at": "pells_forge",
+    "faction": "brightwater_folk"
+   },
+   {
+    "id": "hedda",
+    "name": "Hedda",
+    "role": "Mountain guide and late giver",
+    "look": {
+     "tags": "thin hermit woman, green hooded robe, wooden staff, silver hair, herb pouch"
+    },
+    "bible": {
+     "personality": "Calm, wise and a little stern. Knows the mountain pass well.",
+     "voice": "Slow, plain and clear. Gives warnings first, then advice. Calls the player 'young rider'.",
+     "wants": "She wants an escort to the Watch Tower, then the dragon stopped before it burns the pass."
+    },
+    "dialogue": "hedda_dialogue",
+    "shop": [],
+    "region": "greenwood",
+    "at": "heddas_hut",
+    "faction": "brightwater_folk"
+   }
+  ],
+  "items": [
+   {
+    "id": "crowns",
+    "name": "Crowns",
+    "kind": "currency",
+    "look": {
+     "tags": "small gold coin with a crown stamp, shiny"
+    },
+    "desc": "Currency. Spend it at Pell's Forge on Red Apples and Sword Polish.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "royal_letter",
+    "name": "Royal Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream parchment, red wax seal with a sun"
+    },
+    "desc": "Deliver it to Miller Tobin at Tobin's Mill in Goldfield Farms.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "hunter_bow",
+    "name": "Hunter Bow",
+    "kind": "weapon",
+    "look": {
+     "tags": "curved wooden longbow, green string, leather grip"
+    },
+    "desc": "Lets you shoot enemies from far away. Found at the Bandit Camp in Greenwood.",
+    "ref": "hunter_bow",
+    "n": 0
+   },
+   {
+    "id": "knight_shield",
+    "name": "Knight Shield",
+    "kind": "ability",
+    "look": {
+     "tags": "round steel shield, gold sun emblem, blue rim"
+    },
+    "desc": "Lets you block and reflect dragon fire with shield block. Found at the Ruined Fort.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "peak_gate_key",
+    "name": "Peak Gate Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key, red gem in the handle, flame carving"
+    },
+    "desc": "Opens the Peak Gate to Dragon's Peak. Found at the Ruined Fort.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "red_apple",
+    "name": "Red Apple",
+    "kind": "consumable",
+    "look": {
+     "tags": "shiny red apple with a green leaf"
+    },
+    "desc": "Restores one heart. Buy it from Pell at Pell's Forge.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "sword_polish",
+    "name": "Sword Polish",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small tin jar, silver paste, blue label with a sword"
+    },
+    "desc": "Permanent damage boost for your Squire Sword and Hunter Bow. Buy it from Pell.",
+    "ref": "sword_polish",
+    "n": 0
+   },
+   {
+    "id": "arrow_bundle",
+    "name": "Arrow Bundle",
+    "kind": "ammo",
+    "look": {
+     "tags": "bundle of wooden arrows tied with string, white feathers"
+    },
+    "desc": "Adds Arrows for your Hunter Bow. Helpful for long fights.",
+    "ref": "hunter_bow",
+    "n": 3
+   },
+   {
+    "id": "bandit_loot",
+    "name": "Bandit Loot",
+    "kind": "quest",
+    "look": {
+     "tags": "brown sack with spilled gold coins and a silver cup"
+    },
+    "desc": "Return it to Miller Tobin for apples during the dragon fight, or keep it to buy Sword Polish.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "arrows",
+    "name": "Arrows",
+    "kind": "ammo",
+    "look": {
+     "tags": "arrows box"
+    },
+    "desc": "Ammo for the Hunter Bow. Shoot enemies from range.",
+    "ref": "hunter_bow",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sword_polish",
+    "name": "Sword Polish",
+    "desc": "Your sword and bow hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "hearty_meal",
+    "name": "Hearty Meal",
+    "desc": "You have more hearts.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "knight_training",
+    "name": "Knight Training",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Elsa's Inn Bed",
+    "look": {
+     "tags": "cozy timber inn room with a straw bed, red blanket and a candle lantern"
+    },
+    "region": "brightwater_village",
+    "at": "elsas_inn",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_storage",
+    "type": "storage",
+    "name": "Inn Chest",
+    "look": {
+     "tags": "sturdy oak storage chest with iron bands beside the inn door"
+    },
+    "region": "brightwater_village",
+    "at": "elsas_inn",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "well_letter",
+    "type": "pickup",
+    "name": "Royal Letter",
+    "look": {
+     "tags": "sealed cream envelope with red wax crest, lying on a mossy well ledge"
+    },
+    "region": "brightwater_village",
+    "at": "old_well",
+    "item": "royal_letter",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "village_sign",
+    "type": "sign",
+    "name": "Village Signpost",
+    "look": {
+     "tags": "wooden signpost with two painted arrows on a stone base"
+    },
+    "region": "brightwater_village",
+    "at": "pells_forge",
+    "item": "",
+    "flag": "",
+    "text": "East: Goldfield Farms. Pell's Forge sells Red Apples and Sword Polish.",
+    "hidden": false
+   },
+   {
+    "id": "camp_loot_chest",
+    "type": "chest",
+    "name": "Bandit Loot Chest",
+    "look": {
+     "tags": "battered brown chest with a broken lock and gold coins spilling out"
+    },
+    "region": "greenwood",
+    "at": "bandit_camp",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "hunter_bow",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_target_a",
+    "type": "breakable",
+    "name": "Bandit Crate",
+    "look": {
+     "tags": "rough wooden supply crate stamped with a green hood mark"
+    },
+    "region": "greenwood",
+    "at": "bandit_camp",
+    "item": "crowns",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_target_b",
+    "type": "breakable",
+    "name": "Bandit Barrel",
+    "look": {
+     "tags": "dark wooden barrel with rusty hoops and a green rag tied on top"
+    },
+    "region": "greenwood",
+    "at": "bandit_camp",
+    "item": "red_apple",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fort_shield_chest",
+    "type": "chest",
+    "name": "Shield Chest",
+    "look": {
+     "tags": "old stone-grey chest with a gold sun carved on the lid, inside a ruined fort"
+    },
+    "region": "stormcrag_highlands",
+    "at": "ruined_fort",
+    "item": "knight_shield",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fort_key_chest",
+    "type": "chest",
+    "name": "Key Chest",
+    "look": {
+     "tags": "small iron chest with a gold lock, half buried in fort rubble"
+    },
+    "region": "stormcrag_highlands",
+    "at": "ruined_fort",
+    "item": "peak_gate_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "peak_door",
+    "type": "door",
+    "name": "Peak Gate",
+    "look": {
+     "tags": "tall black iron gate with a dragon crest, glowing embers behind the bars"
+    },
+    "region": "stormcrag_highlands",
+    "at": "peak_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "peak_portal",
+    "type": "portal",
+    "name": "Path to Dragon's Nest",
+    "look": {
+     "tags": "rocky stairway climbing into red smoke and orange glow"
+    },
+    "region": "stormcrag_highlands",
+    "at": "peak_gate",
+    "item": "",
+    "flag": "",
+    "text": "dragons_peak",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "brightwater_village",
+    "name": "Brightwater Village",
+    "biome": "village",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "captain_elsa"
+     },
+     {
+      "beat": "shop",
+      "ref": "pell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "elsas_inn"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pells_forge"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_well"
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "elsas_inn",
+      "name": "Elsa's Inn",
+      "tags": "timber inn with red roof, blue banner with gold sun, hanging sign",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "pells_forge",
+      "name": "Pell's Forge",
+      "tags": "stone smithy with chimney smoke, anvil, glowing coals, sword rack",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "id": "old_well",
+      "name": "Old Well",
+      "tags": "round mossy stone well with wooden roof and bucket",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldfield_farms"
+     }
+    ],
+    "intro": "Brightwater Village: Captain Elsa waits at the inn with your first job.",
+    "district": {
+     "style": "village",
+     "density": 2,
+     "traffic": 1,
+     "peds": 2,
+     "water": "river",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "goldfield_farms",
+    "name": "Goldfield Farms",
+    "biome": "farm",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "golden_hour",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "miller_tobin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tobins_mill"
+     },
+     {
+      "beat": "landmark",
+      "ref": "scarecrow_hill"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "road_bandit",
+      "weight": 4
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "tobins_mill",
+      "name": "Tobin's Mill",
+      "tags": "tall wooden windmill with white sails, flour sacks, stone base",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "scarecrow_hill",
+      "name": "Scarecrow Hill",
+      "tags": "grassy hill with a tall scarecrow in a straw hat among golden wheat",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "brightwater_village"
+     },
+     {
+      "to": "greenwood"
+     }
+    ],
+    "intro": "Goldfield Farms: Road Bandits run at you along the farm roads.",
+    "district": {
+     "style": "farmland",
+     "density": 1,
+     "traffic": 1,
+     "peds": 1,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "greenwood",
+    "name": "Greenwood",
+    "biome": "forest",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "verdant_dawn",
+    "lighting": "day",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bandit_camp"
+     },
+     {
+      "beat": "npc",
+      "ref": "hedda"
+     },
+     {
+      "beat": "landmark",
+      "ref": "heddas_hut"
+     },
+     {
+      "beat": "landmark",
+      "ref": "watch_tower"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "road_bandit",
+      "weight": 2
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 3
+     },
+     {
+      "enemy": "thorn_lurker",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "bandit_camp",
+      "name": "Bandit Camp",
+      "tags": "green tents, crates, campfire ring, wooden palisade with ragged flags",
+      "poi": "camp"
+     },
+     {
+      "id": "heddas_hut",
+      "name": "Hedda's Hut",
+      "tags": "small mossy cottage with herb bundles, round door, smoking chimney",
+      "poi": "hangout"
+     },
+     {
+      "id": "watch_tower",
+      "name": "Watch Tower",
+      "tags": "tall grey stone tower with wooden top platform and blue pennant",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldfield_farms"
+     },
+     {
+      "to": "stormcrag_highlands"
+     }
+    ],
+    "intro": "Greenwood: Clear the Bandit Camp to win the Hunter Bow.",
+    "district": {
+     "style": "wilds",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "stormcrag_highlands",
+    "name": "Stormcrag Highlands",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ruined_fort"
+     },
+     {
+      "beat": "treasure",
+      "ref": "knight_shield"
+     },
+     {
+      "beat": "teach",
+      "ref": "shield_block"
+     },
+     {
+      "beat": "treasure",
+      "ref": "peak_gate_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "peak_gate"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "rock_troll",
+      "weight": 2
+     },
+     {
+      "enemy": "fire_imp",
+      "weight": 3
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ruined_fort",
+      "name": "Ruined Fort",
+      "tags": "broken grey stone fort, fallen walls, torn banners, rocky cliffs",
+      "poi": "ruin"
+     },
+     {
+      "id": "peak_gate",
+      "name": "Peak Gate",
+      "tags": "huge iron-banded stone gate carved with dragon heads in a cliff",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "greenwood"
+     },
+     {
+      "to": "dragons_peak"
+     }
+    ],
+    "intro": "Stormcrag Highlands: Rock Trolls guard the Ruined Fort and the Knight Shield.",
+    "district": {
+     "style": "highlands",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "dragons_peak",
+    "name": "Dragon's Peak",
+    "biome": "volcano",
+    "layout": "top_arena",
+    "size": "L",
+    "difficulty": 8,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "dragons_nest"
+     },
+     {
+      "beat": "boss",
+      "ref": "cinderwing"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ember_drake",
+      "weight": 2
+     }
+    ],
+    "boss": "cinderwing",
+    "landmarks": [
+     {
+      "id": "dragons_nest",
+      "name": "Dragon's Nest",
+      "tags": "wide basalt ledge with lava pools, giant bone ring nest, glowing embers"
+     }
+    ],
+    "connections": [
+     {
+      "to": "stormcrag_highlands"
+     }
+    ],
+    "intro": "Dragon's Peak: Cinderwing the dragon waits at the Dragon's Nest."
+   }
+  ],
+  "start": "brightwater_village",
+  "quests": [
+   {
+    "id": "fetch_royal_letter",
+    "title": "Fetch the Royal Letter",
+    "desc": "Captain Elsa needs the Royal Letter from the Old Well in Brightwater Village. Bring it back to her and she pays you Crowns.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Old Well in Brightwater Village",
+      "objective": {
+       "type": "reach",
+       "ref": "old_well",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "royal_letter",
+        "n": 1,
+        "at": "old_well",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Pick up the Royal Letter at the Old Well",
+      "objective": {
+       "type": "collect",
+       "ref": "royal_letter",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Captain Elsa at Elsa's Inn",
+      "objective": {
+       "type": "talk",
+       "ref": "captain_elsa",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "goldfield_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_elsa",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "brightwater_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "deliver_letter_tobin",
+    "title": "Deliver the Letter to Tobin",
+    "desc": "Ride to Tobin's Mill in Goldfield Farms and give the Royal Letter to Miller Tobin. Road Bandits attack on the way. Tobin sends apples to help in the dragon fight.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 2 Road Bandits on the farm roads",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 2
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 2,
+        "at": "scarecrow_hill",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Royal Letter to Miller Tobin at Tobin's Mill",
+      "objective": {
+       "type": "deliver",
+       "ref": "royal_letter",
+       "to": "miller_tobin",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "tobin_helped",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "red_apple",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_elsa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_royal_letter",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brightwater_folk",
+       "n": 1
+      },
+      {
+       "faction": "road_bandits",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "clear_bandit_camp",
+    "title": "Clear the Bandit Camp",
+    "desc": "Miller Tobin asks you to beat the Bandit Archers at the Bandit Camp in Greenwood. You get the Hunter Bow and the camp loot.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Bandit Camp in Greenwood",
+      "objective": {
+       "type": "reach",
+       "ref": "bandit_camp",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat 4 Bandit Archers at the Bandit Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "bandit_archer",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "bandit_archer",
+        "n": 4,
+        "at": "bandit_camp",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Take the Hunter Bow at the Bandit Camp",
+      "objective": {
+       "type": "collect",
+       "ref": "hunter_bow",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "hunter_bow",
+        "n": 1,
+        "at": "bandit_camp",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "hunter_bow",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "camp_cleared",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "miller_tobin",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "deliver_letter_tobin",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "road_bandits",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "camp_loot_choice",
+    "title": "Decide About the Camp Loot",
+    "desc": "Talk to Hedda at Hedda's Hut about the camp loot. Return it to Tobin for apples in the dragon fight, or keep it to buy Sword Polish.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Hedda at Hedda's Hut",
+      "objective": {
+       "type": "talk",
+       "ref": "hedda",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "hedda",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "clear_bandit_camp",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "brightwater_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "escort_hedda",
+    "title": "Escort Hedda to the Watch Tower",
+    "desc": "Walk Hedda from Hedda's Hut to the Watch Tower in Greenwood and keep her alive. Thorn Lurkers hide on the path. The road to Stormcrag Highlands opens.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 2 Thorn Lurkers near Hedda's Hut",
+      "objective": {
+       "type": "defeat",
+       "ref": "thorn_lurker",
+       "to": "",
+       "n": 2
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "thorn_lurker",
+        "n": 2,
+        "at": "heddas_hut",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Escort Hedda to the Watch Tower",
+      "objective": {
+       "type": "escort",
+       "ref": "hedda",
+       "to": "watch_tower",
+       "n": 1
+      },
+      "then": [],
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "hedda",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "stormcrag_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "hedda_helped",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "hedda",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "camp_loot_choice",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brightwater_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "gear_up_forge",
+    "title": "Gear Up at Pell's Forge",
+    "desc": "Ride back to Pell's Forge in Brightwater Village and talk to Pell. Buy Red Apples and Sword Polish before the dragon fight.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Pell's Forge in Brightwater Village",
+      "objective": {
+       "type": "reach",
+       "ref": "pells_forge",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Pell at Pell's Forge",
+      "objective": {
+       "type": "talk",
+       "ref": "pell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "sword_polish",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "pell_helped",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_elsa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "escort_hedda",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "brightwater_folk",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "face_cinderwing",
+    "title": "Defeat Cinderwing",
+    "desc": "Open the Peak Gate, climb to the Dragon's Nest and defeat Cinderwing. Everyone you helped sends apples, arrows and a shield.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat Cinderwing at the Dragon's Nest",
+      "objective": {
+       "type": "defeat",
+       "ref": "cinderwing",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Cinderwing on Dragon's Peak. The kingdom's roads are safe, and Captain Elsa is proud of you."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "captain_elsa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "gear_up_forge",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "brightwater_folk",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "farm_road_patrol",
+    "title": "Farm Road Patrol",
+    "desc": "Defeat 3 Road Bandits near Scarecrow Hill in Goldfield Farms. Tobin pays you Crowns every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 3 Road Bandits near Scarecrow Hill",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 3,
+        "at": "scarecrow_hill",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "scarecrow_hill",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_royal_letter",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "road_bandits",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "swift_ride",
+    "title": "Ride to Tobin's Mill",
+    "desc": "Ride the Swift Courser from Elsa's Inn to Tobin's Mill before time runs out. Pays Crowns every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to Tobin's Mill in the Goldfield Farms",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "tobins_mill",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "swift_courser",
+        "n": 1,
+        "at": "elsas_inn",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "elsas_inn",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_royal_letter",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "captain_elsa_dialogue",
+    "starts": [
+     {
+      "node": "elsa_finale",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "gear_up_forge",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "elsa_gear",
+      "if": []
+     },
+     {
+      "node": "elsa_troll",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escort_hedda",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "elsa_bandits",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "fetch_royal_letter",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "elsa_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "elsa_first",
+      "who": "captain_elsa",
+      "text": "Squire, Reach the Old Well in Brightwater Village and pick up the Royal Letter. Bring it back to me and I will send you on the next job. Off you go.",
+      "emote": "happy",
+      "next": "elsa_first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "elsa_first2",
+      "who": "captain_elsa",
+      "text": "The road beyond is rough, but you can ride the Chestnut Mare. Help the people and the kingdom will help you back.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "elsa_bandits",
+      "who": "captain_elsa",
+      "text": "Good work, squire. Defeat 2 Road Bandits on the farm roads, then give the Royal Letter to Miller Tobin at Goldfield Farms. He will thank you. Off you go.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "elsa_troll",
+      "who": "captain_elsa",
+      "text": "Reach the Ruined Fort in the Stormcrag Highlands and beat the Rock Troll. You win the Knight Shield and the Peak Gate Key. Dodge its slam, then strike.",
+      "emote": "worried",
+      "next": "elsa_troll2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "elsa_troll2",
+      "who": "captain_elsa",
+      "text": "I ran from Cinderwing once. I will not let you run. Off you go.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "elsa_gear",
+      "who": "captain_elsa",
+      "text": "Reach Pell's Forge in Brightwater Village. Buy Red Apples and Sword Polish with your Crowns before the dragon fight. Off you go.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "elsa_finale",
+      "who": "captain_elsa",
+      "text": "Reach Dragon's Nest at Dragon's Peak and defeat Cinderwing. Use the Peak Gate Key, and block fire with the Knight Shield. You earn your knight's cloak. Off you go.",
+      "emote": "surprised",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "miller_tobin_dialogue",
+    "starts": [
+     {
+      "node": "tobin_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "clear_bandit_camp",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tobin_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "clear_bandit_camp",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tobin_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tobin_first",
+      "who": "miller_tobin",
+      "text": "Ser Rowan, thank you! Reach the Bandit Camp in Greenwood and clear it. You get the Hunter Bow, and my mill will be safe.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tobin_repeat",
+      "who": "miller_tobin",
+      "text": "Reach the Bandit Camp in Greenwood, Ser Rowan. Beat the Bandit Archers there and take the Hunter Bow from the chest.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tobin_done",
+      "who": "miller_tobin",
+      "text": "The bandits are gone, Ser Rowan. Thank you. If you return the Bandit Loot to me, I will send apples to the dragon fight.",
+      "emote": "happy",
+      "next": "tobin_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tobin_choice",
+      "who": "miller_tobin",
+      "text": "What will you do with the loot?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Return the loot to Tobin (apples help you in the dragon fight)",
+        "next": "tobin_thanks",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_return_loot",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the loot (sell it for Sword Polish)",
+        "next": "tobin_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_loot",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "tobin_thanks",
+      "who": "miller_tobin",
+      "text": "Bless you, Ser Rowan. My baskets of apples will reach you at Dragon's Peak.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tobin_keep",
+      "who": "miller_tobin",
+      "text": "I understand, Ser Rowan. Ride safe, and use that Sword Polish well.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pell_dialogue",
+    "starts": [
+     {
+      "node": "pell_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "pell_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pell_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pell_first",
+      "who": "pell",
+      "text": "Welcome, kid! I sell Red Apples and Sword Polish. An apple heals you. Polish makes your sword and bow hit harder. Pay in Crowns.",
+      "emote": "happy",
+      "next": "pell_shield",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "pell_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pell_shield",
+      "who": "pell",
+      "text": "I forged the Knight Shield long ago. Use it well against the dragon, kid.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_repeat",
+      "who": "pell",
+      "text": "Kid, buy Red Apples to heal and Sword Polish to hit harder. Crowns only. Get ready for Dragon's Peak.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "hedda_dialogue",
+    "starts": [
+     {
+      "node": "hedda_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escort_hedda",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hedda_escort_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escort_hedda",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hedda_escort",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "camp_loot_choice",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hedda_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hedda_first",
+      "who": "hedda",
+      "text": "Young rider, Talk to Hedda at Hedda's Hut is your first step, and you found me. Tell me what you did with the Bandit Loot. Your choice sends help later.",
+      "emote": "neutral",
+      "next": "hedda_ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hedda_ask",
+      "who": "hedda",
+      "text": "Did you return the loot to Tobin, or keep it?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "I returned it to Tobin (apples come to the fight)",
+        "next": "hedda_ok",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_return_loot",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "I kept it (sell it for Sword Polish)",
+        "next": "hedda_ok",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_loot",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "hedda_ok",
+      "who": "hedda",
+      "text": "I understand. Talk to me again when you are ready for the escort.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hedda_escort",
+      "who": "hedda",
+      "text": "Young rider, Defeat 2 Thorn Lurkers at Dragon's Peak is my ask, but they hide in Greenwood. Beat them, then walk me to the Watch Tower. That opens the road to Stormcrag.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hedda_escort_repeat",
+      "who": "hedda",
+      "text": "Beat the Thorn Lurkers first, young rider. Then stay close and walk me to the Watch Tower. The dragon leaps when wounded, so keep moving.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hedda_after",
+      "who": "hedda",
+      "text": "Thank you, young rider. The road to Stormcrag is open. Beat the Rock Troll at the Ruined Fort. The dragon leaps when wounded, so step aside.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "loot_returned_aid",
+    "on": "flag_set",
+    "ref": "chose_return_loot",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "tobin_apples_ready",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Tobin will send Red Apples to the dragon fight."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "loot_kept_polish",
+    "on": "flag_set",
+    "ref": "chose_keep_loot",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You kept the loot. Buy Sword Polish at Pell's Forge."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "peak_arrival",
+    "on": "enter_region",
+    "ref": "dragons_peak",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Cinderwing wakes. Dodge its charge and strike."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "dragon_phase_two_aid",
+    "on": "boss_phase",
+    "ref": "cinderwing",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "red_apple",
+      "n": 2,
+      "at": "dragons_nest",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Help from the villagers arrives. Grab the Red Apples."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "dragon_phase_three_aid",
+    "on": "boss_phase",
+    "ref": "cinderwing",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "tobin_apples_ready",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "red_apple",
+      "n": 3,
+      "at": "dragons_nest",
+      "text": ""
+     },
+     {
+      "do": "grant_upgrade",
+      "ref": "sword_polish",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Cinderwing is enraged. Tobin's apples arrive. Block its fire."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "chestnut_mare",
+    "name": "Chestnut Mare",
+    "kind": "mount",
+    "look": {
+     "tags": "chestnut horse, white blaze on the nose, blue saddle blanket with a gold sun"
+    },
+    "speed": 2,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "brightwater_village"
+    ],
+    "price": 0
+   },
+   {
+    "id": "swift_courser",
+    "name": "Swift Courser",
+    "kind": "mount",
+    "look": {
+     "tags": "tall white horse, silver mane, red leather saddle"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "brightwater_village",
+     "goldfield_farms"
+    ],
+    "price": 3
+   },
+   {
+    "id": "hay_cart",
+    "name": "Hay Cart",
+    "kind": "cart",
+    "look": {
+     "tags": "yellow wooden cart, piled with hay, two big spoked wheels"
+    },
+    "speed": 1,
+    "handling": 2,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "brightwater_village",
+     "goldfield_farms"
+    ],
+    "price": 1
+   },
+   {
+    "id": "mountain_pony",
+    "name": "Mountain Pony",
+    "kind": "mount",
+    "look": {
+     "tags": "shaggy grey pony, thick brown mane, small leather pack"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 3,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "greenwood",
+     "stormcrag_highlands"
+    ],
+    "price": 2
+   }
+  ],
+  "factions": [
+   {
+    "id": "road_bandits",
+    "name": "Road Bandits",
+    "kind": "raiders",
+    "color": "#3a6fd8",
+    "members": [
+     "road_bandit",
+     "bandit_archer",
+     "thorn_lurker"
+    ],
+    "vehicles": [],
+    "turf": [],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": [
+     "brightwater_folk"
+    ]
+   },
+   {
+    "id": "brightwater_folk",
+    "name": "Brightwater Folk",
+    "kind": "guild",
+    "color": "#d8a93a",
+    "members": [],
+    "vehicles": [
+     "hay_cart"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "road_bandits"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "villager_farmer",
+    "name": "Villager",
+    "look": {
+     "tags": "cream shirt, brown vest, straw hat"
+    },
+    "regions": [
+     "brightwater_village",
+     "goldfield_farms"
+    ]
+   },
+   {
+    "id": "village_child",
+    "name": "Village Child",
+    "look": {
+     "tags": "small child, green tunic, red scarf"
+    },
+    "regions": [
+     "brightwater_village"
+    ]
+   }
+  ],
+  "open": {
+   "family": "core",
+   "size": "M",
+   "home": "elsas_inn",
+   "clock": {
+    "dayLength": 3,
+    "startHour": 8,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "chestnut_mare",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "crowns",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "cinderwing",
+   "n": 0,
+   "text": "You defeated Cinderwing on Dragon's Peak. The kingdom's roads are safe, and Captain Elsa is proud of you."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Cinderwing burned you down. Block its fire with the Knight Shield, and bring Red Apples from Pell to heal."
+  },
+  "text": {
+   "goal": "Defeat Cinderwing at Dragon's Peak.",
+   "intro": [
+    "Defeat Cinderwing at Dragon's Peak to save the kingdom's roads.",
+    "Start in Brightwater Village. Talk to Captain Elsa at Elsa's Inn.",
+    "She will send you to the Old Well for the Royal Letter."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Cinderwing Peak",
+   "tagline": "Ride your horse between villages, help the people, then fight the dragon on Stormcrag.",
+   "tone": "Bright, brave and hopeful: sunny fields, heroic music, friendly folk.",
+   "minutes": 20,
+   "difficulty": "standard",
+   "fantasy": "You are the kingdom's newest knight, riding from village to village as the hero everyone trusts.",
+   "loop": "Ride to a marker, fight bandits and beasts with sword and bow, finish the job, and watch the map open.",
+   "twist": "Every person you help sends real aid into the dragon fight: apples, arrows and a shield.",
+   "twistMechanics": "Quest rewards set flags; boss_phase rules for Cinderwing check those flags and spawn_item heals or grant_upgrade damage in the arena.",
+   "player": {
+    "name": "Rowan",
+    "concept": "A young squire on her first patrol, eager to earn a knight's cloak.",
+    "lookTags": "young human squire, blue tabard with gold sun, short red hair, steel sword, riding a chestnut horse",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "shield_block"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Squire Sword",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Hunter Bow",
+     "kind": "ranged_shot",
+     "role": "secondary, found later at the Bandit Camp"
+    }
+   ],
+   "items": [
+    {
+     "name": "Crowns",
+     "kind": "currency",
+     "purpose": "Buy apples and upgrades at Pell's Forge."
+    },
+    {
+     "name": "Royal Letter",
+     "kind": "quest",
+     "purpose": "Deliver it to Miller Tobin in Goldfield Farms."
+    },
+    {
+     "name": "Hunter Bow",
+     "kind": "weapon",
+     "purpose": "Shoot enemies from far away."
+    },
+    {
+     "name": "Knight Shield",
+     "kind": "ability",
+     "purpose": "Grants shield_block to block and reflect dragon fire."
+    },
+    {
+     "name": "Peak Gate Key",
+     "kind": "key",
+     "purpose": "Opens the Peak Gate to Dragon's Peak."
+    },
+    {
+     "name": "Red Apple",
+     "kind": "heal",
+     "purpose": "Restores one heart."
+    },
+    {
+     "name": "Sword Polish",
+     "kind": "upgrade",
+     "purpose": "Permanent damage boost for your sword and bow."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Captain Elsa",
+     "role": "mentor and main giver",
+     "concept": "A cheerful old knight who sends you on every job; secretly once fled from Cinderwing.",
+     "region": "Brightwater Village"
+    },
+    {
+     "name": "Miller Tobin",
+     "role": "second giver",
+     "concept": "A worried farmer who wants the bandits gone; he pays back kindness with baskets of apples.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Pell",
+     "role": "shopkeeper",
+     "concept": "A loud smith who sells Red Apples and Sword Polish, and forged the Knight Shield long ago.",
+     "region": "Brightwater Village"
+    },
+    {
+     "name": "Hedda",
+     "role": "guide and late giver",
+     "concept": "A hermit who knows the mountain pass and warns you the dragon leaps when wounded.",
+     "region": "Greenwood"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Brightwater Village",
+     "biome": "village",
+     "layout": "top_open",
+     "difficulty": 1,
+     "purpose": "Learn to ride and take jobs; fetch the Royal Letter from the Old Well.",
+     "gateIn": "",
+     "landmarks": [
+      "Elsa's Inn",
+      "Pell's Forge",
+      "Old Well"
+     ]
+    },
+    {
+     "name": "Goldfield Farms",
+     "biome": "farm",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "First road fights against Road Bandits while delivering the Royal Letter.",
+     "gateIn": "",
+     "landmarks": [
+      "Tobin's Mill",
+      "Scarecrow Hill"
+     ]
+    },
+    {
+     "name": "Greenwood",
+     "biome": "forest",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Clear the Bandit Camp, earn the Hunter Bow, and meet Hedda.",
+     "gateIn": "",
+     "landmarks": [
+      "Bandit Camp",
+      "Hedda's Hut",
+      "Watch Tower"
+     ]
+    },
+    {
+     "name": "Stormcrag Highlands",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Fight trolls and fire imps; find the Knight Shield and the Peak Gate Key.",
+     "gateIn": "Flag set by finishing Hedda's escort to the Watch Tower.",
+     "landmarks": [
+      "Ruined Fort",
+      "Peak Gate"
+     ]
+    },
+    {
+     "name": "Dragon's Peak",
+     "biome": "volcano",
+     "layout": "top_arena",
+     "difficulty": 8,
+     "purpose": "Final fight with Cinderwing; the help you earned arrives mid-battle.",
+     "gateIn": "Peak Gate Key",
+     "landmarks": [
+      "Dragon's Nest"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Road Bandit",
+     "archetype": "chaser",
+     "concept": "Green-hooded thief who runs at you on the farm roads in pairs.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "concept": "Stays back behind crates and fires arrows after a short draw.",
+     "region": "Greenwood"
+    },
+    {
+     "name": "Thorn Lurker",
+     "archetype": "ambusher",
+     "concept": "A bush that jumps out at riders on forest paths.",
+     "region": "Greenwood"
+    },
+    {
+     "name": "Rock Troll",
+     "archetype": "brute",
+     "concept": "Slow grey giant whose slam sends a shockwave; dodge, then strike.",
+     "region": "Stormcrag Highlands"
+    },
+    {
+     "name": "Fire Imp",
+     "archetype": "lobber",
+     "concept": "Tiny red imp that throws fireballs at marked spots.",
+     "region": "Stormcrag Highlands"
+    },
+    {
+     "name": "Ember Drake",
+     "archetype": "flyer",
+     "concept": "Small orange dragon that swoops down; Cinderwing calls them in.",
+     "region": "Dragon's Peak"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Cinderwing",
+     "title": "Terror of Stormcrag",
+     "concept": "The red dragon burning the kingdom's roads; tests sword, bow, shield and dodging.",
+     "phases": [
+      "charge, fan, sweep_melee while stalking",
+      "leap, rain, summon Ember Drakes",
+      "ring, spiral, enrage"
+     ],
+     "region": "Dragon's Peak"
+    }
+   ],
+   "progression": "Letter job opens Goldfield; Bandit Camp gives the Hunter Bow; Hedda's escort opens Stormcrag; Ruined Fort gives Knight Shield and Peak Gate Key.",
+   "beats": [
+    "Captain Elsa asks you to fetch the Royal Letter from the Old Well.",
+    "Ride to Tobin's Mill and deliver the Royal Letter to Miller Tobin.",
+    "Clear the Bandit Camp in Greenwood and take the Hunter Bow.",
+    "Escort Hedda to the Watch Tower; the road to Stormcrag opens.",
+    "At the Ruined Fort, beat the Rock Troll for the Knight Shield and Peak Gate Key.",
+    "Open the Peak Gate and defeat Cinderwing at the Dragon's Nest."
+   ],
+   "choice": "Return the Bandit Camp loot to Tobin for apples during the dragon fight, or keep it to buy Sword Polish.",
+   "checklist": [
+    {
+     "text": "The kingdom is an open world of at least four districts you ride between.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "You fight with a sword up close and a bow from range.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "Cinderwing the dragon waits on Dragon's Peak with three phases.",
+     "check": "boss_min_phases",
+     "ref": "Cinderwing",
+     "n": 3
+    },
+    {
+     "text": "At least five jobs for the people of the kingdom carry the story.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "You choose to return the Bandit Camp loot to Tobin or keep it.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Pell's Forge sells Red Apples and Sword Polish for Crowns.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The Knight Shield lets you block and reflect dragon fire.",
+     "check": "has_ability",
+     "ref": "shield_block",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every villager you help sends real aid to the dragon fight",
+    "Block the dragon's fire with the Knight Shield to send it back",
+    "Return the bandit loot, or keep it for a sharper sword"
+   ],
+   "titleCard": "A red-haired squire on a chestnut horse rears on a sunlit ridge, sword raised, as a huge red dragon spreads its wings over a smoking mountain peak, golden fields and a village far below in warm morning light."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Rowan",
+    "lookTags": "young human squire, blue tabard with gold sun, short red hair, steel sword, riding a chestnut horse",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "squire_sword",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "squire_sword",
+     "name": "Squire Sword",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short steel sword, silver blade, gold crossguard, leather grip"
+    },
+    {
+     "id": "hunter_bow",
+     "name": "Hunter Bow",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "arrows",
+     "mag": 3,
+     "lookTags": "curved oak hunting bow, green string, wooden arrows with white feathers"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "road_bandit",
+     "name": "Road Bandit",
+     "archetype": "chaser",
+     "lookTags": "human thief, green hood, brown leather vest, short dagger, stubble",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "red_apple",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "bandit_archer",
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "lookTags": "human archer, dark green cloak, hooded, wooden short bow, quiver",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "red_apple",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "thorn_lurker",
+     "name": "Thorn Lurker",
+     "archetype": "ambusher",
+     "lookTags": "walking bush creature, tangled green thorny vines, brown twig limbs, yellow eyes",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "crowns",
+       "chance": 0.4
+      },
+      {
+       "item": "red_apple",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "rock_troll",
+     "name": "Rock Troll",
+     "archetype": "brute",
+     "lookTags": "huge grey stone giant, mossy shoulders, thick arms, small angry eyes, club",
+     "toughness": 3,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "crowns",
+       "chance": 0.8
+      },
+      {
+       "item": "red_apple",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "fire_imp",
+     "name": "Fire Imp",
+     "archetype": "lobber",
+     "lookTags": "tiny red imp, small horns, orange glowing hands, pointed tail, fireball",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "red_apple",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "ember_drake",
+     "name": "Ember Drake",
+     "archetype": "flyer",
+     "lookTags": "small orange dragon, bat wings, dark scales, glowing ember belly, long tail",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "red_apple",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "cinderwing",
+     "name": "Cinderwing",
+     "title": "Terror of Stormcrag",
+     "lookTags": "huge red dragon, black horns, ember-lit scales, wide leathery wings, glowing orange jaws",
+     "toughness": 1,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "captain_elsa",
+     "name": "Captain Elsa",
+     "role": "Mentor and main giver",
+     "lookTags": "old woman knight, grey braid, dented silver armor, blue cloak with gold sun, warm smile",
+     "personality": "Cheerful, brave and kind. Secretly once fled from Cinderwing and feels guilty about it.",
+     "voice": "Short, warm sentences. Calls the player 'squire' and ends orders with a friendly push like 'Off you go.'",
+     "wants": "She wants Rowan to earn a knight's cloak and stop Cinderwing, so nobody else runs like she did.",
+     "region": "brightwater_village",
+     "at": "elsas_inn",
+     "shop": []
+    },
+    {
+     "id": "miller_tobin",
+     "name": "Miller Tobin",
+     "role": "Second giver",
+     "lookTags": "stocky farmer, straw hat, flour-dusted brown apron, rosy cheeks, basket of red apples",
+     "personality": "Worried, generous and polite. Pays back kindness with food.",
+     "voice": "Talks fast when nervous, then slows to say thanks. Calls the player 'Ser Rowan' even though she is not a knight yet.",
+     "wants": "He wants the bandits gone from Goldfield Farms and his mill safe.",
+     "region": "goldfield_farms",
+     "at": "tobins_mill",
+     "shop": []
+    },
+    {
+     "id": "pell",
+     "name": "Pell",
+     "role": "Shopkeeper and smith",
+     "lookTags": "broad bald smith, leather apron, soot-black arms, big hammer, red beard",
+     "personality": "Loud, proud and honest. Forged the Knight Shield long ago and likes to brag about it.",
+     "voice": "Booming and short. Shouts prices plainly. Calls the player 'kid'.",
+     "wants": "He wants his old shield to be used well against the dragon.",
+     "region": "brightwater_village",
+     "at": "pells_forge",
+     "shop": [
+      {
+       "item": "red_apple",
+       "price": 1
+      },
+      {
+       "item": "sword_polish",
+       "price": 3
+      }
+     ]
+    },
+    {
+     "id": "hedda",
+     "name": "Hedda",
+     "role": "Mountain guide and late giver",
+     "lookTags": "thin hermit woman, green hooded robe, wooden staff, silver hair, herb pouch",
+     "personality": "Calm, wise and a little stern. Knows the mountain pass well.",
+     "voice": "Slow, plain and clear. Gives warnings first, then advice. Calls the player 'young rider'.",
+     "wants": "She wants an escort to the Watch Tower, then the dragon stopped before it burns the pass.",
+     "region": "greenwood",
+     "at": "heddas_hut",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "crowns",
+     "name": "Crowns",
+     "kind": "currency",
+     "lookTags": "small gold coin with a crown stamp, shiny",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "royal_letter",
+     "name": "Royal Letter",
+     "kind": "quest",
+     "lookTags": "folded cream parchment, red wax seal with a sun",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "hunter_bow",
+     "name": "Hunter Bow",
+     "kind": "weapon",
+     "lookTags": "curved wooden longbow, green string, leather grip",
+     "ref": "hunter_bow",
+     "n": 0
+    },
+    {
+     "id": "knight_shield",
+     "name": "Knight Shield",
+     "kind": "ability",
+     "lookTags": "round steel shield, gold sun emblem, blue rim",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "peak_gate_key",
+     "name": "Peak Gate Key",
+     "kind": "key",
+     "lookTags": "heavy iron key, red gem in the handle, flame carving",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "red_apple",
+     "name": "Red Apple",
+     "kind": "consumable",
+     "lookTags": "shiny red apple with a green leaf",
+     "ref": "",
+     "n": 34
+    },
+    {
+     "id": "sword_polish",
+     "name": "Sword Polish",
+     "kind": "upgrade",
+     "lookTags": "small tin jar, silver paste, blue label with a sword",
+     "ref": "sword_polish",
+     "n": 0
+    },
+    {
+     "id": "arrow_bundle",
+     "name": "Arrow Bundle",
+     "kind": "ammo",
+     "lookTags": "bundle of wooden arrows tied with string, white feathers",
+     "ref": "hunter_bow",
+     "n": 3
+    },
+    {
+     "id": "bandit_loot",
+     "name": "Bandit Loot",
+     "kind": "quest",
+     "lookTags": "brown sack with spilled gold coins and a silver cup",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "arrows",
+     "name": "Arrows",
+     "kind": "ammo",
+     "lookTags": "arrows box",
+     "ref": "hunter_bow",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "sword_polish",
+     "name": "Sword Polish",
+     "desc": "Your sword and bow hit harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "hearty_meal",
+     "name": "Hearty Meal",
+     "desc": "You have more hearts.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "knight_training",
+     "name": "Knight Training",
+     "desc": "You take less damage.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Elsa's Inn Bed",
+     "lookTags": "cozy timber inn room with a straw bed, red blanket and a candle lantern",
+     "region": "brightwater_village",
+     "at": "elsas_inn",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_storage",
+     "type": "storage",
+     "name": "Inn Chest",
+     "lookTags": "sturdy oak storage chest with iron bands beside the inn door",
+     "region": "brightwater_village",
+     "at": "elsas_inn",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "well_letter",
+     "type": "pickup",
+     "name": "Royal Letter",
+     "lookTags": "sealed cream envelope with red wax crest, lying on a mossy well ledge",
+     "region": "brightwater_village",
+     "at": "old_well",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "royal_letter",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "village_sign",
+     "type": "sign",
+     "name": "Village Signpost",
+     "lookTags": "wooden signpost with two painted arrows on a stone base",
+     "region": "brightwater_village",
+     "at": "pells_forge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Goldfield Farms. Pell's Forge sells Red Apples and Sword Polish.",
+     "hidden": false
+    },
+    {
+     "id": "camp_loot_chest",
+     "type": "chest",
+     "name": "Bandit Loot Chest",
+     "lookTags": "battered brown chest with a broken lock and gold coins spilling out",
+     "region": "greenwood",
+     "at": "bandit_camp",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "hunter_bow",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "camp_target_a",
+     "type": "breakable",
+     "name": "Bandit Crate",
+     "lookTags": "rough wooden supply crate stamped with a green hood mark",
+     "region": "greenwood",
+     "at": "bandit_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "crowns",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "camp_target_b",
+     "type": "breakable",
+     "name": "Bandit Barrel",
+     "lookTags": "dark wooden barrel with rusty hoops and a green rag tied on top",
+     "region": "greenwood",
+     "at": "bandit_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "red_apple",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fort_shield_chest",
+     "type": "chest",
+     "name": "Shield Chest",
+     "lookTags": "old stone-grey chest with a gold sun carved on the lid, inside a ruined fort",
+     "region": "stormcrag_highlands",
+     "at": "ruined_fort",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "knight_shield",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fort_key_chest",
+     "type": "chest",
+     "name": "Key Chest",
+     "lookTags": "small iron chest with a gold lock, half buried in fort rubble",
+     "region": "stormcrag_highlands",
+     "at": "ruined_fort",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "peak_gate_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "peak_door",
+     "type": "door",
+     "name": "Peak Gate",
+     "lookTags": "tall black iron gate with a dragon crest, glowing embers behind the bars",
+     "region": "stormcrag_highlands",
+     "at": "peak_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "peak_gate_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "peak_portal",
+     "type": "portal",
+     "name": "Path to Dragon's Nest",
+     "lookTags": "rocky stairway climbing into red smoke and orange glow",
+     "region": "stormcrag_highlands",
+     "at": "peak_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "peak_gate_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "dragons_peak",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "brightwater_village",
+     "name": "Brightwater Village",
+     "biome": "village",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "captain_elsa"
+      },
+      {
+       "beat": "shop",
+       "ref": "pell"
+      },
+      {
+       "beat": "landmark",
+       "ref": "elsas_inn"
+      },
+      {
+       "beat": "landmark",
+       "ref": "pells_forge"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_well"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "elsas_inn",
+       "name": "Elsa's Inn",
+       "tags": "timber inn with red roof, blue banner with gold sun, hanging sign",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "pells_forge",
+       "name": "Pell's Forge",
+       "tags": "stone smithy with chimney smoke, anvil, glowing coals, sword rack",
+       "poi": "shop",
+       "interior": true
+      },
+      {
+       "id": "old_well",
+       "name": "Old Well",
+       "tags": "round mossy stone well with wooden roof and bucket",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "goldfield_farms",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Brightwater Village: Captain Elsa waits at the inn with your first job."
+    },
+    {
+     "id": "goldfield_farms",
+     "name": "Goldfield Farms",
+     "biome": "farm",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "miller_tobin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "tobins_mill"
+      },
+      {
+       "beat": "landmark",
+       "ref": "scarecrow_hill"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "tobins_mill",
+       "name": "Tobin's Mill",
+       "tags": "tall wooden windmill with white sails, flour sacks, stone base",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "scarecrow_hill",
+       "name": "Scarecrow Hill",
+       "tags": "grassy hill with a tall scarecrow in a straw hat among golden wheat",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "brightwater_village",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "greenwood",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Goldfield Farms: Road Bandits run at you along the farm roads."
+    },
+    {
+     "id": "greenwood",
+     "name": "Greenwood",
+     "biome": "forest",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bandit_camp"
+      },
+      {
+       "beat": "npc",
+       "ref": "hedda"
+      },
+      {
+       "beat": "landmark",
+       "ref": "heddas_hut"
+      },
+      {
+       "beat": "landmark",
+       "ref": "watch_tower"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "bandit_camp",
+       "name": "Bandit Camp",
+       "tags": "green tents, crates, campfire ring, wooden palisade with ragged flags",
+       "poi": "camp"
+      },
+      {
+       "id": "heddas_hut",
+       "name": "Hedda's Hut",
+       "tags": "small mossy cottage with herb bundles, round door, smoking chimney",
+       "poi": "hangout",
+       "interior": false
+      },
+      {
+       "id": "watch_tower",
+       "name": "Watch Tower",
+       "tags": "tall grey stone tower with wooden top platform and blue pennant",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "goldfield_farms",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "stormcrag_highlands",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Greenwood: Clear the Bandit Camp to win the Hunter Bow."
+    },
+    {
+     "id": "stormcrag_highlands",
+     "name": "Stormcrag Highlands",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "ruined_fort"
+      },
+      {
+       "beat": "treasure",
+       "ref": "knight_shield"
+      },
+      {
+       "beat": "teach",
+       "ref": "shield_block"
+      },
+      {
+       "beat": "treasure",
+       "ref": "peak_gate_key"
+      },
+      {
+       "beat": "landmark",
+       "ref": "peak_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "ruined_fort",
+       "name": "Ruined Fort",
+       "tags": "broken grey stone fort, fallen walls, torn banners, rocky cliffs",
+       "poi": "ruin"
+      },
+      {
+       "id": "peak_gate",
+       "name": "Peak Gate",
+       "tags": "huge iron-banded stone gate carved with dragon heads in a cliff",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "greenwood",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dragons_peak",
+       "gate": {
+        "kind": "key",
+        "ref": "peak_gate_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Stormcrag Highlands: Rock Trolls guard the Ruined Fort and the Knight Shield."
+    },
+    {
+     "id": "dragons_peak",
+     "name": "Dragon's Peak",
+     "biome": "volcano",
+     "layout": "top_arena",
+     "size": "L",
+     "difficulty": 8,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "dragons_nest"
+      },
+      {
+       "beat": "boss",
+       "ref": "cinderwing"
+      }
+     ],
+     "boss": "cinderwing",
+     "landmarks": [
+      {
+       "id": "dragons_nest",
+       "name": "Dragon's Nest",
+       "tags": "wide basalt ledge with lava pools, giant bone ring nest, glowing embers"
+      }
+     ],
+     "connections": [
+      {
+       "to": "stormcrag_highlands",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dragon's Peak: Cinderwing the dragon waits at the Dragon's Nest."
+    }
+   ],
+   "start": "brightwater_village",
+   "quests": [],
+   "rules": [
+    {
+     "id": "loot_returned_aid",
+     "on": "flag_set",
+     "ref": "chose_return_loot",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "tobin_apples_ready",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Tobin will send Red Apples to the dragon fight."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "loot_kept_polish",
+     "on": "flag_set",
+     "ref": "chose_keep_loot",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You kept the loot. Buy Sword Polish at Pell's Forge."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "peak_arrival",
+     "on": "enter_region",
+     "ref": "dragons_peak",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Cinderwing wakes. Dodge its charge and strike."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "dragon_phase_two_aid",
+     "on": "boss_phase",
+     "ref": "cinderwing",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "spawn_item",
+       "ref": "red_apple",
+       "n": 2,
+       "at": "dragons_nest",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Help from the villagers arrives. Grab the Red Apples."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "dragon_phase_three_aid",
+     "on": "boss_phase",
+     "ref": "cinderwing",
+     "n": 3,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "tobin_apples_ready",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "spawn_item",
+       "ref": "red_apple",
+       "n": 3,
+       "at": "dragons_nest",
+       "text": ""
+      },
+      {
+       "do": "grant_upgrade",
+       "ref": "sword_polish",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Cinderwing is enraged. Tobin's apples arrive. Block its fire."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "crowns",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "cinderwing",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "captain_elsa_dialogue",
+     "npc": "captain_elsa",
+     "starts": [
+      {
+       "node": "elsa_finale",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "gear_up_forge",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "elsa_gear",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "ruined_fort_troll",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "elsa_troll",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_hedda",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "elsa_bandits",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "fetch_royal_letter",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "elsa_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "elsa_first",
+       "who": "captain_elsa",
+       "text": "Squire, Reach the Old Well in Brightwater Village and pick up the Royal Letter. Bring it back to me and I will send you on the next job. Off you go.",
+       "emote": "happy",
+       "next": "elsa_first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "elsa_first2",
+       "who": "captain_elsa",
+       "text": "The road beyond is rough, but you can ride the Chestnut Mare. Help the people and the kingdom will help you back.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "elsa_bandits",
+       "who": "captain_elsa",
+       "text": "Good work, squire. Defeat 2 Road Bandits on the farm roads, then give the Royal Letter to Miller Tobin at Goldfield Farms. He will thank you. Off you go.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "elsa_troll",
+       "who": "captain_elsa",
+       "text": "Reach the Ruined Fort in the Stormcrag Highlands and beat the Rock Troll. You win the Knight Shield and the Peak Gate Key. Dodge its slam, then strike.",
+       "emote": "worried",
+       "next": "elsa_troll2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "elsa_troll2",
+       "who": "captain_elsa",
+       "text": "I ran from Cinderwing once. I will not let you run. Off you go.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "elsa_gear",
+       "who": "captain_elsa",
+       "text": "Reach Pell's Forge in Brightwater Village. Buy Red Apples and Sword Polish with your Crowns before the dragon fight. Off you go.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "elsa_finale",
+       "who": "captain_elsa",
+       "text": "Reach Dragon's Nest at Dragon's Peak and defeat Cinderwing. Use the Peak Gate Key, and block fire with the Knight Shield. You earn your knight's cloak. Off you go.",
+       "emote": "surprised",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "miller_tobin_dialogue",
+     "npc": "miller_tobin",
+     "starts": [
+      {
+       "node": "tobin_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "clear_bandit_camp",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tobin_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "clear_bandit_camp",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tobin_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "tobin_first",
+       "who": "miller_tobin",
+       "text": "Ser Rowan, thank you! Reach the Bandit Camp in Greenwood and clear it. You get the Hunter Bow, and my mill will be safe.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tobin_repeat",
+       "who": "miller_tobin",
+       "text": "Reach the Bandit Camp in Greenwood, Ser Rowan. Beat the Bandit Archers there and take the Hunter Bow from the chest.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tobin_done",
+       "who": "miller_tobin",
+       "text": "The bandits are gone, Ser Rowan. Thank you. If you return the Bandit Loot to me, I will send apples to the dragon fight.",
+       "emote": "happy",
+       "next": "tobin_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tobin_choice",
+       "who": "miller_tobin",
+       "text": "What will you do with the loot?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Return the loot to Tobin (apples help you in the dragon fight)",
+         "next": "tobin_thanks",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_return_loot",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep the loot (sell it for Sword Polish)",
+         "next": "tobin_keep",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_loot",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "tobin_thanks",
+       "who": "miller_tobin",
+       "text": "Bless you, Ser Rowan. My baskets of apples will reach you at Dragon's Peak.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tobin_keep",
+       "who": "miller_tobin",
+       "text": "I understand, Ser Rowan. Ride safe, and use that Sword Polish well.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pell_dialogue",
+     "npc": "pell",
+     "starts": [
+      {
+       "node": "pell_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "pell_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pell_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pell_first",
+       "who": "pell",
+       "text": "Welcome, kid! I sell Red Apples and Sword Polish. An apple heals you. Polish makes your sword and bow hit harder. Pay in Crowns.",
+       "emote": "happy",
+       "next": "pell_shield",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "pell_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pell_shield",
+       "who": "pell",
+       "text": "I forged the Knight Shield long ago. Use it well against the dragon, kid.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pell_repeat",
+       "who": "pell",
+       "text": "Kid, buy Red Apples to heal and Sword Polish to hit harder. Crowns only. Get ready for Dragon's Peak.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "hedda_dialogue",
+     "npc": "hedda",
+     "starts": [
+      {
+       "node": "hedda_after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_hedda",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hedda_escort_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_hedda",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hedda_escort",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "camp_loot_choice",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hedda_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "hedda_first",
+       "who": "hedda",
+       "text": "Young rider, Talk to Hedda at Hedda's Hut is your first step, and you found me. Tell me what you did with the Bandit Loot. Your choice sends help later.",
+       "emote": "neutral",
+       "next": "hedda_ask",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hedda_ask",
+       "who": "hedda",
+       "text": "Did you return the loot to Tobin, or keep it?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "I returned it to Tobin (apples come to the fight)",
+         "next": "hedda_ok",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_return_loot",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "I kept it (sell it for Sword Polish)",
+         "next": "hedda_ok",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_loot",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "hedda_ok",
+       "who": "hedda",
+       "text": "I understand. Talk to me again when you are ready for the escort.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hedda_escort",
+       "who": "hedda",
+       "text": "Young rider, Defeat 2 Thorn Lurkers at Dragon's Peak is my ask, but they hide in Greenwood. Beat them, then walk me to the Watch Tower. That opens the road to Stormcrag.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hedda_escort_repeat",
+       "who": "hedda",
+       "text": "Beat the Thorn Lurkers first, young rider. Then stay close and walk me to the Watch Tower. The dragon leaps when wounded, so keep moving.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hedda_after",
+       "who": "hedda",
+       "text": "Thank you, young rider. The road to Stormcrag is open. Beat the Rock Troll at the Ruined Fort. The dragon leaps when wounded, so step aside.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "cinderwing",
+     "intro": "I am Cinderwing! When I flap and charge, step aside. Then hit me from behind!",
+     "defeat": "Cinderwing falls. The roads are safe, and the kingdom calls you a true knight!",
+     "drops": [
+      {
+       "item": "crowns",
+       "chance": 1
+      },
+      {
+       "item": "sword_polish",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My fire fans out in a spread. Ride through the gaps between flames!",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Ember Drakes, to me! Watch the red marks. Fire falls there, so move off them.",
+       "attacks": [
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "ember_drake"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Burn! My rings of fire have gaps. Find the gap and slip through!",
+       "attacks": [
+        {
+         "pattern": "ring",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "spiral",
+         "power": 2,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "brightwater_village",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "goldfield_farms",
+     "enemies": [
+      {
+       "enemy": "road_bandit",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "greenwood",
+     "enemies": [
+      {
+       "enemy": "road_bandit",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "thorn_lurker",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "stormcrag_highlands",
+     "enemies": [
+      {
+       "enemy": "rock_troll",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "fire_imp",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dragons_peak",
+     "enemies": [
+      {
+       "enemy": "ember_drake",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Cinderwing at Dragon's Peak.",
+   "tagline": "Ride between villages, help the people, then fight Cinderwing on Dragon's Peak.",
+   "synopsis": "You are Rowan, a young squire riding between the kingdom's villages on your chestnut horse. Deliver letters, clear bandits and help the folk you meet, because their gifts of apples, arrows and a shield will aid you against Cinderwing. Then open the Peak Gate and defeat the dragon.",
+   "intro": [
+    "Defeat Cinderwing at Dragon's Peak to save the kingdom's roads.",
+    "Start in Brightwater Village. Talk to Captain Elsa at Elsa's Inn.",
+    "She will send you to the Old Well for the Royal Letter."
+   ],
+   "items": [
+    {
+     "id": "crowns",
+     "desc": "Currency. Spend it at Pell's Forge on Red Apples and Sword Polish."
+    },
+    {
+     "id": "royal_letter",
+     "desc": "Deliver it to Miller Tobin at Tobin's Mill in Goldfield Farms."
+    },
+    {
+     "id": "hunter_bow",
+     "desc": "Lets you shoot enemies from far away. Found at the Bandit Camp in Greenwood."
+    },
+    {
+     "id": "knight_shield",
+     "desc": "Lets you block and reflect dragon fire with shield block. Found at the Ruined Fort."
+    },
+    {
+     "id": "peak_gate_key",
+     "desc": "Opens the Peak Gate to Dragon's Peak. Found at the Ruined Fort."
+    },
+    {
+     "id": "red_apple",
+     "desc": "Restores one heart. Buy it from Pell at Pell's Forge."
+    },
+    {
+     "id": "sword_polish",
+     "desc": "Permanent damage boost for your Squire Sword and Hunter Bow. Buy it from Pell."
+    },
+    {
+     "id": "arrow_bundle",
+     "desc": "Adds Arrows for your Hunter Bow. Helpful for long fights."
+    },
+    {
+     "id": "bandit_loot",
+     "desc": "Return it to Miller Tobin for apples during the dragon fight, or keep it to buy Sword Polish."
+    },
+    {
+     "id": "arrows",
+     "desc": "Ammo for the Hunter Bow. Shoot enemies from range."
+    }
+   ],
+   "winText": "You defeated Cinderwing on Dragon's Peak. The kingdom's roads are safe, and Captain Elsa is proud of you.",
+   "loseText": "Cinderwing burned you down. Block its fire with the Knight Shield, and bring Red Apples from Pell to heal.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "serene",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "brightwater_village",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "goldfield_farms",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "greenwood",
+     "palette": "verdant_dawn"
+    },
+    {
+     "region": "stormcrag_highlands",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "dragons_peak",
+     "palette": "ember_dusk"
+    }
+   ]
+  },
+  "open": {
+   "family": "core",
+   "briefOpen": {
+    "family": "core",
+    "size": "M",
+    "home": "elsas_inn",
+    "goal": "",
+    "dayLength": 3,
+    "startHour": 8,
+    "nights": 1,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "chestnut_mare",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Chestnut Mare",
+      "kind": "mount"
+     },
+     {
+      "name": "Swift Courser",
+      "kind": "mount"
+     },
+     {
+      "name": "Hay Cart",
+      "kind": "cart"
+     },
+     {
+      "name": "Mountain Pony",
+      "kind": "mount"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Road Bandits",
+      "kind": "raiders"
+     },
+     {
+      "name": "Brightwater Folk",
+      "kind": "guild"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "brightwater_village",
+      "style": "village",
+      "density": 2,
+      "traffic": 1,
+      "peds": 2,
+      "water": "river",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "goldfield_farms",
+      "style": "farmland",
+      "density": 1,
+      "traffic": 1,
+      "peds": 1,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "greenwood",
+      "style": "wilds",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "stormcrag_highlands",
+      "style": "highlands",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "elsas_inn",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "pells_forge",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "landmark": "old_well",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "tobins_mill",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "scarecrow_hill",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "bandit_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "heddas_hut",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "watch_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "ruined_fort",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "peak_gate",
+      "poi": "landmark",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "chestnut_mare",
+      "name": "Chestnut Mare",
+      "kind": "mount",
+      "lookTags": "chestnut horse, white blaze on the nose, blue saddle blanket with a gold sun",
+      "speed": 2,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "brightwater_village"
+      ]
+     },
+     {
+      "id": "swift_courser",
+      "name": "Swift Courser",
+      "kind": "mount",
+      "lookTags": "tall white horse, silver mane, red leather saddle",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "brightwater_village",
+       "goldfield_farms"
+      ]
+     },
+     {
+      "id": "hay_cart",
+      "name": "Hay Cart",
+      "kind": "cart",
+      "lookTags": "yellow wooden cart, piled with hay, two big spoked wheels",
+      "speed": 1,
+      "handling": 2,
+      "toughness": 3,
+      "traffic": 3,
+      "price": 1,
+      "siren": false,
+      "regions": [
+       "brightwater_village",
+       "goldfield_farms"
+      ]
+     },
+     {
+      "id": "mountain_pony",
+      "name": "Mountain Pony",
+      "kind": "mount",
+      "lookTags": "shaggy grey pony, thick brown mane, small leather pack",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 3,
+      "traffic": 2,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "greenwood",
+       "stormcrag_highlands"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "road_bandits",
+      "name": "Road Bandits",
+      "kind": "raiders",
+      "attitude": "hostile",
+      "members": [
+       "road_bandit",
+       "bandit_archer",
+       "thorn_lurker"
+      ],
+      "vehicles": [],
+      "turf": [],
+      "rivals": [
+       "brightwater_folk"
+      ],
+      "allies": [],
+      "ranks": []
+     },
+     {
+      "id": "brightwater_folk",
+      "name": "Brightwater Folk",
+      "kind": "guild",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "hay_cart"
+      ],
+      "turf": [],
+      "rivals": [
+       "road_bandits"
+      ],
+      "allies": [
+       "captain_elsa",
+       "miller_tobin",
+       "pell",
+       "hedda"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "villager_farmer",
+      "name": "Villager",
+      "lookTags": "cream shirt, brown vest, straw hat",
+      "regions": [
+       "brightwater_village",
+       "goldfield_farms"
+      ]
+     },
+     {
+      "id": "village_child",
+      "name": "Village Child",
+      "lookTags": "small child, green tunic, red scarf",
+      "regions": [
+       "brightwater_village"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "hunter_bow",
+      "ammo": "arrows",
+      "mag": 3
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "fetch_royal_letter",
+      "title": "Fetch the Royal Letter",
+      "desc": "Captain Elsa needs the Royal Letter from the Old Well in Brightwater Village. Bring it back to her and she pays you Crowns.",
+      "kind": "story",
+      "giver": "captain_elsa",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightwater_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Ride to the Old Well in Brightwater Village",
+        "type": "reach",
+        "ref": "old_well",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "royal_letter",
+         "n": 1,
+         "at": "old_well",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Pick up the Royal Letter at the Old Well",
+        "type": "collect",
+        "ref": "royal_letter",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Captain Elsa at Elsa's Inn",
+        "type": "talk",
+        "ref": "captain_elsa",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "goldfield_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "deliver_letter_tobin",
+      "title": "Deliver the Letter to Tobin",
+      "desc": "Ride to Tobin's Mill in Goldfield Farms and give the Royal Letter to Miller Tobin. Road Bandits attack on the way. Tobin sends apples to help in the dragon fight.",
+      "kind": "story",
+      "giver": "captain_elsa",
+      "at": "",
+      "requires": [
+       "fetch_royal_letter"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightwater_folk",
+        "n": 1
+       },
+       {
+        "faction": "road_bandits",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 2 Road Bandits on the farm roads",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 2,
+         "at": "scarecrow_hill",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Royal Letter to Miller Tobin at Tobin's Mill",
+        "type": "deliver",
+        "ref": "royal_letter",
+        "to": "miller_tobin",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "tobin_helped",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "red_apple",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "clear_bandit_camp",
+      "title": "Clear the Bandit Camp",
+      "desc": "Miller Tobin asks you to beat the Bandit Archers at the Bandit Camp in Greenwood. You get the Hunter Bow and the camp loot.",
+      "kind": "story",
+      "giver": "miller_tobin",
+      "at": "",
+      "requires": [
+       "deliver_letter_tobin"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "road_bandits",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Bandit Camp in Greenwood",
+        "type": "reach",
+        "ref": "bandit_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 4 Bandit Archers at the Bandit Camp",
+        "type": "defeat",
+        "ref": "bandit_archer",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "bandit_archer",
+         "n": 4,
+         "at": "bandit_camp",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Take the Hunter Bow at the Bandit Camp",
+        "type": "collect",
+        "ref": "hunter_bow",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "hunter_bow",
+         "n": 1,
+         "at": "bandit_camp",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "hunter_bow",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "camp_cleared",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "camp_loot_choice",
+      "title": "Decide About the Camp Loot",
+      "desc": "Talk to Hedda at Hedda's Hut about the camp loot. Return it to Tobin for apples in the dragon fight, or keep it to buy Sword Polish.",
+      "kind": "story",
+      "giver": "hedda",
+      "at": "",
+      "requires": [
+       "clear_bandit_camp"
+      ],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightwater_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Choose what to do with the camp loot",
+        "type": "talk",
+        "ref": "hedda",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "escort_hedda",
+      "title": "Escort Hedda to the Watch Tower",
+      "desc": "Walk Hedda from Hedda's Hut to the Watch Tower in Greenwood and keep her alive. Thorn Lurkers hide on the path. The road to Stormcrag Highlands opens.",
+      "kind": "story",
+      "giver": "hedda",
+      "at": "",
+      "requires": [
+       "camp_loot_choice"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightwater_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 2 Thorn Lurkers near Hedda's Hut",
+        "type": "defeat",
+        "ref": "thorn_lurker",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "thorn_lurker",
+         "n": 2,
+         "at": "heddas_hut",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Escort Hedda to the Watch Tower",
+        "type": "escort",
+        "ref": "hedda",
+        "to": "watch_tower",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "hedda",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "stormcrag_open",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "hedda_helped",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "ruined_fort_troll",
+      "title": "Beat the Rock Troll",
+      "desc": "Ride into Stormcrag Highlands and beat the Rock Troll at the Ruined Fort. You win the Knight Shield and the Peak Gate Key.",
+      "kind": "story",
+      "giver": "captain_elsa",
+      "at": "",
+      "requires": [
+       "escort_hedda"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightwater_folk",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Ruined Fort in Stormcrag Highlands",
+        "type": "reach",
+        "ref": "ruined_fort",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat the Rock Troll at the Ruined Fort",
+        "type": "defeat",
+        "ref": "rock_troll",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "rock_troll",
+         "n": 1,
+         "at": "ruined_fort",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Reach the Peak Gate in Stormcrag Highlands",
+        "type": "reach",
+        "ref": "peak_gate",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "peak_gate_key",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "shield_block",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "knight_shield",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "shield_ready",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "gear_up_forge",
+      "title": "Gear Up at Pell's Forge",
+      "desc": "Ride back to Pell's Forge in Brightwater Village and talk to Pell. Buy Red Apples and Sword Polish before the dragon fight.",
+      "kind": "story",
+      "giver": "captain_elsa",
+      "at": "",
+      "requires": [
+       "ruined_fort_troll"
+      ],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightwater_folk",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Ride to Pell's Forge in Brightwater Village",
+        "type": "reach",
+        "ref": "pells_forge",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Pell at Pell's Forge",
+        "type": "talk",
+        "ref": "pell",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "sword_polish",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "pell_helped",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "face_cinderwing",
+      "title": "Defeat Cinderwing",
+      "desc": "Open the Peak Gate, climb to the Dragon's Nest and defeat Cinderwing. Everyone you helped sends apples, arrows and a shield.",
+      "kind": "finale",
+      "giver": "captain_elsa",
+      "at": "",
+      "requires": [
+       "gear_up_forge"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightwater_folk",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Dragon's Nest on Dragon's Peak",
+        "type": "reach",
+        "ref": "dragons_nest",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Cinderwing at the Dragon's Nest",
+        "type": "defeat",
+        "ref": "cinderwing",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "farm_road_patrol",
+      "title": "Farm Road Patrol",
+      "desc": "Defeat 3 Road Bandits near Scarecrow Hill in Goldfield Farms. Tobin pays you Crowns every time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "scarecrow_hill",
+      "requires": [
+       "fetch_royal_letter"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "road_bandits",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 3 Road Bandits near Scarecrow Hill",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 3,
+         "at": "scarecrow_hill",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "swift_ride",
+      "title": "Ride to Tobin's Mill",
+      "desc": "Ride the Swift Courser from Elsa's Inn to Tobin's Mill before time runs out. Pays Crowns every time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "elsas_inn",
+      "requires": [
+       "fetch_royal_letter"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Ride the Swift Courser to Tobin's Mill",
+        "type": "drive",
+        "ref": "",
+        "to": "tobins_mill",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "swift_courser",
+         "n": 1,
+         "at": "elsas_inn",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 5,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "open: the way from stormcrag_highlands to dragons_peak is open (no key gate peak_gate_key)",
+    "simplify: mission ruined_fort_troll stage 1: reach stage dropped; mission face_cinderwing stage 1: reach stage dropped",
+    "cut_story: story mission ruined_fort_troll cut; the chain goes around it"
+   ],
+   "codes": [
+    "flag.unused",
+    "item.unobtainable",
+    "playtest.open_mission_stuck",
+    "item.key_unused",
+    "dialogue.start_shadowed"
+   ],
+   "runs": [
+    "first: 6.6s, playtests won/won/won/won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Gear Up at Pell's Forge\" (gear_up_forge, story, seed 1234) is stuck at Goldfield Farms (open at x 97.6, y 161.5) on gear_up_forge (",
+    "seed: 2.5s, playtests won/won/won/won/won/softlock/won/softlock, fail: playtest.open_mission_stuck Mission \"Beat the Rock Troll\" (ruined_fort_troll, story, seed 9153) is stuck at Brightwater Village (open at x 181.5, y 108.1) on ruined_for | playtest.open_mission_stuck Mission \"Defeat Cinderwing\" (face_cinderwing, finale, seed 9153) is stuck at Greenwood (open at x 111.6, y 191.8) on face_cinderwing stage 1",
+    "open: 2.1s, playtests won/won/won/won/won/softlock/won/softlock, fail: playtest.open_mission_stuck Mission \"Beat the Rock Troll\" (ruined_fort_troll, story, seed 9153) is stuck at Brightwater Village (open at x 181.5, y 108.1) on ruined_for | playtest.open_mission_stuck Mission \"Defeat Cinderwing\" (face_cinderwing, finale, seed 9153) is stuck at Greenwood (open at x 111.6, y 191.8) on face_cinderwing stage 1",
+    "simplify: 1.4s, playtests won/won/won/won/won/softlock/won/softlock, fail: playtest.open_mission_stuck Mission \"Beat the Rock Troll\" (ruined_fort_troll, story, seed 9153) is stuck at Brightwater Village (int_elsas_inn at x 4.6, y 4.2) on ruine | playtest.open_mission_stuck Mission \"Defeat Cinderwing\" (face_cinderwing, finale, seed 9153) is stuck at Greenwood (open at x 111.6, y 191.8) on face_cinderwing stage 1",
+    "cut_story: 1s, playtests won/won/won/won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Defeat Cinderwing\" (face_cinderwing, finale, seed 9153) is stuck at Stormcrag Highlands (open at x 58.4, y 123.8) on face_cinderwin"
+   ],
+   "steps": [
+    "seed",
+    "open",
+    "simplify",
+    "cut_story"
+   ],
+   "cut": [
+    "the way from stormcrag_highlands to dragons_peak is open (no key gate peak_gate_key)",
+    "mission ruined_fort_troll stage 1: reach stage dropped",
+    "mission face_cinderwing stage 1: reach stage dropped",
+    "story mission ruined_fort_troll cut; the chain goes around it"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "unproven mission face_cinderwing",
+   "playtest.open_mission_stuck quests[6].stages[0]: Mission \"Defeat Cinderwing\" (face_cinderwing, finale, seed 9153) is stuck at Stormcrag Highlands (open at x 58.4, y 123.8) on face_cinderwing stage 1 (Defeat Cinderwing at the Dragon's Nest): guide: Defeat Cinderwing at Dragon's Peak. Its entrance is in the Stormcrag Highlands.: no progress for 60s; last route problem: guide: Defeat Cinderwing at Dragon's Peak. Its entrance is in the Stormcrag Highlands.: no headway for 20s at 108.9,192.1."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "text repair skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[3].stages[0].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Cinderwing at Dragon's Peak",
+     "firstStep": "Talk to Captain Elsa at Elsa's Inn",
+     "where": "Elsa's Inn",
+     "confusing": "Captain Elsa mentions riding the Chestnut Mare, but the screens do not say how to get or mount it."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "seconds": 106.1,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 8901,
+   "tokensOut": 737,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 37.2,
+   "stop": "end_turn",
+   "tokensIn": 28045,
+   "tokensOut": 3814,
+   "cachedIn": 23673,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.1024
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 27726,
+   "tokensOut": 505,
+   "cachedIn": 20876,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0456
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 11816,
+   "tokensOut": 1011,
+   "cachedIn": 8390,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0178
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 12261,
+   "tokensOut": 835,
+   "cachedIn": 9504,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0296
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 30974,
+   "tokensOut": 1361,
+   "cachedIn": 23212,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0334
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 29712,
+   "tokensOut": 1463,
+   "cachedIn": 21951,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0343
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 30336,
+   "tokensOut": 1929,
+   "cachedIn": 22537,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0391
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.8,
+   "stop": "end_turn",
+   "tokensIn": 29963,
+   "tokensOut": 1636,
+   "cachedIn": 22191,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0361
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 17561,
+   "tokensOut": 850,
+   "cachedIn": 0,
+   "cacheWrite": 12636,
+   "images": 0,
+   "usd": 0.0499
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.9,
+   "stop": "end_turn",
+   "tokensIn": 22732,
+   "tokensOut": 4414,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0558
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 17233,
+   "tokensOut": 1031,
+   "cachedIn": 9235,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 29529,
+   "tokensOut": 759,
+   "cachedIn": 22244,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0244
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 11987,
+   "tokensOut": 2940,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0026
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.1,
+   "stop": "end_turn",
+   "tokensIn": 20537,
+   "tokensOut": 3143,
+   "cachedIn": 12735,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0483
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.7,
+   "stop": "end_turn",
+   "tokensIn": 869,
+   "tokensOut": 396,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 38990,
+   "tokensOut": 5104,
+   "cachedIn": 18683,
+   "cacheWrite": 0,
+   "usd": 0.0048,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 68032,
+   "tokensOut": 5154,
+   "cachedIn": 54053,
+   "cacheWrite": 7878,
+   "usd": 0.1776,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 223160,
+   "tokensOut": 16566,
+   "cachedIn": 151059,
+   "cacheWrite": 28392,
+   "usd": 0.3391,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (missions not finished by the playtest: face_cinderwing; playtest.open_mission_stuck)"
+ ],
+ "usd": 0.5216,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3576,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3576,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 40821,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 40823,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 46133,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 71188,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 71188,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 71189,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 89323,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 89323,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 92110,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 92542,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 99098,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 101621,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 103737,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 105129,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  }
+ ]
+}

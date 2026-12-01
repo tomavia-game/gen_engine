@@ -1,0 +1,7169 @@
+{
+ "prompt": "an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:10:13.802Z",
+ "intake": {
+  "ok": true,
+  "summary": "Work as a motorbike courier in a city torn between two rival gangs, take jobs from both sides, lose the police, and take down the boss who started the war.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the city feel while you ride through the gang war?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Dark streets, pounding music and rivals around every corner."
+     },
+     {
+      "id": "playful",
+      "label": "Loud and cheeky",
+      "hint": "Bright colours, bouncy music and a silly, fun crime spree."
+     },
+     {
+      "id": "mysterious",
+      "label": "Shadowy and secretive",
+      "hint": "Fog, back alleys and clues about who really started the war."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want about the two gangs and their boss?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the jobs",
+      "hint": "Short job briefings, then straight back to riding."
+     },
+     {
+      "id": "some",
+      "label": "A clear war story",
+      "hint": "A few named bosses, a goal worth caring about and a final showdown."
+     },
+     {
+      "id": "rich",
+      "label": "Full crime drama",
+      "hint": "Memorable characters, side jobs with their own stories and a choice that changes the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How hard should the police and the gangs be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle heat",
+      "hint": "The police give up quickly and rivals are easy to shake off."
+     },
+     {
+      "id": "standard",
+      "label": "Fair challenge",
+      "hint": "Wanted levels build up and you must plan escapes."
+     },
+     {
+      "id": "tough",
+      "label": "Relentless pursuit",
+      "hint": "Police and rivals chase hard and every mistake costs you."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0009,
+   "tokensIn": 8909,
+   "tokensOut": 1705,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "violence",
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Last Parcel",
+  "view": "top",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 10,
+  "dialogueNodes": 24,
+  "rules": 3,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 41.8,
+  "brief_extras": 6.3,
+  "encounters": 7.4,
+  "brief_open": 8.4,
+  "skeleton_fighters": 10.5,
+  "skeleton_logic": 11.4,
+  "skeleton_regions": 13.4,
+  "skeleton_people": 14.1,
+  "skeleton": 14.1,
+  "sandbox": 9.3,
+  "missions": 22,
+  "open_parts": 22,
+  "rules": 4.8,
+  "tables": 10,
+  "asset_match": 12.4,
+  "narrative": 13.6,
+  "comprehension": 2.8,
+  "verify_static": 0.3,
+  "repair_narrative": 17.6,
+  "verify_full": 37.1,
+  "content_review": 3.4
+ },
+ "pipelineSeconds": 147.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "rule ledger_to_sasha: waits on flag chose_sasha, which nothing sets; dropped",
+   "rule ledger_to_nico: waits on flag chose_nico, which nothing sets; dropped",
+   "mission witness_escort: its first stage asked to talk to its own giver dee_okafor, whose offer starts it; dropped",
+   "text template: quests[0].stages[2].text: stage line from its objective",
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[2].stages[1].text: stage line from its objective",
+   "text template: quests[4].stages[2].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 4,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "open: the way from glass_mile to calder_tower is open (no key gate tower_pass)",
+    "simplify: mission pier_six_run stage 1: no timer and no fail conditions; mission wreck_the_getaway stage 2: no timer and no fail conditions; mission blow_the_crates stage 3: escape stage dropped"
+   ],
+   "codes": [
+    "flag.unused",
+    "item.key_unused",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_timeout",
+    "rule.never_fires",
+    "text.wordy",
+    "world.check"
+   ],
+   "runs": [
+    "first: 15.9s, playtests won/softlock/timeout/won/won/won/won, fail: playtest.open_mission_stuck Mission \"Run Cargo off Pier Six\" (pier_six_run, story, seed 1234) is stuck at Glass Mile (open at x 227.9, y 183.1) on pier_six_run stage 2  | playtest.open_mission_timeout Mission \"Wreck the Red Knives Car\" (wreck_the_getaway, story, seed 1234) was not finished within 240s of play; the bot was at Glass Mile (op",
+    "seed: 4.6s, playtests won/softlock/won/won/softlock/won/softlock, fail: playtest.open_mission_stuck Mission \"Run Cargo off Pier Six\" (pier_six_run, story, seed 9153) is stuck at Saltline Docks (open at x 232.8, y 213.3) on pier_six_run stag | playtest.open_mission_stuck Mission \"Blow Calder's Crates\" (blow_the_crates, story, seed 9153) is stuck at Saltline Docks (open at x 216.8, y 178.3) on blow_the_crates  | playtest.open_mission_stuck Mission \"Bring Down Rook Calder\" (end_the_war, finale, seed 9153) is stuck at Glass Mile (open at x 136.5, y 142.7) on end_the_war stage 1 (",
+    "open: 9.5s, playtests won/softlock/timeout/won/softlock/won/won, fail: playtest.open_mission_stuck Mission \"Run Cargo off Pier Six\" (pier_six_run, story, seed 9153) is stuck at Saltline Docks (open at x 232.8, y 213.3) on pier_six_run stag | playtest.open_mission_timeout Mission \"Wreck the Red Knives Car\" (wreck_the_getaway, story, seed 9153) was not finished within 240s of play; the bot was at Glass Mile (op | playtest.open_mission_stuck Mission \"Blow Calder's Crates\" (blow_the_crates, story, seed 9153) is stuck at Glass Mile (open at x 134.8, y 233.8) on blow_the_crates stag",
+    "simplify: 7.1s, playtests won/won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "open",
+    "simplify"
+   ],
+   "cut": [
+    "the way from glass_mile to calder_tower is open (no key gate tower_pass)",
+    "mission pier_six_run stage 1: no timer and no fail conditions",
+    "mission wreck_the_getaway stage 2: no timer and no fail conditions",
+    "mission blow_the_crates stage 3: escape stage dropped"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 7,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[1].nodes[4].choices[0].do[2]",
+   "flag.unused dialogues[2].nodes[3].choices[0].do[2]",
+   "rule.never_fires rules[0]",
+   "item.key_unused items[3]",
+   "text.wordy quests[2].stages[1].text",
+   "world.check regions[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_boss_min_phases_rook_calder",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_3",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_objective_escape",
+    "pass": true,
+    "note": "2 escape objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 1 left after rewrite and templates",
+  "changed to make every mission playable: the way from glass_mile to calder_tower is open (no key gate tower_pass); mission pier_six_run stage 1: no timer and no fail conditions; mission wreck_the_getaway stage 2: no timer and no fail conditions; mission blow_the_crates stage 3: escape stage dropped",
+  "playtested: 6 story missions and the finale won by the bot",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [
+   "text.wordy quests[2].stages[1].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Rook Calder in the Calder Tower",
+     "firstStep": "Talk to Dee Okafor at the Courier Loft",
+     "where": "Courier Loft",
+     "confusing": "The screens say you start in Ash Market and then talk to Dee Okafor at the Courier Loft, yet Dee's Hot Delivery task repeats the same talk instruction, and Gus, where the Sealed Parcel goes, is never located."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 1.3753,
+  "tokensIn": 402305,
+  "tokensOut": 32905,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (4 full runs, steps seed > open > simplify)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Last Parcel",
+   "tagline": "Ride a courier bike through a gang war, shake the police and defeat Rook Calder.",
+   "synopsis": "You are Kit Ramos, a broke courier who delivers for anyone who pays. Take jobs from Red Knives and Halo Crew, ride hard across the city, and escape the City Police when they chase you. Climb the Calder Tower and defeat Rook Calder, the man who armed both gangs.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Gritty, fast and tense street crime under wet neon and sodium lamps, with a war",
+   "minutes": 30,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "violence",
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Take a job, ride hard across the districts, shake the police heat, and spend your cut on guns, armor and a faster bike.",
+   "fantasy": "You are the fastest courier in a city at war, trusted by both gangs and owned by neither.",
+   "twist": "Every delivery tips the war: jobs for one gang anger the other, and streets you rode freely start shooting.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The city has at least four open districts plus Calder Tower for the finale.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "You start with hotwire so any bike or car on the street can be taken.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_rook_calder",
+     "text": "Rook Calder is the final boss and fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "rook_calder",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_3",
+     "text": "Gus's Garage sells guns, ammo, armor and a fast bike for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_escape",
+     "text": "At least one mission asks you to lose the police by escaping your wanted level.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You choose to give the Calder Ledger to Nico or Sasha, and the other gang turns hostile.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You carry a Pistol, the shooting weapon from mission one.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "adventurous",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Kit Ramos",
+   "look": {
+    "tags": "lean young courier, black rain jacket with orange reflective stripe, helmet on hip, messenger bag, red motorbike",
+    "asset": "chr_m_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "bike_lock",
+   "secondary": "pistol",
+   "special": "",
+   "items": [
+    {
+     "item": "med_kit",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "bike_lock",
+    "name": "Bike Lock",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "heavy steel chain lock swung on a chain, dark grey links, scuffed",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "compact black semi-automatic pistol, short barrel, yellow muzzle flash",
+     "asset": "wpn_pistol"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_ammo",
+    "mag": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "stubby black submachine gun, long magazine, worn grip, orange tracer rounds",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_ammo",
+    "mag": 4
+   },
+   {
+    "id": "firebomb",
+    "name": "Firebomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "glass bottle with oily rag fuse, orange flame burst, black smoke",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_officer",
+    "name": "Patrol Officer",
+    "archetype": "chaser",
+    "look": {
+     "tags": "foot cop, navy uniform, peaked cap, shoulder radio, baton in hand",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.3
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "knife_runner",
+    "name": "Knife Runner",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky dock thug, red bandana, sleeveless vest, long knife, scarred arms",
+     "asset": "enm_m_dock_bruiser"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "red_knives"
+   },
+   {
+    "id": "halo_gunner",
+    "name": "Halo Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "slim gunman, white tailored coat, glowing halo pin, pistol raised",
+     "asset": "enm_m_gang_shooter"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "smg_ammo",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "police in black armor, clear riot shield, helmet with visor, baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "police_marksman",
+    "name": "Police Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "rooftop police sniper, dark tactical gear, long rifle, red laser sight",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "smg_ammo",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "tower_guard",
+    "name": "Tower Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "burly guard in grey suit, earpiece, steel baton, black gloves",
+     "asset": "enm_m_security_guard"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "calder_outfit"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "rook_calder",
+    "name": "Rook Calder",
+    "title": "The Man Who Armed Both Sides",
+    "look": {
+     "tags": "tall gaunt arms broker, charcoal long coat, silver hair, gold ring, cane, cold stare",
+     "scale": 1.5,
+     "asset": "bos_jailer_king"
+    },
+    "toughness": 2,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "knife_runner"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My shots come in quick bursts. Keep moving sideways and they miss you."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "halo_gunner"
+       }
+      ],
+      "bark": "Hit my pylons! I can't be hurt while they stand."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "See the red beam? Run the other way before it sweeps over you!"
+     }
+    ],
+    "intro": "Kit Ramos. I armed both gangs and got paid twice. Now you ride in here? Dodge my shots, or lose.",
+    "defeat": "The guns stop. The war loses its supplier and the Tower is yours. Take the Cash and go.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "dee_okafor",
+    "name": "Dee Okafor",
+    "role": "Main giver. Dispatcher who runs Last Parcel Couriers from",
+    "look": {
+     "tags": "tired middle-aged woman, grey cardigan, headset around neck, mug in hand, short dark curls",
+     "asset": "chr_m_neighbour"
+    },
+    "bible": {
+     "personality": "Tired, dry and loyal to her couriers. She took Calder's money once and hates that she did.",
+     "voice": "Short clipped sentences, radio dispatcher habits. Calls the player 'Ramos'. Says 'copy' when she agrees.",
+     "wants": "Keep the courier business alive and stop the war before it burns the city down."
+    },
+    "dialogue": "dee_okafor_talk",
+    "shop": [],
+    "region": "ash_market",
+    "at": "courier_loft",
+    "faction": "calder_outfit"
+   },
+   {
+    "id": "nico_vale",
+    "name": "Nico Vale",
+    "role": "Gang giver. Boss of the Red Knives at Crane Bar.",
+    "look": {
+     "tags": "broad man, red satin jacket, shaved head, scar over left brow, gold ring, cigarette",
+     "asset": "chr_m_arms_dealer"
+    },
+    "bible": {
+     "personality": "Hot-headed, proud and quick to blame. Pays well and never forgets a favour or an insult.",
+     "voice": "Loud, blunt, short bursts. Swears once in a while. Calls the player 'runner'.",
+     "wants": "Revenge on Halo Crew for the burned warehouse, and cargo moved past the police."
+    },
+    "dialogue": "nico_vale_talk",
+    "shop": [],
+    "region": "saltline_docks",
+    "at": "crane_bar",
+    "faction": "red_knives"
+   },
+   {
+    "id": "sasha_lin",
+    "name": "Sasha Lin",
+    "role": "Gang giver. Boss of Halo Crew at Halo Lounge.",
+    "look": {
+     "tags": "slim woman, white tailored coat, sleek black bob, silver earpiece, cold eyes, neon-lit lounge",
+     "asset": "chr_m_businesswoman"
+    },
+    "bible": {
+     "personality": "Cold, careful and patient. Suspects someone is arming both sides and trusts nobody.",
+     "voice": "Quiet, precise, full sentences. Never raises her voice. Calls the player 'courier'.",
+     "wants": "Find who feeds guns to both gangs, and wreck the Red Knives' getaway cars."
+    },
+    "dialogue": "sasha_lin_talk",
+    "shop": [],
+    "region": "glass_mile",
+    "at": "halo_lounge",
+    "faction": "halo_crew"
+   },
+   {
+    "id": "gus",
+    "name": "Gus",
+    "role": "Shopkeeper. Sells guns, ammo, armor, Med Kits and a fast",
+    "look": {
+     "tags": "old mechanic, grey stubble, oil-stained blue overalls, flat cap, wrench in back pocket",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Gruff, practical and kind under it. Knows which cops shoot first and tells you for free.",
+     "voice": "Slow and gravelly. Mutters about engines. Calls the player 'kid'.",
+     "wants": "Keep his garage out of the war and see you come back alive, with the cash to pay."
+    },
+    "dialogue": "gus_talk",
+    "shop": [
+     {
+      "item": "med_kit",
+      "price": 20
+     },
+     {
+      "item": "smg_ammo",
+      "price": 20
+     },
+     {
+      "item": "pistol_ammo",
+      "price": 20
+     },
+     {
+      "item": "submachine_gun",
+      "price": 150
+     },
+     {
+      "item": "firebomb",
+      "price": 60
+     },
+     {
+      "item": "kevlar_vest",
+      "price": 150
+     },
+     {
+      "item": "fast_bike",
+      "price": 400
+     }
+    ],
+    "region": "ash_market",
+    "at": "guss_garage",
+    "faction": "calder_outfit"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "folded roll of banknotes with a rubber band, green and grey",
+     "asset": "itm_banknote_roll"
+    },
+    "desc": "Buys guns, ammo, armor and the Fast Bike at Gus's Garage. Earned from jobs.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "sealed_parcel",
+    "name": "Sealed Parcel",
+    "kind": "quest",
+    "look": {
+     "tags": "small brown taped box with a red courier sticker",
+     "asset": "itm_mysterious_box"
+    },
+    "desc": "Cargo for delivery jobs. Bring it to Gus at Gus's Garage in Ash Market.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "calder_ledger",
+    "name": "Calder Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "battered black accounts book, cracked spine, red elastic strap",
+     "asset": "itm_steering_wheel"
+    },
+    "desc": "Proof that Rook Calder armed both gangs. Found on the Viper Coupe near the Saltline Docks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tower_pass",
+    "name": "Tower Pass",
+    "kind": "key",
+    "look": {
+     "tags": "white plastic keycard with a black stripe and a gold tower logo",
+     "asset": "itm_keycard"
+    },
+    "desc": "Opens the door of the Calder Tower in the Glass Mile. Taken from the Cinder Yards depot.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "med_kit",
+    "name": "Med Kit",
+    "kind": "consumable",
+    "look": {
+     "tags": "small white box with a red cross, black strap",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores your health right away. Buy it from Gus or find it in the Courier Loft chest.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "kevlar_vest",
+    "name": "Kevlar Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark grey body armor vest with straps, scuffed edges",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Permanent armor upgrade that takes less damage from every hit. Sold by Gus.",
+    "ref": "vest_armor",
+    "n": 0
+   },
+   {
+    "id": "smg_ammo",
+    "name": "SMG Ammo",
+    "kind": "ammo",
+    "look": {
+     "tags": "yellow cardboard ammo box with brass rounds",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Reloads the Submachine Gun. Buy it from Gus at Gus's Garage.",
+    "ref": "submachine_gun",
+    "n": 3
+   },
+   {
+    "id": "pistol_ammo",
+    "name": "Pistol Ammo",
+    "kind": "ammo",
+    "look": {
+     "tags": "small grey ammo box with brass bullets",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Reloads the Pistol. Buy it from Gus at Gus's Garage.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "black compact semi-automatic pistol, worn grip",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Your shooting weapon from the first mission. Fires at enemies from a distance.",
+    "ref": "pistol",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black submachine gun with a short stock and long magazine",
+     "asset": "itm_ray_gun"
+    },
+    "desc": "Fires fast bursts at close and medium range. Bought at Gus's Garage for Cash.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "firebomb",
+    "name": "Firebomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "glass bottle with a burning rag, amber liquid",
+     "asset": "itm_firebomb"
+    },
+    "desc": "Throw it to burn a group of enemies. Bought at Gus's Garage for Cash.",
+    "ref": "firebomb",
+    "n": 0
+   },
+   {
+    "id": "fast_bike",
+    "name": "Fast Bike",
+    "kind": "vehicle",
+    "look": {
+     "tags": "low sleek black sport motorbike with orange stripe, wet tyres",
+     "asset": "itm_tyre"
+    },
+    "desc": "A faster bike for riding across the city. Bought at Gus's Garage for Cash.",
+    "ref": "courier_bike",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "vest_armor",
+    "name": "Kevlar Vest",
+    "desc": "You take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 1
+   },
+   {
+    "id": "street_toughness",
+    "name": "Street Toughness",
+    "desc": "Your maximum health goes up.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "safehouse_loft",
+    "type": "safehouse",
+    "name": "Courier Loft Safehouse",
+    "look": {
+     "tags": "small rooftop loft door, orange reflective stripe on frame, neon sign, cot and mailbag",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "ash_market",
+    "at": "courier_loft",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "garage_gus",
+    "type": "garage",
+    "name": "Gus's Garage",
+    "look": {
+     "tags": "corrugated steel garage bay, sodium lamp, oil stains, red bike on a lift",
+     "asset": "prop_garage_bay"
+    },
+    "region": "ash_market",
+    "at": "guss_garage",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sign_ash_market",
+    "type": "sign",
+    "name": "Ash Market Sign",
+    "look": {
+     "tags": "battered metal street sign, peeling paint, wet neon glow",
+     "asset": "obj_sign_tech"
+    },
+    "region": "ash_market",
+    "at": "night_kitchen",
+    "item": "",
+    "flag": "",
+    "text": "East: Saltline Docks, Red Knives turf. Gus's Garage fixes your bike and clears police stars.",
+    "hidden": false
+   },
+   {
+    "id": "chest_med_kit",
+    "type": "chest",
+    "name": "Med Kit Crate",
+    "look": {
+     "tags": "dented green metal crate with white cross, rusty latch",
+     "asset": "obj_chest_tech"
+    },
+    "region": "ash_market",
+    "at": "night_kitchen",
+    "item": "med_kit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sign_docks",
+    "type": "sign",
+    "name": "Dock Gate Sign",
+    "look": {
+     "tags": "rusted harbor sign on a post, red knife graffiti",
+     "asset": "prop_harbor_dock_sign"
+    },
+    "region": "saltline_docks",
+    "at": "dock_gate",
+    "item": "",
+    "flag": "",
+    "text": "Red Knives hold these docks. Do jobs for Halo Crew and they will shoot at you here.",
+    "hidden": false
+   },
+   {
+    "id": "cargo_crate_a",
+    "type": "breakable",
+    "name": "Calder Crate A",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "cinder_yards",
+    "at": "fuel_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cargo_crate_b",
+    "type": "breakable",
+    "name": "Calder Crate B",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "cinder_yards",
+    "at": "fuel_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cargo_crate_c",
+    "type": "breakable",
+    "name": "Calder Crate C",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "cinder_yards",
+    "at": "rail_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_pass_pickup",
+    "type": "pickup",
+    "name": "Tower Pass",
+    "look": {
+     "tags": "white plastic keycard with black C logo, glowing edge",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "cinder_yards",
+    "at": "rail_yard",
+    "item": "tower_pass",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "tower_door",
+    "type": "door",
+    "name": "Calder Tower Door",
+    "look": {
+     "tags": "heavy glass and steel lobby door, black C emblem, red lock light",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "glass_mile",
+    "at": "calder_plaza",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_portal",
+    "type": "portal",
+    "name": "Tower Entrance",
+    "look": {
+     "tags": "dark glass lobby entrance, cold white light, black C emblem",
+     "asset": "obj_portal_crypt"
+    },
+    "region": "glass_mile",
+    "at": "calder_plaza",
+    "item": "",
+    "flag": "",
+    "text": "calder_tower",
+    "hidden": false
+   },
+   {
+    "id": "pylon_calder_a",
+    "type": "pylon",
+    "name": "Shield Pylon A",
+    "look": {
+     "tags": "waist-high steel pylon, blue energy core, cables to floor",
+     "asset": "obj_pylon_tech"
+    },
+    "region": "calder_tower",
+    "at": "calder_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pylon_calder_b",
+    "type": "pylon",
+    "name": "Shield Pylon B",
+    "look": {
+     "tags": "waist-high steel pylon, blue energy core, cables to floor",
+     "asset": "obj_pylon_tech"
+    },
+    "region": "calder_tower",
+    "at": "calder_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_lobby",
+    "type": "checkpoint",
+    "name": "Lobby Checkpoint",
+    "look": {
+     "tags": "white security desk with green light, cold lab panels",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "calder_tower",
+    "at": "tower_lobby",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cargo_crate_a_b",
+    "type": "breakable",
+    "name": "Calder Crate A",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "cinder_yards",
+    "at": "fuel_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cargo_crate_a_c",
+    "type": "breakable",
+    "name": "Calder Crate A",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "cinder_yards",
+    "at": "fuel_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cargo_crate_a_d",
+    "type": "breakable",
+    "name": "Calder Crate A",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "cinder_yards",
+    "at": "fuel_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "ash_market",
+    "name": "Ash Market",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "courier_loft"
+     },
+     {
+      "beat": "npc",
+      "ref": "dee_okafor"
+     },
+     {
+      "beat": "shop",
+      "ref": "gus"
+     },
+     {
+      "beat": "landmark",
+      "ref": "guss_garage"
+     },
+     {
+      "beat": "landmark",
+      "ref": "night_kitchen"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 3
+     },
+     {
+      "enemy": "knife_runner",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "courier_loft",
+      "name": "Courier Loft",
+      "tags": "brick loft above a dispatch office, orange door, bikes chained out front, red neon sign",
+      "poi": "safehouse"
+     },
+     {
+      "id": "guss_garage",
+      "name": "Gus's Garage",
+      "tags": "corrugated steel garage, oil stains, sodium lamp, tool racks, a bike on a lift",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "id": "night_kitchen",
+      "name": "Night Kitchen",
+      "tags": "small noodle stand under a striped awning, steam, wet stools, pink neon",
+      "poi": "hangout",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "saltline_docks"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Ash Market: Dee Okafor at the Courier Loft has your first job.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "saltline_docks",
+    "name": "Saltline Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "moonlit_town",
+    "lighting": "night",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "landmark",
+      "ref": "pier_six"
+     },
+     {
+      "beat": "npc",
+      "ref": "nico_vale"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_bar"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dock_gate"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "knife_runner",
+      "weight": 4
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "halo_gunner",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pier_six",
+      "name": "Pier Six",
+      "tags": "long wooden pier, stacked red containers, a crane, wet planks, hanging lamps",
+      "poi": "dock"
+     },
+     {
+      "id": "crane_bar",
+      "name": "Crane Bar",
+      "tags": "dockside bar in a brick shed, red knife graffiti, neon beer sign, rusty crane outside",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "dock_gate",
+      "name": "Dock Gate",
+      "tags": "chain-link gate with a guard hut, floodlights, barbed wire, concrete barriers",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ash_market"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Saltline Docks: Red Knives hold these docks. Nico Vale waits at Crane Bar.",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 2,
+     "peds": 2,
+     "water": "coast",
+     "safe": false,
+     "turf": "red_knives"
+    }
+   },
+   {
+    "id": "glass_mile",
+    "name": "Glass Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "landmark",
+      "ref": "halo_lounge"
+     },
+     {
+      "beat": "npc",
+      "ref": "sasha_lin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "central_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "calder_plaza"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "halo_gunner",
+      "weight": 4
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 2,
+      "when": "day"
+     },
+     {
+      "enemy": "knife_runner",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "halo_lounge",
+      "name": "Halo Lounge",
+      "tags": "glass-front club, white ring neon sign, velvet rope, black cars outside",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "central_station",
+      "name": "Central Station",
+      "tags": "grey police station, blue lamps, parked patrol cars, flag pole, wide steps",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "id": "calder_plaza",
+      "name": "Calder Plaza",
+      "tags": "wet stone plaza, tall dark tower with gold C sign, fountain, billboards",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ash_market"
+     },
+     {
+      "to": "saltline_docks"
+     },
+     {
+      "to": "cinder_yards",
+      "gate": {
+       "kind": "flag",
+       "ref": "yards_open",
+       "n": 1
+      }
+     },
+     {
+      "to": "calder_tower"
+     }
+    ],
+    "intro": "Glass Mile: Halo Crew and Central Station police patrol here.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "river",
+     "safe": false,
+     "turf": "halo_crew"
+    }
+   },
+   {
+    "id": "cinder_yards",
+    "name": "Cinder Yards",
+    "biome": "factory",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "rust_works",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "landmark",
+      "ref": "fuel_depot"
+     },
+     {
+      "beat": "landmark",
+      "ref": "rail_yard"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "police_marksman",
+      "weight": 3
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "halo_gunner",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "knife_runner",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "fuel_depot",
+      "name": "Fuel Depot",
+      "tags": "round fuel tanks, pipes, stacked wooden gun crates, orange lamps, steam",
+      "poi": "landmark"
+     },
+     {
+      "id": "rail_yard",
+      "name": "Rail Yard",
+      "tags": "rusty rail tracks, freight cars, gravel, signal lights, tall watch towers",
+      "poi": "clinic"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Cinder Yards: Police Marksmen watch Calder's gun depot from the roofs.",
+    "district": {
+     "style": "industrial",
+     "density": 3,
+     "traffic": 2,
+     "peds": 1,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "calder_tower",
+    "name": "Calder Tower",
+    "biome": "lab",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "storm_teal",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "tower_lobby"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "calder_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "rook_calder"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "tower_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "halo_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 1
+     }
+    ],
+    "boss": "rook_calder",
+    "landmarks": [
+     {
+      "id": "tower_lobby",
+      "name": "Tower Lobby",
+      "tags": "marble lobby, security desk, gold trim, glass doors, dark suited guards"
+     },
+     {
+      "id": "calder_office",
+      "name": "Calder Office",
+      "tags": "top floor office, big dark desk, city windows, gun racks, red carpet"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Calder Tower: Rook Calder waits at the top. Tower Guards hold every floor."
+   }
+  ],
+  "start": "ash_market",
+  "quests": [
+   {
+    "id": "hot_delivery",
+    "title": "Hot Delivery",
+    "desc": "Take a Sealed Parcel from Dee Okafor at the Courier Loft to Gus's Garage on your bike. Dee pays you and Gus hands you a Pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Dee Okafor at Courier Loft",
+      "objective": {
+       "type": "talk",
+       "ref": "dee_okafor",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "sealed_parcel",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Sealed Parcel to Gus at Gus's Garage",
+      "objective": {
+       "type": "deliver",
+       "ref": "sealed_parcel",
+       "to": "gus",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dee_okafor",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "pier_six_run",
+    "title": "Run Cargo off Pier Six",
+    "desc": "Take a Cargo Van of crates from Pier Six in Saltline Docks to Gus's Garage for Nico Vale. Lose the police, and Red Knives will trust you. Halo Crew will not like it.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Cargo Van at Pier Six",
+      "objective": {
+       "type": "steal",
+       "ref": "cargo_van",
+       "to": "guss_garage",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "cargo_van",
+        "n": 1,
+        "at": "pier_six",
+        "text": ""
+       }
+      ],
+      "fail": []
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 2,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "nico_vale",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "hot_delivery",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "red_knives",
+       "n": 2
+      },
+      {
+       "faction": "halo_crew",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "wreck_the_getaway",
+    "title": "Wreck the Red Knives Car",
+    "desc": "Sasha Lin wants the Red Knives getaway car wrecked before it reaches the Dock Gate. You find the Calder Ledger inside. Halo Crew likes you, Red Knives does not.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Halo Lounge on Glass Mile",
+      "objective": {
+       "type": "reach",
+       "ref": "halo_lounge",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Catch the Viper Coupe before it reaches the Dock Gate at the Saltline",
+      "objective": {
+       "type": "chase",
+       "ref": "viper_coupe",
+       "to": "dock_gate",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "viper_coupe",
+        "n": 1,
+        "at": "central_station",
+        "text": "knife_runner"
+       }
+      ],
+      "fail": []
+     },
+     {
+      "text": "Collect the Calder Ledger from the wreck",
+      "objective": {
+       "type": "collect",
+       "ref": "calder_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "calder_ledger",
+        "n": 1,
+        "at": "central_station",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "sasha_lin",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "pier_six_run",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "halo_crew",
+       "n": 2
+      },
+      {
+       "faction": "red_knives",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "witness_escort",
+    "title": "Escort the Witness",
+    "desc": "Take a scared witness from Central Station to Calder Plaza. Choose who gets the Calder Ledger. The witness names Cinder Yards, and the gate there opens.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Escort Dee Okafor to Calder Plaza",
+      "objective": {
+       "type": "escort",
+       "ref": "dee_okafor",
+       "to": "calder_plaza",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "yards_open",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       },
+       {
+        "kind": "npc_dies",
+        "ref": "dee_okafor",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "yards_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dee_okafor",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wreck_the_getaway",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "city_police",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "blow_the_crates",
+    "title": "Blow Calder's Crates",
+    "desc": "Destroy 4 gun crates at the Fuel Depot in Cinder Yards before time runs out. Then lose the police marksmen at the Rail Yard.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Fuel Depot in Cinder Yards",
+      "objective": {
+       "type": "reach",
+       "ref": "fuel_depot",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Destroy 4 crates at the Fuel Depot",
+      "objective": {
+       "type": "destroy",
+       "ref": "cargo_crate_a",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "police_marksman",
+        "n": 2,
+        "at": "rail_yard",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "tower_pass",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "submachine_gun",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 4,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "gus",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "witness_escort",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "calder_outfit",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "ride_to_the_tower",
+    "title": "Ride to Calder Plaza",
+    "desc": "Ride your bike to Calder Plaza and meet Dee Okafor. She tells you what she took from Calder, and you get Med Kits for the tower.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive the Courier Bike to Calder Plaza",
+      "objective": {
+       "type": "drive",
+       "ref": "bike",
+       "to": "calder_plaza",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "courier_bike",
+        "n": 1,
+        "at": "courier_loft",
+        "text": ""
+       }
+      ],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Talk to Dee Okafor at Calder Plaza",
+      "objective": {
+       "type": "talk",
+       "ref": "dee_okafor",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "dee_okafor",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "blow_the_crates",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "end_the_war",
+    "title": "Bring Down Rook Calder",
+    "desc": "Use the Tower Pass to enter Calder Tower and defeat Rook Calder in his office. The war ends with him.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Tower Lobby in Calder Tower",
+      "objective": {
+       "type": "reach",
+       "ref": "tower_lobby",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Rook Calder in Calder Office",
+      "objective": {
+       "type": "defeat",
+       "ref": "rook_calder",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Rook Calder in the Calder Tower and ended the gang war at its source. Ash Market is quiet again."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "",
+     "at": "calder_plaza",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "ride_to_the_tower",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "dockside_sprint",
+    "title": "Dockside Sprint",
+    "desc": "Race the Viper Coupe from Pier Six to Central Station through 6 checkpoints. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to the Central Station in the Glass Mile",
+      "objective": {
+       "type": "race",
+       "ref": "pier_six",
+       "to": "central_station",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "viper_coupe",
+        "n": 1,
+        "at": "pier_six",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "pier_six",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "hot_delivery",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "night_kitchen_rounds",
+    "title": "Night Kitchen Rounds",
+    "desc": "Pick up food orders at Night Kitchen and bring them to Crane Bar before they go cold. Pays a small cut every run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive the Courier Bike to Crane Bar",
+      "objective": {
+       "type": "drive",
+       "ref": "bike",
+       "to": "crane_bar",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "courier_bike",
+        "n": 1,
+        "at": "night_kitchen",
+        "text": ""
+       }
+      ],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "night_kitchen",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "hot_delivery",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "halo_turf_fight",
+    "title": "Halo Turf Fight",
+    "desc": "Beat 4 Halo Gunners on Glass Mile for Nico Vale. Red Knives like it, and you get paid.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Halo Gunners on Glass Mile",
+      "objective": {
+       "type": "defeat",
+       "ref": "halo_gunner",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "halo_gunner",
+        "n": 4,
+        "at": "halo_lounge",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "nico_vale",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "hot_delivery",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "red_knives",
+       "n": 1
+      },
+      {
+       "faction": "halo_crew",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "dee_okafor_talk",
+    "starts": [
+     {
+      "node": "ride_offer",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "blow_the_crates",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "escort_next",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "witness_escort",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "escort_offer",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "wreck_the_getaway",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hot_next",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "hot_delivery",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "dee_okafor",
+      "text": "Hot Delivery: Talk to Dee Okafor at the Courier Loft. Then bring the Sealed Parcel to Gus. You get a Pistol and Cash. Copy?",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "dee_okafor",
+      "text": "Both gangs are calling, Ramos. Take the work, stay alive. I need my couriers breathing.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hot_next",
+      "who": "dee_okafor",
+      "text": "Bring the Sealed Parcel to Gus at Gus's Garage in the Ash Market. Don't open it, Ramos. Cops are watching the streets.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "escort_offer",
+      "who": "dee_okafor",
+      "text": "Escort the Witness: Talk to Dee Okafor at the Courier Loft. A scared witness knows Calder's depot. You get Cash and the way into Cinder Yards.",
+      "emote": "worried",
+      "next": "escort_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "escort_b",
+      "who": "dee_okafor",
+      "text": "I took Calder's money once. I hate that. Help me end it.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "escort_next",
+      "who": "dee_okafor",
+      "text": "Take Dee Okafor to Calder Plaza in the Glass Mile. Stay close and keep me alive. Copy?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ride_offer",
+      "who": "dee_okafor",
+      "text": "Ride to Calder Plaza: Drive to Calder Plaza in the Glass Mile. Then talk to me. You get Cash for the Tower job. Copy.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "nico_vale_talk",
+    "starts": [
+     {
+      "node": "ledger_choice",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "calder_ledger",
+        "op": "ge",
+        "n": 1
+       },
+       {
+        "test": "flag",
+        "ref": "ledger_given",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "pier_six_run",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "turf",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "pier_six_run",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "nico_vale",
+      "text": "Run Cargo off Pier Six: Steal the Cargo Van and drive it to Gus's Garage in the Ash Market. You get Cash. Lose the cops, runner.",
+      "emote": "angry",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "nico_vale",
+      "text": "Halo Crew burned my warehouse. Help me and the Red Knives never forget it.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "nico_vale",
+      "text": "Steal the Cargo Van at Pier Six and drive it to Gus's Garage in the Ash Market. Move, runner.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "turf",
+      "who": "nico_vale",
+      "text": "Halo Turf Fight: Defeat 4 Halo Gunners on the Glass Mile. You get Cash, and the Red Knives trust you more. Do it, runner.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger_choice",
+      "who": "nico_vale",
+      "text": "That Calder Ledger proves one man armed both gangs. Give it to me, runner, and the Red Knives back you. Or hand it to Sasha.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Ledger to Nico (Red Knives back you, Halo Crew turns hostile)",
+        "next": "gave_nico",
+        "if": [],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "calder_ledger",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_given",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_nico",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "add_var",
+          "ref": "red_knives_rep",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "banner",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "Halo Crew is now hostile"
+         }
+        ]
+       },
+       {
+        "text": "Keep the Ledger for now (decide later)",
+        "next": "kept",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gave_nico",
+      "who": "nico_vale",
+      "text": "Good choice, runner. The Red Knives have your back. Halo Crew will come for you now.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "kept",
+      "who": "nico_vale",
+      "text": "Fine. Come back when you decide, runner. Sasha wants it too.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "sasha_lin_talk",
+    "starts": [
+     {
+      "node": "ledger_choice",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "calder_ledger",
+        "op": "ge",
+        "n": 1
+       },
+       {
+        "test": "flag",
+        "ref": "ledger_given",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "wreck_the_getaway",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "sasha_lin",
+      "text": "Wreck the Red Knives Car: Reach the Halo Lounge in the Glass Mile. Then chase and wreck their Viper Coupe. You get Cash.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "sasha_lin",
+      "text": "Someone is selling guns to both sides, courier. Look for proof in that car.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "sasha_lin",
+      "text": "Reach the Halo Lounge, then chase the Viper Coupe to Dock Gate. Find proof inside. Do not lose it, courier.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger_choice",
+      "who": "sasha_lin",
+      "text": "You found the Calder Ledger. Give it to me, courier, and Halo Crew backs you. Or take it to Nico.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Ledger to Sasha (Halo Crew backs you, Red Knives turn hostile)",
+        "next": "gave_sasha",
+        "if": [],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "calder_ledger",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_given",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_sasha",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "add_var",
+          "ref": "halo_crew_rep",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "banner",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "Red Knives are now hostile"
+         }
+        ]
+       },
+       {
+        "text": "Keep the Ledger for now (decide later)",
+        "next": "kept",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gave_sasha",
+      "who": "sasha_lin",
+      "text": "Wise, courier. Halo Crew will remember. The Red Knives will not forgive you.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "kept",
+      "who": "sasha_lin",
+      "text": "Take your time, courier. Nico wants it too.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "gus_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "blow_the_crates",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "gus",
+      "text": "Blow Calder's Crates: Reach the Fuel Depot in the Cinder Yards. Destroy his gun crates. You get Cash and the Tower Pass. Watch the rooftops, kid.",
+      "emote": "neutral",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop",
+      "who": "gus",
+      "text": "I sell Med Kits to heal fast, and Pistol Ammo and SMG Ammo. Also the Submachine Gun and Firebombs for weapons. Kevlar Vest makes you tougher. Fast Bike is quicker.",
+      "emote": "neutral",
+      "next": "warn",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "warn",
+      "who": "gus",
+      "text": "Patrol Officers rush you on foot at one star. Riot Officers carry shields. Hit them from the side. Pay in Cash.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "gus",
+      "text": "Reach the Fuel Depot in the Cinder Yards and blow the crates. I still sell Med Kits, ammo, the Submachine Gun, Firebombs, Kevlar Vest and Fast Bike.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "knives_turn_hostile",
+    "on": "rep_reached",
+    "ref": "red_knives",
+    "n": -50,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Red Knives turn on you. Stay off Saltline Docks."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "yards_open_notice",
+    "on": "quest_done",
+    "ref": "witness_escort",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "yards_open",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Cinder Yards is open. Ride there from Glass Mile."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "calder_wakes",
+    "on": "boss_phase",
+    "ref": "rook_calder",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Calder hides behind pylons. Break both pylons to hurt him."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "courier_bike",
+    "name": "Courier Bike",
+    "kind": "bike",
+    "look": {
+     "tags": "red motorbike, slim frame, orange reflective stripe on the tank"
+    },
+    "speed": 3,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "street_sedan",
+    "name": "Street Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "dented grey four-door sedan, mud-spattered, one cracked taillight"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [],
+    "price": 2
+   },
+   {
+    "id": "viper_coupe",
+    "name": "Viper Coupe",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low black two-door coupe, orange racing stripe, tinted glass"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "glass_mile",
+     "saltline_docks"
+    ],
+    "price": 4
+   },
+   {
+    "id": "cargo_van",
+    "name": "Cargo Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "white box van, rusted doors, faded freight company stripe"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "ash_market",
+     "saltline_docks",
+     "cinder_yards"
+    ],
+    "price": 3
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "blue and white patrol car, roof light bar, reinforced bumper"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 1,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "narrow green motorboat, scratched hull, rusty rail at the bow"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "saltline_docks",
+     "glass_mile"
+    ],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "city_police",
+    "name": "City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_officer",
+     "halo_gunner",
+     "riot_officer",
+     "police_marksman"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_officer",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "halo_gunner",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 5,
+      "enemy": "police_marksman",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "red_knives",
+    "name": "Red Knives",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "knife_runner"
+    ],
+    "vehicles": [
+     "street_sedan",
+     "cargo_van"
+    ],
+    "turf": [
+     "saltline_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "halo_crew"
+    ]
+   },
+   {
+    "id": "halo_crew",
+    "name": "Halo Crew",
+    "kind": "gang",
+    "color": "#8a3ad8",
+    "members": [
+     "halo_gunner"
+    ],
+    "vehicles": [
+     "viper_coupe",
+     "street_sedan"
+    ],
+    "turf": [
+     "glass_mile"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "red_knives"
+    ]
+   },
+   {
+    "id": "calder_outfit",
+    "name": "Calder Outfit",
+    "kind": "guild",
+    "color": "#3ad88a",
+    "members": [
+     "tower_guard"
+    ],
+    "vehicles": [
+     "cargo_van"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": []
+   }
+  ],
+  "peds": [
+   {
+    "id": "night_commuter",
+    "name": "Night Commuter",
+    "look": {
+     "tags": "tired office worker, grey coat, umbrella"
+    },
+    "regions": []
+   },
+   {
+    "id": "market_vendor",
+    "name": "Market Vendor",
+    "look": {
+     "tags": "stall keeper, green apron, woollen cap"
+    },
+    "regions": [
+     "ash_market"
+    ]
+   },
+   {
+    "id": "dock_hand",
+    "name": "Dock Hand",
+    "look": {
+     "tags": "stocky worker, yellow vest, heavy boots"
+    },
+    "regions": [
+     "saltline_docks"
+    ]
+   },
+   {
+    "id": "club_goer",
+    "name": "Club Goer",
+    "look": {
+     "tags": "slim figure, silver jacket, neon scarf"
+    },
+    "regions": [
+     "glass_mile"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "courier_loft",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "city_police",
+    "max": 5,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "courier_bike",
+   "deathCost": 2,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "rook_calder",
+   "n": 0,
+   "text": "You defeated Rook Calder in the Calder Tower and ended the gang war at its source. Ash Market is quiet again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Rook Calder beat you before you could bring him down. Break the distance, dodge his aimed burst and attack when his shield is down."
+  },
+  "text": {
+   "goal": "Defeat Rook Calder in the Calder Tower.",
+   "intro": [
+    "The gang war is burning the city. Defeat Rook Calder in the Calder Tower to end it.",
+    "Start in Ash Market. Talk to Dee Okafor at the Courier Loft.",
+    "Every job you take makes one gang trust you and the other hate you."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Last Parcel",
+   "tagline": "Ride a courier motorbike through a gang war, outrun the police and take down Rook Calder.",
+   "tone": "Gritty, fast and tense street crime under wet neon and sodium lamps, with a war story that bites back.",
+   "minutes": 30,
+   "difficulty": "standard",
+   "fantasy": "You are the fastest courier in a city at war, trusted by both gangs and owned by neither.",
+   "loop": "Take a job, ride hard across the districts, shake the police heat, and spend your cut on guns, armor and a faster bike.",
+   "twist": "Every delivery tips the war: jobs for one gang anger the other, and streets you rode freely start shooting.",
+   "twistMechanics": "Gang missions add_rep to one gang faction and subtract from the rival; rep rules flip turf hostile with a banner, and the Ledger choice decides which gang Calder summons in the finale.",
+   "player": {
+    "name": "Kit Ramos",
+    "concept": "A broke courier who knows every alley and owes nobody, until both gangs start calling.",
+    "lookTags": "lean young courier, black rain jacket with orange reflective stripe, helmet on hip, messenger bag, red motorbike",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Bike Lock",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "secondary, from mission one"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later, bought at Gus's Garage"
+    },
+    {
+     "name": "Firebomb",
+     "kind": "thrown_bomb",
+     "role": "special, bought at Gus's Garage"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, ammo, armor and the fast bike."
+    },
+    {
+     "name": "Sealed Parcel",
+     "kind": "quest",
+     "purpose": "Cargo you carry in delivery missions."
+    },
+    {
+     "name": "Calder Ledger",
+     "kind": "quest",
+     "purpose": "Proof Rook Calder armed both gangs."
+    },
+    {
+     "name": "Tower Pass",
+     "kind": "key",
+     "purpose": "Opens the door of Calder Tower."
+    },
+    {
+     "name": "Med Kit",
+     "kind": "heal",
+     "purpose": "Restores health right away."
+    },
+    {
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "purpose": "Permanent armor upgrade, sold by Gus."
+    },
+    {
+     "name": "SMG Ammo",
+     "kind": "ammo",
+     "purpose": "Reloads the Submachine Gun."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Dee Okafor",
+     "role": "main giver",
+     "concept": "Tired dispatcher who keeps the courier business alive; she secretly took Calder's money once.",
+     "region": "Ash Market"
+    },
+    {
+     "name": "Nico Vale",
+     "role": "gang giver, Red Knives boss",
+     "concept": "Hot-headed dock boss who wants revenge for a burned warehouse he blames on Halo Crew.",
+     "region": "Saltline Docks"
+    },
+    {
+     "name": "Sasha Lin",
+     "role": "gang giver, Halo Crew boss",
+     "concept": "Cold, careful downtown boss who suspects someone is feeding both sides guns.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Gus",
+     "role": "shopkeeper",
+     "concept": "Old mechanic who sells guns out the back and warns you which cops shoot first.",
+     "region": "Ash Market"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Ash Market",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home streets: learn riding, jobs and one wanted star near the Courier Loft.",
+     "gateIn": "",
+     "landmarks": [
+      "Courier Loft",
+      "Gus's Garage",
+      "Night Kitchen"
+     ]
+    },
+    {
+     "name": "Saltline Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Red Knives turf: haul cargo off Pier Six and escape two police stars.",
+     "gateIn": "",
+     "landmarks": [
+      "Pier Six",
+      "Crane Bar",
+      "Dock Gate"
+     ]
+    },
+    {
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Halo Crew turf and Central Station: chase a getaway car through heavy traffic.",
+     "gateIn": "",
+     "landmarks": [
+      "Halo Lounge",
+      "Central Station",
+      "Calder Plaza"
+     ]
+    },
+    {
+     "name": "Cinder Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Sealed gun depot: blow Calder's crates against a timer, then lose the marksmen.",
+     "gateIn": "Flag yards_open from the witness escort",
+     "landmarks": [
+      "Fuel Depot",
+      "Rail Yard"
+     ]
+    },
+    {
+     "name": "Calder Tower",
+     "biome": "lab",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight up guarded floors to Rook Calder's office for the final showdown.",
+     "gateIn": "Tower Pass key",
+     "landmarks": [
+      "Tower Lobby",
+      "Calder Office"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "concept": "Foot cop with a radio who sprints at you at one star.",
+     "region": "Ash Market"
+    },
+    {
+     "name": "Knife Runner",
+     "archetype": "charger",
+     "concept": "Red Knives bruiser who crouches, then rushes you in a straight line.",
+     "region": "Saltline Docks"
+    },
+    {
+     "name": "Halo Gunner",
+     "archetype": "shooter",
+     "concept": "Halo Crew shooter who keeps distance and fires after a flash.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Shield cop at four stars; flank him or hit after his swing.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Police Marksman",
+     "archetype": "sniper",
+     "concept": "Rooftop rifle with a red laser; break line of sight fast.",
+     "region": "Cinder Yards"
+    },
+    {
+     "name": "Tower Guard",
+     "archetype": "guard",
+     "concept": "Calder's hired muscle holding each tower floor post.",
+     "region": "Calder Tower"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Rook Calder",
+     "title": "The Man Who Armed Both Sides",
+     "concept": "The broker who sold guns to both gangs; tests dodging, flanking shields and fighting gang members.",
+     "phases": [
+      "aimed_burst, summon (the gang you betrayed), sweep_melee",
+      "fan, dash_combo, shield_phase behind pylons",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Calder Tower"
+    }
+   ],
+   "progression": "Cash from jobs buys the Submachine Gun, Firebombs, Kevlar Vest and a fast bike; the escort opens Cinder Yards, the depot job gives the Tower Pass.",
+   "beats": [
+    "Dee sends you on a hot delivery; you earn a Pistol.",
+    "Nico Vale hires you to run cargo past the police.",
+    "Sasha Lin hires you to wreck a Red Knives car; you find the Calder Ledger.",
+    "You escort a scared witness, who names Cinder Yards as Calder's depot.",
+    "You blow Calder's gun crates and take his Tower Pass.",
+    "You storm Calder Tower and end the war at its source."
+   ],
+   "choice": "Give the Calder Ledger to Nico or Sasha; that gang backs you, the other turns hostile and fights for Calder.",
+   "checklist": [
+    {
+     "text": "The city has at least four open districts plus Calder Tower for the finale.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "You start with hotwire so any bike or car on the street can be taken.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "Rook Calder is the final boss and fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "Rook Calder",
+     "n": 3
+    },
+    {
+     "text": "Gus's Garage sells guns, ammo, armor and a fast bike for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "At least one mission asks you to lose the police by escaping your wanted level.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 0
+    },
+    {
+     "text": "You choose to give the Calder Ledger to Nico or Sasha, and the other gang turns hostile.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You carry a Pistol, the shooting weapon from mission one.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every job you take makes one gang love you and one hate you",
+    "Lose the cops in the alleys, or pay Gus to make them forget",
+    "One man sold guns to both sides. He lives at the top of Calder Tower"
+   ],
+   "titleCard": "A courier in a black rain jacket with an orange stripe leans a red motorbike into a skid on wet asphalt, sparks flying, while police lights flash behind and Calder Tower looms above a burning neon skyline under storm-teal clouds."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Kit Ramos",
+    "lookTags": "lean young courier, black rain jacket with orange reflective stripe, helmet on hip, messenger bag, red motorbike",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "bike_lock",
+    "secondary": "pistol",
+    "special": "",
+    "startItems": [
+     {
+      "item": "med_kit",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "bike_lock",
+     "name": "Bike Lock",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "heavy steel chain lock swung on a chain, dark grey links, scuffed"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 4,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "smg_ammo",
+     "mag": 2,
+     "lookTags": "compact black semi-automatic pistol, short barrel, yellow muzzle flash"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "smg_ammo",
+     "mag": 4,
+     "lookTags": "stubby black submachine gun, long magazine, worn grip, orange tracer rounds"
+    },
+    {
+     "id": "firebomb",
+     "name": "Firebomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 3,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "glass bottle with oily rag fuse, orange flame burst, black smoke"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "patrol_officer",
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "lookTags": "foot cop, navy uniform, peaked cap, shoulder radio, baton in hand",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.3
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "knife_runner",
+     "name": "Knife Runner",
+     "archetype": "charger",
+     "lookTags": "stocky dock thug, red bandana, sleeveless vest, long knife, scarred arms",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "halo_gunner",
+     "name": "Halo Gunner",
+     "archetype": "shooter",
+     "lookTags": "slim gunman, white tailored coat, glowing halo pin, pistol raised",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      },
+      {
+       "item": "smg_ammo",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "police in black armor, clear riot shield, helmet with visor, baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "police_marksman",
+     "name": "Police Marksman",
+     "archetype": "sniper",
+     "lookTags": "rooftop police sniper, dark tactical gear, long rifle, red laser sight",
+     "toughness": 3,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "smg_ammo",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "tower_guard",
+     "name": "Tower Guard",
+     "archetype": "guard",
+     "lookTags": "burly guard in grey suit, earpiece, steel baton, black gloves",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "rook_calder",
+     "name": "Rook Calder",
+     "title": "The Man Who Armed Both Sides",
+     "lookTags": "tall gaunt arms broker, charcoal long coat, silver hair, gold ring, cane, cold stare",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "dee_okafor",
+     "name": "Dee Okafor",
+     "role": "Main giver. Dispatcher who runs Last Parcel Couriers from",
+     "lookTags": "tired middle-aged woman, grey cardigan, headset around neck, mug in hand, short dark curls",
+     "personality": "Tired, dry and loyal to her couriers. She took Calder's money once and hates that she did.",
+     "voice": "Short clipped sentences, radio dispatcher habits. Calls the player 'Ramos'. Says 'copy' when she agrees.",
+     "wants": "Keep the courier business alive and stop the war before it burns the city down.",
+     "region": "ash_market",
+     "at": "courier_loft",
+     "shop": []
+    },
+    {
+     "id": "nico_vale",
+     "name": "Nico Vale",
+     "role": "Gang giver. Boss of the Red Knives at Crane Bar.",
+     "lookTags": "broad man, red satin jacket, shaved head, scar over left brow, gold ring, cigarette",
+     "personality": "Hot-headed, proud and quick to blame. Pays well and never forgets a favour or an insult.",
+     "voice": "Loud, blunt, short bursts. Swears once in a while. Calls the player 'runner'.",
+     "wants": "Revenge on Halo Crew for the burned warehouse, and cargo moved past the police.",
+     "region": "saltline_docks",
+     "at": "crane_bar",
+     "shop": []
+    },
+    {
+     "id": "sasha_lin",
+     "name": "Sasha Lin",
+     "role": "Gang giver. Boss of Halo Crew at Halo Lounge.",
+     "lookTags": "slim woman, white tailored coat, sleek black bob, silver earpiece, cold eyes, neon-lit lounge",
+     "personality": "Cold, careful and patient. Suspects someone is arming both sides and trusts nobody.",
+     "voice": "Quiet, precise, full sentences. Never raises her voice. Calls the player 'courier'.",
+     "wants": "Find who feeds guns to both gangs, and wreck the Red Knives' getaway cars.",
+     "region": "glass_mile",
+     "at": "halo_lounge",
+     "shop": []
+    },
+    {
+     "id": "gus",
+     "name": "Gus",
+     "role": "Shopkeeper. Sells guns, ammo, armor, Med Kits and a fast",
+     "lookTags": "old mechanic, grey stubble, oil-stained blue overalls, flat cap, wrench in back pocket",
+     "personality": "Gruff, practical and kind under it. Knows which cops shoot first and tells you for free.",
+     "voice": "Slow and gravelly. Mutters about engines. Calls the player 'kid'.",
+     "wants": "Keep his garage out of the war and see you come back alive, with the cash to pay.",
+     "region": "ash_market",
+     "at": "guss_garage",
+     "shop": [
+      {
+       "item": "med_kit",
+       "price": 1
+      },
+      {
+       "item": "smg_ammo",
+       "price": 1
+      },
+      {
+       "item": "pistol_ammo",
+       "price": 1
+      },
+      {
+       "item": "submachine_gun",
+       "price": 3
+      },
+      {
+       "item": "firebomb",
+       "price": 2
+      },
+      {
+       "item": "kevlar_vest",
+       "price": 3
+      },
+      {
+       "item": "fast_bike",
+       "price": 4
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "folded roll of banknotes with a rubber band, green and grey",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "sealed_parcel",
+     "name": "Sealed Parcel",
+     "kind": "quest",
+     "lookTags": "small brown taped box with a red courier sticker",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "calder_ledger",
+     "name": "Calder Ledger",
+     "kind": "quest",
+     "lookTags": "battered black accounts book, cracked spine, red elastic strap",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "tower_pass",
+     "name": "Tower Pass",
+     "kind": "key",
+     "lookTags": "white plastic keycard with a black stripe and a gold tower logo",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "med_kit",
+     "name": "Med Kit",
+     "kind": "consumable",
+     "lookTags": "small white box with a red cross, black strap",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "kevlar_vest",
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "lookTags": "dark grey body armor vest with straps, scuffed edges",
+     "ref": "vest_armor",
+     "n": 0
+    },
+    {
+     "id": "smg_ammo",
+     "name": "SMG Ammo",
+     "kind": "ammo",
+     "lookTags": "yellow cardboard ammo box with brass rounds",
+     "ref": "submachine_gun",
+     "n": 3
+    },
+    {
+     "id": "pistol_ammo",
+     "name": "Pistol Ammo",
+     "kind": "ammo",
+     "lookTags": "small grey ammo box with brass bullets",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "weapon",
+     "lookTags": "black compact semi-automatic pistol, worn grip",
+     "ref": "pistol",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "compact black submachine gun with a short stock and long magazine",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "firebomb",
+     "name": "Firebomb",
+     "kind": "weapon",
+     "lookTags": "glass bottle with a burning rag, amber liquid",
+     "ref": "firebomb",
+     "n": 0
+    },
+    {
+     "id": "fast_bike",
+     "name": "Fast Bike",
+     "kind": "vehicle",
+     "lookTags": "low sleek black sport motorbike with orange stripe, wet tyres",
+     "ref": "courier_bike",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "vest_armor",
+     "name": "Kevlar Vest",
+     "desc": "You take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 1
+    },
+    {
+     "id": "street_toughness",
+     "name": "Street Toughness",
+     "desc": "Your maximum health goes up.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "safehouse_loft",
+     "type": "safehouse",
+     "name": "Courier Loft Safehouse",
+     "lookTags": "small rooftop loft door, orange reflective stripe on frame, neon sign, cot and mailbag",
+     "region": "ash_market",
+     "at": "courier_loft",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "garage_gus",
+     "type": "garage",
+     "name": "Gus's Garage",
+     "lookTags": "corrugated steel garage bay, sodium lamp, oil stains, red bike on a lift",
+     "region": "ash_market",
+     "at": "guss_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sign_ash_market",
+     "type": "sign",
+     "name": "Ash Market Sign",
+     "lookTags": "battered metal street sign, peeling paint, wet neon glow",
+     "region": "ash_market",
+     "at": "night_kitchen",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Saltline Docks, Red Knives turf. Gus's Garage fixes your bike and clears police stars.",
+     "hidden": false
+    },
+    {
+     "id": "chest_med_kit",
+     "type": "chest",
+     "name": "Med Kit Crate",
+     "lookTags": "dented green metal crate with white cross, rusty latch",
+     "region": "ash_market",
+     "at": "night_kitchen",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "med_kit",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sign_docks",
+     "type": "sign",
+     "name": "Dock Gate Sign",
+     "lookTags": "rusted harbor sign on a post, red knife graffiti",
+     "region": "saltline_docks",
+     "at": "dock_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Red Knives hold these docks. Do jobs for Halo Crew and they will shoot at you here.",
+     "hidden": false
+    },
+    {
+     "id": "cargo_crate_a",
+     "type": "breakable",
+     "name": "Calder Crate A",
+     "lookTags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "region": "cinder_yards",
+     "at": "fuel_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cargo_crate_b",
+     "type": "breakable",
+     "name": "Calder Crate B",
+     "lookTags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "region": "cinder_yards",
+     "at": "fuel_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cargo_crate_c",
+     "type": "breakable",
+     "name": "Calder Crate C",
+     "lookTags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "region": "cinder_yards",
+     "at": "rail_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_pass_pickup",
+     "type": "pickup",
+     "name": "Tower Pass",
+     "lookTags": "white plastic keycard with black C logo, glowing edge",
+     "region": "cinder_yards",
+     "at": "rail_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "tower_pass",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "tower_door",
+     "type": "door",
+     "name": "Calder Tower Door",
+     "lookTags": "heavy glass and steel lobby door, black C emblem, red lock light",
+     "region": "glass_mile",
+     "at": "calder_plaza",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_pass",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_portal",
+     "type": "portal",
+     "name": "Tower Entrance",
+     "lookTags": "dark glass lobby entrance, cold white light, black C emblem",
+     "region": "glass_mile",
+     "at": "calder_plaza",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_pass",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "calder_tower",
+     "hidden": false
+    },
+    {
+     "id": "pylon_calder_a",
+     "type": "pylon",
+     "name": "Shield Pylon A",
+     "lookTags": "waist-high steel pylon, blue energy core, cables to floor",
+     "region": "calder_tower",
+     "at": "calder_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pylon_calder_b",
+     "type": "pylon",
+     "name": "Shield Pylon B",
+     "lookTags": "waist-high steel pylon, blue energy core, cables to floor",
+     "region": "calder_tower",
+     "at": "calder_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_lobby",
+     "type": "checkpoint",
+     "name": "Lobby Checkpoint",
+     "lookTags": "white security desk with green light, cold lab panels",
+     "region": "calder_tower",
+     "at": "tower_lobby",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cargo_crate_a_b",
+     "type": "breakable",
+     "name": "Calder Crate A",
+     "lookTags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "region": "cinder_yards",
+     "at": "fuel_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cargo_crate_a_c",
+     "type": "breakable",
+     "name": "Calder Crate A",
+     "lookTags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "region": "cinder_yards",
+     "at": "fuel_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cargo_crate_a_d",
+     "type": "breakable",
+     "name": "Calder Crate A",
+     "lookTags": "stacked wooden gun crate, black stencil C, steel bands, orange glow",
+     "region": "cinder_yards",
+     "at": "fuel_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "ash_market",
+     "name": "Ash Market",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "courier_loft"
+      },
+      {
+       "beat": "npc",
+       "ref": "dee_okafor"
+      },
+      {
+       "beat": "shop",
+       "ref": "gus"
+      },
+      {
+       "beat": "landmark",
+       "ref": "guss_garage"
+      },
+      {
+       "beat": "landmark",
+       "ref": "night_kitchen"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "courier_loft",
+       "name": "Courier Loft",
+       "tags": "brick loft above a dispatch office, orange door, bikes chained out front, red neon sign",
+       "poi": "safehouse",
+       "interior": false
+      },
+      {
+       "id": "guss_garage",
+       "name": "Gus's Garage",
+       "tags": "corrugated steel garage, oil stains, sodium lamp, tool racks, a bike on a lift",
+       "poi": "garage",
+       "interior": true
+      },
+      {
+       "id": "night_kitchen",
+       "name": "Night Kitchen",
+       "tags": "small noodle stand under a striped awning, steam, wet stools, pink neon",
+       "poi": "hangout",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "saltline_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Ash Market: Dee Okafor at the Courier Loft has your first job."
+    },
+    {
+     "id": "saltline_docks",
+     "name": "Saltline Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "night",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "landmark",
+       "ref": "pier_six"
+      },
+      {
+       "beat": "npc",
+       "ref": "nico_vale"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_bar"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dock_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pier_six",
+       "name": "Pier Six",
+       "tags": "long wooden pier, stacked red containers, a crane, wet planks, hanging lamps",
+       "poi": "dock"
+      },
+      {
+       "id": "crane_bar",
+       "name": "Crane Bar",
+       "tags": "dockside bar in a brick shed, red knife graffiti, neon beer sign, rusty crane outside",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "dock_gate",
+       "name": "Dock Gate",
+       "tags": "chain-link gate with a guard hut, floodlights, barbed wire, concrete barriers",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ash_market",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Saltline Docks: Red Knives hold these docks. Nico Vale waits at Crane Bar."
+    },
+    {
+     "id": "glass_mile",
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "landmark",
+       "ref": "halo_lounge"
+      },
+      {
+       "beat": "npc",
+       "ref": "sasha_lin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "central_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "calder_plaza"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "halo_lounge",
+       "name": "Halo Lounge",
+       "tags": "glass-front club, white ring neon sign, velvet rope, black cars outside",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "central_station",
+       "name": "Central Station",
+       "tags": "grey police station, blue lamps, parked patrol cars, flag pole, wide steps",
+       "poi": "station",
+       "interior": true
+      },
+      {
+       "id": "calder_plaza",
+       "name": "Calder Plaza",
+       "tags": "wet stone plaza, tall dark tower with gold C sign, fountain, billboards",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ash_market",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "saltline_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cinder_yards",
+       "gate": {
+        "kind": "flag",
+        "ref": "yards_open",
+        "n": 1
+       }
+      },
+      {
+       "to": "calder_tower",
+       "gate": {
+        "kind": "key",
+        "ref": "tower_pass",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Glass Mile: Halo Crew and Central Station police patrol here."
+    },
+    {
+     "id": "cinder_yards",
+     "name": "Cinder Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "landmark",
+       "ref": "fuel_depot"
+      },
+      {
+       "beat": "landmark",
+       "ref": "rail_yard"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "fuel_depot",
+       "name": "Fuel Depot",
+       "tags": "round fuel tanks, pipes, stacked wooden gun crates, orange lamps, steam",
+       "poi": "landmark"
+      },
+      {
+       "id": "rail_yard",
+       "name": "Rail Yard",
+       "tags": "rusty rail tracks, freight cars, gravel, signal lights, tall watch towers",
+       "poi": "clinic"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Cinder Yards: Police Marksmen watch Calder's gun depot from the roofs."
+    },
+    {
+     "id": "calder_tower",
+     "name": "Calder Tower",
+     "biome": "lab",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "tower_lobby"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "calder_office"
+      },
+      {
+       "beat": "boss",
+       "ref": "rook_calder"
+      }
+     ],
+     "boss": "rook_calder",
+     "landmarks": [
+      {
+       "id": "tower_lobby",
+       "name": "Tower Lobby",
+       "tags": "marble lobby, security desk, gold trim, glass doors, dark suited guards"
+      },
+      {
+       "id": "calder_office",
+       "name": "Calder Office",
+       "tags": "top floor office, big dark desk, city windows, gun racks, red carpet"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Calder Tower: Rook Calder waits at the top. Tower Guards hold every floor."
+    }
+   ],
+   "start": "ash_market",
+   "quests": [],
+   "rules": [
+    {
+     "id": "ledger_to_nico",
+     "on": "flag_set",
+     "ref": "chose_nico",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "red_knives",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "halo_crew",
+       "n": -3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Red Knives back you. Halo Crew now shoots on sight."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_to_sasha",
+     "on": "flag_set",
+     "ref": "chose_sasha",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "halo_crew",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "red_knives",
+       "n": -3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Halo Crew back you. Red Knives now shoot on sight."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "knives_turn_hostile",
+     "on": "rep_reached",
+     "ref": "red_knives",
+     "n": -50,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Red Knives turn on you. Stay off Saltline Docks."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "yards_open_notice",
+     "on": "quest_done",
+     "ref": "witness_escort",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "yards_open",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Cinder Yards is open. Ride there from Glass Mile."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "calder_wakes",
+     "on": "boss_phase",
+     "ref": "rook_calder",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Calder hides behind pylons. Break both pylons to hurt him."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "rook_calder",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "dee_okafor_talk",
+     "npc": "dee_okafor",
+     "starts": [
+      {
+       "node": "ride_offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "blow_the_crates",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "escort_next",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "witness_escort",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "escort_offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wreck_the_getaway",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hot_next",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "hot_delivery",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "dee_okafor",
+       "text": "Hot Delivery: Talk to Dee Okafor at the Courier Loft. Then bring the Sealed Parcel to Gus. You get a Pistol and Cash. Copy?",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "dee_okafor",
+       "text": "Both gangs are calling, Ramos. Take the work, stay alive. I need my couriers breathing.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hot_next",
+       "who": "dee_okafor",
+       "text": "Bring the Sealed Parcel to Gus at Gus's Garage in the Ash Market. Don't open it, Ramos. Cops are watching the streets.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "escort_offer",
+       "who": "dee_okafor",
+       "text": "Escort the Witness: Talk to Dee Okafor at the Courier Loft. A scared witness knows Calder's depot. You get Cash and the way into Cinder Yards.",
+       "emote": "worried",
+       "next": "escort_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "escort_b",
+       "who": "dee_okafor",
+       "text": "I took Calder's money once. I hate that. Help me end it.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "escort_next",
+       "who": "dee_okafor",
+       "text": "Take Dee Okafor to Calder Plaza in the Glass Mile. Stay close and keep me alive. Copy?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ride_offer",
+       "who": "dee_okafor",
+       "text": "Ride to Calder Plaza: Drive to Calder Plaza in the Glass Mile. Then talk to me. You get Cash for the Tower job. Copy.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "nico_vale_talk",
+     "npc": "nico_vale",
+     "starts": [
+      {
+       "node": "ledger_choice",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "calder_ledger",
+         "op": "ge",
+         "n": 1
+        },
+        {
+         "test": "flag",
+         "ref": "ledger_given",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "pier_six_run",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "turf",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "pier_six_run",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "nico_vale",
+       "text": "Run Cargo off Pier Six: Steal the Cargo Van and drive it to Gus's Garage in the Ash Market. You get Cash. Lose the cops, runner.",
+       "emote": "angry",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "nico_vale",
+       "text": "Halo Crew burned my warehouse. Help me and the Red Knives never forget it.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "nico_vale",
+       "text": "Steal the Cargo Van at Pier Six and drive it to Gus's Garage in the Ash Market. Move, runner.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "turf",
+       "who": "nico_vale",
+       "text": "Halo Turf Fight: Defeat 4 Halo Gunners on the Glass Mile. You get Cash, and the Red Knives trust you more. Do it, runner.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ledger_choice",
+       "who": "nico_vale",
+       "text": "That Calder Ledger proves one man armed both gangs. Give it to me, runner, and the Red Knives back you. Or hand it to Sasha.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give the Ledger to Nico (Red Knives back you, Halo Crew turns hostile)",
+         "next": "gave_nico",
+         "if": [],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "calder_ledger",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_given",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_nico",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "add_var",
+           "ref": "red_knives_rep",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "banner",
+           "ref": "",
+           "n": 0,
+           "at": "",
+           "text": "Halo Crew is now hostile"
+          }
+         ]
+        },
+        {
+         "text": "Keep the Ledger for now (decide later)",
+         "next": "kept",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "gave_nico",
+       "who": "nico_vale",
+       "text": "Good choice, runner. The Red Knives have your back. Halo Crew will come for you now.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "kept",
+       "who": "nico_vale",
+       "text": "Fine. Come back when you decide, runner. Sasha wants it too.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "sasha_lin_talk",
+     "npc": "sasha_lin",
+     "starts": [
+      {
+       "node": "ledger_choice",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "calder_ledger",
+         "op": "ge",
+         "n": 1
+        },
+        {
+         "test": "flag",
+         "ref": "ledger_given",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wreck_the_getaway",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "sasha_lin",
+       "text": "Wreck the Red Knives Car: Reach the Halo Lounge in the Glass Mile. Then chase and wreck their Viper Coupe. You get Cash.",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "sasha_lin",
+       "text": "Someone is selling guns to both sides, courier. Look for proof in that car.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "sasha_lin",
+       "text": "Reach the Halo Lounge, then chase the Viper Coupe to Dock Gate. Find proof inside. Do not lose it, courier.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ledger_choice",
+       "who": "sasha_lin",
+       "text": "You found the Calder Ledger. Give it to me, courier, and Halo Crew backs you. Or take it to Nico.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give the Ledger to Sasha (Halo Crew backs you, Red Knives turn hostile)",
+         "next": "gave_sasha",
+         "if": [],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "calder_ledger",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_given",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_sasha",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "add_var",
+           "ref": "halo_crew_rep",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "banner",
+           "ref": "",
+           "n": 0,
+           "at": "",
+           "text": "Red Knives are now hostile"
+          }
+         ]
+        },
+        {
+         "text": "Keep the Ledger for now (decide later)",
+         "next": "kept",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "gave_sasha",
+       "who": "sasha_lin",
+       "text": "Wise, courier. Halo Crew will remember. The Red Knives will not forgive you.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "kept",
+       "who": "sasha_lin",
+       "text": "Take your time, courier. Nico wants it too.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "gus_talk",
+     "npc": "gus",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "blow_the_crates",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "gus",
+       "text": "Blow Calder's Crates: Reach the Fuel Depot in the Cinder Yards. Destroy his gun crates. You get Cash and the Tower Pass. Watch the rooftops, kid.",
+       "emote": "neutral",
+       "next": "shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shop",
+       "who": "gus",
+       "text": "I sell Med Kits to heal fast, and Pistol Ammo and SMG Ammo. Also the Submachine Gun and Firebombs for weapons. Kevlar Vest makes you tougher. Fast Bike is quicker.",
+       "emote": "neutral",
+       "next": "warn",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "warn",
+       "who": "gus",
+       "text": "Patrol Officers rush you on foot at one star. Riot Officers carry shields. Hit them from the side. Pay in Cash.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "gus",
+       "text": "Reach the Fuel Depot in the Cinder Yards and blow the crates. I still sell Med Kits, ammo, the Submachine Gun, Firebombs, Kevlar Vest and Fast Bike.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "rook_calder",
+     "intro": "Kit Ramos. I armed both gangs and got paid twice. Now you ride in here? Dodge my shots, or lose.",
+     "defeat": "The guns stop. The war loses its supplier and the Tower is yours. Take the Cash and go.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My shots come in quick bursts. Keep moving sideways and they miss you.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "knife_runner"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Hit my pylons! I can't be hurt while they stand.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "halo_gunner"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "See the red beam? Run the other way before it sweeps over you!",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "ash_market",
+     "enemies": [
+      {
+       "enemy": "patrol_officer",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "knife_runner",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "saltline_docks",
+     "enemies": [
+      {
+       "enemy": "knife_runner",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "halo_gunner",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glass_mile",
+     "enemies": [
+      {
+       "enemy": "halo_gunner",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 2,
+       "when": "day"
+      },
+      {
+       "enemy": "knife_runner",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "cinder_yards",
+     "enemies": [
+      {
+       "enemy": "police_marksman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "halo_gunner",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "knife_runner",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "calder_tower",
+     "enemies": [
+      {
+       "enemy": "tower_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "halo_gunner",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Rook Calder in the Calder Tower.",
+   "tagline": "Ride a courier bike through a gang war, shake the police and defeat Rook Calder.",
+   "synopsis": "You are Kit Ramos, a broke courier who delivers for anyone who pays. Take jobs from Red Knives and Halo Crew, ride hard across the city, and escape the City Police when they chase you. Climb the Calder Tower and defeat Rook Calder, the man who armed both gangs.",
+   "intro": [
+    "The gang war is burning the city. Defeat Rook Calder in the Calder Tower to end it.",
+    "Start in Ash Market. Talk to Dee Okafor at the Courier Loft.",
+    "Every job you take makes one gang trust you and the other hate you."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, ammo, armor and the Fast Bike at Gus's Garage. Earned from jobs."
+    },
+    {
+     "id": "sealed_parcel",
+     "desc": "Cargo for delivery jobs. Bring it to Gus at Gus's Garage in Ash Market."
+    },
+    {
+     "id": "calder_ledger",
+     "desc": "Proof that Rook Calder armed both gangs. Found on the Viper Coupe near the Saltline Docks."
+    },
+    {
+     "id": "tower_pass",
+     "desc": "Opens the door of the Calder Tower in the Glass Mile. Taken from the Cinder Yards depot."
+    },
+    {
+     "id": "med_kit",
+     "desc": "Restores your health right away. Buy it from Gus or find it in the Courier Loft chest."
+    },
+    {
+     "id": "kevlar_vest",
+     "desc": "Permanent armor upgrade that takes less damage from every hit. Sold by Gus."
+    },
+    {
+     "id": "smg_ammo",
+     "desc": "Reloads the Submachine Gun. Buy it from Gus at Gus's Garage."
+    },
+    {
+     "id": "pistol_ammo",
+     "desc": "Reloads the Pistol. Buy it from Gus at Gus's Garage."
+    },
+    {
+     "id": "pistol",
+     "desc": "Your shooting weapon from the first mission. Fires at enemies from a distance."
+    },
+    {
+     "id": "submachine_gun",
+     "desc": "Fires fast bursts at close and medium range. Bought at Gus's Garage for Cash."
+    },
+    {
+     "id": "firebomb",
+     "desc": "Throw it to burn a group of enemies. Bought at Gus's Garage for Cash."
+    },
+    {
+     "id": "fast_bike",
+     "desc": "A faster bike for riding across the city. Bought at Gus's Garage for Cash."
+    }
+   ],
+   "winText": "You defeated Rook Calder in the Calder Tower and ended the gang war at its source. Ash Market is quiet again.",
+   "loseText": "Rook Calder beat you before you could bring him down. Break the distance, dodge his aimed burst and attack when his shield is down.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "adventurous",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "ash_market",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "saltline_docks",
+     "palette": "moonlit_town"
+    },
+    {
+     "region": "glass_mile",
+     "palette": "neon_night"
+    },
+    {
+     "region": "cinder_yards",
+     "palette": "rust_works"
+    },
+    {
+     "region": "calder_tower",
+     "palette": "storm_teal"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "courier_loft",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "law": "city_police",
+    "maxStars": 5,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "courier_bike",
+    "deathCost": 2,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Courier Bike",
+      "kind": "bike"
+     },
+     {
+      "name": "Street Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Viper Coupe",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Cargo Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Police Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Harbor Launch",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Red Knives",
+      "kind": "gang"
+     },
+     {
+      "name": "Halo Crew",
+      "kind": "gang"
+     },
+     {
+      "name": "Calder Outfit",
+      "kind": "guild"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "ash_market",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 2,
+      "peds": 3,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "saltline_docks",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 2,
+      "peds": 2,
+      "water": "coast",
+      "safe": false,
+      "turf": "red_knives"
+     },
+     {
+      "region": "glass_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "river",
+      "safe": false,
+      "turf": "halo_crew"
+     },
+     {
+      "region": "cinder_yards",
+      "style": "industrial",
+      "density": 3,
+      "traffic": 2,
+      "peds": 1,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "courier_loft",
+      "poi": "safehouse",
+      "interior": false
+     },
+     {
+      "landmark": "guss_garage",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "landmark": "night_kitchen",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "pier_six",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "crane_bar",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "dock_gate",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "halo_lounge",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "central_station",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "landmark": "calder_plaza",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "fuel_depot",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "rail_yard",
+      "poi": "clinic",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "courier_bike",
+      "name": "Courier Bike",
+      "kind": "bike",
+      "lookTags": "red motorbike, slim frame, orange reflective stripe on the tank",
+      "speed": 3,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "street_sedan",
+      "name": "Street Sedan",
+      "kind": "car",
+      "lookTags": "dented grey four-door sedan, mud-spattered, one cracked taillight",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "viper_coupe",
+      "name": "Viper Coupe",
+      "kind": "fast_car",
+      "lookTags": "low black two-door coupe, orange racing stripe, tinted glass",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "glass_mile",
+       "saltline_docks"
+      ]
+     },
+     {
+      "id": "cargo_van",
+      "name": "Cargo Van",
+      "kind": "heavy",
+      "lookTags": "white box van, rusted doors, faded freight company stripe",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 5,
+      "traffic": 3,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "ash_market",
+       "saltline_docks",
+       "cinder_yards"
+      ]
+     },
+     {
+      "id": "police_cruiser",
+      "name": "Police Cruiser",
+      "kind": "car",
+      "lookTags": "blue and white patrol car, roof light bar, reinforced bumper",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 1,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "harbor_launch",
+      "name": "Harbor Launch",
+      "kind": "boat",
+      "lookTags": "narrow green motorboat, scratched hull, rusty rail at the bow",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "saltline_docks",
+       "glass_mile"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "city_police",
+      "name": "City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "patrol_officer",
+       "halo_gunner",
+       "riot_officer",
+       "police_marksman"
+      ],
+      "vehicles": [
+       "police_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "patrol_officer",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "patrol_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "halo_gunner",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 5,
+        "enemy": "police_marksman",
+        "vehicle": "police_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "red_knives",
+      "name": "Red Knives",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "knife_runner"
+      ],
+      "vehicles": [
+       "street_sedan",
+       "cargo_van"
+      ],
+      "turf": [
+       "saltline_docks"
+      ],
+      "rivals": [
+       "halo_crew"
+      ],
+      "allies": [
+       "nico_vale"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "halo_crew",
+      "name": "Halo Crew",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "halo_gunner"
+      ],
+      "vehicles": [
+       "viper_coupe",
+       "street_sedan"
+      ],
+      "turf": [
+       "glass_mile"
+      ],
+      "rivals": [
+       "red_knives"
+      ],
+      "allies": [
+       "sasha_lin"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "calder_outfit",
+      "name": "Calder Outfit",
+      "kind": "guild",
+      "attitude": "neutral",
+      "members": [
+       "tower_guard"
+      ],
+      "vehicles": [
+       "cargo_van"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "dee_okafor",
+       "gus"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "night_commuter",
+      "name": "Night Commuter",
+      "lookTags": "tired office worker, grey coat, umbrella",
+      "regions": []
+     },
+     {
+      "id": "market_vendor",
+      "name": "Market Vendor",
+      "lookTags": "stall keeper, green apron, woollen cap",
+      "regions": [
+       "ash_market"
+      ]
+     },
+     {
+      "id": "dock_hand",
+      "name": "Dock Hand",
+      "lookTags": "stocky worker, yellow vest, heavy boots",
+      "regions": [
+       "saltline_docks"
+      ]
+     },
+     {
+      "id": "club_goer",
+      "name": "Club Goer",
+      "lookTags": "slim figure, silver jacket, neon scarf",
+      "regions": [
+       "glass_mile"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "smg_ammo",
+      "mag": 2
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "smg_ammo",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "hot_delivery",
+      "title": "Hot Delivery",
+      "desc": "Take a Sealed Parcel from Dee Okafor at the Courier Loft to Gus's Garage on your bike. Dee pays you and Gus hands you a Pistol.",
+      "kind": "story",
+      "giver": "dee_okafor",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Talk to Dee Okafor at Courier Loft",
+        "type": "talk",
+        "ref": "dee_okafor",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "give_item",
+          "ref": "sealed_parcel",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Bring the Sealed Parcel to Gus at Gus's Garage",
+        "type": "deliver",
+        "ref": "sealed_parcel",
+        "to": "gus",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Patrol Officers near Ash Market",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol",
+        "n": 1
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "pier_six_run",
+      "title": "Run Cargo off Pier Six",
+      "desc": "Take a Cargo Van of crates from Pier Six in Saltline Docks to Gus's Garage for Nico Vale. Lose the police, and Red Knives will trust you. Halo Crew will not like it.",
+      "kind": "story",
+      "giver": "nico_vale",
+      "at": "",
+      "requires": [
+       "hot_delivery"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "red_knives",
+        "n": 2
+       },
+       {
+        "faction": "halo_crew",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Cargo Van at Pier Six",
+        "type": "steal",
+        "ref": "cargo_van",
+        "to": "guss_garage",
+        "n": 1,
+        "timer": 3,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "cargo_van",
+         "n": 1,
+         "at": "pier_six",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "med_kit",
+        "n": 2
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "wreck_the_getaway",
+      "title": "Wreck the Red Knives Car",
+      "desc": "Sasha Lin wants the Red Knives getaway car wrecked before it reaches the Dock Gate. You find the Calder Ledger inside. Halo Crew likes you, Red Knives does not.",
+      "kind": "story",
+      "giver": "sasha_lin",
+      "at": "",
+      "requires": [
+       "pier_six_run"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "halo_crew",
+        "n": 2
+       },
+       {
+        "faction": "red_knives",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Halo Lounge on Glass Mile",
+        "type": "reach",
+        "ref": "halo_lounge",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Wreck the Viper Coupe before Dock Gate",
+        "type": "chase",
+        "ref": "viper_coupe",
+        "to": "dock_gate",
+        "n": 1,
+        "timer": 3,
+        "fail": "target_escapes",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "viper_coupe",
+         "n": 1,
+         "at": "central_station",
+         "text": "knife_runner"
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Calder Ledger from the wreck",
+        "type": "collect",
+        "ref": "calder_ledger",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "calder_ledger",
+         "n": 1,
+         "at": "central_station",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "witness_escort",
+      "title": "Escort the Witness",
+      "desc": "Take a scared witness from Central Station to Calder Plaza. Choose who gets the Calder Ledger. The witness names Cinder Yards, and the gate there opens.",
+      "kind": "story",
+      "giver": "dee_okafor",
+      "at": "",
+      "requires": [
+       "wreck_the_getaway"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "city_police",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Give the Calder Ledger to Nico or Sasha",
+        "type": "talk",
+        "ref": "dee_okafor",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Escort Dee Okafor to Calder Plaza",
+        "type": "escort",
+        "ref": "dee_okafor",
+        "to": "calder_plaza",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "set_flag",
+          "ref": "yards_open",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 3
+       },
+       {
+        "do": "set_flag",
+        "ref": "yards_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "blow_the_crates",
+      "title": "Blow Calder's Crates",
+      "desc": "Destroy 4 gun crates at the Fuel Depot in Cinder Yards before time runs out. Then lose the police marksmen at the Rail Yard.",
+      "kind": "story",
+      "giver": "gus",
+      "at": "",
+      "requires": [
+       "witness_escort"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "calder_outfit",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Fuel Depot in Cinder Yards",
+        "type": "reach",
+        "ref": "fuel_depot",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Destroy 4 crates at the Fuel Depot",
+        "type": "destroy",
+        "ref": "cargo_crate_a",
+        "to": "",
+        "n": 4,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "police_marksman",
+         "n": 2,
+         "at": "rail_yard",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Police Marksmen near Rail Yard",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 3,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "tower_pass",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "submachine_gun",
+        "n": 1
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 4
+       }
+      ]
+     },
+     {
+      "id": "ride_to_the_tower",
+      "title": "Ride to Calder Plaza",
+      "desc": "Ride your bike to Calder Plaza and meet Dee Okafor. She tells you what she took from Calder, and you get Med Kits for the tower.",
+      "kind": "story",
+      "giver": "dee_okafor",
+      "at": "",
+      "requires": [
+       "blow_the_crates"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Drive the Courier Bike to Calder Plaza",
+        "type": "drive",
+        "ref": "bike",
+        "to": "calder_plaza",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "courier_bike",
+         "n": 1,
+         "at": "courier_loft",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Dee Okafor at Calder Plaza",
+        "type": "talk",
+        "ref": "dee_okafor",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "med_kit",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "end_the_war",
+      "title": "Bring Down Rook Calder",
+      "desc": "Use the Tower Pass to enter Calder Tower and defeat Rook Calder in his office. The war ends with him.",
+      "kind": "finale",
+      "giver": "",
+      "at": "calder_plaza",
+      "requires": [
+       "ride_to_the_tower"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Tower Lobby in Calder Tower",
+        "type": "reach",
+        "ref": "tower_lobby",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Rook Calder in Calder Office",
+        "type": "defeat",
+        "ref": "rook_calder",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "dockside_sprint",
+      "title": "Dockside Sprint",
+      "desc": "Race the Viper Coupe from Pier Six to Central Station through 6 checkpoints. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "pier_six",
+      "requires": [
+       "hot_delivery"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race from Pier Six to Central Station",
+        "type": "race",
+        "ref": "pier_six",
+        "to": "central_station",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "viper_coupe",
+         "n": 1,
+         "at": "pier_six",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "night_kitchen_rounds",
+      "title": "Night Kitchen Rounds",
+      "desc": "Pick up food orders at Night Kitchen and bring them to Crane Bar before they go cold. Pays a small cut every run.",
+      "kind": "activity",
+      "giver": "",
+      "at": "night_kitchen",
+      "requires": [
+       "hot_delivery"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Drive the Courier Bike to Crane Bar",
+        "type": "drive",
+        "ref": "bike",
+        "to": "crane_bar",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "courier_bike",
+         "n": 1,
+         "at": "night_kitchen",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "halo_turf_fight",
+      "title": "Halo Turf Fight",
+      "desc": "Beat 4 Halo Gunners on Glass Mile for Nico Vale. Red Knives like it, and you get paid.",
+      "kind": "activity",
+      "giver": "nico_vale",
+      "at": "",
+      "requires": [
+       "hot_delivery"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "red_knives",
+        "n": 1
+       },
+       {
+        "faction": "halo_crew",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Halo Gunners on Glass Mile",
+        "type": "defeat",
+        "ref": "halo_gunner",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "halo_gunner",
+         "n": 4,
+         "at": "halo_lounge",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 184,
+  "generated": 0
+ },
+ "seconds": 156.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.8,
+   "stop": "end_turn",
+   "tokensIn": 8909,
+   "tokensOut": 1705,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 41.8,
+   "stop": "end_turn",
+   "tokensIn": 30514,
+   "tokensOut": 4246,
+   "cachedIn": 0,
+   "cacheWrite": 30020,
+   "images": 0,
+   "usd": 0.237
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 30239,
+   "tokensOut": 529,
+   "cachedIn": 0,
+   "cacheWrite": 27223,
+   "images": 0,
+   "usd": 0.1588
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.4,
+   "stop": "end_turn",
+   "tokensIn": 14286,
+   "tokensOut": 1199,
+   "cachedIn": 0,
+   "cacheWrite": 10692,
+   "images": 0,
+   "usd": 0.0459
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 14647,
+   "tokensOut": 945,
+   "cachedIn": 0,
+   "cacheWrite": 11806,
+   "images": 0,
+   "usd": 0.0893
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.5,
+   "stop": "end_turn",
+   "tokensIn": 33554,
+   "tokensOut": 1647,
+   "cachedIn": 0,
+   "cacheWrite": 29559,
+   "images": 0,
+   "usd": 0.0984
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 32292,
+   "tokensOut": 1826,
+   "cachedIn": 0,
+   "cacheWrite": 28298,
+   "images": 0,
+   "usd": 0.097
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.4,
+   "stop": "end_turn",
+   "tokensIn": 32916,
+   "tokensOut": 2113,
+   "cachedIn": 0,
+   "cacheWrite": 28884,
+   "images": 0,
+   "usd": 0.1014
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 32543,
+   "tokensOut": 1978,
+   "cachedIn": 0,
+   "cacheWrite": 28538,
+   "images": 0,
+   "usd": 0.0991
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 20197,
+   "tokensOut": 1547,
+   "cachedIn": 0,
+   "cacheWrite": 14938,
+   "images": 0,
+   "usd": 0.0633
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22,
+   "stop": "end_turn",
+   "tokensIn": 25368,
+   "tokensOut": 4130,
+   "cachedIn": 0,
+   "cacheWrite": 20101,
+   "images": 0,
+   "usd": 0.1021
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 32433,
+   "tokensOut": 727,
+   "cachedIn": 0,
+   "cacheWrite": 24546,
+   "images": 0,
+   "usd": 0.0844
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 20132,
+   "tokensOut": 2139,
+   "cachedIn": 0,
+   "cacheWrite": 11537,
+   "images": 0,
+   "usd": 0.0034
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 14896,
+   "tokensOut": 3266,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0031
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.6,
+   "stop": "end_turn",
+   "tokensIn": 23574,
+   "tokensOut": 2285,
+   "cachedIn": 0,
+   "cacheWrite": 15037,
+   "images": 0,
+   "usd": 0.0775
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.8,
+   "stop": "end_turn",
+   "tokensIn": 862,
+   "tokensOut": 443,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.6,
+   "stop": "end_turn",
+   "tokensIn": 33535,
+   "tokensOut": 3444,
+   "cachedIn": 0,
+   "cacheWrite": 23254,
+   "images": 0,
+   "usd": 0.1131
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.4,
+   "stop": "end_turn",
+   "tokensIn": 10317,
+   "tokensOut": 441,
+   "cachedIn": 0,
+   "cacheWrite": 825,
+   "images": 0,
+   "usd": 0.0013
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 55116,
+   "tokensOut": 7994,
+   "cachedIn": 9448,
+   "cacheWrite": 12362,
+   "usd": 0.009,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75400,
+   "tokensOut": 5720,
+   "cachedIn": 0,
+   "cacheWrite": 69049,
+   "usd": 0.4851,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 280698,
+   "tokensOut": 20896,
+   "cachedIn": 0,
+   "cacheWrite": 223847,
+   "usd": 0.8822,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (4 full runs, steps seed > open > simplify)"
+ ],
+ "usd": 1.3763,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 8799,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 8799,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 50616,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 50618,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 56963,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 80959,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 80959,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 80959,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 94657,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 94657,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 97576,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 97749,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 115561,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 131463,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 136070,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 145555,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 152668,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 156263,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 156263,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 156263,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
