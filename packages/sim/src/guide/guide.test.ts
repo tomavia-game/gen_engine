@@ -15,6 +15,8 @@ import { asciiWorld, run, stateHash } from "../testing";
 import { bareSpec } from "../test-utils";
 import { giveItem } from "../logic/items";
 import { NAG_SECONDS } from "./index";
+import { mineCell } from "../open/survival/mining";
+import { worldCellsOf } from "../open/survival/layer";
 import { indefinite, inPlace, plural } from "./words";
 
 /* ------------------------------------------------------------- helpers */
@@ -292,6 +294,46 @@ describe("guide", () => {
     has.d.regionsSeen.push("deepdelve");
     has.inject({});
     expect(guide(has).instruction).toBe("Reach the Deepdelve.");
+  });
+
+  it("a seal three blocks thick stays the way until a channel through it is mined", () => {
+    const spec = openSpec("open_sundered_vale", true, (s) => {
+      s.quests = [Quest.parse({ id: "main", title: "Down", main: true, auto: true, stages: [{ text: "Model text", objective: { type: "reach", ref: "deepdelve" } }] })];
+    });
+    const world = openTestWorld(spec, 1);
+    // A wall across open ground near the start: solid barrier on both ends, six seal tiles three thick in the middle.
+    world.blocks = ["", "delve_seal"];
+    const a = Object.values(world.areas).find((x) => x.open)!;
+    a.open!.block = new Array(a.w * a.h).fill(0);
+    const st = a.anchors.start!;
+    const x0 = Math.floor(st.x) + 2;
+    const y0 = Math.floor(st.y) + 3;
+    const wall: number[] = [];
+    for (let y = y0; y < y0 + 3; y++) for (let x = x0 - 5; x < x0 + 11; x++) {
+      const c = y * a.w + x;
+      a.tiles[c] = 1;
+      if (x >= x0 && x < x0 + 6) (a.open!.block[c] = 1), wall.push(c);
+    }
+    const g = new Game({ spec, world, seed: 1, autostart: true });
+    g.inject({ items: { stone_pick: 1 } });
+    run(g, 1);
+    expect(guide(g).instruction).toMatch(/^Break the Ironroot Seal .*with a Stone Pick\.$/);
+    // One layer of one column: still sealed.
+    mineCell(g, y0 * a.w + x0 + 2);
+    g.d.guideDirty = true;
+    run(g, 1);
+    expect(guide(g).instruction).toMatch(/^Break the Ironroot Seal/);
+    // Two layers: still sealed.
+    mineCell(g, (y0 + 1) * a.w + x0 + 2);
+    g.d.guideDirty = true;
+    run(g, 1);
+    expect(guide(g).instruction).toMatch(/^Break the Ironroot Seal/);
+    // Through: the way is open.
+    mineCell(g, (y0 + 2) * a.w + x0 + 2);
+    g.d.guideDirty = true;
+    run(g, 1);
+    expect(guide(g).instruction).toBe("Reach the Deepdelve.");
+    expect(wall.length).toBe(18);
   });
 
   it("works back through an open world's mission chain to the next giver", () => {
