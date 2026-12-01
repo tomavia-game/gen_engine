@@ -115,6 +115,8 @@ class Ent {
   bar: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial } | null = null;
   marker: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial } | null = null;
   ring: THREE.Mesh | null = null;
+  /** The player drawn again over everything, faintly, so walls and canopies never hide it. */
+  ghost: { mesh: THREE.Mesh; mat: THREE.Material; u: CardUniforms } | null = null;
   pool: THREE.Mesh | null = null;
   visual: Visual | null = null;
   frames: Partial<Record<AnimName, Frame3[]>> = {};
@@ -152,7 +154,8 @@ class Ent {
   }
 
   dispose(): void {
-    for (const o of [this.mesh, this.aura, this.bar?.mesh, this.marker?.mesh, this.ring, this.pool]) o?.removeFromParent();
+    for (const o of [this.mesh, this.aura, this.bar?.mesh, this.marker?.mesh, this.ring, this.pool, this.ghost?.mesh]) o?.removeFromParent();
+    this.ghost?.mat.dispose();
     this.mat.dispose();
     this.depth.dispose();
     (this.aura?.material as THREE.Material | undefined)?.dispose();
@@ -460,7 +463,7 @@ export class Entities3 {
 
     // Self-light: in dark scenes the player keeps a warm glow and creatures a faint one, so they always read.
     const dark = env.darkness;
-    g.u.uEmissive.value = e.kind === "player" ? 0.1 + dark * 0.35 : creature ? dark * 0.18 : e.kind === "pickup" ? 0.25 : 0;
+    g.u.uEmissive.value = e.kind === "player" ? 0.06 + dark * 0.16 : creature ? dark * 0.12 : e.kind === "pickup" ? 0.25 : 0;
 
     // Aura: elites, shielded, pickups and the player in dark scenes.
     const wantAura = e.flags & Flag.Elite || (e.kind === "player" && dark > 0.3) || e.kind === "pickup" || e.flags & Flag.Shielded;
@@ -501,9 +504,34 @@ export class Entities3 {
       g.ring.position.set(x, 0.03, y);
       (g.ring.material as THREE.MeshBasicMaterial).color.set(lighten(hex(env.palette.key), 0.3)).multiplyScalar(0.3 + 0.08 * Math.sin(this.time * 3));
     }
+    if (e.kind === "player") this.drawGhost(g, f.tex, a);
     this.drawBar(g, e, x, y, z + hh, dt);
     this.drawMarker(g, e, x, y, z + hh);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg);
+  }
+
+  private drawGhost(g: Ent, tex: THREE.Texture, a: number): void {
+    if (!g.ghost) {
+      const m = makeBillboardMaterial({ map: tex, shared: this.env.shared, lean: 0.4, transparent: true, lit: false });
+      m.mat.depthTest = false;
+      (m.mat as THREE.MeshBasicMaterial).fog = false;
+      (m.mat as THREE.MeshBasicMaterial).color.set(0xe8f0ff);
+      const mesh = new THREE.Mesh(this.geo, m.mat);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 19;
+      g.ghost = { mesh, mat: m.mat, u: m.u };
+      this.group.add(mesh);
+    }
+    const gh = g.ghost;
+    (gh.mat as THREE.MeshBasicMaterial).map = tex;
+    gh.mesh.position.copy(g.mesh.position);
+    gh.mesh.scale.copy(g.mesh.scale);
+    gh.u.aUvU.value.copy(g.u.aUvU.value);
+    gh.u.aCardU.value.copy(g.u.aCardU.value);
+    gh.u.uShearU.value.copy(g.u.uShearU.value);
+    // Over itself it barely changes anything; behind a wall or canopy it shows a soft figure.
+    (gh.mat as THREE.MeshBasicMaterial).opacity = 0.28 * a;
+    gh.mesh.visible = a > 0.01;
   }
 
   private setAlpha(g: Ent, a: number): void {
@@ -646,6 +674,7 @@ export class Entities3 {
     if (g.bar) g.bar.mesh.visible = false;
     if (g.marker) g.marker.mesh.visible = false;
     if (g.ring) g.ring.visible = false;
+    if (g.ghost) g.ghost.mesh.visible = false;
     if (g.pool) g.pool.visible = false;
   }
 

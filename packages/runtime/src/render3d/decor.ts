@@ -41,8 +41,8 @@ export function buildDecor(ctx: Ctx3, cards: CardCollector, glows: CardCollector
       const color = hex(light.color, 0xffc66b);
       lights.push({ x: d.x, y: d.y, h: ly, r: light.r, color });
       // A soft halo card around the flame.
-      const gs = Math.max(1.2, light.r * 0.55);
-      glows.add(glowTex, { x: d.x, y: d.y + 0.02, z: ly - gs / 2, w: gs, h: gs, uv: new THREE.Vector4(0, 0, 1, 1), ax: 0.5, ay: 1, flip: false, sway: 0, color: col(mix(color, 0xffffff, 0.2)).multiplyScalar(0.55) });
+      const gs = Math.max(1, light.r * 0.4);
+      glows.add(glowTex, { x: d.x, y: d.y + 0.02, z: ly - gs / 2, w: gs, h: gs, uv: new THREE.Vector4(0, 0, 1, 1), ax: 0.5, ay: 1, flip: false, sway: 0, color: col(mix(color, 0xffffff, 0.2)).multiplyScalar(0.3) });
     }
   }
   return lights;

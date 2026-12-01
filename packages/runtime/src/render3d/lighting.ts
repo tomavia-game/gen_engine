@@ -22,7 +22,7 @@ export interface Preset3 {
   /** Player lantern radius in tiles (0 for none) and strength. */
   lantern: number;
   lanternI: number;
-  /** Fog: start and end distance from the camera in tiles. */
+  /** Fog: start and end distance beyond the focus point (camera distance is added), in tiles. */
   fogNear: number;
   fogFar: number;
   /** How far toward black the fog and sky go. */
@@ -35,18 +35,18 @@ export interface Preset3 {
 export function preset3(id: string): Preset3 {
   switch (id) {
     case "dusk":
-      return { ambient: 0.75, key: 1.9, elev: 22, azim: 240, lantern: 5, lanternI: 0.8, fogNear: 22, fogFar: 62, dim: 0.15, props: 1, night: false };
+      return { ambient: 0.75, key: 1.9, elev: 22, azim: 240, lantern: 5, lanternI: 0.5, fogNear: 8, fogFar: 48, dim: 0.15, props: 0.8, night: false };
     case "night":
-      return { ambient: 0.38, key: 0.55, elev: 48, azim: 210, lantern: 8, lanternI: 2.2, fogNear: 16, fogFar: 48, dim: 0.5, props: 2.2, night: true };
+      return { ambient: 0.38, key: 0.55, elev: 48, azim: 210, lantern: 8, lanternI: 0.9, fogNear: 2, fogFar: 30, dim: 0.5, props: 1.1, night: true };
     case "dark":
-      return { ambient: 0.075, key: 0.06, elev: 60, azim: 200, lantern: 9.5, lanternI: 3.6, fogNear: 5, fogFar: 26, dim: 0.9, props: 2.6, night: true };
+      return { ambient: 0.075, key: 0.06, elev: 60, azim: 200, lantern: 9, lanternI: 1.15, fogNear: -2, fogFar: 15, dim: 0.9, props: 1.1, night: true };
     case "interior":
-      return { ambient: 0.62, key: 0.85, elev: 64, azim: 200, lantern: 6, lanternI: 1.2, fogNear: 22, fogFar: 60, dim: 0.35, props: 1.9, night: false };
+      return { ambient: 0.62, key: 0.85, elev: 64, azim: 200, lantern: 6, lanternI: 0.45, fogNear: 6, fogFar: 40, dim: 0.35, props: 1, night: false };
     case "eerie":
-      return { ambient: 0.45, key: 0.7, elev: 40, azim: 220, lantern: 7, lanternI: 1.6, fogNear: 10, fogFar: 40, dim: 0.4, props: 2, night: true };
+      return { ambient: 0.45, key: 0.7, elev: 40, azim: 220, lantern: 7, lanternI: 0.7, fogNear: 0, fogFar: 26, dim: 0.4, props: 1, night: true };
     case "day":
     default:
-      return { ambient: 0.95, key: 2.3, elev: 50, azim: 215, lantern: 0, lanternI: 0, fogNear: 28, fogFar: 75, dim: 0, props: 0.5, night: false };
+      return { ambient: 0.95, key: 2.3, elev: 50, azim: 215, lantern: 0, lanternI: 0, fogNear: 12, fogFar: 60, dim: 0, props: 0.4, night: false };
   }
 }
 
@@ -92,7 +92,7 @@ export class Lighting {
     }
     const n = quality === "high" ? 8 : 4;
     for (let i = 0; i < n; i++) {
-      const p = new THREE.PointLight(0xffffff, 0, 8, 1.6);
+      const p = new THREE.PointLight(0xffffff, 0, 8, 1);
       this.pool.push(p);
       this.group.add(p);
     }
@@ -149,8 +149,9 @@ export class Lighting {
       p.position.set(q.x, q.h, q.y);
       p.color.set(q.color);
       p.distance = q.r * 1.25;
-      // Physically based point lights: intensity grows with radius so a lantern of r tiles reaches r.
-      p.intensity = q.i * f * (2 + q.r * q.r * 0.55);
+      // Linear falloff with a smooth cutoff at `distance`: intensity scales with the radius so a light of
+      // r tiles brings ground at about a third of r up to its painted brightness (i = 1).
+      p.intensity = q.i * f * Math.PI * Math.max(1.2, q.r * 0.32);
     }
     this.key.target.position.set(fx, 0, fy);
     this.key.position.set(fx + this.keyDir.x * 40, this.keyDir.y * 40, fy + this.keyDir.z * 40);

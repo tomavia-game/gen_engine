@@ -26,6 +26,7 @@ import { makeCtx, type Ctx3, type StaticLight } from "./context";
 import { buildDecor } from "./decor";
 import { Entities3, type EntEnv } from "./entities";
 import { Fx3 } from "./fx";
+import { Numbers3 } from "./numbers";
 import { Lighting } from "./lighting";
 import { Particles } from "./particles";
 import { Post3 } from "./post";
@@ -67,6 +68,7 @@ export class Renderer3D implements Renderer {
   private telegraphs!: Telegraphs3;
   private entities!: Entities3;
   private blobs!: BlobLayer;
+  private numbers!: Numbers3;
   private cur: AreaScene | null = null;
   private glowTex!: THREE.Texture;
   private blobTex!: THREE.Texture;
@@ -148,6 +150,9 @@ export class Renderer3D implements Renderer {
     this.entities = new Entities3(this.entEnv(start));
     this.fx.bodyH = (id) => this.entities.height(id) * 0.55;
     this.fx.onBreak = (x, y) => this.cur?.terrain.breakAt(x, y);
+    this.numbers = new Numbers3(this.shared);
+    this.fx.number = (x, y, z, v, c, big) => this.numbers.add(x, y, z, v, c, big);
+    this.scene.add(this.numbers.mesh);
     this.scene.add(this.lighting.group, this.particles.group, this.weatherPs.group, this.telegraphs.group, this.entities.group, this.blobs.mesh);
     this.resize(this.cssW, this.cssH, this.dpr);
 
@@ -210,6 +215,7 @@ export class Renderer3D implements Renderer {
     this.entities.setEnv(this.entEnv(area));
     this.particles.clear();
     this.fx.clear();
+    this.numbers.clear();
     const u = this.post.mat.uniforms;
     u.uSat!.value = ctx.palette.saturation * 1.04;
     u.uCon!.value = ctx.palette.contrast * 1.03;
@@ -220,7 +226,8 @@ export class Renderer3D implements Renderer {
 
   private applyAtmosphere(ctx: Ctx3): void {
     const p = this.lighting.preset;
-    this.scene.fog = new THREE.Fog(this.lighting.fogColor, p.fogNear, p.fogFar);
+    // Fog distances are measured from the focus (the camera sits `dist` away), so the player is never in the haze.
+    this.scene.fog = new THREE.Fog(this.lighting.fogColor, this.cam.dist + p.fogNear, this.cam.dist + p.fogFar);
     this.scene.background = this.lighting.fogColor.clone();
     this.entities?.setEnv(this.entEnv(ctx.area));
   }
@@ -306,8 +313,10 @@ export class Renderer3D implements Renderer {
     // Camera.
     const pe = state.entities.find((e) => e.id === playerId);
     const pp = this.entities.pos(playerId, alpha) ?? { x: state.camera.x, y: state.camera.y, z: 0 };
-    const bounds = state.camera.bounds ?? { x: 0, y: 0, w: area.w, h: area.h };
-    const locked = !!state.camera.bounds;
+    // Clamp hard only inside locked rooms (dungeon rooms, arenas, boss fights); elsewhere the area edge is soft.
+    const room = state.roomId ? area.rooms.find((r) => r.id === state.roomId) : undefined;
+    const locked = !!room?.lock && !!state.camera.bounds;
+    const bounds = locked ? state.camera.bounds! : { x: 0, y: 0, w: area.w, h: area.h };
     if (this.needSnap) {
       this.cam.snap(pp.x, pp.y, bounds, locked);
       this.needSnap = false;
@@ -326,18 +335,19 @@ export class Renderer3D implements Renderer {
       this.tmpV.set(pp.x, pp.z + 0.8, pp.y).project(c);
       const bw = this.r.domElement.width, bh = this.r.domElement.height;
       const depth = this.tmpV.clone().set(pp.x, pp.z + 0.8, pp.y).applyMatrix4(c.matrixWorldInverse).z;
-      this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.15);
+      this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.17);
       this.post.mat.uniforms.uFocusY!.value = this.tmpV.y * 0.5 + 0.5;
     } else this.shared.uSeeThru.value.w = 0;
 
     // Lights: the player's lantern first, then props, terrain glow and flashes.
     const preset = this.lighting.preset;
-    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: pp.z + 1.7, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
+    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: pp.z + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
     for (const l of this.cur.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h, r: l.r, color: l.color, i: preset.props, prio: 1, flicker: 1 });
     for (const l of this.fx.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h, r: l.r, color: l.color, i: 2.5 * (1 - l.life / l.max), prio: 5 });
     this.lighting.end(this.cam.fx, this.cam.fy);
 
     this.fx.update(dt);
+    this.numbers.update(dt);
     this.particles.update(animDt);
     this.weather.update(dt, this.cam.fx, this.cam.fy);
     this.cur.terrain.update(this.time);
@@ -371,6 +381,7 @@ export class Renderer3D implements Renderer {
     this.r.setPixelRatio(this.dpr);
     this.r.setSize(this.cssW, this.cssH, false);
     this.cam.resize(this.cssW, this.cssH);
+    if (this.cur) this.applyAtmosphere(this.cur.ctx);
     this.post.resize(Math.round(this.cssW * this.dpr), Math.round(this.cssH * this.dpr));
   }
 
@@ -423,6 +434,7 @@ export class Renderer3D implements Renderer {
       this.weatherPs?.dispose();
       this.telegraphs?.dispose();
       this.blobs?.dispose();
+      this.numbers?.dispose();
       this.lighting?.dispose();
       this.post?.dispose();
       this.tex?.destroy();

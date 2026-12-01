@@ -33,6 +33,8 @@ export interface TerrainBuild {
 }
 
 const isWall = (v: number) => v === Tile.Solid || v === Tile.Breakable;
+/** Tiles of world built around the area (wall mass or planted scenery) so its edge never shows the void. */
+const SKIRT = 12;
 
 interface SurfTex {
   tex: THREE.Texture;
@@ -145,10 +147,11 @@ class Geo {
  * Extruded boxes for a set of cells: top at height h, side faces where the
  * neighbour is not in the set. Top in group 0, sides in group 1.
  */
-function extrude(geo: Geo, w: number, hgt: number, inSet: (x: number, y: number) => boolean, h: number | ((x: number, y: number) => number), topCol: THREE.Color, sideCol: THREE.Color, base = 0): void {
+function extrude(geo: Geo, rect: [number, number, number, number], inSet: (x: number, y: number) => boolean, h: number | ((x: number, y: number) => number), topCol: THREE.Color, sideCol: THREE.Color, base = 0): void {
   const H = (x: number, y: number) => (typeof h === "number" ? h : h(x, y));
-  for (let y = 0; y < hgt; y++)
-    for (let x = 0; x < w; x++) {
+  const [x0, y0, x1, y1] = rect;
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
       if (!inSet(x, y)) continue;
       const t = H(x, y);
       // Small per-cell shade variation keeps big wall tops from reading as one flat sheet.
@@ -156,8 +159,8 @@ function extrude(geo: Geo, w: number, hgt: number, inSet: (x: number, y: number)
       geo.quad([[x, t, y + 1], [x + 1, t, y + 1], [x + 1, t, y], [x, t, y]], [[x, y + 1], [x + 1, y + 1], [x + 1, y], [x, y]], [v, v, v, v], topCol);
     }
   geo.group(0);
-  for (let y = 0; y < hgt; y++)
-    for (let x = 0; x < w; x++) {
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
       if (!inSet(x, y)) continue;
       const t = H(x, y);
       // Base darker (contact occlusion), top edge a touch lighter.
@@ -374,13 +377,14 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
       : surface(ctx, [`terrain:${area.biome}:ground`], look.wallStyle, look.wallTop, 2.5, "walltop");
   const breakables = new Map<number, THREE.Mesh>();
   // Indoors the wall tops are dark masonry so rooms read; outdoors they keep their colour.
-  const topTint = look.indoor ? col(mix(0x8a8a90, shadowCol, 0.4)) : new THREE.Color(1, 1, 1);
+  const topTint = look.indoor ? col(mix(0xc4c0c8, shadowCol, 0.2)) : new THREE.Color(1, 1, 1);
   const topMat = worldMaterial(shared, { map: wallTop, seeThru: true, tint: topTint });
   const sideMat = worldMaterial(shared, { map: wallFace, seeThru: true });
   disposables.push(topMat, sideMat);
   if (!natural) {
     const geo = new Geo();
-    extrude(geo, W, H, (x, y) => at(x, y) === Tile.Solid || (x < 0 || y < 0 || x >= W || y >= H ? false : false), WALL_H, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
+    // Beyond the area edge the masonry continues, so the map never ends in a cliff of void.
+    extrude(geo, [-SKIRT, -SKIRT, W + SKIRT, H + SKIRT], (x, y) => at(x, y) === Tile.Solid, WALL_H, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
     const g = geo.build();
     const mesh = new THREE.Mesh(g, [topMat, sideMat]);
     mesh.castShadow = mesh.receiveShadow = true;
@@ -389,7 +393,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
   // Low barriers: hedges outdoors in green biomes, short walls elsewhere.
   {
     const geo = new Geo();
-    extrude(geo, W, H, (x, y) => at(x, y) === Tile.Low, LOW_H, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
+    extrude(geo, [0, 0, W, H], (x, y) => at(x, y) === Tile.Low, LOW_H, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
     if (geo.idx.length) {
       const g = geo.build();
       const hedge = leafy && !look.indoor;
@@ -407,7 +411,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
     for (let x = 0; x < W; x++) {
       if (at(x, y) !== Tile.Breakable) continue;
       const geo = new Geo();
-      extrude(geo, W, H, (cx, cy) => cx === x && cy === y, WALL_H * 0.9, new THREE.Color(0.85, 0.8, 0.75), new THREE.Color(0.8, 0.74, 0.68));
+      extrude(geo, [x, y, x + 1, y + 1], (cx, cy) => cx === x && cy === y, WALL_H * 0.9, new THREE.Color(0.85, 0.8, 0.75), new THREE.Color(0.8, 0.74, 0.68));
       const g = geo.build();
       const mesh = new THREE.Mesh(g, [topMat, sideMat]);
       mesh.castShadow = mesh.receiveShadow = true;
@@ -416,8 +420,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
     }
 
   /* --------------------------------------------------- natural masses */
-  let moundH: Float32Array | null = null;
-  if (natural) moundH = buildNatural(ctx, add, cards, shared, wallFace);
+  let moundH: ((x: number, y: number) => number) | null = null;
+  if (natural) moundH = buildNatural(ctx, add, cards, shared, wallFace, floorS);
 
   return {
     group,
@@ -438,7 +442,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
     heightAt(x, y) {
       const cx = Math.floor(x), cy = Math.floor(y);
       const v = at(cx, cy);
-      if (v === Tile.Solid) return natural ? (moundH?.[cy * W + cx] ?? 0) + 2.5 : WALL_H;
+      if (v === Tile.Solid) return natural ? (moundH?.(cx, cy) ?? 0) + 2.5 : WALL_H;
       if (v === Tile.Breakable) return WALL_H;
       if (v === Tile.Low) return LOW_H;
       return 0;
@@ -459,47 +463,58 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
  * with the biome's trees, bushes and rocks (densest at the edge the player
  * sees, sparser and taller inside). Returns mound height per cell.
  */
-function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): void }[]) => void, cards: CardCollector, shared: SharedUniforms, wallFace: SurfTex): Float32Array {
+function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): void }[]) => void, cards: CardCollector, shared: SharedUniforms, wallFace: SurfTex, floorS: SurfTex): (x: number, y: number) => number {
   const { area, look, palette } = ctx;
   const w = area.w, h = area.h;
-  const solid = (x: number, y: number) => tileAt(area, x, y) === Tile.Solid;
-  const dist = new Int16Array(w * h).fill(99);
+  // Work on the area plus a skirt around it, so the world beyond the map edge is forest too.
+  const S = SKIRT, EW = w + 2 * S, EH = h + 2 * S;
+  const inArea = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h;
+  const inExt = (x: number, y: number) => x >= -S && y >= -S && x < w + S && y < h + S;
+  const idx = (x: number, y: number) => (y + S) * EW + (x + S);
+  const solid = (x: number, y: number) => !inArea(x, y) || tileAt(area, x, y) === Tile.Solid;
+  const dist = new Int16Array(EW * EH).fill(99);
   const queue: number[] = [];
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
+  const open = (nx: number, ny: number) => inArea(nx, ny) && !solid(nx, ny);
+  for (let y = -S; y < h + S; y++)
+    for (let x = -S; x < w + S; x++) {
       if (!solid(x, y)) continue;
-      // Map edges count as interior so the border is not planted as an edge.
-      const open = (nx: number, ny: number) => nx >= 0 && ny >= 0 && nx < w && ny < h && !solid(nx, ny);
       if (open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1)) {
-        dist[y * w + x] = 1;
-        queue.push(y * w + x);
+        dist[idx(x, y)] = 1;
+        queue.push(idx(x, y));
       }
     }
   for (let qi = 0; qi < queue.length; qi++) {
     const c = queue[qi]!;
     const d = dist[c]!;
-    if (d >= 8) continue;
-    const x = c % w, y = (c - x) / w;
+    if (d >= 9) continue;
+    const x = (c % EW) - S, y = Math.floor(c / EW) - S;
     for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const) {
-      if (nx < 0 || ny < 0 || nx >= w || ny >= h || !solid(nx, ny)) continue;
-      const n = ny * w + nx;
+      if (!inExt(nx, ny) || !solid(nx, ny)) continue;
+      const n = idx(nx, ny);
       if (dist[n]! > d + 1) {
         dist[n] = d + 1;
         queue.push(n);
       }
     }
   }
-  // Mound: rises from the edge inward, so the mass has a soft shoulder.
-  const mh = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) if (dist[i]! < 99) mh[i] = Math.min(0.75, 0.22 + (dist[i]! - 1) * 0.16);
+  // Mound: rises from the edge inward, so the mass has a soft shoulder. Deep interior stays at full height.
+  const mh = new Float32Array(EW * EH);
+  for (let y = -S; y < h + S; y++)
+    for (let x = -S; x < w + S; x++) {
+      if (!solid(x, y)) continue;
+      const d = dist[idx(x, y)]!;
+      mh[idx(x, y)] = d < 99 ? Math.min(0.75, 0.22 + (d - 1) * 0.16) : inArea(x, y) ? 0.75 : 0;
+    }
+  const H = (x: number, y: number) => (inExt(x, y) ? mh[idx(x, y)]! : 0);
   const shadowCol = hex(palette.shadow);
   const geo = new Geo();
   const topC = col(mix(0xffffff, shadowCol, 0.3));
   const sideC = col(mix(0xd0d0d0, shadowCol, 0.35));
-  extrude(geo, w, h, (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? false : solid(x, y)), (x, y) => mh[y * w + x]!, topC, sideC);
+  extrude(geo, [-S, -S, w + S, h + S], (x, y) => inExt(x, y) && solid(x, y) && H(x, y) > 0, H, topC, sideC);
   const g = geo.build();
+  // The mound is the same earth as the open ground (the biome's "ground" texture is often a side-view fill), its banks the wall or ground face.
   const base = surface(ctx, [`terrain:${area.biome}:ground`, `terrain:${area.biome}:floor`], look.groundStyle, mix(look.ground, look.foliage, 0.4), 3, "natural-base");
-  const m1 = worldMaterial(shared, { map: base, seeThru: true });
+  const m1 = worldMaterial(shared, { map: floorS, seeThru: true });
   const m2 = worldMaterial(shared, { map: wallFace.real ? wallFace : base, seeThru: true });
   const mesh = new THREE.Mesh(g, [m1, m2]);
   mesh.receiveShadow = true;
@@ -516,16 +531,16 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
     const f = ctx.tex.frames(v, key, x, y).idle?.[0];
     if (!f) return false;
     const hh = v.tiles * v.scale * scale;
-    const c = new THREE.Color(1, 1, 1).lerp(shade, Math.min(0.35, (d - 1) * 0.07));
+    const c = new THREE.Color(1, 1, 1).lerp(shade, Math.min(0.35, (d - 1) * 0.06));
     cards.add(f.tex, { x, y, z, w: (hh * f.w) / f.h, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: r() < 0.5, sway: cat === "tall" ? 0.012 : cat === "bush" ? 0.025 : 0, color: c });
     return true;
   };
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const d = dist[y * w + x]!;
+  for (let y = -S; y < h + S; y++)
+    for (let x = -S; x < w + S; x++) {
+      const d = dist[idx(x, y)]!;
       if (d === 99) continue;
       const step = d <= 1 ? 1 : d <= 3 ? 2 : 3;
-      if (x % step || y % step) continue;
+      if (((x % step) + step) % step || ((y % step) + step) % step) continue;
       if (d > 1 && r() < 0.3) continue;
       const jx = x + 0.5 + (r() - 0.5) * 0.7, jy = y + 0.5 + (r() - 0.5) * 0.6;
       const roll = r();
@@ -533,9 +548,10 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
       // Next to the open ground south of a mass (between the camera and the play space), keep it low.
       const southOpen = !solid(x, y + 1) || !solid(x, y + 2);
       if (southOpen && cat === "tall" && roll < 0.75) cat = roll < 0.45 ? "bush" : "rock";
-      if (!plant(cat, jx, jy, mh[y * w + x]! * 0.9, cat === "tall" ? 0.95 + r() * 0.35 : 0.9 + r() * 0.35, d) && cat !== "bush") plant("bush", jx, jy, mh[y * w + x]!, 1, d);
+      const z = H(x, y);
+      if (!plant(cat, jx, jy, z * 0.9, cat === "tall" ? 0.95 + r() * 0.35 : 0.9 + r() * 0.35, d) && cat !== "bush") plant("bush", jx, jy, z, 1, d);
     }
-  return mh;
+  return H;
 }
 
 function liquidMaterial(c: number, glow: boolean, mask: THREE.DataTexture, size: [number, number], ctx: Ctx3): THREE.ShaderMaterial {

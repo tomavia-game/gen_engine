@@ -52,13 +52,13 @@ float bayer4(vec2 p) {
 void seeThru(float viewDepth) {
   if (uSeeThru.w <= 0.0) return;
   // Only what is nearer the camera than the player by a margin.
-  float nearer = smoothstep(0.4, 1.4, uSeeThru.z - viewDepth);
+  float nearer = smoothstep(0.05, 0.45, uSeeThru.z - viewDepth);
   if (nearer <= 0.0) return;
   vec2 d = gl_FragCoord.xy - uSeeThru.xy;
   d.y *= 0.8;
   float r = length(d) / uSeeThru.w;
   float hole = (1.0 - smoothstep(0.55, 1.0, r)) * nearer;
-  if (hole * 0.92 > bayer4(gl_FragCoord.xy)) discard;
+  if (hole * 0.97 > bayer4(gl_FragCoord.xy)) discard;
 }
 `;
 

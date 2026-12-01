@@ -32,6 +32,8 @@ export class Fx3 {
   onBreak: ((x: number, y: number) => void) | null = null;
   /** Height of the body centre for an entity id, so hits spark at chest height. */
   bodyH: (id: number) => number = () => 0.7;
+  /** Damage number sink (x, y, height, value, colour, big). */
+  number: ((x: number, y: number, z: number, v: number, c: number, big: boolean) => void) | null = null;
 
   constructor(private ps: Particles, private palette: Palette, private look: BiomeLook, private quality: "low" | "high") {}
 
@@ -185,11 +187,13 @@ export class Fx3 {
         this.sparks(ev.x, ev.y, z, c, ev.crit ? n * 2 : n, ev.crit ? 9 : 7);
         this.glow(ev.x, ev.y, z, c, ev.crit ? 0.9 : 0.55, 0.12);
         if (ev.crit) this.ring(ev.x, ev.y, z, 0xffffff, 0.2, 1.1, 0.25, 0.9, false);
+        if (ev.dmg > 0) this.number?.(ev.x, ev.y, z + 0.4, ev.dmg, ev.crit ? accent : 0xffffff, ev.crit);
         this.addTrauma(ev.crit ? 0.22 : 0.08);
         break;
       }
       case "player_hurt":
         this.sparks(ev.x, ev.y, 0.7, 0xff4a4a, 10, 7);
+        this.number?.(ev.x, ev.y, 1.2, ev.dmg, 0xff5a5a, false);
         this.flash(0xff2a2a, 0.22, 5);
         this.addTrauma(0.35);
         break;

@@ -53,7 +53,21 @@ async function main(): Promise<void> {
     sim.inject({ pos: { x: bs.x, y: bs.y + 5 }, godMode: true });
   }
   let tick = 0;
-  const step = () => sim.step(scriptedInput(tick++, sim.state, false));
+  // Boss mode: walk toward the boss and fight it, so its attacks (and their telegraphs) come.
+  const bossInput = () => {
+    const s = sim.state;
+    const p = s.entities.find((e) => e.id === s.player.entity);
+    const b = s.entities.find((e) => e.kind === "boss");
+    const base = scriptedInput(tick, s, false);
+    if (!p || !b || s.mode !== "playing") return base;
+    const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) || 1;
+    const far = d > 3.5;
+    return { ...base, moveX: far ? dx / d : 0, moveY: far ? dy / d : 0, aimX: dx, aimY: dy, buttons: tick % 24 < 4 ? 2 : 0 };
+  };
+  const step = () => {
+    sim.step(boss ? bossInput() : scriptedInput(tick, sim.state, false));
+    tick++;
+  };
   const resize = () => r.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
   resize();
   window.addEventListener("resize", resize);
@@ -61,9 +75,14 @@ async function main(): Promise<void> {
   for (let i = Math.round(Math.max(0, t - 1) * 60); i > 0; i--) step();
   if (boss) {
     // Wait (up to 20 s of play) for a telegraph to be on screen.
-    for (let i = 0; i < 1200; i++) {
+    // Prefer one of the boss's own telegraphs; fall back to any.
+    let any = -1;
+    for (let i = 0; i < 1500; i++) {
       step();
-      if (sim.state.entities.some((e) => e.telegraphs.some((g) => g.t > 0.35))) break;
+      const tells = sim.state.entities.filter((e) => e.telegraphs.some((g) => g.t > 0.3));
+      if (tells.some((e) => e.kind === "boss")) break;
+      if (tells.length && any < 0) any = i;
+      if (any >= 0 && i - any > 600) break;
     }
   }
   sim.drainEvents();

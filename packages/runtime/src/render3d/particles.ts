@@ -43,12 +43,12 @@ varying vec4 vCol;
 #include <fog_pars_vertex>
 void main() {
   float cell = mod(aMisc.y, 16.0);
-  bool flat = aMisc.y >= 16.0;
+  bool isFlat = aMisc.y >= 16.0;
   float c = cos(aMisc.x), s = sin(aMisc.x);
   vec2 q = position.xy;
   q = vec2(q.x * c - q.y * s, q.x * s + q.y * c) * aPos.w;
-  vec3 right = flat ? vec3(1.0, 0.0, 0.0) : uCamRight;
-  vec3 up = flat ? vec3(0.0, 0.0, -1.0) : uCamUp;
+  vec3 right = isFlat ? vec3(1.0, 0.0, 0.0) : uCamRight;
+  vec3 up = isFlat ? vec3(0.0, 0.0, -1.0) : uCamUp;
   vec3 wp = aPos.xyz + right * q.x + up * q.y;
   vec4 mvPosition = viewMatrix * vec4(wp, 1.0);
   gl_Position = projectionMatrix * mvPosition;

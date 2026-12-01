@@ -62,8 +62,8 @@ export class Cam3 {
     const { hw, hdN, hdS } = this.halfView();
     // Unlocked: keep the area mostly in frame but let a little of its surroundings show.
     const mx = locked ? hw * 0.92 : Math.min(hw * 0.55, b.w / 2);
-    const mN = locked ? Math.min(hdN * 0.75, b.h / 2) : Math.min(hdN * 0.4, b.h / 2);
-    const mS = locked ? Math.min(hdS * 0.9, b.h / 2) : Math.min(hdS * 0.5, b.h / 2);
+    const mN = locked ? Math.min(hdN * 0.75, b.h / 2) : Math.min(hdN * 0.3, b.h / 2);
+    const mS = locked ? Math.min(hdS * 0.9, b.h / 2) : Math.min(hdS * 0.15, b.h / 2);
     const cx = b.w <= 2 * mx ? b.x + b.w / 2 : Math.max(b.x + mx, Math.min(b.x + b.w - mx, x));
     const cy = b.h <= mN + mS ? b.y + b.h / 2 : Math.max(b.y + mN, Math.min(b.y + b.h - mS, y));
     return { x: cx, y: cy };
