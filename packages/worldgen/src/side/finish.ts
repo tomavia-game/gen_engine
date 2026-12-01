@@ -5,7 +5,9 @@
  * and doors, hanging growth under ceilings and platforms, wall pieces on
  * interior back walls, glowing pieces through dark regions.
  */
-import { Tile, sideEnvelope, slot, type DecorCategory } from "@gen/spec";
+import { Tile, sideEnvelope, slot, type Area, type DecorCategory } from "@gen/spec";
+import { sideReach, sideTouch } from "../check/side";
+import { jumper } from "../physics";
 import { INDOOR, ORGANIC, isDark } from "../content";
 import type { SideKit, Zone } from "./kit";
 
@@ -87,8 +89,30 @@ export function settleSpawns(kit: SideKit): void {
   for (const k of Object.keys(b.anchors)) lift(b.anchors[k]!);
 }
 
+/**
+ * Optional content (pickup trails, upper-route foes) must never be a lie: drop
+ * any the finished stage cannot reach, using every ability the region grants.
+ */
+export function pruneOptional(kit: SideKit): void {
+  if (!kit.optional.size) return;
+  const b = kit.b;
+  const gained = kit.plan.region.beats.map((x) => kit.spec.items.find((i) => i.id === x.ref && i.kind === "ability")?.ref ?? "");
+  const abilities = [...new Set([...kit.plan.abilities, ...gained])].filter(Boolean).sort();
+  const from = b.anchors.start ?? b.anchors[`from:${kit.plan.from}`] ?? Object.entries(b.anchors).find(([k]) => k.startsWith("from:"))?.[1] ?? b.route[0];
+  if (!from) return;
+  const area = { w: b.w, h: b.h, tiles: b.tiles, spawns: b.spawns } as unknown as Area;
+  const j = jumper(kit.spec.player, abilities);
+  const reach = sideReach(area, j, { abilities: new Set(abilities), closed: new Set() }, from);
+  for (let i = b.spawns.length - 1; i >= 0; i--) {
+    const s = b.spawns[i]!;
+    if (!kit.optional.has(s.uid)) continue;
+    if (!sideTouch(reach, s.x, s.y, j.H, s.kind === "enemy")) b.spawns.splice(i, 1);
+  }
+}
+
 export function decorateSide(kit: SideKit): void {
   settleSpawns(kit);
+  pruneOptional(kit);
   const b = kit.b;
   const rng = kit.rng.fork("decor");
   const organic = ORGANIC.has(b.biome);

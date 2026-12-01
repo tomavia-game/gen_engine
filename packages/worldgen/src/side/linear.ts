@@ -12,7 +12,8 @@ import { SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { abilitiesAt } from "../plan";
-import { SIDE_CHUNKS, FILLERS, connector, keyNook, type ChunkCtx } from "./chunks";
+import { connector, keyNook, type ChunkCtx } from "./chunks";
+import { FILLERS, SIDE_CHUNKS, pickChunk } from "./table";
 import { decorateSide, finishSide, landmarkSetPiece } from "./finish";
 import { SideKit } from "./kit";
 import { Lin } from "./lin";
@@ -38,14 +39,14 @@ export function buildSideLinear(ctx: LayoutCtx): Area {
   let scale = 1;
   let last: { area: Area; w: number } | undefined;
   for (let attempt = 0; attempt < 8; attempt++) {
-    last = buildLinearOnce(ctx, scale, attempt === 0, attempt);
+    last = buildLinearOnce(ctx, scale, attempt < 2 ? 0 : attempt < 4 ? 2 : 99, attempt);
     if (last.w <= MAX_W) return last.area;
     scale *= Math.max(0.45, (MAX_W / last.w) * 0.88);
   }
   return last!.area;
 }
 
-function buildLinearOnce(ctx: LayoutCtx, scale: number, allowFillers: boolean, attempt: number): { area: Area; w: number } {
+function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attempt: number): { area: Area; w: number } {
   const { spec, plan } = ctx;
   const rng = attempt ? ctx.rng.fork("attempt", attempt) : ctx.rng;
   const region = plan.region;
@@ -80,12 +81,16 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, allowFillers: boolean, a
     const at = Math.max(Math.min(1, di), di - 1);
     steps.splice(at, 0, { t: "nook", index, ...dp.nook });
   }
-  // Larger regions get filler traversal between the tense beats.
-  const fillers = !allowFillers ? 0 : Math.round((SIZE_MUL[region.size] - 0.8) * 4 + Math.max(0, 6 - beats.length) * 0.5);
-  for (let k = 0; k < fillers; k++) {
-    const at = 1 + Math.floor(((k + 1) * (steps.length - 1)) / (fillers + 1));
-    steps.splice(at, 0, { t: "filler", index: steps[Math.min(at, steps.length - 1)]?.index ?? 0 });
-  }
+  // Traversal pieces (tunnels, tiers, islands, terraces) go between two calm
+  // beats first, so the stage alternates breathing room and structure; the
+  // count grows with size and shrinks when a long beat list must fit.
+  const want = Math.max(0, Math.round({ S: 2, M: 3, L: 5 }[region.size] + Math.max(0, 7 - beats.length) * 0.5) - fillerCut);
+  const calmStep = (s: Step | undefined) => !s || s.t !== "beat" || !TENSE.has(s.beat.beat);
+  const slots: number[] = [];
+  for (let i = 1; i < steps.length; i++) if (calmStep(steps[i - 1]) && calmStep(steps[i])) slots.push(i);
+  for (let i = 1; i < steps.length && slots.length < want; i++) if (!slots.includes(i)) slots.push(i);
+  const chosen = slots.slice(0, want).sort((a, z) => z - a);
+  for (const at of chosen) steps.splice(at, 0, { t: "filler", index: steps[Math.min(at, steps.length - 1)]?.index ?? 0 });
 
   /* ------------------------------------------------------------------ build */
   const L = new Lin(kit, 0, 28, abilitiesAt(spec, plan, 0));
@@ -107,6 +112,8 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, allowFillers: boolean, a
   const placedDoors: GateSpec[] = [];
   let prevTense = false;
   let budgetHit = false;
+  // Chunks already used in this stage are avoided while fresh ones remain.
+  const used = new Set<unknown>();
   for (const s of steps) {
     if (L.x > MAX_W - 60) { budgetHit = true; if (s.t === "filler") continue; }
     if (L.x > MAX_W * 2 - 90) break;
@@ -125,7 +132,7 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, allowFillers: boolean, a
       const dp = doorPlans.get(s.index);
       if (dp) { c.doorGate = dp.gate; c.doorRef = dp.doorRef; placedDoors.push(dp.gate); }
       const variants = SIDE_CHUNKS[s.beat.beat] ?? SIDE_CHUNKS.platforming!;
-      rng.pick(variants)(c);
+      { const v = pickChunk(variants, used, L.abilities, rng); used.add(v); if (process.env.WG_TRACE) console.log("beat", s.beat.beat, v.name, L.x); v(c); }
       prevTense = TENSE.has(s.beat.beat);
     } else if (s.t === "nook") {
       if (s.item) keyNook(c, s.item);
@@ -133,7 +140,7 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, allowFillers: boolean, a
       prevTense = true;
     } else if (s.t === "filler") {
       if (budgetHit) continue;
-      rng.pick(FILLERS)(c);
+      { const f = pickChunk(FILLERS, used, L.abilities, rng); used.add(f); if (process.env.WG_TRACE) console.log("filler", f.name, L.x); f(c); }
       prevTense = true;
     } else if (s.kind === "door") {
       const o = spec.objects.find((x) => x.id === s.ref);
