@@ -1,30 +1,30 @@
 {
  "ok": true,
- "summary": "A small connected world of flooded clockwork ruins where new tools unlock old paths, with light combat and a quiet hunt for the city's heart.",
+ "summary": "A small connected world of flooded clockwork ruins where new tools unlock old paths.",
  "questions": [
   {
    "id": "combat",
-   "text": "How should your diver defend the sunken city?",
+   "text": "How should the diver defend themselves in the flooded city?",
    "options": [
     {
-     "id": "close",
-     "label": "Up close with a wrench",
-     "hint": "Short melee strikes against clockwork guardians."
+     "id": "mixed",
+     "label": "Blade and throwing gears",
+     "hint": "A close strike plus a thrown gear for distant foes."
     },
     {
-     "id": "mixed",
-     "label": "Wrench plus a gear launcher",
-     "hint": "Close strikes and a ranged throw for tougher machines."
+     "id": "close",
+     "label": "Up close only",
+     "hint": "A lantern-blade and quick dodges, no ranged attacks."
     },
     {
      "id": "ranged",
-     "label": "Gear launcher only",
-     "hint": "Keep distance and aim at every gear-driven foe."
+     "label": "Spring-loaded launcher",
+     "hint": "Keep your distance and fire bolts at the clockwork guardians."
     },
     {
      "id": "none",
-     "label": "Sneak and solve only",
-     "hint": "No fighting; slip past automatons and work the mechanisms."
+     "label": "Sneak and avoid",
+     "hint": "No fighting; slip past the machines and solve their gears."
     }
    ],
    "default": "mixed"
@@ -57,23 +57,23 @@
    "options": [
     {
      "id": "mysterious",
-     "label": "Fog, ruins and hidden secrets",
-     "hint": "Quiet flooded halls that hide their secrets."
+     "label": "Fog and hidden secrets",
+     "hint": "Quiet drowned ruins that hide things to find."
     },
     {
      "id": "spooky",
-     "label": "Creaking crypts and dread",
+     "label": "Creaking and eerie",
      "hint": "Lanterns in the dark and things that go bump."
     },
     {
      "id": "bittersweet",
      "label": "Wistful and hopeful",
-     "hint": "A quiet, melancholy journey with a hopeful ending."
+     "hint": "A quiet, sad journey that ends on a hopeful note."
     },
     {
      "id": "retro_scifi",
-     "label": "Glowing brass and neon",
-     "hint": "Bright gear-lit machinery with synth music."
+     "label": "Neon brass machinery",
+     "hint": "Glowing gears and synth music under the waves."
     }
    ],
    "default": "mysterious"
@@ -82,7 +82,7 @@
  "cost": {
   "usd": 0.0005,
   "tokensIn": 7494,
-  "tokensOut": 927,
+  "tokensOut": 872,
   "images": 0
  }
 }

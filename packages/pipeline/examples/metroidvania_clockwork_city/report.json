@@ -1,53 +1,32 @@
 {
- "ok": false,
+ "ok": true,
  "issues": [
   {
-   "code": "flag.unused",
+   "code": "text.hint_about",
    "severity": "warn",
-   "path": "quests[1].rewards[1]",
-   "message": "Flag \"marrow_freed\" is set but nothing reads it, so it has no effect.",
-   "hint": "Use it in a dialogue start or choice condition, a gate or a rule, or remove the set_flag."
-  },
-  {
-   "code": "quest.item_unobtainable",
-   "severity": "warn",
-   "path": "quests[2].stages[0].objective.n",
-   "message": "Quest pearl_hunt needs 5 × brass_pearl, but only 4 can ever be obtained.",
-   "hint": "Add more brass_pearl sources (treasure or secret beats, drops) or lower n to 4."
+   "path": "text.hints[5].about",
+   "message": "Hint about \"throw_cog\", which the player never has.",
+   "hint": "Use one of move, jump, attack, dash, interact, or an ability the player gets: dash, swim, light, wall_jump, ground_pound."
   },
   {
    "code": "boss.too_tough",
    "severity": "warn",
    "path": "bosses[0].toughness",
-   "message": "the_regent takes about 143 of the player's best hits to defeat.",
+   "message": "the_tidewarden takes about 154 of the player's best hits to defeat.",
    "hint": "Lower the boss's toughness or raise the player's weapon damage."
   },
   {
-   "code": "progress.softlock",
-   "severity": "error",
-   "path": "win",
-   "message": "The game can become unwinnable: after use altar heart_altar_obj → use altar heart_altar_obj → use altar heart_altar_obj → use altar heart_altar_obj → use altar heart_altar_obj, stage 4 of wind_the_heart (collect mainspring) is never completed ← only 2 of the 3 mainspring needed can be obtained.",
-   "hint": "Make sure no choice or order of play destroys something the win needs (a consumed item, an exclusive choice, a missed one-time event)."
-  },
-  {
-   "code": "rule.never_fires",
+   "code": "item.unobtainable",
    "severity": "warn",
-   "path": "rules[4]",
-   "message": "Rule marrow_freed never fires in any order of play: rule marrow_freed must fire (on quest_done free_marrow).",
-   "hint": "Check its trigger (quest_done free_marrow) and conditions."
+   "path": "items[8]",
+   "message": "Nothing gives the player damage_pearl_reward: no treasure beat, chest, drop, shop, start item or give_item names it.",
+   "hint": "Name it in a treasure or secret beat ref, a drop, a shop or a give_item action, or delete it."
   },
   {
    "code": "verify.playtests_skipped",
    "severity": "info",
    "path": "",
    "message": "No playtest stage ran, so ok reflects static checks only."
-  },
-  {
-   "code": "compile.repair",
-   "severity": "info",
-   "path": "",
-   "message": "boss the_regent had no arena; placed in pump_core",
-   "fixed": true
   },
   {
    "code": "pipeline.note",
@@ -66,9 +45,9 @@
  "balance": {},
  "checklist": [
   {
-   "id": "c_uses_layout_side_hub",
+   "id": "c_min_regions_4",
    "pass": true,
-   "note": "3 side_hub regions (need 1)"
+   "note": "4 regions (need 4)"
   },
   {
    "id": "c_has_ability_wall_jump",
@@ -76,19 +55,14 @@
    "note": "wall_jump is available"
   },
   {
-   "id": "c_has_ability_swim",
-   "pass": true,
-   "note": "swim is available"
-  },
-  {
    "id": "c_has_ability_ground_pound",
    "pass": true,
    "note": "ground_pound is available"
   },
   {
-   "id": "c_boss_min_phases_the_regent",
+   "id": "c_has_ability_light",
    "pass": true,
-   "note": "3 phases (need 3)"
+   "note": "light is available"
   },
   {
    "id": "c_uses_weapon_kind_boomerang",
@@ -96,15 +70,20 @@
    "note": "1 boomerang weapon the player can use (need 1)"
   },
   {
+   "id": "c_boss_min_phases_the_tidewarden",
+   "pass": true,
+   "note": "3 phases (need 3)"
+  },
+  {
    "id": "c_has_choice_6",
    "pass": true,
-   "note": "2 dialogue node with a choices (need 1)"
+   "note": "1 dialogue node with a choice (need 1)"
   },
   {
    "id": "c_engaging_enemies",
    "pass": true,
-   "note": "7 enemy types (need 3)"
+   "note": "6 enemy types (need 3)"
   }
  ],
- "ms": 53.91969400004018
+ "ms": 56.092281999997795
 }
