@@ -1,0 +1,238 @@
+/**
+ * Browser glue: binds DOM events and the Gamepad API to an `InputCore`.
+ * Everything that decides what an input means lives in core.ts; this file
+ * only translates events, protects the page from scrolling and zooming, and
+ * cleans up after itself.
+ */
+import type { InputFrame, UiCommand, View } from "@gen/spec";
+import type { InputKind, InputSource } from "../contracts";
+import type { NavAction } from "./bindings";
+import { InputCore, type InputMode } from "./core";
+import { readPads, type PadLike } from "./gamepad";
+
+/** Marks HUD elements that take clicks; mouse presses on them never reach the game as attacks. */
+export const UI_ATTR = "data-gx-ui";
+/** Marks HUD regions that scroll by touch; touch moves inside are left to the browser. */
+export const SCROLL_ATTR = "data-gx-scroll";
+
+export interface TouchFeed {
+  /** Left stick, each axis -1..1, already past its dead zone. */
+  move(x: number, y: number): void;
+  /** Right aim stick (twin-stick only). `active` while a finger holds it. */
+  aim(x: number, y: number, active: boolean): void;
+  button(bit: number, down: boolean): void;
+  /** A finger touched the game surface (switches prompts to touch). */
+  activity(): void;
+}
+
+/** The input source plus the extra seams the HUD uses. Still a plain `InputSource` to the shell. */
+export interface GameInput extends InputSource {
+  readonly view: View;
+  readonly twinStick: boolean;
+  readonly mode: InputMode;
+  /** "menu" while a HUD screen owns the input: game buttons read as zero and keys navigate. */
+  setMode(mode: InputMode): void;
+  /** Button bits the current game uses (see `relevantButtons`). */
+  readonly relevant: number;
+  setRelevant(bits: number): void;
+  onNav(fn: (nav: NavAction) => void): () => void;
+  readonly touch: TouchFeed;
+}
+
+export function isGameInput(input: InputSource | null | undefined): input is GameInput {
+  const i = input as Partial<GameInput> | null | undefined;
+  return !!i && typeof i.setMode === "function" && typeof i.onNav === "function" && !!i.touch;
+}
+
+export interface DomInputOptions {
+  target: HTMLElement;
+  view: View;
+  twinStick: boolean;
+  initialKind?: InputKind;
+}
+
+function guessKind(win: Window): InputKind {
+  try {
+    if (win.matchMedia?.("(pointer: coarse)").matches && !win.matchMedia("(pointer: fine)").matches) return "touch";
+  } catch {
+    /* matchMedia unavailable: assume desktop */
+  }
+  return "keyboard";
+}
+
+function isTextEntry(el: Element | null): boolean {
+  if (!el) return false;
+  if ((el as HTMLElement).isContentEditable) return true;
+  const tag = el.tagName;
+  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (tag !== "INPUT") return false;
+  const type = (el as HTMLInputElement).type;
+  return !["range", "checkbox", "radio", "button", "submit"].includes(type);
+}
+
+export function createDomInput(options: DomInputOptions): GameInput {
+  const { target, view } = options;
+  const doc = target.ownerDocument;
+  const win = doc.defaultView ?? window;
+  const core = new InputCore({ view, twinStick: options.twinStick, initialKind: options.initialKind ?? guessKind(win) });
+  const now = () => win.performance.now();
+  const off: (() => void)[] = [];
+  const on = <K extends string>(el: EventTarget, type: K, fn: (e: any) => void, opts?: AddEventListenerOptions) => {
+    el.addEventListener(type, fn, opts);
+    off.push(() => el.removeEventListener(type, fn, opts));
+  };
+
+  /* -------------------------------------------- page protection on target */
+  const prevStyle = {
+    touchAction: target.style.touchAction,
+    userSelect: target.style.userSelect,
+    webkitUserSelect: target.style.getPropertyValue("-webkit-user-select"),
+    callout: target.style.getPropertyValue("-webkit-touch-callout"),
+    overscroll: target.style.overscrollBehavior,
+  };
+  target.style.touchAction = "none";
+  target.style.userSelect = "none";
+  target.style.setProperty("-webkit-user-select", "none");
+  target.style.setProperty("-webkit-touch-callout", "none");
+  target.style.overscrollBehavior = "contain";
+  const addedTabIndex = !target.hasAttribute("tabindex");
+  if (addedTabIndex) target.setAttribute("tabindex", "0");
+
+  /** Keys belong to the game while focus is on the game, on nothing in particular, or in the HUD. */
+  const keysAreOurs = (): boolean => {
+    const ae = doc.activeElement;
+    if (!ae || ae === doc.body || ae === doc.documentElement) return true;
+    if (target.contains(ae)) return !isTextEntry(ae);
+    return false;
+  };
+
+  on(win, "keydown", (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.code === "Tab") return;
+    if (!keysAreOurs()) return;
+    if (core.keyDown(e.code, e.repeat)) e.preventDefault();
+  });
+  on(win, "keyup", (e: KeyboardEvent) => {
+    // Always release, even if focus moved, so keys never stick.
+    if (core.keyUp(e.code) && keysAreOurs()) e.preventDefault();
+  });
+
+  /* ---------------------------------------------------------------- mouse */
+  let lastMouse: { x: number; y: number } | null = null;
+  on(win, "pointermove", (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const r = target.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    // Browsers fire zero-distance moves on layout changes; only real motion switches the device.
+    const moved = !lastMouse || Math.abs(x - lastMouse.x) + Math.abs(y - lastMouse.y) > 2;
+    lastMouse = { x, y };
+    core.mouseMove(x, y, now(), moved);
+  });
+  on(target, "pointerdown", (e: PointerEvent) => {
+    if (e.pointerType === "mouse") {
+      const onUi = (e.target as Element | null)?.closest?.(`[${UI_ATTR}]`);
+      if (!onUi) {
+        core.mouseButton(e.button, true, now());
+        if (!target.contains(doc.activeElement)) target.focus({ preventScroll: true });
+      }
+    } else {
+      core.touchActivity(now());
+    }
+  });
+  on(win, "pointerup", (e: PointerEvent) => {
+    if (e.pointerType === "mouse") core.mouseButton(e.button, false, now());
+  });
+  on(target, "contextmenu", (e: Event) => e.preventDefault());
+
+  /* ---------------------------------------------------------------- touch */
+  on(target, "touchmove", (e: TouchEvent) => {
+    const el = e.target as Element | null;
+    if (el?.closest?.(`[${SCROLL_ATTR}], input`)) return;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  // Safari pinch gestures.
+  on(target, "gesturestart", (e: Event) => e.preventDefault());
+  on(target, "gesturechange", (e: Event) => e.preventDefault());
+  // Double-tap zoom on browsers that ignore touch-action on some elements.
+  on(target, "dblclick", (e: Event) => e.preventDefault());
+
+  /* ---------------------------------------------------------------- focus */
+  on(win, "blur", () => core.releaseAll());
+  on(doc, "visibilitychange", () => {
+    if (doc.visibilityState === "hidden") core.releaseAll();
+  });
+
+  /* -------------------------------------------------------------- gamepad */
+  let raf = 0;
+  const pads = (): PadLike[] => {
+    try {
+      return (win.navigator.getGamepads?.() ?? []).filter((p): p is Gamepad => !!p);
+    } catch {
+      return [];
+    }
+  };
+  const pollPads = () => {
+    const list = pads();
+    if (list.length) core.padUpdate(readPads(list, view), now());
+    return list.length;
+  };
+  // Polled on its own frame loop, not only in read(): menus must work while the sim is paused.
+  const loop = () => {
+    raf = 0;
+    if (pollPads() > 0) raf = win.requestAnimationFrame(loop);
+  };
+  const startLoop = () => {
+    if (!raf) raf = win.requestAnimationFrame(loop);
+  };
+  on(win, "gamepadconnected", startLoop);
+  on(win, "gamepaddisconnected", () => {
+    if (pads().length === 0) core.padUpdate(readPads([], view), now());
+  });
+  if (pads().length) startLoop();
+
+  let destroyed = false;
+  const touch: TouchFeed = {
+    move: (x, y) => core.touchStick(x, y),
+    aim: (x, y, active) => core.touchAimStick(x, y, active),
+    button: (bit, down) => core.touchButton(bit, down),
+    activity: () => core.touchActivity(now()),
+  };
+
+  return {
+    view,
+    twinStick: core.twinStick,
+    get kind() {
+      return core.kind;
+    },
+    get mode() {
+      return core.mode;
+    },
+    get relevant() {
+      return core.relevant;
+    },
+    touch,
+    read(aimFrom?: { x: number; y: number }): InputFrame {
+      return core.read(aimFrom);
+    },
+    onKindChange: (fn) => core.onKindChange(fn),
+    onNav: (fn) => core.onNav(fn),
+    pushUi: (cmd: UiCommand) => core.pushUi(cmd),
+    consumePause: () => core.consumePause(),
+    setMode: (mode) => core.setMode(mode),
+    setRelevant: (bits) => core.setRelevant(bits),
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      for (const f of off.splice(0)) f();
+      if (raf) win.cancelAnimationFrame(raf);
+      raf = 0;
+      core.releaseAll();
+      target.style.touchAction = prevStyle.touchAction;
+      target.style.userSelect = prevStyle.userSelect;
+      target.style.setProperty("-webkit-user-select", prevStyle.webkitUserSelect);
+      target.style.setProperty("-webkit-touch-callout", prevStyle.callout);
+      target.style.overscrollBehavior = prevStyle.overscroll;
+      if (addedTabIndex) target.removeAttribute("tabindex");
+    },
+  };
+}
