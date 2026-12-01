@@ -109,7 +109,14 @@ export function createModels(opts: RouterOptions): Models {
     }
   }
 
+  /** Test hook: PIPELINE_MAX_TOKENS="narrative:300,tables:200" caps a stage to exercise max_tokens handling. */
+  const maxTokenCaps = new Map(
+    (env.PIPELINE_MAX_TOKENS ?? "").split(",").map((x) => x.split(":")).filter((x) => x.length === 2 && Number(x[1]) > 0).map(([k, v]) => [k!.trim(), Number(v)] as const),
+  );
+
   async function structured<T>(req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
+    const cap = maxTokenCaps.get(req.label);
+    if (cap) req = { ...req, maxTokens: cap };
     const ref = roles[req.role];
     const key = `${refString(ref)}|${req.schemaName}`;
     // Strict decoding first; when the provider rejects the schema (e.g. "compiled grammar is too large"),
