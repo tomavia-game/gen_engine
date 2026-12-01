@@ -10,7 +10,8 @@ import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { abilitiesAt } from "../plan";
-import { SIDE_CHUNKS, waveSpawns, type ChunkCtx } from "./chunks";
+import { waveSpawns, type ChunkCtx } from "./chunks";
+import { COMPACT, SIDE_CHUNKS } from "./table";
 import { decorateSide, finishSide, landmarkSetPiece } from "./finish";
 import { SideKit } from "./kit";
 import { Lin } from "./lin";
@@ -71,6 +72,8 @@ function buildArenaOnce(ctx: LayoutCtx, scale: number, attempt: number): { area:
     placeHosted: (x, gy) => placeHosts(b, spec, hosts, { x, y: gy }, (k) => ({ x: x + (k % 2 ? -3.5 : 3.5) * Math.ceil(k / 2), y: gy }), (id, lx, ly) => landmarkSetPiece(kit, id, lx, ly)),
   });
   const runBeat = (beat: BeatRef, index: number) => {
+    // Last resort for very long beat lists: traversal beats give way to the arena.
+    if (attempt >= 6 && ["platforming", "vertical", "moving_platforms", "hazards", "maze"].includes(beat.beat)) return;
     L.setAbilities(abilitiesAt(spec, plan, index));
     const c = mkCtx(beat, index, hostsFor(index));
     if (beat.beat === "key_door") {
@@ -78,7 +81,8 @@ function buildArenaOnce(ctx: LayoutCtx, scale: number, attempt: number): { area:
       c.doorGate = dp.gate; c.doorRef = dp.doorRef; placedDoors.push(dp.gate);
       if (dp.nook) { if (dp.nook.item) kit.chest(L.x - 3, L.gy, dp.nook.item); else kit.object("switch", L.x - 3, L.gy, { flag: dp.nook.flag! }); L.run(3); }
     }
-    const v = SIDE_CHUNKS[beat.beat] ?? SIDE_CHUNKS.landmark!;
+    // Around an arena the other beats stay compact: the arena is the set piece.
+    const v = COMPACT[beat.beat] ?? SIDE_CHUNKS[beat.beat] ?? SIDE_CHUNKS.landmark!;
     rng.pick(v)(c);
     L.run(2);
   };

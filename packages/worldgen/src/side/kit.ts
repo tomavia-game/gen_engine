@@ -27,6 +27,24 @@ export class SideKit {
   readonly safe: { x: number; y: number; r: number }[] = [];
   /** Enclosed biome: the stage gets a ceiling and hazards may use it. */
   ceiling = false;
+  /** Spawns on optional routes; pruned if the finished stage cannot reach them. */
+  readonly optional = new Set<string>();
+
+  /** The item used for pickup trails that teach a route: currency, else a collectible. */
+  trailItem(): string | undefined {
+    const it = this.spec.items.find((i) => i.kind === "currency") ?? this.spec.items.find((i) => i.kind === "collectible");
+    return it?.id;
+  }
+
+  /** Pickups along a route (optional: removed later if unreachable). */
+  trail(points: { x: number; y: number }[]): void {
+    const item = this.trailItem();
+    if (!item) return;
+    for (const p of points) {
+      if (this.b.get(Math.floor(p.x), Math.floor(p.y - 0.5)) !== 0) continue;
+      this.optional.add(this.b.spawn("pickup", item, p.x, p.y).uid);
+    }
+  }
   private jumpers = new Map<string, Jumper>();
 
   constructor(
@@ -158,6 +176,18 @@ export class SideKit {
     if (opts.room) extra.room = opts.room;
     const a = e.archetype;
     if (isFlying(e)) {
+      // Flyers prefer to hang over a gap, where they threaten the jump.
+      const gaps: { x: number; gy: number }[] = [];
+      for (let x = Math.max(1, x0); x < Math.min(this.b.w - 1, x1); x++) {
+        if (this.surfaces(x, x + 1, opts.y0, opts.y1).length) continue;
+        const near = spots.find((p) => Math.abs(p.x - x) <= 3);
+        if (near && !used.some((u) => Math.abs(u - (x + 0.5)) < 2.5)) gaps.push({ x, gy: near.gy });
+      }
+      if (gaps.length && this.rng.chance(0.75)) {
+        const g = this.rng.pick(gaps);
+        const y = g.gy - 3;
+        if (y > 2 && free(this.b.get(g.x, y - 1)) && free(this.b.get(g.x, y - 2))) return this.b.spawn("enemy", e.id, g.x + 0.5, y, extra);
+      }
       const s = this.rng.pick(spots);
       // Hover 3 to 5 tiles above the ground in open air.
       for (let up = 5; up >= 3; up--) {
@@ -174,8 +204,10 @@ export class SideKit {
       const s = this.rng.pick(high);
       return this.b.spawn("enemy", e.id, s.x + 0.5, s.gy, extra);
     }
-    // Ground units want room to move: prefer spots with walkable neighbours.
-    const roomy = spots.filter((s) => this.standable(s.x - 1, s.gy) && this.standable(s.x + 1, s.gy) && this.standable(s.x + 2, s.gy));
+    // Chargers and brutes want a long flat to run on; others want room to move.
+    const flat = (s: { x: number; gy: number }, n: number) => { for (let d = -n; d <= n; d++) if (!this.standable(s.x + d, s.gy)) return false; return true; };
+    const long = a === "charger" || a === "brute" || a === "walker" ? spots.filter((s) => flat(s, 4)) : [];
+    const roomy = long.length ? long : spots.filter((s) => this.standable(s.x - 1, s.gy) && this.standable(s.x + 1, s.gy) && this.standable(s.x + 2, s.gy));
     const s = this.rng.pick(roomy.length ? roomy : spots);
     if (a === "ambusher") this.b.deco("bush", s.x + 0.5 + this.rng.pick([-0.9, 0.9]), s.gy, "front", { sway: true });
     return this.b.spawn("enemy", e.id, s.x + 0.5, s.gy, extra);

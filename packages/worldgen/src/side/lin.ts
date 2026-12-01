@@ -3,7 +3,7 @@
  * primitives so that every required jump is checked against the jump model
  * for the abilities held at that point.
  */
-import { Tile } from "@gen/spec";
+import { Tile, sideEnvelope } from "@gen/spec";
 import { canJump, maxGapAt, maxRise, type Jumper } from "../physics";
 import type { Rng } from "../rng";
 import type { SideKit } from "./kit";
@@ -113,7 +113,9 @@ export class Lin {
 
   /** A tall wall with a 3-high doorway at ground level, at the current column. Returns the doorway column. */
   gatehouse(width = 2): number {
-    const top = this.kit.b.info.view === "side" ? 0 : 0;
+    // A gate tower: tall enough that no jump in the game clears it, but it ends, so it reads as a building.
+    const reach = Math.ceil(sideEnvelope(this.kit.spec.player, ["double_jump", "glide", "dash"]).maxClimb) + 6;
+    const top = Math.max(0, this.gy - 3 - reach);
     const x0 = this.x;
     for (let i = 0; i < width; i++) {
       this.kit.column(this.x, this.gy);

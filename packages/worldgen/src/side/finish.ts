@@ -5,8 +5,10 @@
  * and doors, hanging growth under ceilings and platforms, wall pieces on
  * interior back walls, glowing pieces through dark regions.
  */
-import { Tile, sideEnvelope, slot, type DecorCategory } from "@gen/spec";
-import { INDOOR, ORGANIC, isDark } from "../content";
+import { Tile, sideEnvelope, slot, type Area, type DecorCategory } from "@gen/spec";
+import { sideReach, sideTouch } from "../check/side";
+import { jumper } from "../physics";
+import { INDOOR, ORGANIC, isDark, isFlying } from "../content";
 import type { SideKit, Zone } from "./kit";
 
 const LIGHT_COLOR: Record<string, string> = {
@@ -87,8 +89,40 @@ export function settleSpawns(kit: SideKit): void {
   for (const k of Object.keys(b.anchors)) lift(b.anchors[k]!);
 }
 
+/**
+ * Optional content (pickup trails, upper-route foes) must never be a lie: drop
+ * any the finished stage cannot reach, using every ability the region grants.
+ */
+export function pruneOptional(kit: SideKit): void {
+  const b = kit.b;
+  const gained = kit.plan.region.beats.map((x) => kit.spec.items.find((i) => i.id === x.ref && i.kind === "ability")?.ref ?? "");
+  const abilities = [...new Set([...kit.plan.abilities, ...gained])].filter(Boolean).sort();
+  const from = b.anchors.start ?? b.anchors[`from:${kit.plan.from}`] ?? Object.entries(b.anchors).find(([k]) => k.startsWith("from:"))?.[1] ?? b.route[0];
+  if (!from) return;
+  const area = { w: b.w, h: b.h, tiles: b.tiles, spawns: b.spawns } as unknown as Area;
+  const j = jumper(kit.spec.player, abilities);
+  const reach = sideReach(area, j, { abilities: new Set(abilities), closed: new Set() }, from);
+  for (let i = b.spawns.length - 1; i >= 0; i--) {
+    const s = b.spawns[i]!;
+    const flyer = s.kind === "enemy" && kit.content.enemies.some((e) => e.id === s.ref && isFlying(e));
+    if (sideTouch(reach, s.x, s.y, j.H, flyer)) continue;
+    if (kit.optional.has(s.uid)) { b.spawns.splice(i, 1); continue; }
+    // A required foe stranded on an unreachable perch walks down to the nearest ground the player can reach.
+    if (s.kind === "enemy" && !s.props) {
+      let best = -1, bd = Infinity;
+      for (const k of reach.stand) {
+        const x = (k % b.w) + 0.5, y = Math.floor(k / b.w);
+        const d = Math.hypot(x - s.x, (y - s.y) * 1.5);
+        if (d < bd && kit.isSafe(x, y)) { bd = d; best = k; }
+      }
+      if (best >= 0) { s.x = (best % b.w) + 0.5; s.y = Math.floor(best / b.w); }
+    }
+  }
+}
+
 export function decorateSide(kit: SideKit): void {
   settleSpawns(kit);
+  pruneOptional(kit);
   const b = kit.b;
   const rng = kit.rng.fork("decor");
   const organic = ORGANIC.has(b.biome);
