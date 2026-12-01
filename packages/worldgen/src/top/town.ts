@@ -54,6 +54,13 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     for (let x = 9; x < W - 9; x++) for (let d = 0; d < 2; d++) kit.carve(x, ly + d, true);
   }
   kit.carveRect(sq, true);
+  // Side roads for extra exits are laid before any house, so no building stands across them.
+  for (const [list, y0] of [[plan.exits.filter((e) => !e.back), 1], [plan.exits.filter((e) => e.back), H - 2]] as const)
+    list.forEach((_, k) => {
+      if (list.length === 1) return;
+      const x = mainX(y0) - 1 + (k - (list.length - 1) / 2) * 6;
+      for (let yy = Math.min(y0, crossY); yy <= Math.max(y0, crossY); yy++) for (let d = 0; d < 3; d++) kit.carve(x + d, yy, true);
+    });
   const streets = (x: number, y: number) => b.floor?.[y * W + x] === kit.pathMat;
 
   // The square's centrepiece: the first landmark without a beat of its own, or a well.

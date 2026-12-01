@@ -1,16 +1,16 @@
 /**
  * Render every area of a fixture (or synthetic spec) to PNG for inspection.
  *
- *   pnpm --filter @gen/worldgen preview [fixture|synthetic:<layout>] [seed] [outDir]
+ *   pnpm --filter @gen/worldgen preview [fixture|synthetic:<layout>|path/to/bundle.json] [seed] [outDir]
  *
  * Writes <outDir>/<spec>_<area>.png (via ImageMagick `convert`) and prints
  * the check report. outDir defaults to <os tmpdir>/worldgen-preview.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { tmpdir } from "node:os";
-import type { GameSpec } from "@gen/spec";
+import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld, renderAscii, renderPpm } from "../src/index";
 import { syntheticSpec } from "../src/synthetic";
@@ -24,6 +24,9 @@ if (which === "all") for (const [k, v] of Object.entries(FIXTURES)) specs.push([
 else if (which.startsWith("synthetic:")) {
   const layout = which.slice("synthetic:".length);
   specs.push([`syn_${layout}`, syntheticSpec({ layout, seed: Number(seedArg ?? 1), size: "M", difficulty: 5 })]);
+} else if (which.endsWith(".json")) {
+  const raw = JSON.parse(readFileSync(which, "utf8"));
+  specs.push([basename(dirname(which)), parseSpec(raw.spec ?? raw)]);
 } else specs.push([which, FIXTURES[which]!]);
 
 for (const [name, spec] of specs) {

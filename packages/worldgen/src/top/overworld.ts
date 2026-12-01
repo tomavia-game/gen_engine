@@ -12,7 +12,7 @@ import { Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, type HostSet } from "../hosts";
-import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
+import { gateReady, gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { exitGateFor } from "../side/linear";
 import { DASH_PIT } from "../check/top";
 import { roomBeat, terrainFirst } from "./beats";
@@ -43,15 +43,31 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
 
   // Route runs south to north; sites snake across it.
   const beats = region.beats.map((beat, index) => ({ beat, index, hosts: hostPlan.byBeat[index]! })).filter((x) => x.beat.beat !== "exit");
+  // Gated doors the player cannot open yet (items or bosses from beyond this
+  // region) close a fenced side clearing holding their landmark, never the road.
+  const vaults = new Map<number, { gate: GateSpec; ref: string }>();
+  const lateDoors = new Set<string>();
+  const vaultBeats: typeof beats = [];
+  for (const e of hostPlan.extras) {
+    if (e.kind !== "door" || !e.ref) continue;
+    const o = spec.objects.find((x) => x.id === e.ref);
+    if (!o?.gate || gateReady(ctx, gateSpec(o.gate)!, e.before)) continue;
+    lateDoors.add(o.id);
+    let m = beats.find((x) => o.at && x.hosts.landmarks.includes(o.at));
+    if (!m) { m = { beat: { beat: "landmark", ref: o.at }, index: e.before - 0.25, hosts: { ...e.hosts, landmarks: [...e.hosts.landmarks] } }; }
+    else beats.splice(beats.indexOf(m), 1);
+    vaults.set(m.index, { gate: gateSpec(o.gate)!, ref: o.id });
+    vaultBeats.push(m);
+  }
   const main = beats.filter((x) => !(SIDE_BEATS.has(x.beat.beat) && !isKey(spec, x.beat.ref)));
-  const side = beats.filter((x) => !main.includes(x));
+  const side = [...beats.filter((x) => !main.includes(x)), ...vaultBeats];
   for (const e of hostPlan.extras) if (e.kind !== "door") main.push({ beat: { beat: e.kind === "npc" ? "npc" : "landmark", ref: "" }, index: e.before - 0.5, hosts: e.hosts });
   main.sort((a, z) => a.index - z.index);
   // Group into sites: calm neighbours share a clearing.
   const sites: Site[] = [];
   // Beats a gate stands in front of: key doors, and the beat a gated door object precedes.
   const gateIdx = new Set<number>();
-  for (const e of hostPlan.extras) if (e.kind === "door") gateIdx.add((main.find((m) => m.index >= e.before) ?? main[main.length - 1])?.index ?? -1);
+  for (const e of hostPlan.extras) if (e.kind === "door" && !lateDoors.has(e.ref ?? "")) gateIdx.add((main.find((m) => m.index >= e.before) ?? main[main.length - 1])?.index ?? -1);
   const gated = (m: { beat: BeatRef; index: number }) => m.beat.beat === "key_door" || gateIdx.has(m.index);
   const usable = H - 14;
   // Group calm neighbours, then fit the clearings into the map height: sites are
@@ -143,6 +159,12 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
     ringWoods(kit, s);
     if (s.beats.some((m) => m.beat.beat === "secret")) hideTrail(kit, host, s);
   }
+  for (const s of sites.filter((x) => x.side)) {
+    const v = vaults.get(s.beats[0]!.index);
+    if (!v) continue;
+    const host = mainSites.reduce((a, m) => (Math.hypot(m.x - s.x, m.y - s.y) < Math.hypot(a.x - s.x, a.y - s.y) ? m : a), mainSites[0]!);
+    fenceVault(kit, s, host, v.gate, v.ref);
+  }
   sealPockets(kit, arrive.x, arrive.y - 3);
 
   /* --------------------------------------------------------------- gates */
@@ -160,7 +182,7 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
   }
   for (const e of hostPlan.extras) if (e.kind === "door") {
     const o = spec.objects.find((x) => x.id === e.ref);
-    if (!o?.gate) continue;
+    if (!o?.gate || lateDoors.has(o.id)) continue;
     const host = mainSites.find((s) => s.beats.some((m) => gateIdx.has(m.index))) ?? mainSites[mainSites.length - 1]!;
     const g = gateSpec(o.gate)!;
     doorSites.push({ y: host.y + host.r + 2, gate: g, ref: o.id });
@@ -329,6 +351,28 @@ function scatterObstacles(kit: TopKit, sites: Site[], arrive: { x: number; y: nu
       }
     }
   }
+}
+
+/**
+ * A fenced yard around a side clearing, its one gate facing the clearing's
+ * trail. The gated door object stands in the gap.
+ */
+function fenceVault(kit: TopKit, s: Site, host: Site, gate: GateSpec, ref: string) {
+  const b = kit.b;
+  const R = s.r + 2;
+  const x0 = Math.max(2, s.x - R), x1 = Math.min(kit.w - 3, s.x + R), y0 = Math.max(2, s.y - R + 1), y1 = Math.min(kit.h - 3, s.y + R - 1);
+  kit.carveRect({ x: x0 + 1, y: y0 + 1, w: x1 - x0 - 1, h: y1 - y0 - 1 });
+  const left = host.x < s.x;
+  const gx = left ? x0 : x1;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (x !== x0 && x !== x1 && y !== y0 && y !== y1) continue;
+    if (x === gx && Math.abs(y - s.y) <= 1) continue;
+    b.set(x, y, Tile.Low);
+  }
+  for (let y = s.y - 1; y <= s.y + 1; y++) { kit.carve(gx, y, true); kit.carve(gx + (left ? -1 : 1), y, true); }
+  kit.carvePath(gx + (left ? -2 : 2), s.y, host.x, host.y, 2, 0.2);
+  kit.door(gx, s.y - 1, 1, 3, gate, {}, ref);
+  b.deco("light", gx + (left ? -0.6 : 1.6), s.y - 1.6, "mid", { light: { r: 4, color: "#ffcf7a" } });
 }
 
 /** Woods around a side clearing, leaving its trail as the way in. */

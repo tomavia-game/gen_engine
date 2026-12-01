@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BEATS, LAYOUTS, available, type GameSpec } from "@gen/spec";
+import { BEATS, LAYOUTS, available, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld, listSlots } from "./index";
 import { sideReach } from "./check/side";
@@ -155,6 +155,51 @@ describe("synthetic specs: every layout, beat, size and difficulty", () => {
       return total;
     };
     expect(n(9)).toBeGreaterThan(n(1));
+  });
+});
+
+describe("progression search", () => {
+  const examples = join(__dirname, "../../pipeline/examples");
+  const bundles = (() => { try { return readdirSync(examples).filter((d) => statSync(join(examples, d)).isDirectory()); } catch { return []; } })();
+  for (const name of bundles) {
+    it(`sample ${name} is completable across seeds`, () => {
+      const raw = JSON.parse(readFileSync(join(examples, name, "bundle.json"), "utf8"));
+      const spec = parseSpec(raw.spec ?? raw);
+      for (const seed of [1, 2, 7, 42, 1234]) {
+        const { rep, msg } = report(spec, seed);
+        expect(rep.ok, `${name} seed ${seed}\n${msg}`).toBe(true);
+      }
+    });
+  }
+
+  it("fails a key that is never placed", () => {
+    const spec = FIXTURES.side_emberwake!;
+    const world = buildWorld(spec);
+    const area = world.areas.frozen_stair!;
+    area.spawns = area.spawns.filter((s) => s.props?.item !== "beacon_key");
+    const rep = checkWorld(spec, world);
+    expect(rep.issues.some((i) => i.area === "frozen_stair" && i.kind === "unreachable")).toBe(true);
+    expect(rep.issues.some((i) => i.area === "summit")).toBe(true);
+  });
+
+  it("fails a lever placed behind its own door", () => {
+    const spec = FIXTURES.side_emberwake!;
+    const world = buildWorld(spec);
+    const area = world.areas.frozen_stair!;
+    const door = area.spawns.find((s) => s.ref === "summit_gate")!;
+    // Turn the key door into a lever door whose lever stands on the far side of the gate.
+    door.props!.gate = { kind: "flag", ref: "far_lever", n: 1 };
+    const exit = area.exits.find((e) => e.toArea === "summit")!;
+    area.spawns.push({ uid: "o999", kind: "object", ref: "far_lever_obj", objectType: "switch", x: exit.rect.x + 0.5 + (exit.rect.x === 0 ? 1 : -1), y: exit.rect.y + exit.rect.h, props: { flag: "far_lever" } });
+    expect(checkWorld(spec, world).ok).toBe(false);
+  });
+
+  it("counts items for item gates", () => {
+    const spec = parseSpec(JSON.parse(readFileSync(join(examples, "metroidvania_clockwork_city", "bundle.json"), "utf8")).spec);
+    const world = buildWorld(spec, 1234);
+    // With only the one mainspring a rule hands out, the clock heart stays shut.
+    for (const a of Object.values(world.areas)) a.spawns = a.spawns.filter((s) => s.ref !== "reservoir_spring_chest" && s.ref !== "flume_spring_chest");
+    expect(checkWorld(spec, world).issues.some((i) => i.area === "clock_heart")).toBe(true);
   });
 });
 
