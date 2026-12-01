@@ -1,6 +1,6 @@
-# Reliability run A: ten varied prompts (side and top view, combat and story) after the repair ladder,
-# bot and generator fixes. Same six prompts as text-after, plus four genres.
-@out reliability-a
+# Reliability run B: the same ten prompts after fixes for what run A found (sealed rooms, hidden foes,
+# timed objectives, unbeatable bosses, brief fallback).
+@out reliability-b
 a metroidvania-lite in a sunken clockwork city
 a story adventure about a fox courier delivering the last letters through a haunted marsh
 a small ember spirit carries fire up a frozen mountain to relight the great beacon
