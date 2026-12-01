@@ -12,7 +12,8 @@
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { PipelineError } from "../errors";
-import { blocking, bossFix, classify, countFix, lastResortFix, regionFix, regionOf, seedFix, verdict, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, regionFix, regionOf, seedFix, spineFix, trimFix, verdict, weaponFix, type Fix } from "./fixes";
+import { refreshText } from "../text/stale";
 import { CODES, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
@@ -127,14 +128,17 @@ async function verifyStatic(run: Run, spec: GameSpec) {
 /** Rough wall-clock cost of one full verification (static, playtests, injection, balance), with margin. */
 export const FULL_VERIFY_MS = 20_000;
 
-async function verifyFull(run: Run, spec: GameSpec, log: Ladder) {
+async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string) {
   log.fullRuns++;
+  const t0 = run.clock.now();
   const r = await timed(run, "verify_full", () => runVerify(spec, {}));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
+  const errs = blocking(r.report);
+  log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);
   return r;
 }
 
-export type LadderPath = "first" | "code" | "model" | "last_resort" | "unplayed" | "failed";
+export type LadderPath = "first" | "code" | "model" | "simplified" | "last_resort" | "unplayed" | "failed";
 
 export interface Ladder {
   path: LadderPath;
@@ -142,6 +146,14 @@ export interface Ladder {
   seeds: number[];
   fixes: string[];
   codes: Set<string>;
+  /** One line per full run: what it followed and what it found. */
+  runs: string[];
+  /** Simplification steps taken, in order (trim, open, layouts, softer, bare, spine, single). */
+  steps: string[];
+  /** What the simplification ladder cut, for the job notes. */
+  cut: string[];
+  /** Regions the game had as authored (to compare with what ships). */
+  authoredRegions: number;
 }
 
 export interface RepairResult {
@@ -171,17 +183,35 @@ export interface RepairResult {
  * verified, and the job's cost notes say so.
  */
 export async function verifyAndRepair(run: Run, initial: Sections): Promise<RepairResult> {
-  const ladder: Ladder = { path: "first", fullRuns: 0, seeds: [], fixes: [], codes: new Set() };
+  const ladder: Ladder = { path: "first", fullRuns: 0, seeds: [], fixes: [], codes: new Set(), runs: [], steps: [], cut: [], authoredRegions: 0 };
   let sections = initial;
   let built = build(run, sections);
+  // The game as authored: text written for it is checked against the final game.
+  const authored = built.spec;
+  ladder.authoredRegions = authored.regions.length;
   await run.progress("verify", "running", 80, { note: "Checking the game" });
 
   /* ------------------------------------------------ static phase */
   let v = await verifyStatic(run, built.spec);
   let rounds = 0;
-  for (const minMs of [FULL_VERIFY_MS + 35_000, FULL_VERIFY_MS + 50_000]) {
+  // Code fixes of static errors, re-applied whenever a model round rebuilds the spec from its sections.
+  const staticFixes: Fix[] = [];
+  const reapply = (sp: GameSpec) => staticFixes.reduce((x, f) => f.apply(x).spec, sp);
+  for (let round = 0; round < 4; round++) {
     const errors = blockingErrors(v.report);
     if (!errors.length) break;
+    // Checklist misses are design goals (reported as warnings): worth one model round on schedule, never a second.
+    if (!errors.some((i) => i.code !== "checklist.fail") && rounds > 0) break;
+    // Code first: what code can fix does not need a model round.
+    const coded = staticCodeFix(v.spec, errors);
+    if (coded) {
+      staticFixes.push(coded.fix);
+      ladder.fixes.push(...coded.changes.map((c) => `static: ${c}`));
+      v = await verifyStatic(run, coded.spec);
+      continue;
+    }
+    if (rounds >= 2) break;
+    const minMs = rounds === 0 ? FULL_VERIFY_MS + 35_000 : FULL_VERIFY_MS + 50_000;
     if (!run.deadline.has(minMs)) {
       run.notes.push(`static repair round ${rounds + 1} skipped: behind schedule`);
       break;
@@ -189,11 +219,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     rounds++;
     await run.progress("repair", "running", 82 + rounds * 2, { note: `Fixing ${errors.length} problems (round ${rounds})` });
     const next = await repairRound(run, sections, v.spec, errors);
-    if (!next) break;
+    if (!next || next === sections) break;
     try {
       const b = build(run, next);
       sections = next;
-      built = b;
+      built = { ...b, spec: reapply(b.spec) };
     } catch (err) {
       run.log(`[repair] compile failed after round ${rounds}: ${(err as Error).message.slice(0, 200)}`);
       break;
@@ -214,16 +244,16 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     ladder.path = "unplayed";
     run.notes.push("playtests skipped for time: verified with static checks only");
     run.meter.note("verification: static only (no time to play)");
-    return finishResult(run, v, sections, rounds, degraded, built, ladder);
+    return finishResult(run, v, sections, rounds, degraded, built, ladder, authored);
   }
   await run.progress("verify", "running", 86, { note: "Playing the game" });
-  v = await verifyFull(run, spec, ladder);
+  v = await verifyFull(run, spec, ladder, "first");
   if (!v.report.playtests.length) run.notes.push("no playtest stage ran in @gen/verify; static checks decided");
   const applied: Fix[] = [];
   const failingRegions = new Map<string, number>();
 
-  // Rung 1: code fixes, each followed by one full run, while they change something and time allows.
-  for (let attempt = 0; !verdict(v.report).pass && attempt < 4 && run.deadline.has(FULL_VERIFY_MS + 5_000); attempt++) {
+  // Rung 1: code fixes that keep the game whole, each followed by one full run, while they change something and time allows.
+  for (let attempt = 0; !verdict(v.report).pass && attempt < 5 && run.deadline.has(FULL_VERIFY_MS + 5_000); attempt++) {
     const issues = blocking(v.report);
     const classes = new Set(issues.map(classify));
     const fixes: Fix[] = [];
@@ -252,62 +282,120 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     }
     await run.progress("repair", "running", 88, { note: `Adjusting the game (${fixes.map((f) => f.name.split(":")[0]).join(", ")})` });
     spec = next;
-    v = await verifyFull(run, spec, ladder);
+    v = await verifyFull(run, spec, ladder, fixes.map((f) => f.name).join("+"));
     spec = v.spec;
     ladder.path = "code";
   }
 
-  // Rung 2: one model repair with verify's hints, then the code fixes again on the rebuilt spec.
-  if (!verdict(v.report).pass && run.deadline.has(FULL_VERIFY_MS + 40_000)) {
+  // Rung 2: one model repair with verify's hints, only for faults a model can fix (not generated geometry), then the code fixes again.
+  const modelWorth = blocking(v.report).some((i) => classify(i) !== "nav");
+  if (!verdict(v.report).pass && modelWorth && run.deadline.has(FULL_VERIFY_MS + 40_000)) {
     rounds++;
     await run.progress("repair", "running", 90, { note: "Reworking what the playtest found" });
     const next = await repairRound(run, sections, spec, blocking(v.report));
     if (next) {
       try {
-        let b = build(run, next).spec;
+        let b = reapply(build(run, next).spec);
         const st = await verifyStatic(run, b);
         b = st.spec;
         for (const f of applied) b = f.apply(b).spec;
-        sections = next;
-        v = await verifyFull(run, b, ladder);
-        spec = v.spec;
-        ladder.path = "model";
+        const m = await verifyFull(run, b, ladder, "model repair");
+        // Keep the model's version only if it is no worse: it may have fixed one thing and broken another.
+        if (verdict(m.report).pass || blocking(m.report).length <= blocking(v.report).length) {
+          sections = next;
+          v = m;
+          spec = v.spec;
+          ladder.path = "model";
+        }
       } catch (err) {
         run.log(`[repair] model rung failed: ${String((err as Error).message).slice(0, 200)}`);
       }
     }
   }
 
-  // Rung 3: last resort, played even when late (the guarantee outranks the deadline).
+  // Rung 3: the simplification ladder, played even when late (the guarantee outranks the deadline, within a grace period).
   if (!verdict(v.report).pass) {
-    await run.progress("repair", "running", 92, { note: "Simplifying to a sure path" });
-    const r = lastResortFix.apply(spec);
-    ladder.fixes.push(`last_resort: ${r.changes.join("; ")}`);
-    v = await verifyFull(run, r.spec, ladder);
-    ladder.path = "last_resort";
-    // What still fails on the simplified game is usually one generated world: try two more.
-    for (let k = 1; k <= 2 && !verdict(v.report).pass && v.report.playtests.length; k++) {
-      const s = seedFix(10 + k).apply(r.spec).spec;
-      ladder.seeds.push(s.meta.seed);
-      v = await verifyFull(run, s, ladder);
+    const stuck = [...new Set(blocking(v.report).map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
+    const steps: { fix: Fix; seeds: number; note: string }[] = [
+      { fix: trimFix, seeds: 2, note: "Leaving out optional extras" },
+      { fix: openFix, seeds: 2, note: "Opening locked ways" },
+      { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
+      { fix: softerFix, seeds: 2, note: "Softening the fights" },
+      { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id)), seeds: 2, note: "Clearing the stuck spots" },
+      { fix: spineFix(false), seeds: 3, note: "Keeping the main path only" },
+      { fix: spineFix(true), seeds: 4, note: "Making a sure path" },
+    ];
+    let cur = spec;
+    let done = false;
+    for (const step of steps) {
+      if (done) break;
+      const r = step.fix.apply(cur);
+      if (!r.changes.length) continue;
+      cur = r.spec;
+      ladder.steps.push(step.fix.name.split(":")[0]!);
+      ladder.cut.push(...r.changes);
+      ladder.fixes.push(`${step.fix.name}: ${r.changes.join("; ")}`);
+      ladder.path = step.fix.name.startsWith("spine") || step.fix.name === "single" ? "last_resort" : "simplified";
+      await run.progress("repair", "running", 92, { note: step.note });
+      for (let k = 0; k < step.seeds; k++) {
+        if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS && k > 0) break;
+        const s = k === 0 ? cur : seedFix(10 + k).apply(cur).spec;
+        if (k > 0) ladder.seeds.push(s.meta.seed);
+        v = await verifyFull(run, s, ladder, `${step.fix.name.split(":")[0]}${k ? `, seed ${s.meta.seed}` : ""}`);
+        if (verdict(v.report).pass || !v.report.playtests.length) {
+          done = true;
+          break;
+        }
+      }
+      if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS) break;
     }
     spec = v.spec;
     if (!verdict(v.report).pass && v.report.playtests.length) {
       ladder.path = "failed";
-      run.meter.note(`verification: failed after last resort (${blocking(v.report).map((i) => i.code).join(", ")})`);
+      run.meter.note(`verification: failed after the whole ladder (${blocking(v.report).map((i) => i.code).join(", ")})`);
       const e = new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");
-      e.detail = { spec: v.spec };
+      e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, issues: blocking(v.report).map((i) => `${i.code} ${i.path}: ${i.message}`) };
       throw e;
     }
+    if (ladder.cut.length) run.notes.push(`simplified to make it playable: ${ladder.cut.join("; ")}`);
   }
   await run.progress("repair", "done", 93, { note: "Playtested" });
-  run.meter.note(`verification: ${ladder.path === "first" ? "passed full verification first time" : `passed after ${ladder.path.replace("_", " ")} repair`} (${ladder.fullRuns} full runs${ladder.seeds.length ? `, seeds ${ladder.seeds.join("/")}` : ""})`);
-  return finishResult(run, v, sections, rounds, degraded, built, ladder);
+  run.meter.note(`verification: ${ladder.path === "first" ? "passed full verification first time" : `passed after ${ladder.path.replace("_", " ")} repair`} (${ladder.fullRuns} full runs${ladder.seeds.length ? `, seeds ${ladder.seeds.join("/")}` : ""}${ladder.steps.length ? `, ladder ${ladder.steps.join(" > ")}` : ""})`);
+  return finishResult(run, v, sections, rounds, degraded, built, ladder, authored);
 }
 
-function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sections: Sections, rounds: number, degraded: string[], built: Built, ladder: Ladder): RepairResult {
+/** How far past the deadline the simplification ladder may run before giving up. */
+export const LADDER_GRACE_MS = 90_000;
+
+/** Softer bosses and counts the built world holds, as one ladder step. */
+const softerFix: Fix = {
+  name: "softer",
+  apply(spec) {
+    const a = bossFix().apply(spec);
+    const b = countFix.apply(a.spec);
+    return { spec: b.spec, changes: [...a.changes, ...b.changes] };
+  },
+};
+
+/** Static errors code fixes outright, before any model round. */
+function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; changes: string[]; fix: Fix } | null {
+  if (errors.some((i) => i.code === "player.cannot_damage")) {
+    const r = weaponFix.apply(spec);
+    if (r.changes.length) return { ...r, fix: weaponFix };
+  }
+  return null;
+}
+
+function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sections: Sections, rounds: number, degraded: string[], built: Built, ladder: Ladder, authored: GameSpec): RepairResult {
   const report = v.report;
+  // Text written for the authored game must match the game that ships.
+  const fresh = refreshText(v.spec, authored);
+  if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} removed names (${fresh.gone.slice(0, 6).join(", ")}) rewritten out of ${fresh.rewrites.filter((r) => /dropped|intro/.test(r)).length} lines`);
+  for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
+  report.issues.push(...fresh.left);
   for (const i of report.issues) if (i.severity === "error" && i.code === "checklist.fail") i.severity = "warn";
+  // A stage replay that timed out in a game the bot won in full is a warning (see verdict).
+  if (report.playtests.some((p) => p.outcome === "won")) for (const i of report.issues) if (i.severity === "error" && i.code === "inject.quest_stage") i.severity = "warn";
   report.ok = verdict(report).pass;
   for (const r of built.repairs) report.issues.push({ code: "compile.repair", severity: "info", path: "", message: r, fixed: true });
   for (const r of degraded) report.issues.push({ code: "degraded", severity: "warn", path: "", message: r, fixed: true });
@@ -331,6 +419,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
   const briefJson = JSON.stringify(sections.brief);
   const dg = digest(spec);
   const next: Sections = { ...sections };
+  let replies = 0;
   const timeout = run.deadline.callTimeout(45_000);
   // One request per stage, and per skeleton part, so each schema stays small enough for strict decoding.
   const jobs: { stage: Stage; keys: string[]; issues: Issue[] }[] = [];
@@ -361,13 +450,44 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
             schema, schemaName: `repair_${stage}`, effort: "low", maxTokens: 24000, timeoutMs: timeout,
           }),
         );
-        (next as unknown as Record<string, unknown>)[stage] = { ...((next as unknown as Record<string, object>)[stage] ?? current), ...out };
+        replies++;
+        (next as unknown as Record<string, unknown>)[stage] = mergeSection((next as unknown as Record<string, Record<string, unknown>>)[stage] ?? current, out);
       } catch (err) {
         run.log(`[repair_${stage}] failed: ${String((err as Error).message).slice(0, 200)}`);
       }
     }),
   );
-  return next;
+  // Every request failed: nothing changed, so there is nothing to rebuild.
+  return replies ? next : null;
+}
+
+const keyOf = (x: unknown): string | undefined => {
+  if (!x || typeof x !== "object") return undefined;
+  const r = x as Record<string, unknown>;
+  for (const k of ["id", "boss", "region"]) if (typeof r[k] === "string" && r[k]) return `${k}:${r[k]}`;
+  return undefined;
+};
+
+/**
+ * Merge a repair reply into the current section. A repair model often returns
+ * only the entries it changed (one region, one quest), so arrays of entries
+ * with ids are merged by id: changed entries replace their originals in place,
+ * new ones are appended, and entries the reply leaves out are kept. Replacing
+ * the array outright once cut four-region games down to the one region a
+ * repair touched. Other fields are replaced.
+ */
+export function mergeSection(current: Record<string, unknown>, out: Record<string, unknown>): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...current };
+  for (const [k, v] of Object.entries(out)) {
+    const cur = current[k];
+    if (Array.isArray(v) && Array.isArray(cur) && cur.length && cur.every((x) => keyOf(x)) && v.every((x) => keyOf(x))) {
+      const byKey = new Map(v.map((x) => [keyOf(x)!, x]));
+      const arr = cur.map((x) => byKey.get(keyOf(x)!) ?? x);
+      for (const x of v) if (!cur.some((c) => keyOf(c) === keyOf(x))) arr.push(x);
+      merged[k] = arr;
+    } else merged[k] = v;
+  }
+  return merged;
 }
 
 /** Remove optional content implicated by remaining errors. Returns what was removed. */

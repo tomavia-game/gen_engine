@@ -165,8 +165,9 @@ async function runOne(job: Job, outDir: string) {
     result.ok = false;
     result.error = String((err as Error)?.stack ?? err).slice(0, 3000);
     // A game that failed verification still has text worth reading.
-    const detail = (err as { detail?: { spec?: unknown; notes?: string[]; text?: unknown } }).detail;
+    const detail = (err as { detail?: { spec?: unknown; notes?: string[]; text?: unknown; ladder?: unknown; issues?: string[] } }).detail;
     if (detail?.spec) result.spec = detail.spec;
+    if (detail?.ladder) result.failure = { ladder: detail.ladder, issues: detail.issues };
     if (detail?.notes) result.notes = detail.notes;
     if (detail?.text) result.text = detail.text;
   }
@@ -192,7 +193,7 @@ async function runOne(job: Job, outDir: string) {
   const line = (job.intakeOnly
     ? `${job.prompt.slice(0, 60)}: intake genre ${ax?.genre}, combat ${ax?.combat}, questions ${(result.intake as { questions?: { id: string }[] })?.questions?.map((q) => q.id).join("/")}`
     : result.ok
-    ? `${job.prompt.slice(0, 60)}: ${result.seconds}s, $${result.usd}, ${head?.regions} regions, ${head?.quests} quests, ${head?.dialogueNodes} nodes, checklist ${head?.checklist}, path ${(result.repair as { ladder: { path: string; fullRuns: number; seeds: number[] } }).ladder.path} (${(result.repair as { ladder: { fullRuns: number } }).ladder.fullRuns} full runs, ${(result.repair as { ladder: { seeds: number[] } }).ladder.seeds.length} seeds), verify ok ${(result.verify as { ok: boolean }).ok}, playtests ${(result.verify as { playtests: number }).playtests}`
+    ? `${job.prompt.slice(0, 60)}: ${result.seconds}s, $${result.usd}, ${head?.regions} regions, ${head?.quests} quests, ${head?.dialogueNodes} nodes, checklist ${head?.checklist}, path ${(result.repair as { ladder: { path: string; fullRuns: number; seeds: number[] } }).ladder.path}${(result.repair as { ladder: { steps?: string[] } }).ladder.steps?.length ? ` [${(result.repair as { ladder: { steps: string[] } }).ladder.steps.join(">")}]` : ""}, authored regions ${(result.repair as { ladder: { authoredRegions?: number } }).ladder.authoredRegions} (${(result.repair as { ladder: { fullRuns: number } }).ladder.fullRuns} full runs, ${(result.repair as { ladder: { seeds: number[] } }).ladder.seeds.length} seeds), verify ok ${(result.verify as { ok: boolean }).ok}, playtests ${(result.verify as { playtests: number }).playtests}`
     : `${job.prompt.slice(0, 60)}: FAILED after ${result.seconds}s: ${String(result.error).split("\n")[0]}`) + comp;
   console.log(`::${result.ok ? "notice" : "error"} title=smoke::${line.replace(/\n/g, " ")}`);
   return result;
