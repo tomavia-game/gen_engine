@@ -15,6 +15,8 @@ export class Lin {
   maxGy: number;
   j: Jumper;
   abilities: string[];
+  /** Shrinks chunk lengths when a long beat list would overflow the stage width. */
+  scale = 1;
 
   constructor(readonly kit: SideKit, x: number, gy: number, abilities: string[]) {
     this.x = x;

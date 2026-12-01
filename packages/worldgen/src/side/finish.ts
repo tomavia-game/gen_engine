@@ -5,7 +5,7 @@
  * and doors, hanging growth under ceilings and platforms, wall pieces on
  * interior back walls, glowing pieces through dark regions.
  */
-import { Tile, slot, type DecorCategory } from "@gen/spec";
+import { Tile, sideEnvelope, slot, type DecorCategory } from "@gen/spec";
 import { INDOOR, ORGANIC, isDark } from "../content";
 import type { SideKit, Zone } from "./kit";
 
@@ -29,11 +29,15 @@ export function finishSide(kit: SideKit): void {
     for (const p of s.props?.path ?? []) mark(p.x, p.y);
   }
   const wob = kit.rng.fork("ceiling");
+  // Headroom for the biggest jump the player will have here, so ceilings never eat a required arc.
+  const gained = kit.plan.region.beats.map((x) => kit.spec.items.find((i) => i.id === x.ref && i.kind === "ability")?.ref ?? "");
+  const env = sideEnvelope(kit.spec.player, [...new Set([...kit.plan.abilities, ...gained])].filter(Boolean));
+  const clearance = Math.max(5, Math.ceil(env.maxClimb) + 2);
   const ceil = new Array(b.w).fill(0);
   for (let x = 0; x < b.w; x++) {
     let m = b.h;
     for (let d = -4; d <= 4; d++) m = Math.min(m, need[Math.max(0, Math.min(b.w - 1, x + d))]);
-    ceil[x] = m - 5 - (wob.chance(0.3) ? 1 : 0);
+    ceil[x] = m - clearance - (wob.chance(0.3) ? 1 : 0);
   }
   // Limit the slope so the ceiling reads as rock, not noise.
   for (let x = 1; x < b.w; x++) ceil[x] = Math.min(ceil[x], ceil[x - 1] + 2);

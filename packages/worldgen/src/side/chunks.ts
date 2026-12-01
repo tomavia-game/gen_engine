@@ -34,7 +34,7 @@ export interface Hosts {
 
 type Chunk = (c: ChunkCtx) => void;
 
-const sz = (L: Lin, n: number) => Math.max(1, Math.round(n * SIZE_MUL[L.kit.plan.region.size]));
+const sz = (L: Lin, n: number) => Math.max(1, Math.round(n * SIZE_MUL[L.kit.plan.region.size] * L.scale));
 
 function zone(c: ChunkCtx, x0: number, mood: "calm" | "tense" | "set", y0?: number, y1?: number) {
   const L = c.L;
@@ -325,7 +325,8 @@ const hazards: Chunk = (c) => {
       const cx = L.x;
       L.run(2);
       L.kit.block(cx - 1, 0, 4, L.gy - 6, Tile.Solid);
-      L.kit.object("crusher", cx + 0.5, L.gy - 6, { w: 2, h: 5, dir: Math.PI / 2, period: 2.6 });
+      // Positioned where it lands: it hangs h tiles above and slams down to here.
+      L.kit.object("crusher", cx + 0.5, L.gy, { w: 2, h: 5, dir: Math.PI / 2, period: 2.6 });
     }
     L.run(3);
   }
@@ -362,7 +363,7 @@ const ambush: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const g = gatedRoom(c, sz(L, 20), "ambush", (rx, rw) => {
-    L.kit.platform(rx + Math.floor(rw / 2) - 2, L.gy - 3, 4);
+    L.kit.platform(rx + Math.floor(rw / 2) - 2, L.gy - Math.min(2, L.rise), 4);
     L.b.deco("rock", rx + 3, L.gy, "mid");
     L.b.deco("bush", rx + rw - 4, L.gy, "mid", { sway: true });
   });
@@ -375,8 +376,8 @@ const miniboss: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const g = gatedRoom(c, sz(L, 22), "miniboss", (rx, rw) => {
-    L.kit.platform(rx + 3, L.gy - 3, 3);
-    L.kit.platform(rx + rw - 6, L.gy - 3, 3);
+    L.kit.platform(rx + 3, L.gy - Math.min(2, L.rise), 3);
+    L.kit.platform(rx + rw - 6, L.gy - Math.min(2, L.rise), 3);
   });
   const e = L.kit.content.toughest();
   if (e) {
@@ -391,9 +392,11 @@ const waves: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const g = gatedRoom(c, sz(L, 30), "waves", (rx, rw) => {
-    L.kit.platform(rx + 4, L.gy - 2, 4);
-    L.kit.platform(rx + rw - 8, L.gy - 2, 4);
-    L.kit.platform(rx + Math.floor(rw / 2) - 2, L.gy - 4, 4);
+    // Low ledges either side and a bridge above them, each one hop up.
+    const r = Math.min(2, L.rise);
+    L.kit.platform(rx + 4, L.gy - r, 4);
+    L.kit.platform(rx + rw - 8, L.gy - r, 4);
+    L.kit.platform(rx + 9, L.gy - 2 * r, Math.max(2, rw - 18));
   });
   waveSpawns(c, g);
   zone(c, x0, "tense");
@@ -495,7 +498,7 @@ export const keyNook = (c: ChunkCtx, item: string) => {
   const x0 = L.x;
   L.run(3);
   const base = L.gy;
-  const lift = Math.min(L.gy - L.minGy, L.rise * 2 + 1);
+  const lift = Math.min(L.gy - L.minGy, L.rise * 2);
   // Two one-way steps up to a shelf that hangs over the path.
   L.run(6);
   const sx = L.x - 6;
@@ -595,9 +598,10 @@ const boss: Chunk = (c) => {
   const bossId = c.bossId;
   const exitGate = bossId ? { kind: "boss", ref: bossId, n: 1 } : { kind: "clear", ref: "", n: 1 };
   const g = gatedRoom(c, sz(L, 34), "boss", (rx, rw) => {
-    L.kit.platform(rx + 5, L.gy - 3, 4);
-    L.kit.platform(rx + rw - 9, L.gy - 3, 4);
-    if (rw > 30) L.kit.platform(rx + Math.floor(rw / 2) - 2, L.gy - 5, 4);
+    const r = Math.min(2, L.rise);
+    L.kit.platform(rx + 5, L.gy - r, 4);
+    L.kit.platform(rx + rw - 9, L.gy - r, 4);
+    if (rw > 24) L.kit.platform(rx + 10, L.gy - 2 * r, Math.max(2, rw - 20));
   }, exitGate);
   const bx = g.x1 - 8 + 0.5;
   if (bossId) L.b.spawn("boss", bossId, bx, L.gy, { room: g.room });
@@ -635,7 +639,7 @@ export const SIDE_CHUNKS: Record<string, Chunk[]> = {
 
 /** Calm connector between chunks: a few columns and the odd step, so beats breathe. */
 export function connector(L: Lin, tense: boolean) {
-  const n = tense ? L.rng.int(3, 5) : L.rng.int(2, 3);
+  const n = Math.max(1, Math.round((tense ? L.rng.int(3, 5) : L.rng.int(2, 3)) * Math.min(1, L.scale + 0.2)));
   L.run(n);
   if (L.rng.chance(0.35)) L.step(L.rng.pick([-1, 1]));
 }
