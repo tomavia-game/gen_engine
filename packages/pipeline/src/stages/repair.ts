@@ -155,11 +155,12 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
 
   const degraded: string[] = [];
   if (blockingErrors(v.report).length) {
-    const d = degrade(v.spec, v.report);
-    degraded.push(...d.removed);
-    if (d.removed.length) {
-      const again = await verifyOnce(run, d.spec);
-      v = again;
+    // Removing one dead end can expose the next (a gate behind a removed gate): repeat while it helps.
+    for (let pass = 0; pass < 3 && blockingErrors(v.report).some((i) => i.code !== "checklist.fail"); pass++) {
+      const d = degrade(v.spec, v.report);
+      if (!d.removed.length) break;
+      degraded.push(...d.removed);
+      v = await verifyOnce(run, d.spec);
     }
     // Checklist misses and anything left are reported but never fail the job.
     for (const i of v.report.issues) if (i.severity === "error" && i.code === "checklist.fail") i.severity = "warn";
