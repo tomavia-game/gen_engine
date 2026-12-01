@@ -48,7 +48,7 @@ function heuristicLook(tone: string, genre: string): Look {
   const scifi = /space|neon|robot|cyber|sci|laser|station/.test(t);
   const intense = /precision|survivor|shooter|bullet|boss|hard|tough/.test(t);
   return {
-    treatment: scifi ? "neon" : "painted",
+    treatment: "painted",
     uiTheme: spooky ? "spooky" : cozy ? "cozy" : scifi ? "neon" : "parchment",
     sfxKit: spooky ? "eerie" : intense ? "crunchy" : "soft",
     health: intense ? "bar" : "hearts",

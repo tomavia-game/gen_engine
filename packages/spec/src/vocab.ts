@@ -400,7 +400,8 @@ export const TREATMENTS = v({
   silhouette: { desc: "Dark shapes against glowing backdrops and fog." },
   noir: { desc: "Near monochrome with one accent colour." },
   dream: { desc: "Soft bloom and pastel haze." },
-  neon: { desc: "Dark world with bright glowing edges." },
+  // Disabled: edge glow on painted art stays noisy and the player gets lost. Revisit with art made for it.
+  neon: { desc: "Dark world with bright glowing edges.", enabled: false },
 });
 export type TreatmentId = keyof typeof TREATMENTS;
 
