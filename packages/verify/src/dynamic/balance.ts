@@ -92,7 +92,7 @@ function average(xs: FightSample[]): FightSample {
   };
 }
 
-const inWindow = (s: FightSample, t: BalanceTargets) =>
+export const inWindow = (s: FightSample, t: BalanceTargets) =>
   s.won && s.seconds >= t.bossSeconds[0] && s.seconds <= t.bossSeconds[1] && s.hpLostPct >= t.bossHpLost[0] && s.hpLostPct <= t.bossHpLost[1];
 
 /**
@@ -101,9 +101,18 @@ const inWindow = (s: FightSample, t: BalanceTargets) =>
  * measures, models both as proportional, and steers toward the window centre.
  */
 export function balanceBoss(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, base: Record<string, number>, seed: number, hints: PlanHints, t = TARGETS, first?: FightSample, deadline = Infinity): BossBalance {
+  return steerBoss(ref, base, (hp, dmg, i) => measureFight(spec, world, ref, start, { ...base, [`${ref}.hp`]: hp, [`${ref}.damage`]: dmg }, seed * 31 + i, hints, t.fightCap), t, first, deadline);
+}
+
+/**
+ * The steering of balanceBoss with any way of measuring one attempt (sample i at the
+ * given multipliers): the regional bot from an injected situation, or the open-world
+ * bot from a saved mission run (open/balance.ts).
+ */
+export function steerBoss(ref: string, base: Record<string, number>, attempt: (hp: number, dmg: number, sample: number) => FightSample, t = TARGETS, first?: FightSample, deadline = Infinity): BossBalance {
   let hp = base[`${ref}.hp`] ?? 1;
   let dmg = base[`${ref}.damage`] ?? 1;
-  const measure = () => average(Array.from({ length: t.samples }, (_, i) => measureFight(spec, world, ref, start, { ...base, [`${ref}.hp`]: hp, [`${ref}.damage`]: dmg }, seed * 31 + i, hints, t.fightCap)));
+  const measure = () => average(Array.from({ length: t.samples }, (_, i) => attempt(hp, dmg, i)));
   const before = first ?? measure();
   let m = before;
   let best = { hp, dmg, m, miss: miss(m, t) };

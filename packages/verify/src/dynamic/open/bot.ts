@@ -25,6 +25,7 @@ import { Survival } from "./survival";
 import { planDodge } from "../dodge";
 import { bestWeapon, type Purchase } from "./arms";
 import { Chaser } from "./chase";
+import type { FightSample } from "../balance";
 
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
 const MAX_DODGES = 250;
@@ -41,6 +42,16 @@ export interface OpenBotOptions {
   driveOver?: number;
   /** Boss fights lost before the run gives up as lost (default 2, as for the regional bot: balance is a finding, not a grind). */
   maxBossDeaths?: number;
+}
+
+/** A boss fight as the open-world bot met it in a mission run. */
+export interface BossStart {
+  ref: string;
+  quest: string;
+  /** Sim.save() as the boss appeared. */
+  save: string;
+  /** The first attempt (null when the run ended mid-fight). */
+  first: FightSample | null;
 }
 
 /** What to do next, with a label for reports ("m1_wheels stage 1: ..."). */
@@ -90,6 +101,13 @@ export class OpenBot {
   private armT = -999;
   /** Boss fights lost: deaths and the lowest boss health reached (percent). */
   readonly bossFights: Record<string, { deaths: number; bestLeft: number }> = {};
+  /**
+   * Each boss fight's start (the sim saved as the boss appeared) and how the first
+   * attempt went: open-world auto-balance measures from here (open/balance.ts).
+   */
+  readonly bossStarts: BossStart[] = [];
+  private bossT0 = 0;
+  private bossDmg0 = 0;
   private dodgePlans = 0;
   private nextDodge = 0;
   /** The last reason travel failed (for stuck reports). */
@@ -216,16 +234,35 @@ export class OpenBot {
             f.deaths++;
             f.bestLeft = Math.min(f.bestLeft, left);
             this.say(`player died fighting ${b.ref} (boss at ${left}%, phase ${b.phase})`);
+            const rec = this.bossStarts.find((x) => x.ref === b.ref);
+            if (rec && !rec.first) rec.first = this.fightSample(false, left);
           } else this.say("player died");
         }
         else this.dirty = true;
         break;
-      case "boss":
+      case "boss": {
         if (e.state !== "intro") this.progress();
+        const st = this.real.state;
+        if (e.state === "intro" && !this.bossStarts.some((b) => b.ref === e.ref)) {
+          this.bossT0 = st.tick;
+          this.bossDmg0 = st.stats.damageTaken;
+          this.bossStarts.push({ ref: e.ref, quest: this.quest, save: this.real.save(), first: null });
+        }
+        const rec = this.bossStarts.find((b) => b.ref === e.ref);
+        if (e.state === "defeated" && rec && !rec.first) rec.first = this.fightSample(true, 0);
         break;
+      }
       default:
         break;
     }
+  }
+
+  /** The quest this bot plays (set by the orchestrator; names a boss start's mission). */
+  quest = "";
+
+  private fightSample(won: boolean, left: number): FightSample {
+    const st = this.real.state;
+    return { won, seconds: (st.tick - this.bossT0) / 60, hpLostPct: (100 * (st.stats.damageTaken - this.bossDmg0)) / Math.max(1, st.player.maxHp), bossLeftPct: left };
   }
 
   /* ----------------------------------------------------------------- run */

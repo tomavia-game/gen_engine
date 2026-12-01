@@ -23,7 +23,8 @@ for (const seed of seeds) {
   const rep = openPlaytests(spec, (s) => buildWorld(spec, s), { seeds: [seed], plan });
   console.log(JSON.stringify({
     fixture: name, seed, cpuMs: rep.cpuMs, simSeconds: Math.round(rep.simSeconds), wallMs: rep.wallMs,
-    runs: rep.runs.map((r) => ({ quest: r.quest, kind: r.kind, outcome: r.outcome, seconds: r.seconds, cpuMs: r.cpuMs, chained: !!r.chained, deaths: r.deaths, note: r.stuck ? `${r.stuck.objective}: ${r.stuck.note}` : "" })),
+    runs: rep.runs.map((r) => ({ quest: r.quest, kind: r.kind, outcome: r.outcome, balanced: !!r.balanced, seconds: r.seconds, cpuMs: r.cpuMs, chained: !!r.chained, deaths: r.deaths, note: r.stuck ? `${r.stuck.objective}: ${r.stuck.note}` : "" })),
+    balance: rep.balance, bosses: rep.bosses.map((b) => ({ ref: b.ref, hp: b.hp, damage: b.damage, inWindow: b.inWindow, before: b.before, after: b.after })),
     ladder: rep.ladder ? { outcome: rep.ladder.outcome, at: rep.ladder.at, reached: rep.ladder.reached, tiers: rep.ladder.tiers } : null,
   }));
 }
