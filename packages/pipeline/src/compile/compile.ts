@@ -718,6 +718,35 @@ export function compile(a: Authoring): CompileResult {
     }
   }
 
+  /* -------------------------------------------------- item count supply */
+
+  // Every "collect n" / "deliver n" objective and "items" gate needs n copies to exist. Shops and enemy
+  // drops are repeatable sources; otherwise count placed copies and add treasure beats for any shortfall.
+  {
+    const need = new Map<string, number>();
+    const want = (item: string, n: number) => item && need.set(item, Math.max(need.get(item) ?? 0, n));
+    for (const q of quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") want(st.objective.ref, st.objective.n);
+    for (const g of [...regions.flatMap((r) => r.connections), ...objects].map((x) => x.gate)) if (g?.kind === "items") want(g.ref, g.n);
+    const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => s.then)]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
+    for (const [item, n] of need) {
+      const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item));
+      if (repeatable) continue;
+      let have = player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0);
+      have += regions.reduce((s, r) => s + r.beats.filter((b) => (b.beat === "treasure" || b.beat === "secret") && b.ref === item).length, 0);
+      have += objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length;
+      have += acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
+      if (have >= n) continue;
+      // Spread the missing copies over the regions the player passes through before the last one.
+      const route = order.map((id) => regionById.get(id)!).filter((r, i, all) => i < all.length - 1 || all.length === 1);
+      for (let k = 0; k < n - have; k++) {
+        const r = route[k % route.length]!;
+        const at = r.beats.findIndex((b) => b.beat === "boss" || b.beat === "exit");
+        r.beats.splice(at >= 0 ? at : r.beats.length, 0, { beat: "treasure", ref: item });
+      }
+      fix(`item ${item}: ${n} needed but ${have} placed; added ${n - have} as treasure`);
+    }
+  }
+
   /* ------------------------------------------------------ gate semantics */
 
   // Key gates need key items; a gate on any other kind of item means "holds it" (items gate, not consumed).
