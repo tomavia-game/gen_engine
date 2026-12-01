@@ -26,7 +26,7 @@ import { planDodge } from "../dodge";
 import { bestWeapon, type Purchase } from "./arms";
 
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
-const MAX_DODGES = 600;
+const MAX_DODGES = 250;
 
 export interface OpenBotOptions {
   seed: number;
@@ -69,7 +69,7 @@ export class OpenBot {
 
   private navs = new Map<string, OpenNav>();
   private progressT = 0;
-  private best = { key: "", d: Infinity };
+  private best = { key: "", d: Infinity, t: 0 };
   private decideT = -999;
   private dirty = true;
   private pressT = new Map<string, number>();
@@ -394,7 +394,7 @@ export class OpenBot {
       const k = goalKey(this.goal);
       if (k !== prev) {
         this.say(`goal ${this.goal.kind}: ${this.goal.why}${this.goal.kind === "stuck" ? ` (${this.goal.note})` : ""}`);
-        this.best = { key: "", d: Infinity };
+        this.best = { key: "", d: Infinity, t: 0 };
         this.unreachableSince = -1;
       }
     }
@@ -674,9 +674,10 @@ export class OpenBot {
   /** Watch distance to the goal for progress. */
   private track(d: number): void {
     const k = goalKey(this.goal);
-    if (this.best.key !== k) this.best = { key: k, d };
+    if (this.best.key !== k) this.best = { key: k, d, t: this.tick };
     else if (d < this.best.d - 1.5) {
       this.best.d = d;
+      this.best.t = this.tick;
       this.progressT = this.tick;
     }
   }
@@ -689,6 +690,13 @@ export class OpenBot {
     const p = this.me();
     this.track(Math.hypot(p.x - x, p.y - y));
     const g = this.goal;
+    // No headway on this goal for a while (wedged at the nearest reachable spot): give it up and let the
+    // director choose another way (another block, another route), as the regional bot does.
+    if (this.best.key === goalKey(g) && this.tick - this.best.t > 20 * 60 && Math.hypot(p.x - x, p.y - y) > r + 1.5) {
+      this.best.t = this.tick;
+      this.say(`no headway on ${g.kind} ${g.why}; trying another way`);
+      return this.travelFailed(`${why}: no headway for 20s at ${p.x.toFixed(1)},${p.y.toFixed(1)}`, true);
+    }
     const keep = g.kind === "go" && !!g.drive && this.driving();
     if (keep) {
       if (Math.hypot(p.x - x, p.y - y) <= r) {
@@ -728,8 +736,9 @@ export class OpenBot {
     }
   }
 
-  private travelFailed(note: string): string | null {
+  private travelFailed(note: string, now = false): string | null {
     if (this.unreachableSince < 0) this.unreachableSince = this.tick;
+    if (now) this.failed.set(goalKey(this.goal), this.tick);
     this.failNote = note;
     const g = this.goal;
     // A seal block in the way (a tool crossing several blocks thick): break through it.
