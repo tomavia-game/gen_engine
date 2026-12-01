@@ -116,7 +116,7 @@ export class OpenBot {
   /** Parked vehicles already moved (or tried): never again, so a cart that cannot be taken is not tried forever. */
   private readonly unmovable = new Set<number>();
   private sideFor = { key: "", t: 0 };
-  private clearing: { until: number; x: number; y: number } | null = null;
+  private clearing: { id: number; until: number; x: number; y: number; boarded?: boolean } | null = null;
   private nextDodge = 0;
   /** The seal tile the guide last pointed at (see play()). */
   private lastSeal: { area: string; x: number; y: number } | null = null;
@@ -512,11 +512,17 @@ export class OpenBot {
       this.step({ ...NO_INPUT, ui: { type: "build", item: "" } });
       return null;
     }
-    // Moving a parked vehicle out of the way: drive it a few tiles off the spot it blocked, then get out.
+    // Moving a parked vehicle out of the way: get into that one (not another that happens to be nearer), drive
+    // it a few tiles off the spot it blocked, then get out.
     if (this.clearing) {
       const c = this.clearing;
       const v = this.driving() ? st.entities.find((x) => x.id === st.open?.vehicle?.entity) : undefined;
+      if (v && v.id !== c.id) {
+        this.driver.getOut();
+        return null;
+      }
       if (v && Math.hypot(v.x - c.x, v.y - c.y) < 7 && st.tick < c.until) {
+        c.boarded = true;
         const ax = v.x - c.x;
         const ay = v.y - c.y;
         const al = Math.hypot(ax, ay) || 1;
@@ -528,7 +534,30 @@ export class OpenBot {
         this.driver.getOut();
         return null;
       }
-      if (st.tick >= c.until) this.clearing = null;
+      const target = st.entities.find((x) => x.id === c.id);
+      if (!c.boarded && target && st.tick < c.until) {
+        const p0 = this.me();
+        const edge = (e: EntityView) => Math.hypot(Math.max(0, Math.abs(p0.x - e.x) - e.w / 2), Math.max(0, Math.abs(p0.y - e.y) - e.h / 2));
+        const nearest = st.entities.filter((x) => x.kind === "vehicle" && x.hp > 0).sort((a, b) => edge(a) - edge(b))[0];
+        if (nearest?.id === target.id && edge(target) < 1.2) {
+          if (st.tick - (this.pressT.get(`clear:${c.id}`) ?? -999) > 30) {
+            this.pressT.set(`clear:${c.id}`, st.tick);
+            this.step({ ...NO_INPUT, buttons: Button.Interact });
+          } else this.step(NO_INPUT);
+          return null;
+        }
+        // Step to the side of it away from the other vehicle that would take the press.
+        const ox = nearest && nearest.id !== target.id ? target.x - nearest.x : target.x - p0.x;
+        const oy = nearest && nearest.id !== target.id ? target.y - nearest.y : target.y - p0.y;
+        const ol = Math.hypot(ox, oy) || 1;
+        const r = Math.max(target.w, target.h) / 2 + 0.6;
+        const nr = this.nav().drive(target.x + (ox / ol) * r * (nearest && nearest.id !== target.id ? 1 : -1), target.y + (oy / ol) * r * (nearest && nearest.id !== target.id ? 1 : -1), 0.3);
+        if (nr.kind === "move") {
+          this.step(nr.input);
+          return null;
+        }
+      }
+      if (st.tick >= c.until || c.boarded) this.clearing = null;
     }
     if (g.kind === "craft") return this.doCraft(g);
     if (g.kind === "chase" && g.area === st.areaId) return this.chaser.step(g.entity, g.why);
@@ -568,9 +597,9 @@ export class OpenBot {
             if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing) && ((other.flags & Flag.Owned) !== 0 || st.player.abilities.includes("hotwire")) && !this.unmovable.has(other.id)) {
               this.unmovable.add(other.id);
               this.sideFor = { key, t: st.tick };
-              this.clearing = { until: st.tick + 6 * 60, x: e.x, y: e.y };
+              this.clearing = { id: other.id, until: st.tick + 10 * 60, x: e.x, y: e.y };
               this.say(`moving ${other.ref} out of the way of ${e.ref}`);
-              this.step({ ...NO_INPUT, buttons: Button.Interact });
+              this.idle();
               return null;
             }
             const ax = e.x - other.x;
@@ -911,9 +940,9 @@ export class OpenBot {
       const blocker = this.state.entities.find((e) => e.kind === "vehicle" && e.hp > 0 && Math.hypot(e.vx, e.vy) < 0.5 && !(e.flags & Flag.Pursuing) && mayTake(e) && !this.unmovable.has(e.id) && Math.hypot(e.x - p0.x, e.y - p0.y) < Math.max(e.w, e.h) / 2 + 1.2);
       if (blocker) {
         this.unmovable.add(blocker.id);
-        this.clearing = { until: this.tick + 6 * 60, x: blocker.x, y: blocker.y };
+        this.clearing = { id: blocker.id, until: this.tick + 10 * 60, x: blocker.x, y: blocker.y };
         this.say(`moving ${blocker.ref} out of the way`);
-        this.step({ ...NO_INPUT, buttons: Button.Interact });
+        this.idle();
         return null;
       }
     }

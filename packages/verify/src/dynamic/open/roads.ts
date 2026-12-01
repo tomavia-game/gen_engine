@@ -254,16 +254,18 @@ export function along(p: readonly Vec2[], dist: number): Vec2 {
 }
 
 /** Distance along a polyline of the point on it nearest to (x, y), and how far off it that point is. */
-export function project(p: readonly Vec2[], x: number, y: number): { at: number; off: number } {
+export function project(p: readonly Vec2[], x: number, y: number, maxAt = Infinity): { at: number; off: number } {
   let best = { at: 0, off: Infinity };
   let acc = 0;
-  for (let i = 1; i < p.length; i++) {
+  for (let i = 1; i < p.length && acc <= maxAt; i++) {
     const a = p[i - 1]!;
     const b = p[i]!;
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const l2 = dx * dx + dy * dy;
-    const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2)) : 0;
+    const len = Math.sqrt(l2);
+    const tMax = len > 0 ? Math.min(1, (maxAt - acc) / len) : 0;
+    const t = l2 > 0 ? Math.max(0, Math.min(tMax, ((x - a.x) * dx + (y - a.y) * dy) / l2)) : 0;
     const off = Math.hypot(a.x + dx * t - x, a.y + dy * t - y);
     if (off < best.off) best = { at: acc + Math.sqrt(l2) * t, off };
     acc += Math.sqrt(l2);
