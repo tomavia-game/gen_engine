@@ -342,6 +342,21 @@ describe("chase", () => {
   });
 });
 
+describe("mission-sent attackers", () => {
+  it("a crewed car a mission sent after the player stands down when the mission is won", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "palm_gazebo", text: "nightjar_shooter" }] }])]);
+    start(g, "m");
+    const car = vehicles(g, "runner_car")[0]!;
+    expect((car.ai.c as { m: string }).m).toBe("pursue");
+    driving = { id: -1, ref: "sedan", kind: "car" };
+    const at = lm(g, "palm_gazebo");
+    place(g, at.x, at.y);
+    run(g, 3);
+    expect(qstate(g, "m").state).toBe("done");
+    expect((car.ai.c as { m: string }).m).toBe("flee");
+  });
+});
+
 describe("fail conditions already true when a stage begins", () => {
   it("wanted stars held at the start fail the stage only after they dropped below the limit", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "wanted", ref: "", n: 2 }] }])]);
