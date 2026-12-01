@@ -5,7 +5,7 @@ import type { InputSource } from "../contracts";
 import { entity, testState } from "../audio/testkit";
 import { InputCore } from "./core";
 import { readPads, type PadLike } from "./gamepad";
-import { readFrame, resolveIntent, rotateByYaw, type FrameContext } from "./camera";
+import { DRAG_RAD_PER_PX, readFrame, resolveIntent, rotateByYaw, type FrameContext } from "./camera";
 import { DRIVE_TUNING, driveIntent, driveVector } from "./drive";
 import { OPEN_CONTROL_TOKENS, controlLabel, type OpenAction } from "./openBindings";
 import { Pad, bindingLabel } from "./bindings";
@@ -128,6 +128,51 @@ describe("camera-relative input", () => {
     expect(turns[1]).toBe(-1);
     expect(turns[2]).toBeGreaterThan(0.5);
     expect(f.aimX).toBe(0);
+  });
+});
+
+describe("right-button drag turns the camera", () => {
+  const withDrag = (by: number[]): FrameContext["renderer"] => ({ ...renderer(0, () => {})!, turnCameraBy: (r: number) => void by.push(r) });
+
+  it("a sideways drag turns the camera and never presses Secondary", () => {
+    const c = core();
+    const by: number[] = [];
+    c.mouseMove(100, 100, 0);
+    c.mouseButton(2, true, 0);
+    c.mouseMove(130, 102, 10);
+    c.mouseMove(160, 101, 20);
+    const f = readFrame(asSource(c), { renderer: withDrag(by), state: state(), spec: city });
+    expect(f.buttons & Button.Secondary).toBe(0);
+    expect(by.length).toBe(1);
+    expect(by[0]).toBeCloseTo(60 * DRAG_RAD_PER_PX);
+    // The timer firing later does not turn a drag into a press.
+    c.commitRightButton();
+    c.mouseButton(2, false, 30);
+    expect(readFrame(asSource(c), { renderer: withDrag(by), state: state(), spec: city }).buttons & Button.Secondary).toBe(0);
+  });
+
+  it("held still it is Secondary (mining), and a quick click still counts once", () => {
+    const c = core();
+    c.mouseMove(100, 100, 0);
+    c.mouseButton(2, true, 0);
+    expect(frame(c, city, state()).buttons & Button.Secondary).toBe(0);
+    c.commitRightButton();
+    expect(frame(c, city, state()).buttons & Button.Secondary).toBeTruthy();
+    expect(frame(c, city, state()).buttons & Button.Secondary).toBeTruthy();
+    c.mouseButton(2, false, 300);
+    expect(frame(c, city, state()).buttons & Button.Secondary).toBe(0);
+    const d = core();
+    d.mouseMove(100, 100, 0);
+    d.mouseButton(2, true, 0);
+    d.mouseButton(2, false, 50);
+    expect(frame(d, city, state()).buttons & Button.Secondary).toBeTruthy();
+  });
+
+  it("classic games keep the right button as an instant Secondary", () => {
+    const c = classicCore();
+    c.mouseMove(100, 100, 0);
+    c.mouseButton(2, true, 0);
+    expect(c.read().buttons & Button.Secondary).toBeTruthy();
   });
 });
 

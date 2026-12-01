@@ -48,6 +48,18 @@ export class OpenHeights {
         : t === Tile.Solid ? TC.Rock
         : TC.Ground;
     }
+    // A lone solid tile is an obstacle under a prop (a park tree, a post), not a cliff: the prop shows,
+    // and the ground under it stays ground rather than a pedestal of wall texture. Cliffs run in lines.
+    const lone: number[] = [];
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (this.cls[i] !== TC.Rock || x === 0 || y === 0 || x === w - 1 || y === h - 1) continue;
+        let n = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && this.cls[i + dy * w + dx] === TC.Rock) n++;
+        if (n <= 1) lone.push(i);
+      }
+    for (const i of lone) this.cls[i] = TC.Ground;
     this.corner = new Float32Array((w + 1) * (h + 1));
     for (let cy = 0; cy <= h; cy++)
       for (let cx = 0; cx <= w; cx++) {

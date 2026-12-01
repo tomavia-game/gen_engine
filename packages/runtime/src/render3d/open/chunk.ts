@@ -271,19 +271,37 @@ function cube(g: Geo, env: ChunkEnv, x: number, y: number, def: Block, cls: (x: 
   const inset = natural ? 0 : 0.02;
   const ax = x + inset, bx = x + 1 - inset, ay = y + inset, by = y + 1 - inset;
   const t00 = top(x, y), t10 = top(x + 1, y), t01 = top(x, y + 1), t11 = top(x + 1, y + 1);
-  g.quad([ax, t00, ay, 0, 0], [ax, t01, by, 0, 1], [bx, t11, by, 1, 1], [bx, t10, ay, 1, 0], L, kind, 0);
+  // Natural blocks show half their art per face, offset by position, so stones and ore read at block
+  // size (the whole image on one face shrinks to a flat average in the distance) and neighbours differ.
+  const S = natural ? 0.5 : 1;
+  const u0 = natural ? (x & 1) * 0.5 : 0, v0 = natural ? (y & 1) * 0.5 : 0;
+  g.quad([ax, t00, ay, u0, v0], [ax, t01, by, u0, v0 + S], [bx, t11, by, u0 + S, v0 + S], [bx, t10, ay, u0 + S, v0], L, kind, 0);
   span(Math.max(t00, t10, t01, t11));
   const bot = base - 0.25;
   const side = (nx: number, ny: number, pax: number, pay: number, pbx: number, pby: number, ta: number, tb: number) => {
     // A neighbouring cube of the same height hides this face.
     if (natural && cls(x + nx, y + ny) === TC.Block) return;
-    g.quad([pax, bot, pay, 0, 1], [pbx, bot, pby, 1, 1], [pbx, tb, pby, 1, 1 - (tb - bot) / hgt], [pax, ta, pay, 0, 1 - (ta - bot) / hgt], L, kind, 0);
+    g.quad([pax, bot, pay, u0, v0 + S], [pbx, bot, pby, u0 + S, v0 + S], [pbx, tb, pby, u0 + S, v0 + S - (S * (tb - bot)) / hgt], [pax, ta, pay, u0, v0 + S - (S * (ta - bot)) / hgt], L, kind, 0);
   };
   side(0, 1, ax, by, bx, by, t01, t11);
   side(1, 0, bx, by, bx, ay, t11, t10);
   side(0, -1, bx, ay, ax, ay, t10, t00);
   side(-1, 0, ax, ay, ax, by, t00, t01);
   span(bot);
+}
+
+/** Biomes whose buildings are flat-roofed blocks whatever their height (towers, warehouses, sheds). */
+const FLAT_BIOMES = new Set(["downtown", "factory", "harbor", "lab", "city"]);
+
+/**
+ * Rise of a building's pitched roof above its walls, 0 for a flat roof with a parapet. Low
+ * buildings outside the city centre (houses in the suburbs, cottages, barns) get hipped roofs;
+ * a flat-topped box with a parapet reads as a bunker at that size.
+ */
+export function roofRise(b: Building): number {
+  const biome = b.facade.split(":")[1] ?? "";
+  if (b.floors > 2 || FLAT_BIOMES.has(biome)) return 0;
+  return Math.min(b.rect.w, b.rect.h) * 0.42 + 0.3;
 }
 
 function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void): void {
@@ -296,6 +314,8 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
   const trim = env.layer("trim");
   const top = hi + Math.max(1, b.floors) * FLOOR_H;
   const x0 = x, x1 = x + w, z0 = y, z1 = y + h;
+  // A floor inside the walls: hidden while the building stands, it is what a cut-away building shows.
+  g.quad([x0, lo + 0.02, z0, 0, 0], [x0, lo + 0.02, z1, 0, h / 2], [x1, lo + 0.02, z1, w / 2, h / 2], [x1, lo + 0.02, z0, w / 2, 0], trim, K.Rock, seed);
   // Walls go around counter-clockwise from above: south, east, north, west.
   const ring: [number, number][] = [[x0, z1], [x1, z1], [x1, z0], [x0, z0], [x0, z1]];
   let along = 0;
@@ -307,6 +327,13 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
     g.quad([ax, lo - 0.6, az, u0 * 2, 0], [bx, lo - 0.6, bz, u1 * 2, 0], [bx, hi, bz, u1 * 2, 0.3], [ax, hi, az, u0 * 2, 0.3], trim, K.Trim, seed);
     g.quad([ax, hi, az, u0, 0], [bx, hi, bz, u1, 0], [bx, top, bz, u1, -b.floors], [ax, top, az, u0, -b.floors], facade, K.Facade, seed);
     along += len;
+  }
+  const rise = roofRise(b);
+  if (rise > 0) {
+    hipRoof(g, x0, z0, x1, z1, top, rise, roof, trim, seed);
+    span(lo - 0.6);
+    span(top + rise);
+    return;
   }
   // Cornice band, parapet and roof.
   const o = 0.14, ct = top + 0.42, rt = top + 0.12, ins = 0.3;
@@ -333,7 +360,9 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
     const len = Math.hypot(bx - ax, bz - az) / 2;
     g.quad([ax, rt, az, 0, 0], [bx, rt, bz, len, 0], [bx, ct, bz, len, 0.2], [ax, ct, az, 0, 0.2], trim, K.Trim, seed);
   }
-  g.quad([ix0, rt, iz0, ix0 / 4, iz0 / 4], [ix0, rt, iz1, ix0 / 4, iz1 / 4], [ix1, rt, iz1, ix1 / 4, iz1 / 4], [ix1, rt, iz0, ix1 / 4, iz0 / 4], roof, K.Roof, seed);
+  // Roof art repeats every 2.5 tiles: tiles and gravel at a believable size from the street camera.
+  const RR = 2.5;
+  g.quad([ix0, rt, iz0, ix0 / RR, iz0 / RR], [ix0, rt, iz1, ix0 / RR, iz1 / RR], [ix1, rt, iz1, ix1 / RR, iz1 / RR], [ix1, rt, iz0, ix1 / RR, iz0 / RR], roof, K.Roof, seed);
   // Roof boxes (stair houses, plant rooms, tanks) break up the skyline of bigger buildings.
   if (b.floors >= 3 && w * h >= 24) {
     const n = 1 + Math.floor(h01(x, y, 9) * 2);
@@ -346,6 +375,47 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
   }
   span(lo - 0.6);
   span(ct);
+}
+
+/**
+ * A hipped roof over a rectangle: eaves overhanging the walls, a ridge along the long side
+ * (a pyramid on a square), a fascia band under the eaves. Roof art runs up the slopes.
+ */
+function hipRoof(g: Geo, x0: number, z0: number, x1: number, z1: number, top: number, rise: number, roof: number, trim: number, seed: number): void {
+  const o = 0.3;
+  const ex0 = x0 - o, ex1 = x1 + o, ez0 = z0 - o, ez1 = z1 + o;
+  const w = ex1 - ex0, d = ez1 - ez0;
+  const along = w >= d;
+  const half = (along ? d : w) / 2;
+  const cx = (ex0 + ex1) / 2, cz = (ez0 + ez1) / 2;
+  const rt = top + rise;
+  // Ridge ends.
+  const ra = along ? [ex0 + half, rt, cz] : [cx, rt, ez0 + half];
+  const rb = along ? [ex1 - half, rt, cz] : [cx, rt, ez1 - half];
+  const slope = Math.hypot(half, rise);
+  const RR = 2.5;
+  // Long faces as quads (counter-clockwise from outside), short faces as triangles (a degenerate quad).
+  if (along) {
+    // South (+z) and north (-z).
+    g.quad([ex0, top, ez1, 0, 0], [ex1, top, ez1, w / RR, 0], [rb[0]!, rt, cz, (rb[0]! - ex0) / RR, slope / RR], [ra[0]!, rt, cz, (ra[0]! - ex0) / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex1, top, ez0, 0, 0], [ex0, top, ez0, w / RR, 0], [ra[0]!, rt, cz, (ex1 - ra[0]!) / RR, slope / RR], [rb[0]!, rt, cz, (ex1 - rb[0]!) / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex1, top, ez1, 0, 0], [ex1, top, ez0, d / RR, 0], [rb[0]!, rt, cz, half / RR, slope / RR], [rb[0]!, rt, cz, half / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex0, top, ez0, 0, 0], [ex0, top, ez1, d / RR, 0], [ra[0]!, rt, cz, half / RR, slope / RR], [ra[0]!, rt, cz, half / RR, slope / RR], roof, K.Roof, seed);
+  } else {
+    // East (+x) and west (-x) long faces.
+    g.quad([ex1, top, ez1, 0, 0], [ex1, top, ez0, d / RR, 0], [cx, rt, ra[2]!, (ez1 - ra[2]!) / RR, slope / RR], [cx, rt, rb[2]!, (ez1 - rb[2]!) / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex0, top, ez0, 0, 0], [ex0, top, ez1, d / RR, 0], [cx, rt, rb[2]!, (rb[2]! - ez0) / RR, slope / RR], [cx, rt, ra[2]!, (ra[2]! - ez0) / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex0, top, ez1, 0, 0], [ex1, top, ez1, w / RR, 0], [cx, rt, rb[2]!, half / RR, slope / RR], [cx, rt, rb[2]!, half / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex1, top, ez0, 0, 0], [ex0, top, ez0, w / RR, 0], [cx, rt, ra[2]!, half / RR, slope / RR], [cx, rt, ra[2]!, half / RR, slope / RR], roof, K.Roof, seed);
+  }
+  // Fascia under the eaves and the soffit closing the overhang.
+  const ring: [number, number][] = [[ex0, ez1], [ex1, ez1], [ex1, ez0], [ex0, ez0], [ex0, ez1]];
+  for (let k = 0; k < 4; k++) {
+    const [ax, az] = ring[k]!, [bx, bz] = ring[k + 1]!;
+    const len = Math.hypot(bx - ax, bz - az) / 2;
+    g.quad([ax, top - 0.22, az, 0, 0], [bx, top - 0.22, bz, len, 0], [bx, top, bz, len, 0.2], [ax, top, az, 0, 0.2], trim, K.Trim, seed);
+  }
+  g.quad([ex0, top - 0.22, ez0, 0, 0], [ex1, top - 0.22, ez0, 1, 0], [ex1, top - 0.22, ez1, 1, 1], [ex0, top - 0.22, ez1, 0, 1], trim, K.Trim, seed);
 }
 
 /** An axis-aligned box with trim on all five visible faces. */

@@ -92,3 +92,40 @@ export class SlowFrameWatch {
     return this.sum / SLOW_FRAMES.frames > SLOW_FRAMES.ms;
   }
 }
+
+/* ------------------------------------------- the player's renderer choice */
+
+const RENDERER_KEY = "gx.renderer";
+
+/** The renderer the player chose in the pause menu on this device, or null. Storage that fails means no choice. */
+export function loadRendererPref(): RendererKind | null {
+  try {
+    const v = globalThis.localStorage?.getItem(RENDERER_KEY);
+    return v === "2d" || v === "3d" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRendererPref(kind: RendererKind): void {
+  try {
+    globalThis.localStorage?.setItem(RENDERER_KEY, kind);
+  } catch {
+    /* storage blocked: the choice lasts for this session */
+  }
+}
+
+/**
+ * The renderer an open world starts with: a forced one from the host, else the player's
+ * remembered choice, else `chooseRenderer`. `watch` says whether the slow-frame fallback
+ * applies (only to an automatic 3D choice). Games without `spec.open` keep `chooseRenderer`.
+ */
+export function initialRenderer(spec: GameSpec, forced: "auto" | "2d" | "3d" | undefined, pref: RendererKind | null, device: DeviceInfo = detectDevice()): { kind: RendererKind; watch: boolean } {
+  const auto = chooseRenderer(spec, device);
+  if (!spec.open) return { kind: auto, watch: false };
+  const can3d = device.webgl2 !== false;
+  if (forced === "2d" || forced === "3d") return { kind: forced === "3d" && can3d ? "3d" : "2d", watch: false };
+  if (pref === "2d") return { kind: "2d", watch: false };
+  if (pref === "3d" && can3d) return { kind: "3d", watch: false };
+  return { kind: auto, watch: auto === "3d" };
+}

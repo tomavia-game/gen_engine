@@ -9,14 +9,14 @@
  * areas on `area` events and cleans everything up on destroy.
  */
 import type { BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
-import type { AudioEngine, GamePlayerProps, InputSource, Renderer } from "../contracts";
+import type { AudioEngine, GamePlayerProps, GraphicsChoice, InputSource, Renderer } from "../contracts";
 import { createRenderer2D } from "../render2d";
 import { createRenderer3D } from "../render3d";
 import { createInput, readFrame } from "../input";
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
 import { HudStoreImpl } from "./hudStore";
-import { chooseRenderer, resolveBuildWorld, resolveCreateSim } from "./deps";
+import { SlowFrameWatch, initialRenderer, loadRendererPref, resolveBuildWorld, resolveCreateSim, saveRendererPref, type RendererKind } from "./deps";
 import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
 import { createSaves, type GameSaves } from "./saves";
@@ -28,6 +28,11 @@ export interface PlayerCallbacks {
   /** The HUD kit is ready (or gone, with null). */
   onHud(kit: { store: HudStoreImpl; input: InputSource } | null): void;
   onPaused(paused: boolean): void;
+  /**
+   * The renderer changed: "slow" when the first frames of 3D were too slow and the shell
+   * fell back to 2D, "failed" when 3D could not start, "choice" when the player picked it.
+   */
+  onRenderer?(kind: RendererKind, reason: "slow" | "failed" | "choice"): void;
 }
 
 export class PlayerController {
@@ -53,14 +58,114 @@ export class PlayerController {
   private canvas: HTMLCanvasElement;
   /** Open world: the browser save slot (null for games that do not save). */
   saves: GameSaves | null = null;
+  /** Which renderer draws now. */
+  kind: RendererKind = "2d";
+  /** The first frames of an automatically chosen 3D open world, for the fallback to 2D. */
+  private watch: SlowFrameWatch | null = null;
+  /** A renderer switch is loading: the sim waits and nothing draws. */
+  private switching = false;
+  private unwatchContext: (() => void) | null = null;
+  /** The first renderer is mounted. */
+  private ready = false;
+  /** The area the renderer was last told to show. */
+  private areaShown = "";
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
     this.seed = props.seed ?? props.spec.meta.seed;
-    // Every run gets its own canvas: destroying a Pixi renderer loses its WebGL context for good,
-    // so reusing one canvas (React StrictMode mounts, unmounts and mounts again) would draw nothing.
-    this.canvas = document.createElement("canvas");
-    this.canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
-    host.insertBefore(this.canvas, host.firstChild);
+    this.canvas = this.newCanvas();
+  }
+
+  /**
+   * Every renderer gets its own canvas: destroying a Pixi or three renderer loses its WebGL
+   * context for good, so reusing one canvas (React StrictMode remounts, a switch between 3D
+   * and 2D) would draw nothing.
+   */
+  private newCanvas(): HTMLCanvasElement {
+    const c = document.createElement("canvas");
+    c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+    this.host.insertBefore(c, this.host.firstChild);
+    return c;
+  }
+
+  /** Create and start a renderer of a kind on a fresh canvas, showing the area the sim is in. */
+  private async mount(kind: RendererKind): Promise<Renderer> {
+    const { spec, assets } = this.props;
+    const world = this.world!;
+    const prev = this.canvas;
+    const canvas = prev.dataset.used ? this.newCanvas() : prev;
+    canvas.dataset.used = "1";
+    const renderer = kind === "3d" ? createRenderer3D() : createRenderer2D();
+    try {
+      await renderer.init({ canvas, spec, world, assets, quality: this.props.quality ?? guessQuality() });
+      const areaId = this.sim?.state.areaId;
+      if (areaId && areaId !== world.startArea && world.areas[areaId]) await renderer.setArea(world.areas[areaId]!);
+    } catch (e) {
+      renderer.destroy();
+      if (canvas !== prev) canvas.remove();
+      throw e;
+    }
+    // The previous renderer (if any) is already gone; its canvas goes too.
+    if (canvas !== prev) prev.remove();
+    this.canvas = canvas;
+    return renderer;
+  }
+
+  /** The 3D or 2D choice for the pause menu (open worlds only). */
+  readonly graphics: GraphicsChoice = {
+    current: () => this.kind,
+    set: (kind) => {
+      saveRendererPref(kind);
+      this.watch = null;
+      void this.switchTo(kind, "choice");
+    },
+  };
+
+  /**
+   * Swap renderers mid-game. The sim, input, audio and HUD stay; only the canvas and the
+   * renderer change, so the game state is untouched. A 3D renderer that fails to start
+   * leaves the game in 2D.
+   */
+  async switchTo(kind: RendererKind, reason: "slow" | "failed" | "choice"): Promise<void> {
+    // Only once the first renderer is up (start() owns the first mount), and never two at once.
+    if (this.switching || this.destroyed || !this.ready || (kind === this.kind && this.renderer)) return;
+    this.switching = true;
+    const old = this.renderer;
+    this.renderer = null;
+    // The old renderer's context is released on purpose: not a "graphics device was reset".
+    this.unwatchContext?.();
+    this.unwatchContext = null;
+    old?.destroy();
+    let next: Renderer | null = null;
+    let got = kind;
+    try {
+      next = await this.mount(kind);
+    } catch {
+      if (kind === "3d") {
+        got = "2d";
+        reason = "failed";
+        try {
+          next = await this.mount("2d");
+        } catch {
+          next = null;
+        }
+      }
+    }
+    if (this.destroyed) {
+      next?.destroy();
+      return;
+    }
+    this.switching = false;
+    if (!next) {
+      this.cb.onStatus("error", "The game could not draw on this device.");
+      return;
+    }
+    this.renderer = next;
+    this.kind = got;
+    this.bindContext();
+    this.applySize();
+    this.clock.reset();
+    this.last = performance.now();
+    this.cb.onRenderer?.(got, reason);
   }
 
   get spec(): GameSpec {
@@ -89,21 +194,39 @@ export class PlayerController {
       this.cb.onStatus("error", `This game could not be built: ${(e as Error).message}`);
       return;
     }
-    // "3d" is only valid with the top view; open worlds are 3D on capable devices (player/deps.ts).
-    const renderer = chooseRenderer(spec) === "3d" ? createRenderer3D() : createRenderer2D();
-    this.renderer = renderer;
+    // "3d" is only valid with the top view; open worlds are 3D on capable devices (player/deps.ts),
+    // unless the host forces one or the player chose 2D in the pause menu.
+    const first = initialRenderer(spec, this.props.renderer, this.props.renderer && this.props.renderer !== "auto" ? null : loadRendererPref());
+    let renderer: Renderer;
     try {
-      await renderer.init({ canvas: this.canvas, spec, world, assets, quality: guessQuality() });
+      renderer = await this.mount(first.kind);
+      this.kind = first.kind;
     } catch (e) {
-      renderer.destroy();
       if (this.destroyed) return;
-      const msg = (e as Error).message || "";
-      this.cb.onStatus(/webgl|context/i.test(msg) ? "nowebgl" : "error", msg);
-      return;
+      // An open world that cannot start 3D plays in 2D instead.
+      let fallback: Renderer | null = null;
+      if (spec.open && first.kind === "3d") {
+        try {
+          fallback = await this.mount("2d");
+        } catch {
+          fallback = null;
+        }
+      }
+      if (!fallback) {
+        const msg = (e as Error).message || "";
+        this.cb.onStatus(/webgl|context/i.test(msg) ? "nowebgl" : "error", msg);
+        return;
+      }
+      renderer = fallback;
+      this.kind = "2d";
+      this.cb.onRenderer?.("2d", "failed");
     }
+    this.renderer = renderer;
     if (this.destroyed) return renderer.destroy();
+    this.ready = true;
+    if (first.watch && this.kind === "3d" && !onShots) this.watch = new SlowFrameWatch();
     this.observeSize();
-    this.watchContext();
+    this.bindContext();
 
     if (onShots) {
       // Verification mode: no audio, no input, no HUD; capture and hand back.
@@ -135,9 +258,19 @@ export class PlayerController {
   private frame = (now: number): void => {
     if (this.destroyed) return;
     this.raf = requestAnimationFrame(this.frame);
-    const sim = this.sim!, renderer = this.renderer!, input = this.input!;
-    const dt = Math.min(0.25, Math.max(0, (now - this.last) / 1000));
+    // While a renderer switch loads, the game waits.
+    if (this.switching || !this.renderer) return;
+    const sim = this.sim!, renderer = this.renderer, input = this.input!;
+    const gap = now - this.last;
+    const dt = Math.min(0.25, Math.max(0, gap / 1000));
     this.last = now;
+    // The first frames of an automatic 3D choice decide whether this device plays in 2D instead.
+    if (this.watch && !this.paused && !this.hidden && this.watch.add(gap)) {
+      this.watch = null;
+      // The switch drops the renderer now; this frame is skipped and the sim waits for the 2D one.
+      void this.switchTo("2d", "slow");
+      return;
+    }
     if (input.consumePause()) this.setPaused(!this.paused);
     const events = this.frameEvents;
     events.length = 0;
@@ -158,6 +291,13 @@ export class PlayerController {
         this.ended = true;
         this.props.onEnd?.(e.result, sim.state);
       }
+    }
+    // An area change without its event (a save loaded, a test or verification injection) still shows.
+    const shown = sim.state.areaId;
+    if (shown && shown !== this.areaShown) {
+      const area = this.world!.areas[shown];
+      if (area && this.areaShown && !events.some((e) => e.t === "area")) void renderer.setArea(area);
+      this.areaShown = shown;
     }
     this.saves?.handle(events);
     this.audio!.handle(events, sim.state);
@@ -231,14 +371,16 @@ export class PlayerController {
     return { x: ok ? x : 0, y: ok ? y : 0, visible: ok && x >= 0 && x <= w && y >= 0 && y <= h };
   };
 
+  private applySize = (): void => {
+    const r = this.host.getBoundingClientRect();
+    const c = this.canvas.getBoundingClientRect();
+    // The HUD root fills the host; the renderer works in canvas pixels.
+    this.box = { w: r.width, h: r.height, ox: c.left - r.left, oy: c.top - r.top };
+    if (r.width > 0 && r.height > 0) this.renderer?.resize(r.width, r.height, window.devicePixelRatio || 1);
+  };
+
   private observeSize(): void {
-    const apply = () => {
-      const r = this.host.getBoundingClientRect();
-      const c = this.canvas.getBoundingClientRect();
-      // The HUD root fills the host; the renderer works in canvas pixels.
-      this.box = { w: r.width, h: r.height, ox: c.left - r.left, oy: c.top - r.top };
-      if (r.width > 0 && r.height > 0) this.renderer?.resize(r.width, r.height, window.devicePixelRatio || 1);
-    };
+    const apply = this.applySize;
     apply();
     if (typeof ResizeObserver !== "undefined") {
       const ro = new ResizeObserver(apply);
@@ -251,15 +393,17 @@ export class PlayerController {
   }
 
   /** Pixi restores a lost context by itself; show a notice meanwhile instead of a frozen frame. */
-  private watchContext(): void {
+  private bindContext(): void {
+    this.unwatchContext?.();
+    const canvas = this.canvas;
     const lost = () => this.cb.onStatus("lost");
     const restored = () => this.cb.onStatus("ready");
-    this.canvas.addEventListener("webglcontextlost", lost);
-    this.canvas.addEventListener("webglcontextrestored", restored);
-    this.cleanups.push(() => {
-      this.canvas.removeEventListener("webglcontextlost", lost);
-      this.canvas.removeEventListener("webglcontextrestored", restored);
-    });
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    this.unwatchContext = () => {
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+    };
   }
 
   /** UI sounds from the HUD. */
@@ -292,6 +436,8 @@ export class PlayerController {
     cancelAnimationFrame(this.raf);
     for (const c of this.cleanups) c();
     this.cleanups = [];
+    this.unwatchContext?.();
+    this.unwatchContext = null;
     this.cb.onHud(null);
     this.input?.destroy();
     this.audio?.destroy();

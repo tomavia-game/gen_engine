@@ -47,10 +47,32 @@ export { chooseSlot, type SlotChoice };
 const SHRINK_KINDS = new Set(["prop", "item", "character", "enemy", "boss", "weapon", "projectile", "effect", "portrait", "backdrop"]);
 const PX_PER_TILE = 112;
 
+/**
+ * How many libraries hold each URL through Pixi's shared `Assets` cache. Two libraries can
+ * be alive at once (React StrictMode mounts the player twice; the shell switches between
+ * the 3D and 2D renderers mid-game) and get the very same Texture for a URL, so a URL is
+ * unloaded only when the last holder lets go; otherwise one library would destroy the
+ * other's textures under it.
+ */
+const holders = new Map<string, number>();
+function hold(url: string): void {
+  holders.set(url, (holders.get(url) ?? 0) + 1);
+}
+function release(url: string): void {
+  const n = (holders.get(url) ?? 1) - 1;
+  if (n > 0) holders.set(url, n);
+  else {
+    holders.delete(url);
+    void Assets.unload(url).catch(() => undefined);
+  }
+}
+
 export class AssetLibrary {
   private textures = new Map<string, Texture>();
   private pending = new Map<string, Promise<Texture | null>>();
   private failed = new Set<string>();
+  /** Destroyed: loads that finish late let go of their URL instead of keeping it. */
+  private dead = false;
   private urlVisuals = new Map<string, string[]>();
   private assetOfUrl = new Map<string, Asset>();
   private shrunk = new Set<string>();
@@ -122,7 +144,7 @@ export class AssetLibrary {
     g.drawImage(res, 0, 0, c.width, c.height);
     const small = Texture.from(c);
     this.shrunk.add(url);
-    void Assets.unload(url).catch(() => undefined);
+    release(url);
     return small;
   }
 
@@ -132,14 +154,20 @@ export class AssetLibrary {
     if (this.failed.has(url)) return Promise.resolve(null);
     let p = this.pending.get(url);
     if (!p) {
+      hold(url);
       p = Assets.load<Texture>(url)
         .then((loaded) => {
+          if (this.dead || loaded.destroyed) {
+            release(url);
+            return null;
+          }
           const t = this.downscale(url, loaded);
           this.textures.set(url, t);
           return t;
         })
         .catch(() => {
           this.failed.add(url);
+          release(url);
           return null;
         });
       this.pending.set(url, p);
@@ -303,7 +331,7 @@ export class AssetLibrary {
       }
       this.urlVisuals.delete(url);
       if (this.shrunk.delete(url)) tex.destroy(true);
-      else void Assets.unload(url).catch(() => undefined);
+      else release(url);
     }
   }
 
@@ -313,12 +341,13 @@ export class AssetLibrary {
   }
 
   destroy(): void {
+    this.dead = true;
     for (const t of this.owned) t.destroy(true);
     this.owned = [];
     this.visuals.clear();
     for (const [url, t] of this.textures) {
       if (this.shrunk.has(url)) t.destroy(true);
-      else void Assets.unload(url).catch(() => undefined);
+      else release(url);
     }
     this.shrunk.clear();
     this.textures.clear();

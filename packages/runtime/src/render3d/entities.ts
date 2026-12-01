@@ -182,6 +182,11 @@ export class Entities3 {
     this.env = env;
   }
 
+  /** Open worlds: the scene darkens with the clock, so the self-light that keeps creatures readable follows it. */
+  setDarkness(d: number): void {
+    this.env.darkness = d;
+  }
+
   pos(id: number, alpha: number): { x: number; y: number; z: number } | null {
     const g = this.ents.get(id);
     if (!g) return null;

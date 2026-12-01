@@ -15,7 +15,8 @@ import * as THREE from "three";
 import { Flag, type EntityView, type GameSpec, type Vehicle } from "@gen/spec";
 import { creatureArt } from "../../assets/placeholders";
 import type { AssetLibrary } from "../../assets/library";
-import { cardGeometry, makeBillboardMaterial, type CardUniforms, type SharedUniforms } from "../billboard";
+import type { SharedUniforms } from "../billboard";
+import { DynCards } from "./crowd";
 import type { BlobLayer } from "../blobs";
 import type { Fx3 } from "../fx";
 import type { Lighting } from "../lighting";
@@ -63,8 +64,6 @@ interface Car {
   mesh: THREE.Mesh | null;
   u: VehicleUniforms | null;
   mat: THREE.Material | null;
-  /** Billboard mode. */
-  card: { mesh: THREE.Mesh; mat: THREE.Material; depth: THREE.Material; u: CardUniforms } | null;
   frames: Frame3[] | null;
   /** Length in tiles the art's side view spans (Asset.tiles for vehicles). */
   len: number;
@@ -81,7 +80,8 @@ export class Vehicles3 {
   readonly group = new THREE.Group();
   private cars = new Map<number, Car>();
   private geos = new Map<string, THREE.BufferGeometry>();
-  private cardGeo = cardGeometry();
+  /** Vehicles with directional art: one instanced draw per sheet (crowd.ts). */
+  readonly cards: DynCards;
   private defs = new Map<string, Vehicle>();
   private time = 0;
   /** Light pool requests are capped: the nearest few vehicles get real lights. */
@@ -89,6 +89,8 @@ export class Vehicles3 {
 
   constructor(private env: VehicleEnv) {
     for (const v of env.spec.vehicles ?? []) this.defs.set(v.id, v);
+    this.cards = new DynCards(env.shared, { lean: 0.15, castShadow: env.quality === "high" });
+    this.group.add(this.cards.group);
   }
 
   /** Where a vehicle is drawn this frame (for the camera), or null. */
@@ -120,7 +122,7 @@ export class Vehicles3 {
     const def = this.defs.get(e.ref);
     const kind = def?.kind ?? "car";
     c = {
-      id: e.id, ref: e.ref, kind, mesh: null, u: null, mat: null, card: null, frames: null, len: 0, art: false, recheck: 0,
+      id: e.id, ref: e.ref, kind, mesh: null, u: null, mat: null, frames: null, len: 0, art: false, recheck: 0,
       px: e.x, py: e.y, cx: e.x, cy: e.y, pd: e.dir, cd: e.dir, tick, x: e.x, y: e.y, dir: e.dir, speed: 0, turn: 0, roll: 0,
       seen: true, phase: (e.id * 0.618) % 1, rider,
     };
@@ -164,6 +166,7 @@ export class Vehicles3 {
     const env = this.env;
     for (const c of this.cars.values()) c.seen = false;
     this.near.length = 0;
+    this.cards.begin();
     for (const e of list) {
       if (e.kind !== "vehicle") continue;
       const c = this.ensure(e, tick);
@@ -194,6 +197,7 @@ export class Vehicles3 {
       this.drop(c);
       this.cars.delete(id);
     }
+    this.cards.end();
     // Real point lights for the nearest few: the player's vehicle and sirens first.
     const lamps = this.lampsOn;
     for (const n of this.near) {
@@ -243,16 +247,6 @@ export class Vehicles3 {
       c.mesh = null;
     }
     if ((c.art && c.frames) || wr) {
-      if (!c.card) {
-        const m = makeBillboardMaterial({ map: (wr?.f ?? c.frames![0]!).tex, shared: env.shared, lean: 0.15 });
-        const mesh = new THREE.Mesh(this.cardGeo, m.mat);
-        mesh.customDepthMaterial = m.depth;
-        mesh.frustumCulled = false;
-        mesh.castShadow = env.quality === "high";
-        mesh.renderOrder = 1;
-        this.group.add(mesh);
-        c.card = { mesh, mat: m.mat, depth: m.depth, u: m.u };
-      }
       const frames = wr ? [wr.f] : c.frames!;
       const dirSet = frames.length >= 5;
       const pick = dirSet ? dirFrame(c.dir, camYaw) : { i: 0, flip: !wr && Math.cos(c.dir - camYaw + Math.PI / 2) < 0 };
@@ -263,19 +257,10 @@ export class Vehicles3 {
       const k = mount && !c.len ? 1.9 / side.h : len / side.w;
       const hh = f.h * k;
       const ww = f.w * k;
-      const lm = c.card.mat as THREE.MeshLambertMaterial;
-      if (lm.map !== f.tex) {
-        lm.map = f.tex;
-        (c.card.depth as THREE.MeshDepthMaterial).map = f.tex;
-      }
-      c.card.u.aUvU.value.copy(f.uv);
-      c.card.u.aCardU.value.set(f.ax, f.ay, pick.flip ? -1 : 1, 0);
       const bob = mount ? Math.abs(Math.sin(this.time * Math.max(2, Math.abs(c.speed) * 1.2) + c.phase * 6)) * 0.12 : boat ? Math.sin(this.time * 1.6 + c.phase * 6) * 0.06 : 0;
-      c.card.mesh.scale.set(ww, hh, 1);
-      c.card.mesh.position.set(c.x, base + bob, c.y);
-      lm.color.set(wreck && !wr ? 0x3a3434 : 0xffffff);
-      c.card.u.uFlash.value = hurt * 0.7;
-      c.card.u.uEmissive.value = 0.05;
+      // Burnt (without wreck art) darkens; a hit flashes bright.
+      const k2 = wreck && !wr ? 0.23 : 1 + hurt * 1.1;
+      this.cards.add(f.tex, { x: c.x, y: c.y, z: base + bob, w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: pick.flip, r: k2, g: k2 * (wreck && !wr ? 0.9 : 1), b: k2 * (wreck && !wr ? 0.9 : 1) });
     } else {
       if (!c.mesh) {
         const m = makeVehicleMaterial();
@@ -334,11 +319,6 @@ export class Vehicles3 {
   private drop(c: Car): void {
     c.mesh?.removeFromParent();
     c.mat?.dispose();
-    if (c.card) {
-      c.card.mesh.removeFromParent();
-      c.card.mat.dispose();
-      c.card.depth.dispose();
-    }
   }
 
   clear(): void {
@@ -350,6 +330,6 @@ export class Vehicles3 {
     this.clear();
     for (const g of this.geos.values()) g.dispose();
     this.geos.clear();
-    this.cardGeo.dispose();
+    this.cards.dispose();
   }
 }

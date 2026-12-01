@@ -12,6 +12,7 @@
  */
 import * as THREE from "three";
 import type { AssetLibrary } from "../../assets/library";
+import { glassMask, writeGlassAlpha } from "./glass";
 
 export interface LayerSpec {
   id: string;
@@ -20,9 +21,10 @@ export interface LayerSpec {
   /** Roles of which the art must carry one. */
   roles?: string[];
   /**
-   * Art repeats this many times across the layer (facade art is one tile wide; the facade
-   * layer spans FACADE_W tiles). Art layers with a repeat are marked by alpha 250 so the
-   * shader knows their windows are not on the fallback grid.
+   * Facade layers: the fallback spans FACADE_W tiles; library art is written once across the
+   * whole layer and the shader samples it this many times as often, so it keeps full
+   * resolution. Art layers with it are marked in alpha (250 glazed, 244 not) so the shader
+   * knows their windows are not on the fallback grid.
    */
   repeatX?: number;
   make(size: number): HTMLCanvasElement;
@@ -30,7 +32,8 @@ export interface LayerSpec {
 
 /** Pixel source behind a Pixi texture (ImageBitmap, image or canvas) and its frame. */
 function imageOf(t: { source: unknown; frame: { x: number; y: number; width: number; height: number } }): { img: CanvasImageSource; x: number; y: number; w: number; h: number } | null {
-  const src = t.source as { resource?: unknown; destroyed?: boolean };
+  const src = t.source as { resource?: unknown; destroyed?: boolean } | null;
+  if (!src) return null;
   const res = src.resource as (CanvasImageSource & { width: number }) | undefined;
   if (!res || typeof res.width !== "number" || src.destroyed) return null;
   return { img: res, x: t.frame.x, y: t.frame.y, w: t.frame.width, h: t.frame.height };
@@ -102,7 +105,8 @@ export class LayerSet {
       else this.g.drawImage(src, k * w, 0, w, s);
     }
     const px = this.g.getImageData(0, 0, s, s).data;
-    if (mark) for (let k = 3; k < px.length; k += 4) px[k] = Math.min(px[k]!, 250);
+    // Library facades carry their window mask in alpha for the world shader (glass.ts).
+    if (mark) writeGlassAlpha(px, s, glassMask(px, s));
     this.data.set(px, i * s * s * 4);
   }
 
@@ -126,7 +130,8 @@ export class LayerSet {
       if (!t) return;
       const im = imageOf(t.tex as never);
       if (!im) return;
-      this.write(i, im.img, im.x, im.y, im.w, im.h, s.repeatX ?? 1, !!s.repeatX);
+      // Art is written once across the layer; the shader repeats it (worldMaterial.ts) at full resolution.
+      this.write(i, im.img, im.x, im.y, im.w, im.h, 1, !!s.repeatX);
       this.art.add(i);
       if (this.uploaded) this.tex.addLayerUpdate(i);
       changed = true;

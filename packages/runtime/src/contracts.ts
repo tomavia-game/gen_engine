@@ -51,6 +51,12 @@ export interface Renderer {
    * does not turn (the north-up 2D renderer).
    */
   turnCamera?(rate: number): void;
+  /**
+   * Open world (R1 second pass): turn the camera by an angle now, in radians, positive to
+   * the right. The input layer calls it with a right-button mouse drag. Absent on
+   * renderers whose camera does not turn.
+   */
+  turnCameraBy?(radians: number): void;
 }
 
 export type InputKind = "keyboard" | "gamepad" | "touch";
@@ -118,6 +124,19 @@ export interface HudProps {
   view?(): { yaw: number };
   /** Open world (U1): the browser save of this game, for Continue on the title screen. Absent without saves. */
   saves?: SaveAccess;
+  /**
+   * Open world (R1 second pass): the renderer in use and how to change it, for a setting in
+   * the pause menu. Absent when the game has only one renderer.
+   */
+  graphics?: GraphicsChoice;
+}
+
+/** The 3D or 2D choice of an open-world game (`player/controller.ts`). */
+export interface GraphicsChoice {
+  /** The renderer drawing now. */
+  current(): "2d" | "3d";
+  /** Switch renderers; the game keeps its state. The choice is remembered on this device. */
+  set(kind: "2d" | "3d"): void;
 }
 
 /** What the title screen needs from the shell's save slot (`player/saves.ts`). */
@@ -148,4 +167,12 @@ export interface GamePlayerProps {
    */
   gameId?: string;
   version?: string;
+  /**
+   * Open world: which renderer draws the game. "auto" (the default) is 3D on capable
+   * devices, falls back to 2D when the first frames are slow, and follows the player's
+   * choice in the pause menu; "2d" and "3d" force one and turn the automatic fallback off.
+   */
+  renderer?: "auto" | "2d" | "3d";
+  /** Rendering quality; the default guesses from the device. */
+  quality?: "low" | "high";
 }

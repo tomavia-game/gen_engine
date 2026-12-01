@@ -243,7 +243,7 @@ export function roofCanvas(size: number, seed: string, base = 0x5a5856): HTMLCan
 }
 
 /** Plain trim (cornices, roof boxes, kerbs). */
-export function trimCanvas(size: number, base = 0xb8b4aa): HTMLCanvasElement {
+export function trimCanvas(size: number, base = 0x9a9186): HTMLCanvasElement {
   const [c, g] = makeCanvas(size, size);
   const r = rng(77);
   g.fillStyle = css(base);
