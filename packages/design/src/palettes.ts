@@ -65,6 +65,8 @@ export const PALETTES: readonly Palette[] = [
   p("candy_pop", "Pastel pinks and mints, sugar-bright.", ["#ffb3d9", "#fff0c9"], "#ffe6f2", "#ffc2e0", "#ff9ccb", "#e2609f", "#fff7fb", "#ffffff", "#7a3f8a", "#3de0c0", 1.1),
   p("sky_blue", "High altitude: deep blue above, white cloud below.", ["#2a6fd6", "#bfe4ff"], "#e6f5ff", "#a8d3f5", "#7ab3e6", "#4a86c6", "#ffffff", "#fff6d6", "#1f3f7a", "#ff9f3d"),
   p("ashen_ruin", "Grey stone, dead grass, a washed-out sky.", ["#8a8f96", "#c9cbc6"], "#c5c7c0", "#9a9d99", "#74777a", "#4a4d55", "#eeeeea", "#fff8e6", "#2a2c36", "#e0a23a", 0.8, 1.05),
+  p("sunlit_shore", "White sand, turquoise shallows and a hazy bright sky.", ["#5cc8f0", "#e8f8ff"], "#eaf7fb", "#a9dbe6", "#6fbfc8", "#2f8a8f", "#fffaf0", "#fff4cc", "#2a5470", "#ff7a59", 1.05),
+  p("blossom_spring", "Pale pink blossom, fresh green and soft morning light.", ["#bfe3f5", "#fde8ef"], "#fbeef2", "#e7c3d3", "#a9cf9a", "#5f9a63", "#fff8fa", "#fff0d6", "#4a3a5f", "#ff6fa8", 1.0, 0.95),
   p("jungle_canopy", "Saturated greens with shafts of yellow light.", ["#1f7a5a", "#bfe88a"], "#b6e08a", "#5fae6a", "#2f8a4f", "#165a35", "#f2ffd6", "#f6ff9a", "#0f3028", "#ff5c8a", 1.1),
 ];
 
