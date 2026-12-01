@@ -71,7 +71,8 @@ export interface Room {
 export interface Spawn {
   /** Unique within the area. Stable across runs with the same seed. */
   uid: string;
-  kind: "enemy" | "boss" | "npc" | "object" | "pickup";
+  /** "vehicle": a parked vehicle (ref = vehicle id) in an open world. */
+  kind: "enemy" | "boss" | "npc" | "object" | "pickup" | "vehicle";
   /** enemy / boss / npc / item id from the spec, or a WorldObject id. */
   ref: string;
   /** For generator-placed objects that have no spec entry: the object type. */
@@ -99,6 +100,10 @@ export interface Spawn {
     hidden?: boolean;
     /** Facing or direction, radians. */
     dir?: number;
+    /** Open world: the vehicle or object belongs to the player (a start vehicle, a placed station). */
+    owned?: boolean;
+    /** Open world: faction id of an enemy or NPC placed for a camp, turf or station. */
+    faction?: string;
   };
 }
 
@@ -162,6 +167,128 @@ export interface Area {
    * a hint; verification must still prove the route with real physics.
    */
   route: Vec2[];
+  /** Present only on the one seamless area of an open world (layout "top_open"). */
+  open?: OpenArea;
+  /**
+   * Interiors of an open world: the area the door leads back to. The HUD map shows
+   * the parent's map with the door marked, and the guide says "Leave the building".
+   */
+  parent?: string;
+}
+
+/* -------------------------------------------------------------- open world */
+
+/**
+ * One district of the open world: a spec region with layout top_open. Districts
+ * partition the open area; `OpenArea.districtMap` says which cell belongs to which.
+ */
+export interface DistrictInfo {
+  /** Spec region id. */
+  regionId: string;
+  name: string;
+  biome: string;
+  palette: string;
+  style: string;
+  /** Centre of the district (its label on the map). */
+  center: Vec2;
+  /** Bounding box of its cells. */
+  rect: Rect;
+  /** No hostile ambient spawns here. */
+  safe: boolean;
+  /** Ambient density tiers copied from the spec, 0..5. */
+  traffic: number;
+  peds: number;
+}
+
+export interface RoadNode {
+  x: number;
+  y: number;
+}
+
+/**
+ * A road or path segment between two nodes. Drawn on the map, followed by traffic,
+ * by the GPS route and by bots. Roads are already carved into tiles and materials;
+ * the graph is the same information in a form agents can search.
+ */
+export interface RoadEdge {
+  a: number;
+  b: number;
+  /** street: two-lane city road. avenue: four lanes. path: unpaved, no traffic. water: a boat lane. */
+  kind: "street" | "avenue" | "path" | "water";
+  /** Width in tiles. */
+  w: number;
+}
+
+export interface RoadGraph {
+  nodes: RoadNode[];
+  edges: RoadEdge[];
+}
+
+/** A point of interest: every landmark of a district, plus generated ones (garages, shops, camps). */
+export interface Poi {
+  /** Landmark id for authored ones; "poi_<n>" for generated ones. */
+  id: string;
+  /** POI_KINDS id. */
+  kind: string;
+  name: string;
+  x: number;
+  y: number;
+  /** Region id of the district it is in. */
+  district: string;
+  /** Area id of its interior, when it has one. */
+  interior?: string;
+  /** The door tile in front of the building, where the player stands to go in. */
+  door?: Vec2;
+}
+
+/**
+ * A building of an open world, so the 3D renderer can extrude it with facade and
+ * roof textures instead of a generic wall. Its footprint tiles are Solid in `tiles`.
+ */
+export interface Building {
+  rect: Rect;
+  /** Height in floors, 1..12; the renderer multiplies by its floor height. */
+  floors: number;
+  /** Slot key of the facade texture ("terrain:<biome>:facade") and roof ("terrain:<biome>:roof"). */
+  facade: string;
+  roof: string;
+  /** Poi id when the building is one. */
+  poi?: string;
+}
+
+/**
+ * The open-world part of an Area. Everything a system needs to work at the scale of
+ * a whole world without scanning every tile: districts, roads, points of interest,
+ * buildings, the block layer and the chunk grid that streaming is organised by.
+ */
+export interface OpenArea {
+  /** Tiles per chunk side (OPEN.chunk). Spawns, decor and renderer meshes are grouped by chunk. */
+  chunk: number;
+  districts: DistrictInfo[];
+  /** Cell size in tiles of `districtMap`. */
+  districtCell: number;
+  /** Row-major index into `districts` per cell, ceil(w/cell) * ceil(h/cell) entries. */
+  districtMap: number[];
+  roads: RoadGraph;
+  pois: Poi[];
+  buildings: Building[];
+  /**
+   * Row-major block per tile: 0 none, otherwise a 1-based index into BuiltWorld.blocks.
+   * A solid block's tile is Tile.Solid; a non-solid block (plant, torch) leaves the tile walkable.
+   */
+  block: number[];
+  /**
+   * Row-major visual ground height per tile in tiles (0 = sea level). The simulation is
+   * flat and ignores it; the 3D renderer raises terrain and entities by it. Walkable
+   * neighbours never differ by more than OPEN.maxStep; steeper steps are Solid cliffs.
+   */
+  elev?: number[];
+  /** Per chunk, row-major: indexes into Area.spawns of the spawns in that chunk, for streaming. */
+  chunkSpawns: number[][];
+  /** Per chunk, row-major: indexes into Area.decor, for streaming. */
+  chunkDecor: number[][];
+  /** Safe circles (home base, towns) where nothing hostile spawns. */
+  safe: { x: number; y: number; r: number }[];
 }
 
 export interface BuiltWorld {
@@ -170,7 +297,27 @@ export interface BuiltWorld {
   startArea: string;
   /** Anchor name inside the start area. */
   startAnchor: string;
+  /** Open world: block ids by index; index 0 is "" (no block). OpenArea.block indexes into it. */
+  blocks?: string[];
 }
+
+/** Index of the chunk containing a point of an open area. */
+export const chunkIndex = (a: Area, x: number, y: number): number => {
+  const c = a.open?.chunk ?? 32;
+  const cols = Math.ceil(a.w / c);
+  return Math.floor(y / c) * cols + Math.floor(x / c);
+};
+
+/** District (spec region id) under a point of an open area, or the area's own region elsewhere. */
+export const districtAt = (a: Area, x: number, y: number): string => {
+  const o = a.open;
+  if (!o) return a.regionId;
+  const cols = Math.ceil(a.w / o.districtCell);
+  const cx = Math.max(0, Math.min(cols - 1, Math.floor(x / o.districtCell)));
+  const cy = Math.max(0, Math.floor(y / o.districtCell));
+  const i = o.districtMap[cy * cols + cx];
+  return i === undefined ? a.regionId : o.districts[i]?.regionId ?? a.regionId;
+};
 
 export const tileAt = (a: Area, x: number, y: number): number =>
   x < 0 || y < 0 || x >= a.w || y >= a.h ? Tile.Solid : a.tiles[y * a.w + x]!;
