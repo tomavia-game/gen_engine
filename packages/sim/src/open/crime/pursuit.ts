@@ -48,6 +48,14 @@ export function registerPursuitCars(fn: PursuitCars | null): void {
 export const isPursuer = (e: Entity) => !!e.ai.owPur;
 export const isPatrol = (e: Entity) => !!e.ai.owPat;
 
+/**
+ * Where a pursuer may appear: far enough, off screen, never ahead of a fleeing player,
+ * not during the respawn grace or in a safe zone. Unlike `hostileSpawnOk` it ignores
+ * light after dark, on purpose: the light rule keeps nights fair for a player nobody is
+ * hunting, while pursuit answers the player's own crime. Street lights cover 68 to 85% of
+ * the road tiles of a generated city (measured on the city reference game, seeds 1 to 5),
+ * so with the light rule a night chase would have almost nowhere to start.
+ */
 export function pursuitSpawnOk(g: Game, x: number, y: number): boolean {
   const p = g.player;
   if ((x - p.x) ** 2 + (y - p.y) ** 2 < reach(g, WANTED.spawnMin) ** 2) return false;
