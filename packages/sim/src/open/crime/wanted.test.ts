@@ -1,6 +1,6 @@
 /** Heat, stars, witnesses, the search circle and the escape; ranks per star; respawn. */
 import { describe, expect, it } from "vitest";
-import { Flag, OPEN, WANTED, type SimEvent } from "@gen/spec";
+import { Flag, OPEN_FAIR, WANTED, type SimEvent } from "@gen/spec";
 import { playerDie } from "../../modes";
 import { input, run } from "../../testing";
 import { place } from "../core/test-helpers";
@@ -189,7 +189,7 @@ describe("pursuers by rank", () => {
       expect(max).toBeLessThanOrEqual(WANTED.foot[n]! + WANTED.cars[n]! * 2);
       for (const s of seen) {
         expect(Math.hypot(s.x - s.px, s.y - s.py)).toBeGreaterThanOrEqual(WANTED.spawnMin - 1);
-        expect(Math.abs(s.x - s.px) > OPEN.screen.x || Math.abs(s.y - s.py) > OPEN.screen.y).toBe(true);
+        expect(Math.hypot(s.x - s.px, s.y - s.py)).toBeGreaterThan(OPEN_FAIR.view.foot);
       }
     });
   }

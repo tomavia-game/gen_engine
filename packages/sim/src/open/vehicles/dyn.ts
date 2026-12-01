@@ -11,7 +11,7 @@ import type { Game } from "../../game";
 import { memory } from "../../area";
 import { startTell } from "../../ai/helpers";
 import { cache as coreCache } from "../core/data";
-import { pin as corePin, unpin as coreUnpin } from "../core";
+import { pin as corePin, reach, unpin as coreUnpin } from "../core";
 import { vdata, type DynVehicle } from "./data";
 import { makeVehicle } from "./entity";
 
@@ -71,7 +71,7 @@ export function createDyn(
     ai: opts.ai ?? null, flags: opts.owned ? Flag.Owned : 0,
   };
   d.dyn.push(rec);
-  const e = area === g.area.id && (rec.pin || near(g, x, y, OPEN.activeRadius)) ? instantiateDyn(g, rec) : null;
+  const e = area === g.area.id && (rec.pin || near(g, x, y, reach(g, OPEN.activeRadius))) ? instantiateDyn(g, rec) : null;
   return { rec, e };
 }
 
@@ -143,8 +143,8 @@ export function trackDyn(g: Game): void {
 /** Stream records of the current area in and out by distance (same radii as world spawns). */
 export function streamDyn(g: Game, driving: number): void {
   const d = vdata(g);
-  const R2 = OPEN.activeRadius ** 2;
-  const D2 = OPEN.despawnRadius ** 2;
+  const R2 = reach(g, OPEN.activeRadius) ** 2;
+  const D2 = reach(g, OPEN.despawnRadius) ** 2;
   const p = g.player;
   for (const rec of d.dyn) {
     if (rec.area !== g.area.id) continue;

@@ -22,6 +22,7 @@ import type { Game } from "../../game";
 import { memory, spawnFrom } from "../../area";
 import { enemyStats } from "../../stats";
 import { cache, type CoreCache } from "./data";
+import { reach } from "./safety";
 
 export type SpawnFactory = (g: Game, sp: Spawn) => Entity | null;
 
@@ -137,9 +138,10 @@ export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): v
   const p = g.player;
   const px = p.x;
   const py = p.y;
-  const R = OPEN.activeRadius;
+  // Radii grow while driving, so spawns come in beyond what the player sees (safety.ts).
+  const R = reach(g, OPEN.activeRadius);
   const R2 = R * R;
-  const D2 = OPEN.despawnRadius * OPEN.despawnRadius;
+  const D2 = reach(g, OPEN.despawnRadius) ** 2;
 
   // Out first, so the room it frees is available to what comes in.
   for (const [uid, e] of c.live) {

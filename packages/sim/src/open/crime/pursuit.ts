@@ -18,7 +18,7 @@ import { AMBIENT, Flag, OPEN, WANTED, type Faction } from "@gen/spec";
 import { setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { spawnEnemy } from "../../spawn";
-import { inSafeZone, onScreen, ringPoint, room, scaleToDistrict, spawnOk, walkable } from "../core";
+import { inSafeZone, onScreen, reach, ringPoint, room, scaleToDistrict, spawnOk, walkable } from "../core";
 import { crime } from "./data";
 import { classify, lawFaction } from "./factions";
 import { inGrace } from "./wanted";
@@ -50,7 +50,7 @@ export const isPatrol = (e: Entity) => !!e.ai.owPat;
 
 export function pursuitSpawnOk(g: Game, x: number, y: number): boolean {
   const p = g.player;
-  if ((x - p.x) ** 2 + (y - p.y) ** 2 < WANTED.spawnMin * WANTED.spawnMin) return false;
+  if ((x - p.x) ** 2 + (y - p.y) ** 2 < reach(g, WANTED.spawnMin) ** 2) return false;
   // Never ahead of a player who is running: the law comes from behind and the sides, so fleeing works.
   const v2 = p.vx * p.vx + p.vy * p.vy;
   if (v2 > 1 && (x - p.x) * p.vx + (y - p.y) * p.vy > 0) return false;
@@ -79,7 +79,7 @@ export function tickPursuit(g: Game): void {
   if (!a.open || !law) return;
   const c = crime(g);
   const p = g.player;
-  const D2 = OPEN.despawnRadius * OPEN.despawnRadius;
+  const D2 = reach(g, OPEN.despawnRadius) ** 2;
   let foot = 0;
   let beat = 0;
   for (const e of g.d.state.entities as Entity[]) {
@@ -108,7 +108,7 @@ export function tickPursuit(g: Game): void {
         setFlag(e, Flag.Pursuing, false);
         classify(g, e);
       }
-      if (d2 > AMBIENT.despawn * AMBIENT.despawn || (beat >= WANTED.patrols && !onScreen(g, e.x, e.y))) {
+      if (d2 > reach(g, AMBIENT.despawn) ** 2 || (beat >= WANTED.patrols && !onScreen(g, e.x, e.y))) {
         g.remove(e);
         continue;
       }
@@ -126,7 +126,7 @@ export function tickPursuit(g: Game): void {
   if (c.stars > 0) {
     if (!rank) return;
     if (foot >= WANTED.foot[c.stars]!) return;
-    const e = spawnLaw(g, rank.enemy, WANTED.spawnMin, WANTED.spawnMax, (x, y) => pursuitSpawnOk(g, x, y));
+    const e = spawnLaw(g, rank.enemy, reach(g, WANTED.spawnMin), reach(g, WANTED.spawnMax), (x, y) => pursuitSpawnOk(g, x, y));
     if (!e) return;
     e.ai.owFac = law.id;
     e.ai.owPur = true;
@@ -134,7 +134,7 @@ export function tickPursuit(g: Game): void {
     classify(g, e);
   } else if (beat < WANTED.patrols) {
     const id = beatEnemy(law);
-    const e = id ? spawnLaw(g, id, AMBIENT.ringMin, AMBIENT.ringMax, (x, y) => spawnOk(g, x, y)) : null;
+    const e = id ? spawnLaw(g, id, reach(g, AMBIENT.ringMin), reach(g, AMBIENT.ringMax), (x, y) => spawnOk(g, x, y)) : null;
     if (!e) return;
     e.ai.owFac = law.id;
     e.ai.owPat = true;

@@ -4,9 +4,10 @@
  * in a safe circle or a safe district, within OPEN_FAIR.safeRadius of a safehouse,
  * home, clinic or bed, or anywhere for OPEN_FAIR.respawnGrace after a respawn; at night
  * nothing hostile appears in a lit radius. Ambient spawners (S1 enemies, S2 traffic,
- * S3 pursuers) all ask `hostileSpawnOk` / `spawnOk`.
+ * S3 pursuers) all ask `hostileSpawnOk` / `spawnOk`, and take their rings through
+ * `reach` so they grow with what a driving player sees.
  */
-import { OPEN, OPEN_FAIR, Tile, districtAt, type Area } from "@gen/spec";
+import { Flag, OPEN_FAIR, Tile, districtAt, type Area } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { core } from "./data";
@@ -21,10 +22,29 @@ export function registerSpawnVeto(v: SpawnVeto): void {
   if (!VETOES.includes(v)) VETOES.push(v);
 }
 
-/** Inside the largest screen around the player (OPEN.screen half extents). */
+/** The player is driving or riding (the camera pulls back). */
+export const isDriving = (g: Game): boolean => (g.player.flags & Flag.Driving) !== 0;
+
+/** How far the player can see now: OPEN_FAIR.view on foot or driving. */
+export function viewRadius(g: Game): number {
+  return isDriving(g) ? OPEN_FAIR.view.drive : OPEN_FAIR.view.foot;
+}
+
+/**
+ * A spawn or streaming distance tuned for a player on foot, as it is now: grown by
+ * however much further the player sees while driving, so a ring that is off screen on
+ * foot stays off screen at speed. Every ambient spawner and streamer passes its radii
+ * through this.
+ */
+export function reach(g: Game, r: number): number {
+  return isDriving(g) ? r + (OPEN_FAIR.view.drive - OPEN_FAIR.view.foot) : r;
+}
+
+/** Within what the player can see (OPEN_FAIR.view: a radius, larger while driving). */
 export function onScreen(g: Game, x: number, y: number): boolean {
   const p = g.player;
-  return Math.abs(x - p.x) <= OPEN.screen.x && Math.abs(y - p.y) <= OPEN.screen.y;
+  const r = viewRadius(g);
+  return (x - p.x) ** 2 + (y - p.y) ** 2 <= r * r;
 }
 
 interface StaticSafety {
