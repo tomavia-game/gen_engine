@@ -11,6 +11,7 @@
  *
  * A failure or refusal of the review is recorded as a note and the spec is returned
  * unchanged; the review itself is never rephrased or retried to get past a refusal.
+ * It keeps REVIEW_FLOOR_MS of its own even when the run is behind schedule.
  */
 import { CONTENT_LIMITS, type GameSpec } from "@gen/spec";
 import { collectText, type TextString } from "@gen/verify";
@@ -36,6 +37,13 @@ export const contentReviewSchema = () =>
 export type ContentReviewOut = Infer<ReturnType<typeof contentReviewSchema>>;
 export type Violation = ContentReviewOut["violations"][number];
 
+/**
+ * The review's own time, kept even when the run is past its deadline: a full spec takes
+ * the small model about 15 to 20 s to read, and a mature game should not ship without
+ * its second look because verification ran long.
+ */
+export const REVIEW_FLOOR_MS = 30_000;
+
 export interface ReviewResult {
   spec: GameSpec;
   violations: Violation[];
@@ -58,7 +66,7 @@ export async function contentReview(run: Run, spec: GameSpec, policy: ContentPol
     out = await timed(run, "content_review", () =>
       run.models.json<ContentReviewOut>({
         role: "small", label: "content_review", system: CONTENT_REVIEW_SYSTEM, user, schema: contentReviewSchema().json, schemaName: "content_review",
-        effort: "low", maxTokens: 6000, timeoutMs: run.deadline.callTimeout(40_000, 2_000),
+        effort: "low", maxTokens: 6000, timeoutMs: Math.max(REVIEW_FLOOR_MS, run.deadline.callTimeout(40_000, 2_000)),
       }),
     );
   } catch (err) {

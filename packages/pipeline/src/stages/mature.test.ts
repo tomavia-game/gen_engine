@@ -17,7 +17,7 @@ import {
 } from "../prompts/mature";
 import { runPipelineDetailed } from "../run";
 import { intake } from "./intake";
-import { applyViolations, contentReview, setAtPath } from "./review";
+import { applyViolations, contentReview, REVIEW_FLOOR_MS, setAtPath } from "./review";
 import type { Run } from "./context";
 import { Deadline } from "../util/clock";
 import { RefusalError } from "../util/retry";
@@ -249,6 +249,15 @@ describe("content review", () => {
     expect(models.calls.filter((c) => c === "content_review")).toHaveLength(1);
     for (const s of strings) if (s.text.trim()) expect(user).toContain(`${s.path}: `);
     expect(r.rewritten).toEqual([line.path]);
+  });
+
+  it("keeps its own time when the run is past its deadline", async () => {
+    let timeout = 0;
+    const models = new FakeModels(SPEC, new VirtualClock(), new CostMeter(), { answers: { content_review: (r) => ((timeout = r.timeoutMs ?? 0), { violations: [] }) } });
+    const clock = new VirtualClock();
+    const run = { models, clock, deadline: new Deadline(clock, 0), log: () => {}, notes: [], timings: {} } as unknown as Run;
+    await contentReview(run, SPEC, { themes: ["guns"], mature: true });
+    expect(timeout).toBe(REVIEW_FLOOR_MS);
   });
 
   it("a failed review leaves the spec and records a note, without retrying", async () => {
