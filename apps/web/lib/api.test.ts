@@ -1,0 +1,114 @@
+import { describe, expect, it, vi } from "vitest";
+import { ApiError, backoffDelay, createApiClient, isTransientStatus } from "./api";
+
+const job = { id: "job_1", status: "questions", prompt: "p", stages: [], pct: 5, reveal: {}, createdAt: 1, updatedAt: 1 };
+
+function respond(status: number, body: unknown, headers: Record<string, string> = {}) {
+  return new Response(typeof body === "string" ? body : JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", ...headers },
+  });
+}
+
+function client(fetchImpl: (url: string, init: RequestInit) => Promise<Response>) {
+  const sleeps: number[] = [];
+  const f = vi.fn(fetchImpl);
+  const c = createApiClient({
+    fetch: f as unknown as typeof fetch,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+    },
+    retries: 3,
+  });
+  return { c, f, sleeps };
+}
+
+describe("api client", () => {
+  it("sends JSON to the contract routes and unwraps the envelope", async () => {
+    const { c, f } = client(async () => respond(200, { job }));
+    const got = await c.startJob("job 1", { mood: "cozy" });
+    expect(got).toEqual(job);
+    const [url, init] = f.mock.calls[0];
+    expect(url).toBe("/api/jobs/job%201/start");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({ answers: { mood: "cozy" } });
+  });
+
+  it("retries idempotent reads on 5xx and network errors, then succeeds", async () => {
+    let n = 0;
+    const { c, f, sleeps } = client(async () => {
+      n++;
+      if (n === 1) throw new TypeError("network down");
+      if (n === 2) return respond(502, "<html>bad gateway</html>");
+      return respond(200, { job });
+    });
+    await expect(c.getJob("job_1")).resolves.toEqual(job);
+    expect(f).toHaveBeenCalledTimes(3);
+    expect(sleeps).toHaveLength(2);
+  });
+
+  it("gives up after the retry budget with a transient ApiError", async () => {
+    const { c, f } = client(async () => respond(503, { error: "Busy" }));
+    const err = await c.getJob("x").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).transient).toBe(true);
+    expect((err as ApiError).message).toBe("Busy");
+    expect(f).toHaveBeenCalledTimes(4);
+  });
+
+  it("does not retry client errors and surfaces the server's message", async () => {
+    const { c, f } = client(async () => respond(403, { error: "Only the game's creator can publish it." }));
+    const err = (await c.publishGame("g", "bad").catch((e: unknown) => e)) as ApiError;
+    expect(err.status).toBe(403);
+    expect(err.transient).toBe(false);
+    expect(err.message).toMatch(/creator/);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it("never resends job creation after a 500 or a network error (it may have run)", async () => {
+    const a = client(async () => respond(500, {}));
+    await expect(a.c.createJob("a lighthouse")).rejects.toBeInstanceOf(ApiError);
+    expect(a.f).toHaveBeenCalledTimes(1);
+
+    const b = client(async () => {
+      throw new TypeError("offline");
+    });
+    const err = (await b.c.createJob("a lighthouse").catch((e: unknown) => e)) as ApiError;
+    expect(err.status).toBe(0);
+    expect(b.f).toHaveBeenCalledTimes(1);
+  });
+
+  it("does resend job creation when the server says it was not processed (429), honouring Retry-After", async () => {
+    let n = 0;
+    const { c, f, sleeps } = client(async () => (++n === 1 ? respond(429, { error: "slow down" }, { "retry-after": "2" }) : respond(200, { job })));
+    await expect(c.createJob("a lighthouse")).resolves.toEqual(job);
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(sleeps).toEqual([2000]);
+  });
+
+  it("uses a friendly message when the error body is not JSON", async () => {
+    const { c } = client(async () => respond(404, "nope"));
+    const err = (await c.getGame("missing").catch((e: unknown) => e)) as ApiError;
+    expect(err.message).toBe("We couldn't find that.");
+  });
+
+  it("fetches bundles from absolute CDN URLs as given", async () => {
+    const { c, f } = client(async () => respond(200, { spec: {}, assets: {}, balance: {} }));
+    await c.getBundle("https://cdn.example.com/games/a/v1.json");
+    expect(f.mock.calls[0][0]).toBe("https://cdn.example.com/games/a/v1.json");
+  });
+});
+
+describe("retry helpers", () => {
+  it("classifies transient statuses", () => {
+    expect([0, 408, 425, 429, 500, 503].every(isTransientStatus)).toBe(true);
+    expect([400, 401, 403, 404, 409, 422].some(isTransientStatus)).toBe(false);
+  });
+
+  it("backs off exponentially within the cap", () => {
+    expect(backoffDelay(1, 400, 5000, () => 1)).toBe(400);
+    expect(backoffDelay(3, 400, 5000, () => 1)).toBe(1600);
+    expect(backoffDelay(10, 400, 5000, () => 1)).toBe(5000);
+    expect(backoffDelay(3, 400, 5000, () => 0)).toBe(800);
+  });
+});

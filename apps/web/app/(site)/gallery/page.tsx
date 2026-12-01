@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { GameCard } from "../../../components/GameCard";
+import { listPublished } from "../../../lib/server/data";
+import styles from "./gallery.module.css";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Gallery",
+  description: "Recently published games from the workshop. Every one plays in your browser.",
+};
+
+export default async function GalleryPage() {
+  const { games, error } = await listPublished(48);
+  const now = Date.now();
+  return (
+    <div className="page">
+      <header className={styles.head}>
+        <p className="eyebrow left">The gallery</p>
+        <h1 className={styles.title}>Freshly bound, ready to play</h1>
+        <p className={styles.lede}>Games other people dreamed up and chose to share. Pick one and play it in your browser; no account needed.</p>
+      </header>
+
+      {games.length > 0 ? (
+        <div className={styles.grid}>
+          {games.map((g, i) => (
+            <GameCard key={g.id} game={g} now={now} priority={i < 3} />
+          ))}
+        </div>
+      ) : (
+        <div className={`parchment ruled ${styles.empty}`}>
+          <h2>{error ? "The gallery is closed for a moment" : "The shelves are bare"}</h2>
+          <p>{error ? "We couldn't load the gallery just now. Try again in a little while." : "No one has published a game yet. Yours could be the first."}</p>
+          <Link href="/" className="btn btn-seal">
+            Make a game <span className="arrow" aria-hidden="true">→</span>
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

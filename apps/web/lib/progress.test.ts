@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import type { StageStatus } from "@gen/spec";
+import { displayPct, formatClock, isRefusal, mergeReveal, newReveals, nextPollDelay, screenFor, stageRows, timing } from "./progress";
+
+const st = (id: StageStatus["id"], status: StageStatus["status"]): StageStatus => ({ id, label: id, status });
+
+describe("screenFor", () => {
+  it("maps every job status to a screen", () => {
+    expect(screenFor({ status: "questions" })).toBe("questions");
+    expect(screenFor({ status: "running" })).toBe("progress");
+    expect(screenFor({ status: "needs_shots" })).toBe("progress");
+    expect(screenFor({ status: "done" })).toBe("done");
+    expect(screenFor({ status: "failed" })).toBe("failed");
+  });
+});
+
+describe("isRefusal", () => {
+  it("is a failure before the pipeline started", () => {
+    expect(isRefusal({ status: "failed", stages: [st("intake", "failed"), st("brief", "pending")] })).toBe(true);
+  });
+  it("is not a refusal once answers were given or stages ran", () => {
+    expect(isRefusal({ status: "failed", answers: { a: "b" }, stages: [st("intake", "done")] })).toBe(false);
+    expect(isRefusal({ status: "failed", stages: [st("intake", "done"), st("brief", "done"), st("verify", "failed")] })).toBe(false);
+    expect(isRefusal({ status: "running", stages: [] })).toBe(false);
+  });
+});
+
+describe("nextPollDelay", () => {
+  it("polls about once a second while running and stops when finished", () => {
+    expect(nextPollDelay({ status: "running" }, 0)).toBe(1000);
+    expect(nextPollDelay({ status: "needs_shots" }, 0)).toBe(1000);
+    expect(nextPollDelay({ status: "done" }, 0)).toBeNull();
+    expect(nextPollDelay({ status: "failed" }, 0)).toBeNull();
+    expect(nextPollDelay({ status: "questions" }, 0)).toBeNull();
+  });
+  it("backs off on consecutive errors up to ten seconds", () => {
+    expect(nextPollDelay({ status: "running" }, 1)).toBe(2000);
+    expect(nextPollDelay({ status: "running" }, 3)).toBe(8000);
+    expect(nextPollDelay({ status: "running" }, 9)).toBe(10000);
+    expect(nextPollDelay(undefined, 0)).toBe(1000);
+  });
+});
+
+describe("timing", () => {
+  it("measures elapsed time against the three-minute target", () => {
+    expect(formatClock(67_900)).toBe("1:07");
+    const t = timing(1_000, 91_000);
+    expect(t.label).toBe("1:30 / 3:00");
+    expect(t.targetFraction).toBeCloseTo(0.5);
+    expect(t.overTarget).toBe(false);
+    const over = timing(0, 200_000);
+    expect(over.overTarget).toBe(true);
+    expect(over.targetFraction).toBe(1);
+    expect(timing(5_000, 1_000).elapsedMs).toBe(0);
+  });
+});
+
+describe("displayPct", () => {
+  it("eases toward the server value and never goes backwards", () => {
+    const a = displayPct(10, 50, 500, false);
+    expect(a).toBeGreaterThan(10);
+    expect(a).toBeLessThan(50);
+    const b = displayPct(a, 50, 5000, false);
+    expect(b).toBeCloseTo(50, 0);
+    expect(displayPct(60, 40, 1000, false)).toBeGreaterThanOrEqual(60);
+  });
+  it("creeps a little past a stalled server value but holds below 100 until done", () => {
+    let v = 97;
+    for (let i = 0; i < 500; i++) v = displayPct(v, 98, 1000, false);
+    expect(v).toBeLessThanOrEqual(99);
+    expect(v).toBeGreaterThan(98);
+    expect(displayPct(40, 40, 0, true)).toBe(100);
+  });
+});
+
+describe("stageRows", () => {
+  it("marks the running stage current and hides an unused repair stage", () => {
+    const rows = stageRows([st("intake", "done"), st("brief", "running"), st("repair", "skipped"), st("publish", "pending")]);
+    expect(rows.map((r) => r.id)).toEqual(["intake", "brief", "publish"]);
+    expect(rows.find((r) => r.current)?.id).toBe("brief");
+  });
+  it("shows repair when it ran, and points at a failed stage", () => {
+    const rows = stageRows([st("verify", "failed"), st("repair", "running")]);
+    expect(rows.map((r) => r.id)).toEqual(["verify", "repair"]);
+    expect(rows.find((r) => r.current)?.id).toBe("repair");
+    expect(stageRows([st("verify", "failed"), st("publish", "pending")]).find((r) => r.current)?.id).toBe("verify");
+  });
+});
+
+describe("reveals", () => {
+  it("reports newly arrived fields and grown lists", () => {
+    expect(newReveals(undefined, { title: "A", cast: ["x"] })).toEqual(["title", "cast"]);
+    expect(newReveals({ title: "A", notes: ["1"] }, { title: "A", notes: ["1", "2"], titleCardUrl: "u" })).toEqual(["titleCardUrl", "notes"]);
+    expect(newReveals({ title: "A" }, { title: "A" })).toEqual([]);
+  });
+  it("never loses something already shown", () => {
+    const merged = mergeReveal({ title: "A", notes: ["1", "2"], cast: ["x"] }, { notes: ["1"], cast: ["x", "y"], tagline: "t" });
+    expect(merged).toEqual({ title: "A", tagline: "t", titleCardUrl: undefined, notes: ["1", "2"], cast: ["x", "y"], regions: undefined });
+  });
+});

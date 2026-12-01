@@ -1,0 +1,111 @@
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  max-width: 880px;
+  margin: clamp(8px, 3vw, 28px) auto clamp(30px, 5vw, 52px);
+}
+
+.title {
+  font-size: clamp(2.5rem, 7vw, 5.2rem);
+  font-weight: 520;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  animation: rise-in 0.9s var(--ease-out) both;
+}
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--brass-300);
+  background: linear-gradient(180deg, var(--brass-200), var(--brass-500));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-right: 0.06em;
+}
+
+.lede {
+  max-width: 600px;
+  color: var(--text-muted);
+  font-size: clamp(1.02rem, 1.6vw, 1.15rem);
+  animation: rise-in 0.9s var(--ease-out) 0.08s both;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  margin: clamp(56px, 8vw, 96px) auto 0;
+  padding-top: 36px;
+  border-top: 1px solid rgba(216, 177, 105, 0.16);
+}
+.step {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.numeral {
+  flex: none;
+  min-width: 2.4ch;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--brass-400);
+}
+.stepTitle {
+  font-size: 1.2rem;
+  margin-bottom: 6px;
+}
+.stepText {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.recent {
+  margin-top: clamp(56px, 8vw, 96px);
+}
+.recentHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.recentTitle {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+.more {
+  font-weight: 600;
+  text-decoration: none;
+}
+.recentGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+@media (max-width: 900px) {
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .recentGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .recentGrid > :nth-child(3) {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .recentGrid {
+    grid-template-columns: 1fr;
+  }
+  .recentGrid > :nth-child(3) {
+    display: flex;
+  }
+}
