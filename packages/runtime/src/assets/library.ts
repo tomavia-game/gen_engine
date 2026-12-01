@@ -9,7 +9,7 @@
  */
 import { Assets, Rectangle, Texture, type Renderer } from "pixi.js";
 import type { AnimName, Asset, ResolvedAssets } from "@gen/spec";
-import { hash2, hashStr } from "./hash";
+import { assetUrl, chooseSlot, type SlotChoice } from "./slots";
 import { hex } from "./color";
 import { bakeRecolor } from "./recolor";
 import type { PlaceholderArt } from "./placeholders";
@@ -39,26 +39,7 @@ export interface Visual {
   id: string;
 }
 
-export interface SlotChoice {
-  id: string;
-  asset?: Asset;
-  url?: string;
-  hue: number;
-  tint?: string;
-  scale: number;
-}
-
-/** Pick the asset for a slot. Alternates are chosen by a stable hash of the position. */
-export function chooseSlot(resolved: ResolvedAssets, key: string, hx?: number, hy?: number): SlotChoice | null {
-  const s = resolved.slots[key];
-  if (!s) return null;
-  let id = s.asset;
-  if (s.alts && s.alts.length && hx !== undefined) {
-    const pool = [s.asset, ...s.alts];
-    id = pool[hash2(Math.floor(hx * 4), Math.floor((hy ?? 0) * 4), hashStr(key)) % pool.length]!;
-  }
-  return { id, asset: resolved.assets[id], url: id === s.asset ? s.url : undefined, hue: s.hue ?? 0, tint: s.tint, scale: s.scale ?? 1 };
-}
+export { chooseSlot, type SlotChoice };
 
 export class AssetLibrary {
   private textures = new Map<string, Texture>();
@@ -83,10 +64,7 @@ export class AssetLibrary {
   }
 
   private urlFor(c: SlotChoice): string | null {
-    if (c.url) return c.url;
-    if (!c.asset) return null;
-    const base = this.resolved.base.endsWith("/") || !this.resolved.base ? this.resolved.base : this.resolved.base + "/";
-    return base + c.asset.file;
+    return assetUrl(this.resolved.base, c);
   }
 
   /** Start (or join) loading the textures for these slot keys, including every alternate. */

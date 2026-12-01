@@ -31,6 +31,7 @@ declare global {
     __error?: string;
     __renderer?: Renderer2D;
     __frames?: number;
+    __perf?: { avg: number; p50: number; p95: number; max: number; particles: number };
   }
 }
 
@@ -89,6 +90,20 @@ async function main(): Promise<void> {
     r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
   }
   window.__frames = pre;
+  if (q.get("perf")) {
+    // CPU time of the renderer per frame (JS side; GPU work is asynchronous).
+    const n = Number(q.get("perf")) || 240;
+    const times: number[] = [];
+    for (let i = 0; i < n; i++) {
+      sim.step();
+      const ev = sim.drainEvents();
+      const t0 = performance.now();
+      r.frame(sim.state, ev, 1, 1 / 60);
+      times.push(performance.now() - t0);
+    }
+    times.sort((a, b) => a - b);
+    window.__perf = { avg: times.reduce((s, x) => s + x, 0) / n, p50: times[n >> 1]!, p95: times[Math.floor(n * 0.95)]!, max: times[n - 1]!, particles: r.stats.particles };
+  }
   window.__ready = true;
   if (q.get("freeze") === "1") return;
   let last = performance.now();

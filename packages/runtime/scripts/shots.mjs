@@ -43,9 +43,9 @@ export const SHOTS = [
   ["weather_bubbles", "scene=crypt&t=3&weather=bubbles&palette=coral_reef&lighting=day"],
   ["weather_spores", "scene=town&t=3&weather=spores&palette=alien_bloom&lighting=night"],
   // Worlds from @gen/worldgen for the fixtures (needs buildWorld).
-  ["real_pinewood", "world=real&game=side_emberwake&t=5"],
-  ["real_stair", "world=real&game=side_emberwake&area=frozen_stair&t=4"],
-  ["real_summit", "world=real&game=side_emberwake&area=summit&t=3"],
+  ["real_pinewood", "sim=real&game=side_emberwake&t=5"],
+  ["real_stair", "sim=real&game=side_emberwake&area=frozen_stair&t=4"],
+  ["real_summit", "sim=real&game=side_emberwake&area=summit&t=6"],
   ["real_town", "world=real&game=top_lanternfox&t=4"],
   ["real_marsh", "world=real&game=top_lanternfox&area=marsh_road&t=4"],
   ["real_cellars", "world=real&game=top_lanternfox&area=mill_cellars&t=4"],
@@ -73,7 +73,8 @@ export async function shoot(list = SHOTS) {
     const err = await page.evaluate(() => window.__error);
     const file = join(out, `${name}.png`);
     await page.screenshot({ path: file });
-    console.log(`${file} ${Date.now() - t0}ms${err ? " ERROR " + err.split("\n")[0] : ""}`);
+    const perf = await page.evaluate(() => window.__perf);
+    console.log(`${file} ${Date.now() - t0}ms${err ? " ERROR " + err.split("\n")[0] : ""}${perf ? " perf " + JSON.stringify(perf) : ""}`);
     for (const l of logs.slice(0, 6)) console.log("   ", l);
   }
   await browser.close();

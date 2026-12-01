@@ -112,6 +112,7 @@ class EntityGfx {
   seen = true;
   phase: number;
   trailT = 0;
+  recheck = 0;
   e: EntityView | null = null;
 
   constructor(readonly id: number, env: EntityEnv) {
@@ -337,10 +338,12 @@ export class EntityLayer {
     if (e.kind === "zone") return this.drawZone(g, e, x, y);
 
     const key = e.kind + ":" + e.ref;
-    if (!g.visual || g.visualKey !== key || g.visual.placeholder) {
-      const v = this.visualFor(e);
-      g.visual = v;
+    // A placeholder is re-checked a few times a second in case its texture has since loaded.
+    g.recheck -= dt;
+    if (!g.visual || g.visualKey !== key || (g.visual.placeholder && g.recheck <= 0)) {
+      g.visual = this.visualFor(e);
       g.visualKey = key;
+      g.recheck = 0.25;
     }
     const v = g.visual;
     const { f, procedural } = this.frameFor(g, e, v);

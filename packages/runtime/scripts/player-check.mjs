@@ -19,8 +19,21 @@ const game = arg("game", "side_emberwake");
 await mkdir(out, { recursive: true });
 await import("./build-dev.mjs");
 const server = await serve(5181);
-const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+// --nowebgl: check the readable fallback when WebGL is unavailable.
+const noGl = process.argv.includes("--nowebgl");
+const browser = await chromium.launch({
+  args: noGl ? ["--disable-3d-apis", "--disable-webgl", "--disable-webgpu"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+});
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+if (noGl) {
+  await page.goto(`http://localhost:5181/player.html?game=${game}`);
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: join(out, "nowebgl.png") });
+  console.log(join(out, "nowebgl.png"), await page.evaluate(() => document.body.innerText.slice(0, 200)));
+  await browser.close();
+  server.close();
+  process.exit(0);
+}
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
