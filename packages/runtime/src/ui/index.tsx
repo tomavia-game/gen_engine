@@ -35,6 +35,7 @@ import { PauseMenu, loadVolume } from "./screens/Pause";
 import { Icon } from "./icons";
 import { HelpPanel } from "./screens/Help";
 import { HELP_KEYS, HELP_PAD_BUTTON } from "./HelpGlyph";
+import { OpenScreen, OpenTitle, handleOpenEvents } from "./open";
 
 export { TouchControls } from "./TouchControls";
 export { Notices } from "./notices";
@@ -182,6 +183,7 @@ export function Hud(props: HudProps): ReactElement {
     // Mode first: the briefing must queue ahead of the opening quest event it covers.
     notices.observe(store.getState());
     if (ev.length) notices.handle(ev, spec);
+    if (ev.length) handleOpenEvents(notices, ev, spec, performance.now());
   });
   useNotices(notices);
   const state = store.getState();
@@ -241,7 +243,7 @@ export function Hud(props: HudProps): ReactElement {
 
   const ctx: HudCtx = {
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,
-    sound, store, project: props.project, openHelp,
+    sound, store, project: props.project, openHelp, world: props.world, camera: props.view, saves: props.saves,
   };
 
   const active = !paused;
@@ -251,7 +253,7 @@ export function Hud(props: HudProps): ReactElement {
   let screen: ReactElement | null = null;
   switch (state.mode) {
     case "title":
-      screen = <TitleScreen active={active} />;
+      screen = spec.open && props.saves ? <OpenTitle active={active} /> : <TitleScreen active={active} />;
       break;
     case "intro":
       screen = <IntroScreen active={active} />;
@@ -276,6 +278,12 @@ export function Hud(props: HudProps): ReactElement {
       break;
     case "dead":
       screen = <DeadScreen active={active} />;
+      break;
+    case "menu":
+    case "offer":
+    case "failed":
+    case "sleep":
+      screen = <><PlayHud quiet onPause={onPauseToggle} /><OpenScreen active={active} /></>;
       break;
     case "won":
     case "lost":

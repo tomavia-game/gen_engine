@@ -26,7 +26,7 @@ class MapStorage implements SaveStorage {
 function fakeSim(spec: GameSpec): Sim & { n: number } {
   const sim = {
     spec,
-    world: { seed: 1, areas: {}, startArea: "" },
+    world: { seed: 1, areas: {}, startArea: "", startAnchor: "" },
     n: 0,
     state: { open: { clock: { day: 2 }, region: "harbor_row" } } as unknown as SimState,
     step() {},
