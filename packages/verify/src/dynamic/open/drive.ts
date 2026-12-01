@@ -34,6 +34,8 @@ export interface DriveOpts {
   full?: boolean;
   /** Prefer any other vehicle to a bike when boarding (a chase: bikes throw their rider when they ram). */
   noBike?: boolean;
+  /** How far to walk to a ride (tiles); default FETCH. A long way to go is worth a longer walk to a car. */
+  fetch?: number;
 }
 
 export class Driver {
@@ -95,7 +97,7 @@ export class Driver {
       if (e.flags & Flag.Pursuing) continue;
       if (e.id === this.wedged.id && st.tick - this.wedged.t < (o.mustDrive ? 4 : 30) * 60) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
-      if (d > FETCH) continue;
+      if (d > (o.fetch ?? FETCH)) continue;
       const moving = Math.hypot(e.vx, e.vy) > 1;
       const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0) + (o.noBike && (def.kind === "heavy" || def.kind === "cart") ? 30 : 0);
       if (score < bs || (score === bs && best && e.id < best.id)) {
@@ -118,14 +120,17 @@ export class Driver {
     const roads = this.roads();
     const dist = roads ? roads.distance(p.x, p.y, x, y, "car") : straight;
     if (dist < bot.opts.driveOver) return false;
-    return !!this.candidate();
+    this.fetchFor = Math.min(30, Math.max(FETCH, dist / 5));
+    return !!this.candidate({ fetch: this.fetchFor });
   }
+  /** The fetch distance wantsToDrive judged worth it for the current trip. */
+  private fetchFor = FETCH;
 
   /** One tick toward (x, y) by vehicle. Returns null when it stepped the sim, "walk" when walking is better. */
   driveTo(x: number, y: number, r: number, o: DriveOpts = {}): null | "walk" {
     const bot = this.bot;
     if (!bot.driving()) {
-      const c = this.candidate(o);
+      const c = this.candidate({ fetch: this.fetchFor, ...o });
       if (!c) return "walk";
       return this.board(c);
     }
@@ -168,7 +173,10 @@ export class Driver {
     // Still gathering speed (a heavy van takes seconds to reach top speed): that is headway too.
     const gaining = sp > this.lastPos.sp + 0.6 && sp > 1;
     this.lastPos = { x: v.x, y: v.y, t, sp };
-    if (moved < 1.5 && !gaining && t >= this.reverseUntil) {
+    // Stuck: barely moved, or slow and not speeding up. A heavy van turning a corner covers little ground
+    // in a second while still rolling: that is not stuck (reversing it then is what wedges it).
+    const stuck = moved < 0.5 || (moved < 1.5 && sp < 1 && !gaining);
+    if (stuck && t >= this.reverseUntil) {
       if (bot.opts.debug) bot.say(`no headway at ${v.x.toFixed(1)},${v.y.toFixed(1)} dir ${v.dir.toFixed(2)} speed ${Math.hypot(v.vx, v.vy).toFixed(1)} route ${JSON.stringify(this.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))} reverses ${this.reverses}`);
       this.reverses++;
       if (this.reverses > 3 && !stay) {
