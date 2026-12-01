@@ -218,6 +218,14 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
   const dropQuests = new Set<string>();
   const dropRules = new Set<string>();
   const dropObjects = new Set<string>();
+  // Dead ends where "an earlier step uses up what it needs" are usually a consumed key: keys stop being consumed.
+  if (blockingErrors(report).some((i) => /^(win\.unreachable|quest\.stage_unreachable|progress\.softlock)/.test(i.code))) {
+    let n = 0;
+    for (const g of [...s.regions.flatMap((r) => r.connections), ...s.objects].map((x) => x.gate)) {
+      if (g?.kind === "key") (g.kind = "items"), (g.n = 1), n++;
+    }
+    if (n) removed.push(`${n} key gates no longer consume their key`);
+  }
   for (const i of blockingErrors(report)) {
     let m: RegExpMatchArray | null;
     if ((m = i.path.match(/^quests\[(\d+)\]/))) {

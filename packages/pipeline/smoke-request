@@ -1,4 +1,5 @@
-# Smoke run 1: default Claude models, images off. One prompt per line.
-a game about being a lighthouse keeper's cat
-a metroidvania-lite in a sunken clockwork city
-a survivor arena where you are a lighthouse beam fighting sea phantoms
+# Smoke run 2: default Claude models, images off; strict schemas now step down instead of dropping to instructed JSON.
+a cosy story adventure about a mole who runs a tiny underground post office
+a boss rush against the four seasons
+a hard precision platformer about a paper bird escaping a burning library
+a twin-stick shooter where a tiny robot defends a greenhouse from bugs

@@ -1,4 +1,4 @@
-import { validate } from "../schema/builder";
+import { loosen, validate } from "../schema/builder";
 import type { Clock } from "../util/clock";
 import { RefusalError, retryOnce, SchemaRejectedError } from "../util/retry";
 import { AnthropicProvider } from "./anthropic";
@@ -29,6 +29,9 @@ export const OPENAI_FALLBACK: Record<Role, string> = {
   mid: "openai:gpt-6.2-sol",
   top: "openai:gpt-6.2-astra",
 };
+
+/** Strictness levels: 0 = schema as written, then enums with at least this many values become described strings. */
+const LOOSEN_STEPS = [0, 24, 10, 2] as const;
 
 export const DEFAULT_IMAGE = "gpt-image-2.6-sunburst";
 export const DEFAULT_IMAGE_FAST = "gpt-image-2.6-flare";
@@ -80,8 +83,8 @@ export function createModels(opts: RouterOptions): Models {
   let anthropic: AnthropicProvider | undefined;
   const oa = () => (openai ??= new OpenAIProvider(env.OPENAI_API_KEY));
   const an = () => (anthropic ??= new AnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_AUTH_TOKEN));
-  /** Schemas a provider rejected once; later calls go straight to instructed JSON. */
-  const instructedOnly = new Set<string>();
+  /** Per model and schema, the strictness level that last worked (index into LOOSEN_STEPS; past the end = instructed JSON). */
+  const schemaLevel = new Map<string, number>();
   const log = opts.log ?? (() => {});
 
   async function callOnce(ref: ModelRef, req: JsonRequest, instructed: boolean, images?: VisionRequest["images"]) {
@@ -109,16 +112,23 @@ export function createModels(opts: RouterOptions): Models {
   async function structured<T>(req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
     const ref = roles[req.role];
     const key = `${refString(ref)}|${req.schemaName}`;
-    if (!instructedOnly.has(key)) {
+    // Strict decoding first; when the provider rejects the schema (e.g. "compiled grammar is too large"),
+    // step down to the same structure with large enums as described strings, then to instructed JSON.
+    for (let level = schemaLevel.get(key) ?? 0; level < LOOSEN_STEPS.length; level++) {
+      const minEnum = LOOSEN_STEPS[level]!;
+      const strictReq = minEnum ? { ...req, schema: loosen(req.schema, minEnum) } : req;
       try {
-        return (await retryOnce(() => callOnce(ref, req, false, images), clock, { canRetry: opts.canRetry })) as T;
+        const out = (await retryOnce(() => callOnce(ref, strictReq, false, images), clock, { canRetry: opts.canRetry })) as T;
+        if (level > 0) meter.note(`strict schema "${req.schemaName}" needed enums of ${minEnum}+ values as strings on ${refString(ref)}`);
+        schemaLevel.set(key, level);
+        return out;
       } catch (err) {
         if (!(err instanceof SchemaRejectedError)) throw err;
-        log(`[models] ${req.label}: strict schema rejected by ${refString(ref)}, using instructed JSON`);
-        meter.note(`strict schema "${req.schemaName}" rejected by ${refString(ref)}; instructed JSON used (${String((err as Error).message).slice(0, 160)})`);
-        instructedOnly.add(key);
+        log(`[models] ${req.label}: strict schema rejected by ${refString(ref)} at level ${level}: ${String((err as Error).message).slice(0, 120)}`);
+        schemaLevel.set(key, level + 1);
       }
     }
+    meter.note(`strict schema "${req.schemaName}" rejected by ${refString(ref)} at every level; instructed JSON used`);
     // Instructed JSON: validate, and retry once with the problems listed.
     const first = await retryOnce(() => callOnce(ref, req, true, images), clock, { canRetry: opts.canRetry });
     const problems = validate(first, req.schema);
