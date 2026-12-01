@@ -16,7 +16,9 @@ type Objective = Spec["quests"][number]["stages"][number]["objective"];
 const isLandmarkName = (spec: Spec, name: string) => spec.regions.some((r) => r.landmarks.some((l) => l.name === name));
 /** A name inside a sentence: a leading "The" is lower-cased ("Defeat the Rime Warden"). */
 const mid = (name: string) => name.replace(/^The\s/, "the ");
-const at = (spec: Spec, place: string) => (place ? ` ${isLandmarkName(spec, place) ? "at" : "in"} ${mid(place)}` : "");
+/** " at the Old Well" / " in Mill Town"; nothing when the place is unknown or is the thing itself ("the Lamp at the Lamp"). */
+const at = (spec: Spec, place: string, self = "") =>
+  !place || place.toLowerCase().replace(/^the /, "") === self.toLowerCase().replace(/^the /, "") ? "" : isLandmarkName(spec, place) ? ` at ${the(place)}` : ` in ${mid(place)}`;
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
 const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
 const many = (n: number, name: string) => `${n} ${/s$/i.test(name) ? name : `${name}s`}`;
@@ -28,18 +30,19 @@ export function stepPhrase(spec: Spec, o: Objective): string {
   const t = targetOf(spec, o);
   const n = Math.max(1, o.n || 1);
   switch (o.type) {
-    case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place)}` : "Talk to the townsfolk";
-    case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place)}` : `Reach ${mid(t.name)}`) : "Reach the exit";
-    case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place)}` : "Find the lost items";
+    case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place, t.name)}` : "Talk to the townsfolk";
+    case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place, t.name)}` : `Reach ${mid(t.name)}`) : "Reach the exit";
+    case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
     case "deliver": {
       const r = recipientOf(spec, o);
-      return t.name ? `Bring ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place)}` : "Deliver the package";
+      return t.name ? `Bring ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
     }
     case "defeat":
-      if (t.kind === "boss") return `Defeat ${mid(t.name)}${at(spec, t.place)}`;
-      return t.name ? `Defeat ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place)}` : "Defeat the enemies";
-    case "activate": return t.name ? `Use ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place)}` : "Use the switches";
-    case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place)}` : "Defend your post";
+      if (t.kind === "boss") return `Defeat ${mid(t.name)}${at(spec, t.place, t.name)}`;
+      return t.name ? `Defeat ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
+    // The count of an activate objective counts uses of objects sharing a tag; the named object is still one thing.
+    case "activate": return t.name ? `Use ${the(t.name)}${at(spec, t.place, t.name)}` : "Use the switches";
+    case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place, t.name)}` : "Defend your post";
     case "clear": return t.name ? `Clear the enemies in ${mid(t.name)}` : "Clear the enemies";
     case "survive": return "Survive until the end";
     case "choice": return "Decide what to do";
@@ -62,7 +65,8 @@ export function goalTemplate(spec: Spec): string {
   const q = (w.kind === "quest" ? spec.quests.find((x) => x.id === w.ref) : undefined) ?? spec.quests.find((x) => x.main);
   if (!q || !q.stages.length) return `Reach ${the(spec.regions[spec.regions.length - 1]?.name ?? "the end")}.`;
   const last = q.stages[q.stages.length - 1]!;
-  const boss = q.stages.find((s) => s.objective.type === "defeat" && spec.bosses.some((b) => b.id === s.objective.ref));
+  // The final boss of the main quest (a mid-game boss is a step, not the goal).
+  const boss = [...q.stages].reverse().find((s) => s.objective.type === "defeat" && spec.bosses.some((b) => b.id === s.objective.ref));
   const parts = [stepPhrase(spec, (boss ?? last).objective)];
   if (boss && boss !== last) parts.push(lowerFirst(stepPhrase(spec, last.objective)));
   return clip(`${parts.join(", then ")}.`, PLAIN_LIMITS.goal);

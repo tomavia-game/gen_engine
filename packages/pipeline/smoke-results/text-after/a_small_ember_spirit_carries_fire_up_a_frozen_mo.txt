@@ -1,0 +1,127 @@
+Prompt: a small ember spirit carries fire up a frozen mountain to relight the great beacon
+Verified: no (failed verification; text shown anyway)
+Comprehension first: PASS; answered goal="Relight the Great Beacon (the title screen says to defeat Glacier Ram in Icefall Cliffs first, then use the Great Beacon at Great Beacon)", first step="Talk to Grandma Tallow in Pinefoot Village", where="Tallow's Candle Shop", confusing="Grandma Tallow asks you to light the Village Torch first and bring her 5 Sun Coals, but the quest log only lists talking to her and finding the Wind Charm, and the screens don't say where to find Sun Coals or how to light the Village Torch."
+Text issues: 0 before, 0 after
+
+# Ember on the Peak
+Tagline: Climb a frozen mountain as a tiny ember spirit and relight the Great Beacon.
+Synopsis: You are Kindle, a tiny ember spirit. Climb from Pinefoot Village up the icy cliffs, wall jump, dash and double jump past frost foes, and light Torches to thaw the blizzard. Beat Glacier Ram and Hoarfrost to relight the Great Beacon on Frostpeak.
+Goal: Defeat Glacier Ram in Icefall Cliffs, then use the Great Beacon at Great Beacon.
+
+## Intro
+- The Great Beacon on Frostpeak is out. Relight it to warm the mountain.
+- Start in Pinefoot Village. Talk to Grandma Tallow at Tallow's Candle Shop.
+- Without the Beacon, the whole mountain stays frozen.
+
+## Quests
+* Relight the Great Beacon (main) (starts by itself): The mountain is freezing, and only your flame can light the Great Beacon.
+    1. Talk to Grandma Tallow in Pinefoot Village    [talk grandma_tallow]
+    2. Find the Wind Charm in the Bell Tower    [collect wind_charm]
+    3. Light the Cliff Torch on Icefall Cliffs    [activate cliff_torch_obj]
+    4. Defeat the Glacier Ram on Icefall Cliffs    [defeat glacier_ram]
+    5. Find the Frost Key in Frozen Pass    [collect frost_key]
+    6. Reach the Great Beacon on Beacon Summit    [reach great_beacon]
+    7. Defeat Hoarfrost at Beacon Summit    [defeat hoarfrost]
+    8. Light the Great Beacon on Beacon Summit    [activate great_beacon_obj]
+
+## Regions
+* Banner: Pinefoot Village: Frost Mites and Snow Bats roam the snowy lanes.
+* Banner: Icefall Cliffs: Icicle Rams charge here, and the Glacier Ram guards the top.
+* Banner: Frozen Pass: Frost Archers and Snow Brutes block the Pass. Light 3 Torches.
+* Banner: Beacon Summit: Hoarfrost the frost owl waits by the Great Beacon.
+
+## Conversations
+### Grandma Tallow (mentor, Pinefoot Village)
+  entry [default] -> after_coal
+  entry [flag met_tallow is] -> repeat
+  entry [default] -> first
+  first: Grandma Tallow: Little spark, find the Wind Charm in Pinefoot Village. It is in the chest in the Bell Tower. Then light the Great Beacon on the peak.
+      {advance_quest relight_great_beacon}
+  second: Grandma Tallow: Light the Village Torch first to melt the snow. Also, bring me 5 Sun Coals for my candle shop. I will make you stronger.
+  repeat: Grandma Tallow: Find the Wind Charm in the Bell Tower chest in Pinefoot Village. Bring me 5 Sun Coals when you can. Keep your flame warm, little spark.
+  after_coal: Grandma Tallow: Thank you for the 5 Sun Coals, little spark. Now climb Frostpeak and light the Great Beacon. I may know a bit about how it burns.
+### Sela (shopkeeper, Pinefoot Village) sells: Hot Cocoa 3, Cinder Ring 8
+  entry [flag met_sela is] -> repeat
+  entry [default] -> first
+  first: Sela: Kindle, friend! I sell Hot Cocoa, which heals you, and the Cinder Ring, a new weapon with fire orbs that circle you. Pay in Amber Beads.
+  repeat: Sela: Kindle, friend, Hot Cocoa heals you and the Cinder Ring burns foes near you. Pay in Amber Beads. Then climb to Icefall Cliffs after you find the Wind Charm.
+### Pip (quest giver, Icefall Cliffs)
+  entry [flag met_pip is] -> after
+  entry [default] -> first
+  first: Pip: Ember, my hut is frozen and Icicle Rams charge here. Dash through a Ram as it charges. Can you spare a spark to warm my hut?
+  pick: Pip: Choose well, Ember.
+      > "Share a spark (warms Pip, you gain max health)" {set_flag chose_share_spark, grant_upgrade sun_heart}
+      > "Keep your spark (you gain damage)" {set_flag chose_keep_spark, grant_upgrade hot_flame}
+  shared: Pip: Thank you, Ember! My hut is warm. Head on to Frozen Pass next, after you beat the Glacier Ram.
+  kept: Pip: I understand, Ember. Light the Cliff Torch to thaw the way. Head on to Frozen Pass next, after you beat the Glacier Ram.
+  after: Pip: Beat the Glacier Ram on Ram Ledge, then head on to Frozen Pass next. Dash through Icicle Rams when they charge.
+### Old Bram (guide, Frozen Pass)
+  entry [flag met_bram is] -> repeat
+  entry [default] -> first
+  first: Old Bram: Young flame, head on to Beacon Summit next. You need the Frost Key to get through the Pass Gate. Light all 3 Torches to clear the storm.
+  second: Old Bram: Hoarfrost slams the ground and sends waves. Jump over the waves, then hit it. I have seen worse, mostly my cooking.
+  repeat: Old Bram: Young flame, take the Frost Key from the chest and open the Pass Gate to Beacon Summit. Jump the waves when Hoarfrost slams.
+
+## Items
+- Wind Charm (ability): Gives you the dash. Use it to get through Icefall Cliffs. Found in the Bell Tower chest in Pinefoot Village.
+- Cloud Boots (ability): Gives you the double jump. Use it to cross the wide gaps in Frozen Pass. Dropped by Glacier Ram.
+- Frost Key (key): Opens the Pass Gate to Beacon Summit. Found in the chest in Frozen Pass.
+- Sun Coal (collectible): Bring 5 to Grandma Tallow for more health. Found in hidden spots across the mountain.
+- Cinder Ring (weapon): Fire orbs circle you and burn foes. Buy it from Sela for Amber Beads.
+- Hot Cocoa (heal): Restores your health. Buy it from Sela for Amber Beads.
+- Amber Bead (currency): Spend at Sela's stall in Pinefoot Village to buy Hot Cocoa and the Cinder Ring.
+- Warm Spark (upgrade): Raises your max health. Gained by sharing your spark with Pip at Pip's Frozen Hut.
+
+## Upgrades
+- Sun Heart: Gain more max health.
+- Hotter Flame: Your flame hits harder.
+- Quick Spark: Your flame shoots faster.
+- Twin Flame: Shoot one extra spark.
+- Wide Glow: Your fire reaches farther.
+- Swift Ember: Run faster.
+- Warm Heart: Slowly heal over time.
+- Bead Finder: Pick up things from farther away.
+
+## Bosses
+* Glacier Ram, Guard of the Cliffs
+    intro: I am the Glacier Ram. I guard the Cloud Boots. Watch my horns: I charge in a straight line. Dash through me!
+    phase 1 (charge, slam): I stamp, then charge. Dash through me when I glow, or jump the shockwaves!
+    phase 2 (dash_combo, spikes, charge): Icy spikes pop up where the ground cracks. Move before they rise!
+    defeat: You win! The Cloud Boots are yours. Now you can double jump over wide gaps in the Frozen Pass.
+* Hoarfrost, Keeper of the Long Winter
+    intro: I am Hoarfrost, Keeper of the Long Winter. Your little flame will go out. Jump my slams and dash my charges!
+    phase 1 (sweep_melee, fan, charge): My wings sweep wide. Jump back or dash past before the swing lands!
+    phase 2 (slam, rain, summon, dash_combo): Snow marks the ground before it falls. Step out of the marked spots!
+    phase 3 (enrage, spikes, rain, leap): The blizzard is mine! Keep moving and watch the shadow before I leap!
+    defeat: The Long Winter ends. Hoarfrost fades. Light the Great Beacon to thaw the whole mountain.
+
+## Toasts, banners and hints from rules and quests
+- [rule interact village_torch_obj] toast: Village Torch lit. The snow stops and your progress is saved.
+- [rule interact cliff_torch_obj] toast: Cliff Torch lit. Pip's hut door is open. Progress saved.
+- [rule interact pass_torch_obj] toast: Pass Torch lit. The blizzard is gone. Find the Frost Key.
+- [rule boss_phase hoarfrost] banner: Hoarfrost is enraged. Dodge the rain and jump the spikes.
+- [rule flag_set chose_share_spark] toast: You shared a spark with Pip. Your max health goes up.
+- [relight_great_beacon stage 2] toast: You can dash now. Climb Icefall Cliffs.
+- [relight_great_beacon stage 4] toast: You got Cloud Boots. Jump twice in the air.
+- [relight_great_beacon stage 8] win: The Great Beacon burns. The mountain is warm again.
+
+## Endings
+Win: You defeated Hoarfrost and used the Great Beacon at Great Beacon. The mountain thaws and Pinefoot Village is warm again.
+Lose: Your flame went out. Glacier Ram charges in straight lines, so dash out of its path and strike when it stops, then try again.
+
+## What the comprehension tester saw
+Title screen: "Ember on the Peak" - Climb a frozen mountain as a tiny ember spirit and relight the Great Beacon.
+
+Goal shown on the title screen: Defeat Glacier Ram in Icefall Cliffs, then use the Great Beacon at Great Beacon.
+
+Opening lines:
+- The Great Beacon on Frostpeak is out. Relight it to warm the mountain.
+- Start in Pinefoot Village. Talk to Grandma Tallow at Tallow's Candle Shop.
+- Without the Beacon, the whole mountain stays frozen.
+
+Quest log: "Relight the Great Beacon"
+- step 1: Talk to Grandma Tallow in Pinefoot Village
+- step 2: Find the Wind Charm in the Bell Tower
+
+Your first conversation (with Grandma Tallow):
+Grandma Tallow: Thank you for the 5 Sun Coals, little spark. Now climb Frostpeak and light the Great Beacon. I may know a bit about how it burns.

@@ -1,0 +1,122 @@
+Prompt: a dungeon crawler where you are a goblin accountant auditing a dragon's hoard
+Verified: no (failed verification; text shown anyway)
+Comprehension first: PASS; answered goal="Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.", first step="Talk to Old Tallow at Tallow's Office.", where="Tallow's Office", confusing="Old Tallow says to defeat the Chest Warden in the Coin Halls, but the quest log's step 1 is to talk to him first, and the title says to stab guards, flick coins and count chests; it is unclear how the Coin Magnet relates to the goal."
+Text issues: 0 before, 0 after
+
+# Hoard Audit
+Tagline: Stab guards, flick coins and count every chest to audit a dragon's hoard and catch the thief.
+Synopsis: You are Nib, a tiny goblin accountant hired to check a dragon's gold. Stab guards with your Quill Stab, flick Gold Coins, and open chests to find the Tally Stamps you need. Beat the biting chests, then unmask Skimwick, the steward who has been stealing the gold.
+Goal: Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.
+
+## Intro
+- The dragon's gold is short, and the thief must be caught. Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.
+- Start in Ledgerton. Talk to Old Tallow at Tallow's Office.
+- Vexmira will not pay until every coin is counted, junior.
+
+## Quests
+* Audit the Dragon's Hoard (main) (starts by itself): Vexmira wants proof that all her gold is still there.
+    1. Talk to Old Tallow at Tallow's Office    [talk old_tallow]
+    2. Defeat the Chest Warden in the Coin Halls    [defeat chest_warden]
+    3. Find the Lost Ledger in the Gem Vaults    [collect lost_ledger]
+    4. Find 6 Tally Stamps for the Hoard Gate    [collect tally_stamp x6]
+
+## Regions
+* Banner: Gem Vaults: Use your light here. Purse Nests and Gem Beetles lurk in the dark.
+    sign: North: Coin Halls, start your audit there. Hoard Gate needs 6 Tally Stamps.
+
+## Conversations
+### Old Tallow (mentor, Gem Vaults)
+  entry [quest audit_hoard done] -> after
+  entry [flag met_tallow is] -> repeat
+  entry [default] -> first
+  first: Old Tallow: Defeat the Chest Warden in the Coin Halls, junior. It guards the Coin Magnet. Take the door past Penny's Stall.
+      {advance_quest audit_hoard}
+  first2: Old Tallow: Stab guards, crack pots for coins, and watch chests. Some bite. Sloppy work gets you eaten.
+  repeat: Old Tallow: Still the same job, junior: defeat the Chest Warden in the Coin Halls. Find the Copper Key for the Copper Door.
+  after: Old Tallow: The audit is done, junior. I missed that theft once. You did not.
+### Penny (shopkeeper, Gem Vaults) sells: Tea Biscuit 15, Ledger Lob 40, Sharp Nib 30, Thick Waistcoat 35, Lucky Penny 45
+  entry [has_item lost_ledger ge 1] -> ledger_sell
+  entry [flag met_penny is] -> repeat
+  entry [default] -> first
+  first: Penny: Dearie, pay in Gold Coins! Tea Biscuit heals you. Ledger Lob is a new weapon you throw. Sharp Nib, Thick Waistcoat and Lucky Penny make you stronger.
+  first2: Penny: I also buy anything shiny. No questions asked!
+  repeat: Penny: Coins first, dearie! Biscuit heals, Ledger Lob is thrown, and Sharp Nib, Waistcoat and Lucky Penny make you stronger. Next, head to the Coin Halls.
+  ledger_sell: Penny: Dearie, is that the Lost Ledger? I will trade you a Sharp Nib damage upgrade for it. Vexmira would want it for the audit, though.
+      > "Sell the Lost Ledger (you get a Sharp Nib damage upgrade)" {take_item lost_ledger, grant_upgrade sharp_nib, set_flag ledger_sold}
+      > "Keep the Lost Ledger (give it to Vexmira instead)"
+  sold: Penny: Pleasure, dearie! Your Sharp Nib hits harder now. Skimwick will keep his shield phase, so take care.
+  kept: Penny: Fine, dearie. Take the Lost Ledger to Vexmira in the Dragon's Hoard.
+### Vexmira (quest giver, Gem Vaults)
+  entry [has_item lost_ledger ge 1] -> ledger
+  entry [flag met_vexmira is] -> repeat
+  entry [default] -> first
+  first: Vexmira: Little counter, Skimwick waits here in the Dragon's Hoard. Be ready. Prove my gold is all here.
+  first2: Vexmira: Mimic Chests hide in my hoard. They bite when you step close. Stab them while they are open.
+  repeat: Vexmira: Skimwick waits at Gold Mountain, little counter. Stab Mimic Chests when their lids open. Then finish the audit.
+  ledger: Vexmira: You hold the Lost Ledger, little counter. Give it to me and Skimwick loses his shield phase. Or keep it to sell to Penny.
+      > "Give the Lost Ledger to Vexmira (Skimwick skips his shield phase)" {take_item lost_ledger, set_flag ledger_given}
+      > "Keep the Lost Ledger (sell it to Penny later)"
+  given: Vexmira: Skimwick's handwriting. I knew it. Go to Gold Mountain and finish him, little counter.
+  keep: Vexmira: Then decide quickly, little counter. Skimwick waits at Gold Mountain.
+### Skimwick (villain, Gem Vaults)
+  entry [flag met_skimwick is] -> repeat
+  entry [default] -> first
+  first: Skimwick: Head on to the Dragon's Hoard next, dear auditor. If I may, Mimic Chests there bite. Stab them when open.
+  first2: Skimwick: You need 6 Tally Stamps to enter. If I may, the audit is quite unnecessary.
+  repeat: Skimwick: Head on to the Dragon's Hoard, dear auditor. Bring 6 Tally Stamps. If I may, do not stand near chests.
+
+## Items
+- Gold Coin (currency): Currency. Spend it at Penny's Stall in Ledgerton on gear and Ledger Lob. Flick them at enemies.
+- Tally Stamp (collectible): Collect 6 to open the Dragon's Hoard. Find them in hidden nooks and in Mimic Chests.
+- Copper Key (key): Opens the locked Copper Door in the Coin Halls.
+- Gem Key (key): Opens the locked Gem Door in the Gem Vaults.
+- Coin Magnet (ability): Gives you the magnet. Gold Coins fly to you. Won from the Chest Warden.
+- Iron Clipboard (ability): Gives you shield block. Raise it to reflect gold shots back at Skimwick. Found in the Gem Vaults.
+- Lost Ledger (quest): Proof of theft. Give it to Vexmira or sell it to Penny for a damage upgrade.
+- Tea Biscuit (heal): Heals you. Buy it from Penny in Ledgerton.
+- Ledger Lob (weapon): Throw a bomb that breaks pylons and hits hard. Buy it from Penny in Ledgerton.
+- Sharp Nib (upgrade): Upgrade. Makes your Quill Stab hit harder. Buy it from Penny.
+- Thick Waistcoat (upgrade): Upgrade. Gives you more protection from hits. Buy it from Penny.
+- Lucky Penny (upgrade): Upgrade. Gives you a better chance at extra coins. Buy it from Penny.
+
+## Upgrades
+- Sharp Nib: You deal more damage with every attack.
+- Padded Waistcoat: You take less damage from hits.
+- Lucky Penny: Enemies and pots drop better loot.
+- Extra Heart: You gain more maximum health.
+
+## Bosses
+* Chest Warden, Lid of the Coin Halls
+    intro: Nib, this chest is off limits. My lid snaps shut on auditors. Step aside when I charge, then stab my open mouth!
+    phase 1 (charge, sweep_melee, summon): Watch my red glow. I charge in a straight line, so step sideways!
+    phase 2 (enrage, aimed_burst, leap): Now I am angry and fast. Dash away from my shadow when I leap!
+    defeat: My lid is open. The Coin Magnet is yours now, and coins will fly to you.
+
+## Toasts, banners and hints from rules and quests
+- [rule boss_defeated chest_warden] toast: You got the Coin Magnet. The way to the Gem Vaults is open.
+- [rule enemy_defeated mimic_chest] toast: The Mimic Chest dropped a Tally Stamp. Collect 6 to enter the Dragon's Hoard.
+- [audit_hoard stage 2] toast: You got the Coin Magnet. Go to the Gem Vaults.
+- [audit_hoard stage 4] toast: You have 6 Tally Stamps. Take the stairs to the Dragon's Hoard.
+- [audit_hoard rewards] win: The books balance, and Vexmira pays you double.
+
+## Endings
+Win: You defeated Skimwick in Dragon's Hoard and balanced the books. Vexmira pays you double.
+Lose: The hoard's guards or Skimwick beat you. Raise your Iron Clipboard to block gold shots, then try again.
+
+## What the comprehension tester saw
+Title screen: "Hoard Audit" - Stab guards, flick coins and count every chest to audit a dragon's hoard and catch the thief.
+
+Goal shown on the title screen: Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.
+
+Opening lines:
+- The dragon's gold is short, and the thief must be caught. Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.
+- Start in Ledgerton. Talk to Old Tallow at Tallow's Office.
+- Vexmira will not pay until every coin is counted, junior.
+
+Quest log: "Audit the Dragon's Hoard"
+- step 1: Talk to Old Tallow at Tallow's Office
+- step 2: Defeat the Chest Warden in the Coin Halls
+
+Your first conversation (with Old Tallow):
+Old Tallow: Defeat the Chest Warden in the Coin Halls, junior. It guards the Coin Magnet. Take the door past Penny's Stall.
+Old Tallow: Stab guards, crack pots for coins, and watch chests. Some bite. Sloppy work gets you eaten.
