@@ -1,0 +1,2422 @@
+{
+ "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:38:56.522Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small ember spirit climbs a frozen mountain, carrying its flame upward to relight a great beacon.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "How should the climb feel: a bouncy adventure, a tight jumping test, or a sweeping world to explore?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Bouncy stages with a summit",
+      "hint": "Stages of jumps and gusts, ending at a guardian boss near the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tight, tricky jumps",
+      "hint": "Precise leaps over ice with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Connected mountain to explore",
+      "hint": "A linked mountain where new flame powers open shortcuts back down."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "Does the ember spirit fight anything, or only dodge and climb?",
+    "options": [
+     {
+      "id": "hands_free",
+      "label": "Flame fires on its own",
+      "hint": "Your flame sparks automatically at frost creatures as you climb."
+     },
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Only climbing, dodging and gentle puzzles stand in the way."
+     },
+     {
+      "id": "ranged",
+      "label": "Aim and throw embers",
+      "hint": "You aim and toss sparks to melt ice and burn foes from afar."
+     }
+    ],
+    "default": "hands_free"
+   },
+   {
+    "id": "tone",
+    "text": "Should the mountain feel calm and wistful, or wild and dangerous?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and gentle",
+      "hint": "Soft music and friendly frost folk along the way."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Quiet and wistful",
+      "hint": "A hushed journey with a hopeful, emotional ending."
+     },
+     {
+      "id": "intense",
+      "label": "Fierce and stormy",
+      "hint": "Howling winds, pounding music and tougher frost hazards."
+     }
+    ],
+    "default": "cozy"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7601,
+   "tokensOut": 854,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "hands_free",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "hands_free",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Ember Climb",
+  "view": "side",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 2,
+  "dialogueNodes": 12,
+  "rules": 4,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 32.2,
+  "brief_extras": 5.3,
+  "encounters": 6.4,
+  "skeleton_fighters": 8.7,
+  "skeleton_regions": 10.6,
+  "skeleton_people": 11,
+  "skeleton_logic": 13.2,
+  "skeleton": 13.2,
+  "asset_match": 3.5,
+  "rules": 5.3,
+  "tables": 7,
+  "narrative": 11.6,
+  "comprehension": 2.1,
+  "verify_static": 0.4,
+  "repair_skeleton": 5.5,
+  "verify_full": 10.7
+ },
+ "pipelineSeconds": 77,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 2,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change"
+   ],
+   "codes": [
+    "flag.unused",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.unreachable"
+   ],
+   "runs": [
+    "first: 5.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region windy_cliffs at x 16.0, y 39.0 the bot cannot reach the next goal of \"relight_beacon stage 5: Defeat the H | inject.quest_stage From the situation where it begins, stage 5 of relight_beacon (\"Defeat the Hoarfrost Warden on Beacon Peak\") did not complete: time; the pla",
+    "seed+1+counts: 4.9s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[1].nodes[1].choices[0].do[2]",
+   "flag.unused dialogues[1].nodes[1].choices[1].do[0]",
+   "flag.unused objects[9].flag",
+   "item.unobtainable items[2]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_auto_shot",
+    "pass": true,
+    "note": "1 auto_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_uses_layout_side_vertical",
+    "pass": true,
+    "note": "1 side_vertical region (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_hoarfrost_warden",
+    "pass": true,
+    "note": "3 phases (need 2)"
+   },
+   {
+    "id": "c_has_objective_activate",
+    "pass": true,
+    "note": "4 activate objectives (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "14/14 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Hoarfrost Warden at Beacon Peak, then use the Great Beacon.",
+     "firstStep": "Talk to Old Tova at Tova's Cottage.",
+     "where": "Tova's Cottage",
+     "confusing": "The title screen says to light Torches to melt ice, while Old Tova says to light every Torch and relight the Great Beacon, and the quest log step 2 says to light the First Torch in Snowfoot Village; it is also unclear how Ember Shards relate to the goal, since Tova asks for 5 Ember Shards to make you stronger but never says where to get them."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3687,
+  "tokensIn": 218001,
+  "tokensOut": 18732,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after code repair (2 full runs, seeds 9153)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Ember Climb",
+   "tagline": "Carry a tiny flame up Frostcrown Mountain and light Torches to melt the ice ahead.",
+   "synopsis": "You are Kindle, a small ember spirit carrying the last spark of the Great Beacon up Frostcrown Mountain. Jump, wall jump and dash past gusts and Icicle Rams while your flame shoots frost creatures for you. Light each Torch to melt the Ice Wall ahead, then defeat the Hoarfrost Warden and use the Great Beacon.",
+   "seed": 9153,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm, gentle and hopeful, a small bright spark against a cold, windy mountain.",
+   "minutes": 12,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "You jump, wall jump and dash past gusts while your flame shoots frost creatures by itself. Each Torch you light melts the ice ahead and saves your place.",
+   "fantasy": "You are Kindle, a small ember spirit whose warmth wakes a frozen mountain one Torch at a time.",
+   "twist": "Every Torch you light melts an Ice Wall and makes the mountain warmer, so your trail of fire becomes the path.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_auto_shot",
+     "text": "Kindle's flame fires on its own as Spark Shot, an automatic shot at frost creatures.",
+     "check": "uses_weapon_kind",
+     "ref": "auto_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_dash",
+     "text": "Kindle earns dash from the Gust Charm to reach Windy Cliffs.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Kindle earns double jump from the Updraft Charm to reach Beacon Peak.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "Windy Cliffs is a vertical wall-jump climb.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_hoarfrost_warden",
+     "text": "The Hoarfrost Warden fights in two phases at Beacon Peak.",
+     "check": "boss_min_phases",
+     "ref": "hoarfrost_warden",
+     "n": 2
+    },
+    {
+     "id": "c_has_objective_activate",
+     "text": "Lighting each Torch melts an Ice Wall and opens the path ahead.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 1
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "You collect 5 Ember Shards for Old Tova to raise your max health.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Kindle",
+   "look": {
+    "tags": "tiny round flame spirit, orange and gold glow, big dark eyes, wisp tail, soft ember sparks",
+    "asset": "chr_flame_sprite"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "auto",
+   "abilities": [
+    "wall_jump"
+   ],
+   "primary": "spark_shot",
+   "secondary": "",
+   "special": "",
+   "items": [
+    {
+     "item": "beacon_spark",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "spark_shot",
+    "name": "Spark Shot",
+    "kind": "auto_shot",
+    "look": {
+     "tags": "small glowing orange spark bolt with a gold trail",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "ember_ring",
+    "name": "Ember Ring",
+    "kind": "orbit",
+    "look": {
+     "tags": "three small fire orbs circling in a ring, orange core, yellow flicker",
+     "asset": "wpn_fire_staff"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "fire",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "snow_crawler",
+    "name": "Snow Crawler",
+    "archetype": "walker",
+    "look": {
+     "tags": "round lump of white snow, tiny black eyes, stubby feet, blue shadow",
+     "asset": "enm_frost_mite"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ember_shard",
+      "chance": 0.05
+     },
+     {
+      "item": "warm_tea",
+      "chance": 0.1
+     },
+     {
+      "item": "ember_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "frost_moth",
+    "name": "Frost Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale blue moth, wide frosted wings, white fuzzy body, glittering dust",
+     "asset": "enm_lantern_moth",
+     "hue": -20
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 3,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.12
+     },
+     {
+      "item": "ember_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "icicle_ram",
+    "name": "Icicle Ram",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky white ram, curled icy horns, spiky icicle back, pale blue eyes",
+     "asset": "enm_rime_boar"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.2
+     },
+     {
+      "item": "ember_shard",
+      "chance": 0.05
+     },
+     {
+      "item": "ember_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snowball_imp",
+    "name": "Snowball Imp",
+    "archetype": "lobber",
+    "look": {
+     "tags": "small grey-blue imp, pointy ears, grin, holding a big snowball, scarf",
+     "asset": "enm_icicle_imp"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ice_shell",
+    "name": "Ice Shell",
+    "archetype": "shielded",
+    "look": {
+     "tags": "frozen beetle, thick clear ice shell, dark blue body, short legs",
+     "asset": "enm_crystal_turtle",
+     "hue": -150
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "frost_hawk",
+    "name": "Frost Hawk",
+    "archetype": "flyer",
+    "look": {
+     "tags": "sleek white hawk, silver-blue wing tips, sharp yellow beak, frost trail",
+     "asset": "enm_harpy",
+     "hue": -20
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "hoarfrost_warden",
+    "name": "Hoarfrost Warden",
+    "title": "Guardian of the Cold Summit",
+    "look": {
+     "tags": "huge ice giant, jagged crystal shoulders, frost beard, pale blue glowing eyes, heavy fists",
+     "scale": 2,
+     "asset": "bos_yeti_king",
+     "hue": -30
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 60,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "I charge in a straight line. Dash through me when I glow!"
+     },
+     {
+      "untilHpPct": 30,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Icicles fall where you see marks. Step away from them!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "frost_hawk"
+       },
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Frost Hawks, come to me! Shoot them fast, Kindle."
+     }
+    ],
+    "intro": "I am the Hoarfrost Warden. My fist shakes the ground. Jump when I raise it, Kindle!",
+    "defeat": "The Warden falls and the ice cracks. The Great Beacon is open. Go light it!",
+    "drops": [
+     {
+      "item": "warm_tea",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_tova",
+    "name": "Old Tova",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly woman, thick grey shawl, knitted orange hat, wooden lantern staff, kind wrinkled face",
+     "asset": "npc_old_woman"
+    },
+    "bible": {
+     "personality": "Warm and gentle. She is ashamed that she let the Great Beacon go out, and hides it by staying busy.",
+     "voice": "Slow, kind sentences. Calls the player 'little spark'. Gives the task first, then a soft remark.",
+     "wants": "The Great Beacon lit again, and a chance to make up for letting it go out."
+    },
+    "dialogue": "old_tova_talk",
+    "shop": [],
+    "region": "snowfoot_village",
+    "at": "tovas_cottage"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "quest giver",
+    "look": {
+     "tags": "small white snow hare, long drooping ears, blue scarf, shivering, big round eyes",
+     "asset": "chr_penguin_courier"
+    },
+    "bible": {
+     "personality": "Timid and chatty. Always cold, but brave when it counts.",
+     "voice": "Quick, short sentences with nervous energy. Calls the player 'Kindle'. Says what to do, then adds a worry.",
+     "wants": "To get warm, and to see the mountain safe from Icicle Rams."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "warm_tea",
+      "price": 3
+     }
+    ],
+    "region": "frostpine_path",
+    "at": "pips_burrow"
+   },
+   {
+    "id": "bram",
+    "name": "Bram",
+    "role": "guide",
+    "look": {
+     "tags": "stocky mountain goat, curled grey horns, patched brown vest, frosty beard, squinting eyes",
+     "asset": "npc_hermit"
+    },
+    "bible": {
+     "personality": "Grumpy but caring. Hides his kindness behind complaints about the wind.",
+     "voice": "Blunt, short and gruff. Calls the player 'ember'. Warning first, then a grumble.",
+     "wants": "Peace on his ledge and the wind to stop."
+    },
+    "dialogue": "bram_talk",
+    "shop": [
+     {
+      "item": "warm_tea",
+      "price": 4
+     }
+    ],
+    "region": "windy_cliffs",
+    "at": "brams_ledge"
+   }
+  ],
+  "items": [
+   {
+    "id": "gust_charm",
+    "name": "Gust Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "small silver charm shaped like a swirl of wind, pale blue glow, on a string",
+     "asset": "itm_glider_cape",
+     "hue": -150
+    },
+    "desc": "Grants dash. Dash past Icicle Rams and opens the way to Windy Cliffs.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "updraft_charm",
+    "name": "Updraft Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "white feather charm, soft golden glow, tied with red thread",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Grants double jump. You need it to reach Beacon Peak. Earned from the Ice Shell on Windy Cliffs.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "ember_ring",
+    "name": "Ember Ring",
+    "kind": "weapon",
+    "look": {
+     "tags": "glowing orange ring of small fire orbs, gold sparks",
+     "asset": "itm_fire_scroll"
+    },
+    "desc": "Adds fire orbs that circle you and burn frost creatures. Found later on your climb.",
+    "ref": "ember_ring",
+    "n": 0
+   },
+   {
+    "id": "ember_shard",
+    "name": "Ember Shard",
+    "kind": "collectible",
+    "look": {
+     "tags": "small glowing orange crystal shard, jagged, warm light",
+     "asset": "itm_comet_shard"
+    },
+    "desc": "Find 5 Ember Shards and bring them to Old Tova to raise your max health.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warm_tea",
+    "name": "Warm Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "steaming clay mug of golden tea, little curl of steam",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Heals you. Buy it from Pip on Frostpine Path or Bram on Windy Cliffs.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "beacon_spark",
+    "name": "Beacon Spark",
+    "kind": "quest",
+    "look": {
+     "tags": "tiny bright golden flame floating in a glass drop, warm glow",
+     "asset": "itm_spirit_flame",
+     "hue": -180
+    },
+    "desc": "The flame you carry up the mountain. Use it at the Great Beacon on Beacon Peak to light it.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ember_coin",
+    "name": "Ember Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small round copper coin stamped with a flame, glowing edge",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Currency. Spend it at the shops of Pip and Bram.",
+    "ref": "",
+    "n": 1
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "warm_heart",
+    "name": "Warm Heart",
+    "desc": "Gain more max health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "hotter_spark",
+    "name": "Hotter Spark",
+    "desc": "Your shots hurt more.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 4
+   },
+   {
+    "id": "quick_flame",
+    "name": "Quick Flame",
+    "desc": "Your flame shoots faster.",
+    "stat": "attack_speed",
+    "amount": 12,
+    "maxStacks": 3
+   },
+   {
+    "id": "twin_spark",
+    "name": "Twin Spark",
+    "desc": "Shoot one extra spark each time.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 2
+   },
+   {
+    "id": "swift_ember",
+    "name": "Swift Ember",
+    "desc": "Run faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "gust_boots",
+    "name": "Gust Boots",
+    "desc": "Dash comes back sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "ember_glow",
+    "name": "Ember Glow",
+    "desc": "Pick up items from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   },
+   {
+    "id": "cosy_warmth",
+    "name": "Cosy Warmth",
+    "desc": "Slowly heal over time.",
+    "stat": "regen",
+    "amount": 1,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "first_torch_obj",
+    "type": "torch",
+    "name": "First Torch",
+    "look": {
+     "tags": "stone torch post, unlit, dark iron bowl, orange flame when lit, snowy base",
+     "asset": "obj_torch_wood"
+    },
+    "region": "snowfoot_village",
+    "at": "first_torch",
+    "item": "",
+    "flag": "first_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ice_wall_village",
+    "type": "door",
+    "name": "Village Ice Wall",
+    "look": {
+     "tags": "thick wall of pale blue ice, cracked, glowing faintly, tall",
+     "asset": "obj_door_wood"
+    },
+    "region": "snowfoot_village",
+    "at": "",
+    "gate": {
+     "kind": "flag",
+     "ref": "first_torch_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gust_chest",
+    "type": "chest",
+    "name": "Gust Charm Chest",
+    "look": {
+     "tags": "small wooden chest, frost on lid, gold latch, blue ribbon",
+     "asset": "obj_chest_wood"
+    },
+    "region": "snowfoot_village",
+    "at": "",
+    "item": "gust_charm",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "village_sign",
+    "type": "sign",
+    "name": "Village Sign",
+    "look": {
+     "tags": "wooden signpost, snow on top, painted arrow, warm lantern",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "snowfoot_village",
+    "at": "tovas_cottage",
+    "item": "",
+    "flag": "",
+    "text": "Light the First Torch to melt the Ice Wall. East: Frostpine Path.",
+    "hidden": false
+   },
+   {
+    "id": "old_pine_torch_obj",
+    "type": "torch",
+    "name": "Old Pine Torch",
+    "look": {
+     "tags": "gnarled pine stump torch, unlit, dark bowl, orange flame when lit, snow",
+     "asset": "obj_torch_wood"
+    },
+    "region": "frostpine_path",
+    "at": "old_pine_torch",
+    "item": "",
+    "flag": "pine_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pine_ice_wall",
+    "type": "door",
+    "name": "Pine Ice Wall",
+    "look": {
+     "tags": "tall wall of pale blue ice, frozen icicles, glowing cracks",
+     "asset": "obj_door_wood"
+    },
+    "region": "frostpine_path",
+    "at": "",
+    "gate": {
+     "kind": "flag",
+     "ref": "pine_torch_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_torch_obj",
+    "type": "torch",
+    "name": "Cliff Torch",
+    "look": {
+     "tags": "iron brazier on rock ledge, unlit, dark bowl, orange flame when lit, frost",
+     "asset": "obj_torch_wood"
+    },
+    "region": "windy_cliffs",
+    "at": "cliff_torch",
+    "item": "",
+    "flag": "cliff_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_ice_wall",
+    "type": "door",
+    "name": "Cliff Ice Wall",
+    "look": {
+     "tags": "thick blue ice slab blocking a rock passage, glowing cracks",
+     "asset": "obj_door_wood"
+    },
+    "region": "windy_cliffs",
+    "at": "",
+    "gate": {
+     "kind": "flag",
+     "ref": "cliff_torch_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "last_campfire_obj",
+    "type": "campfire",
+    "name": "Last Campfire",
+    "look": {
+     "tags": "small stone ring campfire, warm orange flames, logs, snow around",
+     "asset": "obj_campfire_wood"
+    },
+    "region": "beacon_peak",
+    "at": "last_campfire",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "great_beacon_obj",
+    "type": "altar",
+    "name": "Great Beacon",
+    "look": {
+     "tags": "tall stone tower brazier, dark and cold, carved gold rim, wide bowl",
+     "asset": "obj_altar_wood"
+    },
+    "region": "beacon_peak",
+    "at": "great_beacon",
+    "gate": {
+     "kind": "boss",
+     "ref": "hoarfrost_warden",
+     "n": 1
+    },
+    "item": "",
+    "flag": "beacon_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "snowfoot_village",
+    "name": "Snowfoot Village",
+    "biome": "village",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_tova"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "first_torch"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "ember_shard"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "ember_shard"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "snow_crawler",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "tovas_cottage",
+      "name": "Tova's Cottage",
+      "tags": "small snowy cottage, warm yellow windows, smoking chimney, wooden door"
+     },
+     {
+      "id": "first_torch",
+      "name": "First Torch",
+      "tags": "iron torch on a stone post, unlit, beside a blue wall of ice"
+     }
+    ],
+    "connections": [
+     {
+      "to": "frostpine_path"
+     }
+    ],
+    "intro": "Snowfoot Village: Old Tova waits here. Snow Crawlers patrol the lanes."
+   },
+   {
+    "id": "frostpine_path",
+    "name": "Frostpine Path",
+    "biome": "snow",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "snow_day",
+    "lighting": "day",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "treasure",
+      "ref": "gust_charm"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_pine_torch"
+     },
+     {
+      "beat": "secret",
+      "ref": "ember_shard"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "snow_crawler",
+      "weight": 1.5
+     },
+     {
+      "enemy": "frost_moth",
+      "weight": 2.5
+     },
+     {
+      "enemy": "icicle_ram",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pips_burrow",
+      "name": "Pip's Burrow",
+      "tags": "small hole under a frosted pine root, tiny lantern, snow hare tracks"
+     },
+     {
+      "id": "old_pine_torch",
+      "name": "Old Pine Torch",
+      "tags": "tall pine trunk with an iron torch bowl, unlit, icicles hanging nearby"
+     }
+    ],
+    "connections": [
+     {
+      "to": "snowfoot_village"
+     },
+     {
+      "to": "windy_cliffs",
+      "gate": {
+       "kind": "ability",
+       "ref": "dash",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Frostpine Path: Pip has the Gust Charm. Icicle Rams charge in straight lines."
+   },
+   {
+    "id": "windy_cliffs",
+    "name": "Windy Cliffs",
+    "biome": "mountain",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "bram"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cliff_torch"
+     },
+     {
+      "beat": "moving_platforms",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "ember_shard"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "updraft_charm"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "frost_moth",
+      "weight": 1.5
+     },
+     {
+      "enemy": "icicle_ram",
+      "weight": 1.5
+     },
+     {
+      "enemy": "snowball_imp",
+      "weight": 3
+     },
+     {
+      "enemy": "ice_shell",
+      "weight": 2.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "brams_ledge",
+      "name": "Bram's Ledge",
+      "tags": "narrow rocky ledge, grey cliff, goat hoofprints, wind-blown snow"
+     },
+     {
+      "id": "cliff_torch",
+      "name": "Cliff Torch",
+      "tags": "iron torch on a cliff face, unlit, frost on the stone"
+     }
+    ],
+    "connections": [
+     {
+      "to": "frostpine_path"
+     },
+     {
+      "to": "beacon_peak",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Windy Cliffs"
+   },
+   {
+    "id": "beacon_peak",
+    "name": "Beacon Peak",
+    "biome": "sky_islands",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "frost_moon",
+    "lighting": "night",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "last_campfire"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "hoarfrost_warden"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_beacon"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "frost_hawk",
+      "weight": 3
+     },
+     {
+      "enemy": "snowball_imp",
+      "weight": 2
+     },
+     {
+      "enemy": "ice_shell",
+      "weight": 2
+     }
+    ],
+    "boss": "hoarfrost_warden",
+    "landmarks": [
+     {
+      "id": "great_beacon",
+      "name": "Great Beacon",
+      "tags": "huge stone brazier on the summit, dark and cold, carved rim, icy steps"
+     },
+     {
+      "id": "last_campfire",
+      "name": "Last Campfire",
+      "tags": "small campfire ring of stones, warm orange flames, floating island edge"
+     }
+    ],
+    "connections": [
+     {
+      "to": "windy_cliffs"
+     }
+    ],
+    "intro": "Beacon Peak: The Hoarfrost Warden guards the Great Beacon."
+   }
+  ],
+  "start": "snowfoot_village",
+  "quests": [
+   {
+    "id": "relight_beacon",
+    "title": "Relight the Great Beacon",
+    "desc": "The mountain is frozen until the Great Beacon burns again.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Tova at Tova's Cottage",
+      "objective": {
+       "type": "talk",
+       "ref": "old_tova",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "beacon_spark",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Light the First Torch in Snowfoot Village",
+      "objective": {
+       "type": "activate",
+       "ref": "first_torch_obj",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Ice Wall melted. Go east to Frostpine Path."
+       }
+      ]
+     },
+     {
+      "text": "Light the Old Pine Torch on Frostpine Path",
+      "objective": {
+       "type": "activate",
+       "ref": "old_pine_torch_obj",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Pine Ice Wall melted. Climb to Windy Cliffs."
+       }
+      ]
+     },
+     {
+      "text": "Light the Cliff Torch on Windy Cliffs",
+      "objective": {
+       "type": "activate",
+       "ref": "cliff_torch_obj",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Hoarfrost Warden on Beacon Peak",
+      "objective": {
+       "type": "defeat",
+       "ref": "hoarfrost_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Great Beacon on Beacon Peak",
+      "objective": {
+       "type": "activate",
+       "ref": "great_beacon_obj",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Beacon burns bright. Warmth returns to Frostcrown Mountain."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "ember_shards_quest",
+    "title": "Find 5 Ember Shards for Old Tova",
+    "desc": "Old Tova can warm your flame with 5 Ember Shards.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find 5 Ember Shards on Frostcrown Mountain",
+      "objective": {
+       "type": "collect",
+       "ref": "ember_shard",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     },
+     {
+      "text": "Bring 5 Ember Shards to Old Tova",
+      "objective": {
+       "type": "deliver",
+       "ref": "ember_shard",
+       "to": "old_tova",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_tova_talk",
+    "starts": [
+     {
+      "node": "after_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "relight_beacon",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "shards_back",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "ember_shard",
+        "op": "ge",
+        "n": 5
+       },
+       {
+        "test": "flag",
+        "ref": "tova_reward_given",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tova",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_tova",
+      "text": "Little spark, use the First Torch near my cottage in Snowfoot Village. It melts the Ice Wall. Then climb Frostcrown Mountain.",
+      "emote": "happy",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tova",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "old_tova",
+      "text": "Light every Torch, then relight the Great Beacon on Beacon Peak. Also bring me 5 Ember Shards and I will make you stronger. The Beacon went out on my watch.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_tova",
+      "text": "Use the First Torch in Snowfoot Village, little spark. Then follow the path to Frostpine Path. Bring me 5 Ember Shards for more health.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shards_back",
+      "who": "old_tova",
+      "text": "You found 5 Ember Shards, little spark. Take this warmth: your max health grows. Thank you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "take_item",
+        "ref": "ember_shard",
+        "n": 5,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "grant_upgrade",
+        "ref": "warm_heart",
+        "n": 0,
+        "at": "",
+        "text": "Max health up"
+       },
+       {
+        "do": "set_flag",
+        "ref": "tova_reward_given",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "after_done",
+      "who": "old_tova",
+      "text": "The Great Beacon shines again, little spark. The mountain is warm because of you. Thank you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Kindle, I sell Warm Tea. It heals you. Watch for Icicle Rams: they charge in straight lines, so dash through them. Brr, I'm so cold!",
+      "emote": "worried",
+      "next": "ask",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "who": "pip",
+      "text": "My burrow is freezing. Will you give me an Ember Shard for a Warm Tea?",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give Pip a Shard (get a Warm Tea)",
+        "next": "gave",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "ember_shard",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "ember_shard",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "warm_tea",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_warm_pip",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the Shard (save it for Old Tova)",
+        "next": "kept",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_shard",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gave",
+      "who": "pip",
+      "text": "Thank you, Kindle! Here is your Warm Tea. Now find the Old Pine Torch on Frostpine Path.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "kept",
+      "who": "pip",
+      "text": "Okay, Kindle. Find the Old Pine Torch on Frostpine Path. I'll be fine. Probably.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "pip",
+      "text": "Kindle, find the Gust Charm to dash, then light the Old Pine Torch on Frostpine Path. Warm Tea heals you. Dash through Icicle Rams!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bram_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_bram",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "bram",
+      "text": "Ember, Snowball Imps mark where their snowballs land. Step off the mark. I also sell Warm Tea, which heals you. This wind never stops.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_bram",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "bram",
+      "text": "Ember, light the Cliff Torch on Windy Cliffs. Beat the Ice Shell to earn the Updraft Charm. Dash behind it. Warm Tea heals you. Bah, wind.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "first_torch_melts_ice",
+    "on": "flag_set",
+    "ref": "first_torch_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "ice_wall_village",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Ice Wall melted. Go right to Frostpine Path."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "pine_torch_melts_ice",
+    "on": "flag_set",
+    "ref": "pine_torch_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "pine_ice_wall",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Ice Wall melted. Dash on to Windy Cliffs."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "cliff_torch_melts_ice",
+    "on": "flag_set",
+    "ref": "cliff_torch_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "cliff_ice_wall",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Ice Wall melted. Climb on to Beacon Peak."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_two",
+    "on": "boss_phase",
+    "ref": "hoarfrost_warden",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Warden is enraged. Watch for falling icicles."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "ember_coin",
+   "xp": true,
+   "draft": [
+    "warm_heart",
+    "hotter_spark",
+    "quick_flame",
+    "twin_spark",
+    "swift_ember",
+    "gust_boots",
+    "ember_glow",
+    "cosy_warmth"
+   ]
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_beacon",
+   "n": 0,
+   "text": "You defeated the Hoarfrost Warden and used the Great Beacon on Beacon Peak. The mountain is warm again and Snowfoot Village can see the light."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Hoarfrost Warden knocked you off the peak. Jump its shockwaves, dash through its charges and watch its falling icicles, then try again."
+  },
+  "text": {
+   "goal": "Defeat the Hoarfrost Warden at Beacon Peak, then use the Great Beacon.",
+   "intro": [
+    "The Great Beacon is out. Defeat the Hoarfrost Warden at Beacon Peak and use the Great Beacon.",
+    "Start in Snowfoot Village. Talk to Old Tova at Tova's Cottage.",
+    "Without the Beacon, the mountain stays frozen."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 124,
+  "generated": 0
+ },
+ "seconds": 82,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 7601,
+   "tokensOut": 854,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 32.2,
+   "stop": "end_turn",
+   "tokensIn": 19172,
+   "tokensOut": 3397,
+   "cachedIn": 15052,
+   "cacheWrite": 3641,
+   "images": 0,
+   "usd": 0.0911
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 18680,
+   "tokensOut": 522,
+   "cachedIn": 12313,
+   "cacheWrite": 3641,
+   "images": 0,
+   "usd": 0.042
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.4,
+   "stop": "end_turn",
+   "tokensIn": 11302,
+   "tokensOut": 972,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0166
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 22689,
+   "tokensOut": 1357,
+   "cachedIn": 15648,
+   "cacheWrite": 3641,
+   "images": 0,
+   "usd": 0.031
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 21955,
+   "tokensOut": 1785,
+   "cachedIn": 14877,
+   "cacheWrite": 3641,
+   "images": 0,
+   "usd": 0.0353
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 21629,
+   "tokensOut": 1653,
+   "cachedIn": 14578,
+   "cacheWrite": 3641,
+   "images": 0,
+   "usd": 0.0339
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.2,
+   "stop": "end_turn",
+   "tokensIn": 23175,
+   "tokensOut": 2284,
+   "cachedIn": 16111,
+   "cacheWrite": 3641,
+   "images": 0,
+   "usd": 0.0404
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.5,
+   "stop": "end_turn",
+   "tokensIn": 10292,
+   "tokensOut": 1016,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 19793,
+   "tokensOut": 825,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0204
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7,
+   "stop": "end_turn",
+   "tokensIn": 13735,
+   "tokensOut": 1848,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 14689,
+   "tokensOut": 1919,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0309
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.1,
+   "stop": "end_turn",
+   "tokensIn": 905,
+   "tokensOut": 207,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 19985,
+   "tokensOut": 947,
+   "cachedIn": 13544,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0237
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 32533,
+   "tokensOut": 3925,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0038,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37852,
+   "tokensOut": 3919,
+   "cachedIn": 27365,
+   "cacheWrite": 7282,
+   "usd": 0.1331,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 155217,
+   "tokensOut": 11742,
+   "cachedIn": 106733,
+   "cacheWrite": 14564,
+   "usd": 0.2322,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after code repair (2 full runs, seeds 9153)"
+ ],
+ "usd": 0.3692,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 5064,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 5064,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 37221,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 37223,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 42536,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 50392,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 50392,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 50392,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 62029,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 62029,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 64208,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 64483,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 70119,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 76487,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 81404,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 82024,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 82024,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 82024,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
