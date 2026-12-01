@@ -1,0 +1,691 @@
+/**
+ * Entities as lit, camera-facing cards standing on the ground: frames by
+ * `EntityView.anim`, the same procedural motion the 2D renderer adds where a
+ * pose is missing (breathing, walk bob and lean, squash and stretch, tell
+ * shiver, hurt flash, spawn pop, death pop), facing by movement, a soft blob
+ * shadow under each that stays on the ground while `z` lifts the card,
+ * health bars, interact markers, a ring at the player's feet, projectiles
+ * with glow and trails, and lingering zones as glowing pools.
+ */
+import * as THREE from "three";
+import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
+import type { Palette } from "@gen/design";
+import { elementColor, hex, lighten, mix } from "../assets/color";
+import { creatureArt, itemArt, objectArt } from "../assets/placeholders";
+import type { AssetLibrary, Visual } from "../assets/library";
+import type { BiomeLook } from "../assets/biomes";
+import { cardGeometry, makeBillboardMaterial, type CardUniforms, type SharedUniforms } from "./billboard";
+import type { Frame3, TexBridge } from "./textures";
+import type { BlobLayer } from "./blobs";
+import type { Fx3 } from "./fx";
+import type { Lighting } from "./lighting";
+import type { Telegraphs3 } from "./telegraphs";
+
+const ANIM_FRAMES: Record<Anim, AnimName[]> = {
+  idle: ["idle"], move: ["walk", "idle"], jump: ["jump", "idle"], fall: ["jump", "idle"], dash: ["jump", "walk", "idle"],
+  wall: ["jump", "idle"], climb: ["walk", "idle"], attack: ["attack", "idle"], cast: ["cast", "attack", "idle"],
+  tell: ["tell", "attack", "idle"], hurt: ["hurt", "idle"], stun: ["hurt", "idle"], dead: ["dead", "hurt", "idle"],
+  hidden: ["idle"], open: ["open", "idle"], closed: ["closed", "idle"], on: ["on", "idle"], off: ["off", "idle"], spawn: ["idle"],
+};
+const FIT_TYPES = /platform|push_block|crusher|laser_gate/;
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+export interface EntEnv {
+  spec: GameSpec;
+  lib: AssetLibrary;
+  tex: TexBridge;
+  shared: SharedUniforms;
+  palette: Palette;
+  look: BiomeLook;
+  biome: string;
+  fx: Fx3;
+  lights: Lighting;
+  telegraphs: Telegraphs3;
+  blobs: BlobLayer;
+  quality: "low" | "high";
+  glowTex: THREE.Texture;
+  ringTex: THREE.Texture;
+  markerTex: THREE.Texture;
+  /** Scene darkness 0 (day) .. 1 (dark): drives self-light so creatures always read. */
+  darkness: number;
+}
+
+/* ------------------------------------------------ overlay (bars, marker) */
+
+const OV_VERT = /* glsl */ `
+uniform vec3 uPos;
+uniform vec2 uSize;
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec3 wp = uPos + uCamRight * position.x * uSize.x + uCamUp * position.y * uSize.y;
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+}`;
+
+const BAR_FRAG = /* glsl */ `
+uniform float uFrac, uLag, uAlpha;
+uniform vec3 uFill;
+varying vec2 vUv;
+void main() {
+  vec2 px = vUv;
+  float border = step(px.x, 0.04) + step(0.96, px.x) + step(px.y, 0.18) + step(0.82, px.y);
+  float x = (px.x - 0.04) / 0.92;
+  vec3 c = vec3(0.08, 0.05, 0.07);
+  if (border < 0.5) {
+    if (x < uFrac) c = uFill * (0.85 + 0.3 * smoothstep(0.3, 0.8, px.y));
+    else if (x < uLag) c = vec3(1.0);
+  }
+  gl_FragColor = vec4(c, uAlpha);
+  #include <colorspace_fragment>
+}`;
+
+const TEX_FRAG = /* glsl */ `
+uniform sampler2D uTex;
+uniform float uAlpha;
+varying vec2 vUv;
+void main() {
+  vec4 t = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y));
+  if (t.a < 0.01) discard;
+  gl_FragColor = vec4(t.rgb, t.a * uAlpha);
+  #include <colorspace_fragment>
+}`;
+
+function overlayMat(shared: SharedUniforms, frag: string, extra: Record<string, THREE.IUniform>): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    vertexShader: OV_VERT,
+    fragmentShader: frag,
+    uniforms: { uPos: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2(1, 1) }, uCamRight: shared.uCamRight, uCamUp: shared.uCamUp, uAlpha: { value: 1 }, ...extra },
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+  });
+}
+
+/* ------------------------------------------------------------- entities */
+
+class Ent {
+  mesh: THREE.Mesh;
+  mat: THREE.Material;
+  depth: THREE.MeshDepthMaterial;
+  u: CardUniforms;
+  aura: THREE.Mesh | null = null;
+  auraU: CardUniforms | null = null;
+  bar: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial } | null = null;
+  marker: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial } | null = null;
+  ring: THREE.Mesh | null = null;
+  /** The player drawn again over everything, faintly, so walls and canopies never hide it. */
+  ghost: { mesh: THREE.Mesh; mat: THREE.Material; u: CardUniforms } | null = null;
+  pool: THREE.Mesh | null = null;
+  visual: Visual | null = null;
+  frames: Partial<Record<AnimName, Frame3[]>> = {};
+  visualKey = "";
+  recheck = 0;
+  px = 0; py = 0; pz = 0; cx = 0; cy = 0; cz = 0; tick = -1;
+  sq = 0; sqV = 0; walk = 0; spawnT = 0; dieT = -1; recoil = 0; lagHp = 1; barAlpha = 0; trailT = 0;
+  seen = true;
+  phase: number;
+  e: EntityView | null = null;
+  /** Last drawn height in tiles (for bars, markers, hit sparks). */
+  hT = 1.4;
+  x = 0; y = 0; z = 0;
+
+  constructor(readonly id: number, geo: THREE.BufferGeometry, env: EntEnv, readonly group: THREE.Group) {
+    const m = makeBillboardMaterial({ map: env.glowTex, shared: env.shared, lean: 0.4 });
+    this.mat = m.mat;
+    this.depth = m.depth;
+    this.u = m.u;
+    this.mesh = new THREE.Mesh(geo, this.mat);
+    this.mesh.customDepthMaterial = this.depth;
+    this.mesh.frustumCulled = false;
+    this.mesh.castShadow = env.quality === "high";
+    this.mesh.renderOrder = 1;
+    this.phase = ((id * 0.618) % 1) * 6.28;
+    group.add(this.mesh);
+  }
+
+  setMap(t: THREE.Texture): void {
+    const m = this.mat as THREE.MeshLambertMaterial;
+    if (m.map !== t) {
+      m.map = t;
+      this.depth.map = t;
+    }
+  }
+
+  dispose(): void {
+    for (const o of [this.mesh, this.aura, this.bar?.mesh, this.marker?.mesh, this.ring, this.pool, this.ghost?.mesh]) o?.removeFromParent();
+    this.ghost?.mat.dispose();
+    this.mat.dispose();
+    this.depth.dispose();
+    (this.aura?.material as THREE.Material | undefined)?.dispose();
+    this.bar?.mat.dispose();
+    this.marker?.mat.dispose();
+    (this.ring?.material as THREE.Material | undefined)?.dispose();
+    (this.pool?.material as THREE.Material | undefined)?.dispose();
+  }
+}
+
+export class Entities3 {
+  readonly group = new THREE.Group();
+  private ents = new Map<number, Ent>();
+  private geo = cardGeometry();
+  private flatGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  private time = 0;
+  playerId = -1;
+
+  constructor(private env: EntEnv) {}
+
+  setEnv(env: EntEnv): void {
+    this.env = env;
+  }
+
+  pos(id: number, alpha: number): { x: number; y: number; z: number } | null {
+    const g = this.ents.get(id);
+    if (!g) return null;
+    return { x: g.px + (g.cx - g.px) * alpha, y: g.py + (g.cy - g.py) * alpha, z: g.pz + (g.cz - g.pz) * alpha };
+  }
+
+  /** Card height of an entity (tiles), for effects at chest height. */
+  height(id: number): number {
+    return this.ents.get(id)?.hT ?? 1.2;
+  }
+
+  onAttack(id: number, weapon: string, kind: string, dir: number, combo: number): void {
+    const g = this.ents.get(id);
+    if (!g) return;
+    if (!/melee/.test(kind) && kind !== "swing" && kind !== "thrust" && kind !== "spin") {
+      g.recoil = 0.12;
+      return;
+    }
+    // A crescent swept along the ground at the swing, in the weapon's element.
+    const w = this.env.spec.weapons.find((q) => q.id === weapon);
+    const c = w?.element && w.element !== "none" ? elementColor(w.element) : 0xffffff;
+    const reach = (w?.range ?? 3) * 0.25 + 0.8;
+    this.env.fx.slash(g.cx + Math.cos(dir) * 0.35, g.cy + Math.sin(dir) * 0.35, 0.55, dir, reach, c, /spin/.test(kind), combo);
+    g.sq = -0.1;
+  }
+
+  onLand(id: number): void {
+    const g = this.ents.get(id);
+    if (g) g.sq = -0.28;
+  }
+
+  onJump(id: number): void {
+    const g = this.ents.get(id);
+    if (g) g.sq = 0.22;
+  }
+
+  onDeath(id: number): void {
+    const g = this.ents.get(id);
+    if (g && g.dieT < 0) g.dieT = 0;
+  }
+
+  onHit(id: number): void {
+    const g = this.ents.get(id);
+    if (g) {
+      g.sq = -0.12;
+      g.barAlpha = 1;
+    }
+  }
+
+  sync(list: readonly EntityView[], tick: number, alpha: number, dt: number, playerId: number): void {
+    this.time += dt;
+    this.playerId = playerId;
+    for (const g of this.ents.values()) g.seen = false;
+    for (const e of list) {
+      let g = this.ents.get(e.id);
+      if (!g) {
+        g = new Ent(e.id, this.geo, this.env, this.group);
+        g.px = g.cx = e.x;
+        g.py = g.cy = e.y;
+        g.pz = g.cz = e.z;
+        g.tick = tick;
+        g.spawnT = e.kind === "projectile" || e.kind === "player" ? 1 : 0;
+        this.ents.set(e.id, g);
+      }
+      g.seen = true;
+      g.e = e;
+      if (tick !== g.tick) {
+        const jump = Math.hypot(e.x - g.cx, e.y - g.cy) > 3;
+        g.px = jump ? e.x : g.cx;
+        g.py = jump ? e.y : g.cy;
+        g.pz = jump ? e.z : g.cz;
+        g.cx = e.x;
+        g.cy = e.y;
+        g.cz = e.z;
+        g.tick = tick;
+      }
+      this.draw(g, e, alpha, dt);
+    }
+    for (const [id, g] of this.ents) {
+      if (g.seen) continue;
+      if (g.dieT < 0) g.dieT = g.e && (g.e.kind === "projectile" || g.e.kind === "pickup") ? 0.25 : 0;
+      g.dieT += dt;
+      this.drawDeath(g);
+      if (g.dieT > 0.45) {
+        g.dispose();
+        this.ents.delete(id);
+      }
+    }
+  }
+
+  private visualFor(e: EntityView): { v: Visual; key: string } {
+    const { lib, spec, palette, look, biome } = this.env;
+    const accent = hex(palette.accent);
+    const tint = hex(palette.near);
+    const flying = (e.flags & Flag.Flying) !== 0;
+    switch (e.kind) {
+      case "player":
+        return { key: "player", v: lib.visual("player", `ph:player:${spec.player.name}`, () => creatureArt("player", spec.player.name, { accent, tint })) };
+      case "enemy":
+        return { key: `enemy:${e.ref}`, v: lib.visual(`enemy:${e.ref}`, `ph:enemy:${e.ref}:${flying}`, () => creatureArt("enemy", e.ref, { accent, tint, flying })) };
+      case "boss":
+        return { key: `boss:${e.ref}`, v: lib.visual(`boss:${e.ref}`, `ph:boss:${e.ref}`, () => creatureArt("boss", e.ref, { accent, tint, flying })) };
+      case "npc":
+        return { key: `npc:${e.ref}`, v: lib.visual(`npc:${e.ref}`, `ph:npc:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint })) };
+      case "pickup":
+        return { key: `item:${e.ref}`, v: lib.visual(`item:${e.ref}`, `ph:item:${e.ref}`, () => itemArt(e.ref, accent)) };
+      case "object": {
+        const type = this.objectType(e);
+        const key = lib.has(`object:${e.ref}`) ? `object:${e.ref}` : `objtype:${type}:${biome}`;
+        return { key, v: lib.visual(key, `ph:obj:${type}:${biome}`, () => objectArt(type, look, accent)) };
+      }
+      default:
+        return { key: `proj:${e.ref}`, v: lib.visual(`proj:${e.ref}`, "ph:none", () => itemArt("orb", accent)) };
+    }
+  }
+
+  private objectType(e: EntityView): string {
+    const o = this.env.spec.objects.find((x) => x.id === e.ref);
+    return o?.type ?? (e.variant && !e.variant.includes(":") ? e.variant : e.ref);
+  }
+
+  private frameFor(g: Ent, e: EntityView): { f: Frame3 | null; procedural: boolean } {
+    const names = ANIM_FRAMES[e.anim] ?? ["idle"];
+    for (let i = 0; i < names.length; i++) {
+      const list = g.frames[names[i]!];
+      if (!list || !list.length) continue;
+      let idx = 0;
+      if (names[i] === "walk") idx = Math.floor(g.walk) % list.length;
+      else if (list.length > 1) idx = Math.floor((e.animT / 60) * 8) % list.length;
+      return { f: list[idx]!, procedural: i > 0 || names[i] === "idle" };
+    }
+    return { f: null, procedural: true };
+  }
+
+  private aura(g: Ent): { mesh: THREE.Mesh; u: CardUniforms } {
+    if (!g.aura) {
+      const m = makeBillboardMaterial({ map: this.env.glowTex, shared: this.env.shared, lean: 1, transparent: true, lit: false });
+      m.mat.blending = THREE.AdditiveBlending;
+      (m.mat as THREE.MeshBasicMaterial).fog = false;
+      g.aura = new THREE.Mesh(this.geo, m.mat);
+      g.aura.frustumCulled = false;
+      g.aura.renderOrder = 4;
+      g.auraU = m.u;
+      m.u.aCardU.value.set(0.5, 0.5, 1, 0);
+      this.group.add(g.aura);
+    }
+    return { mesh: g.aura, u: g.auraU! };
+  }
+
+  private draw(g: Ent, e: EntityView, alpha: number, dt: number): void {
+    const env = this.env;
+    const x = g.px + (g.cx - g.px) * alpha;
+    const y = g.py + (g.cy - g.py) * alpha;
+    const z = Math.max(0, g.pz + (g.cz - g.pz) * alpha);
+    g.x = x;
+    g.y = y;
+    g.z = z;
+    if (e.kind === "projectile") return this.drawProjectile(g, e, x, y, z, dt);
+    if (e.kind === "zone") return this.drawZone(g, e, x, y);
+
+    const key = e.kind + ":" + e.ref;
+    g.recheck -= dt;
+    if (!g.visual || g.visualKey !== key || (g.visual.placeholder && g.recheck <= 0)) {
+      const r = this.visualFor(e);
+      g.visual = r.v;
+      g.frames = env.tex.frames(r.v, r.key);
+      g.visualKey = key;
+      g.recheck = 0.25;
+    }
+    const v = g.visual;
+    const { f, procedural } = this.frameFor(g, e);
+    if (!f) {
+      g.mesh.visible = false;
+      return;
+    }
+    g.mesh.visible = true;
+    g.setMap(f.tex);
+    g.u.aUvU.value.copy(f.uv);
+
+    const objType = e.kind === "object" ? this.objectType(e) : "";
+    let hh: number, ww: number;
+    if (objType && FIT_TYPES.test(objType)) {
+      ww = Math.max(0.6, e.w);
+      hh = Math.max(0.6, e.h) * 0.9;
+    } else {
+      hh = v.tiles * v.scale * (e.scale || 1);
+      ww = (hh * f.w) / f.h;
+    }
+    const flip = v.facing === "right" && e.facing < 0;
+
+    // Procedural motion (as in 2D).
+    const speed = Math.hypot(e.vx, e.vy);
+    const k = 220, dmp = 2 * Math.sqrt(k) * 0.55;
+    for (let left = dt; left > 1e-6; left -= 1 / 120) {
+      const h = Math.min(left, 1 / 120);
+      g.sqV += (-k * g.sq - dmp * g.sqV) * h;
+      g.sq += g.sqV * h;
+    }
+    g.sq = Math.max(-0.45, Math.min(0.45, g.sq));
+    let stretch = g.sq, lean = 0, bob = 0, offX = 0;
+    const face = e.facing < 0 ? -1 : 1;
+    const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc";
+    if (creature) {
+      if (e.anim === "move" || e.anim === "climb") {
+        g.walk += dt * Math.max(2, speed * 1.4);
+        bob = Math.abs(Math.sin(g.walk * Math.PI)) * (procedural ? 0.1 : 0.035);
+        lean = (procedural ? 0.09 : 0.04) * Math.min(1, speed / 7) * (e.vx >= 0 ? 1 : -1);
+        if (procedural) stretch += Math.sin(g.walk * Math.PI * 2) * 0.03;
+      } else if (e.anim === "idle" || e.anim === "spawn") stretch += Math.sin(this.time * 2.6 + g.phase) * 0.028;
+      else if (e.anim === "dash") {
+        stretch -= 0.18;
+        lean = 0.2 * face;
+        g.trailT -= dt;
+        if (g.trailT <= 0) {
+          g.trailT = 0.03;
+          env.fx.trail(x, y, hh * 0.5, mix(hex(env.palette.key), 0xffffff, 0.5), 0.9, 0.18);
+        }
+      } else if (e.anim === "attack" || e.anim === "cast") {
+        const t = Math.min(1, e.animT / 10);
+        if (procedural) {
+          offX = Math.sin(t * Math.PI) * 0.16 * face;
+          stretch -= Math.sin(t * Math.PI) * 0.08;
+        }
+      } else if (e.anim === "tell") {
+        offX = Math.sin(this.time * 60) * 0.035;
+        stretch += 0.05 + Math.sin(this.time * 18) * 0.03;
+      } else if (e.anim === "hurt") lean = -0.15 * face;
+      else if (e.anim === "stun") lean = Math.sin(this.time * 9) * 0.14;
+    }
+    if (g.recoil > 0) {
+      offX -= g.recoil * face;
+      g.recoil = Math.max(0, g.recoil - dt * 0.8);
+    }
+    if (e.kind === "pickup") {
+      bob = 0.25 + Math.sin(this.time * 3 + g.phase) * 0.12;
+      lean = Math.sin(this.time * 2 + g.phase) * 0.08;
+      if (Math.sin(this.time * 2.3 + g.phase * 5) > 0.985 && env.quality === "high") env.fx.stars(x, y, 0.5 + bob, hex(env.palette.accent), 1, 0.4, 0.5);
+    }
+    if (objType === "saw") lean = Math.sin(this.time * 8) * 0.3;
+    let pop = 1;
+    if (g.spawnT < 1) {
+      g.spawnT = Math.min(1, g.spawnT + dt / 0.32);
+      const t = g.spawnT;
+      pop = t < 0.7 ? easeOut(t / 0.7) * 1.15 : 1.15 - ((t - 0.7) / 0.3) * 0.15;
+    }
+    const sw = ww * (1 - stretch * 0.6) * pop, sh = hh * (1 + stretch) * pop;
+    g.mesh.scale.set(Math.max(0.01, sw), Math.max(0.01, sh), 1);
+    g.mesh.position.set(x + offX, z + bob, y);
+    g.u.aCardU.value.set(f.ax, f.ay, flip ? -1 : 1, 0);
+    g.u.uShearU.value.set(lean, 0);
+    g.hT = hh;
+
+    // Blob shadow stays on the ground; it shrinks and fades as the body rises.
+    const lift = Math.min(1, z / 3);
+    const bw = Math.max(0.35, ww * 0.42) * (1 - lift * 0.4);
+    env.blobs.add(x, y, bw, bw * 0.55, (e.kind === "pickup" ? 0.45 : 0.75) * (1 - lift * 0.5));
+
+    // Tints, flash, alpha.
+    let tint = v.tint;
+    if (e.flags & Flag.Burning) tint = mix(tint, 0xff8a4a, 0.35);
+    if (e.flags & Flag.Chilled) tint = mix(tint, 0x9fdcff, 0.45);
+    if (e.flags & Flag.Poisoned) tint = mix(tint, 0xaaff6a, 0.35);
+    if (e.flags & Flag.Enraged) tint = mix(tint, 0xff5a4a, 0.2 + 0.15 * Math.sin(this.time * 10));
+    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
+    const lm = g.mat as THREE.MeshLambertMaterial;
+    lm.color.set(tint);
+    let fl = e.hurtT >= 0 && e.hurtT < 9 ? 1 - e.hurtT / 9 : 0;
+    g.u.uFlashColor.value.set(0xffffff);
+    if (e.anim === "tell") {
+      fl = Math.max(fl, 0.18 + 0.18 * Math.sin(this.time * 24));
+      if (e.hurtT < 0 || e.hurtT >= 9) g.u.uFlashColor.value.set(lighten(hex(env.palette.accent), 0.4));
+    }
+    g.u.uFlash.value = fl * 0.85;
+    let a = 1;
+    if (e.kind === "player" && e.flags & Flag.Invulnerable && e.hurtT >= 0 && e.hurtT < 60) a = Math.floor(this.time * 20) % 2 ? 0.35 : 1;
+    if (e.anim === "hidden" || (e.flags & Flag.Hidden && e.kind !== "player")) a = 0;
+    else if (e.flags & Flag.Hidden) a = 0.45;
+    if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
+    if (objType === "door" && e.anim === "open" && !v.frames.open) a = 0.15;
+    this.setAlpha(g, a);
+
+    // Self-light: in dark scenes the player keeps a warm glow and creatures a faint one, so they always read.
+    const dark = env.darkness;
+    g.u.uEmissive.value = e.kind === "player" ? 0.06 + dark * 0.16 : creature ? dark * 0.12 : e.kind === "pickup" ? 0.25 : 0;
+
+    // Aura: elites, shielded, pickups and the player in dark scenes.
+    const wantAura = e.flags & Flag.Elite || (e.kind === "player" && dark > 0.3) || e.kind === "pickup" || e.flags & Flag.Shielded;
+    if (wantAura && a > 0) {
+      const { mesh, u } = this.aura(g);
+      mesh.visible = true;
+      const c = e.flags & Flag.Shielded ? 0x9fdcff : e.kind === "player" ? hex(env.palette.key) : hex(env.palette.accent);
+      const r = e.kind === "pickup" ? 1.1 : hh * 1.2;
+      mesh.scale.set(r, r, 1);
+      mesh.position.set(x, z + bob + (e.kind === "pickup" ? hh * 0.5 : hh * 0.5), y + 0.05);
+      const ia = e.kind === "player" ? 0.18 : e.kind === "pickup" ? 0.4 + 0.15 * Math.sin(this.time * 3 + g.phase) : 0.4;
+      (mesh.material as THREE.MeshBasicMaterial).color.set(c).multiplyScalar(ia);
+      void u;
+    } else if (g.aura) g.aura.visible = false;
+
+    // Status particles and flames.
+    if (env.quality === "high" && creature && a > 0) {
+      if (e.flags & Flag.Burning && Math.random() < 0.4) env.fx.flame(x, y, hh * 0.5, 0.25);
+      if (e.flags & Flag.Poisoned && Math.random() < 0.15) env.fx.trail(x, y, hh * 0.6, 0x9dff4a, 0.18, 0.5, false);
+    }
+    const lit = objType && e.anim === "on" && /torch|campfire|checkpoint|flame_jet/.test(objType);
+    if (lit && Math.random() < 0.6) env.fx.flame(x, y, hh * (objType === "campfire" ? 0.25 : 0.85), 0.3);
+
+    // Lights.
+    if (e.light > 0 && e.kind !== "player") env.lights.add({ x, y, h: hh * 0.6 + z, r: e.light, color: hex(env.palette.key), i: 1, prio: 3, flicker: objType ? 1 : 0 });
+    else if (lit && /torch|campfire|checkpoint/.test(objType)) env.lights.add({ x, y, h: hh * 0.7, r: 5, color: 0xffb060, i: 1.2, prio: 3, flicker: 1 });
+    else if (e.kind === "pickup") env.lights.add({ x, y, h: 0.6, r: 2, color: hex(env.palette.accent), i: 0.5, prio: 0 });
+
+    // Player's feet ring.
+    if (e.kind === "player") {
+      if (!g.ring) {
+        g.ring = new THREE.Mesh(this.flatGeo, new THREE.MeshBasicMaterial({ map: env.ringTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+        g.ring.renderOrder = 3;
+        this.group.add(g.ring);
+      }
+      const rw = Math.max(0.9, ww) * 1.05;
+      g.ring.scale.set(rw, 1, rw * 0.9);
+      g.ring.position.set(x, 0.03, y);
+      (g.ring.material as THREE.MeshBasicMaterial).color.set(lighten(hex(env.palette.key), 0.3)).multiplyScalar(0.3 + 0.08 * Math.sin(this.time * 3));
+    }
+    if (e.kind === "player") this.drawGhost(g, f.tex, a);
+    this.drawBar(g, e, x, y, z + hh, dt);
+    this.drawMarker(g, e, x, y, z + hh);
+    for (const tg of e.telegraphs) env.telegraphs.draw(tg);
+  }
+
+  private drawGhost(g: Ent, tex: THREE.Texture, a: number): void {
+    if (!g.ghost) {
+      const m = makeBillboardMaterial({ map: tex, shared: this.env.shared, lean: 0.4, transparent: true, lit: false });
+      m.mat.depthTest = false;
+      (m.mat as THREE.MeshBasicMaterial).fog = false;
+      (m.mat as THREE.MeshBasicMaterial).color.set(0xe8f0ff);
+      const mesh = new THREE.Mesh(this.geo, m.mat);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 19;
+      g.ghost = { mesh, mat: m.mat, u: m.u };
+      this.group.add(mesh);
+    }
+    const gh = g.ghost;
+    (gh.mat as THREE.MeshBasicMaterial).map = tex;
+    gh.mesh.position.copy(g.mesh.position);
+    gh.mesh.scale.copy(g.mesh.scale);
+    gh.u.aUvU.value.copy(g.u.aUvU.value);
+    gh.u.aCardU.value.copy(g.u.aCardU.value);
+    gh.u.uShearU.value.copy(g.u.uShearU.value);
+    // Over itself it barely changes anything; behind a wall or canopy it shows a soft figure.
+    (gh.mat as THREE.MeshBasicMaterial).opacity = 0.28 * a;
+    gh.mesh.visible = a > 0.01;
+  }
+
+  private setAlpha(g: Ent, a: number): void {
+    const m = g.mat as THREE.MeshLambertMaterial;
+    m.opacity = a;
+    const tr = a < 0.99;
+    if (m.transparent !== tr) {
+      m.transparent = tr;
+      m.depthWrite = !tr;
+    }
+    g.mesh.visible = a > 0.01;
+    g.mesh.castShadow = this.env.quality === "high" && a > 0.5;
+  }
+
+  private drawBar(g: Ent, e: EntityView, x: number, y: number, top: number, dt: number): void {
+    const show = (e.kind === "enemy") && e.maxHp > 0 && e.hp < e.maxHp && e.hp > 0;
+    const recent = e.hurtT >= 0 && e.hurtT < 150;
+    const want = show && recent ? 1 : 0;
+    g.barAlpha += (want - g.barAlpha) * Math.min(1, dt * (want ? 12 : 2));
+    if (g.barAlpha < 0.02) {
+      if (g.bar) g.bar.mesh.visible = false;
+      return;
+    }
+    if (!g.bar) {
+      const mat = overlayMat(this.env.shared, BAR_FRAG, { uFrac: { value: 1 }, uLag: { value: 1 }, uFill: { value: new THREE.Color() } });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 20;
+      g.bar = { mesh, mat };
+      this.group.add(mesh);
+    }
+    const frac = Math.max(0, e.hp / e.maxHp);
+    g.lagHp += (frac - g.lagHp) * Math.min(1, dt * 3);
+    if (g.lagHp < frac) g.lagHp = frac;
+    const u = g.bar.mat.uniforms;
+    g.bar.mesh.visible = true;
+    (u.uPos!.value as THREE.Vector3).set(x, top + 0.3, y);
+    (u.uSize!.value as THREE.Vector2).set(0.95, 0.16);
+    u.uFrac!.value = frac;
+    u.uLag!.value = g.lagHp;
+    u.uAlpha!.value = g.barAlpha;
+    (u.uFill!.value as THREE.Color).set(frac > 0.5 ? mix(0xf2d34a, 0x6ae06a, (frac - 0.5) * 2) : mix(0xe2483a, 0xf2d34a, frac * 2));
+  }
+
+  private drawMarker(g: Ent, e: EntityView, x: number, y: number, top: number): void {
+    const on = (e.flags & Flag.Interactable) !== 0;
+    if (!on) {
+      if (g.marker) g.marker.mesh.visible = false;
+      return;
+    }
+    if (!g.marker) {
+      const mat = overlayMat(this.env.shared, TEX_FRAG, { uTex: { value: this.env.markerTex } });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 21;
+      g.marker = { mesh, mat };
+      this.group.add(mesh);
+    }
+    g.marker.mesh.visible = true;
+    const bounce = Math.abs(Math.sin(this.time * 3.2)) * 0.2;
+    (g.marker.mat.uniforms.uPos!.value as THREE.Vector3).set(x, top + 0.55 + bounce, y);
+    (g.marker.mat.uniforms.uSize!.value as THREE.Vector2).set(0.55, 0.69);
+  }
+
+  private drawProjectile(g: Ent, e: EntityView, x: number, y: number, z: number, dt: number): void {
+    const env = this.env;
+    const col = elementColor(e.variant, hex(env.palette.accent));
+    const hostile = (e.flags & Flag.Hostile) !== 0;
+    const c = hostile ? mix(col, hex(env.palette.accent), 0.35) : col;
+    const size = Math.max(0.3, Math.max(e.w, e.h)) * (e.scale || 1);
+    const h = z + 0.55;
+    if (!g.visualKey) {
+      g.visualKey = "proj";
+      const v = env.lib.has(`proj:${e.ref}`) ? env.lib.visual(`proj:${e.ref}`, "ph:proj", () => itemArt("orb", c)) : null;
+      if (v && !v.placeholder) {
+        g.visual = v;
+        g.frames = env.tex.frames(v, `proj:${e.ref}`);
+      }
+    }
+    const f = g.frames.idle?.[0];
+    if (f) {
+      g.setMap(f.tex);
+      g.u.aUvU.value.copy(f.uv);
+      const hh = size * 1.3;
+      g.mesh.scale.set((hh * f.w) / f.h, hh, 1);
+      g.u.aCardU.value.set(0.5, 0.5, Math.cos(e.dir) < 0 ? -1 : 1, 0);
+      g.u.uEmissive.value = 0.6;
+      g.mesh.visible = true;
+      g.mesh.position.set(x, h, y);
+    } else g.mesh.visible = false;
+    g.mesh.castShadow = false;
+    const { mesh } = this.aura(g);
+    mesh.visible = true;
+    mesh.scale.set(size * 2.6, size * 2.6, 1);
+    mesh.position.set(x, h, y);
+    (mesh.material as THREE.MeshBasicMaterial).color.set(lighten(c, 0.3)).multiplyScalar(f ? 0.6 : 1.1);
+    env.blobs.add(x, y, size * 0.5, size * 0.3, 0.35);
+    g.trailT -= dt;
+    if (g.trailT <= 0) {
+      g.trailT = env.quality === "high" ? 0.016 : 0.05;
+      env.fx.trail(x, y, h, c, size * 0.9, 0.22);
+    }
+    env.lights.add({ x, y, h, r: 2.2 * size + 1.5, color: c, i: 0.9, prio: 2 });
+    g.hT = 0.6;
+    for (const tg of e.telegraphs) env.telegraphs.draw(tg);
+  }
+
+  private drawZone(g: Ent, e: EntityView, x: number, y: number): void {
+    const env = this.env;
+    const c = elementColor(e.variant, hex(env.palette.accent));
+    g.mesh.visible = false;
+    if (!/explo|blast|shock/.test(e.variant)) {
+      if (!g.pool) {
+        g.pool = new THREE.Mesh(this.flatGeo, new THREE.MeshBasicMaterial({ map: env.glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+        g.pool.renderOrder = 3;
+        this.group.add(g.pool);
+      }
+      const br = 1 + Math.sin(this.time * 3 + g.phase) * 0.04;
+      g.pool.scale.set(Math.max(1, e.w) * 1.25 * br, 1, Math.max(1, e.h) * 1.25 * br);
+      g.pool.position.set(x, 0.04, y);
+      (g.pool.material as THREE.MeshBasicMaterial).color.set(c).multiplyScalar(0.75);
+      if (Math.random() < 0.5) {
+        const ox = (Math.random() - 0.5) * e.w * 0.7, oy = (Math.random() - 0.5) * e.h * 0.7;
+        if (/fire|lava|burn/.test(e.variant)) env.fx.flame(x + ox, y + oy, 0.05, 0.3);
+        else env.fx.trail(x + ox, y + oy, 0.1, lighten(c, 0.4), 0.16, 0.6);
+      }
+    }
+    env.lights.add({ x, y, h: 0.8, r: Math.max(e.w, 2) * 1.3, color: c, i: 0.8, prio: 1 });
+    for (const tg of e.telegraphs) env.telegraphs.draw(tg);
+  }
+
+  private drawDeath(g: Ent): void {
+    const t = Math.min(1, g.dieT / 0.4);
+    // Pop up, then shrink while fading (applied per frame on the last drawn size).
+    const k = t < 0.25 ? 1.012 : 0.93;
+    g.mesh.scale.set(g.mesh.scale.x * k, g.mesh.scale.y * k, 1);
+    this.setAlpha(g, 1 - t);
+    g.u.uFlash.value = t < 0.3 ? 1 : 1 - t;
+    if (g.aura) g.aura.visible = false;
+    if (g.bar) g.bar.mesh.visible = false;
+    if (g.marker) g.marker.mesh.visible = false;
+    if (g.ring) g.ring.visible = false;
+    if (g.ghost) g.ghost.mesh.visible = false;
+    if (g.pool) g.pool.visible = false;
+  }
+
+  clear(): void {
+    for (const g of this.ents.values()) g.dispose();
+    this.ents.clear();
+  }
+
+  dispose(): void {
+    this.clear();
+    this.geo.dispose();
+    this.flatGeo.dispose();
+  }
+}

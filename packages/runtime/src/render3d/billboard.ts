@@ -1,0 +1,288 @@
+/**
+ * Camera-facing sprite cards ("HD-2D" billboards) built on three's own Lambert
+ * and depth materials, so they take lights, fog and shadow maps like any mesh.
+ *
+ * A card is a unit quad (x 0..1 left to right, y 0..1 bottom to top). Its
+ * object or instance matrix supplies the foot position (translation) and the
+ * width and height in world units (scale x and y). The vertex shader spreads
+ * the quad along the camera's horizontal right vector and an up vector leaned
+ * part way toward the camera, so feet stay planted and the card never rolls.
+ * Camera vectors come from shared uniforms, not the view matrix, so the
+ * shadow pass draws the same card the eye sees.
+ *
+ * Per card (attribute on instanced batches, uniform on single meshes):
+ *   uv rect (u0, v0 from top, du, dv), pivot (ax, ay from top), flip,
+ *   sway amount and phase.
+ * The shared `see-through` uniforms cut a dithered hole in anything standing
+ * between the camera and the player.
+ */
+import * as THREE from "three";
+
+export interface SharedUniforms {
+  uCamRight: { value: THREE.Vector3 };
+  uCamUp: { value: THREE.Vector3 };
+  uCamBack: { value: THREE.Vector3 };
+  uTime: { value: number };
+  /** Player position on screen in pixels (drawing buffer) and its view depth; radius in pixels. */
+  uSeeThru: { value: THREE.Vector4 };
+}
+
+export function makeShared(): SharedUniforms {
+  return {
+    uCamRight: { value: new THREE.Vector3(1, 0, 0) },
+    uCamUp: { value: new THREE.Vector3(0, 1, 0) },
+    uCamBack: { value: new THREE.Vector3(0, 0, 1) },
+    uTime: { value: 0 },
+    uSeeThru: { value: new THREE.Vector4(-1e4, -1e4, 0, 0) },
+  };
+}
+
+/** GLSL for the see-through hole: call `seeThru(viewDepth)` in a fragment shader. */
+export const SEE_THRU_GLSL = /* glsl */ `
+uniform vec4 uSeeThru;
+float bayer4(vec2 p) {
+  vec2 q = mod(floor(p), 4.0);
+  float i = q.x + q.y * 4.0;
+  // 4x4 ordered dither thresholds.
+  float m[16];
+  m[0]=0.;m[1]=8.;m[2]=2.;m[3]=10.;m[4]=12.;m[5]=4.;m[6]=14.;m[7]=6.;m[8]=3.;m[9]=11.;m[10]=1.;m[11]=9.;m[12]=15.;m[13]=7.;m[14]=13.;m[15]=5.;
+  for (int k = 0; k < 16; k++) if (float(k) == i) return (m[k] + 0.5) / 16.0;
+  return 0.5;
+}
+void seeThru(float viewDepth) {
+  if (uSeeThru.w <= 0.0) return;
+  // Only what is nearer the camera than the player by a margin.
+  float nearer = smoothstep(0.05, 0.45, uSeeThru.z - viewDepth);
+  if (nearer <= 0.0) return;
+  vec2 d = gl_FragCoord.xy - uSeeThru.xy;
+  d.y *= 0.8;
+  float r = length(d) / uSeeThru.w;
+  float hole = (1.0 - smoothstep(0.55, 1.0, r)) * nearer;
+  if (hole * 0.97 > bayer4(gl_FragCoord.xy)) discard;
+}
+`;
+
+const BB_HEAD = /* glsl */ `
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+uniform vec3 uCamBack;
+uniform float uTime;
+uniform float uLean;
+#ifdef USE_INSTANCING
+attribute vec4 aUv;
+attribute vec4 aCard;
+#else
+uniform vec4 aUvU;
+uniform vec4 aCardU;
+uniform vec2 uShearU;
+#endif
+varying float vViewDepth;
+varying vec2 vCardUv;
+vec3 bbWorld;
+`;
+
+/** aCard = (ax, ay, flip, sway); sway phase comes from the foot position. */
+const BB_BEGIN = /* glsl */ `
+#ifdef USE_INSTANCING
+  vec4 uvr = aUv; vec4 card = aCard;
+  mat4 bm = modelMatrix * instanceMatrix;
+#else
+  vec4 uvr = aUvU; vec4 card = aCardU;
+  mat4 bm = modelMatrix;
+#endif
+#ifdef USE_INSTANCING
+  vec2 shear = vec2(0.0);
+#else
+  vec2 shear = uShearU;
+#endif
+  vec3 origin = bm[3].xyz;
+  float sw = length(bm[0].xyz);
+  float sh = length(bm[1].xyz);
+  vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), uCamUp, uLean));
+  // Flipping mirrors the UVs and pivot rather than the quad, so the lit face always faces the camera.
+  bool flipped = card.z < 0.0;
+  float px = (position.x - (flipped ? 1.0 - card.x : card.x)) * sw;
+  float py = (position.y - (1.0 - card.y)) * sh;
+  float ux = flipped ? 1.0 - uv.x : uv.x;
+  float sway = card.w * position.y * position.y * (sin(uTime * 1.4 + origin.x * 0.7 + origin.z * 0.3) + 0.3 * sin(uTime * 2.9 + origin.x * 1.3));
+  // shear.x leans the card (procedural lean and rotation), shear.y lifts it (bob, height above ground).
+  bbWorld = origin + uCamRight * (px + sway * sh + py * shear.x) + up * (py + shear.y);
+  vec3 transformed = vec3(0.0);
+  vCardUv = vec2(uvr.x + ux * uvr.z, uvr.y + (1.0 - uv.y) * uvr.w);
+#ifdef USE_MAP
+  vMapUv = vCardUv;
+#endif
+`;
+
+const BB_PROJECT = /* glsl */ `
+  vec4 mvPosition = viewMatrix * vec4(bbWorld, 1.0);
+  gl_Position = projectionMatrix * mvPosition;
+  vViewDepth = -mvPosition.z;
+`;
+
+function patchVertex(src: string): string {
+  return BB_HEAD + src
+    .replace("#include <uv_vertex>", "#include <uv_vertex>\n")
+    .replace("#include <begin_vertex>", BB_BEGIN)
+    .replace("#include <project_vertex>", BB_PROJECT)
+    .replace("#include <worldpos_vertex>", "vec4 worldPosition = vec4(bbWorld, 1.0);")
+    // Lighting normal: mostly up with some toward the camera, so a high key light reads on cards.
+    .replace("#include <beginnormal_vertex>", "vec3 objectNormal = normalize(uCamBack * 0.55 + vec3(0.0, 0.85, 0.0));")
+    .replace("#include <defaultnormal_vertex>", "vec3 transformedNormal = normalize((viewMatrix * vec4(objectNormal, 0.0)).xyz);");
+}
+
+export interface BillboardOptions {
+  map: THREE.Texture | null;
+  shared: SharedUniforms;
+  /** 0 upright, 1 fully facing the camera's tilt. */
+  lean?: number;
+  instanced?: boolean;
+  /** Dither a hole around the player when nearer the camera. */
+  seeThru?: boolean;
+  alphaTest?: number;
+  /** Additive or translucent cards (glows) skip depth writes. */
+  transparent?: boolean;
+  /** Lit by scene lights (false: unlit, colour as painted). */
+  lit?: boolean;
+}
+
+/** Per-material uniforms the entity code drives. */
+export interface CardUniforms {
+  aUvU: { value: THREE.Vector4 };
+  aCardU: { value: THREE.Vector4 };
+  uFlash: { value: number };
+  uFlashColor: { value: THREE.Color };
+  uEmissive: { value: number };
+  uLean: { value: number };
+  uShearU: { value: THREE.Vector2 };
+}
+
+export function cardUniforms(lean: number): CardUniforms {
+  return {
+    aUvU: { value: new THREE.Vector4(0, 0, 1, 1) },
+    aCardU: { value: new THREE.Vector4(0.5, 1, 1, 0) },
+    uFlash: { value: 0 },
+    uFlashColor: { value: new THREE.Color(1, 1, 1) },
+    uEmissive: { value: 0 },
+    uLean: { value: lean },
+    uShearU: { value: new THREE.Vector2(0, 0) },
+  };
+}
+
+/**
+ * A billboard material plus its matching shadow depth material. The returned
+ * `u` holds the card uniforms (meaningful on single, non-instanced cards).
+ */
+export function makeBillboardMaterial(o: BillboardOptions): { mat: THREE.Material; depth: THREE.MeshDepthMaterial; u: CardUniforms } {
+  const u = cardUniforms(o.lean ?? 0.45);
+  const lit = o.lit ?? true;
+  const mat = lit
+    ? new THREE.MeshLambertMaterial({ map: o.map, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : o.alphaTest ?? 0.42, depthWrite: !o.transparent, side: THREE.DoubleSide })
+    : new THREE.MeshBasicMaterial({ map: o.map, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : o.alphaTest ?? 0.42, depthWrite: !o.transparent, side: THREE.DoubleSide });
+  const key = `bb|${lit}|${!!o.instanced}|${!!o.seeThru}`;
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, o.shared, u);
+    sh.vertexShader = patchVertex(sh.vertexShader);
+    sh.fragmentShader =
+      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL : ""}\n` +
+      sh.fragmentShader
+        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? "seeThru(vViewDepth);" : ""}`)
+        .replace(
+          "#include <opaque_fragment>",
+          // Hurt flash and self-light are applied after lighting so they read in the dark too.
+          `outgoingLight = mix(outgoingLight, uFlashColor, uFlash) + diffuseColor.rgb * uEmissive;\n#include <opaque_fragment>`,
+        );
+  };
+  mat.customProgramCacheKey = () => key;
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: o.map, alphaTest: 0.5, side: THREE.DoubleSide });
+  depth.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, o.shared, u);
+    sh.vertexShader = patchVertex(sh.vertexShader);
+    sh.fragmentShader = "varying float vViewDepth;\n" + sh.fragmentShader;
+  };
+  depth.customProgramCacheKey = () => `${key}|depth`;
+  return { mat, depth, u };
+}
+
+/** Unit quad with its pivot at the bottom-left; the shader places it. */
+export function cardGeometry(): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(1, 1, 1, 4);
+  g.translate(0.5, 0.5, 0);
+  // Cards are moved in the vertex shader; give them a generous bound so culling never drops them.
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e5);
+  return g;
+}
+
+/** One card in a static batch. */
+export interface CardSpec {
+  x: number;
+  /** Ground y (the sim's y). */
+  y: number;
+  /** Lift above ground. */
+  z: number;
+  w: number;
+  h: number;
+  uv: THREE.Vector4;
+  ax: number;
+  ay: number;
+  flip: boolean;
+  sway: number;
+  color: THREE.Color;
+}
+
+/**
+ * Static cards sharing one texture as a single instanced draw (plus its
+ * shadow pass). Decor and natural scenery use these.
+ */
+export function buildBatch(tex: THREE.Texture, cards: CardSpec[], shared: SharedUniforms, opts: { lean: number; castShadow: boolean; seeThru: boolean; glow?: boolean }): THREE.InstancedMesh {
+  const geo = cardGeometry();
+  const n = cards.length;
+  const aUv = new Float32Array(n * 4);
+  const aCard = new Float32Array(n * 4);
+  const { mat, depth } = makeBillboardMaterial({ map: tex, shared, lean: opts.lean, instanced: true, seeThru: opts.seeThru, transparent: opts.glow, lit: !opts.glow });
+  if (opts.glow) {
+    mat.blending = THREE.AdditiveBlending;
+    (mat as THREE.MeshBasicMaterial).fog = false;
+  }
+  const mesh = new THREE.InstancedMesh(geo, mat, n);
+  const m = new THREE.Matrix4();
+  cards.forEach((c, i) => {
+    m.makeScale(c.w, c.h, 1);
+    m.setPosition(c.x, c.z, c.y);
+    mesh.setMatrixAt(i, m);
+    mesh.setColorAt(i, c.color);
+    aUv.set([c.uv.x, c.uv.y, c.uv.z, c.uv.w], i * 4);
+    aCard.set([c.ax, c.ay, c.flip ? -1 : 1, c.sway], i * 4);
+  });
+  geo.setAttribute("aUv", new THREE.InstancedBufferAttribute(aUv, 4));
+  geo.setAttribute("aCard", new THREE.InstancedBufferAttribute(aCard, 4));
+  mesh.customDepthMaterial = depth;
+  mesh.castShadow = opts.castShadow;
+  mesh.receiveShadow = false;
+  mesh.frustumCulled = false;
+  mesh.instanceMatrix.needsUpdate = true;
+  return mesh;
+}
+
+/** Collects static cards by texture and builds one instanced batch per texture. */
+export class CardCollector {
+  private by = new Map<THREE.Texture, CardSpec[]>();
+
+  add(tex: THREE.Texture, c: CardSpec): void {
+    let l = this.by.get(tex);
+    if (!l) this.by.set(tex, (l = []));
+    l.push(c);
+  }
+
+  get size(): number {
+    let n = 0;
+    for (const l of this.by.values()) n += l.length;
+    return n;
+  }
+
+  build(shared: SharedUniforms, opts: { lean: number; castShadow: boolean; seeThru: boolean; glow?: boolean }): THREE.InstancedMesh[] {
+    const out: THREE.InstancedMesh[] = [];
+    for (const [tex, cards] of this.by) if (cards.length) out.push(buildBatch(tex, cards, shared, opts));
+    return out;
+  }
+}

@@ -1,0 +1,450 @@
+/**
+ * The three.js diorama renderer for top-view games ("HD-2D"): the same
+ * simulation the 2D renderer draws, shown in true 3D. Terrain is extruded and
+ * textured, light is real (key light with shadows, hemisphere fill from the
+ * palette, point lights for lanterns, props, projectiles and blasts), fog is
+ * the palette's haze, and every character and prop is a painted library
+ * sprite standing in the world as a camera-facing card.
+ *
+ * Draw calls per frame are kept to a handful per area: one ground mesh, a
+ * pair per wall kind, one instanced batch per decor texture, one blob-shadow
+ * batch, two particle batches, and one card per live entity.
+ */
+import * as THREE from "three";
+import { Tile, type Area, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
+import { paletteById } from "@gen/design";
+import type { Renderer, RendererInit } from "../contracts";
+import { AssetLibrary } from "../assets/library";
+import { biomeLook } from "../assets/biomes";
+import { hex, mix } from "../assets/color";
+import { glowCanvas, particleCanvas } from "../assets/procedural";
+import { areaSlotKeys } from "../render2d/Renderer2D";
+import { CardCollector, makeShared, type SharedUniforms } from "./billboard";
+import { BlobLayer } from "./blobs";
+import { Cam3 } from "./camera";
+import { makeCtx, type Ctx3, type StaticLight } from "./context";
+import { buildDecor } from "./decor";
+import { Entities3, type EntEnv } from "./entities";
+import { Fx3 } from "./fx";
+import { Numbers3 } from "./numbers";
+import { Lighting } from "./lighting";
+import { Particles } from "./particles";
+import { Post3 } from "./post";
+import { Sky3 } from "./sky";
+import { Telegraphs3 } from "./telegraphs";
+import { buildTerrain, type TerrainBuild } from "./terrain";
+import { TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
+import { Weather3 } from "./weather";
+
+interface AreaScene {
+  area: Area;
+  ctx: Ctx3;
+  terrain: TerrainBuild;
+  sky: Sky3;
+  batches: THREE.Object3D[];
+  staticBlobs: BlobLayer;
+  lights: StaticLight[];
+}
+
+const DARKNESS: Record<string, number> = { day: 0, dusk: 0.15, interior: 0.3, eerie: 0.5, night: 0.65, dark: 1 };
+
+export class Renderer3D implements Renderer {
+  private r!: THREE.WebGLRenderer;
+  private canvas!: HTMLCanvasElement;
+  private spec!: GameSpec;
+  private world!: BuiltWorld;
+  private quality: "low" | "high" = "high";
+  private lib!: AssetLibrary;
+  private tex!: TexBridge;
+  private shared: SharedUniforms = makeShared();
+  private scene = new THREE.Scene();
+  private cam = new Cam3();
+  private post!: Post3;
+  private lighting!: Lighting;
+  private particles!: Particles;
+  private weatherPs!: Particles;
+  private weather!: Weather3;
+  private fx!: Fx3;
+  private telegraphs!: Telegraphs3;
+  private entities!: Entities3;
+  private blobs!: BlobLayer;
+  private numbers!: Numbers3;
+  private cur: AreaScene | null = null;
+  private glowTex!: THREE.Texture;
+  private blobTex!: THREE.Texture;
+
+  private cssW = 960;
+  private cssH = 540;
+  private dpr = 1;
+  private time = 0;
+  private fadeAmt = 1;
+  private fadeTarget = 0;
+  private lightingId = "";
+  private weatherId = "";
+  private needSnap = true;
+  private destroyed = false;
+  lost = false;
+  private onLost: ((e: Event) => void) | null = null;
+  private onRestored: (() => void) | null = null;
+  private tmpV = new THREE.Vector3();
+  private ray = new THREE.Raycaster();
+  private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  /** Measured each frame: draw calls and triangles from the last render (harness reads this). */
+  info = { calls: 0, triangles: 0, textures: 0, geometries: 0 };
+
+  async init(init: RendererInit): Promise<void> {
+    this.canvas = init.canvas;
+    this.spec = init.spec;
+    this.world = init.world;
+    this.quality = init.quality;
+    const rect = init.canvas.getBoundingClientRect();
+    this.cssW = Math.max(1, Math.round(rect.width || init.canvas.width || 960));
+    this.cssH = Math.max(1, Math.round(rect.height || init.canvas.height || 540));
+    this.dpr = typeof window !== "undefined" ? Math.min(2, window.devicePixelRatio || 1) : 1;
+    const high = this.quality === "high";
+    let r: THREE.WebGLRenderer;
+    try {
+      r = new THREE.WebGLRenderer({ canvas: init.canvas, antialias: !high, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
+    } catch (e) {
+      throw new Error(`WebGL is not available: ${(e as Error).message}`);
+    }
+    this.r = r;
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.toneMapping = THREE.NoToneMapping;
+    r.shadowMap.enabled = high;
+    r.shadowMap.type = THREE.PCFShadowMap;
+    r.setPixelRatio(this.dpr);
+    r.setSize(this.cssW, this.cssH, false);
+    this.onLost = (e: Event) => {
+      e.preventDefault();
+      this.lost = true;
+    };
+    this.onRestored = () => {
+      this.lost = false;
+    };
+    init.canvas.addEventListener("webglcontextlost", this.onLost);
+    init.canvas.addEventListener("webglcontextrestored", this.onRestored);
+
+    this.lib = new AssetLibrary(init.assets);
+    this.tex = new TexBridge(this.lib, Math.min(8, r.capabilities.getMaxAnisotropy()));
+    this.glowTex = this.tex.canvas("glow", () => glowCanvas(128));
+    this.blobTex = this.tex.canvas("blob", blobCanvas);
+    const atlas = this.tex.canvas("particles", particleAtlas);
+    this.post = new Post3(r, high);
+
+    const start = init.world.areas[init.world.startArea];
+    if (!start) throw new Error(`start area ${init.world.startArea} missing`);
+    const palette = paletteById(start.palette);
+    const look = biomeLook(start.biome);
+    this.lighting = new Lighting(palette, start.lighting, this.quality);
+    this.particles = new Particles(atlas, high ? 1600 : 500, this.shared);
+    this.weatherPs = new Particles(atlas, high ? 1400 : 500, this.shared);
+    this.fx = new Fx3(this.particles, palette, look, this.quality);
+    this.weather = new Weather3(this.weatherPs, palette, look, this.quality);
+    this.weather.onLightning = () => {
+      this.fx.flash(0xeef6ff, 0.55, 6);
+      this.fx.addTrauma(0.15);
+    };
+    this.telegraphs = new Telegraphs3(hex(palette.accent));
+    this.blobs = new BlobLayer(this.blobTex, 512, new THREE.Color(hex(palette.shadow)).multiplyScalar(0.3), 0.02);
+    this.entities = new Entities3(this.entEnv(start));
+    this.fx.bodyH = (id) => this.entities.height(id) * 0.55;
+    this.fx.onBreak = (x, y) => this.cur?.terrain.breakAt(x, y);
+    this.numbers = new Numbers3(this.shared);
+    this.fx.number = (x, y, z, v, c, big) => this.numbers.add(x, y, z, v, c, big);
+    this.scene.add(this.numbers.mesh);
+    this.scene.add(this.lighting.group, this.particles.group, this.weatherPs.group, this.telegraphs.group, this.entities.group, this.blobs.mesh);
+    this.resize(this.cssW, this.cssH, this.dpr);
+
+    await this.lib.preload(areaSlotKeys(this.spec, start));
+    // destroy() may run while textures load (React StrictMode mounts twice).
+    if (this.destroyed) throw new Error("renderer destroyed during init");
+    this.build(start);
+    this.fadeAmt = 1;
+    this.fadeTarget = 0;
+  }
+
+  private entEnv(area: Area): EntEnv {
+    const palette = paletteById(area.palette);
+    return {
+      spec: this.spec,
+      lib: this.lib,
+      tex: this.tex,
+      shared: this.shared,
+      palette,
+      look: biomeLook(area.biome),
+      biome: area.biome,
+      fx: this.fx,
+      lights: this.lighting,
+      telegraphs: this.telegraphs,
+      blobs: this.blobs,
+      quality: this.quality,
+      glowTex: this.glowTex,
+      ringTex: this.tex.canvas("ring", () => particleCanvas("ring")),
+      markerTex: this.tex.canvas(`marker:${palette.accent}`, () => markerCanvas(palette.accent)),
+      darkness: DARKNESS[area.lighting] ?? 0,
+    };
+  }
+
+  private build(area: Area): void {
+    this.teardownArea();
+    this.tex.gen++;
+    const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, area);
+    const cards = new CardCollector();
+    const glows = new CardCollector();
+    const staticBlobs = new BlobLayer(this.blobTex, Math.max(16, area.decor.length + 8), new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
+    staticBlobs.begin();
+    const terrain = buildTerrain(ctx, cards);
+    const lights = [...terrain.lights, ...buildDecor(ctx, cards, glows, staticBlobs, this.glowTex)];
+    staticBlobs.end();
+    const batches: THREE.Object3D[] = [
+      ...cards.build(this.shared, { lean: 0.4, castShadow: this.quality === "high", seeThru: true }),
+      ...glows.build(this.shared, { lean: 1, castShadow: false, seeThru: false, glow: true }),
+    ];
+    this.lighting.set(ctx.palette, area.lighting);
+    const sky = new Sky3(ctx, this.lighting.preset);
+    this.scene.add(sky.group, terrain.group, staticBlobs.mesh, ...batches);
+    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights };
+    this.lightingId = area.lighting;
+    this.applyAtmosphere(ctx);
+    this.fx.setScene(ctx.palette, ctx.look);
+    this.weather.set(area.weather, ctx.palette, ctx.look);
+    this.weatherId = area.weather;
+    this.telegraphs.setAccent(hex(ctx.palette.accent));
+    (this.blobs.mat.uniforms.uColor!.value as THREE.Color).set(hex(ctx.palette.shadow)).multiplyScalar(0.3);
+    this.entities.setEnv(this.entEnv(area));
+    this.particles.clear();
+    this.fx.clear();
+    this.numbers.clear();
+    const u = this.post.mat.uniforms;
+    u.uSat!.value = ctx.palette.saturation * 1.04;
+    u.uCon!.value = ctx.palette.contrast * 1.03;
+    (u.uShadow!.value as THREE.Color).set(hex(ctx.palette.shadow));
+    u.uVignette!.value = this.lighting.preset.night ? 0.45 : 0.28;
+    this.needSnap = true;
+  }
+
+  private applyAtmosphere(ctx: Ctx3): void {
+    const p = this.lighting.preset;
+    // Fog distances are measured from the focus (the camera sits `dist` away), so the player is never in the haze.
+    this.scene.fog = new THREE.Fog(this.lighting.fogColor, this.cam.dist + p.fogNear, this.cam.dist + p.fogFar);
+    this.scene.background = this.lighting.fogColor.clone();
+    this.entities?.setEnv(this.entEnv(ctx.area));
+  }
+
+  private teardownArea(): void {
+    if (!this.cur) return;
+    this.entities.clear();
+    const c = this.cur;
+    c.terrain.dispose();
+    c.sky.dispose();
+    c.staticBlobs.dispose();
+    for (const b of c.batches) {
+      b.removeFromParent();
+      const m = b as THREE.InstancedMesh;
+      m.geometry.dispose();
+      (m.material as THREE.Material).dispose();
+      m.customDepthMaterial?.dispose();
+      m.dispose();
+    }
+    this.cur = null;
+  }
+
+  async setArea(area: Area): Promise<void> {
+    if (this.cur?.area.id === area.id) return;
+    this.fadeTarget = 1;
+    const load = this.lib.preload(areaSlotKeys(this.spec, area));
+    const t0 = performance.now();
+    while (this.fadeAmt < 0.98 && performance.now() - t0 < 400) await new Promise((r) => setTimeout(r, 16));
+    await load;
+    if (this.destroyed) return;
+    this.build(area);
+    // Only this area's art (and the player's) stays resident, on the CPU and the GPU.
+    this.lib.retainOnly(areaSlotKeys(this.spec, area));
+    this.tex.sweep(this.tex.gen);
+    this.fadeTarget = 0;
+  }
+
+  frame(state: SimState, events: readonly SimEvent[], alpha: number, dt: number): void {
+    if (!this.cur || this.destroyed || this.lost) return;
+    dt = Math.min(0.1, Math.max(0, dt));
+    this.time += dt;
+    const ts = state.timeScale ?? 1;
+    const animDt = dt * Math.max(0.08, Math.min(1, ts));
+    const area = this.cur.area;
+    const playerId = state.player?.entity ?? -1;
+
+    for (const ev of events) {
+      this.fx.handle(ev);
+      switch (ev.t) {
+        case "attack":
+          this.entities.onAttack(ev.id, ev.weapon, ev.kind, ev.dir, ev.combo);
+          break;
+        case "move_fx":
+          if (ev.fx === "land" || ev.fx === "ground_pound") this.entities.onLand(ev.id);
+          else if (ev.fx === "jump" || ev.fx === "double_jump" || ev.fx === "bounce") this.entities.onJump(ev.id);
+          break;
+        case "death":
+          this.entities.onDeath(ev.id);
+          break;
+        case "hit":
+          this.entities.onHit(ev.target);
+          break;
+        default:
+          break;
+      }
+    }
+    if (state.lighting && state.lighting !== this.lightingId) {
+      this.lightingId = state.lighting;
+      this.lighting.set(this.cur.ctx.palette, state.lighting);
+      this.applyAtmosphere(this.cur.ctx);
+    }
+    if (state.weather !== undefined && state.weather !== this.weatherId) {
+      this.weatherId = state.weather;
+      this.weather.set(state.weather);
+    }
+
+    this.lighting.begin(dt);
+    this.telegraphs.begin(dt);
+    this.blobs.begin();
+    this.shared.uTime.value = this.time;
+    if (state.areaId === area.id || !state.areaId) this.entities.sync(state.entities, state.tick, alpha, animDt, playerId);
+
+    // Camera.
+    const pe = state.entities.find((e) => e.id === playerId);
+    const pp = this.entities.pos(playerId, alpha) ?? { x: state.camera.x, y: state.camera.y, z: 0 };
+    // Clamp hard only inside locked rooms (dungeon rooms, arenas, boss fights); elsewhere the area edge is soft.
+    const room = state.roomId ? area.rooms.find((r) => r.id === state.roomId) : undefined;
+    const locked = !!room?.lock && !!state.camera.bounds;
+    const bounds = locked ? state.camera.bounds! : { x: 0, y: 0, w: area.w, h: area.h };
+    if (this.needSnap) {
+      this.cam.snap(pp.x, pp.y, bounds, locked);
+      this.needSnap = false;
+    }
+    this.cam.trauma = Math.max(this.cam.trauma, this.fx.trauma);
+    this.fx.trauma = 0;
+    this.cam.update(dt, pp.x, pp.y, pe?.vx ?? 0, pe?.vy ?? 0, bounds, locked);
+    const c = this.cam.cam;
+    // Card orientation: the camera's horizontal right, its up, and the direction back toward it.
+    const e = c.matrixWorld.elements;
+    this.shared.uCamRight.value.set(e[0]!, 0, e[2]!).normalize();
+    this.shared.uCamUp.value.set(e[4]!, e[5]!, e[6]!).normalize();
+    this.shared.uCamBack.value.set(e[8]!, 0, e[10]!).normalize();
+    // See-through hole around the player for anything nearer the camera.
+    if (pe) {
+      this.tmpV.set(pp.x, pp.z + 0.8, pp.y).project(c);
+      const bw = this.r.domElement.width, bh = this.r.domElement.height;
+      const depth = this.tmpV.clone().set(pp.x, pp.z + 0.8, pp.y).applyMatrix4(c.matrixWorldInverse).z;
+      this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.17);
+      this.post.mat.uniforms.uFocusY!.value = this.tmpV.y * 0.5 + 0.5;
+    } else this.shared.uSeeThru.value.w = 0;
+
+    // Lights: the player's lantern first, then props, terrain glow and flashes.
+    const preset = this.lighting.preset;
+    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: pp.z + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
+    for (const l of this.cur.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h, r: l.r, color: l.color, i: preset.props, prio: 1, flicker: 1 });
+    for (const l of this.fx.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h, r: l.r, color: l.color, i: 2.5 * (1 - l.life / l.max), prio: 5 });
+    this.lighting.end(this.cam.fx, this.cam.fy);
+
+    this.fx.update(dt);
+    this.numbers.update(dt);
+    this.particles.update(animDt);
+    this.weather.update(dt, this.cam.fx, this.cam.fy);
+    this.cur.terrain.update(this.time);
+    this.cur.sky.update(c.position);
+    this.blobs.end();
+    this.telegraphs.end();
+
+    const fk = 1 - Math.exp(-dt * 9);
+    this.fadeAmt += (this.fadeTarget - this.fadeAmt) * fk;
+    if (Math.abs(this.fadeAmt - this.fadeTarget) < 0.01) this.fadeAmt = this.fadeTarget;
+    const u = this.post.mat.uniforms;
+    u.uFade!.value = this.fadeAmt;
+    u.uFlashAmt!.value = this.fadeAmt < 0.5 ? this.fx.flashAmt : 0;
+    (u.uFlash!.value as THREE.Color).set(this.fx.flashColor);
+    this.render();
+  }
+
+  private render(): void {
+    this.r.info.autoReset = false;
+    this.r.info.reset();
+    this.post.render(this.scene, this.cam.cam);
+    const i = this.r.info;
+    this.info = { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries };
+  }
+
+  resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void {
+    this.cssW = Math.max(1, Math.round(cssWidth));
+    this.cssH = Math.max(1, Math.round(cssHeight));
+    this.dpr = Math.min(2, devicePixelRatio || 1);
+    if (!this.r || this.destroyed || this.lost) return;
+    this.r.setPixelRatio(this.dpr);
+    this.r.setSize(this.cssW, this.cssH, false);
+    this.cam.resize(this.cssW, this.cssH);
+    if (this.cur) this.applyAtmosphere(this.cur.ctx);
+    this.post.resize(Math.round(this.cssW * this.dpr), Math.round(this.cssH * this.dpr));
+  }
+
+  screenToWorld(sx: number, sy: number): { x: number; y: number } {
+    const ndc = new THREE.Vector2((sx / this.cssW) * 2 - 1, -(sy / this.cssH) * 2 + 1);
+    this.ray.setFromCamera(ndc, this.cam.cam);
+    const hit = this.ray.ray.intersectPlane(this.ground, new THREE.Vector3());
+    return hit ? { x: hit.x, y: hit.z } : { x: this.cam.fx, y: this.cam.fy };
+  }
+
+  worldToScreen(wx: number, wy: number): { x: number; y: number } {
+    const v = new THREE.Vector3(wx, 0, wy).project(this.cam.cam);
+    return { x: (v.x * 0.5 + 0.5) * this.cssW, y: (-v.y * 0.5 + 0.5) * this.cssH };
+  }
+
+  async capture(maxWidth = 1280): Promise<Blob> {
+    // The drawing buffer is not preserved: render now and copy before yielding.
+    if (!this.destroyed && !this.lost) this.render();
+    const src = this.r.domElement;
+    const scale = Math.min(1, maxWidth / src.width);
+    const out = document.createElement("canvas");
+    out.width = Math.round(src.width * scale);
+    out.height = Math.round(src.height * scale);
+    const g = out.getContext("2d")!;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(src, 0, 0, out.width, out.height);
+    return new Promise((resolve, reject) => out.toBlob((b) => (b ? resolve(b) : reject(new Error("capture failed"))), "image/png"));
+  }
+
+  /** Debug and test helpers. */
+  get stats(): { particles: number; area: string; textures: number } {
+    return { particles: (this.particles?.count ?? 0) + (this.weatherPs?.count ?? 0), area: this.cur?.area.id ?? "", textures: this.tex?.count ?? 0 };
+  }
+
+  /** Is a cell open ground (for tests). */
+  openAt(x: number, y: number): boolean {
+    const a = this.cur?.area;
+    return !!a && a.tiles[Math.floor(y) * a.w + Math.floor(x)] === Tile.Empty;
+  }
+
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    if (this.onLost) this.canvas?.removeEventListener("webglcontextlost", this.onLost);
+    if (this.onRestored) this.canvas?.removeEventListener("webglcontextrestored", this.onRestored);
+    try {
+      this.teardownArea();
+      this.entities?.dispose();
+      this.particles?.dispose();
+      this.weatherPs?.dispose();
+      this.telegraphs?.dispose();
+      this.blobs?.dispose();
+      this.numbers?.dispose();
+      this.lighting?.dispose();
+      this.post?.dispose();
+      this.tex?.destroy();
+      this.lib?.destroy();
+    } finally {
+      this.r?.dispose();
+      // Free the context now rather than waiting for GC; the shell gives each run a fresh canvas.
+      this.r?.forceContextLoss();
+    }
+    void this.world;
+    void mix;
+  }
+}

@@ -11,6 +11,7 @@
 import type { BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
 import type { AudioEngine, GamePlayerProps, InputSource, Renderer } from "../contracts";
 import { createRenderer2D } from "../render2d";
+import { createRenderer3D } from "../render3d";
 import { createInput } from "../input";
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
@@ -82,7 +83,8 @@ export class PlayerController {
       this.cb.onStatus("error", `This game could not be built: ${(e as Error).message}`);
       return;
     }
-    const renderer = createRenderer2D();
+    // "3d" is only valid with the top view (the spec enforces it); anything else draws in 2D.
+    const renderer = spec.meta.render === "3d" && spec.meta.view === "top" ? createRenderer3D() : createRenderer2D();
     this.renderer = renderer;
     try {
       await renderer.init({ canvas: this.canvas, spec, world, assets, quality: guessQuality() });
