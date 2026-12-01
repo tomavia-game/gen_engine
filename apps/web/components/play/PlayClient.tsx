@@ -30,6 +30,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const fs = useFullscreen(rootRef);
+  const [barOpen, setBarOpen] = useState(false);
   const idle = useIdle(2800);
   const portrait = usePortraitHint();
   usePlayLock();
@@ -109,7 +110,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   }
 
   return (
-    <div ref={rootRef} className={styles.root} data-idle={idle || undefined}>
+    <div ref={rootRef} className={styles.root} data-idle={idle || undefined} data-fs={fs.active || undefined} data-bar={barOpen ? "open" : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative backdrop from the CDN */}
       <img src={game.thumbUrl} alt="" className={styles.backdrop} aria-hidden="true" />
 
@@ -147,6 +148,17 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           )}
         </div>
       ) : null}
+
+      {/* On short screens and in full screen the bar is tucked away behind this tab, so it never covers the game's HUD. */}
+      <button
+        type="button"
+        className={styles.barTab}
+        onClick={() => setBarOpen((o) => !o)}
+        aria-expanded={barOpen}
+        aria-label={barOpen ? "Hide game menu" : "Show game menu"}
+      >
+        <span aria-hidden="true" />
+      </button>
 
       <header className={styles.bar}>
         <Link href="/" className={styles.home} aria-label="gen_engine home">

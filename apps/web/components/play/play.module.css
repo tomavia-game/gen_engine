@@ -2,6 +2,8 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: var(--ink-950);
   color: var(--text);
 }
@@ -17,8 +19,10 @@
 }
 
 .stage {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  order: 2;
 }
 .player {
   position: absolute;
@@ -83,36 +87,99 @@
 
 /* -------------------------------------------------------------------- bar */
 
+/*
+ * The bar is a row above the stage, never over it: the game's own HUD uses the
+ * stage's corners (health top left, quest tracker top right). On short screens
+ * (phones in landscape) and in full screen it slides away behind a small tab.
+ */
 .bar {
+  position: relative;
+  z-index: 10;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  background: var(--ink-950);
+  border-bottom: 1px solid rgba(216, 177, 105, 0.16);
+}
+.barTab {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 11;
+  width: 64px;
+  height: 18px;
+  transform: translateX(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 10px 10px;
+  background: rgba(8, 13, 25, 0.55);
+  cursor: pointer;
+}
+.barTab span {
+  display: block;
+  width: 26px;
+  height: 3px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: rgba(240, 226, 196, 0.7);
+}
+.barTab:focus-visible {
+  outline: 2px solid var(--brass-300, #d8b169);
+  outline-offset: 2px;
+}
+
+@media (max-height: 540px) {
+  .bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    transform: translateY(-100%);
+    transition: transform 0.25s ease;
+    background: rgba(8, 13, 25, 0.92);
+  }
+  .root[data-bar="open"] .bar {
+    transform: none;
+  }
+  .barTab {
+    display: block;
+  }
+  .root[data-bar="open"] .barTab {
+    top: 56px;
+  }
+}
+.root[data-fs] .bar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
-  background: linear-gradient(180deg, rgba(8, 13, 25, 0.75), rgba(8, 13, 25, 0));
-  transition: opacity 0.5s;
-  pointer-events: none;
+  transform: translateY(-100%);
+  transition: transform 0.25s ease;
+  background: rgba(8, 13, 25, 0.92);
 }
-.bar > * {
-  pointer-events: auto;
+.root[data-fs][data-bar="open"] .bar {
+  transform: none;
 }
-.root[data-idle] .bar {
-  opacity: 0.28;
+.root[data-fs] .barTab {
+  display: block;
 }
-.bar:hover,
-.bar:focus-within {
-  opacity: 1 !important;
+.root[data-fs][data-bar="open"] .barTab {
+  top: 56px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none !important;
+  }
 }
 
 .home {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: rgba(8, 13, 25, 0.55);
   border: 1px solid rgba(216, 177, 105, 0.3);
