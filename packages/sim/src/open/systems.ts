@@ -44,6 +44,11 @@ export interface OpenSystem {
   ui?(g: Game, cmd: UiCommand): boolean;
   /** Apply the open-world fields of an Injection (hour, wanted, vehicle, rep, recipes, explore). */
   inject?(g: Game, inj: Injection): void;
+  /**
+   * Sim.blockAt: the block id at a tile of the current area after edits, "" for none.
+   * Return undefined to let a later system answer (S4 survival owns the block layer).
+   */
+  blockAt?(g: Game, x: number, y: number): string | undefined;
 }
 
 export const OPEN_SYSTEMS: OpenSystem[] = [];
@@ -103,4 +108,14 @@ export function openUi(g: Game, cmd: UiCommand): boolean {
   if (!g.spec.open) return false;
   for (const s of OPEN_SYSTEMS) if (s.ui?.(g, cmd)) return true;
   return false;
+}
+
+/** Sim.blockAt for open worlds: the first system that answers; "" when none does or the game has no open world. */
+export function openBlockAt(g: Game, x: number, y: number): string {
+  if (!g.spec.open) return "";
+  for (const s of OPEN_SYSTEMS) {
+    const b = s.blockAt?.(g, x, y);
+    if (b !== undefined) return b;
+  }
+  return "";
 }
