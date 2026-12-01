@@ -174,7 +174,7 @@ describe("open-world reference games end to end", () => {
         g.drainEvents();
         modes.add(g.state.mode);
       }
-      expect(warn.mock.calls.map((c) => String(c[0]))).toEqual([]);
+      expect(warn.mock.calls.map((c: unknown[]) => String(c[0]))).toEqual([]);
       expect(g.state.open, "still an open world").toBeDefined();
       // The script reached the world, not only the title.
       expect(modes.has("playing")).toBe(true);
