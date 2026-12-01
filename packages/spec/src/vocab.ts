@@ -42,7 +42,7 @@ export const ABILITIES = v({
   light: { desc: "Carries a light that reveals dark areas." },
   // Open world (docs/OPENWORLD.md). Disabled until the work package named in the comment enables it.
   /** S2 vehicles. */
-  hotwire: { desc: "Can take parked or moving vehicles that belong to others; without it only vehicles the player owns can be driven.", views: ["top"], enabled: false },
+  hotwire: { desc: "Can take parked or moving vehicles that belong to others; without it only vehicles the player owns can be driven.", views: ["top"] },
 });
 export type AbilityId = keyof typeof ABILITIES;
 
@@ -339,8 +339,8 @@ export const TRIGGERS = v({
   var_reached: { desc: "A variable reaches a value. ref = variable name, n = value." },
   dialogue_ended: { desc: "A conversation closes. ref = dialogue id." },
   // Open world triggers; the comment names the work package that fires each.
-  /** S2 */ vehicle_entered: { desc: "The player gets into a vehicle. ref = vehicle id (empty = any).", views: ["top"], enabled: false },
-  /** S2 */ vehicle_wrecked: { desc: "A vehicle is destroyed. ref = vehicle id (empty = any).", views: ["top"], enabled: false },
+  /** S2 */ vehicle_entered: { desc: "The player gets into a vehicle. ref = vehicle id (empty = any).", views: ["top"] },
+  /** S2 */ vehicle_wrecked: { desc: "A vehicle is destroyed. ref = vehicle id (empty = any).", views: ["top"] },
   /** S3 */ wanted_changed: { desc: "The wanted level reaches n stars (0 = cleared).", views: ["top"], enabled: false },
   /** S3 */ crime: { desc: "The player commits a crime the law sees. ref = crime kind: assault, theft, vandalism, murder, vehicle (empty = any).", views: ["top"], enabled: false },
   /** S1 */ time_of_day: { desc: "The clock reaches hour n (0-23). Fires every day.", views: ["top"] },
@@ -364,7 +364,7 @@ export const CONDITIONS = v({
   has_ability: { desc: "The player has ability ref." },
   chance: { desc: "True n percent of the time." },
   /** S3 */ wanted: { desc: "The wanted level (0-5 stars) compared to n with op.", views: ["top"], enabled: false },
-  /** S2 */ in_vehicle: { desc: "The player is driving or riding: ref = vehicle id or vehicle kind (empty = any vehicle); op 'not' for on foot.", views: ["top"], enabled: false },
+  /** S2 */ in_vehicle: { desc: "The player is driving or riding: ref = vehicle id or vehicle kind (empty = any vehicle); op 'not' for on foot.", views: ["top"] },
   /** S1 */ hour: { desc: "The clock hour (0-23) compared to n with op.", views: ["top"] },
   /** S1 */ night: { desc: "It is night (op 'is') or day (op 'not').", views: ["top"] },
   /** S3 */ rep: { desc: "Reputation with faction ref (-100..100) compared to n with op.", views: ["top"], enabled: false },
@@ -408,8 +408,8 @@ export const ACTIONS = v({
   /** S3 */ clear_wanted: { desc: "Clear the wanted level.", views: ["top"], enabled: false },
   /** S3 */ add_rep: { desc: "Change reputation with faction ref by n tiers (-3..3; tuning turns tiers into points).", views: ["top"], enabled: false },
   /** S3 */ give_money: { desc: "Give money of reward tier n (1-5) in the game's currency (negative takes it).", views: ["top"], enabled: false },
-  /** S2 */ give_vehicle: { desc: "Park vehicle ref, owned by the player, at at (landmark id; empty = beside the player). In a stage's begin actions it is the mission's vehicle and is replaced, not duplicated, on retry.", views: ["top"], enabled: false },
-  /** S2 */ spawn_vehicle: { desc: "Spawn n of vehicle ref at at (landmark id), driven by enemy text (an enemy id) when given; the crew is hostile. Spawns from a stage's begin actions are removed on retry and abandon.", views: ["top"], enabled: false },
+  /** S2 */ give_vehicle: { desc: "Park vehicle ref, owned by the player, at at (landmark id; empty = beside the player). In a stage's begin actions it is the mission's vehicle and is replaced, not duplicated, on retry.", views: ["top"] },
+  /** S2 */ spawn_vehicle: { desc: "Spawn n of vehicle ref at at (landmark id), driven by enemy text (an enemy id) when given; the crew is hostile. Spawns from a stage's begin actions are removed on retry and abandon.", views: ["top"] },
   /** S1 */ set_time: { desc: "Set the clock to hour n (0-23).", views: ["top"] },
   /** S4 */ unlock_recipe: { desc: "Teach the player recipe ref.", views: ["top"], enabled: false },
   /** S5 */ fail_quest: { desc: "Fail the current stage of quest ref (the player may retry it). text = why.", views: ["top"] },
@@ -431,7 +431,7 @@ export const GATE_KINDS = v({
   /** S3 */
   rep: { desc: "Opens when reputation with faction ref is at least n (-100..100).", views: ["top"], enabled: false },
   /** S2: a district reached only by boat, mount or hover vehicle. */
-  vehicle: { desc: "Needs a vehicle of kind ref (boat, mount, hover) to cross.", views: ["top"], enabled: false },
+  vehicle: { desc: "Needs a vehicle of kind ref (boat, mount, hover) to cross.", views: ["top"] },
 });
 export type GateKind = keyof typeof GATE_KINDS;
 
@@ -449,7 +449,7 @@ export const ITEM_KINDS = v({
   /** S4 */ block: { desc: "A placeable block. ref = block id. Placing one uses it up; mining the block gives its drops.", views: ["top"], enabled: false },
   /** S4 */ material: { desc: "A crafting material (wood, ore, cloth). No direct effect.", views: ["top"], enabled: false },
   /** S3 */ ammo: { desc: "Ammunition. ref = weapon id it loads (empty = every weapon that uses this item), n = rounds per pickup as a tier 1-5.", views: ["top"], enabled: false },
-  /** S2 */ vehicle: { desc: "Ownership of vehicle ref: picking it up parks that vehicle, owned by the player, at the nearest road.", views: ["top"], enabled: false },
+  /** S2 */ vehicle: { desc: "Ownership of vehicle ref: picking it up parks that vehicle, owned by the player, at the nearest road.", views: ["top"] },
   /** S4 */ blueprint: { desc: "Teaches recipe ref when picked up.", views: ["top"], enabled: false },
 });
 export type ItemKind = keyof typeof ITEM_KINDS;
@@ -539,14 +539,14 @@ export type OpenFamily = keyof typeof OPEN_FAMILIES;
 
 /** S2 vehicles. How each kind moves and what it collides with is in VEHICLE in tuning.ts. */
 export const VEHICLE_KINDS = v({
-  car: { desc: "Four wheels on roads and open ground. The everyday ride: steady and quick.", views: ["top"], enabled: false },
-  fast_car: { desc: "A car built for speed: the fastest on roads, slides in turns, fragile.", views: ["top"], enabled: false },
-  heavy: { desc: "Truck, van, bus or armoured carrier: slow to turn, very tough, shoves cars aside.", views: ["top"], enabled: false },
-  bike: { desc: "Motorbike or scooter: nimble, fits through narrow gaps, the rider is thrown off in a hard crash.", views: ["top"], enabled: false },
-  mount: { desc: "A riding animal (horse, lizard, giant bird): goes anywhere on land, hops low fences and hedges, never runs anyone over.", views: ["top"], enabled: false },
-  cart: { desc: "A slow wagon or rickshaw that carries cargo for delivery missions.", views: ["top"], enabled: false },
-  boat: { desc: "Moves only on water: rivers, lakes, harbours and the sea.", views: ["top"], enabled: false },
-  hover: { desc: "Hover-bike or skimmer: crosses land and water alike, fragile.", views: ["top"], enabled: false },
+  car: { desc: "Four wheels on roads and open ground. The everyday ride: steady and quick.", views: ["top"] },
+  fast_car: { desc: "A car built for speed: the fastest on roads, slides in turns, fragile.", views: ["top"] },
+  heavy: { desc: "Truck, van, bus or armoured carrier: slow to turn, very tough, shoves cars aside.", views: ["top"] },
+  bike: { desc: "Motorbike or scooter: nimble, fits through narrow gaps, the rider is thrown off in a hard crash.", views: ["top"] },
+  mount: { desc: "A riding animal (horse, lizard, giant bird): goes anywhere on land, hops low fences and hedges, never runs anyone over.", views: ["top"] },
+  cart: { desc: "A slow wagon or rickshaw that carries cargo for delivery missions.", views: ["top"] },
+  boat: { desc: "Moves only on water: rivers, lakes, harbours and the sea.", views: ["top"] },
+  hover: { desc: "Hover-bike or skimmer: crosses land and water alike, fragile.", views: ["top"] },
 });
 export type VehicleKind = keyof typeof VEHICLE_KINDS;
 
