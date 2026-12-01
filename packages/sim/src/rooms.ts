@@ -1,0 +1,154 @@
+/**
+ * Rooms: which room the player is in, entity activation (dormant outside the
+ * player's room and view), ambush spawns, seal rooms, arena locks and the
+ * camera target and bounds.
+ */
+import type { Room } from "@gen/spec";
+import type { Entity } from "./entity";
+import { Team } from "./entity";
+import { FEEL } from "./feel";
+import type { Game } from "./game";
+import { memory, spawnFrom } from "./area";
+import { setDoorSealed } from "./objects";
+
+function findRoom(g: Game, id: string): Room | undefined {
+  return id ? g.area.rooms.find((r) => r.id === id) : undefined;
+}
+
+export function hostilesIn(g: Game, roomId: string): number {
+  let n = 0;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.alive && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss") && e.room === roomId) n++;
+  }
+  return n;
+}
+
+function isWaveRegion(g: Game): boolean {
+  return !!g.spec.regions.find((r) => r.id === g.area.regionId)?.waves;
+}
+
+function enterRoom(g: Game, room: Room): void {
+  const mem = memory(g, g.area.id);
+  mem.woke ??= [];
+  if (!isWaveRegion(g) || room.beat !== "waves") {
+    for (const sp of g.area.spawns) {
+      if (!sp.dormant || sp.room !== room.id || mem.gone.includes(sp.uid) || mem.woke.includes(sp.uid)) continue;
+      mem.woke.push(sp.uid);
+      const e = spawnFrom(g, sp, true);
+      if (e) e.room = room.id;
+    }
+  }
+  if (room.seal && !g.d.sealed.includes(room.id) && hostilesIn(g, room.id) > 0) seal(g, room, true);
+}
+
+function seal(g: Game, room: Room, on: boolean): void {
+  if (on) g.d.sealed.push(room.id);
+  else g.d.sealed = g.d.sealed.filter((r) => r !== room.id);
+  const r = room.rect;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.kind !== "object" || e.obj?.type !== "door") continue;
+    if (e.x >= r.x - 1.5 && e.x <= r.x + r.w + 1.5 && e.y >= r.y - 1.5 && e.y <= r.y + r.h + 1.5) setDoorSealed(g, e, on);
+  }
+  const s = g.d.state;
+  if (!g.d.bossId) {
+    s.music = on ? g.spec.look.music.combat : g.spec.look.music.explore;
+    g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
+  }
+}
+
+export function unsealAll(g: Game): void {
+  for (const id of [...g.d.sealed]) {
+    const r = findRoom(g, id);
+    if (r) seal(g, r, false);
+  }
+  g.d.sealed = [];
+}
+
+export function updateRooms(g: Game): void {
+  const s = g.d.state;
+  const d = g.d;
+  const p = g.player;
+  const roomId = g.roomOf(p.x, g.side ? p.y - 0.1 : p.y);
+  if (roomId !== s.roomId) {
+    s.roomId = roomId;
+    const r = findRoom(g, roomId);
+    if (r) enterRoom(g, r);
+  }
+  const room = findRoom(g, roomId);
+  const locked = !!room && (room.lock || d.sealed.includes(room.id));
+  const list = s.entities as Entity[];
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i]!;
+    if (e === p || e.gone) continue;
+    if (e.kind === "projectile" || e.kind === "zone") {
+      e.active = true;
+      continue;
+    }
+    if (e.kind === "enemy" || e.kind === "boss") e.room = g.roomOf(e.x, g.side ? e.y - e.h / 2 : e.y);
+    const near = Math.abs(e.x - p.x) < FEEL.activeRangeX && Math.abs(e.y - p.y) < FEEL.activeRangeY;
+    if (e.kind === "boss" && d.bossId === e.id) e.active = true;
+    else if (e.ai.boss) e.active = true;
+    else if (e.kind === "object" && e.obj?.always) e.active = true;
+    else e.active = locked ? e.room === roomId || (e.room === "" && near) : near || (e.room !== "" && e.room === roomId);
+    if (!d.seenEnemy && e.kind === "enemy" && e.active && Math.abs(e.x - p.x) < 9 && Math.abs(e.y - p.y) < 6) {
+      d.seenEnemy = true;
+      g.hint("attack");
+    }
+  }
+  // Unseal cleared rooms.
+  for (const id of d.sealed) {
+    if (hostilesIn(g, id) === 0) {
+      const r = findRoom(g, id);
+      if (r) seal(g, r, false);
+      break;
+    }
+  }
+  // Keep the player inside a sealed room or a boss arena.
+  let clampRect = null as null | { x: number; y: number; w: number; h: number };
+  const boss = d.bossId ? g.get(d.bossId) : undefined;
+  if (boss && boss.alive && boss.boss && boss.boss.st !== "dormant") clampRect = boss.boss.arena;
+  else if (room && d.sealed.includes(room.id)) clampRect = room.rect;
+  if (clampRect && p.alive) {
+    const hw = p.w / 2;
+    if (p.x >= clampRect.x - 1 && p.x <= clampRect.x + clampRect.w + 1) {
+      if (p.x < clampRect.x + hw) {
+        p.x = clampRect.x + hw;
+        if (p.vx < 0) p.vx = 0;
+      } else if (p.x > clampRect.x + clampRect.w - hw) {
+        p.x = clampRect.x + clampRect.w - hw;
+        if (p.vx > 0) p.vx = 0;
+      }
+      if (!g.side) p.y = Math.max(clampRect.y + p.h / 2, Math.min(clampRect.y + clampRect.h - p.h / 2, p.y));
+    }
+  }
+  if (d.bossDoneT > 0) {
+    d.bossDoneT -= g.dt;
+    if (d.bossDoneT <= 0) {
+      d.bossId = 0;
+      s.boss = null;
+      s.music = g.spec.look.music.explore;
+      g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
+    }
+  }
+}
+
+export function updateCamera(g: Game): void {
+  const s = g.d.state;
+  const p = g.player;
+  const cam = s.camera;
+  if (g.side) {
+    cam.x = p.x + p.facing * 1.5;
+    cam.y = p.y - p.h * 0.5 - 1;
+  } else {
+    cam.x = p.x;
+    cam.y = p.y;
+  }
+  const boss = g.d.bossId ? g.get(g.d.bossId) : undefined;
+  const room = findRoom(g, s.roomId);
+  let b: { x: number; y: number; w: number; h: number };
+  if (boss && boss.boss?.arena && boss.boss.st !== "dormant") b = boss.boss.arena;
+  else if (room && (room.lock || g.d.sealed.includes(room.id))) b = room.rect;
+  else b = { x: 0, y: 0, w: g.area.w, h: g.area.h };
+  const cb = cam.bounds;
+  if (!cb || cb.x !== b.x || cb.y !== b.y || cb.w !== b.w || cb.h !== b.h) cam.bounds = { x: b.x, y: b.y, w: b.w, h: b.h };
+}
