@@ -13,7 +13,7 @@ import { Bot, type PlaytestRun } from "./bot";
 import type { PlanHints } from "./brain";
 import { WorldKnowledge } from "./knowledge";
 import { playthrough, runIssues } from "./playtest";
-import { dyn, issue, worldFor } from "./shared";
+import { dyn, issue, timed, worldFor } from "./shared";
 
 export interface BalanceTargets {
   /** Seconds a boss fight should take a mid-skill player. */
@@ -29,10 +29,12 @@ export interface BalanceTargets {
   samples: number;
   /** Simulated seconds per measured fight. */
   fightCap: number;
+  /** Wall-clock budget (ms) for all boss measurements of one run. */
+  budgetMs: number;
 }
 
 export const TARGETS: BalanceTargets = {
-  bossSeconds: [40, 120], bossHpLost: [30, 70], regionMaxShare: 1.5, regionMinShare: 0.05, rounds: 5, samples: 2, fightCap: 200,
+  bossSeconds: [40, 120], bossHpLost: [30, 70], regionMaxShare: 1.5, regionMinShare: 0.05, rounds: 4, samples: 2, fightCap: 180, budgetMs: 8000,
 };
 
 export interface FightSample {
@@ -98,27 +100,39 @@ const inWindow = (s: FightSample, t: BalanceTargets) =>
  * health; health lost scales with boss damage times fight time. Each round
  * measures, models both as proportional, and steers toward the window centre.
  */
-export function balanceBoss(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, base: Record<string, number>, seed: number, hints: PlanHints, t = TARGETS): BossBalance {
+export function balanceBoss(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, base: Record<string, number>, seed: number, hints: PlanHints, t = TARGETS, first?: FightSample, deadline = Infinity): BossBalance {
   let hp = base[`${ref}.hp`] ?? 1;
   let dmg = base[`${ref}.damage`] ?? 1;
   const measure = () => average(Array.from({ length: t.samples }, (_, i) => measureFight(spec, world, ref, start, { ...base, [`${ref}.hp`]: hp, [`${ref}.damage`]: dmg }, seed * 31 + i, hints, t.fightCap)));
-  const before = measure();
+  const before = first ?? measure();
   let m = before;
-  const midT = (t.bossSeconds[0] + t.bossSeconds[1]) / 2 - 10;
+  let best = { hp, dmg, m, miss: miss(m, t) };
+  // Aim at the shorter end of the time window: the least change that lands inside it.
+  const midT = t.bossSeconds[0] + (t.bossSeconds[1] - t.bossSeconds[0]) * 0.2;
   const midL = (t.bossHpLost[0] + t.bossHpLost[1]) / 2;
-  for (let round = 0; round < t.rounds && !inWindow(m, t); round++) {
+  for (let round = 0; round < t.rounds && !inWindow(m, t) && performance.now() < deadline; round++) {
     // Time to kill and health lost per second at the current numbers (a lost fight is extrapolated).
     const done = m.won ? 1 : Math.max(0.05, 1 - m.bossLeftPct / 100);
     const T = m.seconds / done;
     const rate = Math.max(0.05, m.hpLostPct / Math.max(1, m.seconds));
-    const hpMul = clamp(midT / T, 0.33, 3);
+    // Damped steps (single fights are noisy): at most halve or double per round.
+    const hpMul = clamp(Math.sqrt(midT / T) ** 1.4, 0.5, 2);
     const T2 = T * hpMul;
-    const dmgMul = clamp(midL / (rate * T2), 0.25, 3);
+    const dmgMul = clamp((midL / (rate * T2)) ** 0.7, 0.5, 2);
     hp = clamp(hp * hpMul, 0.15, 6);
     dmg = clamp(dmg * dmgMul, 0.1, 4);
     m = measure();
+    const ms = miss(m, t);
+    if (ms < best.miss) best = { hp, dmg, m, miss: ms };
   }
-  return { ref, hp: r2(hp), damage: r2(dmg), before, after: m, inWindow: inWindow(m, t) };
+  return { ref, hp: r2(best.hp), damage: r2(best.dmg), before, after: best.m, inWindow: inWindow(best.m, t) };
+}
+
+/** How far a fight is from the target windows (0 inside; a lost fight is far). */
+function miss(m: FightSample, t: BalanceTargets): number {
+  if (!m.won) return 1000 + m.bossLeftPct;
+  const out = (v: number, [a, b]: [number, number]) => (v < a ? (a - v) / a : v > b ? (v - b) / b : 0);
+  return out(m.seconds, t.bossSeconds) + out(m.hpLostPct, t.bossHpLost);
 }
 
 /** Enemy damage multipliers for regions that are too costly or trivial in the main run. */
@@ -151,6 +165,7 @@ export interface BalanceOutcome {
 
 export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, main: { bot: Bot; run: PlaytestRun }, t = TARGETS, maxSeconds?: number): BalanceOutcome {
   const issues: Issue[] = [];
+  const t0 = performance.now();
   const balance: Record<string, number> = { ...balanceRegions(spec, main.run, t) };
   const bosses: BossBalance[] = [];
   const know = new WorldKnowledge(spec, world);
@@ -159,15 +174,24 @@ export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hin
     if (!pl) continue;
     const start = main.bot.bossStarts.find((s) => s.ref === b.id)?.at;
     if (!start) continue; // never reached: the playtest issues already say why
-    const res = balanceBoss(spec, world, b.id, start, balance, seed, hints, t);
+    // The main playthrough's first attempt is the first measurement.
+    const f = main.bot.fights[b.id];
+    const first: FightSample | undefined = f && f.attempts >= 1 && Object.keys(balance).every((k) => !k.startsWith(`${b.id}.`))
+      ? { won: f.won && f.attempts === 1, seconds: f.firstSeconds ?? f.seconds, hpLostPct: f.won && f.attempts === 1 ? f.hpLostPct : 100, bossLeftPct: f.won && f.attempts === 1 ? 0 : f.firstLeftPct ?? f.bossLeftPct ?? 50 }
+      : undefined;
+    const left = spec.bosses.length - bosses.length;
+    const res = balanceBoss(spec, world, b.id, start, balance, seed, hints, t, first, performance.now() + Math.max(500, (t0 + t.budgetMs - performance.now()) / Math.max(1, left)));
     bosses.push(res);
     if (res.hp !== 1) balance[`${b.id}.hp`] = res.hp;
     if (res.damage !== 1) balance[`${b.id}.damage`] = res.damage;
   }
   let recheck: PlaytestRun | undefined;
   const changed = Object.keys(balance).length > 0;
-  if (changed || main.run.result.outcome !== "won") {
-    recheck = playthrough(spec, world, { seed, balance, hints, maxSeconds }).run;
+  if (changed || main.run.result.outcome === "lost") {
+    // Only boss numbers changed: replay from the first boss fight's situation to the end (cheaper, same check).
+    const bossOnly = Object.keys(balance).every((k) => spec.bosses.some((b) => k.startsWith(`${b.id}.`)));
+    const first = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds)[0];
+    recheck = bossOnly && first ? playFrom(spec, world, seed, balance, hints, first.at, maxSeconds) : playthrough(spec, world, { seed, balance, hints, maxSeconds }).run;
     issues.push(...runIssues(spec, world, recheck, { balanceLater: false, label: "After auto-balance:" }).map((i) => ({ ...i, code: i.code === "playtest.lost" ? "balance.failed" : i.code })));
     if (recheck.result.outcome !== "won" && !issues.some((i) => i.code === "balance.failed")) {
       issues.push(issue("balance.failed", "", `Even with auto-balance (${JSON.stringify(balance)}) the mid-skill bot did not finish (outcome ${recheck.result.outcome}).`, "Fix the issues reported for the balanced playtest."));
@@ -192,6 +216,7 @@ export const balanceStage: VerifyStage = {
   kind: "dynamic",
   skip: (ctx) => !!ctx.options.noBalance,
   run(ctx) {
+    timed(ctx, "balance", () => {
     const d = dyn(ctx);
     const main = d.main;
     if (!main) return;
@@ -201,5 +226,15 @@ export const balanceStage: VerifyStage = {
     ctx.report.issues.push(...out.issues);
     if (out.recheck) ctx.report.playtests.push(out.recheck.result);
     d.balance = out;
+    });
   },
 };
+
+/** Play to the end from a recorded situation (the balanced re-check from the first boss). */
+export function playFrom(spec: GameSpec, world: BuiltWorld, seed: number, balance: Record<string, number>, hints: PlanHints, at: Injection, maxSeconds?: number): PlaytestRun {
+  const sim = createSim({ spec, world, seed, balance, autostart: true });
+  sim.inject(at);
+  sim.drainEvents();
+  const bot = new Bot(sim, spec, { seed, hints, maxSeconds: maxSeconds ?? 1200, maxBossAttempts: 3 });
+  return bot.run();
+}

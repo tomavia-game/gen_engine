@@ -32,7 +32,7 @@ if (!which) {
   console.error("usage: playtest.ts <fixture|spec.json> [--seed n] [--skill mid] [--trace [file]] [--log] [--balance json] [--verify]");
   process.exit(2);
 }
-const spec: GameSpec = FIXTURES[which] ?? parseSpec(JSON.parse(readFileSync(which, "utf8")));
+const spec: GameSpec = FIXTURES[which] ?? parseBundleOrSpec(readFileSync(which, "utf8"));
 const seed = opt("seed") ? Number(opt("seed")) : spec.meta.seed;
 const skill = (opt("skill") ?? "mid") as "low" | "mid" | "high";
 const pad = (s: string | number | boolean, n: number) => String(s).padEnd(n);
@@ -72,3 +72,8 @@ if (flag("trace")) {
   console.log(`\ntrace: ${run.trace.length} points written to ${file}`);
 }
 process.exit(r.outcome === "won" ? 0 : 1);
+
+function parseBundleOrSpec(text: string) {
+  const raw = JSON.parse(text) as { spec?: unknown };
+  return parseSpec(raw.spec ?? raw);
+}

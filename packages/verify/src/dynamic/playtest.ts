@@ -8,7 +8,7 @@ import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun } from "./bot";
 import type { PlanHints } from "./brain";
-import { dyn, issue, placePath, playCap, worldFor } from "./shared";
+import { dyn, issue, timed, placePath, playCap, worldFor } from "./shared";
 
 export interface PlayOptions {
   seed: number;
@@ -97,6 +97,7 @@ export const playtestStage: VerifyStage = {
   name: "playtest",
   kind: "dynamic",
   run(ctx) {
+    timed(ctx, "playtest", () => {
     const d = dyn(ctx);
     const spec = ctx.spec;
     const seeds = ctx.options.seeds?.length ? ctx.options.seeds : [spec.meta.seed];
@@ -109,5 +110,6 @@ export const playtestStage: VerifyStage = {
       ctx.report.issues.push(...runIssues(spec, world, run, { balanceLater: !ctx.options.noBalance }));
     }
     if (d.main?.run.result.outcome === "won") ctx.report.issues.push(...regionIssues(spec, d.main.run));
+    });
   },
 };

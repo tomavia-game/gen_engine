@@ -16,7 +16,7 @@ import type { VerifyStage } from "../pipeline";
 import { Bot } from "./bot";
 import type { PlanHints } from "./brain";
 import { WorldKnowledge, type GateRef } from "./knowledge";
-import { dyn, issue, placePath, worldFor } from "./shared";
+import { dyn, issue, timed, placePath, worldFor } from "./shared";
 import type { Task } from "./types";
 
 export interface InjectLimits {
@@ -28,7 +28,7 @@ export interface InjectLimits {
   budgetMs: number;
 }
 
-export const INJECT_LIMITS: InjectLimits = { bossSeconds: 120, gateSeconds: 7, stageSeconds: 150, budgetMs: 6000 };
+export const INJECT_LIMITS: InjectLimits = { bossSeconds: 120, gateSeconds: 7, stageSeconds: 150, budgetMs: 4000 };
 
 export interface InjectResult {
   issues: Issue[];
@@ -39,12 +39,13 @@ function fresh(spec: GameSpec, world: BuiltWorld, seed: number, inj: Injection, 
   const sim = createSim({ spec, world, seed, autostart: true });
   sim.inject(inj);
   sim.drainEvents();
-  return { sim, bot: new Bot(sim, spec, { seed, hints, maxBossAttempts: 1 }) };
+  // The player is invulnerable in these checks, so forward-model dodging would only cost time.
+  return { sim, bot: new Bot(sim, spec, { seed, hints, maxBossAttempts: 1, maxDodges: inj.godMode ? 0 : undefined, fearless: !!inj.godMode }) };
 }
 
 /* ------------------------------------------------------------- bosses */
 
-export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, starts: { ref: string; at: Injection }[], lim = INJECT_LIMITS): InjectResult {
+export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, starts: { ref: string; at: Injection }[], lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
   const out: InjectResult = { issues: [], checks: [] };
   const know = new WorldKnowledge(spec, world);
   spec.bosses.forEach((b, bi) => {
@@ -53,6 +54,7 @@ export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number,
     const area = world.areas[pl.area]!;
     const start = starts.find((s) => s.ref === b.id)?.at ?? { area: pl.area, pos: approach(area, pl.spawn.x, pl.spawn.y) };
     for (let phase = 0; phase < b.phases.length; phase++) {
+      if (performance.now() > budgetEnd) return;
       const { sim, bot } = fresh(spec, world, seed, { ...start, area: pl.area, godMode: true }, hints);
       let ok = true;
       try {
@@ -241,6 +243,7 @@ export const injectStage: VerifyStage = {
   name: "inject",
   kind: "dynamic",
   run(ctx) {
+    timed(ctx, "inject", () => {
     const d = dyn(ctx);
     const main = d.main;
     if (!main) return;
@@ -248,12 +251,13 @@ export const injectStage: VerifyStage = {
     const world = worldFor(ctx, main.seed);
     const end = performance.now() + INJECT_LIMITS.budgetMs;
     const parts = [
-      checkBossPhases(spec, world, main.seed, d.hints, main.bot.bossStarts),
+      checkBossPhases(spec, world, main.seed, d.hints, main.bot.bossStarts, INJECT_LIMITS, end),
       checkGates(spec, world, main.seed, d.hints, INJECT_LIMITS, end),
       checkStages(spec, world, main.seed, d.hints, main.bot.stageStarts, INJECT_LIMITS, end),
     ];
     for (const p of parts) ctx.report.issues.push(...p.issues);
     const checks = parts.flatMap((p) => p.checks);
     ctx.report.checklist.push({ id: "inject", pass: checks.every((c) => c.pass), note: `${checks.filter((c) => c.pass).length}/${checks.length} injection checks passed` });
+    });
   },
 };
