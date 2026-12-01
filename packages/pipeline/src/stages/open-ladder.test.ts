@@ -108,6 +108,15 @@ describe("open-world ladder steps", () => {
     expect(r.spec.regions.length).toBe(s.regions.length);
   });
 
+  it("the sure path softens a boss the bot lost to", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const i: Issue = { code: "playtest.open_mission_lost", severity: "error", path: `quests[${qi}].stages[1]`, message: `Mission "x" (m6_finale, finale, seed 1): the game was lost: gave up on boss glass_queen` };
+    const r = surePath(s, report(story(s).slice(0, -1).map((q) => row(q)), [i]));
+    expect(r.kind).toBe("sure");
+    expect(r.spec.bosses[0]!.toughness).toBe(s.bosses[0]!.toughness - 1);
+  });
+
   it("never loses what opens a district: a cut mission's flag moves to the one before it", () => {
     let s = city();
     // m5 sets tower_open, which the Glass Mile's crossing into the tower needs.

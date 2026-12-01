@@ -382,6 +382,18 @@ export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
   if (!finale) return { spec, changes, kind: "none" };
   const fin = faultRegion(s, { quest: finale.id, stage: Math.max(0, finale.stages.length - 1), boss: "", code: "", route: false });
   changes.push(...openWays(s, wayTo(s, fin || s.start)));
+  // A boss fight the bot lost (after auto-balance) is softened one tier, as the boss rung does: the sure path
+  // is often reached with no time left for the per-mission rungs.
+  for (const f of missionFaults(s, report)) {
+    if (f.code !== "playtest.open_mission_lost") continue;
+    const ob = s.quests.find((q) => q.id === f.quest)?.stages[f.stage]?.objective;
+    const ref = f.boss || (ob?.type === "defeat" ? ob.ref : "");
+    const b = s.bosses.find((x) => x.id === ref);
+    if (!b || (b.toughness <= 1 && !b.phases.some((p) => p.attacks.some((a) => a.power > 1)))) continue;
+    if (b.toughness > 1) b.toughness--;
+    for (const p of b.phases) for (const a of p.attacks) a.power = Math.max(1, a.power - 1);
+    changes.push(`boss ${b.id} softened (toughness ${b.toughness}, attacks one tier weaker)`);
+  }
   const proven = provenMissions(report.playtests);
   const story = s.quests.filter((q) => q.mission?.kind === "story");
   for (const q of story.slice(1)) {
