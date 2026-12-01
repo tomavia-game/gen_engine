@@ -1,93 +1,83 @@
 {
  "prompt": "a metroidvania-lite in a sunken clockwork city",
- "images": true,
+ "images": false,
  "env": {},
- "startedAt": "2026-12-01T06:28:12.634Z",
+ "startedAt": "2026-12-01T08:18:04.028Z",
  "intake": {
   "ok": true,
-  "summary": "A small connected world of flooded clockwork ruins where new tools unlock old paths.",
+  "summary": "A small connected world of a flooded clockwork city where new gadgets unlock sealed paths back through its drowned districts.",
   "questions": [
    {
     "id": "combat",
-    "text": "How should the diver defend themselves in the flooded city?",
+    "text": "How should the clockwork guardians in the flooded city be dealt with?",
     "options": [
      {
-      "id": "mixed",
-      "label": "Blade and throwing gears",
-      "hint": "A close strike plus a thrown gear for distant foes."
+      "id": "close",
+      "label": "Up close with a wrench",
+      "hint": "Short-range strikes that force you into danger."
      },
      {
-      "id": "close",
-      "label": "Up close only",
-      "hint": "A lantern-blade and quick dodges, no ranged attacks."
+      "id": "mixed",
+      "label": "Wrench plus a thrown cog",
+      "hint": "Close strikes with a ranged throw for tricky foes."
      },
      {
       "id": "ranged",
-      "label": "Spring-loaded launcher",
-      "hint": "Keep your distance and fire bolts at the clockwork guardians."
-     },
-     {
-      "id": "none",
-      "label": "Sneak and avoid",
-      "hint": "No fighting; slip past the machines and solve their gears."
+      "label": "Keep distance with cog bolts",
+      "hint": "Aim and fire at guardians from afar."
      }
     ],
     "default": "mixed"
    },
    {
     "id": "narrative",
-    "text": "How much story do you want?",
+    "text": "How much story should surround the city's clocks and their keepers?",
     "options": [
-     {
-      "id": "some",
-      "label": "A little story",
-      "hint": "A few characters, a goal worth caring about and a satisfying ending."
-     },
      {
       "id": "light",
       "label": "Just the action",
-      "hint": "A line or two to set the scene, then straight to playing."
+      "hint": "A line or two, then straight into exploring."
+     },
+     {
+      "id": "some",
+      "label": "A few characters and a goal",
+      "hint": "A handful of voices and a satisfying ending."
      },
      {
       "id": "rich",
-      "label": "Story first",
-      "hint": "Memorable characters, side quests and a choice that changes the ending."
+      "label": "Story-first with choices",
+      "hint": "Side quests and an ending shaped by choices."
      }
     ],
     "default": "some"
    },
    {
     "id": "tone",
-    "text": "What should the sunken city feel like?",
+    "text": "Should the sunken city feel eerie and quiet, or lively and wistful?",
     "options": [
      {
       "id": "mysterious",
-      "label": "Fog and hidden secrets",
-      "hint": "Quiet drowned ruins that hide things to find."
-     },
-     {
-      "id": "spooky",
-      "label": "Creaking and eerie",
-      "hint": "Lanterns in the dark and things that go bump."
+      "label": "Fog, ruins and hidden secrets",
+      "hint": "Quiet drowned streets that reward curiosity."
      },
      {
       "id": "bittersweet",
-      "label": "Wistful and hopeful",
-      "hint": "A quiet, sad journey that ends on a hopeful note."
+      "label": "Wistful journey, hopeful end",
+      "hint": "A gentle melancholy with a warm finale."
      },
      {
-      "id": "retro_scifi",
-      "label": "Neon brass machinery",
-      "hint": "Glowing gears and synth music under the waves."
+      "id": "spooky",
+      "label": "Creaking gears and shadows",
+      "hint": "Darker, more unsettling atmosphere."
      }
     ],
     "default": "mysterious"
    }
   ],
   "cost": {
-   "usd": 0.0005,
+   "usd": 0.0014,
    "tokensIn": 7494,
-   "tokensOut": 872,
+   "tokensOut": 838,
    "images": 0
   }
  },
@@ -107,1952 +97,16 @@
    "difficulty": "standard"
   }
  },
- "ok": true,
- "headline": {
-  "title": "The Drowned Hour",
-  "view": "side",
-  "regions": 4,
-  "enemies": 6,
-  "bosses": 1,
-  "npcs": 3,
-  "quests": 2,
-  "dialogueNodes": 16,
-  "rules": 5,
-  "checklist": "8/8"
- },
- "timings": {
-  "brief": 40.7,
-  "brief_extras": 5.1,
-  "encounters": 6.7,
-  "tables": 7,
-  "skeleton_fighters": 8.8,
-  "skeleton_regions": 10.3,
-  "skeleton_people": 11.9,
-  "skeleton_logic": 13.2,
-  "skeleton": 13.2,
-  "asset_match": 4,
-  "rules": 5.4,
-  "titlecard": 27,
-  "narrative": 13.8,
-  "verify": 0.1
- },
- "pipelineSeconds": 68.5,
- "routing": {
-  "small": {
-   "provider": "anthropic",
-   "model": "claude-haiku-5-5"
-  },
-  "mid": {
-   "provider": "anthropic",
-   "model": "claude-sonnet-5-5"
-  },
-  "top": {
-   "provider": "anthropic",
-   "model": "claude-opus-5-5"
-  },
-  "image": "gpt-image-2.6-sunburst",
-  "imageFast": "gpt-image-2.6-flare",
-  "notes": []
- },
- "repair": {
-  "rounds": 0,
-  "degraded": [],
-  "compileRepairs": []
- },
- "verify": {
-  "ok": true,
-  "playtests": 0,
-  "errors": [],
-  "warns": [
-   "text.hint_about text.hints[5].about",
-   "boss.too_tough bosses[0].toughness",
-   "item.unobtainable items[8]"
-  ],
-  "checklist": [
-   {
-    "id": "c_min_regions_4",
-    "pass": true,
-    "note": "4 regions (need 4)"
-   },
-   {
-    "id": "c_has_ability_wall_jump",
-    "pass": true,
-    "note": "wall_jump is available"
-   },
-   {
-    "id": "c_has_ability_ground_pound",
-    "pass": true,
-    "note": "ground_pound is available"
-   },
-   {
-    "id": "c_has_ability_light",
-    "pass": true,
-    "note": "light is available"
-   },
-   {
-    "id": "c_uses_weapon_kind_boomerang",
-    "pass": true,
-    "note": "1 boomerang weapon the player can use (need 1)"
-   },
-   {
-    "id": "c_boss_min_phases_the_tidewarden",
-    "pass": true,
-    "note": "3 phases (need 3)"
-   },
-   {
-    "id": "c_has_choice_6",
-    "pass": true,
-    "note": "1 dialogue node with a choice (need 1)"
-   },
-   {
-    "id": "c_engaging_enemies",
-    "pass": true,
-    "note": "6 enemy types (need 3)"
-   }
-  ]
- },
- "notes": [
-  "verified with static checks only (no playtest stage registered)",
-  "visual check skipped: no screenshots"
- ],
- "cost": {
-  "usd": 0.3868,
-  "tokensIn": 160678,
-  "tokensOut": 17484,
-  "images": 1
- },
- "spec": {
-  "version": 1,
-  "meta": {
-   "title": "The Drowned Hour",
-   "tagline": "Wind the sunken city's heart, and wake everything that sleeps beneath it.",
-   "synopsis": "Wren Halloway, a lone salvage diver, descends into the drowned clockwork city of the Hour to answer a ticking voice below. Restore its Clock Heart with two mainsprings, but every winding wakes a guardian that has slept for ages.",
-   "seed": 1234,
-   "view": "side",
-   "render": "2d",
-   "tone": "Brassy, mysterious and melancholy: ticking gears, drowned silence, fog over",
-   "minutes": 14,
-   "difficulty": "standard"
-  },
-  "brief": {
-   "loop": "Swim and leap through foggy chambers, cut down clockwork crabs and throw returning cogs, then spot paths for later. Each new move reopens old rooms and their secrets.",
-   "fantasy": "You are a lone salvage diver bringing a drowned clockwork city back to life, one gear at a time.",
-   "twist": "Every mainspring you wind into the Clock Heart restores the city, which lights the streets but also wakes its guardians.",
-   "checklist": [
-    {
-     "id": "c_min_regions_4",
-     "text": "The world is a connected hub with gated districts across at least four regions.",
-     "check": "min_regions",
-     "ref": "",
-     "n": 4
-    },
-    {
-     "id": "c_has_ability_wall_jump",
-     "text": "The diver earns wall_jump to reach high shafts seen earlier.",
-     "check": "has_ability",
-     "ref": "wall_jump",
-     "n": 0
-    },
-    {
-     "id": "c_has_ability_ground_pound",
-     "text": "Anchor Boots grant ground_pound to break the floor to the Heart.",
-     "check": "has_ability",
-     "ref": "ground_pound",
-     "n": 0
-    },
-    {
-     "id": "c_has_ability_light",
-     "text": "The Diver's Lamp brings light to reveal dark cisterns and lurkers.",
-     "check": "has_ability",
-     "ref": "light",
-     "n": 0
-    },
-    {
-     "id": "c_uses_weapon_kind_boomerang",
-     "text": "The Throwing Cog returns like a boomerang for distant foes.",
-     "check": "uses_weapon_kind",
-     "ref": "boomerang",
-     "n": 0
-    },
-    {
-     "id": "c_boss_min_phases_the_tidewarden",
-     "text": "The Tidewarden fights in three phases, each testing an earned move.",
-     "check": "boss_min_phases",
-     "ref": "the_tidewarden",
-     "n": 3
-    },
-    {
-     "id": "c_has_choice_6",
-     "text": "Wren chooses whether to take Ottilie's spring before the finale.",
-     "check": "has_choice",
-     "ref": "",
-     "n": 0
-    },
-    {
-     "id": "c_engaging_enemies",
-     "text": "Enemies to fight or dodge across the game.",
-     "check": "min_enemies",
-     "ref": "",
-     "n": 3
-    }
-   ]
-  },
-  "look": {
-   "treatment": "painted",
-   "uiTheme": "parchment",
-   "sfxKit": "eerie",
-   "health": "hearts",
-   "music": {
-    "title": "melancholy",
-    "explore": "mysterious",
-    "combat": "tense",
-    "boss": "epic"
-   },
-   "titleCard": "gen:titlecard"
-  },
-  "player": {
-   "name": "Wren Halloway",
-   "look": {
-    "tags": "slim diver in brass helmet with round porthole, patched teal suit, short curved blade, cog on belt",
-    "asset": "chr_diver"
-   },
-   "hp": 3,
-   "speed": 3,
-   "jump": 3,
-   "aim": "facing",
-   "abilities": [
-    "dash",
-    "swim"
-   ],
-   "primary": "tide_blade",
-   "secondary": "throwing_cog",
-   "special": "",
-   "items": []
-  },
-  "weapons": [
-   {
-    "id": "tide_blade",
-    "name": "Tide Blade",
-    "kind": "melee_swing",
-    "look": {
-     "tags": "short curved steel blade with brass hilt and teal glint",
-     "asset": "wpn_steel_shortsword"
-    },
-    "damage": 3,
-    "speed": 4,
-    "range": 2,
-    "knockback": 2,
-    "element": "none",
-    "count": 3,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   },
-   {
-    "id": "throwing_cog",
-    "name": "Throwing Cog",
-    "kind": "boomerang",
-    "look": {
-     "tags": "spinning brass cog with sharp teeth, small and gleaming",
-     "asset": "wpn_crossbow"
-    },
-    "damage": 2,
-    "speed": 3,
-    "range": 3,
-    "knockback": 1,
-    "element": "none",
-    "count": 1,
-    "spread": 0,
-    "pierce": 2,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   }
-  ],
-  "enemies": [
-   {
-    "id": "rust_crab",
-    "name": "Rust Crab",
-    "archetype": "walker",
-    "look": {
-     "tags": "squat brass crab with rusty orange shell, green verdigris claws",
-     "asset": "enm_rock_crab"
-    },
-    "toughness": 2,
-    "speed": 2,
-    "power": 2,
-    "aggression": 2,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "brass_cogs",
-      "chance": 0.5
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "lamp_jelly",
-    "name": "Lamp Jelly",
-    "archetype": "flyer",
-    "look": {
-     "tags": "glowing pale yellow jellyfish with trailing tendrils and a lantern bulb",
-     "asset": "enm_jellyfish",
-     "hue": -40
-    },
-    "toughness": 2,
-    "speed": 3,
-    "power": 2,
-    "aggression": 3,
-    "element": "electric",
-    "flying": true,
-    "minion": "",
-    "drops": [
-     {
-      "item": "brass_cogs",
-      "chance": 0.4
-     },
-     {
-      "item": "kelp_tonic",
-      "chance": 0.1
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "piston_eel",
-    "name": "Piston Eel",
-    "archetype": "charger",
-    "look": {
-     "tags": "long grey-green mechanical eel with brass piston jaws and steam vents",
-     "asset": "enm_roller_bot"
-    },
-    "toughness": 3,
-    "speed": 4,
-    "power": 3,
-    "aggression": 4,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "brass_cogs",
-      "chance": 0.5
-     },
-     {
-      "item": "kelp_tonic",
-      "chance": 0.15
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "rivet_gunner",
-    "name": "Rivet Gunner",
-    "archetype": "shooter",
-    "look": {
-     "tags": "squat riveted iron automaton with round window eye and rivet cannon arm",
-     "asset": "enm_clockwork_soldier"
-    },
-    "toughness": 3,
-    "speed": 2,
-    "power": 3,
-    "aggression": 3,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "brass_cogs",
-      "chance": 0.6
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "silt_lurker",
-    "name": "Silt Lurker",
-    "archetype": "ambusher",
-    "look": {
-     "tags": "mud-brown toothy fish-beast with pale eyes, coated in silt and weed",
-     "asset": "enm_angler_fish"
-    },
-    "toughness": 4,
-    "speed": 4,
-    "power": 4,
-    "aggression": 4,
-    "element": "poison",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "brass_cogs",
-      "chance": 0.6
-     },
-     {
-      "item": "tide_pearl",
-      "chance": 0.1
-     }
-    ],
-    "behavior": ""
-   },
-   {
-    "id": "bellplate_sentry",
-    "name": "Bellplate Sentry",
-    "archetype": "shielded",
-    "look": {
-     "tags": "bell-shaped bronze guard with heavy front plate, stubby legs, green patina",
-     "asset": "enm_shield_bot"
-    },
-    "toughness": 4,
-    "speed": 2,
-    "power": 4,
-    "aggression": 3,
-    "element": "none",
-    "flying": false,
-    "minion": "",
-    "drops": [
-     {
-      "item": "brass_cogs",
-      "chance": 0.7
-     },
-     {
-      "item": "kelp_tonic",
-      "chance": 0.2
-     }
-    ],
-    "behavior": ""
-   }
-  ],
-  "bosses": [
-   {
-    "id": "the_tidewarden",
-    "name": "The Tidewarden",
-    "title": "Keeper of the Last Hour",
-    "look": {
-     "tags": "towering brass guardian with clock-face chest, barnacled armor, glowing teal eyes, long pendulum arm",
-     "scale": 1.8,
-     "asset": "bos_jailer_king"
-    },
-    "toughness": 5,
-    "movement": "stalk",
-    "flying": false,
-    "phases": [
-     {
-      "untilHpPct": 66,
-      "attacks": [
-       {
-        "pattern": "sweep_melee",
-        "power": 3,
-        "speed": 2,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "aimed_burst",
-        "power": 2,
-        "speed": 3,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "charge",
-        "power": 3,
-        "speed": 3,
-        "element": "none",
-        "minion": ""
-       }
-      ],
-      "bark": "Walk slowly. Everything here ticks toward its end."
-     },
-     {
-      "untilHpPct": 33,
-      "attacks": [
-       {
-        "pattern": "slam",
-        "power": 4,
-        "speed": 2,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "spikes",
-        "power": 3,
-        "speed": 3,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "summon",
-        "power": 2,
-        "speed": 2,
-        "element": "none",
-        "minion": "rust_crab"
-       },
-       {
-        "pattern": "aimed_burst",
-        "power": 2,
-        "speed": 3,
-        "element": "none",
-        "minion": ""
-       }
-      ],
-      "bark": "Rise, little crabs. Guard the hour."
-     },
-     {
-      "untilHpPct": 0,
-      "attacks": [
-       {
-        "pattern": "enrage",
-        "power": 3,
-        "speed": 4,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "laser_sweep",
-        "power": 4,
-        "speed": 3,
-        "element": "arcane",
-        "minion": ""
-       },
-       {
-        "pattern": "dash_combo",
-        "power": 3,
-        "speed": 4,
-        "element": "none",
-        "minion": ""
-       },
-       {
-        "pattern": "slam",
-        "power": 4,
-        "speed": 3,
-        "element": "none",
-        "minion": ""
-       }
-      ],
-      "bark": "The spring runs wild! Strike before I stop!"
-     }
-    ],
-    "intro": "You wound the hour, little diver. Now hear it strike you down.",
-    "defeat": "The last hour... turns over. Let the city breathe.",
-    "drops": [
-     {
-      "item": "brass_cogs",
-      "chance": 1
-     },
-     {
-      "item": "tide_pearl",
-      "chance": 0.5
-     }
-    ]
-   }
-  ],
-  "npcs": [
-   {
-    "id": "ottilie_vane",
-    "name": "Ottilie Vane",
-    "role": "mentor",
-    "look": {
-     "tags": "translucent brass-hued ghost of an old woman, round spectacles, clockmaker apron, ticking glow in chest",
-     "asset": "npc_ghost_lady",
-     "hue": -10
-    },
-    "bible": {
-     "personality": "Warm, wry and weary. Hides that her own spring keeps her voice alive.",
-     "voice": "Soft, measured, pauses like ticks. Dry jokes about time. Calls the player 'little diver'.",
-     "wants": "To see the Clock Heart strike once more, even if it costs her voice."
-    },
-    "dialogue": "ottilie_talk",
-    "shop": [],
-    "region": "drowned_concourse",
-    "at": "ottilies_clocktower"
-   },
-   {
-    "id": "pell",
-    "name": "Pell",
-    "role": "shopkeeper",
-    "look": {
-     "tags": "stout crab-shelled scavenger in orange diving suit, bulging pack of brass scrap, goggles on forehead",
-     "asset": "npc_city_vendor"
-    },
-    "bible": {
-     "personality": "Cheerful, chatty haggler. Anxious the waking city will end his trade.",
-     "voice": "Quick and bubbly, sales patter, clicks his tongue. Calls the player 'dredger'.",
-     "wants": "To keep the city quiet and his salvage stall profitable."
-    },
-    "dialogue": "pell_talk",
-    "shop": [
-     {
-      "item": "kelp_tonic",
-      "price": 15
-     },
-     {
-      "item": "hull_plate",
-      "price": 60
-     }
-    ],
-    "region": "drowned_concourse",
-    "at": "pells_stall"
-   },
-   {
-    "id": "the_foreman",
-    "name": "The Foreman",
-    "role": "mystery",
-    "look": {
-     "tags": "tall rusted automaton, dented bowler helm, single glowing amber eye, huge wrench, steam leaking from joints",
-     "asset": "chr_steam_mechanic"
-    },
-    "bible": {
-     "personality": "Stubborn, dutiful, gruff. Still working a shift that ended long ago.",
-     "voice": "Clipped factory orders, grinding pauses, stamps phrases with 'Shift's not over.' Calls the player 'new hire'.",
-     "wants": "To be relieved of his post by someone worthy."
-    },
-    "dialogue": "foreman_talk",
-    "shop": [],
-    "region": "gearworks_flume",
-    "at": "foremans_floor"
-   }
-  ],
-  "items": [
-   {
-    "id": "mainspring",
-    "name": "Mainspring",
-    "kind": "quest",
-    "look": {
-     "tags": "coiled brass spring, glowing gold, palm sized",
-     "asset": "itm_ancient_gear"
-    },
-    "desc": "A coiled brass heart-spring. Two of them will restart the Clock Heart and open its last chamber.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "brass_cogs",
-    "name": "Brass Cogs",
-    "kind": "currency",
-    "look": {
-     "tags": "small shiny brass cog coin, toothed edge",
-     "asset": "itm_cog_wheel"
-    },
-    "desc": "Worn brass coins of the old city. Pell trades them for better gear at his salvage stall.",
-    "ref": "",
-    "n": 1
-   },
-   {
-    "id": "divers_lamp",
-    "name": "Diver's Lamp",
-    "kind": "ability",
-    "look": {
-     "tags": "brass lantern with glass lens, warm yellow beam, hook handle",
-     "asset": "itm_lantern_relic"
-    },
-    "desc": "A brass lamp with a green glass lens. Its beam drives back the dark and shows what hides in it.",
-    "ref": "light",
-    "n": 0
-   },
-   {
-    "id": "climbing_cleats",
-    "name": "Climbing Cleats",
-    "kind": "ability",
-    "look": {
-     "tags": "pair of iron-spiked boot clamps, leather straps, rusty brass",
-     "asset": "itm_iron_boots"
-    },
-    "desc": "Spiked soles that bite into rusted walls, letting you scale the high shafts of the works.",
-    "ref": "wall_jump",
-    "n": 0
-   },
-   {
-    "id": "anchor_boots",
-    "name": "Anchor Boots",
-    "kind": "ability",
-    "look": {
-     "tags": "heavy iron diving boots, anchor emblem, chain laces",
-     "asset": "itm_iron_boots"
-    },
-    "desc": "Heavy boots with a steel core. Land hard enough and the floor splits open beneath you.",
-    "ref": "ground_pound",
-    "n": 0
-   },
-   {
-    "id": "hull_plate",
-    "name": "Hull Plate",
-    "kind": "upgrade",
-    "look": {
-     "tags": "riveted brass armor plate, curved, teal trim",
-     "asset": "itm_armor_token"
-    },
-    "desc": "A riveted plate for your suit. Each one adds lasting strength to your hull.",
-    "ref": "hull_plating",
-    "n": 0
-   },
-   {
-    "id": "tide_pearl",
-    "name": "Tide Pearl",
-    "kind": "collectible",
-    "look": {
-     "tags": "small glowing blue-white pearl, soft shimmer",
-     "asset": "itm_pearl"
-    },
-    "desc": "A pale pearl that hums faintly. Gather five and Ottilie will sharpen your blade.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "kelp_tonic",
-    "name": "Kelp Tonic",
-    "kind": "heal",
-    "look": {
-     "tags": "green glass vial of kelp juice, cork stopper",
-     "asset": "itm_green_apple"
-    },
-    "desc": "A bitter green draught that knits torn skin and steadies your breath underwater.",
-    "ref": "",
-    "n": 50
-   },
-   {
-    "id": "damage_pearl_reward",
-    "name": "Pearl Sharpener",
-    "kind": "upgrade",
-    "look": {
-     "tags": "small whetstone with brass cog handle, pale blue glint",
-     "asset": "itm_cog_collectible"
-    },
-    "desc": "",
-    "ref": "sharp_edge",
-    "n": 0
-   }
-  ],
-  "upgrades": [
-   {
-    "id": "hull_plating",
-    "name": "Hull Plating",
-    "desc": "Extra heart of brass-backed armor.",
-    "stat": "max_hp",
-    "amount": 1,
-    "maxStacks": 3
-   },
-   {
-    "id": "sharp_edge",
-    "name": "Sharp Edge",
-    "desc": "Your blade and cog bite deeper.",
-    "stat": "damage",
-    "amount": 15,
-    "maxStacks": 2
-   },
-   {
-    "id": "quick_tide",
-    "name": "Quick Tide",
-    "desc": "Dash recovers sooner.",
-    "stat": "dash_cooldown",
-    "amount": 15,
-    "maxStacks": 2
-   },
-   {
-    "id": "bulkhead",
-    "name": "Bulkhead",
-    "desc": "Take less damage from every hit.",
-    "stat": "armor",
-    "amount": 10,
-    "maxStacks": 2
-   }
-  ],
-  "objects": [
-   {
-    "id": "concourse_checkpoint",
-    "type": "checkpoint",
-    "name": "Tickwell Lamp",
-    "look": {
-     "tags": "brass lamppost with green glass, barnacles, soft teal glow",
-     "asset": "obj_checkpoint_tech"
-    },
-    "region": "drowned_concourse",
-    "at": "ottilies_clocktower",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "heart_altar",
-    "type": "altar",
-    "name": "Heart Altar",
-    "look": {
-     "tags": "round brass altar with spring socket, green verdigris, cog carvings",
-     "asset": "obj_altar_tech"
-    },
-    "region": "drowned_concourse",
-    "at": "heart_altar",
-    "item": "mainspring",
-    "flag": "spring_wound",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "lamp_chest",
-    "type": "chest",
-    "name": "Lamp Chest",
-    "look": {
-     "tags": "small brass chest with porthole lid, rusted hinges, kelp strands",
-     "asset": "obj_chest_tech"
-    },
-    "region": "drowned_concourse",
-    "at": "pells_stall",
-    "item": "divers_lamp",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "cistern_door",
-    "type": "door",
-    "name": "Cistern Hatch",
-    "look": {
-     "tags": "round iron hatch with wheel lock, green slime, dark rivets",
-     "asset": "obj_door_tech"
-    },
-    "region": "drowned_concourse",
-    "at": "",
-    "gate": {
-     "kind": "ability",
-     "ref": "light",
-     "n": 1
-    },
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "flume_spring_chest",
-    "type": "chest",
-    "name": "Foreman's Strongbox",
-    "look": {
-     "tags": "squat rusted iron strongbox, brass bands, oil stains",
-     "asset": "obj_chest_tech"
-    },
-    "region": "gearworks_flume",
-    "at": "foremans_floor",
-    "item": "mainspring",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "cleats_chest",
-    "type": "chest",
-    "name": "Cleat Locker",
-    "look": {
-     "tags": "narrow brass locker with spiked boots inside, dented, green tarnish",
-     "asset": "obj_chest_tech"
-    },
-    "region": "gearworks_flume",
-    "at": "piston_shaft",
-    "item": "climbing_cleats",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "cistern_boots_chest",
-    "type": "chest",
-    "name": "Bell Vault Chest",
-    "look": {
-     "tags": "bell-shaped brass chest, heavy anchor chain, glowing seams",
-     "asset": "obj_chest_tech"
-    },
-    "region": "lantern_cisterns",
-    "at": "bell_vault",
-    "item": "anchor_boots",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "reservoir_spring_chest",
-    "type": "chest",
-    "name": "Reservoir Strongbox",
-    "look": {
-     "tags": "waterlogged copper box, coiled spring glinting, kelp wrap",
-     "asset": "obj_chest_tech"
-    },
-    "region": "lantern_cisterns",
-    "at": "silent_reservoir",
-    "item": "mainspring",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "heart_door",
-    "type": "door",
-    "name": "Heart Gate",
-    "look": {
-     "tags": "huge round brass door with clock face, twelve cog bolts",
-     "asset": "obj_door_tech"
-    },
-    "region": "drowned_concourse",
-    "at": "heart_altar",
-    "gate": {
-     "kind": "items",
-     "ref": "mainspring",
-     "n": 2
-    },
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "heart_portal",
-    "type": "portal",
-    "name": "Heart Stair",
-    "look": {
-     "tags": "spiral brass stairway glowing gold into a clock face",
-     "asset": "obj_portal_tech"
-    },
-    "region": "drowned_concourse",
-    "at": "heart_altar",
-    "gate": {
-     "kind": "flag",
-     "ref": "hearts_ready",
-     "n": 1
-    },
-    "item": "",
-    "flag": "",
-    "text": "clock_heart",
-    "hidden": false
-   }
-  ],
-  "regions": [
-   {
-    "id": "drowned_concourse",
-    "name": "Drowned Concourse",
-    "biome": "city",
-    "layout": "side_hub",
-    "size": "L",
-    "difficulty": 2,
-    "palette": "misty_morning",
-    "lighting": "dark",
-    "weather": "fog",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "npc",
-      "ref": "ottilie_vane"
-     },
-     {
-      "beat": "platforming",
-      "ref": ""
-     },
-     {
-      "beat": "shop",
-      "ref": "pell"
-     },
-     {
-      "beat": "secret",
-      "ref": "tide_pearl"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "heart_altar"
-     },
-     {
-      "beat": "treasure",
-      "ref": "divers_lamp"
-     },
-     {
-      "beat": "teach",
-      "ref": "light"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "rust_crab",
-      "weight": 3
-     },
-     {
-      "enemy": "lamp_jelly",
-      "weight": 2
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "ottilies_clocktower",
-      "name": "Ottilie's Clocktower",
-      "tags": "tall brass clocktower leaning in green water, cracked glowing face, ticking hands"
-     },
-     {
-      "id": "pells_stall",
-      "name": "Pell's Stall",
-      "tags": "patched canvas salvage stall on a barnacled cart, hanging brass trinkets, lantern"
-     },
-     {
-      "id": "heart_altar",
-      "name": "Heart Altar",
-      "tags": "round brass altar with a spring-shaped socket, gear teeth rim, dim amber glow"
-     }
-    ],
-    "connections": [
-     {
-      "to": "gearworks_flume",
-      "gate": {
-       "kind": "ability",
-       "ref": "dash",
-       "n": 1
-      }
-     },
-     {
-      "to": "lantern_cisterns",
-      "gate": {
-       "kind": "ability",
-       "ref": "light",
-       "n": 1
-      }
-     }
-    ],
-    "intro": "The drowned city ticks in the dark."
-   },
-   {
-    "id": "gearworks_flume",
-    "name": "Gearworks Flume",
-    "biome": "factory",
-    "layout": "side_vertical",
-    "size": "M",
-    "difficulty": 4,
-    "palette": "rust_works",
-    "lighting": "interior",
-    "weather": "dust",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "vertical",
-      "ref": ""
-     },
-     {
-      "beat": "hazards",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "piston_shaft"
-     },
-     {
-      "beat": "npc",
-      "ref": "the_foreman"
-     },
-     {
-      "beat": "treasure",
-      "ref": "climbing_cleats"
-     },
-     {
-      "beat": "teach",
-      "ref": "wall_jump"
-     },
-     {
-      "beat": "secret",
-      "ref": "hull_plate"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "piston_eel",
-      "weight": 3
-     },
-     {
-      "enemy": "rivet_gunner",
-      "weight": 2.5
-     },
-     {
-      "enemy": "rust_crab",
-      "weight": 1.5
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "piston_shaft",
-      "name": "Piston Shaft",
-      "tags": "tall shaft of huge pistons and spinning brass gears, steam jets, rusted ladders"
-     },
-     {
-      "id": "foremans_floor",
-      "name": "Foreman's Floor",
-      "tags": "iron work floor with a rusted automaton's desk, hanging shift bell, oil lamps"
-     }
-    ],
-    "connections": [
-     {
-      "to": "drowned_concourse"
-     }
-    ],
-    "intro": "Gears churn. The shift never ended."
-   },
-   {
-    "id": "lantern_cisterns",
-    "name": "Lantern Cisterns",
-    "biome": "sewer",
-    "layout": "side_hub",
-    "size": "M",
-    "difficulty": 6,
-    "palette": "haunted_violet",
-    "lighting": "dark",
-    "weather": "bubbles",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "gauntlet",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "silent_reservoir"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "ambush",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "bell_vault"
-     },
-     {
-      "beat": "treasure",
-      "ref": "anchor_boots"
-     },
-     {
-      "beat": "teach",
-      "ref": "ground_pound"
-     },
-     {
-      "beat": "secret",
-      "ref": "hull_plate"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "silt_lurker",
-      "weight": 3
-     },
-     {
-      "enemy": "bellplate_sentry",
-      "weight": 2.5
-     },
-     {
-      "enemy": "lamp_jelly",
-      "weight": 1.5
-     },
-     {
-      "enemy": "piston_eel",
-      "weight": 1
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "silent_reservoir",
-      "name": "Silent Reservoir",
-      "tags": "vast black flooded cistern, still green water, brick arches, dim hanging lanterns"
-     },
-     {
-      "id": "bell_vault",
-      "name": "Bell Vault",
-      "tags": "domed brick vault holding a giant verdigris bell, chains, cracked floor"
-     }
-    ],
-    "connections": [
-     {
-      "to": "drowned_concourse"
-     },
-     {
-      "to": "clock_heart",
-      "gate": {
-       "kind": "items",
-       "ref": "mainspring",
-       "n": 2
-      }
-     }
-    ],
-    "intro": "Lanterns gutter. Something waits in the silt."
-   },
-   {
-    "id": "clock_heart",
-    "name": "Clock Heart",
-    "biome": "temple",
-    "layout": "side_arena",
-    "size": "S",
-    "difficulty": 8,
-    "palette": "royal_hall",
-    "lighting": "interior",
-    "weather": "none",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "the_great_escapement"
-     },
-     {
-      "beat": "boss",
-      "ref": "the_tidewarden"
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "rust_crab",
-      "weight": 2
-     },
-     {
-      "enemy": "rivet_gunner",
-      "weight": 1.5
-     }
-    ],
-    "boss": "the_tidewarden",
-    "landmarks": [
-     {
-      "id": "the_great_escapement",
-      "name": "The Great Escapement",
-      "tags": "colossal brass escapement wheel and pendulum, glowing amber gears, carved temple walls"
-     }
-    ],
-    "connections": [
-     {
-      "to": "lantern_cisterns"
-     }
-    ],
-    "intro": "The great clock waits to strike."
-   }
-  ],
-  "start": "drowned_concourse",
-  "quests": [
-   {
-    "id": "wind_the_heart",
-    "title": "Wind the Heart",
-    "desc": "Gather two mainsprings and restart the Clock Heart.",
-    "main": true,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Speak with Ottilie in her clocktower",
-      "objective": {
-       "type": "talk",
-       "ref": "ottilie_vane",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Find the Diver's Lamp",
-      "objective": {
-       "type": "collect",
-       "ref": "divers_lamp",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Climb the Gearworks Flume",
-      "objective": {
-       "type": "reach",
-       "ref": "gearworks_flume",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Take a Mainspring to the Heart Altar",
-      "objective": {
-       "type": "deliver",
-       "ref": "mainspring",
-       "to": "heart_altar",
-       "n": 1
-      },
-      "then": [
-       {
-        "do": "toast",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "The streets light up. Something stirs below."
-       }
-      ]
-     },
-     {
-      "text": "Seek the second Mainspring in the Cisterns",
-      "objective": {
-       "type": "collect",
-       "ref": "mainspring",
-       "to": "",
-       "n": 1
-      },
-      "then": [
-       {
-        "do": "set_flag",
-        "ref": "hearts_ready",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "text": "Defeat the Tidewarden",
-      "objective": {
-       "type": "defeat",
-       "ref": "the_tidewarden",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     }
-    ],
-    "rewards": [
-     {
-      "do": "win",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The great clock strikes, and the sunken city breathes."
-     }
-    ],
-    "next": ""
-   },
-   {
-    "id": "pearl_hunt",
-    "title": "Pearls for Ottilie",
-    "desc": "Collect five Tide Pearls for Ottilie.",
-    "main": false,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Find five Tide Pearls",
-      "objective": {
-       "type": "collect",
-       "ref": "tide_pearl",
-       "to": "",
-       "n": 5
-      },
-      "then": []
-     },
-     {
-      "text": "Bring pearls to Ottilie",
-      "objective": {
-       "type": "deliver",
-       "ref": "tide_pearl",
-       "to": "ottilie_vane",
-       "n": 5
-      },
-      "then": []
-     }
-    ],
-    "rewards": [],
-    "next": ""
-   }
-  ],
-  "dialogues": [
-   {
-    "id": "ottilie_talk",
-    "starts": [
-     {
-      "node": "o_after",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "chose_refuse_spring",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "o_after",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "chose_take_spring",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "o_repeat",
-      "if": [
-       {
-        "test": "quest",
-        "ref": "wind_the_heart",
-        "op": "active",
-        "n": 0
-       },
-       {
-        "test": "flag",
-        "ref": "met_ottilie",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "o_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "o_first",
-      "who": "ottilie_vane",
-      "text": "Ah. A little diver, dripping on my floor. Hear that ticking? That's the heart. It's late. Rather, it's been late a century.",
-      "emote": "happy",
-      "next": "o_ask",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_ottilie",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "o_ask",
-      "who": "ottilie_vane",
-      "text": "Bring two mainsprings to the altar. Start with the lamp in that chest. The dark cisterns won't walk themselves.",
-      "emote": "thinking",
-      "next": "o_pl",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "o_pl",
-      "who": "player",
-      "text": "Two springs. And then the city wakes?",
-      "emote": "worried",
-      "next": "o_warn",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "o_warn",
-      "who": "ottilie_vane",
-      "text": "Wakes... and bristles. Time never comes quietly, little diver. Mind the guardians.",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "o_repeat",
-      "who": "ottilie_vane",
-      "text": "Still here, little diver. So am I. Dry joke, that. Bring the springs when you have them.",
-      "emote": "happy",
-      "next": "o_choice",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "o_choice",
-      "who": "ottilie_vane",
-      "text": "One more thing. The last spring... mine is ticking in my chest. You may take it, if you must.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [
-       {
-        "text": "Take her spring. Wear the Hull Plate.",
-        "next": "o_took",
-        "if": [
-         {
-          "test": "has_item",
-          "ref": "mainspring",
-          "op": "ge",
-          "n": 1
-         }
-        ],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "chose_take_spring",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "give_item",
-          "ref": "hull_plate",
-          "n": 1,
-          "at": "",
-          "text": ""
-         }
-        ]
-       },
-       {
-        "text": "Refuse. Keep your voice.",
-        "next": "o_kept",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "chose_refuse_spring",
-          "n": 0,
-          "at": "",
-          "text": ""
-         },
-         {
-          "do": "give_item",
-          "ref": "kelp_tonic",
-          "n": 3,
-          "at": "",
-          "text": ""
-         }
-        ]
-       },
-       {
-        "text": "Not yet.",
-        "next": "end",
-        "if": [],
-        "do": []
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "o_took",
-      "who": "ottilie_vane",
-      "text": "Then strike the hour... for both of us. Tick. Tick. Quiet now.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "o_kept",
-      "who": "ottilie_vane",
-      "text": "Stubborn child. Take these tonics, then. I'd hate to be the reason you sank.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "o_after",
-      "who": "ottilie_vane",
-      "text": "Whatever you chose, little diver, the hour is yours to strike. Go on.",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "pell_talk",
-    "starts": [
-     {
-      "node": "p_repeat",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_pell",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "p_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "p_first",
-      "who": "pell",
-      "text": "Dredger! Click-click! Tonics, plates, fair prices, fairer smiles. Pell's the name, salvage is the game.",
-      "emote": "happy",
-      "next": "p_worry",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_pell",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "p_worry",
-      "who": "pell",
-      "text": "Between us? Ottilie wants the city awake. Awake means guardians. Guardians are terrible for foot traffic.",
-      "emote": "worried",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "p_repeat",
-      "who": "pell",
-      "text": "Back again, dredger! Brass cogs spend lovely. Tonic for the road? Mind the quiet, it won't last.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "foreman_talk",
-    "starts": [
-     {
-      "node": "f_repeat",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "met_foreman",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "f_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "f_first",
-      "who": "the_foreman",
-      "text": "Halt. New hire. Shift's not over. Nobody leaves this floor with company property.",
-      "emote": "angry",
-      "next": "f_pl",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "met_foreman",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "f_pl",
-      "who": "player",
-      "text": "I only need the cleats. The city needs them.",
-      "emote": "neutral",
-      "next": "f_end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "f_end",
-      "who": "the_foreman",
-      "text": "Then prove you can work. Beat me and I'm relieved. Shift's not over... yet.",
-      "emote": "thinking",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "f_repeat",
-      "who": "the_foreman",
-      "text": "Back on the clock, new hire? Climb the shaft. Shift's not over.",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   }
-  ],
-  "rules": [
-   {
-    "id": "concourse_banner",
-    "on": "enter_region",
-    "ref": "drowned_concourse",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The Drowned Concourse"
-     },
-     {
-      "do": "set_music",
-      "ref": "mysterious",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "spring_wound_awakening",
-    "on": "flag_set",
-    "ref": "spring_wound",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "set_lighting",
-      "ref": "dusk",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "open",
-      "ref": "cistern_door",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "spawn_enemy",
-      "ref": "rust_crab",
-      "n": 2,
-      "at": "heart_altar",
-      "text": ""
-     },
-     {
-      "do": "spawn_enemy",
-      "ref": "lamp_jelly",
-      "n": 2,
-      "at": "ottilies_clocktower",
-      "text": ""
-     },
-     {
-      "do": "buff_enemies",
-      "ref": "",
-      "n": 20,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "shake",
-      "ref": "",
-      "n": 3,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "choice_take_spring",
-    "on": "flag_set",
-    "ref": "chose_take_spring",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "give_item",
-      "ref": "mainspring",
-      "n": 1,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "grant_upgrade",
-      "ref": "hull_plating",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Ottilie's spring ticks in your hand. Her voice fades."
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "choice_refuse_spring",
-    "on": "flag_set",
-    "ref": "chose_refuse_spring",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "give_item",
-      "ref": "kelp_tonic",
-      "n": 3,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "You leave her spring be. Three tonics, and her voice stays."
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "warden_enrage",
-    "on": "boss_phase",
-    "ref": "the_tidewarden",
-    "n": 3,
-    "if": [],
-    "do": [
-     {
-      "do": "set_music",
-      "ref": "epic",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "shake",
-      "ref": "",
-      "n": 4,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The Last Hour Strikes"
-     }
-    ],
-    "once": true
-   }
-  ],
-  "behaviors": [],
-  "progression": {
-   "currency": "brass_cogs",
-   "xp": false,
-   "draft": []
-  },
-  "win": {
-   "kind": "quest",
-   "ref": "wind_the_heart",
-   "n": 0,
-   "text": "The great clock strikes once, clear and true, and the sunken city breathes. Ottilie's voice falls silent, but the tide is quiet at last."
-  },
-  "lose": {
-   "death": "respawn",
-   "timeLimit": 0,
-   "text": "Your air runs thin and the ticking fades into the fog. The city keeps its hour, and the sea keeps you."
-  },
-  "text": {
-   "intro": [
-    "The sea took the city of the Hour a century ago, and it has been silent ever since.",
-    "Until now. A ticking voice rises through the green fog, asking for mainsprings.",
-    "Wind the Clock Heart before the last hour runs out, and wake whatever sleeps beneath it."
-   ],
-   "hints": [
-    {
-     "about": "move",
-     "text": "Steady your fins and drift left or right; the current here answers gently."
-    },
-    {
-     "about": "jump",
-     "text": "Kick off the silt floor. Brass sinks fast, so time your leap."
-    },
-    {
-     "about": "attack",
-     "text": "Swing the Tide Blade low. Rust crabs strike on the beat, so strike between their clacks."
-    },
-    {
-     "about": "interact",
-     "text": "Press at a glowing gear to set it turning and hear the city remember."
-    },
-    {
-     "about": "dash",
-     "text": "Burst forward through the water. A dash slips past the eel's charge and the rivets alike."
-    },
-    {
-     "about": "throw_cog",
-     "text": "Hurl the Throwing Cog. It loops back to your hand, so aim past the ledge and catch it on the return."
-    },
-    {
-     "about": "light",
-     "text": "Raise the Diver's Lamp. Its beam finds the lurkers hiding in the murk."
-    },
-    {
-     "about": "wall_jump",
-     "text": "Set your cleats against the wall and push off. Climb the shafts one bracing step at a time."
-    }
-   ]
-  }
- },
- "slots": {
-  "resolved": 129,
-  "generated": 1
- },
- "example": "examples/metroidvania_clockwork_city",
- "seconds": 73.6,
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:289:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:131:14)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:117:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:195:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:192:3)",
+ "seconds": 106.7,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.3,
+   "seconds": 1,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -2065,126 +119,126 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.1,
+   "seconds": 5.4,
    "stop": "end_turn",
    "tokensIn": 7494,
-   "tokensOut": 872,
-   "cachedIn": 7459,
-   "cacheWrite": 0,
+   "tokensOut": 838,
+   "cachedIn": 0,
+   "cacheWrite": 7459,
    "images": 0,
-   "usd": 0.0005
+   "usd": 0.0014
   },
   {
    "label": "brief",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 40.7,
+   "seconds": 34.8,
    "stop": "end_turn",
-   "tokensIn": 16237,
-   "tokensOut": 4050,
-   "cachedIn": 12338,
-   "cacheWrite": 3503,
+   "tokensIn": 16289,
+   "tokensOut": 3419,
+   "cachedIn": 0,
+   "cacheWrite": 15823,
    "images": 0,
-   "usd": 0.1026
+   "usd": 0.1494
   },
   {
    "label": "brief_extras",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.1,
+   "seconds": 5.4,
    "stop": "end_turn",
-   "tokensIn": 15938,
-   "tokensOut": 479,
-   "cachedIn": 9613,
-   "cacheWrite": 3503,
+   "tokensIn": 15924,
+   "tokensOut": 469,
+   "cachedIn": 0,
+   "cacheWrite": 13098,
    "images": 0,
-   "usd": 0.0403
+   "usd": 0.0862
   },
   {
    "label": "encounters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 6.7,
+   "seconds": 7.5,
    "stop": "end_turn",
-   "tokensIn": 8253,
-   "tokensOut": 996,
-   "cachedIn": 4964,
-   "cacheWrite": 0,
+   "tokensIn": 8332,
+   "tokensOut": 1059,
+   "cachedIn": 0,
+   "cacheWrite": 5023,
    "images": 0,
-   "usd": 0.017
+   "usd": 0.0298
   },
   {
    "label": "tables",
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 7,
+   "seconds": 7.7,
    "stop": "end_turn",
-   "tokensIn": 7208,
-   "tokensOut": 1257,
-   "cachedIn": 3926,
-   "cacheWrite": 0,
+   "tokensIn": 7204,
+   "tokensOut": 1202,
+   "cachedIn": 0,
+   "cacheWrite": 3902,
    "images": 0,
-   "usd": 0.001
+   "usd": 0.0014
   },
   {
    "label": "skeleton_fighters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 8.8,
+   "seconds": 9.9,
    "stop": "end_turn",
-   "tokensIn": 19160,
-   "tokensOut": 1380,
-   "cachedIn": 12020,
-   "cacheWrite": 3503,
+   "tokensIn": 19372,
+   "tokensOut": 1530,
+   "cachedIn": 0,
+   "cacheWrite": 15681,
    "images": 0,
-   "usd": 0.031
-  },
-  {
-   "label": "skeleton_regions",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 10.3,
-   "stop": "end_turn",
-   "tokensIn": 18399,
-   "tokensOut": 1758,
-   "cachedIn": 11222,
-   "cacheWrite": 3503,
-   "images": 0,
-   "usd": 0.0348
+   "usd": 0.0619
   },
   {
    "label": "skeleton_people",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 11.9,
+   "seconds": 11.7,
    "stop": "end_turn",
-   "tokensIn": 18100,
-   "tokensOut": 1553,
-   "cachedIn": 10950,
-   "cacheWrite": 3503,
+   "tokensIn": 18312,
+   "tokensOut": 1512,
+   "cachedIn": 0,
+   "cacheWrite": 14611,
    "images": 0,
-   "usd": 0.0327
+   "usd": 0.059
   },
   {
    "label": "skeleton_logic",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 13.2,
+   "seconds": 12.3,
    "stop": "end_turn",
-   "tokensIn": 19558,
-   "tokensOut": 2085,
-   "cachedIn": 12395,
-   "cacheWrite": 3503,
+   "tokensIn": 19770,
+   "tokensOut": 1994,
+   "cachedIn": 0,
+   "cacheWrite": 16056,
    "images": 0,
-   "usd": 0.0382
+   "usd": 0.0675
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 18611,
+   "tokensOut": 2243,
+   "cachedIn": 0,
+   "cacheWrite": 14883,
+   "images": 0,
+   "usd": 0.0671
   },
   {
    "label": "asset_match",
@@ -2193,53 +247,82 @@
    "ok": true,
    "seconds": 4,
    "stop": "end_turn",
-   "tokensIn": 10700,
-   "tokensOut": 1026,
-   "cachedIn": 606,
-   "cacheWrite": 0,
+   "tokensIn": 10412,
+   "tokensOut": 1066,
+   "cachedIn": 0,
+   "cacheWrite": 606,
    "images": 0,
-   "usd": 0.0015
+   "usd": 0.0016
   },
   {
    "label": "rules",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.4,
+   "seconds": 4.9,
    "stop": "end_turn",
-   "tokensIn": 16409,
-   "tokensOut": 873,
-   "cachedIn": 10796,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0.021
-  },
-  {
-   "label": "titlecard",
-   "model": "gpt-image-2.6-sunburst",
-   "kind": "image",
-   "ok": true,
-   "seconds": 27,
-   "tokensIn": 197,
-   "tokensOut": 1132,
+   "tokensIn": 16672,
+   "tokensOut": 765,
    "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 1,
-   "usd": 0.0349
+   "cacheWrite": 10954,
+   "images": 0,
+   "usd": 0.0465
   },
   {
    "label": "narrative",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 13.8,
+   "seconds": 25.3,
    "stop": "end_turn",
-   "tokensIn": 10716,
-   "tokensOut": 2027,
-   "cachedIn": 5241,
-   "cacheWrite": 0,
+   "tokensIn": 10821,
+   "tokensOut": 2607,
+   "cachedIn": 0,
+   "cacheWrite": 5241,
    "images": 0,
-   "usd": 0.0317
+   "usd": 0.0503
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 16127,
+   "tokensOut": 798,
+   "cachedIn": 0,
+   "cacheWrite": 9452,
+   "images": 0,
+   "usd": 0.045
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.8,
+   "stop": "end_turn",
+   "tokensIn": 16586,
+   "tokensOut": 1151,
+   "cachedIn": 0,
+   "cacheWrite": 9933,
+   "images": 0,
+   "usd": 0.0496
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 18324,
+   "tokensOut": 2296,
+   "cachedIn": 0,
+   "cacheWrite": 9847,
+   "images": 0,
+   "usd": 0.0645
   }
  ],
  "byModel": {
@@ -2254,147 +337,163 @@
   },
   "anthropic:claude-haiku-5-5": {
    "calls": 3,
-   "tokensIn": 25402,
-   "tokensOut": 3155,
-   "cachedIn": 11991,
-   "cacheWrite": 0,
-   "usd": 0.003,
+   "tokensIn": 25110,
+   "tokensOut": 3106,
+   "cachedIn": 0,
+   "cacheWrite": 11967,
+   "usd": 0.0044,
    "images": 0
   },
   "anthropic:claude-opus-5-5": {
    "calls": 2,
-   "tokensIn": 32175,
-   "tokensOut": 4529,
-   "cachedIn": 21951,
-   "cacheWrite": 7006,
-   "usd": 0.1429,
+   "tokensIn": 32213,
+   "tokensOut": 3888,
+   "cachedIn": 0,
+   "cacheWrite": 28921,
+   "usd": 0.2356,
    "images": 0
   },
   "anthropic:claude-sonnet-5-5": {
-   "calls": 7,
-   "tokensIn": 110595,
-   "tokensOut": 10672,
-   "cachedIn": 67588,
-   "cacheWrite": 14012,
-   "usd": 0.2064,
-   "images": 0
-  },
-  "gpt-image-2.6-sunburst": {
-   "calls": 1,
-   "tokensIn": 197,
-   "tokensOut": 1132,
+   "calls": 10,
+   "tokensIn": 162927,
+   "tokensOut": 15955,
    "cachedIn": 0,
-   "cacheWrite": 0,
-   "usd": 0.0349,
-   "images": 1
+   "cacheWrite": 111681,
+   "usd": 0.5412,
+   "images": 0
   }
  },
- "meterNotes": [],
- "usd": 0.3874,
+ "meterNotes": [
+  "verification: failed after last resort (playtest.unreachable, inject.quest_stage)"
+ ],
+ "usd": 0.7811,
  "progress": [
   {
-   "t": 2,
+   "t": 1,
    "stage": "intake",
    "status": "running",
    "pct": 1
   },
   {
-   "t": 5086,
+   "t": 5414,
    "stage": "intake",
    "status": "done",
    "pct": 5
   },
   {
-   "t": 5087,
+   "t": 5414,
    "stage": "brief",
    "status": "running",
    "pct": 8,
    "note": "Designing the game"
   },
   {
-   "t": 45832,
+   "t": 40192,
    "stage": "brief",
    "status": "done",
    "pct": 20
   },
   {
-   "t": 45834,
+   "t": 40195,
    "stage": "skeleton",
    "status": "running",
    "pct": 22,
    "note": "Building the world"
   },
   {
-   "t": 50887,
+   "t": 45593,
    "stage": "skeleton",
    "status": "running",
    "pct": 23
   },
   {
-   "t": 59115,
+   "t": 53241,
    "stage": "skeleton",
    "status": "done",
    "pct": 45
   },
   {
-   "t": 59115,
+   "t": 53241,
    "stage": "assets",
    "status": "running",
    "pct": 46,
    "note": "Finding art"
   },
   {
-   "t": 59115,
+   "t": 53241,
    "stage": "fill",
    "status": "running",
    "pct": 48,
    "note": "Writing dialogue, encounters and text"
   },
   {
-   "t": 72837,
-   "stage": "assets",
-   "status": "running",
-   "pct": 50
-  },
-  {
-   "t": 72975,
+   "t": 78621,
    "stage": "fill",
    "status": "done",
    "pct": 72
   },
   {
-   "t": 72994,
+   "t": 78638,
    "stage": "verify",
    "status": "running",
    "pct": 80,
    "note": "Checking the game"
   },
   {
-   "t": 73050,
-   "stage": "verify",
-   "status": "done",
-   "pct": 86,
-   "note": "All checks passed"
-  },
-  {
-   "t": 73600,
-   "stage": "assets",
-   "status": "done",
-   "pct": 95
-  },
-  {
-   "t": 73600,
-   "stage": "publish",
+   "t": 78823,
+   "stage": "repair",
    "status": "running",
-   "pct": 96,
-   "note": "Final look"
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
   },
   {
-   "t": 73600,
-   "stage": "publish",
-   "status": "done",
-   "pct": 100,
-   "note": "Ready"
+   "t": 83988,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 85740,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 87059,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 88341,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 89774,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 91020,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 104265,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
   }
  ]
 }

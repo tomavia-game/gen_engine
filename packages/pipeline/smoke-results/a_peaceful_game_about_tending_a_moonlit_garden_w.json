@@ -1,0 +1,2163 @@
+{
+ "prompt": "a peaceful game about tending a moonlit garden with no fighting",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T08:21:58.576Z",
+ "intake": {
+  "ok": true,
+  "summary": "A calm night-time garden where you tend plants under the moon, with no combat and only gentle discoveries.",
+  "questions": [
+   {
+    "id": "progression",
+    "text": "How should the garden grow as you tend it?",
+    "options": [
+     {
+      "id": "collection",
+      "label": "Find rare seeds",
+      "hint": "Hidden seeds in the night scatter across the garden and unlock new plots."
+     },
+     {
+      "id": "abilities",
+      "label": "Learn new tending tools",
+      "hint": "Watering cans and lanterns unlock new paths and places to reach."
+     },
+     {
+      "id": "story",
+      "label": "Help the night visitors",
+      "hint": "Creatures you help open the garden to new corners and gifts."
+     }
+    ],
+    "default": "collection"
+   },
+   {
+    "id": "narrative",
+    "text": "How much of a story should the moonlit garden tell?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the tending",
+      "hint": "A line or two of setting, then straight to planting and wandering."
+     },
+     {
+      "id": "some",
+      "label": "A few night visitors",
+      "hint": "Some characters with small wishes and a gentle ending."
+     }
+    ],
+    "default": "light"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7496,
+   "tokensOut": 567,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "cozy_exploration",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "cozy_exploration",
+   "combat": "none",
+   "structure": "connected",
+   "progression": "collection",
+   "narrative": "light",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Silverleaf Hours",
+  "view": "top",
+  "regions": 5,
+  "enemies": 4,
+  "bosses": 0,
+  "npcs": 3,
+  "quests": 2,
+  "dialogueNodes": 14,
+  "rules": 5,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 36.7,
+  "brief_extras": 4.8,
+  "encounters": 4.8,
+  "skeleton_fighters": 5.7,
+  "tables": 5.8,
+  "skeleton_people": 10.7,
+  "skeleton_regions": 12.3,
+  "skeleton_logic": 12.8,
+  "skeleton": 12.8,
+  "asset_match": 2.4,
+  "rules": 4.9,
+  "narrative": 12.7,
+  "verify_static": 0.1,
+  "verify_full": 2.6
+ },
+ "pipelineSeconds": 65,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 4,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:moonlit_cottage: region moonlit_cottage: top_town, 0 optional beats dropped, soft gates opened",
+    "simplify:moonlit_cottage,lantern_grove: region moonlit_cottage: top_town, 0 optional beats dropped, soft gates opened; region lantern_grove: top_overworld, 0 optional beats dropped, soft gates opened"
+   ],
+   "codes": [
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "playtest.softlock",
+    "progress.teach_order"
+   ]
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[2].nodes[2].choices[1].do[0]",
+   "flag.unused objects[7].flag",
+   "flag.unused objects[8].flag",
+   "progress.teach_order regions[2].beats[1]",
+   "progress.teach_order regions[3].beats[1]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "1 none weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_objective_reach",
+    "pass": true,
+    "note": "1 reach objective (need 1)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "7/7 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "visual check skipped: no screenshots"
+ ],
+ "cost": {
+  "usd": 0.2902,
+  "tokensIn": 146231,
+  "tokensOut": 14590,
+  "images": 0,
+  "notes": [
+   "verification: passed after code repair (4 full runs, seeds 9153)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Silverleaf Hours",
+   "tagline": "Find the hidden seeds of night and coax a sleeping garden into bloom.",
+   "synopsis": "Nell, a retired gardener, has left one silver seed for you to find. Wake the Moonlit Cottage garden, plant each Moonseed you uncover, and watch paths bloom open under the moon. Eight seeds will light the Moon Terrace.",
+   "seed": 9153,
+   "view": "top",
+   "render": "2d",
+   "tone": "Hushed, silver-lit and gently magical, like whispering in a garden after",
+   "minutes": 12,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Wander, spot a glint, uncover a Moonseed, then plant it in an empty plot to open new paths.",
+   "fantasy": "You are the night gardener who wakes a moonlit garden one rare seed at a time.",
+   "twist": "Every Moonseed you plant blooms into light and opens the garden, so tending is how you explore.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "No fighting: the player carries no weapon, only a watering can.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Moonseeds are a counted collectible shown in the HUD.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The garden spans five connected regions from cottage to Moon Terrace.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Glowworm Lantern grants light to explore the dark grove.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_swim",
+     "text": "The Reed Snorkel grants swim to cross the Lily Pond.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Pip's cart sells comforts for dewdrops.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_reach",
+     "text": "The game ends by reaching the Moon Altar for the great bloom.",
+     "check": "has_objective",
+     "ref": "reach",
+     "n": 1
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "serene",
+    "explore": "cozy",
+    "combat": "playful",
+    "boss": "triumphant"
+   }
+  },
+  "player": {
+   "name": "Ollie",
+   "look": {
+    "tags": "small round child gardener, oversized blue night cap, patched green apron, silver watering can",
+    "asset": "chr_spirit_wisp"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "watering_can",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "watering_can",
+    "name": "Watering Can",
+    "kind": "none",
+    "look": {
+     "tags": "small silver watering can with a long spout, dew sparkles"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "drowsy_hedgehog",
+    "name": "Drowsy Hedgehog",
+    "archetype": "walker",
+    "look": {
+     "tags": "round sleepy hedgehog, brown spines, cream belly, half-closed eyes",
+     "asset": "enm_hedgehog_roller"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "puddle_toad",
+    "name": "Puddle Toad",
+    "archetype": "hopper",
+    "look": {
+     "tags": "plump olive-green toad, pale belly, glistening skin, small splash rings",
+     "asset": "enm_bog_frog"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.5
+     },
+     {
+      "item": "chamomile_tea",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dusk_moth",
+    "name": "Dusk Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale silver moth, dusty wide wings, soft glowing eyes, fuzzy body",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "pond_pike",
+    "name": "Pond Pike",
+    "archetype": "charger",
+    "look": {
+     "tags": "sleek silver pike fish, blue-grey fins, pointed snout, ripple trail",
+     "asset": "enm_thunder_bird"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.6
+     },
+     {
+      "item": "chamomile_tea",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "nell",
+    "name": "Nell",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly woman gardener, silver bun, lavender shawl, straw hat, wooden cane, warm smile",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Warm, unhurried and quietly hopeful. Hides a longing to see the first Moonseed bloom once more.",
+     "voice": "Soft, slow, full of gentle pauses. Hums between sentences. Calls the player 'little sprout'.",
+     "wants": "To see a Moonseed bloom again and to send her old friend Wren a kind word."
+    },
+    "dialogue": "nell_talk",
+    "shop": [],
+    "region": "moonlit_cottage",
+    "at": "nells_porch"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small pale moth peddler, dusty white wings, tiny brass cart, round spectacles, patched satchel",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Chatty, fussy and a little scared of the dark. Hoards dewdrops and loves a bargain.",
+     "voice": "Fast and fluttery, lots of 'oh!' and 'well now'. Whispers when mentioning the dark. Calls the player 'friend gardener'.",
+     "wants": "To sell comforts, collect dewdrops and have someone walk him past the dark grove."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "chamomile_tea",
+      "price": 3
+     },
+     {
+      "item": "dew_charm",
+      "price": 6
+     }
+    ],
+    "region": "hedge_garden",
+    "at": "pips_cart"
+   },
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "quest giver",
+    "look": {
+     "tags": "shy green frog in a tiny moss scarf, big gold eyes, sitting on a lily pad, holding a reed",
+     "asset": "npc_frog_sage"
+    },
+    "bible": {
+     "personality": "Timid, sentimental and kind. Misses her old garden partner and never said goodbye.",
+     "voice": "Quiet and hesitant, trailing off with 'um' and 'ribbit' sometimes. Calls the player 'dear visitor'.",
+     "wants": "To receive Nell's keepsake and finally say the goodbye she never managed."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "lily_pond",
+    "at": "wrens_lily_pad"
+   }
+  ],
+  "items": [
+   {
+    "id": "moonseed",
+    "name": "Moonseed",
+    "kind": "collectible",
+    "look": {
+     "tags": "small glowing silver seed, teardrop shape, pale blue shimmer",
+     "asset": "itm_silver_star"
+    },
+    "desc": "A cool silver seed. Plant it in an empty plot and the hedges will open.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "dewdrop",
+    "name": "Dewdrop",
+    "kind": "currency",
+    "look": {
+     "tags": "tiny round water droplet, clear blue, bright highlight",
+     "asset": "itm_blue_gem"
+    },
+    "desc": "A tiny bead of night water. Pip will trade comforts for a handful of these.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "glowworm_lantern",
+    "name": "Glowworm Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small glass jar lantern, green glowing worms, twine handle",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "A soft green glow in a jar. It lights the dark grove and reveals what hides there.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "reed_snorkel",
+    "name": "Reed Snorkel",
+    "kind": "ability",
+    "look": {
+     "tags": "long hollow green reed tube, curved tip, tied with red string",
+     "asset": "itm_diving_mask"
+    },
+    "desc": "A hollow reed with a cork stopper. It lets you breathe easy under the Lily Pond.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "nells_pressed_rose",
+    "name": "Nell's Pressed Rose",
+    "kind": "quest",
+    "look": {
+     "tags": "flat dried pink rose in folded cream paper, faded ribbon",
+     "asset": "itm_ice_cream"
+    },
+    "desc": "A flat, faded rose wrapped in tissue. Nell asks you to carry it to Wren.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "chamomile_tea",
+    "name": "Chamomile Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "small steaming cup, white flowers floating, pale gold tea",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "A warm cup that mends a bump. Sip it and feel your heart return.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "dew_charm",
+    "name": "Dew Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small silver pendant, droplet gem, thin chain",
+     "asset": "itm_silver_coin"
+    },
+    "desc": "A silver charm that draws dewdrops closer. Pip sells the best ones.",
+    "ref": "dew_charm_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "dew_charm_up",
+    "name": "Dew Charm",
+    "desc": "Seeds and dewdrops drift to you from farther away.",
+    "stat": "pickup_range",
+    "amount": 30,
+    "maxStacks": 1
+   },
+   {
+    "id": "night_stride",
+    "name": "Night Stride",
+    "desc": "Soft boots that make your walk a little quicker.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "first_plot_altar",
+    "type": "altar",
+    "name": "First Plot",
+    "look": {
+     "tags": "round stone planter of dark soil with a silver sprout, ringed by pale pebbles",
+     "asset": "obj_altar_wood"
+    },
+    "region": "moonlit_cottage",
+    "at": "first_plot",
+    "item": "",
+    "flag": "first_seed_planted",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cottage_hedge_door",
+    "type": "door",
+    "name": "Cottage Hedge Gate",
+    "look": {
+     "tags": "arched green hedge gate woven with silver vines and tiny white blossoms",
+     "asset": "obj_door_wood"
+    },
+    "region": "moonlit_cottage",
+    "at": "",
+    "gate": {
+     "kind": "flag",
+     "ref": "first_seed_planted",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sundial_chest",
+    "type": "chest",
+    "name": "Sundial Chest",
+    "look": {
+     "tags": "small mossy wooden chest with brass bands beside a weathered stone sundial",
+     "asset": "obj_chest_wood"
+    },
+    "region": "hedge_garden",
+    "at": "old_sundial",
+    "item": "glowworm_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hedge_seed_pickup",
+    "type": "pickup",
+    "name": "Hidden Moonseed",
+    "look": {
+     "tags": "glowing silver seed shaped like a teardrop, pale blue halo, resting in grass",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "hedge_garden",
+    "at": "",
+    "item": "moonseed",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "grove_torch",
+    "type": "torch",
+    "name": "Grove Torch",
+    "look": {
+     "tags": "iron stand holding an unlit lantern with pale green glowworm glass",
+     "asset": "obj_torch_wood"
+    },
+    "region": "lantern_grove",
+    "at": "torch_ring",
+    "item": "",
+    "flag": "grove_torches_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "snorkel_chest",
+    "type": "chest",
+    "name": "Hollow Chest",
+    "look": {
+     "tags": "hollow log chest with reed handles glowing with green moss",
+     "asset": "obj_chest_wood"
+    },
+    "region": "lantern_grove",
+    "at": "glowworm_hollow",
+    "gate": {
+     "kind": "flag",
+     "ref": "grove_torches_lit",
+     "n": 1
+    },
+    "item": "reed_snorkel",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pond_seed_pickup",
+    "type": "pickup",
+    "name": "Pond Moonseed",
+    "look": {
+     "tags": "silver teardrop seed floating on a lily pad, soft blue glow",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "lily_pond",
+    "at": "sunken_bench",
+    "item": "moonseed",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pond_altar",
+    "type": "altar",
+    "name": "Wren's Plot",
+    "look": {
+     "tags": "mossy stone basin of dark soil at the water's edge with tiny lilies",
+     "asset": "obj_altar_wood"
+    },
+    "region": "lily_pond",
+    "at": "wrens_lily_pad",
+    "item": "",
+    "flag": "pond_seed_planted",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "moon_altar_obj",
+    "type": "altar",
+    "name": "Moon Altar",
+    "look": {
+     "tags": "white marble altar with a silver bowl, carved crescent moons, glowing runes",
+     "asset": "obj_altar_wood"
+    },
+    "region": "moon_terrace",
+    "at": "moon_altar",
+    "item": "",
+    "flag": "great_bloom",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "terrace_portal",
+    "type": "portal",
+    "name": "Garden Path",
+    "look": {
+     "tags": "hedge arch with silver light inside, drifting petals",
+     "asset": "obj_portal_wood"
+    },
+    "region": "lily_pond",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "moon_terrace",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "moonlit_cottage",
+    "name": "Moonlit Cottage",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "night",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "nell"
+     },
+     {
+      "beat": "teach",
+      "ref": "sprint"
+     },
+     {
+      "beat": "landmark",
+      "ref": "first_plot"
+     },
+     {
+      "beat": "secret",
+      "ref": "moonseed"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "nells_porch"
+     },
+     {
+      "beat": "treasure",
+      "ref": "nells_pressed_rose"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "nells_porch",
+      "name": "Nell's Porch",
+      "tags": "wooden cottage porch, hanging paper lanterns, rocking chair, silver moonlight, potted herbs"
+     },
+     {
+      "id": "first_plot",
+      "name": "First Plot",
+      "tags": "round stone-edged soil bed, small altar stone, faint silver glow, tiny sprout"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hedge_garden"
+     }
+    ],
+    "intro": "Nell wakes you. The moon is up."
+   },
+   {
+    "id": "hedge_garden",
+    "name": "Hedge Garden",
+    "biome": "meadow",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 2,
+    "palette": "verdant_dawn",
+    "lighting": "night",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "moonseed"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_sundial"
+     },
+     {
+      "beat": "treasure",
+      "ref": "glowworm_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "shop",
+      "ref": "pip"
+     },
+     {
+      "beat": "secret",
+      "ref": "moonseed"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drowsy_hedgehog",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "old_sundial",
+      "name": "Old Sundial",
+      "tags": "mossy stone sundial, silver shadow, carved moon face, small chest at base"
+     },
+     {
+      "id": "pips_cart",
+      "name": "Pip's Cart",
+      "tags": "painted wooden peddler cart, glass jars of dewdrops, hanging charms, pale moth perched on top"
+     }
+    ],
+    "connections": [
+     {
+      "to": "moonlit_cottage"
+     },
+     {
+      "to": "lantern_grove"
+     }
+    ],
+    "intro": "Tall hedges whisper in the silver light."
+   },
+   {
+    "id": "lantern_grove",
+    "name": "Lantern Grove",
+    "biome": "forest",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "glowworm_hollow"
+     },
+     {
+      "beat": "secret",
+      "ref": "moonseed"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "torch_ring"
+     },
+     {
+      "beat": "treasure",
+      "ref": "reed_snorkel"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dusk_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "puddle_toad",
+      "weight": 2
+     },
+     {
+      "enemy": "drowsy_hedgehog",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "glowworm_hollow",
+      "name": "Glowworm Hollow",
+      "tags": "hollow oak trunk, clusters of green glowworms, soft mossy floor, dark shadows"
+     },
+     {
+      "id": "torch_ring",
+      "name": "Torch Ring",
+      "tags": "circle of unlit stone torches, mossy flagstones, ring of mushrooms, dark clearing"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hedge_garden"
+     },
+     {
+      "to": "lily_pond"
+     }
+    ],
+    "intro": "The grove is dark. Your lantern hums."
+   },
+   {
+    "id": "lily_pond",
+    "name": "Lily Pond",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "toxic_swamp",
+    "lighting": "night",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "secret",
+      "ref": "moonseed"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunken_bench"
+     },
+     {
+      "beat": "secret",
+      "ref": "moonseed"
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "choice",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "moonseed"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "pond_pike",
+      "weight": 3
+     },
+     {
+      "enemy": "puddle_toad",
+      "weight": 2
+     },
+     {
+      "enemy": "dusk_moth",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "wrens_lily_pad",
+      "name": "Wren's Lily Pad",
+      "tags": "giant lily pad, small green frog, tiny lantern, pale water flowers"
+     },
+     {
+      "id": "sunken_bench",
+      "name": "Sunken Bench",
+      "tags": "half-submerged wooden garden bench, reeds, glowing ripples, silver water"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_grove"
+     },
+     {
+      "to": "moon_terrace",
+      "gate": {
+       "kind": "items",
+       "ref": "moonseed",
+       "n": 6
+      }
+     }
+    ],
+    "intro": "Still water mirrors the moon."
+   },
+   {
+    "id": "moon_terrace",
+    "name": "Moon Terrace",
+    "biome": "temple",
+    "layout": "top_overworld",
+    "size": "S",
+    "difficulty": 3,
+    "palette": "frost_moon",
+    "lighting": "night",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "dewdrop"
+     },
+     {
+      "beat": "landmark",
+      "ref": "moon_altar"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "moon_altar",
+      "name": "Moon Altar",
+      "tags": "white stone altar, silver stairs, carved crescent, dormant flower bed, pale glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lily_pond"
+     }
+    ],
+    "intro": "The last plot waits beneath the moon."
+   }
+  ],
+  "start": "moonlit_cottage",
+  "quests": [
+   {
+    "id": "main_bloom",
+    "title": "Silverleaf Hours",
+    "desc": "Wake the garden with Moonseeds and bring the great bloom to the Moon Altar.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Plant a Moonseed in the First Plot",
+      "objective": {
+       "type": "activate",
+       "ref": "first_plot_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The hedge gate creaks open."
+       },
+       {
+        "do": "open",
+        "ref": "cottage_hedge_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Find the Glowworm Lantern",
+      "objective": {
+       "type": "collect",
+       "ref": "glowworm_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the torches in the grove",
+      "objective": {
+       "type": "activate",
+       "ref": "grove_torch",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Gather five Moonseeds",
+      "objective": {
+       "type": "collect",
+       "ref": "moonseed",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Moon Altar",
+      "objective": {
+       "type": "reach",
+       "ref": "moon_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Plant the last seed at the altar",
+      "objective": {
+       "type": "activate",
+       "ref": "moon_altar_obj",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The garden blooms silver"
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   },
+   {
+    "id": "side_pressed_rose",
+    "title": "A Rose for Wren",
+    "desc": "Nell asks you to carry her pressed rose to Wren.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Take Nell's rose to Wren",
+      "objective": {
+       "type": "deliver",
+       "ref": "nells_pressed_rose",
+       "to": "wren",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "moonseed",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Wren smiles. Old friends are remembered."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "nell_talk",
+    "starts": [
+     {
+      "node": "nell_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "side_pressed_rose",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nell_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_nell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nell_intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "nell_intro",
+      "who": "nell",
+      "text": "Mm... little sprout. The moon is up, and so are you. The garden only grows under her light.",
+      "emote": "happy",
+      "next": "nell_seed",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_nell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "nell_seed",
+      "who": "nell",
+      "text": "Hmm-hm. There is a Moonseed glinting by the first plot. Plant it, and the hedge gate will creak awake.",
+      "emote": "thinking",
+      "next": "nell_rose",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_rose",
+      "who": "nell",
+      "text": "And... take this rose. Pressed it myself, long ago. Wren, down at the pond, ought to have it. Hm. Tell her I said hello.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "nells_pressed_rose",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "start_quest",
+        "ref": "side_pressed_rose",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "nell_repeat",
+      "who": "nell",
+      "text": "Hm-hm-hm. Sprint along the paths, little sprout. Seeds hide where silver glints. I would love to see one bloom again.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_after",
+      "who": "nell",
+      "text": "She kept it? Oh... hm. Thank you, little sprout. Now go. Wake the whole garden for me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "pip_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pip_intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pip_intro",
+      "who": "pip",
+      "text": "Oh! Well now, friend gardener! Dewdrops for comforts, comforts for dewdrops. Tea? A charm? Fair prices!",
+      "emote": "happy",
+      "next": "pip_dark",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pip_dark",
+      "who": "pip",
+      "text": "Oh... (whispers) just don't ask me past the grove. Too dark. Wings or no wings.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_repeat",
+      "who": "pip",
+      "text": "Well now, back again! A Dew Charm stretches your reach, friend gardener. Chamomile for bumps. Oh, bargains!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "wren_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_wren",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "wren_intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wren_intro",
+      "who": "wren",
+      "text": "Um... dear visitor. You swam all this way? Ribbit. The pond is quiet since... well. Since.",
+      "emote": "worried",
+      "next": "wren_rose",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_wren",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "wren_rose",
+      "who": "wren",
+      "text": "Is that... a pressed rose? Oh. Nell's. Um... she never said goodbye, and neither did I.",
+      "emote": "sad",
+      "next": "wren_ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_ask",
+      "who": "wren",
+      "text": "Dear visitor, um... might I have one Moonseed for my pond? Lilies would bridge to a secret place. Or keep it. I understand.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give her the Moonseed.",
+        "next": "wren_give",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "moonseed",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "moonseed",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_give_seed",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "I need it for the terrace.",
+        "next": "wren_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_seed",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "wren_give",
+      "who": "wren",
+      "text": "Oh! Ribbit! Thank you, dear visitor. Watch the lilies grow. Tell Nell... tell her goodbye, and thank you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_keep",
+      "who": "wren",
+      "text": "Of course, dear visitor. Um. The garden needs it more. Tell Nell I said hello.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_after",
+      "who": "wren",
+      "text": "Um, hello again, dear visitor. The pond is a little less lonely now. Ribbit.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "first_bloom",
+    "on": "flag_set",
+    "ref": "first_seed_planted",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "cottage_hedge_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The first seed blooms"
+     },
+     {
+      "do": "set_music",
+      "ref": "serene",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enter_grove",
+    "on": "enter_region",
+    "ref": "lantern_grove",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Lantern Grove"
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Light the torches to reveal hidden seeds."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "torches_lit_reward",
+    "on": "flag_set",
+    "ref": "grove_torches_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "moonseed",
+      "n": 1,
+      "at": "glowworm_hollow",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A seed glints in the glowworm light."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "gave_seed_to_wren",
+    "on": "flag_set",
+    "ref": "chose_give_seed",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "moonseed",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_item",
+      "ref": "dewdrop",
+      "n": 3,
+      "at": "sunken_bench",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Lilies spread across the pond, bridging to a secret."
+     },
+     {
+      "do": "set_weather",
+      "ref": "fireflies",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "great_bloom_finale",
+    "on": "enter_landmark",
+    "ref": "moon_altar",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The garden blooms silver"
+     },
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "petals",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "dewdrop",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_bloom",
+   "n": 0,
+   "text": "The Moon Altar blooms and the whole garden shines silver. Nell smiles from her porch as the night breathes out."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The moon sinks behind the hedges and you drift off to sleep. Nell tucks a blanket over you. Try again when the night returns."
+  },
+  "text": {
+   "intro": [
+    "The garden only grows under the moon, and tonight the moon is up.",
+    "Find Moonseeds, plant them in the empty plots, and let the hedges open.",
+    "Eight planted seeds will wake the whole garden on the Moon Terrace."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Drift along the garden paths. Sleepy gardeners walk slowly but they walk true."
+    },
+    {
+     "about": "sprint",
+     "text": "Hold sprint to hurry past the dew when the night is getting late."
+    },
+    {
+     "about": "interact",
+     "text": "Press interact at a glint in the grass to dig up a Moonseed."
+    },
+    {
+     "about": "attack",
+     "text": "Water the thirsty bushes with your Watering Can to coax out hidden dewdrops."
+    },
+    {
+     "about": "light",
+     "text": "The Glowworm Lantern throws a warm circle. Light the torches to reveal what hides in the dark."
+    },
+    {
+     "about": "swim",
+     "text": "The Reed Snorkel lets you slip under the pond surface. Hold your breath and keep moving."
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 136,
+  "generated": 0
+ },
+ "seconds": 68.4,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.4,
+   "stop": "end_turn",
+   "tokensIn": 7496,
+   "tokensOut": 567,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.7,
+   "stop": "end_turn",
+   "tokensIn": 15172,
+   "tokensOut": 3030,
+   "cachedIn": 12147,
+   "cacheWrite": 2659,
+   "images": 0,
+   "usd": 0.0778
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 14476,
+   "tokensOut": 453,
+   "cachedIn": 9476,
+   "cacheWrite": 2659,
+   "images": 0,
+   "usd": 0.0336
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 7761,
+   "tokensOut": 348,
+   "cachedIn": 5023,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0095
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 17744,
+   "tokensOut": 821,
+   "cachedIn": 12033,
+   "cacheWrite": 2659,
+   "images": 0,
+   "usd": 0.0222
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 6628,
+   "tokensOut": 1077,
+   "cachedIn": 3897,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.7,
+   "stop": "end_turn",
+   "tokensIn": 16707,
+   "tokensOut": 1344,
+   "cachedIn": 10986,
+   "cacheWrite": 2659,
+   "images": 0,
+   "usd": 0.0273
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.3,
+   "stop": "end_turn",
+   "tokensIn": 17002,
+   "tokensOut": 2104,
+   "cachedIn": 11254,
+   "cacheWrite": 2659,
+   "images": 0,
+   "usd": 0.035
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.8,
+   "stop": "end_turn",
+   "tokensIn": 18133,
+   "tokensOut": 2056,
+   "cachedIn": 12399,
+   "cacheWrite": 2659,
+   "images": 0,
+   "usd": 0.0346
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "end_turn",
+   "tokensIn": 6689,
+   "tokensOut": 637,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 15824,
+   "tokensOut": 825,
+   "cachedIn": 10832,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0193
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.7,
+   "stop": "end_turn",
+   "tokensIn": 10095,
+   "tokensOut": 1895,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0292
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 3,
+   "tokensIn": 20813,
+   "tokensOut": 2281,
+   "cachedIn": 11962,
+   "cacheWrite": 0,
+   "usd": 0.0022,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 29648,
+   "tokensOut": 3483,
+   "cachedIn": 21623,
+   "cacheWrite": 5318,
+   "usd": 0.1114,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 103266,
+   "tokensOut": 9393,
+   "cachedIn": 67768,
+   "cacheWrite": 10636,
+   "usd": 0.1771,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "verification: passed after code repair (4 full runs, seeds 9153)"
+ ],
+ "usd": 0.2906,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3366,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3366,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 40038,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 40041,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 44869,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 52797,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 52797,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 52797,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 65586,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 65598,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 65666,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 66521,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 66921,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 67719,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 68308,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 68371,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 68371,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 68371,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

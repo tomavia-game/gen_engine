@@ -18,6 +18,8 @@ import {
   type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
 } from "@gen/spec";
 import { PALETTE_IDS } from "@gen/design";
+import { playerHitDamage } from "@gen/verify/fairness";
+import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -310,10 +312,16 @@ export function compile(a: Authoring): CompileResult {
   const encRegions = list(enc.regions);
   const tabRegions = list(tab.regions);
   const n = rawRegions.length;
+  const wantsBacktracking = a.axes.structure === "connected" || a.axes.genre === "metroidvania_lite" || a.axes.progression === "abilities" && a.axes.genre !== "action_platformer" && a.axes.genre !== "precision_platformer";
   const regions: Region[] = rawRegions.map((r, i) => {
     const id = regionIds[i]!;
     const biome = biomeFor(r.biome);
-    const layout = layoutFor(view, r.layout, view === "side" ? (i === n - 1 && n > 1 ? "side_arena" : "side_linear") : "top_overworld") as Region["layout"];
+    let layout = layoutFor(view, r.layout, view === "side" ? (i === n - 1 && n > 1 ? "side_arena" : "side_linear") : "top_overworld") as Region["layout"];
+    // Interconnected hubs are the costliest layout to generate and to navigate: only where the design wants backtracking.
+    if (layout === "side_hub" && !wantsBacktracking) {
+      layout = "side_linear";
+      fix(`region ${regionIds[i]}: side_hub without a need for backtracking became side_linear`);
+    }
     const lighting = vocab(LIGHTING, r.lighting, "day");
     const er = encRegions.find((x) => t.region.resolve(x.region) === id) ?? {};
     const tr = tabRegions.find((x) => t.region.resolve(x.region) === id) ?? {};
@@ -725,8 +733,15 @@ export function compile(a: Authoring): CompileResult {
   {
     const need = new Map<string, number>();
     const want = (item: string, n: number) => item && need.set(item, Math.max(need.get(item) ?? 0, n));
-    for (const q of quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") want(st.objective.ref, st.objective.n);
-    for (const g of [...regions.flatMap((r) => r.connections), ...objects].map((x) => x.gate)) if (g?.kind === "items") want(g.ref, g.n);
+    // Big collections are where specs and built worlds disagree: keep required counts small.
+    for (const q of quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") {
+      if (st.objective.n > MAX_REQUIRED_COPIES) (fix(`quest ${q.id}: needed ${st.objective.n} ${st.objective.ref}; lowered to ${MAX_REQUIRED_COPIES}`), (st.objective.n = MAX_REQUIRED_COPIES));
+      want(st.objective.ref, st.objective.n);
+    }
+    for (const g of [...regions.flatMap((r) => r.connections), ...objects].map((x) => x.gate)) if (g?.kind === "items") {
+      if (g.n > MAX_REQUIRED_COPIES) (fix(`items gate on ${g.ref} lowered from ${g.n} to ${MAX_REQUIRED_COPIES}`), (g.n = MAX_REQUIRED_COPIES));
+      want(g.ref, g.n);
+    }
     const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => s.then)]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
     for (const [item, n] of need) {
       const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item));
@@ -746,6 +761,10 @@ export function compile(a: Authoring): CompileResult {
       fix(`item ${item}: ${n} needed but ${have} placed; added ${n - have} as treasure`);
     }
   }
+
+  /* ----------------------------------------------------- time to kill */
+
+  capTimeToKill({ view, player, weapons, items, enemies, bosses, regions, difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"] }, fix);
 
   /* ------------------------------------------------------ gate semantics */
 
@@ -866,6 +885,48 @@ export function compile(a: Authoring): CompileResult {
 }
 
 /* =================================================================== helpers */
+
+/** Largest count a quest objective or items gate may require of one non-repeatable item. */
+export const MAX_REQUIRED_COPIES = 6;
+/** Hits with the player's best weapon: a boss fight should last roughly 40-90 s, an enemy a few seconds. */
+export const MAX_BOSS_HITS_TARGET = 60;
+export const MAX_ENEMY_HITS_TARGET = 8;
+
+/**
+ * Reject absurd time-to-kill up front with the same tables the sim uses:
+ * lower toughness first, then raise the player's primary weapon damage.
+ * Auto-balance in verify does the fine tuning afterwards.
+ */
+export function capTimeToKill(
+  g: { view: View; player: GameSpec["player"]; weapons: Weapon[]; items: Item[]; enemies: Enemy[]; bosses: Boss[]; regions: Region[]; difficulty: GameSpec["meta"]["difficulty"] },
+  fix: (m: string) => void,
+): void {
+  const dmg = () => playerHitDamage({ meta: { view: g.view }, player: g.player, weapons: g.weapons, items: g.items } as unknown as GameSpec);
+  if (dmg() === 0) return;
+  const setting = DIFFICULTY_SETTING[g.difficulty];
+  const regionOfBoss = (id: string) => g.regions.find((r) => r.boss === id);
+  const enemyDifficulty = (id: string) => Math.max(1, ...g.regions.filter((r) => r.enemies.some((m) => m.enemy === id)).map((r) => r.difficulty));
+  const bossHits = (b: Boss) => (t5(BOSS_HP, b.toughness) * difficultyHpMul(regionOfBoss(b.id)?.difficulty ?? 5) * setting.enemyHp) / dmg();
+  const enemyHits = (e: Enemy) => (t5(ENEMY_HP, e.toughness) * difficultyHpMul(enemyDifficulty(e.id)) * setting.enemyHp) / dmg();
+  const primary = g.weapons.find((w) => w.id === g.player.primary);
+  const raise = (why: string) => {
+    if (!primary || primary.damage >= 5 || primary.kind === "none" || primary.kind === "heal_pulse") return false;
+    primary.damage++;
+    fix(`weapon ${primary.id}: damage tier raised to ${primary.damage} (${why})`);
+    return true;
+  };
+  for (const b of g.bosses) {
+    for (let guard = 0; guard < 8 && bossHits(b) > MAX_BOSS_HITS_TARGET; guard++) {
+      if (b.toughness > 1) {
+        b.toughness--;
+        fix(`boss ${b.id}: toughness lowered to ${b.toughness} (about ${Math.ceil(bossHits(b))} hits to defeat)`);
+      } else if (!raise(`boss ${b.id} took too many hits`)) break;
+    }
+  }
+  for (const e of g.enemies) {
+    for (let guard = 0; guard < 5 && enemyHits(e) > MAX_ENEMY_HITS_TARGET && e.toughness > 1; guard++) e.toughness--;
+  }
+}
 
 const ABILITY_ITEM_NAMES: Record<string, string> = {
   double_jump: "Feather Charm", dash: "Dash Boots", wall_jump: "Climbing Claws", glide: "Glider Cloak",

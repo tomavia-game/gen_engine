@@ -131,7 +131,7 @@ async function runOne(job: Job, outDir: string) {
       result.timings = Object.fromEntries(Object.entries(debug.timings).map(([k, v]) => [k, round(v / 1000, 1)]));
       result.pipelineSeconds = round(debug.totalMs / 1000, 1);
       result.routing = debug.routing;
-      result.repair = { rounds: debug.repair.rounds, degraded: debug.repair.degraded, compileRepairs: debug.repair.compileRepairs };
+      result.repair = { rounds: debug.repair.rounds, degraded: debug.repair.degraded, compileRepairs: debug.repair.compileRepairs, ladder: debug.repair.ladder };
       result.verify = {
         ok: r.ok, playtests: r.playtests.length, errors: errors.map((i) => `${i.code} ${i.path}: ${i.message}`),
         warns: r.issues.filter((i) => i.severity === "warn").map((i) => `${i.code}${i.fixed ? " (fixed)" : ""} ${i.path}`),
@@ -174,7 +174,7 @@ async function runOne(job: Job, outDir: string) {
   const line = job.intakeOnly
     ? `${job.prompt.slice(0, 60)}: intake genre ${ax?.genre}, combat ${ax?.combat}, questions ${(result.intake as { questions?: { id: string }[] })?.questions?.map((q) => q.id).join("/")}`
     : result.ok
-    ? `${job.prompt.slice(0, 60)}: ${result.seconds}s, $${result.usd}, ${head?.regions} regions, ${head?.quests} quests, ${head?.dialogueNodes} nodes, checklist ${head?.checklist}, repair rounds ${(result.repair as { rounds: number }).rounds}, verify ok ${(result.verify as { ok: boolean }).ok}`
+    ? `${job.prompt.slice(0, 60)}: ${result.seconds}s, $${result.usd}, ${head?.regions} regions, ${head?.quests} quests, ${head?.dialogueNodes} nodes, checklist ${head?.checklist}, path ${(result.repair as { ladder: { path: string; fullRuns: number; seeds: number[] } }).ladder.path} (${(result.repair as { ladder: { fullRuns: number } }).ladder.fullRuns} full runs, ${(result.repair as { ladder: { seeds: number[] } }).ladder.seeds.length} seeds), verify ok ${(result.verify as { ok: boolean }).ok}, playtests ${(result.verify as { playtests: number }).playtests}`
     : `${job.prompt.slice(0, 60)}: FAILED after ${result.seconds}s: ${String(result.error).split("\n")[0]}`;
   console.log(`::${result.ok ? "notice" : "error"} title=smoke::${line.replace(/\n/g, " ")}`);
   return result;

@@ -2,68 +2,68 @@
  "prompt": "a hard precision platformer about a paper bird escaping a burning library",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T05:52:11.990Z",
+ "startedAt": "2026-12-01T08:22:38.604Z",
  "intake": {
   "ok": true,
-  "summary": "A tough precision platformer where a paper bird flees a burning library, leaping through shelves as the flames climb.",
+  "summary": "A paper bird must hop through a burning library with tough, precise jumps to escape.",
   "questions": [
    {
     "id": "tone",
-    "text": "Should the library feel like a frantic blaze or a slow, smouldering dread?",
+    "text": "Should the escape feel urgent and dangerous, or warm and wistful as the library burns?",
     "options": [
      {
       "id": "intense",
-      "label": "Frantic racing flames",
-      "hint": "Fire spreads quickly and pushes you forward with pounding music."
-     },
-     {
-      "id": "spooky",
-      "label": "Slow smouldering dread",
-      "hint": "Smoke drifts and embers creep, with eerie lantern-lit shelves."
+      "label": "Urgent and dangerous",
+      "hint": "Pounding music and flames that chase you hard."
      },
      {
       "id": "bittersweet",
-      "label": "Wistful last escape",
-      "hint": "A quiet, hopeful flight with gentle music and a warm ending."
+      "label": "Wistful and hopeful",
+      "hint": "A quiet, sad glow with a hopeful ending."
+     },
+     {
+      "id": "mysterious",
+      "label": "Eerie and secretive",
+      "hint": "Smoke-filled rooms that hide old secrets."
      }
     ],
     "default": "intense"
    },
    {
     "id": "progression",
-    "text": "How should the bird grow more capable as it flies through the library?",
+    "text": "How should the paper bird grow more capable as it flies?",
     "options": [
      {
       "id": "abilities",
       "label": "New flight moves",
-      "hint": "Find folds and gusts that unlock new jumps and glides."
+      "hint": "Find folds and gusts that unlock new paths."
      },
      {
       "id": "collection",
-      "label": "Hidden scraps of pages",
-      "hint": "Collect pages hidden in tricky spots that open shortcuts."
+      "label": "Collect loose pages",
+      "hint": "Gather hidden pages that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Help trapped books",
+      "hint": "Rescue characters whose choices shape the route."
      }
     ],
     "default": "abilities"
    },
    {
     "id": "narrative",
-    "text": "How much story do you want?",
+    "text": "How much story should frame the escape?",
     "options": [
      {
       "id": "light",
-      "label": "Just the action",
-      "hint": "A line or two to set the scene, then straight to playing."
+      "label": "Just the escape",
+      "hint": "A line or two, then straight to flying."
      },
      {
       "id": "some",
       "label": "A little story",
-      "hint": "A few characters, a goal worth caring about and a satisfying ending."
-     },
-     {
-      "id": "rich",
-      "label": "Story first",
-      "hint": "Memorable characters, side quests and a choice that changes the ending."
+      "hint": "A few rescued books and a satisfying ending."
      }
     ],
     "default": "light"
@@ -71,1619 +71,37 @@
   ],
   "cost": {
    "usd": 0.0004,
-   "tokensIn": 7335,
-   "tokensOut": 623,
+   "tokensIn": 7496,
+   "tokensOut": 703,
    "images": 0
   }
  },
- "ok": true,
- "headline": {
-  "title": "Kindling Wings",
+ "axes": {
+  "genre": "precision_platformer",
   "view": "side",
-  "regions": 5,
-  "enemies": 4,
-  "bosses": 0,
-  "npcs": 2,
-  "quests": 2,
-  "dialogueNodes": 15,
-  "rules": 5,
-  "checklist": "7/7"
- },
- "timings": {
-  "brief": 36.4,
-  "encounters": 4.1,
-  "brief_extras": 5.6,
-  "tables": 9.1,
-  "skeleton_cast": 10.3,
-  "skeleton_regions": 12.9,
-  "skeleton_logic": 16.1,
-  "skeleton": 16.1,
-  "narrative": 12.8,
-  "verify": 0,
-  "repair_skeleton": 5.6
- },
- "pipelineSeconds": 71,
- "routing": {
-  "small": {
-   "provider": "anthropic",
-   "model": "claude-haiku-5-5"
-  },
-  "mid": {
-   "provider": "anthropic",
-   "model": "claude-sonnet-5-5"
-  },
-  "top": {
-   "provider": "anthropic",
-   "model": "claude-opus-5-5"
-  },
-  "image": "gpt-image-2.6-sunburst",
-  "imageFast": "gpt-image-2.6-flare",
-  "notes": []
- },
- "repair": {
-  "rounds": 1,
-  "degraded": [],
-  "compileRepairs": []
- },
- "verify": {
-  "ok": true,
-  "playtests": 0,
-  "errors": [],
-  "warns": [
-   "flag.unused dialogues[1].nodes[3].choices[0].do[0]",
-   "flag.unused objects[12].flag",
-   "quest.item_unobtainable quests[1].stages[0].objective",
-   "rule.never_fires rules[1]",
-   "rule.never_fires rules[2]",
-   "item.unobtainable items[5]"
-  ],
-  "checklist": [
-   {
-    "id": "c_has_ability_wall_jump",
-    "pass": true,
-    "note": "wall_jump is available"
-   },
-   {
-    "id": "c_has_ability_glide",
-    "pass": true,
-    "note": "glide is available"
-   },
-   {
-    "id": "c_has_ability_double_jump",
-    "pass": true,
-    "note": "double_jump is available"
-   },
-   {
-    "id": "c_min_regions_5",
-    "pass": true,
-    "note": "5 regions (need 5)"
-   },
-   {
-    "id": "c_uses_layout_side_vertical",
-    "pass": true,
-    "note": "1 side_vertical region (need 1)"
-   },
-   {
-    "id": "c_uses_weapon_kind_none",
-    "pass": true,
-    "note": "1 none weapon the player can use (need 1)"
-   },
-   {
-    "id": "c_has_item_kind_collectible",
-    "pass": true,
-    "note": "1 collectible item (need 1)"
-   }
-  ]
- },
- "notes": [
-  "verified with static checks only (no playtest stage registered)",
-  "visual check skipped: no screenshots"
- ],
- "cost": {
-  "usd": 0.3348,
-  "tokensIn": 126302,
-  "tokensOut": 14452,
-  "images": 0,
-  "notes": [
-   "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used",
-   "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used"
-  ]
- },
- "spec": {
-  "version": 1,
-  "meta": {
-   "title": "Kindling Wings",
-   "tagline": "One paper bird. One burning library. Don't stop flapping.",
-   "synopsis": "Quill, a folded paper bird made from a library's last unread poem, must outfly a blaze that devours every page behind it. Dash, wall-jump and ride the heat vents through five burning halls to reach the open sky. Every breath of hope is short, and the fire never sleeps.",
-   "seed": 1234,
+  "combat": "none",
+  "choice": {
    "view": "side",
-   "render": "2d",
-   "tone": "Urgent and fragile: roaring orange flames, pounding drums, and brief quiet",
-   "minutes": 12,
+   "genre": "precision_platformer",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "intense",
+   "length": "standard",
    "difficulty": "tough"
-  },
-  "brief": {
-   "loop": "Every few seconds you dash, wall-jump and glide through short rooms of flame jets and falling shelves, then exhale at a checkpoint. Each death costs seconds, not minutes, so mastery comes fast and feels earned.",
-   "fantasy": "You are a folded paper bird, impossibly light and impossibly flammable, outflying a blaze that devours every page behind you.",
-   "twist": "The fire that hunts you also lifts you: heat vents launch you skyward, but linger and the blaze catches up.",
-   "checklist": [
-    {
-     "id": "c_has_ability_wall_jump",
-     "text": "Quill starts with wall jump for climbing shafts and walls.",
-     "check": "has_ability",
-     "ref": "wall_jump",
-     "n": 0
-    },
-    {
-     "id": "c_has_ability_glide",
-     "text": "Glide is earned to ride heat vents across wide gaps.",
-     "check": "has_ability",
-     "ref": "glide",
-     "n": 0
-    },
-    {
-     "id": "c_has_ability_double_jump",
-     "text": "Double jump is earned in the Quiet Dome before the final run.",
-     "check": "has_ability",
-     "ref": "double_jump",
-     "n": 0
-    },
-    {
-     "id": "c_min_regions_5",
-     "text": "The game spans five distinct burning stages.",
-     "check": "min_regions",
-     "ref": "",
-     "n": 5
-    },
-    {
-     "id": "c_uses_layout_side_vertical",
-     "text": "The Ash Chimney is a vertical climb away from rising fire.",
-     "check": "uses_layout",
-     "ref": "side_vertical",
-     "n": 0
-    },
-    {
-     "id": "c_uses_weapon_kind_none",
-     "text": "Quill has no attack; movement alone is the challenge.",
-     "check": "uses_weapon_kind",
-     "ref": "none",
-     "n": 0
-    },
-    {
-     "id": "c_has_item_kind_collectible",
-     "text": "Hidden Lost Verse collectibles reward mastery with an ending line.",
-     "check": "has_item_kind",
-     "ref": "collectible",
-     "n": 0
-    }
-   ]
-  },
-  "look": {
-   "treatment": "painted",
-   "uiTheme": "parchment",
-   "sfxKit": "crunchy",
-   "health": "hearts",
-   "music": {
-    "title": "mysterious",
-    "explore": "adventurous",
-    "combat": "tense",
-    "boss": "epic"
-   }
-  },
-  "player": {
-   "name": "Quill",
-   "look": {
-    "tags": "small origami bird, cream paper with faint ink lettering, singed scorched wingtips, glowing ember eye"
-   },
-   "hp": 1,
-   "speed": 4,
-   "jump": 3,
-   "aim": "facing",
-   "abilities": [
-    "wall_jump",
-    "dash"
-   ],
-   "primary": "no_beak_for_battle",
-   "secondary": "",
-   "special": "",
-   "items": []
-  },
-  "weapons": [
-   {
-    "id": "no_beak_for_battle",
-    "name": "No Beak for Battle",
-    "kind": "none",
-    "look": {
-     "tags": "none, a folded paper beak"
-    },
-    "damage": 1,
-    "speed": 1,
-    "range": 1,
-    "knockback": 1,
-    "element": "none",
-    "count": 1,
-    "spread": 0,
-    "pierce": 0,
-    "bounce": 0,
-    "homing": false,
-    "arc": false
-   }
-  ],
-  "enemies": [
-   {
-    "id": "ember_moth",
-    "name": "Ember Moth",
-    "archetype": "flyer",
-    "look": {
-     "tags": "large moth with charred paper wings, glowing orange edges, trailing sparks"
-    },
-    "toughness": 1,
-    "speed": 1,
-    "power": 1,
-    "aggression": 1,
-    "element": "fire",
-    "flying": true,
-    "minion": "",
-    "drops": [],
-    "behavior": ""
-   },
-   {
-    "id": "inkpot_turret",
-    "name": "Inkpot Turret",
-    "archetype": "turret",
-    "look": {
-     "tags": "brass inkwell on iron bracket, boiling black ink, orange glowing rim"
-    },
-    "toughness": 3,
-    "speed": 2,
-    "power": 2,
-    "aggression": 2,
-    "element": "fire",
-    "flying": false,
-    "minion": "",
-    "drops": [],
-    "behavior": ""
-   },
-   {
-    "id": "cinder_swarm",
-    "name": "Cinder Swarm",
-    "archetype": "swarm",
-    "look": {
-     "tags": "flock of tiny glowing orange sparks, black ash specks, flickering"
-    },
-    "toughness": 1,
-    "speed": 3,
-    "power": 2,
-    "aggression": 3,
-    "element": "fire",
-    "flying": true,
-    "minion": "",
-    "drops": [],
-    "behavior": ""
-   },
-   {
-    "id": "falling_tome",
-    "name": "Falling Tome",
-    "archetype": "lobber",
-    "look": {
-     "tags": "large leather book with flapping covers, burning pages, perched on shelf edge"
-    },
-    "toughness": 3,
-    "speed": 2,
-    "power": 3,
-    "aggression": 3,
-    "element": "fire",
-    "flying": false,
-    "minion": "",
-    "drops": [],
-    "behavior": ""
-   }
-  ],
-  "bosses": [],
-  "npcs": [
-   {
-    "id": "archivist_wren",
-    "name": "Archivist Wren",
-    "role": "mentor",
-    "look": {
-     "tags": "clockwork owl, soot-stained brass feathers, round spectacles, small hanging lamp"
-    },
-    "bible": {
-     "personality": "Fussy, guilt-ridden, secretly the cause of the fire, tender toward Quill",
-     "voice": "Brisk, clipped, bookish; stammers when lying; calls Quill 'my fold' or 'little draft'",
-     "wants": "To see Quill reach open sky and to atone for the lamp she knocked over"
-    },
-    "dialogue": "wren_talk",
-    "shop": [],
-    "region": "reading_hall",
-    "at": "wrens_lectern"
-   },
-   {
-    "id": "page_forty",
-    "name": "Page Forty",
-    "role": "mystery",
-    "look": {
-     "tags": "torn yellowed page drifting in air, ragged edges, faint glowing ink lines"
-    },
-    "bible": {
-     "personality": "Playful, cryptic, wistful; the missing ending of Quill's poem",
-     "voice": "Whispery, rhymes half-lines, trails off mid-thought; calls Quill 'first line'",
-     "wants": "To be reunited with Quill's poem and read aloud under open sky"
-    },
-    "dialogue": "page_talk",
-    "shop": [],
-    "region": "quiet_dome",
-    "at": "page_fortys_perch"
-   }
-  ],
-  "items": [
-   {
-    "id": "updraft_fold",
-    "name": "Updraft Fold",
-    "kind": "ability",
-    "look": {
-     "tags": "glowing folded paper wing-fan, warm orange shimmer"
-    },
-    "desc": "A crease that catches rising heat. Grants glide, letting you ride vents across wide gaps.",
-    "ref": "glide",
-    "n": 0
-   },
-   {
-    "id": "second_crease",
-    "name": "Second Crease",
-    "kind": "ability",
-    "look": {
-     "tags": "paper square with a bright double crease, pale gold glow"
-    },
-    "desc": "A fresh fold that gives you a second flutter in mid-air. Opens the climb of the Ash Chimney.",
-    "ref": "double_jump",
-    "n": 0
-   },
-   {
-    "id": "crisp_edge",
-    "name": "Crisp Edge",
-    "kind": "upgrade",
-    "look": {
-     "tags": "razor-sharp paper corner, cream with a silver edge"
-    },
-    "desc": "A sharpened wingtip that snaps back faster. Shortens your dash cooldown.",
-    "ref": "crisp_edge_up",
-    "n": 0
-   },
-   {
-    "id": "brass_reading_key",
-    "name": "Brass Reading Key",
-    "kind": "key",
-    "look": {
-     "tags": "small brass key with a book-shaped bow, soot smudged"
-    },
-    "desc": "A cold brass key stamped with a librarian's seal. It unlocks the hatch to the Boiler Vaults.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "lost_verse",
-    "name": "Lost Verse",
-    "kind": "collectible",
-    "look": {
-     "tags": "small scrap of paper with glowing handwritten line, curled edges"
-    },
-    "desc": "A scrap of verse rescued from the flames. Gather five to complete the poem's final line.",
-    "ref": "",
-    "n": 0
-   },
-   {
-    "id": "inkwell_drop",
-    "name": "Inkwell Drop",
-    "kind": "heal",
-    "look": {
-     "tags": "glossy blue-black ink droplet in a tiny glass vial"
-    },
-    "desc": "A bead of cool ink that mends a torn wing. Restores one heart near hard stretches.",
-    "ref": "",
-    "n": 100
-   }
-  ],
-  "upgrades": [
-   {
-    "id": "crisp_edge_up",
-    "name": "Crisp Edge",
-    "desc": "Your dash recharges faster.",
-    "stat": "dash_cooldown",
-    "amount": 20,
-    "maxStacks": 1
-   }
-  ],
-  "objects": [
-   {
-    "id": "wren_lectern_checkpoint",
-    "type": "checkpoint",
-    "name": "Lectern Ledge",
-    "look": {
-     "tags": "brass reading lectern with a small steady candle, cream pages tucked beneath"
-    },
-    "region": "reading_hall",
-    "at": "wrens_lectern",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "hall_heat_vent",
-    "type": "bounce_pad",
-    "name": "Warm Grate",
-    "look": {
-     "tags": "iron floor grate glowing orange, rising heat shimmer and sparks"
-    },
-    "region": "reading_hall",
-    "at": "burning_card_catalogue",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "hall_key_chest",
-    "type": "chest",
-    "name": "Reading Key Chest",
-    "look": {
-     "tags": "small scorched oak chest with brass corners, smoking at the lid"
-    },
-    "region": "reading_hall",
-    "at": "burning_card_catalogue",
-    "item": "brass_reading_key",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "vaults_hatch",
-    "type": "door",
-    "name": "Boiler Vaults Hatch",
-    "look": {
-     "tags": "round riveted iron hatch with a brass keyhole, edges glowing red"
-    },
-    "region": "reading_hall",
-    "at": "burning_card_catalogue",
-    "gate": {
-     "kind": "key",
-     "ref": "brass_reading_key",
-     "n": 1
-    },
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "vaults_checkpoint",
-    "type": "checkpoint",
-    "name": "Cold Boiler Seat",
-    "look": {
-     "tags": "cooled copper boiler with a lone blue pilot light"
-    },
-    "region": "boiler_vaults",
-    "at": "furnace_heart",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "first_flight_vent",
-    "type": "bounce_pad",
-    "name": "Vent of First Flight",
-    "look": {
-     "tags": "wide brass vent roaring orange heat, ash swirling upward"
-    },
-    "region": "boiler_vaults",
-    "at": "vent_of_first_flight",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "glide_chest",
-    "type": "chest",
-    "name": "Updraft Chest",
-    "look": {
-     "tags": "charred paper-wrapped chest tied with red string"
-    },
-    "region": "boiler_vaults",
-    "at": "vent_of_first_flight",
-    "item": "updraft_fold",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "chimney_vent",
-    "type": "flame_jet",
-    "name": "Chimney Jet",
-    "look": {
-     "tags": "stone nozzle spewing pulsing columns of orange flame"
-    },
-    "region": "ash_chimney",
-    "at": "cinder_throat",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "gallery_checkpoint",
-    "type": "checkpoint",
-    "name": "Fallen Gallery Nook",
-    "look": {
-     "tags": "toppled stone balcony with a small steady candle"
-    },
-    "region": "ash_chimney",
-    "at": "collapsed_gallery",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "dome_checkpoint",
-    "type": "checkpoint",
-    "name": "Glass Hush",
-    "look": {
-     "tags": "pool of coloured light from a cracked stained glass pane"
-    },
-    "region": "quiet_dome",
-    "at": "stained_glass_rest",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "crease_chest",
-    "type": "chest",
-    "name": "Second Crease Chest",
-    "look": {
-     "tags": "pale paper chest folded like a book, pastel crystal glow"
-    },
-    "region": "quiet_dome",
-    "at": "page_fortys_perch",
-    "item": "second_crease",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "skylight_checkpoint",
-    "type": "checkpoint",
-    "name": "Rafter Rest",
-    "look": {
-     "tags": "charred beam holding a single flickering lantern"
-    },
-    "region": "skylight_run",
-    "at": "collapsing_rafters",
-    "item": "",
-    "flag": "",
-    "text": "",
-    "hidden": false
-   },
-   {
-    "id": "skylight_portal",
-    "type": "altar",
-    "name": "Open Skylight",
-    "look": {
-     "tags": "shattered round skylight framing storm clouds and falling rain"
-    },
-    "region": "skylight_run",
-    "at": "the_open_skylight",
-    "item": "",
-    "flag": "skylight_reached",
-    "text": "",
-    "hidden": false
-   }
-  ],
-  "regions": [
-   {
-    "id": "reading_hall",
-    "name": "Reading Hall",
-    "biome": "library",
-    "layout": "side_linear",
-    "size": "S",
-    "difficulty": 2,
-    "palette": "library_candle",
-    "lighting": "interior",
-    "weather": "embers",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "npc",
-      "ref": "archivist_wren"
-     },
-     {
-      "beat": "teach",
-      "ref": "dash"
-     },
-     {
-      "beat": "platforming",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "hazards",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "burning_card_catalogue"
-     },
-     {
-      "beat": "secret",
-      "ref": "lost_verse"
-     },
-     {
-      "beat": "treasure",
-      "ref": "brass_reading_key"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "ember_moth",
-      "weight": 3
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "wrens_lectern",
-      "name": "Wren's Lectern",
-      "tags": "tall carved oak lectern with an open book and a brass owl-shaped lamp, soot-stained"
-     },
-     {
-      "id": "burning_card_catalogue",
-      "name": "Burning Card Catalogue",
-      "tags": "wall of small wooden drawers, flames licking from open drawers, orange glow"
-     }
-    ],
-    "connections": [
-     {
-      "to": "boiler_vaults",
-      "gate": {
-       "kind": "key",
-       "ref": "brass_reading_key",
-       "n": 1
-      }
-     }
-    ],
-    "intro": "The Burning Hall"
-   },
-   {
-    "id": "boiler_vaults",
-    "name": "Boiler Vaults",
-    "biome": "factory",
-    "layout": "side_linear",
-    "size": "M",
-    "difficulty": 4,
-    "palette": "rust_works",
-    "lighting": "dusk",
-    "weather": "dust",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "moving_platforms",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "hazards",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "furnace_heart"
-     },
-     {
-      "beat": "treasure",
-      "ref": "updraft_fold"
-     },
-     {
-      "beat": "teach",
-      "ref": "glide"
-     },
-     {
-      "beat": "landmark",
-      "ref": "vent_of_first_flight"
-     },
-     {
-      "beat": "secret",
-      "ref": "lost_verse"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "inkpot_turret",
-      "weight": 3
-     },
-     {
-      "enemy": "ember_moth",
-      "weight": 2
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "furnace_heart",
-      "name": "Furnace Heart",
-      "tags": "giant iron boiler with glowing orange grate, riveted plates, rising steam"
-     },
-     {
-      "id": "vent_of_first_flight",
-      "name": "Vent of First Flight",
-      "tags": "wide brass floor vent shimmering with hot air and drifting paper scraps"
-     }
-    ],
-    "connections": [
-     {
-      "to": "reading_hall"
-     },
-     {
-      "to": "ash_chimney",
-      "gate": {
-       "kind": "ability",
-       "ref": "glide",
-       "n": 1
-      }
-     }
-    ],
-    "intro": "The Boiler Vaults"
-   },
-   {
-    "id": "ash_chimney",
-    "name": "Ash Chimney",
-    "biome": "volcano",
-    "layout": "side_vertical",
-    "size": "M",
-    "difficulty": 7,
-    "palette": "ember_dusk",
-    "lighting": "night",
-    "weather": "embers",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "vertical",
-      "ref": ""
-     },
-     {
-      "beat": "hazards",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "cinder_throat"
-     },
-     {
-      "beat": "vertical",
-      "ref": ""
-     },
-     {
-      "beat": "moving_platforms",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "secret",
-      "ref": "lost_verse"
-     },
-     {
-      "beat": "landmark",
-      "ref": "collapsed_gallery"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "cinder_swarm",
-      "weight": 3
-     },
-     {
-      "enemy": "ember_moth",
-      "weight": 2
-     },
-     {
-      "enemy": "inkpot_turret",
-      "weight": 1.5
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "cinder_throat",
-      "name": "Cinder Throat",
-      "tags": "narrow soot-black stone shaft with glowing red cracks and rising sparks"
-     },
-     {
-      "id": "collapsed_gallery",
-      "name": "Collapsed Gallery",
-      "tags": "broken balcony of charred shelves and fallen beams, scattered burnt books"
-     }
-    ],
-    "connections": [
-     {
-      "to": "boiler_vaults"
-     },
-     {
-      "to": "quiet_dome"
-     }
-    ],
-    "intro": "Climb Before It Catches You"
-   },
-   {
-    "id": "quiet_dome",
-    "name": "Quiet Dome",
-    "biome": "crystal_cave",
-    "layout": "side_linear",
-    "size": "M",
-    "difficulty": 5,
-    "palette": "crystal_glow",
-    "lighting": "eerie",
-    "weather": "spores",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "stained_glass_rest"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "npc",
-      "ref": "page_forty"
-     },
-     {
-      "beat": "treasure",
-      "ref": "second_crease"
-     },
-     {
-      "beat": "teach",
-      "ref": "double_jump"
-     },
-     {
-      "beat": "platforming",
-      "ref": ""
-     },
-     {
-      "beat": "secret",
-      "ref": "lost_verse"
-     },
-     {
-      "beat": "treasure",
-      "ref": "crisp_edge"
-     },
-     {
-      "beat": "landmark",
-      "ref": "page_fortys_perch"
-     },
-     {
-      "beat": "exit",
-      "ref": ""
-     }
-    ],
-    "enemies": [],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "stained_glass_rest",
-      "name": "Stained Glass Rest",
-      "tags": "round chamber of cracked colored glass panes casting magenta and cyan light"
-     },
-     {
-      "id": "page_fortys_perch",
-      "name": "Page Forty's Perch",
-      "tags": "high crystal ledge with a torn parchment page fluttering above it"
-     }
-    ],
-    "connections": [
-     {
-      "to": "ash_chimney"
-     },
-     {
-      "to": "skylight_run",
-      "gate": {
-       "kind": "ability",
-       "ref": "double_jump",
-       "n": 1
-      }
-     }
-    ],
-    "intro": "A Hush Between Fires"
-   },
-   {
-    "id": "skylight_run",
-    "name": "Skylight Run",
-    "biome": "library",
-    "layout": "side_linear",
-    "size": "M",
-    "difficulty": 9,
-    "palette": "storm_teal",
-    "lighting": "dusk",
-    "weather": "storm",
-    "beats": [
-     {
-      "beat": "intro",
-      "ref": ""
-     },
-     {
-      "beat": "platforming",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "moving_platforms",
-      "ref": ""
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "hazards",
-      "ref": ""
-     },
-     {
-      "beat": "secret",
-      "ref": "lost_verse"
-     },
-     {
-      "beat": "rest",
-      "ref": ""
-     },
-     {
-      "beat": "landmark",
-      "ref": "collapsing_rafters"
-     },
-     {
-      "beat": "landmark",
-      "ref": "the_open_skylight"
-     }
-    ],
-    "enemies": [
-     {
-      "enemy": "falling_tome",
-      "weight": 3
-     },
-     {
-      "enemy": "cinder_swarm",
-      "weight": 2
-     },
-     {
-      "enemy": "inkpot_turret",
-      "weight": 2
-     },
-     {
-      "enemy": "ember_moth",
-      "weight": 1.5
-     }
-    ],
-    "boss": "",
-    "landmarks": [
-     {
-      "id": "collapsing_rafters",
-      "name": "Collapsing Rafters",
-      "tags": "burning wooden roof beams breaking and falling, showers of sparks"
-     },
-     {
-      "id": "the_open_skylight",
-      "name": "The Open Skylight",
-      "tags": "shattered glass dome opening to a rainy blue-grey sky, cool light"
-     }
-    ],
-    "connections": [
-     {
-      "to": "quiet_dome"
-     }
-    ],
-    "intro": "The Roof Is Coming Down"
-   }
-  ],
-  "start": "reading_hall",
-  "quests": [
-   {
-    "id": "escape_the_blaze",
-    "title": "Escape the Blaze",
-    "desc": "Outfly the fire and reach the open sky.",
-    "main": true,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Reach the Burning Card Catalogue",
-      "objective": {
-       "type": "reach",
-       "ref": "burning_card_catalogue",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Ride the Vent of First Flight",
-      "objective": {
-       "type": "reach",
-       "ref": "vent_of_first_flight",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Climb the Cinder Throat",
-      "objective": {
-       "type": "reach",
-       "ref": "cinder_throat",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Find Page Forty's Perch",
-      "objective": {
-       "type": "reach",
-       "ref": "page_fortys_perch",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     },
-     {
-      "text": "Reach the Open Skylight",
-      "objective": {
-       "type": "reach",
-       "ref": "the_open_skylight",
-       "to": "",
-       "n": 1
-      },
-      "then": []
-     }
-    ],
-    "rewards": [],
-    "next": ""
-   },
-   {
-    "id": "lost_verses",
-    "title": "Lost Verses",
-    "desc": "Gather the scattered lines of the poem.",
-    "main": false,
-    "auto": true,
-    "stages": [
-     {
-      "text": "Collect 5 Lost Verses",
-      "objective": {
-       "type": "collect",
-       "ref": "lost_verse",
-       "to": "",
-       "n": 5
-      },
-      "then": []
-     }
-    ],
-    "rewards": [
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The poem is whole."
-     }
-    ],
-    "next": ""
-   }
-  ],
-  "dialogues": [
-   {
-    "id": "wren_talk",
-    "starts": [
-     {
-      "node": "wren_after",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "wren_confessed",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "wren_repeat",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "wren_met",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "wren_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "wren_first",
-      "who": "archivist_wren",
-      "text": "There. Creased true, my fold. Don't dawdle, little draft. The doors are going, the shelves are going. Go, go.",
-      "emote": "worried",
-      "next": "wren_ask",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "wren_met",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "wren_ask",
-      "who": "player",
-      "text": "Why is everything burning?",
-      "emote": "worried",
-      "next": "wren_ask2",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "wren_ask2",
-      "who": "archivist_wren",
-      "text": "A, a stray spark. Old wiring. Nothing to do with a lamp. Nothing at all. Dash between the shelves. Cling to walls.",
-      "emote": "worried",
-      "next": "wren_choice",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "wren_choice",
-      "who": "archivist_wren",
-      "text": "The brass key is in the chest near the catalogue. It opens the vaults hatch. Well?",
-      "emote": "neutral",
-      "next": "end",
-      "choices": [
-       {
-        "text": "I believe you. Go on, I'm flying.",
-        "next": "wren_kind",
-        "if": [],
-        "do": []
-       },
-       {
-        "text": "You're stammering. It was your lamp.",
-        "next": "wren_conf",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "wren_confessed",
-          "n": 0,
-          "at": "",
-          "text": ""
-         }
-        ]
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "wren_kind",
-      "who": "archivist_wren",
-      "text": "Good bird. Fly high, my fold. Higher than I deserve.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "wren_conf",
-      "who": "archivist_wren",
-      "text": "Yes. The lamp. My elbow. One careless elbow. So fly, little draft, and make it worth the ashes.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": [
-       {
-        "do": "toast",
-        "ref": "",
-        "n": 0,
-        "at": "",
-        "text": "Wren owns up to the lamp."
-       }
-      ]
-     },
-     {
-      "id": "wren_repeat",
-      "who": "archivist_wren",
-      "text": "Still here? Key from the chest, hatch in the vaults. Don't linger on the vents. Heat is a flatterer.",
-      "emote": "worried",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "wren_after",
-      "who": "archivist_wren",
-      "text": "I'd hoped the lamp would stay my secret. But you're still flying, and that helps. Reach the sky, my fold.",
-      "emote": "sad",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   },
-   {
-    "id": "page_talk",
-    "starts": [
-     {
-      "node": "page_repeat",
-      "if": [
-       {
-        "test": "flag",
-        "ref": "page_met",
-        "op": "is",
-        "n": 0
-       }
-      ]
-     },
-     {
-      "node": "page_first",
-      "if": []
-     }
-    ],
-    "nodes": [
-     {
-      "id": "page_first",
-      "who": "page_forty",
-      "text": "First line, first line, you flew so far... I was the end, you know. The bit that, that rhymes with stars...",
-      "emote": "thinking",
-      "next": "page_q",
-      "choices": [],
-      "do": [
-       {
-        "do": "set_flag",
-        "ref": "page_met",
-        "n": 0,
-        "at": "",
-        "text": ""
-       }
-      ]
-     },
-     {
-      "id": "page_q",
-      "who": "player",
-      "text": "You're my ending?",
-      "emote": "surprised",
-      "next": "page_a",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "page_a",
-      "who": "page_forty",
-      "text": "Take the crease from the chest, first line. Two leaps for one small bird. Then the roof, and rain, and then we read...",
-      "emote": "happy",
-      "next": "page_choice",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "page_choice",
-      "who": "page_forty",
-      "text": "Shall I whisper a shortcut, or keep the way a mystery? Wind and wonder...",
-      "emote": "smug",
-      "next": "end",
-      "choices": [
-       {
-        "text": "Whisper it.",
-        "next": "page_short",
-        "if": [],
-        "do": [
-         {
-          "do": "set_flag",
-          "ref": "page_shortcut",
-          "n": 0,
-          "at": "",
-          "text": ""
-         }
-        ]
-       },
-       {
-        "text": "Keep it a mystery.",
-        "next": "page_myst",
-        "if": [],
-        "do": []
-       }
-      ],
-      "do": []
-     },
-     {
-      "id": "page_short",
-      "who": "page_forty",
-      "text": "Hug the rafters, first line, where the falling falls last. Don't ask how I know. I was written there...",
-      "emote": "thinking",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "page_myst",
-      "who": "page_forty",
-      "text": "Brave first line. Then fly it blind, and I'll be waiting under the rain...",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     },
-     {
-      "id": "page_repeat",
-      "who": "page_forty",
-      "text": "Up, first line, up. The sky is a page that's never been... written on. Go.",
-      "emote": "happy",
-      "next": "end",
-      "choices": [],
-      "do": []
-     }
-    ]
-   }
-  ],
-  "rules": [
-   {
-    "id": "start_banner",
-    "on": "game_start",
-    "ref": "",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Kindling Wings"
-     },
-     {
-      "do": "set_music",
-      "ref": "tense",
-      "n": 0,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "heat_tick",
-    "on": "timer",
-    "ref": "",
-    "n": 5,
-    "if": [],
-    "do": [
-     {
-      "do": "add_var",
-      "ref": "heat",
-      "n": 1,
-      "at": "",
-      "text": ""
-     }
-    ],
-    "once": false
-   },
-   {
-    "id": "heat_swarm",
-    "on": "var_reached",
-    "ref": "heat",
-    "n": 6,
-    "if": [
-     {
-      "test": "var",
-      "ref": "heat",
-      "op": "ge",
-      "n": 6
-     }
-    ],
-    "do": [
-     {
-      "do": "set_var",
-      "ref": "heat",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "spawn_enemy",
-      "ref": "cinder_swarm",
-      "n": 3,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "toast",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The blaze is catching up!"
-     }
-    ],
-    "once": true
-   },
-   {
-    "id": "dome_calm",
-    "on": "enter_region",
-    "ref": "quiet_dome",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "set_music",
-      "ref": "melancholy",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "set_var",
-      "ref": "heat",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "The Quiet Dome"
-     }
-    ],
-    "once": false
-   },
-   {
-    "id": "final_race",
-    "on": "enter_region",
-    "ref": "skylight_run",
-    "n": 0,
-    "if": [],
-    "do": [
-     {
-      "do": "set_music",
-      "ref": "frantic",
-      "n": 0,
-      "at": "",
-      "text": ""
-     },
-     {
-      "do": "banner",
-      "ref": "",
-      "n": 0,
-      "at": "",
-      "text": "Skylight Run"
-     }
-    ],
-    "once": true
-   }
-  ],
-  "behaviors": [],
-  "progression": {
-   "currency": "",
-   "xp": false,
-   "draft": []
-  },
-  "win": {
-   "kind": "quest",
-   "ref": "escape_the_blaze",
-   "n": 0,
-   "text": "Quill breaks through the skylight into cool rain and open sky, the poem finally whole and the fire far below."
-  },
-  "lose": {
-   "death": "respawn",
-   "timeLimit": 0,
-   "text": "The flames take the last of the paper. Wren's lamp flickers once more, and the library begs you to try again."
-  },
-  "text": {
-   "intro": [
-    "The reading hall is ablaze, and the flames are closing every door.",
-    "Archivist Wren folds you from the last unread poem and hurls you toward the light.",
-    "Stay aloft, ride the heat, and reach the open sky before the fire catches your wings."
-   ],
-   "hints": [
-    {
-     "about": "move",
-     "text": "Light as ash and twice as flammable. Keep drifting forward."
-    },
-    {
-     "about": "jump",
-     "text": "A small flutter of paper lifts you clear of the flames."
-    },
-    {
-     "about": "attack",
-     "text": "You have no beak for battle. Outflying the fire is your only weapon."
-    },
-    {
-     "about": "interact",
-     "text": "Press against a lever or a page to see what it will do."
-    },
-    {
-     "about": "dash",
-     "text": "A sharp snap of the wings slices you through the heat for a moment."
-    },
-    {
-     "about": "wall_jump",
-     "text": "Kick off a cool stone wall and climb the draft you leave behind."
-    },
-    {
-     "about": "glide",
-     "text": "Spread your wings and let the updrafts carry you over the gaps."
-    },
-    {
-     "about": "double_jump",
-     "text": "One more crease in the paper gives you a second flutter in mid-air."
-    }
-   ]
   }
  },
- "seconds": 75,
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:289:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:131:14)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:117:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:195:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:192:3)",
+ "seconds": 92.2,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.6,
+   "seconds": 0.5,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -1696,11 +114,11 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 4,
+   "seconds": 3.8,
    "stop": "end_turn",
-   "tokensIn": 7335,
-   "tokensOut": 623,
-   "cachedIn": 7298,
+   "tokensIn": 7496,
+   "tokensOut": 703,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
    "usd": 0.0004
@@ -1710,240 +128,266 @@
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 36.4,
+   "seconds": 28.9,
    "stop": "end_turn",
-   "tokensIn": 16161,
-   "tokensOut": 3415,
-   "cachedIn": 12177,
-   "cacheWrite": 3602,
+   "tokensIn": 16353,
+   "tokensOut": 2790,
+   "cachedIn": 12320,
+   "cacheWrite": 3668,
    "images": 0,
-   "usd": 0.0903
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.2,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV8hELsCZDLGveGhNzb\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.2,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV8hFLSZXBN5AFTyRBv\"}"
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV8humx61173FfjdU2f\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV8hw19fqbYdsTFaxxX\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV8iTkdzvYZRcw9RAX9\"}"
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.2,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV8iRnAVtL4n2MARAPK\"}"
-  },
-  {
-   "label": "skeleton_cast",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV8j2EdekvwKwRAggAn\"}"
-  },
-  {
-   "label": "skeleton_logic",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": false,
-   "seconds": 0.1,
-   "tokensIn": 0,
-   "tokensOut": 0,
-   "cachedIn": 0,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0,
-   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaV8jEPua13Z778smcNV\"}"
-  },
-  {
-   "label": "encounters",
-   "model": "anthropic:claude-sonnet-5-5",
-   "kind": "text",
-   "ok": true,
-   "seconds": 4.1,
-   "stop": "end_turn",
-   "tokensIn": 7708,
-   "tokensOut": 398,
-   "cachedIn": 4964,
-   "cacheWrite": 0,
-   "images": 0,
-   "usd": 0.01
+   "usd": 0.0781
   },
   {
    "label": "brief_extras",
    "model": "anthropic:claude-opus-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.6,
+   "seconds": 5.2,
    "stop": "end_turn",
-   "tokensIn": 15401,
-   "tokensOut": 478,
-   "cachedIn": 9452,
-   "cacheWrite": 3602,
+   "tokensIn": 15473,
+   "tokensOut": 493,
+   "cachedIn": 9595,
+   "cacheWrite": 3668,
    "images": 0,
-   "usd": 0.0388
+   "usd": 0.039
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 7468,
+   "tokensOut": 797,
+   "cachedIn": 5023,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0134
   },
   {
    "label": "tables",
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 9.1,
+   "seconds": 6.1,
    "stop": "end_turn",
-   "tokensIn": 6663,
-   "tokensOut": 1068,
-   "cachedIn": 3926,
+   "tokensIn": 6340,
+   "tokensOut": 1000,
+   "cachedIn": 3902,
    "cacheWrite": 0,
    "images": 0,
    "usd": 0.0008
   },
   {
-   "label": "skeleton_cast",
+   "label": "skeleton_fighters",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 9.7,
+   "seconds": 6.3,
    "stop": "end_turn",
-   "tokensIn": 18621,
-   "tokensOut": 1615,
-   "cachedIn": 9409,
-   "cacheWrite": 3602,
+   "tokensIn": 18604,
+   "tokensOut": 915,
+   "cachedIn": 12178,
+   "cacheWrite": 3668,
    "images": 0,
-   "usd": 0.0373,
-   "instructed": true
+   "usd": 0.0251
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 17544,
+   "tokensOut": 802,
+   "cachedIn": 11108,
+   "cacheWrite": 3668,
+   "images": 0,
+   "usd": 0.0238
   },
   {
    "label": "skeleton_regions",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 12.9,
+   "seconds": 10.7,
    "stop": "end_turn",
-   "tokensIn": 17926,
-   "tokensOut": 2343,
-   "cachedIn": 11217,
-   "cacheWrite": 3602,
+   "tokensIn": 17843,
+   "tokensOut": 1764,
+   "cachedIn": 11380,
+   "cacheWrite": 3668,
    "images": 0,
-   "usd": 0.0398
+   "usd": 0.0335
   },
   {
    "label": "skeleton_logic",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 15.5,
+   "seconds": 11.4,
    "stop": "end_turn",
-   "tokensIn": 18565,
-   "tokensOut": 2804,
-   "cachedIn": 9409,
-   "cacheWrite": 3602,
+   "tokensIn": 19002,
+   "tokensOut": 1854,
+   "cachedIn": 12553,
+   "cacheWrite": 3668,
    "images": 0,
-   "usd": 0.0491,
-   "instructed": true
+   "usd": 0.0345
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.7,
+   "stop": "end_turn",
+   "tokensIn": 7158,
+   "tokensOut": 672,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 15469,
+   "tokensOut": 728,
+   "cachedIn": 10954,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0174
   },
   {
    "label": "narrative",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 12.8,
+   "seconds": 10.2,
    "stop": "end_turn",
-   "tokensIn": 10140,
-   "tokensOut": 1721,
-   "cachedIn": 5214,
+   "tokensIn": 9618,
+   "tokensOut": 1352,
+   "cachedIn": 5241,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0276
+   "usd": 0.0228
   },
   {
    "label": "repair_skeleton",
    "model": "anthropic:claude-sonnet-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 5.6,
+   "seconds": 2.1,
    "stop": "end_turn",
-   "tokensIn": 15117,
-   "tokensOut": 610,
+   "tokensIn": 13684,
+   "tokensOut": 124,
    "cachedIn": 0,
-   "cacheWrite": 9470,
+   "cacheWrite": 8876,
    "images": 0,
-   "usd": 0.0411
+   "usd": 0.033
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 15536,
+   "tokensOut": 759,
+   "cachedIn": 0,
+   "cacheWrite": 10091,
+   "images": 0,
+   "usd": 0.0437
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.8,
+   "stop": "end_turn",
+   "tokensIn": 13701,
+   "tokensOut": 119,
+   "cachedIn": 8876,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0117
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 15691,
+   "tokensOut": 759,
+   "cachedIn": 10091,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0198
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.8,
+   "stop": "end_turn",
+   "tokensIn": 13688,
+   "tokensOut": 123,
+   "cachedIn": 8876,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0117
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.2,
+   "stop": "end_turn",
+   "tokensIn": 16438,
+   "tokensOut": 462,
+   "cachedIn": 9847,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0188
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 15683,
+   "tokensOut": 759,
+   "cachedIn": 10091,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0198
+  },
+  {
+   "label": "repair_encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.6,
+   "stop": "end_turn",
+   "tokensIn": 14534,
+   "tokensOut": 761,
+   "cachedIn": 0,
+   "cacheWrite": 9222,
+   "images": 0,
+   "usd": 0.0413
   }
  ],
  "byModel": {
@@ -1957,150 +401,171 @@
    "images": 0
   },
   "anthropic:claude-haiku-5-5": {
-   "calls": 2,
-   "tokensIn": 13998,
-   "tokensOut": 1691,
-   "cachedIn": 11224,
+   "calls": 3,
+   "tokensIn": 20994,
+   "tokensOut": 2375,
+   "cachedIn": 11967,
    "cacheWrite": 0,
-   "usd": 0.0012,
+   "usd": 0.0022,
    "images": 0
   },
   "anthropic:claude-opus-5-5": {
    "calls": 2,
-   "tokensIn": 31562,
-   "tokensOut": 3893,
-   "cachedIn": 21629,
-   "cacheWrite": 7204,
-   "usd": 0.1291,
+   "tokensIn": 31826,
+   "tokensOut": 3283,
+   "cachedIn": 21915,
+   "cacheWrite": 7336,
+   "usd": 0.1171,
    "images": 0
   },
   "anthropic:claude-sonnet-5-5": {
-   "calls": 14,
-   "tokensIn": 88077,
-   "tokensOut": 9491,
-   "cachedIn": 40213,
-   "cacheWrite": 20276,
-   "usd": 0.2049,
+   "calls": 15,
+   "tokensIn": 224503,
+   "tokensOut": 12078,
+   "cachedIn": 116218,
+   "cacheWrite": 42861,
+   "usd": 0.3703,
    "images": 0
   }
  },
  "meterNotes": [
-  "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used",
-  "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used"
+  "verification: failed after last resort (player.cannot_damage, progress.gate_unsatisfiable, win.unreachable, quest.stage_unreachable, playtest.softlock, inject.boss_phase, inject.boss_phase, inject.quest_stage)"
  ],
- "usd": 0.3352,
+ "usd": 0.4896,
  "progress": [
   {
-   "t": 1,
+   "t": 0,
    "stage": "intake",
    "status": "running",
    "pct": 1
   },
   {
-   "t": 3979,
+   "t": 3770,
    "stage": "intake",
    "status": "done",
    "pct": 5
   },
   {
-   "t": 3979,
+   "t": 3771,
    "stage": "brief",
    "status": "running",
    "pct": 8,
    "note": "Designing the game"
   },
   {
-   "t": 40390,
+   "t": 32644,
    "stage": "brief",
    "status": "done",
    "pct": 20
   },
   {
-   "t": 40391,
+   "t": 32645,
    "stage": "skeleton",
    "status": "running",
    "pct": 22,
    "note": "Building the world"
   },
   {
-   "t": 46030,
+   "t": 37803,
    "stage": "skeleton",
    "status": "running",
    "pct": 23
   },
   {
-   "t": 56491,
+   "t": 44076,
    "stage": "skeleton",
    "status": "done",
    "pct": 45
   },
   {
-   "t": 56491,
+   "t": 44076,
    "stage": "assets",
    "status": "running",
    "pct": 46,
    "note": "Finding art"
   },
   {
-   "t": 56491,
+   "t": 44076,
    "stage": "fill",
    "status": "running",
    "pct": 48,
    "note": "Writing dialogue, encounters and text"
   },
   {
-   "t": 69327,
+   "t": 54323,
    "stage": "fill",
    "status": "done",
    "pct": 72
   },
   {
-   "t": 69338,
+   "t": 54334,
    "stage": "verify",
    "status": "running",
    "pct": 80,
    "note": "Checking the game"
   },
   {
-   "t": 69347,
-   "stage": "verify",
-   "status": "done",
+   "t": 54349,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 59407,
+   "stage": "repair",
+   "status": "running",
    "pct": 86,
-   "note": "1 problems found"
+   "note": "Fixing 3 problems (round 2)"
   },
   {
-   "t": 69347,
+   "t": 64177,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 68309,
    "stage": "repair",
    "status": "running",
-   "pct": 89,
-   "note": "Fixing 1 problems (round 1)"
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts, bosses)"
   },
   {
-   "t": 75006,
+   "t": 70399,
    "stage": "repair",
-   "status": "done",
-   "pct": 93,
-   "note": "Fixed"
-  },
-  {
-   "t": 75007,
-   "stage": "assets",
-   "status": "done",
-   "pct": 95
-  },
-  {
-   "t": 75007,
-   "stage": "publish",
    "status": "running",
-   "pct": 96,
-   "note": "Final look"
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, bosses)"
   },
   {
-   "t": 75007,
-   "stage": "publish",
-   "status": "done",
-   "pct": 100,
-   "note": "Ready"
+   "t": 73548,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 75423,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 77506,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 85933,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
   }
  ]
 }
