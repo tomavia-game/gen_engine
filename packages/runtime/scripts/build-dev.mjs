@@ -18,6 +18,8 @@ const options = {
   sourcemap: true,
   jsx: "automatic",
   define: { "process.env.NODE_ENV": '"development"' },
+  // Some engine packages read process.env debug switches; give the browser bundle an empty one.
+  banner: { js: "globalThis.process ??= { env: {} };" },
   logLevel: "warning",
 };
 

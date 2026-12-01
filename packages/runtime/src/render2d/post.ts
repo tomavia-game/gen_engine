@@ -81,7 +81,7 @@ void main() {
     vec3 hsv = rgb2hsv(c);
     vec3 acc = rgb2hsv(uAccent);
     float d = abs(fract(hsv.x - acc.x + 0.5) - 0.5);
-    float keep = (1.0 - smoothstep(0.012, 0.035, d)) * smoothstep(0.6, 0.8, hsv.y) * smoothstep(0.35, 0.55, hsv.z);
+    float keep = (1.0 - smoothstep(0.012, 0.035, d)) * smoothstep(0.3, 0.5, hsv.y) * smoothstep(0.3, 0.5, hsv.z);
     float m = luma(c);
     m = smoothstep(0.05, 0.95, m);
     c = mix(vec3(m) * vec3(1.0, 0.98, 0.95), c * 1.15, keep);
