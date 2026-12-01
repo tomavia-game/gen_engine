@@ -10,6 +10,7 @@ import { BOSS_PATTERN_IMPLS } from "./registry";
 import { BOSS_MOVES } from "./movement";
 import { ARCHETYPES } from "../ai/registry";
 import { SHIELD_MAX } from "./patterns/shield_phase";
+import { resetBoss } from "./machine";
 import { gapAngle, gapRadius, RING_PELLET_R } from "./patterns/ring";
 import { WALL_R } from "./patterns/wall";
 import { ENRAGE_SPEED } from "./patterns/enrage";
@@ -177,6 +178,17 @@ describe("shield_phase", () => {
       run(g, 20);
       expect(boss.boss!.shield).toBeFalsy();
       expect(hit(g, boss)).toBe(true);
+    });
+
+    it(`${view}: a fight reset (player died) drops the shield and its pylons`, () => {
+      const { g, boss } = bossFight(view, one("shield_phase"));
+      for (let i = 0; i < 400 && !boss.boss!.shield; i++) run(g, 1);
+      expect(boss.boss!.shield).toBeTruthy();
+      resetBoss(g);
+      expect(boss.boss!.shield).toBeFalsy();
+      expect(hasFlag(boss, Flag.Shielded)).toBe(false);
+      run(g, 1);
+      expect((g.state.entities as Entity[]).some((e) => e.kind === "object" && e.variant === "pylon" && e.alive)).toBe(false);
     });
 
     it(`${view}: the shield gives out by itself after SHIELD_MAX seconds`, () => {

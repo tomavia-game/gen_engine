@@ -14,6 +14,7 @@ import { ENEMY_SPEED, FAIR, Flag, t5, type BossAttack } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
+import { shieldTick } from "./patterns/shield_phase";
 import type { Game } from "../game";
 import { bossMaxHp, fairShotSpeed } from "../stats";
 import { regionDifficulty, spawnPickup } from "../spawn";
@@ -270,6 +271,8 @@ export function resetBoss(g: Game): void {
   }
   b.minions = [];
   b.st = "dormant";
+  // A shield raised before the player died must not outlive the fight (its pylons crumble).
+  shieldTick(e, g);
   b.phase = 0;
   b.t = 0;
   b.invuln = true;
