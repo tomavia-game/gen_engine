@@ -53,6 +53,8 @@ export interface BossStart {
   save: string;
   /** The first attempt (null when the run ended mid-fight). */
   first: FightSample | null;
+  /** The player's health share when `save` was taken. */
+  hp?: number;
 }
 
 /** What to do next, with a label for reports ("m1_wheels stage 1: ..."). */
@@ -99,6 +101,9 @@ export class OpenBot {
   shopping: Purchase[] = [];
   readonly prepped = new Set<string>();
   shopFor = "";
+  /** Missions the bot has rested before (or gave up resting for), and when the rest trip began. */
+  readonly rested = new Set<string>();
+  readonly restSince = new Map<string, number>();
   private armT = -999;
   /** Boss fights lost: deaths and the lowest boss health reached (percent). */
   readonly bossFights: Record<string, { deaths: number; bestLeft: number }> = {};
@@ -116,7 +121,8 @@ export class OpenBot {
   /** Parked vehicles already moved (or tried): never again, so a cart that cannot be taken is not tried forever. */
   private readonly unmovable = new Set<number>();
   private sideFor = { key: "", t: 0 };
-  private clearing: { id: number; until: number; x: number; y: number; boarded?: boolean } | null = null;
+  private smashing = { id: -1, hp: 0, t: 0, side: 0, until: -1 };
+  private clearing: { id: number; until: number; x: number; y: number; boarded?: boolean; at?: { x: number; y: number; t: number; flip: number } } | null = null;
   private nextDodge = 0;
   /** The seal tile the guide last pointed at (see play()). */
   private lastSeal: { area: string; x: number; y: number } | null = null;
@@ -256,7 +262,13 @@ export class OpenBot {
         if (e.state === "intro" && !this.bossStarts.some((b) => b.ref === e.ref)) {
           this.bossT0 = st.tick;
           this.bossDmg0 = st.stats.damageTaken;
-          this.bossStarts.push({ ref: e.ref, quest: this.quest, save: this.real.save(), first: null });
+          this.bossStarts.push({ ref: e.ref, quest: this.quest, save: this.real.save(), first: null, hp: st.player.hp / Math.max(1, st.player.maxHp) });
+        } else if (e.state === "intro") {
+          // Back for another attempt (after a respawn) in better health than the first time: balancing measures
+          // from here. The first attempt began hurt (the way there costs health); a person's retry begins as this one.
+          const rec = this.bossStarts.find((b) => b.ref === e.ref)!;
+          const hp = st.player.hp / Math.max(1, st.player.maxHp);
+          if (hp > (rec.hp ?? 1) + 0.15) Object.assign(rec, { save: this.real.save(), hp });
         }
         const rec = this.bossStarts.find((b) => b.ref === e.ref);
         if (e.state === "defeated" && rec && !rec.first) rec.first = this.fightSample(true, 0);
@@ -522,12 +534,19 @@ export class OpenBot {
         return null;
       }
       if (v && Math.hypot(v.x - c.x, v.y - c.y) < 7 && st.tick < c.until) {
-        c.boarded = true;
-        const ax = v.x - c.x;
-        const ay = v.y - c.y;
-        const al = Math.hypot(ax, ay) || 1;
-        // Straight away from the spot (reversing when that points behind: the stick picks it).
-        this.step({ ...NO_INPUT, moveX: ax / al, moveY: ay / al });
+        if (!c.boarded) (c.boarded = true), (c.at = { x: v.x, y: v.y, t: st.tick, flip: 1 });
+        const at = c.at!;
+        // Not moving after a second and a half (a wall that way): the other way.
+        if (st.tick - at.t > 90) {
+          if (Math.hypot(v.x - at.x, v.y - at.y) < 0.5) at.flip = -at.flip;
+          (at.x = v.x), (at.y = v.y), (at.t = st.tick);
+        }
+        // Along its own axis, forward or back, whichever end points away from the spot: a stick across the
+        // heading only turns a standing vehicle, it does not move it.
+        const hx = Math.cos(v.dir);
+        const hy = Math.sin(v.dir);
+        const s = ((v.x - c.x) * hx + (v.y - c.y) * hy >= 0 ? 1 : -1) * at.flip;
+        this.step({ ...NO_INPUT, moveX: hx * s, moveY: hy * s });
         return null;
       }
       if (v) {
@@ -648,6 +667,25 @@ export class OpenBot {
         let reach = Math.max(1, this.body.meleeReach() * 0.85);
         if (reach > 2 && !this.lineClear(p.x, p.y, x, y)) reach = 1.2;
         this.track(Math.hypot(p.x - x, p.y - y));
+        // Swinging without the target losing health (a parked car between, taking the blows): step round to
+        // another side of it for a moment, a quarter turn further each time.
+        const sm = this.smashing;
+        if (e && (sm.id !== e.id || e.hp < sm.hp)) this.smashing = { id: e.id, hp: e.hp, t: st.tick, side: sm.id === e.id ? sm.side : 0, until: -1 };
+        if (e && d < reach && st.tick - this.smashing.t > 150 && st.tick >= this.smashing.until) {
+          this.smashing.side++;
+          this.smashing.t = st.tick;
+          this.smashing.until = st.tick + 90;
+        }
+        if (e && st.tick < this.smashing.until && !this.driving()) {
+          const a = Math.atan2(p.y - y, p.x - x) + (Math.PI / 2) * this.smashing.side;
+          const r = Math.max(e.w, e.h) / 2 + 0.6;
+          const nr = this.nav().drive(x + Math.cos(a) * r, y + Math.sin(a) * r, 0.3);
+          if (nr.kind === "move") {
+            this.step(nr.input);
+            return null;
+          }
+          this.smashing.until = -1;
+        }
         if (d < reach) {
           if (this.driving()) {
             this.driver.getOut();
