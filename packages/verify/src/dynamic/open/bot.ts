@@ -887,6 +887,20 @@ export class OpenBot {
       return null;
     }
     const nav = this.nav();
+    // A closed door in the way (one that opens with Interact): open it, as a person would.
+    if (nav.stuck > 2 || nav.lastNote.startsWith("no walkable path")) {
+      const p1 = this.me();
+      const door = this.state.entities.find((e) => e.kind === "object" && e.variant === "door" && e.anim !== "open" && (e.flags & Flag.Interactable) !== 0 && Math.hypot(e.x - p1.x, e.y - p1.y) < 1.8);
+      if (door) {
+        const k = `door:${door.id}`;
+        if (this.tick - (this.pressT.get(k) ?? -999) > 30) {
+          this.pressT.set(k, this.tick);
+          this.say(`open the door ${door.ref}`);
+          this.step({ ...NO_INPUT, aimX: door.x - p1.x, aimY: door.y - p1.y, buttons: Button.Interact });
+          return null;
+        }
+      }
+    }
     if (nav.stuck > 4 && !this.clearing) {
       const p0 = this.me();
       const blocker = this.state.entities.find((e) => e.kind === "vehicle" && e.hp > 0 && Math.hypot(e.vx, e.vy) < 0.5 && !(e.flags & Flag.Pursuing) && Math.hypot(e.x - p0.x, e.y - p0.y) < Math.max(e.w, e.h) / 2 + 1.2);
@@ -908,8 +922,21 @@ export class OpenBot {
         this.dirty = true;
         this.idle();
         return null;
-      case "unreachable":
+      case "unreachable": {
+        // A closed door in the way (one that opens with Interact): open it, as a person would.
+        const p1 = this.me();
+        const door = this.state.entities.find((e) => e.kind === "object" && e.variant === "door" && (e.flags & Flag.Interactable) !== 0 && Math.hypot(e.x - p1.x, e.y - p1.y) < 1.8);
+        if (door) {
+          const k = `door:${door.id}`;
+          if (this.tick - (this.pressT.get(k) ?? -999) > 30) {
+            this.pressT.set(k, this.tick);
+            this.say(`open the door ${door.ref}`);
+            this.step({ ...NO_INPUT, aimX: door.x - p1.x, aimY: door.y - p1.y, buttons: Button.Interact });
+          } else this.step(toward(p1, door.x, door.y));
+          return null;
+        }
         return this.travelFailed(`${why}: ${res.note}`);
+      }
       default:
         return null;
     }
