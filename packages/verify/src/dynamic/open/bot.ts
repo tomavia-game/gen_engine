@@ -511,22 +511,29 @@ export class OpenBot {
         const y = e?.y ?? g.y;
         const d = Math.hypot(p.x - x, p.y - y);
         const reach = g.kind === "board" ? 1.6 + (e ? Math.max(e.w, e.h) / 2 : 0) : 1.9;
+        if (this.opts.debug && st.tick % 120 === 0) this.say(`${g.kind}: target ${e ? `${e.kind} ${e.ref} at ${e.x.toFixed(1)},${e.y.toFixed(1)} flags ${e.flags}` : "not in sight"}, me at ${p.x.toFixed(1)},${p.y.toFixed(1)}, d ${d.toFixed(2)} reach ${reach}, mode ${st.mode}`);
+        // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
+        // shows on it, not on the target), would take the press. Step to the far side of the target first.
+        if (d < reach && e && g.kind !== "board" && !this.driving()) {
+          const other = this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
+          if (other) {
+            const ax = e.x - other.x;
+            const ay = e.y - other.y;
+            const al = Math.hypot(ax, ay) || 1;
+            const sx = e.x + (ax / al) * 1.1;
+            const sy = e.y + (ay / al) * 1.1;
+            // Blocked there (a wall behind the target): try the two sides at right angles instead.
+            const side = (k: number) => ({ x: e.x + (-ay / al) * 1.1 * k, y: e.y + (ax / al) * 1.1 * k });
+            const spots = [{ x: sx, y: sy }, side(1), side(-1)].filter((q) => !this.sim.solidAt(q.x, q.y));
+            const q = spots[Math.floor(st.tick / 180) % Math.max(1, spots.length)] ?? { x: sx, y: sy };
+            this.walkTo(q.x, q.y);
+            return null;
+          }
+        }
         if (d < reach && e && (g.kind === "board" || e.flags & Flag.Interactable)) {
           if (this.driving() && g.kind !== "board") {
             this.driver.getOut();
             return null;
-          }
-          // Interact goes to whatever is nearest: a parked vehicle closer than the person or thing would be
-          // boarded instead. Step to the far side of the target from it first, as a person would.
-          if (g.kind !== "board") {
-            const veh = this.closerVehicle(e, d);
-            if (veh) {
-              const ax = e.x - veh.x;
-              const ay = e.y - veh.y;
-              const al = Math.hypot(ax, ay) || 1;
-              this.walkTo(e.x + (ax / al) * 1.1, e.y + (ay / al) * 1.1);
-              return null;
-            }
           }
           const k = `${goalKey(g)}`;
           const t0 = this.pressT.get(k) ?? -999;
@@ -833,15 +840,21 @@ export class OpenBot {
     return ex ? { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 } : null;
   }
 
-  /** A vehicle whose edge is nearer the player than this target's edge (Interact would board it). */
+  /**
+   * Something else Interact would pick instead of this target: a vehicle whose edge, or
+   * another person or object, at least as near the player as the target.
+   */
   private closerVehicle(t: EntityView, d: number): EntityView | null {
     const p = this.me();
     const dt = d - Math.max(t.w, t.h) / 2;
     for (const v of this.state.entities) {
-      if (v.kind !== "vehicle" || v.hp <= 0) continue;
-      const dx = Math.max(0, Math.abs(p.x - v.x) - v.w / 2);
-      const dy = Math.max(0, Math.abs(p.y - v.y) - v.h / 2);
-      const dv = Math.hypot(dx, dy);
+      if (v.id === t.id) continue;
+      let dv: number;
+      if (v.kind === "vehicle") {
+        if (v.hp <= 0) continue;
+        dv = Math.hypot(Math.max(0, Math.abs(p.x - v.x) - v.w / 2), Math.max(0, Math.abs(p.y - v.y) - v.h / 2));
+      } else if (v.flags & Flag.Interactable) dv = Math.hypot(v.x - p.x, v.y - p.y) - Math.max(v.w, v.h) / 2;
+      else continue;
       if (dv < 2 && dv <= dt + 0.05) return v;
     }
     return null;

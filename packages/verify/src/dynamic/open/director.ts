@@ -43,9 +43,9 @@ export function guideGoal(bot: OpenBot): Goal | null {
       default: break;
     }
   }
-  // The way out of this area: walk onto the exit itself (the guide also appends "Leave <place>." to an instruction about somewhere outside).
+  // The way out of this area (or into a building): a target on an exit is walked onto, not stopped short of.
   const onExit = bot.area().exits.some((ex) => t.x >= ex.rect.x - 0.5 && t.x <= ex.rect.x + ex.rect.w + 0.5 && t.y >= ex.rect.y - 0.5 && t.y <= ex.rect.y + ex.rect.h + 0.5);
-  if (t.label.startsWith("the way to ") || /^Leave /.test(g.instruction) || (onExit && /\bLeave /.test(g.instruction))) return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why, exit: true };
+  if (t.label.startsWith("the way to ") || /^Leave /.test(g.instruction) || onExit) return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why, exit: true };
   // A block on the target tile (a tree to chop, a seal to break): mine it.
   const s = bot.survival;
   const blk = s?.blockAt(t.x, t.y) ?? "";
@@ -136,7 +136,11 @@ export function missionDirector(quest: string): Director {
     if (own) return { goal: own, label };
     const g = guideGoal(bot);
     // Objectives where the vehicle itself must arrive: stay at the wheel.
-    if (g && g.kind === "go" && bot.driving() && so && VEHICLE_OBJECTIVES.has(so.o.type)) g.drive = true;
+    if (g && g.kind === "go" && so && VEHICLE_OBJECTIVES.has(so.o.type)) {
+      // A destination at a door is where the vehicle (or the escort) arrives, not a way in.
+      if (g.exit) (g.exit = false), (g.r = Math.max(g.r, 1.5));
+      if (bot.driving()) g.drive = true;
+    }
     if (g) return { goal: g, label };
     const qv = st.quests.find((x) => x.id === quest);
     if (qv?.target) {
