@@ -14,7 +14,8 @@ import { run, stateHash } from "../../testing";
 import { core } from "../core";
 import { live, openGame, openSpec, place, quest, rule } from "../core/test-helpers";
 import { missions } from "./data";
-import { setMissionDeps } from "./deps";
+import { setMissionDeps, vehicleSpeed } from "./deps";
+import { chaseShare } from "./objectives";
 import { survivalData } from "../survival/api";
 import { landmarkPoint } from "./places";
 
@@ -286,6 +287,10 @@ describe("chase", () => {
     run(g, 120);
     expect(missions(g).stages.m!.c.go).toBe(1);
     expect(Math.hypot(car.x - x0, car.y - y0)).toBeGreaterThan(3);
+    // It runs slower than the fastest car in traffic, so it can be caught.
+    const share = (car.ai.c as { share: number }).share;
+    expect(share).toBeCloseTo(chaseShare(g, "runner_car"));
+    expect(share * vehicleSpeed(g.spec, "runner_car")).toBeLessThan(vehicleSpeed(g.spec, "sedan"));
   });
 });
 

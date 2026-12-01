@@ -3,7 +3,7 @@
  * swing, build mode, crafting, placed objects and storage. Every hook is a no-op for games
  * without blocks or recipes.
  */
-import { BLOCKS, Button, OPEN_FAIR, type UiCommand } from "@gen/spec";
+import { BLOCKS, Button, OPEN_FAIR, Tile, type UiCommand } from "@gen/spec";
 import type { Game } from "../../game";
 import { plural } from "../../guide/words";
 import { isDark } from "../core";
@@ -11,7 +11,7 @@ import type { OpenSystem } from "../systems";
 import { buildView, setBuild, tickBuild } from "./build";
 import { anyCraftable, craft, itemName, learnRecipe, recipeViews, stationsNear } from "./crafting";
 import { blockTable, hasSurvival, migrateSurvival, resetSurvivalCache, scache, sv } from "./data";
-import { applyEdits, blockIdxAt, cellOf, editsView, nearCell } from "./layer";
+import { applyEdits, blockIdxAt, cellOf, editsView, nearCell, setCell, worldCellsOf } from "./layer";
 import { tickMining } from "./mining";
 import { indexObjects, storageMove, streamObjects } from "./objects";
 
@@ -103,6 +103,15 @@ export const survivalSystem: OpenSystem = {
   inject(g, inj) {
     if (!hasSurvival(g)) return;
     for (const id of inj.recipes ?? []) learnRecipe(g, id, true);
+    // Seals a playthrough already broke: clear their tiles (only the open area holds blocks).
+    if (inj.seals?.length && g.area.open) {
+      const ids = blockTable(g).ids;
+      for (const id of inj.seals) {
+        const idx = ids.indexOf(id);
+        if (idx <= 0 || g.spec.blocks?.find((b) => b.id === id)?.kind !== "seal") continue;
+        for (const cell of worldCellsOf(g, idx)) if (blockIdxAt(g, cell) === idx) setCell(g, cell, Tile.Empty, 0);
+      }
+    }
   },
 
   blockAt(g, x, y) {
