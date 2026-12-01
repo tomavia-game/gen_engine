@@ -1,0 +1,161 @@
+/**
+ * Who answers the wanted level. Each star level calls the law faction's rank for that
+ * level (the highest rank at or below it): foot units up to WANTED.foot[stars], one every
+ * WANTED.spawnEvery seconds, WANTED.spawnMin..spawnMax tiles away, never on screen, never
+ * in a safe place, never during the respawn grace, never ahead of a running player. Pursuers are ordinary enemies of the
+ * rank's archetype (so every shot is telegraphed and speed-capped by the usual helpers)
+ * tagged `owPur` and drawn Flag.Pursuing; when they lose sight they walk to the search
+ * centre (the kernel gate in factions.ts).
+ *
+ * At zero stars a few law members walk a beat around the player (WANTED.patrols): they
+ * are neutral, and they are the eyes that see crimes.
+ *
+ * Pursuit cars (WANTED.cars[stars]) need the vehicle entity of S2. Until it is merged,
+ * `registerPursuitCars` is the integration point: S2 (or this package, once S2 lands)
+ * registers a function that keeps the car pursuit topped up.
+ */
+import { AMBIENT, Flag, OPEN, WANTED, type Faction } from "@gen/spec";
+import { setFlag, type Entity } from "../../entity";
+import type { Game } from "../../game";
+import { spawnEnemy } from "../../spawn";
+import { enemyPhysics } from "../../ai/kernel";
+import { steer } from "../../ai/helpers";
+import { inSafeZone, onScreen, ringPoint, room, scaleToDistrict, spawnOk, walkable } from "../core";
+import { crime } from "./data";
+import { classify, lawFaction } from "./factions";
+import { inGrace } from "./wanted";
+
+/** The rank that answers `stars`: the highest whose stars are at or below the level. */
+export function rankFor(f: Faction, stars: number): Faction["ranks"][number] | undefined {
+  let best: Faction["ranks"][number] | undefined;
+  for (const r of f.ranks) if (r.stars <= stars && (!best || r.stars >= best.stars)) best = r;
+  return best ?? (stars > 0 ? f.ranks[0] : undefined);
+}
+
+/** Enemy id of the law's lowest rank (patrols), or its first member. */
+function beatEnemy(f: Faction): string {
+  return rankFor(f, 1)?.enemy || f.members[0] || "";
+}
+
+/**
+ * Keeps WANTED.cars[stars] pursuit vehicles with crews of `rank.enemy` around the player.
+ * Registered by the vehicle system; until then, foot units only.
+ */
+export type PursuitCars = (g: Game, law: Faction, rank: Faction["ranks"][number], want: number) => void;
+let pursuitCars: PursuitCars | null = null;
+export function registerPursuitCars(fn: PursuitCars | null): void {
+  pursuitCars = fn;
+}
+
+export const isPursuer = (e: Entity) => !!e.ai.owPur;
+export const isPatrol = (e: Entity) => !!e.ai.owPat;
+
+function pursuitSpawnOk(g: Game, x: number, y: number): boolean {
+  const p = g.player;
+  if ((x - p.x) ** 2 + (y - p.y) ** 2 < WANTED.spawnMin * WANTED.spawnMin) return false;
+  // Never ahead of a player who is running: the law comes from behind and the sides, so fleeing works.
+  const v2 = p.vx * p.vx + p.vy * p.vy;
+  if (v2 > 1 && (x - p.x) * p.vx + (y - p.y) * p.vy > 0) return false;
+  return !onScreen(g, x, y) && !inGrace(g) && !inSafeZone(g, x, y);
+}
+
+function spawnLaw(g: Game, enemy: string, min: number, max: number, ok: (x: number, y: number) => boolean): Entity | null {
+  const def = g.spec.enemies.find((x) => x.id === enemy);
+  if (!def) return null;
+  for (let i = 0; i < 6; i++) {
+    const pt = ringPoint(g, min, max);
+    if (!walkable(g, pt.x, pt.y, def.flying) || !ok(pt.x, pt.y)) continue;
+    // Off screen there is no spawn animation to show.
+    const e = spawnEnemy(g, enemy, Math.floor(pt.x) + 0.5, Math.floor(pt.y) + 0.5, false);
+    if (!e) return null;
+    scaleToDistrict(g, e);
+    return e;
+  }
+  return null;
+}
+
+/** Per tick while playing in the open area: top up pursuers or patrols, retire those no longer needed. */
+export function tickPursuit(g: Game): void {
+  const a = g.area;
+  const law = lawFaction(g);
+  if (!a.open || !law) return;
+  const c = crime(g);
+  const p = g.player;
+  const D2 = OPEN.despawnRadius * OPEN.despawnRadius;
+  let foot = 0;
+  let beat = 0;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.kind !== "enemy" || !e.alive || e.gone || !(e.ai.owPur || e.ai.owPat)) continue;
+    const d2 = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
+    if (c.stars > 0) {
+      // Everyone on the beat joins the pursuit.
+      if (!e.ai.owPur) {
+        e.ai.owPur = true;
+        e.ai.owPat = false;
+      }
+      setFlag(e, Flag.Pursuing, true);
+      if (d2 > D2) {
+        g.remove(e);
+        continue;
+      }
+      // Beyond the core's activity box enemies do not update: close in on the search centre here.
+      if (!e.active) closeIn(g, e, c.lastX, c.lastY);
+      foot++;
+    } else {
+      if (e.ai.owPur) {
+        // The chase is over: back to a beat, and gone once out of sight.
+        e.ai.owPur = false;
+        e.ai.owPat = true;
+        e.ai.owProv = false;
+        e.ai.owHx = e.x;
+        e.ai.owHy = e.y;
+        setFlag(e, Flag.Pursuing, false);
+        classify(g, e);
+      }
+      if (d2 > AMBIENT.despawn * AMBIENT.despawn || (beat >= WANTED.patrols && !onScreen(g, e.x, e.y))) {
+        g.remove(e);
+        continue;
+      }
+      beat++;
+    }
+  }
+  if (!p.alive || g.d.state.mode !== "playing") return;
+  c.spawnT -= g.dt;
+  if (c.spawnT > 0) return;
+  c.spawnT = WANTED.spawnEvery;
+  if (room(g) <= 0) return;
+  if (c.stars > 0) {
+    const rank = rankFor(law, c.stars);
+    if (!rank) return;
+    if (pursuitCars) pursuitCars(g, law, rank, WANTED.cars[c.stars]!);
+    if (foot >= WANTED.foot[c.stars]!) return;
+    const e = spawnLaw(g, rank.enemy, WANTED.spawnMin, WANTED.spawnMax, (x, y) => pursuitSpawnOk(g, x, y));
+    if (!e) return;
+    e.ai.owFac = law.id;
+    e.ai.owPur = true;
+    setFlag(e, Flag.Pursuing, true);
+    classify(g, e);
+  } else if (beat < WANTED.patrols) {
+    const id = beatEnemy(law);
+    const e = id ? spawnLaw(g, id, AMBIENT.ringMin, AMBIENT.ringMax, (x, y) => spawnOk(g, x, y)) : null;
+    if (!e) return;
+    e.ai.owFac = law.id;
+    e.ai.owPat = true;
+    classify(g, e);
+  }
+}
+
+/** A pursuer too far away to be updated by the kernel walks toward the search centre. */
+function closeIn(g: Game, e: Entity, x: number, y: number): void {
+  if ((e.x - x) ** 2 + (e.y - y) ** 2 < 9) {
+    e.vx = e.vy = 0;
+    return;
+  }
+  steer(e, g, x, y, e.ai.speed);
+  enemyPhysics(g, e, false);
+}
+
+/** Remove every pursuer at once (respawn, leaving for good). */
+export function dropPursuers(g: Game): void {
+  for (const e of g.d.state.entities as Entity[]) if (e.kind === "enemy" && e.ai.owPur) g.remove(e);
+}

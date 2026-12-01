@@ -154,6 +154,44 @@ Tests use `openTestWorld(spec, seed, opts)` (`src/open/core/testworld.ts`), a
 hand-built world with the shape the sim needs, until the real generator (W1)
 lands. `src/open/core/perf-open.ts` measures the tick cost in plain Node.
 
+## Crime, factions, arsenal, money (S3, `src/open/crime/`)
+
+The system with id `"crime"` and order 20. Saved data `g.d.ow.crime` (`CrimeData`,
+`CRIME_VERSION`, `migrateCrime`): heat, stars, the search centre, the escape timer,
+witnesses, reputation, the wheel, magazines and reloads, the money tracker. Per-entity
+state is in the entity's `ai` bag (`owFac`, `owPur`, `owPat`, `owNeu`, `owProv`, `owHit`,
+`owHx`/`owHy`). Other systems import from `src/open/crime/index.ts` only.
+
+It needs no hooks in the combat code: it reads each step's events once (`hit` events whose
+source is on the player's team, `object` breaks, `money`), in its `world` hook (while killed
+entities are still indexed) and in `sync` for events emitted later in the step.
+
+| File | What |
+|---|---|
+| `wanted.ts` | Heat per crime (`WANTED.heat[kind] * heatMul[heat]`) when a law member sees it within `WANTED.sight` with line of sight, or after `WANTED.reportDelay` when a `ped` within `witnessRadius` saw it and still sees the player; one star per 1.0 heat up to `open.wanted.max`; heat below a star cools by `WANTED.cool`. While any law member sees the player the search centre follows them and the escape resets; unseen and outside `searchRadius[stars]` it counts to `escape[stars]` and drops a star. In an interior the escape counts as outside. No heat during `WANTED.respawnGrace`; a respawn (`core(g).respawns` moved) clears everything. |
+| `pursuit.ts` | The law faction's rank for the level (highest `stars` at or below it): foot units up to `WANTED.foot[stars]`, one per `WANTED.spawnEvery`, `spawnMin..spawnMax` away, off screen, outside safe zones, not in the grace. Pursuers are ordinary enemies of the rank's archetype tagged `owPur` with `Flag.Pursuing`, so tells and projectile caps apply. Beyond the core's activity box (`FEEL.activeRange*`) the kernel does not update enemies, so far pursuers close in on the search centre here. At zero stars `WANTED.patrols` law members walk a beat (neutral witnesses); when the level clears pursuers go back to a beat and leave once off screen. Pursuit cars: `registerPursuitCars(fn)` is the integration point for S2's vehicles (called with the rank and `WANTED.cars[stars]`). |
+| `factions.ts` | Reputation -100..100 from `FACTION.start[attitude]`; `FACTION_KIND_IMPLS` decides hostility (law: while wanted; gang, guild: reputation below `FACTION.hostileBelow`; raiders: always; crew: never). `classify` sets team and `Flag.Hostile`/`Flag.Neutral` each tick for members (non-members are untouched). A hit by the player provokes the member and its faction within `FACTION.alertRadius` (the law forgives when the level clears), costs `FACTION.assault` once per member and `FACTION.kill` on a kill. The kernel gate `enemyGate`: neutral members wander near their post; a pursuer that cannot see the player walks to the search centre. Rival gang fights are not implemented (cut list item 2). |
+| `arsenal.ts` | With `open.arsenal`: the wheel (starts with the primary; weapon items join it, `ARSENAL.maxWeapons`), Next, Prev and `select_weapon`; magazines `ARSENAL.mag[mag]`, reserve = the ammo item in the inventory (one unit is one round), reloads `ARSENAL.reload[speed]` (the Reload button or automatic when dry; switching cancels), first magazine free, ammo pickups and purchases `ARSENAL.pickup[n]` rounds each (start items and injections count rounds). A dry gun hands the primary button to the first melee on the wheel (else a melee secondary). `ARSENAL_AMMO` is the `AmmoHook` the weapon code asks before each shot. |
+| `economy.ts` | `giveMoney`, `takeMoney`, `rewardMoney(tier)` (`ECONOMY.reward`), unannounced changes (shops, currency pickups) announced as `money` once per step; members felled in a district with a `turf` drop `ECONOMY.drop[toughness]`; the `garage` object and POI service: `ECONOMY.price[ECONOMY.garage]` clears the wanted level and (through `registerGarageVehicles`, for S2) repairs the vehicle. |
+| `logic.ts` | Triggers `wanted_changed` (exact n, 0 = cleared), `crime` (ref = kind), `rep_reached` (polled: reputation moved from its start to n or past it); conditions `wanted`, `rep`; actions `add_wanted` (clamped to max), `clear_wanted`, `add_rep` (tiers), `give_money` (tiers); gate `rep`. |
+
+Two seams in core files, owned by S3: `setEnemyGate` in `ai/kernel.ts` (one gate, after
+stun handling, asked only when `spec.open` is set) and `setAmmoHook` in
+`combat/weapons.ts` (asked only for weapons with `ammo`; without the arsenal it allows
+every shot, so weapons never run dry). `combat/weapons.ts` also implements
+`ranged_auto` (hold to fire at `ARSENAL.autoRate[speed]`, each shot jittered within the
+weapon's spread) and `ranged_spray` (a cone of `reach + 1.5` tiles, the weapon's spread or
+44 degrees, one pulse per auto period, half damage per pulse, stopped by walls).
+
+Helpers for other packages (`src/open/crime/index.ts`):
+
+| Who | Use |
+|---|---|
+| S5 missions | `addWanted(g, n)` for scripted chases, `stars(g)` and `wantedView(g)` for the `escape` objective (done when `stars(g) < n`; the HUD's search circle is `state.open.wanted.search`) and the `wanted` fail condition; `lawSeesPlayer(g)`, `lawMembers(g)` and `sees(g, e, x, y)` for `escape` with a faction ref and `spotted`; `rewardMoney(g, tier)` for mission pay; `addRep(g, faction, tiers)` for mission `rep`. |
+| S2 vehicles | `reportCrime(g, "theft" \| "vehicle" \| "assault", x, y)` when the player takes a car or hits people with one; `registerPursuitCars(fn)`; `registerGarageVehicles({ damaged, repair })`. |
+| Bots | `state.open.wanted` (level, searching, search circle, escape fill), `state.open.arsenal`, `crime(g)` for tests. |
+| Injection | `wanted` sets the level with the search centre at the player; `rep` sets reputation; `items` set rounds directly. |
+
 ## Collision
 
 `moveBody(grid, platforms, e, dx, dy, cornerCorrection)` sweeps in sub-steps of
