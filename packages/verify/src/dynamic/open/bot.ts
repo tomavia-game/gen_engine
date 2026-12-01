@@ -23,6 +23,7 @@ import { Driver } from "./drive";
 import { crossingNote } from "./explain";
 import { Survival } from "./survival";
 import { planDodge } from "../dodge";
+import { bestWeapon, type Purchase } from "./arms";
 
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
 const MAX_DODGES = 600;
@@ -78,6 +79,11 @@ export class OpenBot {
   private craftTries = 0;
   private override: Goal | null = null;
   private inTrial = false;
+  /** Purchases still to make (shop mode buys them in order), and missions already prepared for. */
+  shopping: Purchase[] = [];
+  readonly prepped = new Set<string>();
+  shopFor = "";
+  private armT = -999;
   /** Boss fights lost: deaths and the lowest boss health reached (percent). */
   readonly bossFights: Record<string, { deaths: number; bestLeft: number }> = {};
   private dodgePlans = 0;
@@ -332,6 +338,19 @@ export class OpenBot {
       case "menu":
         this.step({ ...NO_INPUT, ui: { type: "menu", menu: "" } });
         return null;
+      case "shop": {
+        const shop = st.shop;
+        const next = this.shopping.find((p) => p.npc === shop?.npc);
+        const offer = next ? shop?.items.find((i) => i.item === next.item) : undefined;
+        if (next) this.shopping.splice(this.shopping.indexOf(next), 1);
+        if (next && offer?.affordable) {
+          this.say(`buy ${next.item} for ${offer.price}`);
+          this.step({ ...NO_INPUT, ui: { type: "shop_buy", item: next.item } });
+          this.progress();
+        } else if (next) this.step(NO_INPUT);
+        else this.step({ ...NO_INPUT, ui: { type: "close" } });
+        return null;
+      }
       case "sleep":
       case "transition":
         this.step(NO_INPUT);
@@ -372,6 +391,16 @@ export class OpenBot {
       }
     }
     if (this.driving()) this.drove += 1 / 60;
+    // Hold the strongest weapon that can fire.
+    if (!this.driving() && st.open?.arsenal && st.tick - this.armT > 30) {
+      this.armT = st.tick;
+      const w = bestWeapon(this.spec, st);
+      if (w) {
+        this.say(`select weapon ${w}`);
+        this.step({ ...NO_INPUT, ui: { type: "select_weapon", weapon: w } });
+        return null;
+      }
+    }
     // Long without progress toward a place: a seal several blocks thick may be in the way.
     if (this.survival && !this.override && st.tick % 120 === 0 && st.tick - this.progressT > 12 * 60) {
       const g0 = this.goal;

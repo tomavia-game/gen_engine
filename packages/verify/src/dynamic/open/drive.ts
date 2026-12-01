@@ -239,7 +239,7 @@ export class Driver {
       return;
     }
     const g = this.escapeGoal;
-    if (!g || t - g.t > 8 * 60 || Math.hypot(p.x - g.x, p.y - g.y) < 8) {
+    if (!g || t - g.t > 15 * 60 || Math.hypot(p.x - g.x, p.y - g.y) < 8) {
       this.escapeGoal = this.pickEscape(cx, cy, radius, pursuers);
       bot.say(`escape toward ${this.escapeGoal.x.toFixed(0)},${this.escapeGoal.y.toFixed(0)} (circle ${cx.toFixed(0)},${cy.toFixed(0)} r${radius})`);
     }
@@ -265,18 +265,34 @@ export class Driver {
     if (!roads) return { x: p.x + (p.x - cx), y: p.y + (p.y - cy), t };
     let best = { x: p.x, y: p.y, t };
     let bs = -Infinity;
+    // Away from the pursuers (their centroid), else from the search centre.
+    let ax = p.x - cx;
+    let ay = p.y - cy;
+    if (pursuers.length) {
+      let sx = 0;
+      let sy = 0;
+      for (const e of pursuers) {
+        sx += e.x;
+        sy += e.y;
+      }
+      ax = p.x - sx / pursuers.length;
+      ay = p.y - sy / pursuers.length;
+    }
+    const al = Math.hypot(ax, ay) || 1;
+    const area = bot.area();
     // Deterministic order: node index; jitter from the bot's seeded RNG breaks ties between retries.
     roads.nodes.forEach((n, i) => {
-      if (!roads.adj[i]!.some((a) => a.kind !== "water")) return;
-      const fromC = Math.hypot(n.x - cx, n.y - cy);
-      if (fromC < radius + 10) return;
+      const deg = roads.adj[i]!.filter((a) => a.kind !== "water" && a.kind !== "path").length;
+      // Dead ends and the world's rim are traps.
+      if (deg < 2) return;
+      if (n.x < 14 || n.y < 14 || n.x > area.w - 14 || n.y > area.h - 14) return;
       const fromMe = Math.hypot(n.x - p.x, n.y - p.y);
-      if (fromMe > radius * 2.5 + 40) return;
+      if (fromMe < Math.min(radius, 50) * 0.8 || fromMe > radius * 2 + 40) return;
+      const fromC = Math.hypot(n.x - cx, n.y - cy);
       let near = Infinity;
       for (const e of pursuers) near = Math.min(near, Math.hypot(e.x - n.x, e.y - n.y));
-      // Going toward the pursuers is worse than a longer way round.
-      const dirOk = (n.x - p.x) * (p.x - cx) + (n.y - p.y) * (p.y - cy) >= 0 ? 10 : 0;
-      const score = Math.min(near, 60) * 0.6 - fromMe * 0.5 + dirOk + bot.body.rng.next() * 4;
+      const along = ((n.x - p.x) * ax + (n.y - p.y) * ay) / (al * fromMe);
+      const score = Math.min(near, 80) * 0.5 + along * 30 + Math.min(fromC, radius + 20) * 0.3 - fromMe * 0.2 + bot.body.rng.next() * 4;
       if (score > bs) {
         bs = score;
         best = { x: n.x, y: n.y, t };

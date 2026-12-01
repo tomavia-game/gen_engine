@@ -6,7 +6,7 @@
  * nearest the goal. Routes are only a guide for where to head; the local navigator
  * proves every step with the live collision.
  */
-import { districtAt, type Area, type RoadEdge, type RoadGraph, type Vec2 } from "@gen/spec";
+import { districtAt, Tile, type Area, type RoadEdge, type RoadGraph, type Vec2 } from "@gen/spec";
 import { AStar } from "../grid";
 
 /** Who travels: on foot every edge but water lanes; a car prefers streets and avenues; a boat only water. */
@@ -102,29 +102,54 @@ export class RoadMap {
     if (!starts.length || !goals.length) return null;
     const offRoad = mover === "foot" ? 1.3 : 2.5;
     const goalCost = new Map<number, number>();
-    for (const g of goals) goalCost.set(g, Math.hypot(this.nodes[g]!.x - bx, this.nodes[g]!.y - by) * offRoad);
+    for (const g of goals) goalCost.set(g, Math.hypot(this.nodes[g]!.x - bx, this.nodes[g]!.y - by) * offRoad * this.blockedMul(this.nodes[g]!.x, this.nodes[g]!.y, bx, by));
     // A virtual start: node costs are seeded through a first relax from a dummy index.
     const n = this.nodes.length;
     let best: { path: number[]; cost: number } | null = null;
+    // Every start and goal pair: the cheapest total (access, road, walk off) wins, not the first goal reached.
     for (const s of starts) {
       const sNode = this.nodes[s]!;
-      const access = Math.hypot(sNode.x - ax, sNode.y - ay) * offRoad;
-      const path = this.astar.search(s, (i) => goalCost.has(i), (i, push) => {
-        for (const a of this.adj[i]!) {
-          if (!usable(a.kind, mover)) continue;
-          push(a.to, a.len * edgeCost(a, mover));
-        }
-      }, (i) => Math.hypot(this.nodes[i]!.x - bx, this.nodes[i]!.y - by) * 0.7, n * 4);
-      if (!path) continue;
-      const end = path[path.length - 1]!;
-      const cost = access + this.astar.cost(end) + goalCost.get(end)!;
-      if (!best || cost < best.cost) best = { path, cost };
+      const access = Math.hypot(sNode.x - ax, sNode.y - ay) * offRoad * this.blockedMul(ax, ay, sNode.x, sNode.y);
+      for (const [gi, gc] of goalCost) {
+        if (best && access + gc >= best.cost) continue;
+        const gx = this.nodes[gi]!.x;
+        const gy = this.nodes[gi]!.y;
+        const path = this.astar.search(s, (i) => i === gi, (i, push) => {
+          for (const a of this.adj[i]!) {
+            if (!usable(a.kind, mover)) continue;
+            push(a.to, a.len * edgeCost(a, mover));
+          }
+        }, (i) => Math.hypot(this.nodes[i]!.x - gx, this.nodes[i]!.y - gy) * 0.85, n * 4);
+        if (!path) continue;
+        const cost = access + this.astar.cost(gi) + gc;
+        if (!best || cost < best.cost) best = { path, cost };
+      }
     }
     if (!best) return null;
     void direct;
     const points: Vec2[] = [{ x: ax, y: ay }, ...best.path.map((i) => ({ ...this.nodes[i]! })), { x: bx, y: by }];
     const pts = unbacktrack(simplify(points));
     return { points: pts, length: polyLength(pts) };
+  }
+
+  /**
+   * The access leg between a node and an off-road point: a straight line through
+   * walls or water is a detour on foot (a fenced yard entered from its far side), so
+   * it costs several times its length.
+   */
+  private blockedMul(ax: number, ay: number, bx: number, by: number): number {
+    const a = this.area;
+    const d = Math.hypot(bx - ax, by - ay);
+    const n = Math.ceil(d / 0.5);
+    let blocked = 0;
+    for (let i = 1; i < n; i++) {
+      const x = Math.floor(ax + ((bx - ax) * i) / n);
+      const y = Math.floor(ay + ((by - ay) * i) / n);
+      const t = x < 0 || y < 0 || x >= a.w || y >= a.h ? Tile.Solid : a.tiles[y * a.w + x]!;
+      if (t === Tile.Solid || t === Tile.Water || t === Tile.Low || t === Tile.Pit) blocked++;
+    }
+    // A few blocked cells are usually the target's own tile or a lamp post.
+    return blocked > 2 ? 4 : 1;
   }
 
   /** Road distance between two points (tiles), Infinity when no route exists. */

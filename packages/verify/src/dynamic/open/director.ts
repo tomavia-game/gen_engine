@@ -13,6 +13,7 @@ import { Flag, type GameSpec, type Objective, type SimState } from "@gen/spec";
 import type { Director, OpenBot } from "./bot";
 import type { Goal } from "./types";
 import { skillGoal } from "./skills";
+import { shoppingList } from "./arms";
 
 /** The obvious goal for where the guide points, or null when it points nowhere. */
 export function guideGoal(bot: OpenBot): Goal | null {
@@ -110,6 +111,25 @@ export function missionDirector(quest: string): Director {
     }
     const so = stageObjective(bot.spec, st, quest);
     const label = `${quest} stage ${(so?.stage ?? 0) + 1} (${so?.text ?? ""})`;
+    // Before a boss: spend the money on a better gun, rounds and heals, as a person would.
+    const bossNext = bot.spec.quests.find((x) => x.id === quest)?.stages.slice(so?.stage ?? 0).some((s) => s.objective.type === "defeat" && bot.spec.bosses.some((b) => b.id === s.objective.ref));
+    if (bossNext && !bot.prepped.has(quest) && !st.boss) {
+      if (!bot.shopping.length) {
+        // One shopping trip per mission: a list that ran out means the trip is over.
+        if (bot.shopFor === quest) bot.prepped.add(quest);
+        else {
+          bot.shopping = shoppingList(bot.spec, st, (npc) => bot.body.know.placements(npc, "npc").length > 0);
+          bot.shopFor = quest;
+          if (!bot.shopping.length) bot.prepped.add(quest);
+          else bot.say(`shopping: ${bot.shopping.map((p) => p.item).join(", ")}`);
+        }
+      }
+      const p = bot.shopping[0];
+      const o = p ? bot.body.know.placements(p.npc, "npc")[0] : undefined;
+      if (p && o && !bot.recentlyFailed(`talk:${o.area}:${p.npc}`, 60)) return { goal: { kind: "talk", area: o.area, npc: p.npc, x: o.spawn.x, y: o.spawn.y, why: `buy ${bot.shopping.filter((s) => s.npc === p.npc).map((s) => s.item).join(", ")} before the fight` }, label };
+      bot.shopping = [];
+      bot.prepped.add(quest);
+    }
     const own = so ? skillGoal(bot, quest, so.o) : null;
     if (own) return { goal: own, label };
     const g = guideGoal(bot);

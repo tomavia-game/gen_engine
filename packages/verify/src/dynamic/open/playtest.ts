@@ -21,7 +21,7 @@ import { missionPlan } from "../../open/plan";
 import { issue } from "../shared";
 import { OpenBot, type OpenBotOptions } from "./bot";
 import { missionDirector } from "./director";
-import { ladderIssues, runLadder, type LadderRun } from "./ladder";
+import { LADDER_CAP, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import type { OpenRunResult } from "./types";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
@@ -170,6 +170,10 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
   for (const seed of seeds) {
     const world = worldFor(seed);
     let prev: Sim | undefined;
+    // Survival games: the chain of story missions from the first is the ladder run, with real physics
+    // from the first mission's start; tiers are timed on the chain's own clock.
+    const tiers = (spec.blocks?.length ?? 0) > 0 && (spec.recipes?.length ?? 0) > 0 && o.ladder !== false ? ladderTools(spec) : [];
+    const ladder = tiers.length ? { at: {} as Record<string, number>, reached: [] as string[], unbroken: true, missions: [] as string[], cpuMs: 0, last: undefined as MissionRun | undefined } : null;
     for (const m of order) {
       const main = m.kind === "story" || m.kind === "finale";
       if (!main && o.extras === false) continue;
@@ -180,17 +184,30 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
       const from = main && o.chain !== false && prev && prev.state.mode !== "won" ? prev : undefined;
       const { run, sim } = playMission(spec, world, seed, m, o.bot, from);
       prev = main && run.outcome === "done" ? sim : undefined;
+      if (ladder && main && ladder.unbroken && ladder.reached.length < tiers.length) {
+        ladder.cpuMs += run.cpuMs;
+        ladder.last = run;
+        for (const t of tiers) if (ladder.at[t] === undefined && (sim.state.player.inventory[t] ?? 0) > 0) {
+          ladder.at[t] = Math.round(sim.state.tick / 6) / 10;
+          ladder.reached.push(t);
+        }
+        if (run.outcome === "done") ladder.missions.push(m.quest);
+        else ladder.unbroken = false;
+      }
       out.runs.push(run);
       out.cpuMs += run.cpuMs;
       out.simSeconds += run.seconds;
     }
-    if (o.ladder !== false && (spec.blocks?.length ?? 0) > 0 && (spec.recipes?.length ?? 0) > 0 && performance.now() - t0 <= budget) {
-      const l = runLadder(spec, world, seed, o.bot);
-      if (l) {
-        out.ladder ??= l;
-        out.cpuMs += l.cpuMs;
-        out.simSeconds += l.seconds;
-      }
+    if (ladder && !out.ladder) {
+      const last = ladder.last;
+      const done = ladder.reached.length === tiers.length;
+      const seconds = done ? Math.max(...Object.values(ladder.at)) : (last ? Object.values(ladder.at).reduce((a, b) => Math.max(a, b), 0) : 0);
+      out.ladder = {
+        outcome: done ? "done" : last?.outcome === "done" ? "timeout" : last?.outcome ?? "timeout", seconds, cpuMs: ladder.cpuMs, deaths: 0, retries: 0, drove: 0, log: [],
+        seed, tiers, reached: ladder.reached, at: ladder.at, missions: ladder.missions,
+        ...(done || !last?.stuck ? {} : { stuck: last.stuck }),
+        ...(done && seconds > LADDER_CAP ? { outcome: "timeout" as const } : {}),
+      };
     }
   }
   out.wallMs = Math.round(performance.now() - t0);

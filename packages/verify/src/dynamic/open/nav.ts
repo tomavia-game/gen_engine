@@ -87,7 +87,7 @@ export class OpenNav {
 
   /** Where the window planner aims: the goal itself when it is near, else a point some way along the road route. */
   private localGoal(x: number, y: number, win: Window, byRoad = false): { x: number; y: number; final: boolean } {
-    if (!byRoad && win.inside(x, y, 2)) return { x, y, final: true };
+    if (!byRoad && (win.inside(x, y, 2) || (!this.roads && win.inside(x, y)))) return { x, y, final: true };
     const p = this.host.me();
     const route = this.routeTo(x, y);
     if (!route) return { x, y, final: false };
