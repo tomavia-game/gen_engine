@@ -44,7 +44,8 @@ if (q.get("engine") === "scripted") {
       },
       step(input: InputFrame) {
         if (st.mode === "title") {
-          if (input.ui?.type === "start") st.mode = "playing";
+          // Interact also starts, since the HUD (which sends "start") may still be a stub.
+          if (input.ui?.type === "start" || input.buttons & 32) st.mode = "playing";
           return;
         }
         inner.step();

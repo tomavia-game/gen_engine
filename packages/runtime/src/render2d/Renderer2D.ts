@@ -17,7 +17,7 @@ import { AssetLibrary } from "../assets/library";
 import { biomeLook } from "../assets/biomes";
 import { hex } from "../assets/color";
 import { Camera } from "./camera";
-import { T, makeSceneCtx, makeSharedTextures, type SceneCtx, type SharedTextures } from "./context";
+import { T, makeSceneCtx, makeSharedTextures, type SceneCtx, type SharedTextures, type ViewRect } from "./context";
 import { SkyLayer } from "./sky";
 import { buildSideTerrain, type TerrainLight } from "./terrain/side";
 import { buildTopTerrain } from "./terrain/top";
@@ -34,7 +34,7 @@ interface AreaScene {
   area: Area;
   ctx: SceneCtx;
   sky: SkyLayer;
-  terrain: { update(t: number): void; breakAt(x: number, y: number): void; destroy(): void; lights: TerrainLight[] };
+  terrain: { update(t: number, view: ViewRect): void; breakAt(x: number, y: number): void; destroy(): void; lights: TerrainLight[] };
   decor: DecorBuild;
   containers: Container[];
 }
@@ -118,6 +118,7 @@ export class Renderer2D implements Renderer {
   private roomId = "";
   private needSnap = true;
   private treatment = "painted";
+  private lastView: ViewRect = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
 
   async init(init: RendererInit): Promise<void> {
     this.canvas = init.canvas;
@@ -247,13 +248,13 @@ export class Renderer2D implements Renderer {
   }
 
   private configurePost(ctx: SceneCtx): void {
-    if (!this.post) {
+    if (!this.post || this.debugOff.has("post")) {
       this.scene.filters = [];
       return;
     }
     this.post.configure(ctx.palette, this.treatment);
     const b = bloomFor(this.treatment);
-    if (b && this.bloom) {
+    if (b && this.bloom && !this.debugOff.has("bloom")) {
       this.bloom.set(b[0], b[1], b[2]);
       this.scene.filters = [this.bloom, this.post];
     } else this.scene.filters = [this.post];
@@ -302,7 +303,7 @@ export class Renderer2D implements Renderer {
 
     // Events: feedback, entity reactions.
     for (const ev of events) {
-      this.fx.handle(ev, playerId);
+      this.fx.handle(ev);
       switch (ev.t) {
         case "attack":
           this.entities.onAttack(ev.id, ev.weapon, ev.kind, ev.dir, ev.combo);
@@ -330,6 +331,7 @@ export class Renderer2D implements Renderer {
 
     this.lights.begin(dt);
     this.telegraphs.begin(dt);
+    this.entities.view = this.lastView;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(state.entities, state.tick, alpha, animDt, playerId);
 
     // Camera.
@@ -357,9 +359,13 @@ export class Renderer2D implements Renderer {
     }
 
     // World animation and culling.
-    const view = { x0: this.cam.left - 2, y0: this.cam.top - 2, x1: this.cam.left + this.cam.viewW + 2, y1: this.cam.top + this.cam.viewH + 6 };
+    const view = this.lastView;
+    view.x0 = this.cam.left - 2;
+    view.y0 = this.cam.top - 2;
+    view.x1 = this.cam.left + this.cam.viewW + 2;
+    view.y1 = this.cam.top + this.cam.viewH + 6;
     this.cur.decor.update(this.time, view, pe ? pp : null);
-    this.cur.terrain.update(this.time);
+    this.cur.terrain.update(this.time, view);
 
     // Lights: player lantern, decor, terrain glow, transient flashes.
     const preset = this.lights.preset;
@@ -371,6 +377,7 @@ export class Renderer2D implements Renderer {
     for (const l of this.cur.terrain.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 0.85, 1, 0.6);
     for (const l of this.fx.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 1 - l.life / l.max, 0, 1);
     this.lights.end(this.cam, this.cssW, this.cssH);
+    if (this.debugOff.has("lights")) this.lights.overlay.visible = false;
 
     this.particles.update(animDt);
     this.fx.update(dt);
@@ -394,7 +401,7 @@ export class Renderer2D implements Renderer {
     if (this.post) {
       const u = this.post.u;
       u.uTime = this.time;
-      u.uPixel = Math.max(2, Math.round((this.cssH * this.dpr) / 240));
+      u.uPixel = Math.max(2, Math.round((this.cssH * this.dpr) / 180));
     }
     this.r.render(this.stage);
   }
@@ -437,6 +444,9 @@ export class Renderer2D implements Renderer {
   get stats(): { particles: number; area: string; ppt: number } {
     return { particles: this.particles.count, area: this.cur?.area.id ?? "", ppt: this.cam.ppt };
   }
+
+  /** Features switched off for debugging (dev harness): "post", "bloom", "lights". */
+  debugOff = new Set<string>();
 
   /** Override the treatment (dev harness). */
   setTreatment(id: string): void {

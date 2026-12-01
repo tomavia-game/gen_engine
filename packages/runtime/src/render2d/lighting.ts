@@ -119,7 +119,9 @@ export class LightLayer {
     w.r = r * f;
     this.used++;
     s.visible = true;
-    s.tint = color;
+    // The multiply layer gets a desaturated light so complementary ground colours do not band into rainbows;
+    // the additive glow below carries the hue.
+    s.tint = mix(color, 0xffffff, 0.55);
     s.alpha = Math.min(1, intensity);
     if (glow > 0 && this.preset.glow > 0) {
       let g = this.glowPool[this.glowUsed];

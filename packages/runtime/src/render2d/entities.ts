@@ -8,8 +8,7 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
-import { darken, elementColor, hex, lighten, mix } from "../assets/color";
-import { hashStr } from "../assets/hash";
+import { elementColor, hex, lighten, mix } from "../assets/color";
 import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholders";
 import { makeCanvas, poolCanvas } from "../assets/procedural";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
@@ -140,6 +139,8 @@ export class EntityLayer {
   private time = 0;
   private markerTex: Texture;
   private playerId = -1;
+  /** Visible area in tiles; entities well outside it skip drawing. */
+  view = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
 
   constructor(private env: EntityEnv) {
     this.layer.sortableChildren = true;
@@ -247,7 +248,17 @@ export class EntityLayer {
         g.cz = e.z;
         g.tick = tick;
       }
-      this.draw(g, e, alpha, dt);
+      const v = this.view;
+      const m = e.kind === "boss" ? 12 : 6;
+      const vis = e.x > v.x0 - m && e.x < v.x1 + m && e.y > v.y0 - m && e.y < v.y1 + m;
+      g.root.visible = vis;
+      if (g.bar) g.bar.c.visible = vis && g.bar.c.visible;
+      if (g.marker) g.marker.visible = vis && g.marker.visible;
+      if (vis || e.telegraphs.length) this.draw(g, e, alpha, dt);
+      else {
+        // Keep interpolation and spawn state current while off screen.
+        g.spawnT = 1;
+      }
     }
     // Entities that left the state: play out death or fade, then free.
     for (const [id, g] of this.gfx) {
@@ -491,7 +502,7 @@ export class EntityLayer {
     else if (objType && e.anim === "on" && /torch|campfire|checkpoint/.test(objType)) env.lights.add(env.cam, x, y - hTiles * 0.7, 5, 0xffb060, 1, 1);
     else if (e.kind === "pickup") env.lights.add(env.cam, x, y - 0.4, 1.6, hex(env.palette.accent), 0.7, 0, 0.6);
 
-    this.drawSwing(g, e, x, y, hTiles, dt);
+    this.drawSwing(g, hTiles, dt);
     this.drawBar(g, e, x, y, hTiles, dt);
     this.drawMarker(g, e, x, y, hTiles);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg);
@@ -502,7 +513,7 @@ export class EntityLayer {
     o.trail(x, y - 0.7, mix(hex(this.env.palette.key), 0xffffff, 0.5), 0.9, 0.18, true);
   }
 
-  private drawSwing(g: EntityGfx, e: EntityView, x: number, y: number, hTiles: number, dt: number): void {
+  private drawSwing(g: EntityGfx, hTiles: number, dt: number): void {
     const s = g.swing;
     if (!s) {
       if (g.weapon) g.weapon.visible = false;
@@ -551,9 +562,6 @@ export class EntityLayer {
       w.visible = false;
       sl.visible = false;
     }
-    void x;
-    void y;
-    void e;
   }
 
   private drawBar(g: EntityGfx, e: EntityView, x: number, y: number, hTiles: number, dt: number): void {
@@ -778,4 +786,3 @@ function markerCanvas(accent: number): HTMLCanvasElement {
   return c;
 }
 
-export const _hash = hashStr;

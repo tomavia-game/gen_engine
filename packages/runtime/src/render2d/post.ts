@@ -66,11 +66,11 @@ void main() {
     c += g * 0.035;
     c = mix(c, c * (0.85 + 0.3 * uKey), 0.12 * smoothstep(0.5, 1.0, l));
   } else if (mode == 1) {
-    // Pixel: ordered dither and a limited palette.
+    // Pixel: a limited palette with a light 2x2 ordered dither per cell.
     vec2 cellId = floor(vTextureCoord / (px * uPixel));
-    float bayer = mod(cellId.x + cellId.y * 2.0, 4.0) / 4.0 - 0.375;
-    float levels = 6.0;
-    c = floor(c * levels + bayer + 0.5) / levels;
+    float bayer = (mod(cellId.x, 2.0) * 2.0 + mod(cellId.y, 2.0)) / 4.0 - 0.375;
+    float levels = 10.0;
+    c = floor(c * levels + bayer * 0.6 + 0.5) / levels;
   } else if (mode == 2) {
     // Silhouette: crush mids to dark shapes, keep bright backdrops glowing.
     float lum = luma(c);
@@ -81,7 +81,7 @@ void main() {
     vec3 hsv = rgb2hsv(c);
     vec3 acc = rgb2hsv(uAccent);
     float d = abs(fract(hsv.x - acc.x + 0.5) - 0.5);
-    float keep = (1.0 - smoothstep(0.05, 0.11, d)) * smoothstep(0.25, 0.45, hsv.y);
+    float keep = (1.0 - smoothstep(0.025, 0.06, d)) * smoothstep(0.5, 0.7, hsv.y) * smoothstep(0.35, 0.55, hsv.z);
     float m = luma(c);
     m = smoothstep(0.05, 0.95, m);
     c = mix(vec3(m) * vec3(1.0, 0.98, 0.95), c * 1.15, keep);
@@ -235,7 +235,7 @@ export class BloomFilter extends Filter {
 export function bloomFor(treatment: string): [number, number, number] | null {
   switch (treatment) {
     case "dream":
-      return [0.55, 0.9, 14];
+      return [0.75, 0.7, 14];
     case "neon":
       return [0.35, 1.1, 10];
     case "silhouette":

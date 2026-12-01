@@ -42,6 +42,13 @@ export const SHOTS = [
   ["weather_rain", "scene=pinewood&t=3&weather=rain&lighting=dusk&palette=storm_teal"],
   ["weather_bubbles", "scene=crypt&t=3&weather=bubbles&palette=coral_reef&lighting=day"],
   ["weather_spores", "scene=town&t=3&weather=spores&palette=alien_bloom&lighting=night"],
+  // Worlds from @gen/worldgen for the fixtures (needs buildWorld).
+  ["real_pinewood", "world=real&game=side_emberwake&t=5"],
+  ["real_stair", "world=real&game=side_emberwake&area=frozen_stair&t=4"],
+  ["real_summit", "world=real&game=side_emberwake&area=summit&t=3"],
+  ["real_town", "world=real&game=top_lanternfox&t=4"],
+  ["real_marsh", "world=real&game=top_lanternfox&area=marsh_road&t=4"],
+  ["real_cellars", "world=real&game=top_lanternfox&area=mill_cellars&t=4"],
 ];
 
 export async function shoot(list = SHOTS) {
@@ -58,10 +65,10 @@ export async function shoot(list = SHOTS) {
   });
   page.on("pageerror", (e) => logs.push(`[pageerror] ${e.message}`));
   for (const [name, query] of list) {
-    if (only && !name.includes(only)) continue;
+    if (only && !only.split(",").some((o) => name.includes(o))) continue;
     logs.length = 0;
     const t0 = Date.now();
-    await page.goto(`http://localhost:5179/?${query}&freeze=1`);
+    await page.goto(`http://localhost:5179/?${query}&freeze=1&pre=${arg("pre", "40")}`);
     await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 120000 });
     const err = await page.evaluate(() => window.__error);
     const file = join(out, `${name}.png`);
@@ -73,4 +80,14 @@ export async function shoot(list = SHOTS) {
   server.close();
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) await shoot();
+// Ad-hoc shots: --q name:query (repeatable) replaces the default list.
+const custom = [];
+process.argv.forEach((a, i) => {
+  if (a === "--q") {
+    const v = process.argv[i + 1];
+    const k = v.indexOf(":");
+    custom.push([v.slice(0, k), v.slice(k + 1)]);
+  }
+});
+
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) await shoot(custom.length ? custom : SHOTS);

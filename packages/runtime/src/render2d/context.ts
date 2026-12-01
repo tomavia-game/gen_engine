@@ -34,6 +34,14 @@ export function makeSharedTextures(lib: AssetLibrary): SharedTextures {
   };
 }
 
+/** Visible world rectangle in tiles (with margin), for culling. */
+export interface ViewRect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
 export interface SceneCtx {
   renderer: Renderer;
   lib: AssetLibrary;

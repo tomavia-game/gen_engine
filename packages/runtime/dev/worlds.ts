@@ -76,7 +76,7 @@ export function pinewood(over: Partial<Area> = {}): Area {
     if (x > 32 && x < 39) continue;
     decor.push(D("prop:forest:tall", x + (x % 3), groundY(x + (x % 3)), "back", 0.9 + (x % 5) * 0.06, { sway: true }));
   }
-  for (let x = 6; x < W; x += 9) decor.push(D("prop:forest:tall", x, 16, "far", 0.6));
+  for (let x = 6; x < W; x += 9) decor.push(D("prop:forest:tall", x, Math.min(20, groundY(x)), "far", 0.6));
   for (let x = 5; x < W; x += 6) {
     if (x > 32 && x < 39) continue;
     decor.push(D(x % 12 < 6 ? "prop:forest:bush" : "prop:forest:rock", x + 1.5, groundY(x + 1), "mid", 0.8));

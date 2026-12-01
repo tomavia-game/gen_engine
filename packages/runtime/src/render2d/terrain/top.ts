@@ -7,10 +7,10 @@
 import { Container, FillGradient, Graphics, Sprite, TilingSprite, type Texture } from "pixi.js";
 import { Tile } from "@gen/spec";
 import { css, darken, hex, lighten, mix } from "../../assets/color";
-import { hash01, rng } from "../../assets/hash";
+import { rng } from "../../assets/hash";
 import { makeCanvas } from "../../assets/procedural";
-import { T, tileAt, type SceneCtx } from "../context";
-import { flat, mergeRects, roundLoop, rowRuns, toShapes, traceLoops } from "./contours";
+import { T, tileAt, type SceneCtx, type ViewRect } from "../context";
+import { flat, roundLoop, rowRuns, toShapes, traceLoops } from "./contours";
 import { surfaceFill } from "./surfaces";
 import type { TerrainLight } from "./side";
 
@@ -23,7 +23,7 @@ export interface TopTerrainBuild {
   /** Children to depth-sort with entities; each has zIndex set to its foot line. */
   sorted: Container[];
   lights: TerrainLight[];
-  update(t: number): void;
+  update(t: number, view: ViewRect): void;
   breakAt(x: number, y: number): void;
   destroy(): void;
 }
@@ -172,8 +172,6 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
   // Contact shadows south of walls, drawn on the floor.
   const contact = new Graphics();
   for (const run of rowRuns(area.w, area.h, (x, y) => (isWall(at(x, y)) || at(x, y) === Tile.Low) && !isWall(at(x, y + 1)) && at(x, y + 1) !== Tile.Low)) {
-    const grad = new FillGradient({ end: { x: 0, y: 1 }, colorStops: [{ offset: 0, color: shadowCol }, { offset: 1, color: shadowCol }] });
-    void grad;
     for (let k = 0; k < 3; k++) contact.rect(run.x0 * T, (run.y + 1) * T, (run.x1 - run.x0) * T, (0.12 + k * 0.1) * T).fill({ color: shadowCol, alpha: 0.12 });
   }
   ground.addChild(contact);
@@ -198,8 +196,6 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
         for (const face of rowRuns(area.w, area.h, (x, yy) => yy === y && x >= run.x0 && x < run.x1 && southOpen(x))) {
           const fx = face.x0 * T, fw = (face.x1 - face.x0) * T, fy = (y + 1) * T - H;
           strip.rect(fx, fy, fw, H).fill({ texture: wallFace.texture, matrix: wallFace.matrix, textureSpace: "global", color: kind === Tile.Low && !look.indoor ? darken(look.foliage, 0.2) : 0xd8d8d8 });
-          const shade = new FillGradient({ end: { x: 0, y: 1 }, colorStops: [{ offset: 0, color: 0x000000 }, { offset: 1, color: 0x000000 }] });
-          void shade;
           strip.rect(fx, fy + H * 0.45, fw, H * 0.55).fill({ color: shadowCol, alpha: 0.18 });
           strip.rect(fx, fy + H * 0.75, fw, H * 0.25).fill({ color: shadowCol, alpha: 0.2 });
           strip.rect(fx, fy, fw, 0.05 * T).fill({ color: 0xffffff, alpha: 0.18 });
@@ -243,8 +239,11 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
     ground,
     sorted,
     lights,
-    update(t) {
+    update(t, view) {
       for (const a of animated) a.update(t);
+      // Cull the soft variation sprites; there can be a thousand on a big map.
+      const x0 = (view.x0 - 3) * T, x1 = (view.x1 + 3) * T, y0 = (view.y0 - 3) * T, y1 = (view.y1 + 3) * T;
+      for (const s of vary.children) s.visible = s.x > x0 && s.x < x1 && s.y > y0 && s.y < y1;
     },
     breakAt(wx, wy) {
       for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
@@ -298,4 +297,3 @@ function waterCanvas(col: number, glow: boolean): HTMLCanvasElement {
   return c;
 }
 
-export const _unused = hash01;

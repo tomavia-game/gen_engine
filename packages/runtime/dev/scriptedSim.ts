@@ -30,7 +30,7 @@ export class ScriptedSim {
 
   constructor(private area: Area) {
     this.side = area.view === "side";
-    this.start = area.anchors.start ?? { x: 4, y: 4 };
+    this.start = area.anchors.start ?? Object.values(area.anchors)[0] ?? { x: 4, y: 4 };
     this.state = {
       tick: 0, mode: "playing", areaId: area.id, roomId: area.rooms[0]?.id ?? "", entities: [],
       player: {
@@ -69,8 +69,19 @@ export class ScriptedSim {
       const p = near(dx, dy);
       return this.add(ent(this.nextId++, "enemy", ref, p.x, p.y, { flags: Flag.Hostile | Flag.Grounded, hp: 30, maxHp: 30, ...o }));
     };
-    if (this.area.id === "summit") {
-      this.add(ent(50, "boss", "rime_warden", 23, 17, { w: 2, h: 3, flags: Flag.Hostile | Flag.Grounded, hp: 600, maxHp: 900, scale: 1.2 }));
+    // Generator-placed objects, NPCs and pickups appear as they would in the sim.
+    let oid = 200;
+    for (const sp of this.area.spawns) {
+      if (sp.kind === "enemy" || sp.kind === "boss" || sp.dormant) continue;
+      const ref = sp.kind === "object" ? sp.objectType ?? sp.ref : sp.kind === "pickup" ? sp.props?.item ?? sp.ref : sp.ref;
+      const anim = sp.kind === "object" ? (/torch|checkpoint|campfire/.test(ref) ? "on" : /chest|door/.test(ref) ? "closed" : "idle") : "idle";
+      this.add(ent(oid++, sp.kind, ref, sp.x, sp.y, { anim, w: sp.props?.w ?? (sp.kind === "object" ? 1 : 0.7), h: sp.props?.h ?? (sp.kind === "object" ? 1 : 1.5), flags: sp.kind === "npc" ? Flag.Grounded : 0 }));
+    }
+    const bossAt = this.area.anchors.boss;
+    if (this.area.id === "summit" || bossAt) {
+      const bx = bossAt?.x ?? 23, by = bossAt?.y ?? 17;
+      this.bossHome = bx;
+      this.add(ent(50, "boss", "rime_warden", bx, by, { w: 2, h: 3, flags: Flag.Hostile | Flag.Grounded, hp: 600, maxHp: 900, scale: 1.2 }));
       enemy("frost_wisp", 14, -3, { flags: Flag.Hostile | Flag.Flying });
     } else {
       enemy("frost_mite", 7, 0);
@@ -239,6 +250,7 @@ export class ScriptedSim {
     st.boss = boss ? { ref: boss.ref, name: "The Rime Warden", title: "Keeper of the Long Night", hp: boss.hp, maxHp: boss.maxHp, phase: 0, phases: 2 } : null;
   }
 
+  private bossHome = 23;
   private homes = new Map<number, number>();
   private homeX(e: EntityView): number {
     let h = this.homes.get(e.id);
@@ -271,14 +283,17 @@ export class ScriptedSim {
       tg.push({ shape: "cone", x: b.x, y: b.y - 1.5, r: 6, w: 0.6, dir: b.facing > 0 ? 0 : Math.PI, t: prog(0, 2) });
     } else if (cyc < 4) {
       b.anim = "tell";
-      for (let i = 0; i < 3; i++) tg.push({ shape: "circle", x: 8 + i * 13, y: 18, r: 1.6, w: 0, dir: 0, t: prog(2, 2) });
+      for (let i = 0; i < 3; i++) {
+        const x = b.x - 12 + i * 12;
+        tg.push({ shape: "circle", x, y: this.side ? this.surface(x, b.y - 4) : b.y + 3, r: 1.6, w: 0, dir: 0, t: prog(2, 2) });
+      }
     } else if (cyc < 6) {
       b.anim = "tell";
       tg.push({ shape: "ring", x: b.x, y: b.y, r: 5, w: 1.2, dir: 0, t: prog(4, 2) });
     } else if (cyc < 8) {
       b.anim = "tell";
       tg.push({ shape: "line", x: b.x, y: b.y - 1, r: 16, w: 1.4, dir: b.facing > 0 ? 0 : Math.PI, t: prog(6, 2) });
-      tg.push({ shape: "rect", x: 4, y: 12, r: 6, w: 1.2, dir: Math.PI / 2, t: prog(6, 2) });
+      tg.push({ shape: "rect", x: b.x - 8, y: b.y - 7, r: 6, w: 1.2, dir: Math.PI / 2, t: prog(6, 2) });
     } else {
       b.anim = "idle";
       if (cyc - 8 < DT) {
@@ -287,7 +302,8 @@ export class ScriptedSim {
       }
     }
     b.telegraphs = tg;
-    b.x = 23 + Math.sin(t * 0.3) * 4;
+    b.x = this.bossHome + Math.sin(t * 0.3) * 4;
+    if (this.side) b.y = this.surface(b.x, b.y - 4);
   }
 
   drainEvents(): SimEvent[] {

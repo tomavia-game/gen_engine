@@ -56,8 +56,6 @@ export class Fx {
   private flashDecay = 4;
   /** Called with the world position of a broken object so terrain can update. */
   onBreak: ((x: number, y: number) => void) | null = null;
-  /** Called on a hit to an entity id so it can react (recoil). */
-  onHitEntity: ((id: number, dir: number) => void) | null = null;
 
   constructor(private ps: Particles, private tex: SharedTextures, private palette: Palette, private look: BiomeLook, private cam: Camera, private view: "side" | "top") {
     installFont();
@@ -308,7 +306,7 @@ export class Fx {
 
   /* ------------------------------------------------------------- events */
 
-  handle(ev: SimEvent, playerId: number): void {
+  handle(ev: SimEvent): void {
     switch (ev.t) {
       case "hit": {
         const col = elementColor(ev.element);
@@ -318,7 +316,6 @@ export class Fx {
         if (ev.crit) this.ring(ev.x, ev.y, 0xffffff, 0.2, 1.1, 0.25);
         if (ev.dmg > 0) this.damageNumber(ev.x, ev.y, ev.dmg, ev.crit ? hex(this.palette.accent) : 0xffffff, ev.crit);
         this.cam.addTrauma(ev.crit ? 0.22 : 0.08);
-        this.onHitEntity?.(ev.target, Math.atan2(ev.y, ev.x));
         break;
       }
       case "player_hurt":
@@ -435,7 +432,6 @@ export class Fx {
         }
         break;
     }
-    void playerId;
   }
 
   flash(color: number, amt: number, decay: number): void {

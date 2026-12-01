@@ -4,12 +4,12 @@
  * top edges, plus distinct looks for one-way platforms, ladders, hazards,
  * water and breakable blocks.
  */
-import { Container, Graphics, Matrix, TilingSprite, type Texture } from "pixi.js";
+import { Container, FillGradient, Graphics, TilingSprite, type Texture } from "pixi.js";
 import { Tile } from "@gen/spec";
 import { css, darken, hex, lighten, mix } from "../../assets/color";
 import { hash01 } from "../../assets/hash";
 import { makeCanvas } from "../../assets/procedural";
-import { T, tileAt, type SceneCtx } from "../context";
+import { T, tileAt, type SceneCtx, type ViewRect } from "../context";
 import { colRuns, flat, mergeRects, rowRuns, roundLoop, toShapes, traceLoops, type Pt } from "./contours";
 import { surfaceFill } from "./surfaces";
 
@@ -25,7 +25,7 @@ export interface TerrainBuild {
   main: Container;
   front: Container;
   lights: TerrainLight[];
-  update(t: number): void;
+  update(t: number, view: ViewRect): void;
   breakAt(x: number, y: number): void;
   destroy(): void;
 }
@@ -65,7 +65,7 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
     const shapes = toShapes(traceLoops(area.w, area.h, inside));
     for (const s of shapes) {
       const outer = roundLoop(s.outer, 0.32, 4);
-      fillG.poly(flat(outer, T)).fill({ texture: fill.texture, matrix: fill.matrix, textureSpace: "global", color: fill.real ? 0xffffff : 0xffffff });
+      fillG.poly(flat(outer, T)).fill({ texture: fill.texture, matrix: fill.matrix, textureSpace: "global" });
       if (s.holes.length) {
         for (const h of s.holes) fillG.poly(flat(roundLoop(h, 0.32, 4), T));
         fillG.cut();
@@ -81,7 +81,7 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
       }
     }
   }
-  main.addChild(fillG, shadeG);
+  main.addChild(fillG, depthShade(area, shadowCol), shadeG);
 
   // Cap strips along every exposed top edge.
   const capLayer = new Container();
@@ -190,6 +190,38 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
       front.destroy({ children: true });
     },
   };
+}
+
+/**
+ * Ground darkens with depth below its surface, so thick terrain reads as mass
+ * and the lit top edge stands out. Columns with the same surface and depth are
+ * merged into one gradient rectangle.
+ */
+function depthShade(area: SceneCtx["area"], shadowCol: number): Graphics {
+  const g = new Graphics();
+  const grad = new FillGradient({
+    end: { x: 0, y: 1 },
+    colorStops: [{ offset: 0, color: `rgba(0,0,0,0)` }, { offset: 1, color: shadowCol }],
+  });
+  const MAXD = 6;
+  const runs: { x0: number; x1: number; y: number; d: number }[] = [];
+  for (let x = 0; x < area.w; x++) {
+    for (let y = 0; y < area.h; y++) {
+      if (!isSolid(tileAt(area, x, y)) || isSolid(tileAt(area, x, y - 1))) continue;
+      let d = 0;
+      while (y + d < area.h && isSolid(tileAt(area, x, y + d))) d++;
+      const last = runs.find((r) => r.x1 === x && r.y === y && r.d === d);
+      if (last) last.x1 = x + 1;
+      else runs.push({ x0: x, x1: x + 1, y, d });
+    }
+  }
+  for (const r of runs) {
+    const gd = Math.min(r.d, MAXD);
+    if (gd < 1.5) continue;
+    g.rect(r.x0 * T, (r.y + 0.6) * T, (r.x1 - r.x0) * T, (gd - 0.6) * T).fill({ fill: grad, alpha: 0.4 * (gd / MAXD) });
+    if (r.d > MAXD) g.rect(r.x0 * T, (r.y + MAXD) * T, (r.x1 - r.x0) * T, (r.d - MAXD) * T).fill({ color: shadowCol, alpha: 0.4 });
+  }
+  return g;
 }
 
 function drawSpikes(g: Graphics, x: number, y: number, dir: number, col: number, outline: number, thorns: boolean): void {
@@ -316,5 +348,3 @@ function drawCap(ctx: SceneCtx, layer: Container, x0: number, x1: number, y: num
   layer.addChild(g);
 }
 
-export { isSolid };
-export const _testing = { Matrix };

@@ -12,6 +12,7 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import type { Area, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { worldFor } from "./worlds";
+import { resolveBuildWorld } from "../src/player/deps";
 import { ScriptedSim } from "./scriptedSim";
 import { spikeAssets } from "./spikeAssets";
 
@@ -33,14 +34,27 @@ async function main(): Promise<void> {
     const v = q.get(k);
     if (v) over[k] = v;
   }
-  const world = worldFor(scene, over);
+  // world=real: generate the fixture's world with @gen/worldgen; area=<region id> picks the area.
+  const real = q.get("world") === "real";
+  const game = q.get("game") ?? "side_emberwake";
+  let world = worldFor(scene, over);
+  if (real) {
+    const build = resolveBuildWorld();
+    if (!build) throw new Error("buildWorld is not available");
+    world = build(FIXTURES[game]!, Number(q.get("seed") ?? "1"));
+    const id = q.get("area") ?? world.startArea;
+    world.startArea = id;
+    Object.assign(world.areas[id]!, over);
+  }
   const area = world.areas[world.startArea]!;
-  const base: GameSpec = area.view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!;
+  const base: GameSpec = real ? FIXTURES[game]! : area.view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!;
   const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"] } };
   const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : spikeAssets("/library/");
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer2D();
   window.__renderer = r;
+  for (const f of (q.get("off") ?? "").split(",")) if (f) r.debugOff.add(f);
+  if (r.debugOff.size) r.setTreatment(spec.look.treatment);
   await r.init({ canvas, spec, world, assets, quality: (q.get("quality") as "high" | "low") ?? "high" });
   const sim = new ScriptedSim(area);
   const t = Number(q.get("t") ?? "3");
