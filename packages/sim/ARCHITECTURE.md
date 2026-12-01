@@ -269,6 +269,13 @@ How other systems use it:
 | Reacting | `addVehicleListener({ theft, ran, damaged, wrecked, pedKilled, driver })`: S3 turns thefts, run-over pedestrians and wrecked law cars into crimes. |
 | Bots | `forwardSpeed(v)` / `playerSpeed(g)`, `v.dir`, `statsOf(g, v)` (top, acc, turn, grip, size), `turnRateAt`, `obstacleAhead(g, v, len)`; road graph: `roadNet(g)`, `nearestEdge`, `nearestNode`, `nodePath`, `routePoints`, `lanePoint`. The driving model is deterministic and identical for bots and players. |
 
+Activity: entities beyond `FEEL.activeRange` are normally frozen and left out of the
+spatial hash. The seam hook `active(g, e)` (`open/systems.ts`, called from
+`updateRooms`) keeps vehicles and pedestrians active out to `AMBIENT.despawn`, and
+pinned, burning, player-driven and ordered AI vehicles (pursuers, routes, flight) at
+any distance. A world spawn whose collider touches what its kind cannot sit on (a
+boat moored by a pier) is moved to the nearest free spot within 4 tiles.
+
 Tests use `vehicleWorld` / `vehicleGame` (`testkit.ts`): the core's test world
 plus a lake with water lanes, a hedge of Low tiles, optional parked spawns, and
 ambient life off unless asked for.
