@@ -90,7 +90,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       toughness: 3,
       movement: "patrol",
       phases: [
-        { untilHpPct: 60, attacks: [{ pattern: "aimed_burst", power: 2, speed: 3 }, { pattern: "summon", minion: "nightjar_shooter" }, { pattern: "sweep_melee", power: 3, speed: 2 }], bark: "You drove all the way up here to pay me? How sweet." },
+        { untilHpPct: 60, attacks: [{ pattern: "aimed_burst", power: 2, speed: 3 }, { pattern: "summon", minion: "nightjar_thug" }, { pattern: "sweep_melee", power: 3, speed: 2 }], bark: "You drove all the way up here to pay me? How sweet." },
         { untilHpPct: 25, attacks: [{ pattern: "fan", power: 3, speed: 3 }, { pattern: "dash_combo", power: 3, speed: 3 }, { pattern: "shield_phase", minion: "tower_guard" }], bark: "Guards! Earn your wages!" },
         { untilHpPct: 0, attacks: [{ pattern: "laser_sweep", power: 3, speed: 3 }, { pattern: "aimed_burst", power: 3, speed: 4 }, { pattern: "enrage" }], bark: "Then the whole tower comes down with us." },
       ],
