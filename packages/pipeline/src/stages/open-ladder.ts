@@ -53,7 +53,15 @@ export interface MissionFault {
   /** The boss the run lost to, when it did. */
   boss: string;
   code: string;
+  /**
+   * The run got stuck on the way somewhere (no headway, no walkable path, no way out of a building): a
+   * navigation problem, not the mission's. Simplifying or cutting the mission does not fix it.
+   */
+  route: boolean;
 }
+
+/** Words of a stuck report that say the bot could not get somewhere (explain.ts and bot.ts in @gen/verify). */
+const ROUTE = /no headway|no walkable path|cannot reach|no open way|exit toward|unreachable/;
 
 /** Missions the open playtest issues blame (codes playtest.open_mission_*; a lost boss fight names its mission in the message). */
 export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFault[] {
@@ -76,7 +84,8 @@ export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFaul
       const sm = new RegExp(`${quest} stage (\\d+)`).exec(i.message);
       stage = sm ? Number(sm[1]) - 1 : q && boss ? q.stages.findIndex((s) => s.objective.type === "defeat" && s.objective.ref === boss) : -1;
     }
-    if (quest && !out.some((f) => f.quest === quest)) out.push({ quest, stage, boss, code: i.code });
+    const route = i.code === "playtest.open_mission_stuck" && ROUTE.test(i.message);
+    if (quest && !out.some((f) => f.quest === quest)) out.push({ quest, stage, boss, code: i.code, route });
   }
   return out;
 }
@@ -108,8 +117,8 @@ function soften(st: QuestStage): string | null {
   return "no timer and no fail conditions";
 }
 
-/** Step 3: a simpler objective that keeps the stage's fantasy, or null when there is none. */
-function simplify(spec: GameSpec, q: Quest, k: number): string | null {
+/** Step 3: a simpler objective that keeps the stage's fantasy, or null when there is none. A boss is softened only after a lost fight. */
+function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | null {
   const st = q.stages[k]!;
   const o = st.objective;
   switch (o.type) {
@@ -128,6 +137,7 @@ function simplify(spec: GameSpec, q: Quest, k: number): string | null {
     }
     case "escape":
       if (q.stages.length > 1) {
+        keepWayOpeners(spec, st.then ?? [], q.stages[k === 0 ? 1 : k - 1]!);
         q.stages.splice(k, 1);
         return "escape stage dropped";
       }
@@ -145,6 +155,7 @@ function simplify(spec: GameSpec, q: Quest, k: number): string | null {
       }
       break;
     case "defeat":
+      if (!lost && spec.bosses.some((b) => b.id === o.ref)) return null;
       if (spec.bosses.some((b) => b.id === o.ref)) {
         const b = spec.bosses.find((x) => x.id === o.ref)!;
         if (b.toughness > 1 || b.phases.some((p) => p.attacks.some((a) => a.power > 1))) {
@@ -160,10 +171,28 @@ function simplify(spec: GameSpec, q: Quest, k: number): string | null {
   // Nothing simpler of the same kind: a stage whose result nothing later needs is dropped (the mission keeps
   // its other stages). Collect, deliver and talk stay: later stages and the story hang on them.
   if (q.stages.length > 1 && DROPPABLE.has(o.type) && !(PRODUCES.has(o.type) && usedLater(spec, o.ref))) {
+    keepWayOpeners(spec, st.then ?? [], q.stages[k === 0 ? 1 : k - 1]!);
     q.stages.splice(k, 1);
     return `${o.type} stage dropped`;
   }
   return null;
+}
+
+/** Flags and items gates ask for (district crossings, doors, portals). */
+function gateRefs(spec: GameSpec): Set<string> {
+  const out = new Set<string>();
+  for (const g of [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)]) if (g?.ref) out.add(g.ref);
+  return out;
+}
+
+/** Actions that open a way: set a flag or give an item some gate asks for. */
+function opensWay(spec: GameSpec, a: QuestStage["then"][number]): boolean {
+  return (a.do === "set_flag" || a.do === "give_item") && gateRefs(spec).has(a.ref);
+}
+
+/** A stage being dropped hands the actions that open a way (a flag a district crossing needs) to a stage that stays. */
+function keepWayOpeners(spec: GameSpec, actions: QuestStage["then"], to: QuestStage): void {
+  for (const a of actions) if (opensWay(spec, a)) to.then = [...(to.then ?? []), a];
 }
 
 /** Objectives whose result is an item the player keeps: dropped only when nothing else asks for that item. */
@@ -180,8 +209,15 @@ function usedLater(spec: GameSpec, item: string): boolean {
 const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal"]);
 
 /** Step 5: cut a story mission from the chain; the missions that required it require what it required. */
-function cutStory(spec: GameSpec, q: Quest): void {
+function cutStory(spec: GameSpec, q: Quest): boolean {
   const req = q.mission!.requires.filter((g) => g.kind === "quest");
+  // What it hands out that opens a way (a flag a district crossing needs) moves to the missions before it.
+  const openers = [...q.rewards, ...q.stages.flatMap((s) => s.then ?? [])].filter((a) => opensWay(spec, a));
+  if (openers.length && !req.length) return false;
+  for (const r of req) {
+    const pre = spec.quests.find((x) => x.id === r.ref);
+    if (pre) pre.rewards = [...pre.rewards, ...openers.filter((a) => !pre.rewards.some((b) => b.do === a.do && b.ref === a.ref))];
+  }
   for (const other of spec.quests) {
     if (!other.mission) continue;
     const had = other.mission.requires.some((g) => g.kind === "quest" && g.ref === q.id);
@@ -189,6 +225,7 @@ function cutStory(spec: GameSpec, q: Quest): void {
     other.mission.requires = [...other.mission.requires.filter((g) => !(g.kind === "quest" && g.ref === q.id)), ...req.filter((g) => !other.mission!.requires.some((x) => x.ref === g.ref))];
   }
   spec.quests = spec.quests.filter((x) => x.id !== q.id);
+  return true;
 }
 
 /**
@@ -220,7 +257,7 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
       if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set("soften");
     }
     if (!done && level <= 2 && st) {
-      const r = simplify(s, q, k);
+      const r = simplify(s, q, k, f.code === "playtest.open_mission_lost");
       if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set(st.objective.type === "defeat" ? "boss" : "simplify");
     }
     if (!done && (kindM === "side" || kindM === "activity")) {
@@ -228,11 +265,11 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
       done = `side ${kindM === "activity" ? "activity" : "mission"} ${q.id} cut`;
       set("cut_side");
     }
-    if (!done && kindM === "story") {
+    // A mission stuck on the way somewhere is a navigation problem: cutting it from the chain does not fix that.
+    if (!done && kindM === "story" && !f.route) {
       const story = s.quests.filter((x) => x.mission?.kind === "story");
       // Never the first mission (it starts the chain from the home district) and never the finale.
-      if (story.length > 1 && story[0]!.id !== q.id) {
-        cutStory(s, q);
+      if (story.length > 1 && story[0]!.id !== q.id && cutStory(s, q)) {
         done = `story mission ${q.id} cut; the chain goes around it`;
         set("cut_story");
       }
