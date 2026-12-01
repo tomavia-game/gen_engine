@@ -52,12 +52,9 @@ export function hazardCheck(g: Game): void {
   const hazard = overlapsTile(g.grid, e, Tile.Hazard, 0.15);
   if (!fell && !hazard) return;
   const dmg = Math.max(1, Math.round(g.d.state.player.maxHp * FEEL.hazardDamagePct));
-  const before = e.hp;
+  // Even when invulnerable (no damage), the player is put back so they never stand in a hazard.
   hurtPlayer(g, dmg, { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
   if (!e.alive) return;
-  if (hazard && !fell && before === e.hp && e.invulnT > 0 && e.hurtT > 2) {
-    // Invulnerable on spikes: still put the player back, so they never stand in a hazard.
-  }
   e.x = P.safeX;
   e.y = P.safeY;
   e.vx = e.vy = 0;

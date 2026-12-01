@@ -274,7 +274,8 @@ export class Game implements Sim {
     e.alive = false;
   }
 
-  private compact(): void {
+  /** Drop removed entities from the live list. */
+  compact(): void {
     const list = this.d.state.entities as Entity[];
     let j = 0;
     for (let i = 0; i < list.length; i++) {
@@ -410,6 +411,7 @@ export class Game implements Sim {
 
   inject(inj: Injection): void {
     doInject(this, inj);
+    this.compact();
     this.syncViews();
   }
 
