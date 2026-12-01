@@ -17,8 +17,11 @@
  *   inputs and is a choice. A station is usable when its block's placing item is held
  *   (the player can place it at home) or the block grows in a reached district.
  * - Missions are offered while their requirements hold, at a giver or place the player
- *   has reached, and at most one mission is active at a time. Abandoning is always
- *   possible, so a mission accepted too early never strands the player.
+ *   has reached. Play keeps one mission active at a time, but abandoning is always
+ *   possible, so every order of missions is playable; the search lets accepted missions
+ *   run side by side instead of modelling abandon (the same orders, far fewer states).
+ * - Finishing a gather stage leaves the item in hand (renewable), finishing a craft stage
+ *   the crafted item.
  * - Money from missions is the reward tier in ECONOMY; a repeatable activity with a
  *   reward makes money renewable once done.
  * - Reputation is tracked only for factions some gate, condition or trigger reads.

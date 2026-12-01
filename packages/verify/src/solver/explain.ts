@@ -173,7 +173,7 @@ export class Explainer {
         const b = this.m.open!.blocks.get(r.station);
         if (!b) return { steps: [`recipe ${id} needs station ${r.station}, which is not a block`], cycle: false };
         const w = b.item ? this.item(b.item, 1) : { steps: [`station ${r.station} has no placing item`], cycle: false };
-        if (w) return this.chain(`recipe ${id} needs a ${r.station} nearby`, w);
+        if (w) return this.chain(`recipe ${id} needs the station ${r.station} nearby`, w);
       }
       for (const x of r.inputs) {
         const w = this.item(x.item, x.n);

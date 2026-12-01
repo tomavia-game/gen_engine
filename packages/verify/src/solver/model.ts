@@ -17,6 +17,8 @@
  *   region is that connection's door: one gate, opened once.
  * - Once reached, a region can be revisited (generators build return paths).
  * - Key gates consume one key. Every other gate kind is a standing condition.
+ * - Open worlds add tools, mining, crafting, missions, money, reputation and vehicles;
+ *   their assumptions are listed in ../open/model.ts.
  */
 import type { Action, Boss, GameSpec, Gate, Npc, Rule, WorldObject } from "@gen/spec";
 import { buildIndex, type Index } from "../context";
