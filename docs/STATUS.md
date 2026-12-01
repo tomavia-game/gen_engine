@@ -92,6 +92,8 @@ Root causes found, by layer:
 
 Worst-case time: the ladder may run up to 60 seconds past the 170-second deadline (`LADDER_GRACE_MS` in `packages/pipeline/src/stages/repair.ts`) before it jumps to the sure path, so a bad run can take close to four minutes against the three-minute target; the ten measured runs took 63 to 155 seconds. One judgement call to revisit: a timed-out `inject.quest_stage` replay is a warning, not a failure, when the bot won the full playthrough.
 
+Re-checked on the open-world branch before the merge (`smoke-results/regional-check`, the same ten prompts): 9 of 10, median 118 s and $0.39. The one failure was a prompt that did not ask for an open world ("a rowing adventure across foggy islands") being guessed into the open-world pipeline; intake now makes an open world the default only when the prompt asks for one. Two games were again reduced by the ladder (the metroidvania to a single region, the mountain climb to its spine).
+
 Still weak: side hubs and climbs and top dungeons with combat rooms still fail on some seeds and are rescued by the ladder (two of ten games lost middle regions); cost is above $0.70 when model repair rounds run (metroidvania $1.00, fox courier $0.82); the visual check is often skipped as "behind schedule" after a long ladder.
 
 ### Measured weak spots

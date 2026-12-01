@@ -8,7 +8,7 @@
  * the job and passed back to runPipeline, where the answers are applied.
  */
 import {
-  GENRES, ONBOARDING_AXES, axisById, impliedBy, isGenreId, pickOnboardingQuestions, recipeFor,
+  GENRES, ONBOARDING_AXES, axisById, impliedBy, isGenreId, isOpenGenre, pickOnboardingQuestions, recipeFor,
   type AxisId, type GenreId, type Implies, type OnboardingAxis,
 } from "@gen/design";
 import type { OnboardingQuestion, View } from "@gen/spec";
@@ -90,6 +90,30 @@ export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoi
     if (optionIds(axis).includes(value)) set[axis] = value;
   }
   return { known: { ...read.known, ...set }, choice: { ...read.choice, ...set } };
+}
+
+/**
+ * An open world only when it is asked for. The intake model may guess an open-world genre for an idea
+ * that merely involves travel ("a rowing adventure across foggy islands"). Open worlds take longer to
+ * make and fail verification more often than regional games, so a guess alone does not make one: the
+ * prompt has to say so in plain words, or the model has to read it as settled by the prompt (`known`).
+ * The open-world genre stays an option the player can pick in the question; only the default moves, to
+ * the model's secondary genre, else the first regional option of its own genre question, else a story
+ * adventure.
+ */
+export function openOnlyWhenAsked(prompt: string, o: Partial<IntakeOut>, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  const { known, choice } = read;
+  const guessedOpen = isOpenGenre(choice.genre) || choice.structure === "open_world";
+  const asked = OPEN_WORLD_WORDS.test(prompt) || known.structure === "open_world" || isOpenGenre(known.genre ?? "");
+  if (!guessedOpen || asked) return read;
+  const next = { ...choice };
+  if (isOpenGenre(next.genre)) {
+    const regional = (g: unknown) => (typeof g === "string" && optionIds("genre").includes(g) && !isOpenGenre(g) ? g : "");
+    const fromQuestion = (o.questions ?? []).find((q) => q.axis === "genre")?.options.map((x) => regional(slug(x.option, ""))).find(Boolean);
+    next.genre = regional(str(o.secondaryGenre)) || fromQuestion || regional("story_adventure") || axisById("genre").fallback;
+  }
+  if (next.structure === "open_world") next.structure = axisById("structure").fallback;
+  return { known, choice: next };
 }
 
 function recipeView(genre: GenreId): View | undefined {

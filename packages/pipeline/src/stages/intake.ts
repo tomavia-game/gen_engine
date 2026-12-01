@@ -12,7 +12,7 @@
  * backup) so the creator can confirm 18+, and never refuse on their own.
  */
 import type { IntakeOutput, MatureTheme, PipelineHost } from "@gen/spec";
-import { axesFromChoice, choiceFromIntake, choiceFromPrompt, engagingDefaults, questionsFromIntake, type IntakeState } from "../authoring/axes";
+import { axesFromChoice, choiceFromIntake, choiceFromPrompt, engagingDefaults, openOnlyWhenAsked, questionsFromIntake, type IntakeState } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
@@ -66,7 +66,8 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     return { ok: false, refusal: clip(out.refusal || REFUSAL, 300), summary: "", questions: [], state: null, cost };
   }
   // With no answer from the model, the prompt's own plain words decide what they can (an open world stays one).
-  const read = modelFailed ? choiceFromPrompt(prompt, choiceFromIntake(out)) : choiceFromIntake(out);
+  // A guessed open world is not an asked-for one: the default stays regional unless the prompt asks (axes.ts).
+  const read = modelFailed ? choiceFromPrompt(prompt, choiceFromIntake(out)) : openOnlyWhenAsked(prompt, out, choiceFromIntake(out));
   const known = read.known;
   const choice = engagingDefaults(read.choice, known, prompt);
   const axes = axesFromChoice(choice, out);
