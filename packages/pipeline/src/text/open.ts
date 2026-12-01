@@ -1,0 +1,85 @@
+/**
+ * Plain instructions for the open-world objectives (docs/OPENWORLD.md,
+ * Missions), in the same voice as the engine's instruction composer: a verb,
+ * the target's exact name and its place. Used by the text pass (briefings,
+ * the first step, templates) so open-world games are described as precisely
+ * as regional ones. The live in-game instruction is the sim's (S5).
+ */
+import type { GameSpec, Objective, Quest } from "@gen/spec";
+
+type Spec = GameSpec;
+
+const landmark = (spec: Spec, id: string) => {
+  for (const r of spec.regions) {
+    const l = r.landmarks.find((x) => x.id === id);
+    if (l) return { name: l.name, region: r.name };
+  }
+  return undefined;
+};
+const placeName = (spec: Spec, id: string) => {
+  const l = landmark(spec, id);
+  return l ? `${l.name} in ${l.region}` : spec.regions.find((r) => r.id === id)?.name ?? "";
+};
+const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
+
+/** The instruction for an open-world objective, or "" for any other objective type. */
+export function openStepPhrase(spec: Spec, o: Objective): string {
+  const n = Math.max(1, o.n || 1);
+  const to = o.to ? placeName(spec, o.to) : "";
+  const vehicle = (spec.vehicles ?? []).find((v) => v.id === o.ref);
+  const item = spec.items.find((i) => i.id === o.ref);
+  switch (o.type) {
+    case "escape": {
+      const f = (spec.factions ?? []).find((x) => x.id === (o.ref || spec.open?.wanted.faction));
+      return f ? `Lose ${the(f.name)}: get out of sight and leave the search circle` : "Lose the pursuit: get out of sight";
+    }
+    case "chase": {
+      const target = vehicle?.name ?? spec.enemies.find((e) => e.id === o.ref)?.name ?? "target";
+      return `Catch ${the(target)}${to ? ` before it reaches ${to}` : ""}`;
+    }
+    case "race":
+      return `Race from ${placeName(spec, o.ref) || "the start line"} to ${to || "the finish"} through ${n} checkpoints`;
+    case "escort": {
+      const npc = spec.npcs.find((x) => x.id === o.ref);
+      return `Take ${npc?.name ?? "them"} to ${to || "safety"}`;
+    }
+    case "steal":
+      return `Steal ${the(vehicle?.name ?? "vehicle")}${to ? ` and drive it to ${to}` : ""}`;
+    case "destroy": {
+      const obj = spec.objects.find((x) => x.id === o.ref || x.id.startsWith(`${o.ref}_`));
+      const name = obj?.name || vehicle?.name || "targets";
+      const where = obj ? placeName(spec, obj.at) || spec.regions.find((r) => r.id === obj.region)?.name || "" : "";
+      return `Destroy ${n > 1 ? `${n} ${name}s` : the(name)}${where ? ` at ${where}` : ""}`;
+    }
+    case "gather": {
+      const grows = (spec.blocks ?? []).find((b) => b.drops.some((d) => d.item === o.ref) && b.regions.length);
+      const where = grows ? spec.regions.find((r) => r.id === grows.regions[0])?.name ?? "" : "";
+      return `Gather ${n} ${item?.name ?? "materials"}${where ? ` in ${where}` : ""}`;
+    }
+    case "craft": {
+      const r = (spec.recipes ?? []).find((x) => x.item === o.ref);
+      const station = r?.station ? (spec.blocks ?? []).find((b) => b.id === r.station)?.name : "";
+      return `Make ${n > 1 ? `${n} ${item?.name ?? "items"}` : the(item?.name ?? "item")}${station ? ` at ${the(station)}` : ""}`;
+    }
+    case "build": {
+      const block = (spec.blocks ?? []).find((b) => b.id === o.ref);
+      const where = to || (spec.open?.home ? placeName(spec, spec.open.home) : "home");
+      return `Place ${n > 1 ? `${n} ${block?.name ?? "blocks"}` : the(block?.name ?? "block")} at ${where}`;
+    }
+    case "drive":
+      return `Drive to ${to || "the destination"}`;
+    default:
+      return "";
+  }
+}
+
+/** The npc who offers a mission on the map, if any. */
+export function missionGiver(spec: Spec, q: Quest): Spec["npcs"][number] | undefined {
+  return q.mission?.giver ? spec.npcs.find((n) => n.id === q.mission!.giver) : undefined;
+}
+
+/** The first mission a new player is offered: a main mission with no requirements. */
+export function firstMission(spec: Spec): Quest | undefined {
+  const ms = spec.quests.filter((q) => q.mission);
+  return ms.find((q) => q.main && !q.mission!.requires.length) ?? ms.find((q) => !q.mission!.requires.length) ?? ms[0];
+}

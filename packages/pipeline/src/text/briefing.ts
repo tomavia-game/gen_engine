@@ -8,12 +8,13 @@ import type { GameSpec } from "@gen/spec";
 import { winNames } from "@gen/verify";
 import { truthOf } from "./comprehension";
 import { directionLine, goalTemplate, itemEffect, stepPhrase } from "./templates";
+import { missionGiver } from "./open";
 
 type Spec = GameSpec;
 
 /** Quests nothing starts on its own: they need a character to start them with start_quest. */
 function needsGiver(spec: Spec, q: Spec["quests"][number]): boolean {
-  if (q.auto) return false;
+  if (q.auto || q.mission) return false;
   if (spec.quests.some((x) => x.next === q.id)) return false;
   const acts = [...spec.rules.flatMap((r) => r.do), ...spec.quests.flatMap((x) => [...x.rewards, ...x.stages.flatMap((s) => s.then)])];
   return !acts.some((a) => a.do === "start_quest" && a.ref === q.id);
@@ -25,6 +26,9 @@ export function characterBriefing(spec: Spec): string {
   const say = new Map<string, string[]>();
   const push = (npc: string, s: string) => say.set(npc, [...(say.get(npc) ?? []), s]);
   for (const q of spec.quests) {
+    // Open worlds: a mission's giver offers it on the map; their first line says the job, the place and the reward.
+    const giver = missionGiver(spec, q);
+    if (giver && q.stages[0]) push(giver.id, `offers the mission "${q.title}" (accepted at their map marker): say its first step "${stepPhrase(spec, q.stages[0].objective)}" and what the player gets`);
     // A talk stage completes when the player talks to that person; they then give the next step.
     q.stages.forEach((s, k) => {
       const next = q.stages[k + 1];

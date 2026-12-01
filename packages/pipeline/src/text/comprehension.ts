@@ -12,6 +12,7 @@ import type { GameSpec } from "@gen/spec";
 import { mentions, targetOf, winNames } from "@gen/verify";
 import { S, type Infer } from "../schema/builder";
 import { stepPhrase } from "./templates";
+import { firstMission, missionGiver } from "./open";
 
 type Spec = GameSpec;
 
@@ -37,11 +38,15 @@ export interface Truth {
 
 /** The quest the player is following at the start. */
 function firstQuest(spec: Spec) {
+  // Open worlds: the first mission offered on the map.
+  if (spec.open) return firstMission(spec) ?? spec.quests[0];
   return spec.quests.find((q) => q.main && q.auto) ?? spec.quests.find((q) => q.auto) ?? spec.quests.find((q) => q.main) ?? spec.quests[0];
 }
 
 /** Who gives a quest that does not start by itself. */
 function giverOf(spec: Spec, questId: string) {
+  const q = spec.quests.find((x) => x.id === questId);
+  if (q?.mission) return missionGiver(spec, q);
   const d = spec.dialogues.find((x) => x.nodes.some((n) => [...n.do, ...n.choices.flatMap((c) => c.do)].some((a) => a.do === "start_quest" && a.ref === questId)));
   return d ? spec.npcs.find((n) => n.dialogue === d.id) : undefined;
 }
