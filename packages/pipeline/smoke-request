@@ -1,10 +1,14 @@
-# Open-world run C (from the integration branch after G2): the three prompts of runs A and B plus
-# two more. Since run B: the bot routes round water and walls and fights with guns, compile gives
-# every built block a placing item, makes shop heals carried, keeps timed destroy targets together
-# and puts down items nothing gives, and the ladder no longer cuts missions for navigation faults.
-@out open-c
+# Open-world run D (from the integration branch after G3): the five prompts of run C plus two new
+# ones. Since run C: the bot builds unnamed blocks, counts a mission's own counter as progress,
+# allows long detours and finds hidden foes; compile turns gates nothing opens into mission rewards
+# and drops a first stage that only talks to the giver; the ladder has an open-the-way rung and a
+# sure path (districts, first mission and finale kept); the content review keeps its own time and a
+# hung narrative call is retried.
+@out open-d
 [mature] an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor
 an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit
 an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain
 [mature] an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war
 an open-world frozen island where you gather wood and stone, craft warm gear, build a camp, explore old research stations and defeat the ice giant at the summit
+[mature] an open-world desert border town where you are a smuggler with a pickup truck, run contraband past the sheriff's patrols, buy guns from a scrapyard dealer and finally storm the cartel boss's ranch
+an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove
