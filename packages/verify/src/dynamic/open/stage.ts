@@ -34,7 +34,7 @@ export function openPlaytestStage(ctx: StageContext): void {
   }
   const seeds = ctx.options.seeds?.length ? ctx.options.seeds : [ctx.spec.meta.seed];
   const budgetMs = Math.max(5_000, OPEN_BUDGET_MS - (performance.now() - d.t0));
-  const rep = openPlaytests(ctx.spec, (seed) => worldFor(ctx, seed), { seeds, plan, budgetMs });
+  const rep = openPlaytests(ctx.spec, (seed) => worldFor(ctx, seed), { seeds, plan, budgetMs, finaleFromHome: !!ctx.options.finaleFromHome });
   REPORTS.set(ctx, rep);
   if (Object.keys(rep.balance).length) {
     ctx.report.balance = { ...(ctx.report.balance ?? {}), ...rep.balance };
