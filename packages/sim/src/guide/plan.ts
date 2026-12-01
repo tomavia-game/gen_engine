@@ -77,7 +77,10 @@ export class Planner {
     const at = this.k.npcs.get(p.spawn.ref)?.at;
     const lm = at ? this.k.landmarkAt.get(at) : undefined;
     if (at && lm && lm.area === p.area && Math.abs(lm.x - p.spawn.x) < 8 && Math.abs(lm.y - p.spawn.y) < 8) {
-      return `at ${landmarkName(this.k, at)} ${this.c.where(p.area, lm)}`;
+      const name = landmarkName(this.k, at);
+      const where = this.c.where(p.area, lm);
+      // Inside the landmark's own building the place already names it ("in Vance Garage in Lamp Row").
+      return where.toLowerCase().includes(name.toLowerCase()) ? where : `at ${name} ${where}`;
     }
     return this.c.where(p.area, this.c.pos(p));
   }
