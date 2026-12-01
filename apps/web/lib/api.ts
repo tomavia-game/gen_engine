@@ -1,0 +1,170 @@
+/**
+ * Typed client for the gen_engine HTTP API (contract in @gen/spec api.ts).
+ *
+ * Every screen talks to the server through this module. It turns non-2xx
+ * responses into `ApiError` with the server's player-facing message, and
+ * retries transient failures (network errors, 408/425/429/5xx) with capped
+ * exponential backoff. Calls that are not safe to repeat (creating a job)
+ * only retry when the server says it did not process the request.
+ */
+import type { GameBundle, GameRecord, Job, Shot } from "@gen/spec";
+
+export class ApiError extends Error {
+  readonly status: number;
+  /** True when trying again later may succeed. */
+  readonly transient: boolean;
+  constructor(message: string, status: number, transient: boolean) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.transient = transient;
+  }
+}
+
+/** Status 0 means the request never got a response (offline, DNS, CORS, aborted by timeout). */
+export function isTransientStatus(status: number): boolean {
+  return status === 0 || status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
+/** Statuses where the server guarantees it did not act on the request, so even a POST may be resent. */
+const NOT_PROCESSED = new Set([425, 429, 503]);
+
+type RetryPolicy = "idempotent" | "unprocessed-only" | "none";
+
+export interface ApiClientOptions {
+  /** Prefix for API paths. Empty means same origin. */
+  base?: string;
+  fetch?: typeof fetch;
+  /** Extra attempts after the first. */
+  retries?: number;
+  baseDelayMs?: number;
+  maxDelayMs?: number;
+  timeoutMs?: number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const FRIENDLY: Record<number, string> = {
+  0: "We couldn't reach the workshop. Check your connection and try again.",
+  404: "We couldn't find that.",
+  413: "That was too large to send.",
+  429: "The workshop is busy right now. Give it a minute and try again.",
+};
+
+async function errorFromResponse(res: Response): Promise<ApiError> {
+  let message = "";
+  try {
+    const body: unknown = await res.json();
+    if (body && typeof body === "object") {
+      const b = body as { error?: unknown; message?: unknown };
+      if (typeof b.error === "string") message = b.error;
+      else if (b.error && typeof b.error === "object" && typeof (b.error as { message?: unknown }).message === "string") {
+        message = (b.error as { message: string }).message;
+      } else if (typeof b.message === "string") message = b.message;
+    }
+  } catch {
+    // Non-JSON error page (proxy, CDN). Fall through to the generic message.
+  }
+  const status = res.status;
+  if (!message) message = FRIENDLY[status] ?? (status >= 500 ? "Something went wrong in the workshop. Please try again." : `Request failed (${status}).`);
+  return new ApiError(message, status, isTransientStatus(status));
+}
+
+/** Delay before attempt `attempt` (1-based retry index), with full jitter. */
+export function backoffDelay(attempt: number, baseMs: number, maxMs: number, rand: () => number = Math.random): number {
+  const cap = Math.min(maxMs, baseMs * 2 ** (attempt - 1));
+  return Math.round(cap / 2 + rand() * (cap / 2));
+}
+
+function retryAfterMs(res: Response | undefined): number | undefined {
+  const h = res?.headers.get("retry-after");
+  if (!h) return undefined;
+  const secs = Number(h);
+  return Number.isFinite(secs) ? Math.min(secs * 1000, 30_000) : undefined;
+}
+
+export function createApiClient(opts: ApiClientOptions = {}) {
+  const base = (opts.base ?? "").replace(/\/+$/, "");
+  const doFetch = opts.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  const retries = opts.retries ?? 3;
+  const baseDelay = opts.baseDelayMs ?? 400;
+  const maxDelay = opts.maxDelayMs ?? 5_000;
+  const timeoutMs = opts.timeoutMs ?? 30_000;
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+
+  async function request<T>(url: string, init: RequestInit, policy: RetryPolicy): Promise<T> {
+    let lastError: ApiError | undefined;
+    let lastWait: number | undefined;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      if (attempt > 0) {
+        await sleep(lastWait ?? backoffDelay(attempt, baseDelay, maxDelay));
+        lastWait = undefined;
+      }
+      let res: Response | undefined;
+      try {
+        const signal = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(timeoutMs) : undefined;
+        res = await doFetch(url, { ...init, signal: init.signal ?? signal });
+      } catch (err) {
+        if ((err as { name?: string })?.name === "AbortError" && init.signal?.aborted) throw err;
+        lastError = new ApiError(FRIENDLY[0], 0, true);
+        if (policy === "idempotent") continue;
+        throw lastError;
+      }
+      if (res.ok) {
+        try {
+          return (await res.json()) as T;
+        } catch {
+          throw new ApiError("The workshop sent back something we couldn't read.", res.status, false);
+        }
+      }
+      lastError = await errorFromResponse(res);
+      const canRetry =
+        policy === "idempotent" ? lastError.transient : policy === "unprocessed-only" ? NOT_PROCESSED.has(res.status) : false;
+      if (!canRetry) throw lastError;
+      lastWait = retryAfterMs(res);
+    }
+    throw lastError ?? new ApiError(FRIENDLY[0], 0, true);
+  }
+
+  const json = (method: string, body?: unknown): RequestInit => ({
+    method,
+    headers: body === undefined ? { accept: "application/json" } : { "content-type": "application/json", accept: "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+  });
+  const path = (p: string) => `${base}/api${p}`;
+  const enc = encodeURIComponent;
+
+  return {
+    /** Runs intake. The job comes back as `questions`, or `failed` with a player-facing `error` (refusals). */
+    async createJob(prompt: string): Promise<Job> {
+      return (await request<{ job: Job }>(path("/jobs"), json("POST", { prompt }), "unprocessed-only")).job;
+    },
+    async startJob(id: string, answers: Record<string, string>): Promise<Job> {
+      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/start`), json("POST", { answers }), "unprocessed-only")).job;
+    },
+    async getJob(id: string, init?: { signal?: AbortSignal }): Promise<Job> {
+      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}`), { ...json("GET"), signal: init?.signal }, "idempotent")).job;
+    },
+    async postShots(id: string, shots: Shot[]): Promise<Job> {
+      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/shots`), json("POST", { shots }), "idempotent")).job;
+    },
+    async getGame(id: string): Promise<GameRecord> {
+      return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}`), json("GET"), "idempotent")).game;
+    },
+    async publishGame(id: string, editToken: string): Promise<GameRecord> {
+      return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/publish`), json("POST", { editToken }), "idempotent")).game;
+    },
+    async listGames(limit = 24): Promise<GameRecord[]> {
+      return (await request<{ games: GameRecord[] }>(path(`/games?limit=${limit}`), json("GET"), "idempotent")).games;
+    },
+    /** The bundle lives on the CDN at `specUrl` (absolute, or relative in local mode). */
+    async getBundle(specUrl: string): Promise<GameBundle> {
+      return request<GameBundle>(specUrl, { method: "GET", headers: { accept: "application/json" } }, "idempotent");
+    },
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;
+
+/** Shared browser client: same origin, so the Vercel rewrite or the in-process route serves it. */
+export const api: ApiClient = createApiClient();

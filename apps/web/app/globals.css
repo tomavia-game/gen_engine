@@ -1,0 +1,515 @@
+/*
+ * The workshop at night: deep ink-blue room, parchment worksheets, brass
+ * fittings and a vermilion wax seal for the one thing to press.
+ * Fraunces (display, with its soft optical axes) over Instrument Sans (UI).
+ */
+
+:root {
+  --ink-950: #080d19;
+  --ink-900: #0d1526;
+  --ink-850: #111b30;
+  --ink-800: #16223b;
+  --ink-700: #1e2d4b;
+  --ink-600: #2a3d62;
+  --ink-500: #3d5482;
+
+  --parchment-50: #fdf8ec;
+  --parchment-100: #f6ecd6;
+  --parchment-200: #ecdcbb;
+  --parchment-300: #dcc79f;
+  --sepia-900: #2b2117;
+  --sepia-800: #3d3022;
+  --sepia-700: #5c4832;
+  --sepia-500: #8a7152;
+  --sepia-400: #a68d6c;
+
+  --brass-200: #f6e2b0;
+  --brass-300: #ecd08f;
+  --brass-400: #d8b169;
+  --brass-500: #bf944c;
+  --brass-600: #977139;
+
+  --seal-400: #d8593f;
+  --seal-500: #c0432c;
+  --seal-600: #9e3322;
+  --seal-700: #7b2618;
+
+  --moss-300: #b5d1a0;
+  --moss-500: #6f9a63;
+
+  --text: #f1e8d4;
+  --text-muted: #c2b9a5;
+  --text-faint: #8f8a7f;
+
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 68px;
+
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 18px 40px -18px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 22px 50px -20px rgba(0, 0, 0, 0.75);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Fine paper fibre, reused by every parchment surface and the night sky. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .17 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--ink-900);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(236, 208, 143, 0.13), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(42, 61, 98, 0.55), transparent 70%),
+    linear-gradient(180deg, var(--ink-900), var(--ink-950));
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Starfield and paper grain sit behind everything, fixed so they never scroll. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 246, 220, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 27% 62%, rgba(255, 246, 220, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 41% 9%, rgba(255, 246, 220, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 58% 34%, rgba(255, 246, 220, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 69% 78%, rgba(255, 246, 220, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 83% 21%, rgba(255, 246, 220, 0.75), transparent 60%),
+    radial-gradient(1px 1px at 92% 55%, rgba(255, 246, 220, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 6% 84%, rgba(255, 246, 220, 0.4), transparent 60%),
+    radial-gradient(1px 1px at 35% 90%, rgba(255, 246, 220, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 76% 47%, rgba(255, 246, 220, 0.4), transparent 60%);
+  background-size: 640px 640px;
+  animation: twinkle 9s ease-in-out infinite alternate;
+}
+body::after {
+  background-image: var(--grain);
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--brass-300);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  color: var(--brass-200);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-variation-settings: "SOFT" 60, "WONK" 0;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--brass-400);
+  color: var(--ink-950);
+}
+
+/* Focus: always visible for keyboards, never for mouse clicks. */
+:focus-visible {
+  outline: 3px solid var(--brass-300);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.on-parchment :focus-visible,
+.parchment :focus-visible {
+  outline-color: var(--ink-600);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--parchment-100);
+  color: var(--sepia-900);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: top 0.2s var(--ease-out);
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ----------------------------------------------------------------- layout */
+
+.page {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 56px) var(--gutter) 96px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brass-400);
+}
+.eyebrow::before,
+.eyebrow::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.eyebrow::after {
+  transform: scaleX(-1);
+}
+.eyebrow.left::before {
+  display: none;
+}
+
+/* -------------------------------------------------------------- parchment */
+
+.parchment {
+  position: relative;
+  color: var(--sepia-900);
+  background-color: var(--parchment-100);
+  background-image:
+    var(--grain),
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.55), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(166, 141, 108, 0.28), transparent 60%);
+  background-blend-mode: multiply, normal, normal;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+}
+/* A printed double rule inside the sheet edge. */
+.parchment.ruled::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(92, 72, 50, 0.28);
+  border-radius: calc(var(--radius) - 4px);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--text);
+  --btn-border: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--btn-border);
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out),
+    background-color 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+/* The wax seal: the one primary action on any screen. */
+.btn-seal {
+  --btn-fg: #fff3e4;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.28), transparent 45%),
+    linear-gradient(180deg, var(--seal-400), var(--seal-600));
+  border-color: var(--seal-700);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 200, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 8px 20px -8px rgba(192, 67, 44, 0.7),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+.btn-seal:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 200, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 14px 28px -10px rgba(216, 89, 63, 0.8),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.btn-brass {
+  --btn-fg: var(--brass-300);
+  --btn-border: rgba(216, 177, 105, 0.55);
+  background: linear-gradient(180deg, rgba(236, 208, 143, 0.08), rgba(236, 208, 143, 0.02));
+}
+.btn-brass:hover {
+  --btn-border: var(--brass-300);
+  --btn-fg: var(--brass-200);
+  background: rgba(236, 208, 143, 0.12);
+}
+
+/* Secondary on parchment. */
+.btn-sepia {
+  --btn-fg: var(--sepia-800);
+  --btn-border: rgba(92, 72, 50, 0.45);
+  background: rgba(255, 255, 255, 0.35);
+}
+.btn-sepia:hover {
+  --btn-border: var(--sepia-700);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.btn-quiet {
+  --btn-fg: var(--text-muted);
+  min-height: 40px;
+  padding: 0 14px;
+}
+.btn-quiet:hover {
+  --btn-fg: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.btn-lg {
+  min-height: 56px;
+  padding: 0 30px;
+  font-size: 1.05rem;
+}
+
+.btn .arrow {
+  transition: transform 0.2s var(--ease-out);
+}
+.btn:hover .arrow {
+  transform: translateX(3px);
+}
+
+/* ------------------------------------------------------------------ chips */
+
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.chip span {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(92, 72, 50, 0.35);
+  background: rgba(255, 255, 255, 0.4);
+  color: var(--sepia-800);
+  font-weight: 560;
+  line-height: 1.2;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s,
+    transform 0.18s var(--ease-out),
+    box-shadow 0.18s;
+  cursor: pointer;
+}
+.chip small {
+  font-size: 0.78rem;
+  font-weight: 450;
+  color: var(--sepia-500);
+}
+.chip:hover span {
+  border-color: var(--sepia-700);
+  background: rgba(255, 255, 255, 0.7);
+}
+.chip input:checked + span {
+  background: var(--ink-800);
+  border-color: var(--ink-900);
+  color: var(--parchment-50);
+  box-shadow: 0 6px 14px -8px rgba(13, 21, 38, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.chip input:checked + span small {
+  color: var(--brass-300);
+}
+.chip input:focus-visible + span {
+  outline: 3px solid var(--ink-600);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ misc */
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rise {
+  animation: rise-in 0.7s var(--ease-out) both;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--parchment-100);
+  color: var(--sepia-900);
+  font-weight: 600;
+  box-shadow: var(--shadow-lift);
+  animation: toast-in 0.35s var(--ease-out) both;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+/* On the play page the bottom belongs to touch controls. */
+html.play-lock .toast {
+  bottom: auto;
+  top: calc(max(10px, env(safe-area-inset-top)) + 60px);
+}
+
+/* Play page: the game owns the viewport. */
+html.play-lock,
+html.play-lock body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  background: var(--ink-950);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

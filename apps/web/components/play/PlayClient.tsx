@@ -1,0 +1,239 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { GameBundle, GameRecord } from "@gen/spec";
+import { api, ApiError } from "../../lib/api";
+import { getEditToken } from "../../lib/creator";
+import { Emblem } from "../Emblem";
+import { Glyph } from "../Glyph";
+import { Player } from "../player/Player";
+import { PublishDialog } from "./PublishDialog";
+import { useFullscreen, useIdle, usePlayLock, usePortraitHint } from "./hooks";
+import styles from "./play.module.css";
+
+type Access = "checking" | "ok" | "private";
+
+export function PlayClient({ initial }: { initial: GameRecord }) {
+  const [game, setGame] = useState(initial);
+  const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
+  const [editToken, setEditToken] = useState<string>();
+  const [bundle, setBundle] = useState<GameBundle>();
+  const [loadError, setLoadError] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
+  const [runKey, setRunKey] = useState(0);
+  const [ended, setEnded] = useState<"won" | "lost" | null>(null);
+  const [toast, setToast] = useState<string>();
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [stageEmpty, setStageEmpty] = useState(false);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const fs = useFullscreen(rootRef);
+  const idle = useIdle(2800);
+  const portrait = usePortraitHint();
+  usePlayLock();
+
+  // Unpublished games open only in the browser that made them.
+  useEffect(() => {
+    const token = getEditToken(game.id);
+    setEditToken(token);
+    if (!game.published) setAccess(token ? "ok" : "private");
+  }, [game.id, game.published]);
+
+  useEffect(() => {
+    if (access !== "ok") return;
+    let alive = true;
+    setLoadError(undefined);
+    api
+      .getBundle(game.specUrl)
+      .then((b) => alive && setBundle(b))
+      .catch((err: unknown) => alive && setLoadError(err instanceof ApiError ? err.message : "We couldn't load this game."));
+    return () => {
+      alive = false;
+    };
+  }, [access, game.specUrl, attempt]);
+
+  // The runtime draws into a canvas; if none appears, say so instead of showing a blank stage.
+  useEffect(() => {
+    if (!bundle) return;
+    setStageEmpty(false);
+    const t = setTimeout(() => setStageEmpty(!stageRef.current?.querySelector("canvas")), 2500);
+    return () => clearTimeout(t);
+  }, [bundle, runKey]);
+
+  const flash = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((t) => (t === msg ? undefined : t)), 3200);
+  }, []);
+
+  async function share() {
+    const url = `${window.location.origin}/g/${encodeURIComponent(game.id)}`;
+    const note = game.published ? "" : " Only you can open it until you publish.";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: game.title, text: game.tagline, url });
+        return;
+      } catch (err) {
+        if ((err as { name?: string }).name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      flash(`Link copied.${note}`);
+    } catch {
+      window.prompt("Copy this link:", url);
+    }
+  }
+
+  const isCreator = Boolean(editToken);
+
+  if (access === "private") {
+    return (
+      <div className={styles.missing}>
+        <div className={`parchment ruled ${styles.missingCard}`}>
+          <Emblem size={44} />
+          <h1>This game isn’t public yet</h1>
+          <p>Its maker hasn’t published it. Once they do, this link will open for anyone. In the meantime, there’s plenty in the gallery.</p>
+          <div className={styles.missingActions}>
+            <Link href="/gallery" className="btn btn-seal">
+              Browse the gallery
+            </Link>
+            <Link href="/" className="btn btn-sepia">
+              Make your own
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className={styles.root} data-idle={idle || undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- decorative backdrop from the CDN */}
+      <img src={game.thumbUrl} alt="" className={styles.backdrop} aria-hidden="true" />
+
+      <div ref={stageRef} className={styles.stage}>
+        {bundle ? (
+          <Player
+            key={runKey}
+            spec={bundle.spec}
+            assets={bundle.assets}
+            balance={bundle.balance}
+            className={styles.player}
+            onEnd={(result) => setEnded(result)}
+          />
+        ) : null}
+      </div>
+
+      {!bundle || stageEmpty ? (
+        <div className={styles.curtain} data-state={loadError ? "error" : bundle ? "empty" : "loading"}>
+          <p className={styles.curtainKicker}>{game.view === "side" ? "A side-scrolling adventure" : "A top-down adventure"}</p>
+          <h1 className={styles.curtainTitle}>{game.title}</h1>
+          <p className={styles.curtainTagline}>{game.tagline}</p>
+          {loadError ? (
+            <div className={styles.curtainStatus} role="alert">
+              <span>{loadError}</span>
+              <button type="button" className="btn btn-brass" onClick={() => setAttempt((a) => a + 1)}>
+                Try again
+              </button>
+            </div>
+          ) : bundle ? (
+            <p className={styles.curtainStatus}>The stage is set, but the player hasn’t arrived. (The game runtime isn’t connected in this build.)</p>
+          ) : (
+            <p className={styles.curtainStatus} role="status">
+              <span className="spinner" aria-hidden="true" /> Unrolling the map…
+            </p>
+          )}
+        </div>
+      ) : null}
+
+      <header className={styles.bar}>
+        <Link href="/" className={styles.home} aria-label="gen_engine home">
+          <Emblem size={30} />
+        </Link>
+        <div className={styles.barTitle}>
+          <span className={styles.barName}>{game.title}</span>
+          {!game.published ? <span className={styles.privateTag}>Private</span> : null}
+        </div>
+        <div className={styles.tools}>
+          {isCreator && !game.published ? (
+            <button type="button" className={`btn btn-seal ${styles.tool} ${styles.publish}`} onClick={() => setPublishOpen(true)}>
+              <Glyph name="seal" size={18} />
+              <span>Publish</span>
+            </button>
+          ) : null}
+          <button type="button" className={`btn ${styles.tool}`} onClick={() => void share()} aria-label="Share this game">
+            <Glyph name="share" size={19} />
+            <span className={styles.toolText}>Share</span>
+          </button>
+          {fs.supported ? (
+            <button
+              type="button"
+              className={`btn ${styles.tool}`}
+              onClick={() => void fs.toggle()}
+              aria-label={fs.active ? "Exit full screen" : "Full screen"}
+              aria-pressed={fs.active}
+            >
+              <Glyph name={fs.active ? "shrink" : "expand"} size={19} />
+            </button>
+          ) : null}
+        </div>
+      </header>
+
+      {portrait.show ? (
+        <div className={styles.rotate} role="note">
+          <Glyph name="rotate" size={26} className={styles.rotateIcon} />
+          <span>Turn your phone sideways for the best view.</span>
+          <button type="button" className={styles.rotateClose} onClick={portrait.dismiss} aria-label="Dismiss">
+            <Glyph name="close" size={16} />
+          </button>
+        </div>
+      ) : null}
+
+      {ended ? (
+        <div className={styles.endCard} role="dialog" aria-modal="false" aria-labelledby="end-h">
+          <div className={`parchment ruled ${styles.endInner}`}>
+            <h2 id="end-h">{ended === "won" ? "The tale is told" : "Not this time"}</h2>
+            <p>{ended === "won" ? `You finished ${game.title}. Send it to someone who'd like it.` : "Every hero gets another go."}</p>
+            <div className={styles.endActions}>
+              <button
+                type="button"
+                className="btn btn-seal"
+                onClick={() => {
+                  setEnded(null);
+                  setRunKey((k) => k + 1);
+                }}
+              >
+                Play again
+              </button>
+              <button type="button" className="btn btn-sepia" onClick={() => void share()}>
+                Share
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {isCreator && editToken ? (
+        <PublishDialog
+          open={publishOpen}
+          game={game}
+          editToken={editToken}
+          onClose={() => setPublishOpen(false)}
+          onPublished={(g) => {
+            setGame(g);
+            setPublishOpen(false);
+            flash("Published. Anyone with the link can play it now.");
+          }}
+        />
+      ) : null}
+
+      {toast ? (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      ) : null}
+    </div>
+  );
+}
