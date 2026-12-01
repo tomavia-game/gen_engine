@@ -40,6 +40,8 @@ export interface Ctx {
   repairs: string[];
   /** Flags some action, choice or object sets. Used to check that tested flags can become true. */
   flagsSet: Set<string>;
+  /** Open worlds: each block's kind, the item it drops and the first region it is in (for objectives naming a block). */
+  blocks?: Map<string, { kind: string; drop: string; region: string }>;
 }
 
 export const newTables = (): Tables => ({
@@ -327,6 +329,8 @@ export function normObjective(o: unknown, ctx: Ctx): Objective | null {
   const x = (o ?? {}) as Record<string, unknown>;
   const type = slug(x.type, "");
   if (!isIn(OBJECTIVES, type)) return null;
+  const blockObjective = ctx.blocks ? fromBlock(type, x, ctx) : null;
+  if (blockObjective) return blockObjective;
   const refKind = OBJ_REF[type] ?? "none";
   const optional = OBJ_OPTIONAL_REF[type];
   const ref = optional ? resolveRef(optional, x.ref, ctx) : resolveRef(refKind, x.ref, ctx);
@@ -348,6 +352,26 @@ export function normObjective(o: unknown, ctx: Ctx): Objective | null {
   else if (type === "race") n = clamp(n > 1 ? n : 5, 2, 12);
   else n = clamp(n, 1, 99);
   return { type: type as Objective["type"], ref, to, n };
+}
+
+/**
+ * Open worlds: objectives that name a block mean what the player does to it.
+ * Destroying (chopping, mining) a natural block is gathering what it drops;
+ * breaking a seal is entering the district behind it; gathering a block is
+ * gathering its drop. Null when the ref is not a block.
+ */
+function fromBlock(type: string, x: Record<string, unknown>, ctx: Ctx): Objective | null {
+  if (type !== "destroy" && type !== "gather") return null;
+  const r = str(x.ref).trim();
+  if (!r) return null;
+  // Items win over blocks for gather: "stone" may be both.
+  if (type === "gather" && ctx.t.item.resolve(r, undefined, 0.9)) return null;
+  const id = ctx.t.block.resolve(r, undefined, 0.75);
+  const b = id ? ctx.blocks!.get(id) : undefined;
+  if (!b) return null;
+  const n = clamp(Math.round(num(x.n, 1)) || 1, 1, 99);
+  if (b.kind === "seal") return b.region ? { type: "reach", ref: b.region, to: "", n: 1 } : null;
+  return b.drop ? { type: "gather", ref: b.drop, to: "", n } : null;
 }
 
 /* ------------------------------------------------------------------- gates */

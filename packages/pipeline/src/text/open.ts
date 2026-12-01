@@ -21,6 +21,8 @@ const placeName = (spec: Spec, id: string) => {
   return l ? `${l.name} in ${l.region}` : spec.regions.find((r) => r.id === id)?.name ?? "";
 };
 const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
+/** "3 Oak Logs", "1 Stone"; a name already ending in s is kept. */
+const many = (n: number, name: string) => (n === 1 ? `${n} ${name}` : `${n} ${/s$/i.test(name) ? name : `${name}s`}`);
 
 /** The instruction for an open-world objective, or "" for any other objective type. */
 export function openStepPhrase(spec: Spec, o: Objective): string {
@@ -31,14 +33,15 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
   switch (o.type) {
     case "escape": {
       const f = (spec.factions ?? []).find((x) => x.id === (o.ref || spec.open?.wanted.faction));
-      return f ? `Lose ${the(f.name)}: get out of sight and leave the search circle` : "Lose the pursuit: get out of sight";
+      // Short: quest titles are rebuilt from this line when a model's title fails the checks.
+      return f ? `Escape ${the(f.name)}` : "Escape the pursuit";
     }
     case "chase": {
       const target = vehicle?.name ?? spec.enemies.find((e) => e.id === o.ref)?.name ?? "target";
       return `Catch ${the(target)}${to ? ` before it reaches ${to}` : ""}`;
     }
     case "race":
-      return `Race from ${placeName(spec, o.ref) || "the start line"} to ${to || "the finish"} through ${n} checkpoints`;
+      return `Race to ${to || "the finish line"}`;
     case "escort": {
       const npc = spec.npcs.find((x) => x.id === o.ref);
       return `Take ${npc?.name ?? "them"} to ${to || "safety"}`;
@@ -49,22 +52,22 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       const obj = spec.objects.find((x) => x.id === o.ref || x.id.startsWith(`${o.ref}_`));
       const name = obj?.name || vehicle?.name || "targets";
       const where = obj ? placeName(spec, obj.at) || spec.regions.find((r) => r.id === obj.region)?.name || "" : "";
-      return `Destroy ${n > 1 ? `${n} ${name}s` : the(name)}${where ? ` at ${where}` : ""}`;
+      return `Destroy ${n > 1 ? many(n, name) : the(name)}${where ? ` at ${where}` : ""}`;
     }
     case "gather": {
       const grows = (spec.blocks ?? []).find((b) => b.drops.some((d) => d.item === o.ref) && b.regions.length);
       const where = grows ? spec.regions.find((r) => r.id === grows.regions[0])?.name ?? "" : "";
-      return `Gather ${n} ${item?.name ?? "materials"}${where ? ` in ${where}` : ""}`;
+      return `Gather ${many(n, item?.name ?? "material")}${where ? ` in ${where}` : ""}`;
     }
     case "craft": {
       const r = (spec.recipes ?? []).find((x) => x.item === o.ref);
       const station = r?.station ? (spec.blocks ?? []).find((b) => b.id === r.station)?.name : "";
-      return `Make ${n > 1 ? `${n} ${item?.name ?? "items"}` : the(item?.name ?? "item")}${station ? ` at ${the(station)}` : ""}`;
+      return `Make ${n > 1 ? many(n, item?.name ?? "item") : the(item?.name ?? "item")}${station ? ` at ${the(station)}` : ""}`;
     }
     case "build": {
       const block = (spec.blocks ?? []).find((b) => b.id === o.ref);
       const where = to || (spec.open?.home ? placeName(spec, spec.open.home) : "home");
-      return `Place ${n > 1 ? `${n} ${block?.name ?? "blocks"}` : the(block?.name ?? "block")} at ${where}`;
+      return `Build ${n > 1 ? many(n, block?.name ?? "block") : the(block?.name ?? "block")} at ${where}`;
     }
     case "drive":
       return `Drive to ${to || "the destination"}`;

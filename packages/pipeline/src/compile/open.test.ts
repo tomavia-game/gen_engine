@@ -145,6 +145,18 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(law.ranks[4]!.vehicle).toBeTruthy();
   });
 
+  it("reads objectives that name a block: chopping a tree gathers its drop, breaking a seal enters the district", () => {
+    const a = survival();
+    const ms = a.open!.missions!.missions;
+    Object.assign(ms[0]!.stages[0]!, { type: "destroy", ref: "oak_tree", n: 3 });
+    a.open!.crafting!.blocks.find((b) => b.id === "delve_seal")!.regions = ["deepdelve"];
+    Object.assign(ms[3]!.stages[0]!, { type: "destroy", ref: "Ironroot Seal", n: 1 });
+    const { spec } = compile(a);
+    expect(spec.quests[0]!.stages[0]!.objective).toEqual({ type: "gather", ref: "oak_log", to: "", n: 3 });
+    expect(spec.quests[3]!.stages[0]!.objective).toEqual({ type: "reach", ref: "deepdelve", to: "", n: 1 });
+    expect(spec.objects.some((o) => o.id.startsWith("oak_tree"))).toBe(false);
+  });
+
   it("creates destroy targets a mission names when the objects part did not write them", () => {
     const a = city();
     a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));

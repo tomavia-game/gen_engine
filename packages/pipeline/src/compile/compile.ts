@@ -115,6 +115,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Open worlds: vehicle, faction, block and recipe ids, and the items their sections imply.
   if (oc) registerOpen(oc, ctx, rawItems);
   const itemIds = rawItems.map((x, i) => t.item.add(x.id, x.name, `item_${i + 1}`));
+  // Open worlds: what each block is, for objectives that name a block instead of its drop.
+  if (oc) {
+    ctx.blocks = new Map(oc.raw.blocks.map((b, i) => [t.block.ids[i]!, {
+      kind: str(b.kind), drop: t.item.resolve(b.drop), region: t.region.resolve(Array.isArray(b.regions) ? b.regions[0] : ""),
+    }]));
+  }
   const rawUpgrades = list(sk.upgrades).slice(0, 16);
   const upgradeIds = rawUpgrades.map((u, i) => t.upgrade.add(u.id, u.name, `upgrade_${i + 1}`));
   const rawObjects = list(sk.objects).slice(0, 30);
