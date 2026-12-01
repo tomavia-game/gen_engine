@@ -481,7 +481,9 @@ export function updateWeapons(g: Game): void {
   if (!p.alive) return;
   const dt = g.dt;
   if (P.swing) updateSwing(g);
-  const canAct = P.dashT <= 0 && P.pound === 0 && !P.climbing && P.hurtLock <= 0 && p.stunT <= 0;
+  // Open-world build mode (S4): Attack and Secondary place and take down blocks; nothing fires.
+  const building = !!g.d.state.open?.build;
+  const canAct = !building && P.dashT <= 0 && P.pound === 0 && !P.climbing && P.hurtLock <= 0 && p.stunT <= 0;
   for (let i = 0; i < 3; i++) {
     const slot = g.d.slots[i]!;
     slot.cd -= dt;
@@ -499,6 +501,10 @@ export function updateWeapons(g: Game): void {
       continue;
     }
     // Holding the button keeps firing shots (friendlier on touch); melee needs presses for combos.
+    if (building) {
+      slot.buf = 0;
+      continue;
+    }
     if (HOLD_REPEAT.has(slot.kind) && g.held(BUTTONS[i]!)) slot.buf = Math.max(slot.buf, dt);
     if (slot.buf > 0 && slot.cd <= 0 && canAct && (!P.swing || P.swing.slot === i) && (impl.ready?.(g, slot) ?? true)) {
       slot.buf = 0;

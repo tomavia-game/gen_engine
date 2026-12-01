@@ -4,8 +4,9 @@
  * WANTED.spawnEvery seconds, WANTED.spawnMin..spawnMax tiles away, never on screen, never
  * in a safe place, never during the respawn grace, never ahead of a running player. Pursuers are ordinary enemies of the
  * rank's archetype (so every shot is telegraphed and speed-capped by the usual helpers)
- * tagged `owPur` and drawn Flag.Pursuing; when they lose sight they walk to the search
- * centre (the kernel gate in factions.ts).
+ * tagged `owPur` and drawn Flag.Pursuing; they stay active beyond the room range (the
+ * crime system's `active` hook) and when they lose sight they walk to the search centre
+ * (the kernel gate in factions.ts).
  *
  * At zero stars a few law members walk a beat around the player (WANTED.patrols): they
  * are neutral, and they are the eyes that see crimes.
@@ -17,8 +18,6 @@ import { AMBIENT, Flag, OPEN, WANTED, type Faction } from "@gen/spec";
 import { setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { spawnEnemy } from "../../spawn";
-import { enemyPhysics } from "../../ai/kernel";
-import { steer } from "../../ai/helpers";
 import { inSafeZone, onScreen, ringPoint, room, scaleToDistrict, spawnOk, walkable } from "../core";
 import { crime } from "./data";
 import { classify, lawFaction } from "./factions";
@@ -97,8 +96,6 @@ export function tickPursuit(g: Game): void {
         g.remove(e);
         continue;
       }
-      // Beyond the core's activity box enemies do not update: close in on the search centre here.
-      if (!e.active) closeIn(g, e, c.lastX, c.lastY);
       foot++;
     } else {
       if (e.ai.owPur) {
@@ -143,16 +140,6 @@ export function tickPursuit(g: Game): void {
     e.ai.owPat = true;
     classify(g, e);
   }
-}
-
-/** A pursuer too far away to be updated by the kernel walks toward the search centre. */
-function closeIn(g: Game, e: Entity, x: number, y: number): void {
-  if ((e.x - x) ** 2 + (e.y - y) ** 2 < 9) {
-    e.vx = e.vy = 0;
-    return;
-  }
-  steer(e, g, x, y, e.ai.speed);
-  enemyPhysics(g, e, false);
 }
 
 /** Remove every pursuer at once (respawn, leaving for good). */

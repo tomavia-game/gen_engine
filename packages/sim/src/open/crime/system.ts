@@ -52,7 +52,8 @@ function onEvent(g: Game, ev: SimEvent): void {
       if (!t) return;
       if (t.kind === "enemy") onAssault(g, t, ev.killed, ev.x, ev.y);
       else if (t.kind === "ped") onBystander(g, t, ev.killed, ev.x, ev.y);
-      else if (t.kind === "vehicle" && isLawVehicle(g, t) && !t.ai.owHit) {
+      // Law cars: only shots count (crashes in a chase are the chase, not a new crime).
+      else if (t.kind === "vehicle" && ev.source === g.player.id && isLawVehicle(g, t) && !t.ai.owHit) {
         t.ai.owHit = true;
         reportCrime(g, "law", ev.x, ev.y);
       }
@@ -71,16 +72,18 @@ function onAssault(g: Game, e: Entity, killed: boolean, x: number, y: number): v
   if (!f) return;
   const kind = FACTION_KINDS_IMPL[f.kind] ?? FACTION_KINDS_IMPL.gang!;
   const bystander = !!e.ai.owNeu;
+  // A law member who is already after the player and runs into their car is part of the chase, not a new crime.
+  const charged = !(kind.crime === "law" && !bystander && isDriving(g));
   if (!e.ai.owHit) {
     e.ai.owHit = true;
     changeRep(g, fac, FACTION.assault);
-    if (kind.crime === "law") reportCrime(g, "law", x, y);
+    if (kind.crime === "law" && charged) reportCrime(g, "law", x, y);
     else if (kind.crime && bystander) reportCrime(g, "assault", x, y);
   }
   provoke(g, e);
   if (killed) {
     changeRep(g, fac, FACTION.kill);
-    if (kind.crime === "law" || (kind.crime && bystander)) reportCrime(g, "murder", x, y);
+    if ((kind.crime === "law" && charged) || (kind.crime && bystander)) reportCrime(g, "murder", x, y);
     dropMoney(g, e, x, y);
   }
 }
@@ -118,6 +121,11 @@ export const crimeSystem: OpenSystem = {
     migrateCrime(g, crime(g));
     cursors.delete(g);
     wheel(g);
+  },
+
+  /** Pursuers stay awake beyond the room range: they close in from the spawn ring. */
+  active(_g, e) {
+    return !!e.ai.owPur;
   },
 
   world(g) {

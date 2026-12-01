@@ -164,12 +164,14 @@ export function tickArsenal(g: Game): void {
   const c = crime(g);
   const list = wheel(g);
   if (c.emptyT > 0) c.emptyT -= g.dt;
-  if (list.length > 1) {
+  // In build mode (S4) Next and Prev change the block in hand and nothing is reloaded by hand.
+  const building = !!g.d.state.open?.build;
+  if (list.length > 1 && !building) {
     if (g.pressed(Button.Next)) selectWeapon(g, c.cur + 1);
     else if (g.pressed(Button.Prev)) selectWeapon(g, c.cur - 1);
   }
   const cur = currentWeapon(g);
-  if (cur && g.pressed(Button.Reload)) startReload(g, cur);
+  if (cur && !building && g.pressed(Button.Reload)) startReload(g, cur);
   for (const id in c.reload) {
     c.reload[id]! -= g.dt;
     if (c.reload[id]! > 0) continue;
