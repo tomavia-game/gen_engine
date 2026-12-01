@@ -3,7 +3,7 @@ import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, 
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, surePath } from "./open-ladder";
-import { choiceFix } from "./repair";
+import { choiceFix, settleCounts } from "./repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 const row = (quest: string, outcome: PlaytestResult["outcome"] = "won"): PlaytestResult => ({
@@ -182,6 +182,34 @@ describe("open-world ladder steps", () => {
     const r = openStep(s, report([], [issue]), new Map([["m6_finale", 1]]));
     expect(r.kind).toBe("boss");
     expect(r.spec.bosses[bi]!.toughness).toBe(s.bosses[bi]!.toughness - 1);
+  });
+});
+
+describe("item counts an open world cannot meet", () => {
+  const issue = (code: string, path: string, message: string) => ({ code, path, message, severity: "error" as const, stage: "static" as const });
+  const report = (issues: ReturnType<typeof issue>[]) => ({ ok: false, issues, playtests: [], balance: {}, checklist: [], ms: 0 }) as unknown as VerifyReport;
+
+  it("lowers a collect to what the game guarantees and opens a way that asks for items handed out later", () => {
+    const base = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
+    const qi = base.quests.findIndex((q) => q.stages.some((st) => st.objective.type === "collect" || st.objective.type === "deliver"));
+    const si = base.quests[qi]!.stages.findIndex((st) => st.objective.type === "collect" || st.objective.type === "deliver");
+    const item = base.quests[qi]!.stages[si]!.objective.ref;
+    base.quests[qi]!.stages[si]!.objective.n = 3;
+    const ri = base.regions.findIndex((r) => r.connections.some((c) => c.gate));
+    const conn = base.regions[ri]!.connections.find((c) => c.gate)!;
+    conn.gate = { kind: "items", ref: item, n: 4 } as typeof conn.gate;
+    const out = settleCounts(base, report([
+      issue("quest.item_unobtainable", `quests[${qi}].stages[${si}].objective.n`, `Quest x needs 3 × ${item}, but the spec guarantees only 2.`),
+      issue("world.count_short", `regions[${ri}]`, `The exit of a to b in a needs 4 × ${item}; the built world places 0 and the spec gives 7 more in play, but none can be held when the player gets there.`),
+    ]));
+    expect(out.spec.quests[qi]!.stages[si]!.objective.n).toBe(2);
+    expect(out.spec.regions[ri]!.connections.find((c) => c.to === conn.to)!.gate).toBeUndefined();
+    expect(out.changes).toHaveLength(2);
+  });
+
+  it("changes nothing without such errors", () => {
+    const spec = OPEN_FIXTURES.open_saltmarrow!;
+    expect(settleCounts(spec, report([])).spec).toBe(spec);
   });
 });
 

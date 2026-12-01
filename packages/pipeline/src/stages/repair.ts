@@ -405,6 +405,8 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       // static re-check below, so nothing else would ever act on them: remove what they point at first.
       const w = degrade(next, { ...v.report, issues: v.report.issues.filter((i) => i.code.startsWith("world.")) });
       if (w.removed.length) (next = w.spec), changes.push(...w.removed), (step = "clean");
+      const n = settleCounts(next, v.report);
+      if (n.changes.length) (next = n.spec), changes.push(...n.changes), (step = "clean");
       const c = await cleanStatic(run, next);
       if (c.removed.length) (next = c.spec), changes.push(...c.removed), (step = "clean");
     }
@@ -442,9 +444,16 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
         const s = k === 0 ? sp.spec : seedFix(++seeds).apply(sp.spec).spec;
         if (k > 0) ladder.seeds.push(s.meta.seed);
         await run.progress("repair", "running", 90, { note: "Keeping the story's start and end" });
-        const w = await verifyFull(run, s, ladder, "sure path");
+        let w = await verifyFull(run, s, ladder, "sure path");
         ladder.steps.push("sure");
         ladder.fixes.push(`sure: ${sp.changes.join("; ")}${k > 0 ? `; world seed ${s.meta.seed}` : ""}`);
+        // Cutting missions can leave a count short (a collect that counted on a cut mission's reward): settle it and play again.
+        const counts = openVerdict(w.spec, w.report).pass ? { spec: w.spec, changes: [] } : settleCounts(w.spec, w.report);
+        if (counts.changes.length) {
+          w = await verifyFull(run, counts.spec, ladder, "sure path counts");
+          ladder.fixes.push(`sure: ${counts.changes.join("; ")}`);
+          if (openVerdict(w.spec, w.report).pass) ladder.cut.push(...counts.changes);
+        }
         if (openVerdict(w.spec, w.report).pass || k === 1) {
           v = w;
           ladder.cut.push(...sp.changes);
@@ -493,6 +502,40 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
 }
 
 const requiredCount = (spec: GameSpec) => spec.quests.filter((q) => q.mission?.kind === "story").length;
+
+/**
+ * Item counts an open world cannot meet, settled in code so they never fail a job: a collect or deliver that
+ * asks for more than the spec guarantees asks for what it guarantees; a way or a door that asks for items the
+ * player cannot hold yet when they get there (they are handed out later in the story) opens without them.
+ */
+export function settleCounts(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[] } {
+  const s: GameSpec = JSON.parse(JSON.stringify(spec));
+  const changes: string[] = [];
+  for (const i of report.issues) {
+    if (i.severity !== "error" || i.fixed) continue;
+    const need = /needs (\d+) × ([a-z0-9_]+)/.exec(i.message);
+    if (!need) continue;
+    const item = need[2]!;
+    let m: RegExpMatchArray | null;
+    if (i.code === "quest.item_unobtainable" && (m = i.path.match(/^quests\[(\d+)\]\.stages\[(\d+)\]/))) {
+      const st = s.quests[Number(m[1])]?.stages[Number(m[2])];
+      const have = Number(/guarantees only (\d+)/.exec(i.message)?.[1] ?? NaN);
+      if (st && Number.isFinite(have) && have >= 1 && have < st.objective.n) {
+        changes.push(`quest ${s.quests[Number(m[1])]!.id}: asked for ${st.objective.n} ${item}, the game gives ${have}; lowered`);
+        st.objective.n = have;
+      }
+    } else if (i.code === "world.count_short") {
+      const gated = [...s.regions.flatMap((r) => r.connections.map((c) => ({ on: c as { gate?: { kind: string; ref: string } }, what: `the way from ${r.id} to ${c.to}` }))),
+        ...s.objects.map((o) => ({ on: o as { gate?: { kind: string; ref: string } }, what: `object ${o.id}` }))];
+      for (const g of gated) {
+        if (!g.on.gate || g.on.gate.ref !== item || (g.on.gate.kind !== "items" && g.on.gate.kind !== "key")) continue;
+        delete g.on.gate;
+        changes.push(`${g.what} no longer asks for ${item} (it cannot be held yet at that point)`);
+      }
+    }
+  }
+  return changes.length ? { spec: parseSpec(s), changes } : { spec, changes };
+}
 
 /** How far past the deadline the simplification ladder may run before giving up. */
 export const LADDER_GRACE_MS = 60_000;
