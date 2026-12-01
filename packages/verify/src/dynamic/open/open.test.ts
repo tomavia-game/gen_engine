@@ -12,6 +12,7 @@ import { missionPlan } from "../../open/plan";
 import { RoadMap } from "./roads";
 import { Window, windowPath } from "./window";
 import { ladderTools } from "./ladder";
+import { countWorld } from "../count";
 import { missionIssues, openPlaytests, playMission, startInjection, type MissionRun } from "./playtest";
 
 const fixture = (n: string): GameSpec => parseSpec(OPEN_FIXTURES[n]);
@@ -87,6 +88,17 @@ describe("plans and reports", () => {
     expect(i!.message).toMatch(/Cut the Wires.*Old Quarter.*Smash the three relay boxes.*no progress/);
     expect(missionIssues(spec, { ...run, kind: "activity" })[0]!.severity).toBe("warn");
     expect(missionIssues(spec, { ...run, outcome: "done" })).toEqual([]);
+  });
+});
+
+describe("world counts in open worlds", () => {
+  it("count what recipes make and blocks drop as renewable (a gate asking for a crafted item is not short)", () => {
+    const spec = fixture("open_sundered_vale");
+    const res = countWorld(spec, buildWorld(spec, 1));
+    // Smelted (a recipe) and mined (a block drop): neither is ever short.
+    expect(res.renewable.has("iron_ingot")).toBe(true);
+    expect(res.renewable.has("iron_ore")).toBe(true);
+    expect(res.shortfalls).toEqual([]);
   });
 });
 
