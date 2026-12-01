@@ -110,6 +110,7 @@ export const CODES = {
   /* item counts: spec-level and in the built world */
   "item.count_short": { severity: "error", desc: "A gate or key needs more copies of an item than every source in the spec can ever provide." },
   "world.count_short": { severity: "error", desc: "A gate, collect or deliver needs more copies than the built world lets the player hold at that point." },
+  "world.count_fragile": { severity: "warn", desc: "A count is met only if the player holds a delivery back or picks one particular dialogue choice." },
   "world.count_lowered": { severity: "warn", desc: "A count was a little above what the built world provides and was lowered to match (fixed)." },
   "world.shop_unaffordable": { severity: "warn", desc: "A shop price is above all the finite currency the player can ever hold." },
   "world.check": { severity: "warn", desc: "The world generator's own reachability check flagged a spawn, anchor or exit." },
