@@ -39,7 +39,7 @@ const WALL = 2;
 const IN0 = WALL; // first inner column
 const IN1 = W - WALL; // one past the last inner column
 const OPEN_W = 5;
-const MAX_H = 156;
+const MAX_H = 190;
 
 type Side = "L" | "R";
 const other = (s: Side): Side => (s === "L" ? "R" : "L");
@@ -396,7 +396,7 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
         b.anchor("boss", bx, F);
       } else if (bt === "miniboss") {
         const e = c.toughest();
-        if (e) { const s = kit.placeEnemy(e, ax0 + 2, ax1 - 2, [], { room, y0: T + 1, y1: F + 1 }); if (s) b.anchor("miniboss", s.x, s.y); }
+        if (e) { const s = kit.placeEnemy(e, ax0 + 2, ax1 - 2, [], { room, y0: T + 1, y1: F + 1 }); if (s) b.anchor("miniboss", s.x, F); }
       } else if (bt === "waves") {
         const w = kit.plan.region.waves ?? { count: 3, seconds: 30 };
         for (let i = 1; i <= Math.min(12, w.count); i++) {

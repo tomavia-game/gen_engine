@@ -55,7 +55,12 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
   const usable = Math.min(nodes.length, cols * fitRows);
   const list = nodes.slice(0, usable);
   // Overflow beats fold into the last node.
-  for (const n of nodes.slice(usable)) list[list.length - 1]!.beats.push(...n.beats);
+  if (list[list.length - 1]!.kind === "fork") list[list.length - 1]!.kind = "chamber";
+  for (const n of nodes.slice(usable)) {
+    const into = list[list.length - 1]!;
+    into.beats.push(...n.beats);
+    if (n.kind === "chamber") into.kind = "chamber";
+  }
 
   // Slots snake bottom-up: left to right, then right to left.
   const slotRect = (k: number) => {

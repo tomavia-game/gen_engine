@@ -27,7 +27,7 @@ export interface CheckReport {
 
 export const LIMITS = {
   side: { w: 270, h: 60 },
-  sideVertical: { w: 64, h: 160 },
+  sideVertical: { w: 64, h: 200 },
   top: { w: 110, h: 90 },
 };
 

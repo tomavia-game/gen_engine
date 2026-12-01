@@ -147,7 +147,7 @@ const floaters: Chunk = (c) => {
   const plats: { x: number; y: number; w: number }[] = [];
   let x = L.x;
   for (let i = 0; i < n; i++) {
-    const up = L.rng.int(-2, L.rise);
+    const up = L.rng.int(-2, Math.max(0, L.rise - 1));
     const ny = Math.max(L.minGy + 2, Math.min(L.maxGy, py - up));
     const rise = py - ny;
     x += L.gapFor(Math.max(0, rise));
@@ -156,7 +156,7 @@ const floaters: Chunk = (c) => {
     x += w;
     py = ny;
   }
-  const up = L.rng.int(-1, L.rise);
+  const up = L.rng.int(-1, Math.max(0, L.rise - 1));
   const land = Math.max(L.minGy, Math.min(L.maxGy, py - up));
   x += L.gapFor(Math.max(0, py - land));
   for (let xx = startX; xx < x; xx++) L.kit.pit(xx);
@@ -382,7 +382,7 @@ const miniboss: Chunk = (c) => {
   if (e) {
     L.kit.placeEnemy(e, g.x1 - 8, g.x1 - 3, [], { room: g.room });
     const sp = L.b.spawns[L.b.spawns.length - 1];
-    if (sp && sp.ref === e.id) L.b.anchor("miniboss", sp.x, sp.y);
+    if (sp && sp.ref === e.id) L.b.anchor("miniboss", sp.x, L.gy);
   }
   zone(c, x0, "tense");
 };
@@ -552,7 +552,8 @@ const secret: Chunk = (c) => {
   const item = L.kit.content.secretItem();
   const variant = L.rng.int(0, 1);
   L.run(3);
-  if (variant === 0 && L.gy - 5 > L.minGy) {
+  // The hollow needs a two-step mound so its breakable face sits at path level.
+  if (variant === 0 && L.gy - 5 > L.minGy && L.rise >= 2) {
     // A mound with a hollow behind a breakable face near path level.
     const r = L.rise;
     const mx = L.x;

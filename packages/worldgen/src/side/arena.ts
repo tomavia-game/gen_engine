@@ -24,10 +24,10 @@ const MAX_W = 266;
 export function buildSideArena(ctx: LayoutCtx): Area {
   let scale = 1;
   let last: { area: Area; w: number } | undefined;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     last = buildArenaOnce(ctx, scale, attempt);
     if (last.w <= MAX_W) return last.area;
-    scale *= Math.max(0.5, (MAX_W / last.w) * 0.9);
+    scale *= Math.max(0.45, (MAX_W / last.w) * 0.88);
   }
   return last!.area;
 }

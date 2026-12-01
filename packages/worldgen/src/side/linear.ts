@@ -37,11 +37,11 @@ const TENSE = new Set(["gauntlet", "hazards", "ambush", "miniboss", "platforming
 export function buildSideLinear(ctx: LayoutCtx): Area {
   let scale = 1;
   let last: { area: Area; w: number } | undefined;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     last = buildLinearOnce(ctx, scale, attempt === 0, attempt);
     if (process.env.LIN_DEBUG) console.log("linear attempt", attempt, scale.toFixed(2), last.w);
     if (last.w <= MAX_W) return last.area;
-    scale *= Math.max(0.5, (MAX_W / last.w) * 0.9);
+    scale *= Math.max(0.45, (MAX_W / last.w) * 0.88);
   }
   return last!.area;
 }

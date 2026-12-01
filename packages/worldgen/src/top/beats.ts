@@ -9,10 +9,12 @@ import type { Rect, TopKit } from "./kit";
 import { centre } from "./rooms";
 
 const RESHAPES = new Set(["maze", "hazards", "teach"]);
+const ORDER = ["maze", "hazards", "teach"];
 
 /** Beats that rewrite the floor go first, so they never bury what other beats placed. */
 export function terrainFirst<T extends { beat: BeatRef }>(list: T[]): T[] {
-  return [...list.filter((m) => RESHAPES.has(m.beat.beat)), ...list.filter((m) => !RESHAPES.has(m.beat.beat))];
+  const first = list.filter((m) => RESHAPES.has(m.beat.beat)).sort((a, z) => ORDER.indexOf(a.beat.beat) - ORDER.indexOf(z.beat.beat));
+  return [...first, ...list.filter((m) => !RESHAPES.has(m.beat.beat))];
 }
 
 export function roomBeat(kit: TopKit, r: Rect, beat: BeatRef, index: number, hosts: HostSet, k: number, n: number, room: string | undefined, first: boolean): void {
@@ -130,7 +132,9 @@ function maze(kit: TopKit, r: Rect, index: number) {
   const cw = Math.floor((r.w - 2) / 2), ch = Math.floor((r.h - 2) / 2);
   if (cw < 2 || ch < 2) return;
   // Walls everywhere inside, then carve a perfect maze on odd cells.
-  for (let y = y0; y < y0 + ch * 2 + 1; y++) for (let x = x0; x < x0 + cw * 2 + 1; x++) if (!kit.keep.has(y * kit.w + x)) b.set(x, y, Tile.Low);
+  // Never wall over anything already placed in the room.
+  const taken = new Set(b.spawns.map((s) => Math.floor(s.y) * kit.w + Math.floor(s.x)));
+  for (let y = y0; y < y0 + ch * 2 + 1; y++) for (let x = x0; x < x0 + cw * 2 + 1; x++) if (!kit.keep.has(y * kit.w + x) && !taken.has(y * kit.w + x) && b.get(x, y) === Tile.Empty) b.set(x, y, Tile.Low);
   const seen = new Set<number>();
   const stack = [[0, 0]];
   seen.add(0);

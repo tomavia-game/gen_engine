@@ -20,7 +20,25 @@ export function landmarkTop(kit: TopKit, id: string, x: number, y: number): void
   b.deco("sign", x + 2.4, y + 1.2, "mid", { scale: 0.8 });
 }
 
+/**
+ * Safety net after all geometry: anything that ended up on a wall, pit or
+ * hedge (a later beat reshaped the floor) moves to the nearest free floor.
+ * Doors and anchors stay put: doors define the walls they sit in.
+ */
+export function settleTop(kit: TopKit): void {
+  const b = kit.b;
+  for (const s of b.spawns) {
+    if (s.props?.gate || s.objectType === "door") continue;
+    const t = b.get(Math.floor(s.x), Math.floor(s.y));
+    if (t === Tile.Empty || t === Tile.Hazard || t === Tile.Breakable || (t === Tile.Water && s.kind === "enemy")) continue;
+    const p = kit.freeNear(s.x, s.y);
+    s.x = p.x + 0.5;
+    s.y = p.y + 0.5;
+  }
+}
+
 export function decorateTop(kit: TopKit): void {
+  settleTop(kit);
   const b = kit.b;
   const rng = kit.rng.fork("decor");
   const organic = ORGANIC.has(b.biome);

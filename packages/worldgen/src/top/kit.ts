@@ -177,16 +177,19 @@ export class TopKit {
 
   /** A free floor cell near (x, y), spiralling outward. */
   freeNear(x: number, y: number, avoid: { x: number; y: number }[] = [], r0 = 0): { x: number; y: number } {
-    for (let r = r0; r < 12; r++)
-      for (let dy = -r; dy <= r; dy++)
-        for (let dx = -r; dx <= r; dx++) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-          const cx = Math.floor(x) + dx, cy = Math.floor(y) + dy;
-          if (!this.isFloor(cx, cy) || this.keep.has(cy * this.w + cx)) continue;
-          if (avoid.some((a) => Math.floor(a.x) === cx && Math.floor(a.y) === cy)) continue;
-          if (this.b.spawns.some((s) => Math.floor(s.x) === cx && Math.floor(s.y) === cy)) continue;
-          return { x: cx, y: cy };
-        }
+    // Strict pass first (clear of kept cells and other spawns), then any floor at all.
+    for (const strict of [true, false])
+      for (let r = r0; r < (strict ? 15 : Math.max(this.w, this.h)); r++)
+        for (let dy = -r; dy <= r; dy++)
+          for (let dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const cx = Math.floor(x) + dx, cy = Math.floor(y) + dy;
+            if (!this.isFloor(cx, cy)) continue;
+            if (strict && this.keep.has(cy * this.w + cx)) continue;
+            if (strict && avoid.some((a) => Math.floor(a.x) === cx && Math.floor(a.y) === cy)) continue;
+            if (strict && this.b.spawns.some((s) => Math.floor(s.x) === cx && Math.floor(s.y) === cy)) continue;
+            return { x: cx, y: cy };
+          }
     return { x: Math.floor(x), y: Math.floor(y) };
   }
 
