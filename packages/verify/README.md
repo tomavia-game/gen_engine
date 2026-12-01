@@ -1,0 +1,38 @@
+# @gen/verify
+
+Proves a game spec sound before it ships. `verify(spec, options)` runs named stages in order and returns a possibly fixed spec and a `VerifyReport` (issues with stable codes, playtest results, balance multipliers, checklist results).
+
+1. `static`: code-first fixes, then reference, view, structure, dialogue, fairness, quest, rule, text and win/lose checks, and a progression solver that proves the win is reachable without dead ends.
+2. `checklist`: the design brief's requirement checklist.
+3. `playtest`: a goal-directed bot plays the whole game with the real sim on a freshly built world.
+4. `inject`: boss phases, gates and quest stages checked from injected situations.
+5. `balance`: measures boss fights and region damage with the mid-skill bot and derives `SimOptions.balance` multipliers.
+
+Dynamic stages (3 to 5) are skipped with `staticOnly`; balance also with `noBalance`. A stage that throws becomes a `verify.stage_failed` issue and never aborts verification.
+
+## Entry points
+
+`@gen/verify` (`src/index.ts`): `verify`, `createVerify`, `defaultStages`, `staticCheck`, `runStatic`, `DYNAMIC_STAGES`, `registerDynamicStage`, `CODES` (every issue code with severity and description), `checkText`, `evaluateChecklist`, `refSites`, `buildModel`, `search`.
+
+| Folder or file | Holds |
+|---|---|
+| `src/static.ts` and the check modules beside it | Fix and check passes |
+| `src/solver/` | Abstract progression model and search |
+| `src/dynamic/` | Bot (`bot.ts`, `brain.ts`, `combat.ts`, `nav-side.ts`, `nav-top.ts`), the playtest, inject and balance stages |
+| `src/codes.ts` | Issue codes |
+
+## Commands
+
+```bash
+pnpm --filter @gen/verify typecheck
+pnpm vitest run packages/verify
+pnpm --filter @gen/verify playtest side_emberwake --seed 1 --log      # one playthrough with the bot's decision log
+pnpm --filter @gen/verify playtest path/to/spec.json --verify          # the whole verify() pipeline
+pnpm --filter @gen/verify exec tsx scripts/acceptance.ts side_emberwake 1,2,3   # full verification on several seeds
+```
+
+## Gotchas
+
+- Vitest's module transform slows the bots several fold, so the acceptance and performance tests run `scripts/acceptance.ts` in a child process.
+- Only the dynamic stages import `@gen/sim` and `@gen/worldgen`; the static layer stays usable without them.
+- Issue messages are written for a repair model: they name the place, the objective and the reason, and cite spec paths that the pipeline's repair stage uses to choose what to rewrite.
