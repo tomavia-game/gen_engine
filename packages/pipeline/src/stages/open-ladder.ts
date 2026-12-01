@@ -375,6 +375,60 @@ export function openWayStep(spec: GameSpec, report: VerifyReport): OpenStep {
  * finale; open every gate on the way to the finale; cut every story mission in between that is still unproven,
  * the chain reconnected around it. The job fails only when this fails too.
  */
+/**
+ * Blocking static errors that point into a mission's stage, one of its fail conditions or a recipe input: remove
+ * what they point at, so a mission the bot won is not cut for a line that cannot happen. A fail condition goes; a
+ * stage goes when its mission has others (a mission's only stage stays, and the mission is cut if unproven); a
+ * recipe input goes when the recipe has others. Returns the changes made.
+ */
+export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
+  const changes: string[] = [];
+  const fails: [number, number, number][] = [];
+  const stages: [number, number][] = [];
+  const inputs: [number, number][] = [];
+  for (const i of blocking(report)) {
+    if (i.code.startsWith("playtest.") || i.code.startsWith("world.")) continue;
+    const f = /^quests\[(\d+)\]\.stages\[(\d+)\]\.fail\[(\d+)\]/.exec(i.path);
+    if (f) {
+      fails.push([Number(f[1]), Number(f[2]), Number(f[3])]);
+      continue;
+    }
+    const st = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
+    if (st) {
+      stages.push([Number(st[1]), Number(st[2])]);
+      continue;
+    }
+    const r = /^recipes\[(\d+)\]\.inputs\[(\d+)\]/.exec(i.path);
+    if (r) inputs.push([Number(r[1]), Number(r[2])]);
+  }
+  // Highest index first within each list, so earlier indices stay valid.
+  const desc = <T extends number[]>(a: T, b: T) => b.reduce((acc, _, k) => acc || b[k]! - a[k]!, 0);
+  for (const [qi, si, fi] of [...new Map(fails.map((x) => [x.join(), x])).values()].sort(desc)) {
+    const st = s.quests[qi]?.stages[si];
+    const f = st?.fail?.[fi];
+    if (!st || !f) continue;
+    st.fail!.splice(fi, 1);
+    if (!st.fail!.length) delete st.fail;
+    changes.push(`mission ${s.quests[qi]!.id} stage ${si + 1}: fail condition ${f.kind}${f.ref ? ` ${f.ref}` : ""} dropped`);
+  }
+  for (const [qi, si] of [...new Map(stages.map((x) => [x.join(), x])).values()].sort(desc)) {
+    const q = s.quests[qi];
+    if (!q?.mission || !q.stages[si] || q.stages.length < 2) continue;
+    // The finale's last stage is its point (the boss): never dropped here.
+    if (q.mission.kind === "finale" && si === q.stages.length - 1) continue;
+    const o = q.stages[si]!.objective;
+    q.stages.splice(si, 1);
+    changes.push(`mission ${q.id} stage ${si + 1} (${o.type} ${o.ref}) dropped: it could not be played as written`);
+  }
+  for (const [ri, ii] of [...new Map(inputs.map((x) => [x.join(), x])).values()].sort(desc)) {
+    const r = s.recipes?.[ri];
+    if (!r || r.inputs.length < 2 || !r.inputs[ii]) continue;
+    const it = r.inputs.splice(ii, 1)[0]!;
+    changes.push(`recipe ${r.id}: input ${it.item} dropped`);
+  }
+  return changes;
+}
+
 export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
   const s = clone(spec);
   const changes: string[] = [];
@@ -394,6 +448,7 @@ export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
     for (const p of b.phases) for (const a of p.attacks) a.power = Math.max(1, a.power - 1);
     changes.push(`boss ${b.id} softened (toughness ${b.toughness}, attacks one tier weaker)`);
   }
+  changes.push(...stripStatic(s, report));
   const proven = provenMissions(report.playtests);
   const story = s.quests.filter((q) => q.mission?.kind === "story");
   for (const q of story.slice(1)) {
