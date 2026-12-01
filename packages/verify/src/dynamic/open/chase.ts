@@ -24,6 +24,9 @@ const RAM = 22;
 const ON_FOOT = 9;
 
 export class Chaser {
+  private lastId = -1;
+  private lastHp = Infinity;
+
   constructor(readonly bot: OpenBot) {}
 
   /** Range of the gun in hand (0 for melee or nothing). */
@@ -49,6 +52,10 @@ export class Chaser {
     const tx = e.x + e.vx * lead;
     const ty = e.y + e.vy * lead;
     bot.trackDistance(d);
+    // Damage dealt is headway too: a chase at matched speeds never closes the gap by much.
+    if (e.id === this.lastId && e.hp < this.lastHp) bot.progress();
+    this.lastId = e.id;
+    this.lastHp = e.hp;
     if (bot.opts.debug && bot.tick % 120 === 0) {
       const v = bot.state.open?.vehicle ? bot.state.entities.find((x) => x.id === bot.state.open!.vehicle!.entity) : undefined;
       bot.say(`chase: ${d.toFixed(1)} tiles, target ${Math.hypot(e.vx, e.vy).toFixed(1)} t/s hp ${e.hp}, me ${v ? Math.hypot(v.vx, v.vy).toFixed(1) : "on foot"} t/s at ${v?.x.toFixed(1)},${v?.y.toFixed(1)} dir ${v?.dir.toFixed(2)} target at ${e.x.toFixed(1)},${e.y.toFixed(1)}, gun ${this.gunRange().toFixed(1)} route ${JSON.stringify(bot.driver.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))}`);
@@ -56,7 +63,7 @@ export class Chaser {
     if (!bot.driving()) {
       if (d < ON_FOOT) return this.onFoot(e, d);
       if (bot.driver.candidate()) {
-        bot.driver.driveTo(tx, ty, 0, { stay: true, full: true, noBike: true });
+        bot.driver.driveTo(tx, ty, 0, { stay: d < 40, full: true, noBike: true });
         return null;
       }
       // No ride at hand: go after it (the body takes a vehicle on the way when one is worth fetching).
@@ -65,7 +72,12 @@ export class Chaser {
     const range = this.gunRange();
     const bike = this.onBike();
     let input: InputFrame;
-    if (d >= RAM) input = bot.driver.followInput(tx, ty, { stay: true, full: true });
+    if (d >= RAM) {
+      // Far off, a wedged vehicle is left for another (or feet); close in, the bot stays at the wheel.
+      const f = bot.driver.followInput(tx, ty, { stay: d < 40, full: true });
+      if (!f) return null;
+      input = f;
+    }
     else if (range > 0 || bike) {
       // A gun in hand (or a bike, which throws its rider in a crash): keep in range behind it and shoot.
       const gap = range > 0 ? range * 0.6 : 5;

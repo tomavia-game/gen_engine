@@ -41,6 +41,8 @@ export class Driver {
   private lastPos = { x: 0, y: 0, t: 0 };
   private reverseUntil = -1;
   private reverses = 0;
+  /** The vehicle last left wedged: not taken again for a while. */
+  private wedged = { id: -1, t: -1e9 };
   /** Ticks spent rolling backwards along a route, and the end of a forced U-turn. */
   private backT = 0;
   private turnUntil = -1;
@@ -87,8 +89,9 @@ export class Driver {
       if (!def || def.kind === "boat") continue;
       const owned = !!(e.flags & Flag.Owned);
       if (!owned && !hot) continue;
-      // Pursuers and mission targets are not rides.
+      // Pursuers and mission targets are not rides; nor the one just left wedged.
       if (e.flags & Flag.Pursuing) continue;
+      if (e.id === this.wedged.id && st.tick - this.wedged.t < 30 * 60) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d > FETCH) continue;
       const moving = Math.hypot(e.vx, e.vy) > 1;
@@ -132,9 +135,10 @@ export class Driver {
     return null;
   }
 
-  /** The input that drives toward (x, y) along the roads this tick (a held chase: never gets out). */
-  followInput(x: number, y: number, o: DriveOpts = {}): InputFrame {
-    const res = this.steer(x, y, { ...o, stay: true });
+  /** The input that drives toward (x, y) along the roads this tick; null when it got out (stuck, unless staying). */
+  followInput(x: number, y: number, o: DriveOpts = {}): InputFrame | null {
+    const res = this.steer(x, y, o);
+    if (res === "out") return null;
     return typeof res === "string" ? { ...NO_INPUT } : res;
   }
 
@@ -164,6 +168,7 @@ export class Driver {
       this.reverses++;
       if (this.reverses > 3 && !stay) {
         bot.say("vehicle stuck: getting out to walk");
+        this.wedged = { id: v.id, t };
         this.noDriveUntil = t + 20 * 60;
         this.reverses = 0;
         this.getOut();
