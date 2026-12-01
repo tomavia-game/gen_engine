@@ -681,7 +681,18 @@ export class OpenBot {
           this.fight(f);
           return null;
         }
-        const foe = this.body.combat.target;
+        let foe = this.body.combat.target;
+        // Hunting foes that hide until approached (ambushers): walk up to the nearest one, as a person
+        // searching the place would, so it shows itself.
+        if (g.kind === "hunt" && !(foe && foe.hp > 0 && g.refs.includes(foe.ref))) {
+          const me = this.me();
+          let bd = Infinity;
+          for (const e of st.entities) {
+            if (e.kind !== "enemy" || e.hp <= 0 || !g.refs.includes(e.ref)) continue;
+            const d = Math.hypot(e.x - me.x, e.y - me.y);
+            if (d < bd) (bd = d), (foe = e);
+          }
+        }
         const tx = foe && foe.hp > 0 ? foe.x : g.x;
         const ty = foe && foe.hp > 0 ? foe.y : g.y;
         return this.travel(tx, ty, 1.2, g.why, f.engaged, f);
