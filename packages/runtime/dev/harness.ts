@@ -32,7 +32,7 @@ declare global {
     __error?: string;
     __renderer?: Renderer2D;
     __frames?: number;
-    __perf?: { avg: number; p50: number; p95: number; max: number; particles: number };
+    __perf?: { avg: number; p50: number; p95: number; max: number; particles: number; draws: number; texMB: number };
   }
 }
 
@@ -128,7 +128,21 @@ async function main(): Promise<void> {
       times.push(performance.now() - t0);
     }
     times.sort((a, b) => a - b);
-    window.__perf = { avg: times.reduce((s, x) => s + x, 0) / n, p50: times[n >> 1]!, p95: times[Math.floor(n * 0.95)]!, max: times[n - 1]!, particles: r.stats.particles };
+    // Draw calls of one frame, counted at the GL boundary; library texture memory as RGBA.
+    const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
+    let draws = 0;
+    if (gl) {
+      const de = gl.drawElements.bind(gl), da = gl.drawArrays.bind(gl);
+      gl.drawElements = (...a: Parameters<typeof de>) => (draws++, de(...a));
+      gl.drawArrays = (...a: Parameters<typeof da>) => (draws++, da(...a));
+      sim.step();
+      r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
+      gl.drawElements = de;
+      gl.drawArrays = da;
+    }
+    let texMB = 0;
+    for (const t of (r as unknown as { lib: { textures: Map<string, { source: { pixelWidth: number; pixelHeight: number } }> } }).lib.textures.values()) texMB += (t.source.pixelWidth * t.source.pixelHeight * 4) / 1048576;
+    window.__perf = { avg: times.reduce((s, x) => s + x, 0) / n, p50: times[n >> 1]!, p95: times[Math.floor(n * 0.95)]!, max: times[n - 1]!, particles: r.stats.particles, draws, texMB: Math.round(texMB) };
   }
   (window as unknown as { __decor: unknown }).__decor = decorModule.lastPlanStats;
   window.__ready = true;

@@ -30,6 +30,9 @@ import { Weather } from "./weather";
 import { TelegraphLayer } from "./telegraphs";
 import { BloomFilter, PostFilter, bloomFor, treatmentAccent } from "./post";
 
+/** Above 2x, extra pixels are invisible on a phone but every fullscreen pass (light map, post, bloom) pays for them. */
+const MAX_DPR = 2;
+
 interface AreaScene {
   area: Area;
   ctx: SceneCtx;
@@ -145,7 +148,7 @@ export class Renderer2D implements Renderer {
     const rect = init.canvas.getBoundingClientRect();
     this.cssW = Math.max(1, Math.round(rect.width || init.canvas.width || 960));
     this.cssH = Math.max(1, Math.round(rect.height || init.canvas.height || 540));
-    this.dpr = typeof window !== "undefined" ? Math.min(3, window.devicePixelRatio || 1) : 1;
+    this.dpr = typeof window !== "undefined" ? Math.min(MAX_DPR, window.devicePixelRatio || 1) : 1;
     const r = await autoDetectRenderer({
       canvas: init.canvas,
       preference: "webgl",
@@ -470,8 +473,8 @@ export class Renderer2D implements Renderer {
   resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void {
     this.cssW = Math.max(1, Math.round(cssWidth));
     this.cssH = Math.max(1, Math.round(cssHeight));
-    const dprChanged = this.dpr !== Math.min(3, devicePixelRatio || 1);
-    this.dpr = Math.min(3, devicePixelRatio || 1);
+    const dprChanged = this.dpr !== Math.min(MAX_DPR, devicePixelRatio || 1);
+    this.dpr = Math.min(MAX_DPR, devicePixelRatio || 1);
     if (!this.r || this.destroyed || this.lost) return;
     if (dprChanged && this.cur) this.configurePost(this.cur.ctx);
     this.r.resize(this.cssW, this.cssH, this.dpr);

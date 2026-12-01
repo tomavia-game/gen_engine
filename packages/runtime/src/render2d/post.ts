@@ -215,7 +215,7 @@ export class BloomFilter extends Filter {
     glProgram: GlProgram.from({ vertex: defaultFilterVert, fragment: brightFrag, name: "gen-bright" }),
     resources: { b: { uThreshold: { value: 0.65, type: "f32" } } },
   });
-  private blur = new BlurFilter({ strength: 10, quality: 3, kernelSize: 7 });
+  private blur = new BlurFilter({ strength: 10, quality: 2, kernelSize: 7 });
   private combine = new Filter({
     glProgram: GlProgram.from({ vertex: defaultFilterVert, fragment: combineFrag, name: "gen-bloom-combine" }),
     resources: { uBlurred: Texture.EMPTY.source, c: { uStrength: { value: 0.6, type: "f32" } } },
