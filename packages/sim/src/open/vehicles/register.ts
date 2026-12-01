@@ -12,6 +12,8 @@ import { registerOpenSystem } from "../systems";
 import { registerSpawnKind } from "../core";
 import { freeBox } from "./api";
 import { boxBlocked } from "./drive";
+import { shotAtDriver } from "./collide";
+import { registerDriverShield } from "../../combat/projectiles";
 import { makeVehicle } from "./entity";
 import { vehicleStats } from "./stats";
 import { VEHICLE_KINDS_IMPL } from "./kinds";
@@ -19,6 +21,7 @@ import { VEHICLE_ABILITIES, VEHICLE_ACTIONS, VEHICLE_CONDS, VEHICLE_GATES, VEHIC
 import { vehicleSystem } from "./system";
 
 registerOpenSystem(vehicleSystem);
+registerDriverShield((g, shot, p) => (g.spec.open ? shotAtDriver(g, shot, p) : false));
 registerSpawnKind("vehicle", (g, sp) => {
   // A collider that touches something it cannot sit on (a boat moored by a pier) moves to the nearest free spot.
   const st = vehicleStats(g.spec, sp.ref);
