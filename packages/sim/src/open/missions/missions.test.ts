@@ -605,6 +605,21 @@ describe("abandon, saves, determinism", () => {
   });
 });
 
+describe("begin actions waiting for another area", () => {
+  it("the guide points the way to an item a stage will put at a place outside the building the player is in", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "collect", ref: "gull_crate" }, begin: [{ do: "spawn_item", ref: "gull_crate", at: "pier_four" }] }])]);
+    const dix = Object.keys(g.world.areas).find((id) => id.includes("dix"))!;
+    g.inject({ area: dix });
+    run(g, 2);
+    g.inject({ quests: { m: 0 } });
+    run(g, 2);
+    expect(missions(g).stages.m!.pending).toBe(true);
+    const gd = g.state.guide!;
+    expect(gd.instruction).toMatch(/^Go to Pier Four/);
+    expect(gd.target?.area).toBe(g.area.id);
+  });
+});
+
 describe("returning from an interior", () => {
   it("fires enter_region for the district at the door, never the area's start district", () => {
     const g = game(CITY, [], (s) => {

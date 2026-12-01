@@ -22,7 +22,7 @@ import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import { blockDef, canMine, craftPlan, homeSpot, mineVerb, nearestBlock, sourcesOf, stationSpot, toolItem } from "../../guide/open";
 import type { Plan, Planner, Spot } from "../../guide/plan";
-import { OBJECTIVE_GUIDES, QUEST_STARTERS } from "../../guide/registry";
+import { ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS } from "../../guide/registry";
 import { itemCount, itemName, itemOne, itemPlural, landmarkName, npcName } from "../../guide/names";
 import { capitalize, count, definite, indefinite, plural, progressOf, sentence } from "../../guide/words";
 import { missions, stageOf } from "./data";
@@ -317,6 +317,27 @@ function drive(p: Planner, o: Objective): Plan | null {
 
 /* ------------------------------------------------------------- starters */
 
+/**
+ * An item an active stage's begin actions will put at a place in another area: the
+ * actions wait until the player is in that area (a giver inside a building hands out a
+ * stage whose item lies at the building's door), so the way there is the way to the item.
+ */
+function pendingSpawn(p: Planner, item: string): Plan | null {
+  const g = p.g;
+  for (const q of g.d.quests) {
+    if (q.state !== "active") continue;
+    const s = stageOf(g, q.id);
+    if (!s?.pending) continue;
+    const st = g.spec.quests.find((x) => x.id === q.id)?.stages[q.stage];
+    const a = st?.begin?.find((x) => x.do === "spawn_item" && x.ref === item && x.at);
+    if (!a) continue;
+    const spot = landmarkSpot(p, a.at);
+    if (!spot || spot.area === g.area.id) continue;
+    return p.go({ text: sentence(`Go to ${spot.label} for ${itemOne(p.k, item)}`), reason: "", spot });
+  }
+  return null;
+}
+
 /** A mission starts at its giver (or its place) once its requirements hold. */
 function startMission(p: Planner, quest: string): Plan | null {
   const g = p.g;
@@ -367,4 +388,5 @@ export function registerMissionGuides(): void {
   OBJECTIVE_GUIDES.build = { describe: build };
   OBJECTIVE_GUIDES.drive = { describe: (p, o) => drive(p, o) };
   QUEST_STARTERS.push(startMission);
+  ITEM_SOURCES.push(pendingSpawn);
 }

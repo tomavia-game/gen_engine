@@ -138,7 +138,7 @@ export function missionDirector(quest: string): Director {
     // Objectives where the vehicle itself must arrive: stay at the wheel.
     if (g && g.kind === "go" && so && VEHICLE_OBJECTIVES.has(so.o.type)) {
       // A destination at a door is where the vehicle (or the escort) arrives, not a way in.
-      if (g.exit) (g.exit = false), (g.r = Math.max(g.r, 1.5));
+      if (g.exit && bot.area().open) (g.exit = false), (g.r = Math.max(g.r, 1.5));
       if (bot.driving()) g.drive = true;
     }
     if (g) return { goal: g, label };
