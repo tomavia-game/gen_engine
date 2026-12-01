@@ -528,7 +528,8 @@ phase 1 W1 ─┬─ S1 ─┬─ S2 ─┬─ S3 ─┐                       A
 | Package | State |
 |---|---|
 | Contracts and fixtures | done on `openworld-arch` |
-| W1, S1 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
+| W1 | done on `openworld-w1`: both fixtures build (districts, terrain, seals, roads, lots and buildings, POIs, interiors, blocks and supply, spawns, decor, road graph) and pass `checkOpenWorld` on seeds 1 to 20; `top_open`, `top_interior` and every district style enabled; golden hashes, determinism lint and timing tests in `packages/worldgen/src/open/`. Conventions for doors, crossings, roads and vehicles in `packages/worldgen/README.md` |
+| S1 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
 
 ## Risks and what to cut
 
