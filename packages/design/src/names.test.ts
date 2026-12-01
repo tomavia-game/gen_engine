@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
+import { VOCAB_TABLES } from "./vocab_check";
 import { CASE_SENSITIVE_NAMES, EXCLUDED_COMMON_WORDS, PROTECTED_NAMES, findProtectedNames, isNameClean } from "./names";
 
 describe("protected names", () => {
@@ -43,6 +44,12 @@ describe("protected names", () => {
     ];
     for (const t of clean) expect(findProtectedNames(t), t).toEqual([]);
     expect(isNameClean("Sir Pim climbs the Frozen Stair.")).toBe(true);
+  });
+
+  it("does not flag the engine's own vocabulary descriptions", () => {
+    for (const [table, entries] of Object.entries(VOCAB_TABLES)) {
+      for (const [id, e] of Object.entries(entries)) expect(findProtectedNames(`${id} ${e.desc}`), `${table}.${id}`).toEqual([]);
+    }
   });
 
   it("finds nothing in the reference fixtures' player-facing text", () => {
