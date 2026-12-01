@@ -200,6 +200,41 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         fix(`mission ${q.id}: the race gives ${fastest.id} at the start line`);
       }
       if (ob.type === "destroy" && ob.ref) ensureTargets(ob, ctx, w, q.id, fix);
+      // Places outside the open districts (a dungeon or arena region) have no roads, no block
+      // layer and no traffic: route, build and escort objectives must end in the open world.
+      const lmRegion = (id: string) => w.spec.regions.find((r) => r.landmarks.some((l) => l.id === id));
+      const outside = (id: string) => {
+        const r = id ? lmRegion(id) ?? w.spec.regions.find((x) => x.id === id) : undefined;
+        return !!r && r.layout !== "top_open";
+      };
+      if (ob.type === "build" && ob.to && outside(ob.to)) {
+        fix(`mission ${q.id}: build ${ob.ref} at ${ob.to}, outside the open districts, moved to the home`);
+        ob.to = "";
+      }
+      if ((ob.type === "drive" || ob.type === "race" || ob.type === "escort" || ob.type === "steal" || ob.type === "chase") && ob.to && outside(ob.to)) {
+        const r = lmRegion(ob.to) ?? w.spec.regions.find((x) => x.id === ob.to)!;
+        if (ob.type === "drive" || ob.type === "race") {
+          fix(`mission ${q.id}: ${ob.type} to ${ob.to} in ${r.id} (no roads there) became reach ${r.id}`);
+          Object.assign(ob, { type: "reach", ref: r.id, to: "", n: 1 });
+          delete st.timer;
+          st.fail = (st.fail ?? []).filter((f) => f.kind !== "time_out");
+        } else {
+          // Escort, steal and chase end at the open district's door to that region instead.
+          const door = w.spec.regions.find((x) => x.layout === "top_open" && x.connections.some((c) => c.to === r.id));
+          const lm = door?.landmarks[door.landmarks.length - 1]?.id ?? w.home;
+          fix(`mission ${q.id}: ${ob.type} to ${ob.to} in ${r.id} now ends at ${lm} in the open world`);
+          ob.to = lm;
+        }
+      }
+      // An escort follows the player on foot through the open world: one waiting inside an interior is brought out to its door.
+      if (ob.type === "escort") {
+        const n = w.spec.npcs.find((x) => x.id === ob.ref);
+        const lm = n ? w.spec.regions.find((r) => r.id === n.region)?.landmarks.find((l) => l.id === n.at) : undefined;
+        if (lm?.interior) {
+          lm.interior = false;
+          fix(`mission ${q.id}: ${ob.ref} waits at ${lm.id}, which has no interior now, so the escort starts outside`);
+        }
+      }
       // Gathering counts what is mined; an item no block drops but a recipe makes is crafted (V1: open.stage_invalid).
       if (ob.type === "gather" && w.drops && !w.drops.has(ob.ref) && w.crafted?.has(ob.ref)) {
         ob.type = "craft";
@@ -219,7 +254,21 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
  */
 function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, quest: string, fix: (m: string) => void): void {
   const objs = w.spec.objects;
-  if (objs.some((x) => x.id === ob.ref || x.id.startsWith(`${ob.ref}_`)) || w.spec.vehicles.some((v) => v.id === ob.ref)) return;
+  if (w.spec.vehicles.some((v) => v.id === ob.ref)) return;
+  // Targets the ref names, as the sim counts them: the object itself, or objects whose id starts with `<ref>_`.
+  const have = objs.filter((x) => x.id === ob.ref || x.id.startsWith(`${ob.ref}_`));
+  if (have.length) {
+    // Fewer than the stage asks for: copies of the first one, at its place.
+    const want = Math.min(6, Math.max(1, ob.n));
+    if (have.length >= want) return;
+    const base = have[0]!;
+    for (let i = have.length; i < want; i++) {
+      const id = ctx.t.object.add(`${ob.ref}_${String.fromCharCode(97 + i)}`, base.name);
+      objs.push({ ...base, id });
+    }
+    fix(`mission ${quest}: destroy ${ob.n} ${ob.ref} had ${have.length}; added ${want - have.length} more at ${base.at || base.region}`);
+    return;
+  }
   const region = w.spec.regions.find((r) => r.landmarks.some((l) => l.id === ob.to)) ?? w.spec.regions.find((r) => r.id !== w.spec.start && r.layout === "top_open") ?? w.spec.regions[0]!;
   const at = ob.to && region.landmarks.some((l) => l.id === ob.to) ? ob.to : region.landmarks[0]?.id ?? "";
   const name = ob.ref.split("_").map((x) => x[0]!.toUpperCase() + x.slice(1)).join(" ");

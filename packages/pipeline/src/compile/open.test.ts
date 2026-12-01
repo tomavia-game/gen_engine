@@ -212,6 +212,38 @@ describe("open-world compile fills what the design says code owns", () => {
     const { spec } = compile(a);
     expect(spec.objects.filter((o) => o.id.startsWith("relay_box_"))).toHaveLength(3);
   });
+
+  it("a destroy stage asking for more targets than exist gets copies of the one written", () => {
+    const a = city();
+    a.skeleton!.objects = a.skeleton!.objects!.filter((o) => o.id !== "relay_box_b" && o.id !== "relay_box_c");
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages[0]!.ref = "relay_box_a";
+    const { spec, repairs } = compile(a);
+    const st = spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.objective;
+    const n = spec.objects.filter((o) => o.id === st.ref || o.id.startsWith(`${st.ref}_`)).length;
+    expect(n).toBeGreaterThanOrEqual(st.n);
+    expect(repairs.some((r) => /added 2 more/.test(r))).toBe(true);
+  });
+
+  it("route, build and escort objectives end in the open districts", () => {
+    const c = city();
+    const fin = c.open!.missions!.missions.find((m) => m.kind === "finale")!;
+    fin.stages[0] = { ...fin.stages[0]!, type: "drive", ref: "", to: "queen_office", n: 1, timer: 2 };
+    const witness = c.open!.missions!.missions.find((m) => m.id === "m4_witness")!;
+    c.open!.briefOpen!.places.find((p) => p.landmark === "larkspur_house")!.interior = true;
+    const cs = compile(c).spec;
+    const s0 = cs.quests.find((q) => q.mission?.kind === "finale")!.stages[0]!;
+    expect(s0.objective).toMatchObject({ type: "reach", ref: "nightjar_tower" });
+    expect(s0.timer).toBeUndefined();
+    expect(cs.regions.flatMap((r) => r.landmarks).find((l) => l.id === "larkspur_house")!.interior).toBe(false);
+    void witness;
+    const v = survival();
+    const q2 = v.open!.missions!.missions.find((m) => m.id === "q2_shelter")!;
+    q2.stages[0]!.to = "spire_gate";
+    const vs = compile(v).spec;
+    const spire = vs.regions.find((r) => r.landmarks.some((l) => l.id === "spire_gate"))!;
+    if (spire.layout !== "top_open") expect(vs.quests.find((q) => q.id === "q2_shelter")!.stages[0]!.objective.to).toBe("");
+  });
 });
 
 describe("open-world text", () => {
