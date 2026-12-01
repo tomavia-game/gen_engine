@@ -298,6 +298,9 @@ const OPEN_CSS = css`
   .gx-ow-entry small{display:none}
   .gx-ow-items{grid-template-columns:minmax(0,1fr) 11em}
   .gx-ow-wanted-tip{font-size:.7em}
+  /* A phone held sideways: the build bar sits in the top band between the minimap and the mission
+     card, clear of the player, the ghost and the thumbs. */
+  .gx-ow[data-kind="touch"] .gx-ow-build{top:var(--gx-et);max-width:min(46cqw,26em);font-size:.86em}
 }
 @container (max-width:700px){
   .gx-ow-mapbody{grid-template-columns:minmax(0,1fr) 12.5em}
