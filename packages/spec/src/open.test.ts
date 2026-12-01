@@ -3,7 +3,7 @@
  * are untouched by the new optional fields, and the new helpers behave.
  */
 import { describe, expect, it } from "vitest";
-import { FIXTURES, OPEN_FIXTURES } from "./fixtures";
+import { OPEN_FIXTURES, REGIONAL_FIXTURES } from "./fixtures";
 import { parseSpec, isOpenWorld, openTables, type GameSpec } from "./spec";
 import {
   ACTIONS, BLOCK_KINDS, GATE_KINDS, ITEM_KINDS, LAYOUTS, OBJECTIVES, POI_KINDS, TRIGGERS, VEHICLE_KINDS, available,
@@ -128,7 +128,7 @@ describe("open-world fixtures", () => {
 });
 
 describe("open-world contract additions are invisible to existing games", () => {
-  for (const [name, spec] of Object.entries(FIXTURES)) {
+  for (const [name, spec] of Object.entries(REGIONAL_FIXTURES)) {
     it(`${name} has no open world and empty open tables`, () => {
       expect(isOpenWorld(spec)).toBe(false);
       expect(spec.vehicles).toBeUndefined();
