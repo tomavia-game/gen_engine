@@ -1,0 +1,119 @@
+{
+ "job": "veh_box_truck",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_box_truck",
+   "kind": "vehicle",
+   "name": "Box Truck",
+   "tags": [
+    "box",
+    "truck",
+    "vehicle",
+    "heavy",
+    "modern",
+    "city",
+    "cargo",
+    "red",
+    "medium",
+    "cab",
+    "plain",
+    "directional"
+   ],
+   "desc": "Vehicle: medium box truck with a red cab and a plain cream cargo box with a roll-up rear door. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_box_truck.webp",
+   "w": 1754,
+   "h": 339,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 198,
+      "h": 338,
+      "px": 99,
+      "py": 338
+     },
+     {
+      "x": 200,
+      "y": 0,
+      "w": 283,
+      "h": 339,
+      "px": 142,
+      "py": 339
+     },
+     {
+      "x": 485,
+      "y": 81,
+      "w": 373,
+      "h": 258,
+      "px": 187,
+      "py": 258
+     },
+     {
+      "x": 860,
+      "y": 6,
+      "w": 307,
+      "h": 333,
+      "px": 154,
+      "py": 333
+     },
+     {
+      "x": 1169,
+      "y": 17,
+      "w": 199,
+      "h": 322,
+      "px": 100,
+      "py": 322
+     }
+    ],
+    "top": [
+     {
+      "x": 1370,
+      "y": 134,
+      "w": 384,
+      "h": 205,
+      "px": 192,
+      "py": 103
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 198,
+      "h": 338,
+      "px": 99,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.827,
+   "colors": [
+    "#f3dbb6",
+    "#d7ba95",
+    "#584b44",
+    "#da654a",
+    "#b74b37"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_box_truck#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:28:39.379Z"
+}

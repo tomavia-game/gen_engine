@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameBundle, GameRecord } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getEditToken } from "../../lib/creator";
+import { contentNotice, needsContentNotice } from "../../lib/mature";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
 import { Player } from "../player/Player";
@@ -26,6 +27,9 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [toast, setToast] = useState<string>();
   const [publishOpen, setPublishOpen] = useState(false);
   const [stageEmpty, setStageEmpty] = useState(false);
+  // Mature games show a content notice with a Play button before the game mounts; nobody is asked their age.
+  const [noticeAccepted, setNoticeAccepted] = useState(false);
+  const showNotice = needsContentNotice(game) && !noticeAccepted;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -57,11 +61,11 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
 
   // The runtime draws into a canvas; if none appears, say so instead of showing a blank stage.
   useEffect(() => {
-    if (!bundle) return;
+    if (!bundle || showNotice) return;
     setStageEmpty(false);
     const t = setTimeout(() => setStageEmpty(!stageRef.current?.querySelector("canvas")), 2500);
     return () => clearTimeout(t);
-  }, [bundle, runKey]);
+  }, [bundle, runKey, showNotice]);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -115,7 +119,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
       <img src={game.thumbUrl} alt="" className={styles.backdrop} aria-hidden="true" />
 
       <div ref={stageRef} className={styles.stage}>
-        {bundle ? (
+        {bundle && !showNotice ? (
           <Player
             key={runKey}
             spec={bundle.spec}
@@ -127,12 +131,21 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         ) : null}
       </div>
 
-      {!bundle || stageEmpty ? (
-        <div className={styles.curtain} data-state={loadError ? "error" : bundle ? "empty" : "loading"}>
+      {!bundle || stageEmpty || showNotice ? (
+        <div className={styles.curtain} data-state={loadError ? "error" : showNotice ? "notice" : bundle ? "empty" : "loading"}>
           <p className={styles.curtainKicker}>{game.view === "side" ? "A side-scrolling adventure" : "A top-down adventure"}</p>
           <h1 className={styles.curtainTitle}>{game.title}</h1>
           <p className={styles.curtainTagline}>{game.tagline}</p>
-          {loadError ? (
+          {showNotice && !loadError ? (
+            <div className={styles.notice} role="region" aria-label="Content notice" data-testid="content-notice">
+              <span className={styles.noticeKicker}>Content notice</span>
+              <p className={styles.noticeText}>{contentNotice(game)}</p>
+              <button type="button" className="btn btn-seal" disabled={!bundle} onClick={() => setNoticeAccepted(true)}>
+                {bundle ? null : <span className="spinner" aria-hidden="true" />}
+                Play <span className="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          ) : loadError ? (
             <div className={styles.curtainStatus} role="alert">
               <span>{loadError}</span>
               <button type="button" className="btn btn-brass" onClick={() => setAttempt((a) => a + 1)}>
@@ -167,6 +180,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         <div className={styles.barTitle}>
           <span className={styles.barName}>{game.title}</span>
           {!game.published ? <span className={styles.privateTag}>Private</span> : null}
+          {game.mature ? <span className={styles.matureTag}>Mature</span> : null}
         </div>
         <div className={styles.tools}>
           {isCreator && !game.published ? (

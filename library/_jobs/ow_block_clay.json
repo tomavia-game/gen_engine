@@ -1,0 +1,65 @@
+{
+ "job": "ow_block_clay",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_clay",
+   "kind": "texture",
+   "name": "Clay Block",
+   "tags": [
+    "clay",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "soil",
+    "orange",
+    "brown",
+    "smooth",
+    "faint"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: smooth orange-brown clay with faint cracks.",
+   "biomes": [],
+   "file": "texture/tex_blk_clay.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 1,
+   "colors": [
+    "#db7433",
+    "#b85b27",
+    "#e69657",
+    "#8c4823",
+    "#fbb571"
+   ],
+   "roles": [
+    "block",
+    "soil",
+    "clay"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_clay#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:29.119Z"
+}

@@ -1,0 +1,121 @@
+{
+ "job": "chr_m_boxer",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_boxer",
+   "kind": "character",
+   "name": "Ex-Boxer",
+   "tags": [
+    "boxer",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "fighter",
+    "humanoid",
+    "melee",
+    "blue",
+    "dark",
+    "broad",
+    "skin",
+    "character"
+   ],
+   "desc": "Playable hero: a broad adult ex-boxer with dark skin, a blue tracksuit and taped fists.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_boxer.webp",
+   "w": 1309,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 125,
+      "h": 320,
+      "px": 59,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 127,
+      "y": 1,
+      "w": 217,
+      "h": 319,
+      "px": 109,
+      "py": 319
+     },
+     {
+      "x": 346,
+      "y": 3,
+      "w": 214,
+      "h": 317,
+      "px": 114,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 562,
+      "y": 69,
+      "w": 169,
+      "h": 251,
+      "px": 48,
+      "py": 251
+     }
+    ],
+    "attack": [
+     {
+      "x": 733,
+      "y": 14,
+      "w": 344,
+      "h": 306,
+      "px": 129,
+      "py": 306
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1079,
+      "y": 1,
+      "w": 230,
+      "h": 319,
+      "px": 123,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.381,
+   "colors": [
+    "#3b4359",
+    "#5a637a",
+    "#372a25",
+    "#e9d4b8",
+    "#d4b99a"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_boxer#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:02.626Z"
+}

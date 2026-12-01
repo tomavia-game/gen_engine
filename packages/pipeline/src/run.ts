@@ -27,6 +27,8 @@ import { Deadline, realClock, type Clock } from "./util/clock";
 import { RefusalError } from "./util/retry";
 import { clip } from "./util/text";
 import { PipelineError } from "./errors";
+import { markMature, policyFor, withContentPolicy } from "./prompts/mature";
+import { contentReview } from "./stages/review";
 
 export const DEFAULT_DEADLINE_MS = 170_000;
 
@@ -58,7 +60,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const meter = deps.meter ?? new CostMeter();
   const deadline = new Deadline(clock, deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || DEFAULT_DEADLINE_MS));
   const log = deps.log ?? (() => {});
-  const models = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
+  const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
 
   let state: IntakeState;
   if (isIntakeState(input.intake)) state = input.intake;
@@ -69,6 +71,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     state = i.state as IntakeState;
   }
   const { axes, preferences } = applyAnswers(state, input.answers ?? {});
+  // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
+  const policy = policyFor(input, state);
+  const models = withContentPolicy(baseModels, policy);
 
   let lastPct = 0;
   const run: Run = {
@@ -141,6 +146,11 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, text: { ...text, sections: undefined } };
     throw err;
   }
+
+  /* ------------------------------------- content limits (mature games, M1) */
+  const review = await contentReview(run, rr.spec, policy);
+  rr.spec = markMature(review.spec, policy);
+  if (review.violations.length) run.notes.push(`content review: ${review.rewritten.length} lines rewritten, ${review.stripped.length} removed for the content limits`);
 
   /* ------------------------------------------------------------ assets */
   const fin = await assets.finish(rr.spec);

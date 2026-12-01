@@ -1,0 +1,122 @@
+{
+ "job": "veh_hover_bike",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 377/341/245/351/359 differ by more than 30%"
+ ],
+ "assets": [
+  {
+   "id": "veh_hover_bike",
+   "kind": "vehicle",
+   "name": "Hover Bike",
+   "tags": [
+    "hover",
+    "bike",
+    "vehicle",
+    "scifi",
+    "future",
+    "fast",
+    "cyan",
+    "purple",
+    "white",
+    "glowing",
+    "sleek",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: sleek hover bike with no wheels, white and purple panels and two glowing cyan thruster pads underneath, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_hover_bike.webp",
+   "w": 1621,
+   "h": 270,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 270,
+      "px": 87,
+      "py": 270
+     },
+     {
+      "x": 176,
+      "y": 26,
+      "w": 235,
+      "h": 244,
+      "px": 118,
+      "py": 244
+     },
+     {
+      "x": 413,
+      "y": 95,
+      "w": 379,
+      "h": 175,
+      "px": 190,
+      "py": 175
+     },
+     {
+      "x": 794,
+      "y": 17,
+      "w": 267,
+      "h": 253,
+      "px": 134,
+      "py": 253
+     },
+     {
+      "x": 1063,
+      "y": 11,
+      "w": 172,
+      "h": 259,
+      "px": 86,
+      "py": 259
+     }
+    ],
+    "top": [
+     {
+      "x": 1237,
+      "y": 79,
+      "w": 384,
+      "h": 191,
+      "px": 192,
+      "py": 96
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 270,
+      "px": 87,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 312,
+   "hueShare": 0.189,
+   "colors": [
+    "#473938",
+    "#675754",
+    "#dbc4b7",
+    "#975789",
+    "#f8e6d6"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_hover_bike#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:33:34.094Z"
+}

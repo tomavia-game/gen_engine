@@ -1,0 +1,122 @@
+{
+ "job": "chr_m_mechanic",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_mechanic",
+   "kind": "character",
+   "name": "Old Mechanic",
+   "tags": [
+    "old",
+    "mechanic",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "garage",
+    "humanoid",
+    "merchant",
+    "blue",
+    "grey",
+    "older",
+    "beard",
+    "oil",
+    "stained"
+   ],
+   "desc": "NPC: an older mechanic with a grey beard in oil-stained blue overalls holding a wrench.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_mechanic.webp",
+   "w": 1063,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 121,
+      "h": 320,
+      "px": 63,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 123,
+      "y": 5,
+      "w": 194,
+      "h": 316,
+      "px": 94,
+      "py": 316
+     },
+     {
+      "x": 319,
+      "y": 4,
+      "w": 205,
+      "h": 317,
+      "px": 94,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 526,
+      "y": 0,
+      "w": 186,
+      "h": 321,
+      "px": 70,
+      "py": 321
+     },
+     {
+      "x": 714,
+      "y": 0,
+      "w": 171,
+      "h": 321,
+      "px": 74,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 887,
+      "y": 4,
+      "w": 176,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.612,
+   "colors": [
+    "#666769",
+    "#474749",
+    "#382516",
+    "#785537",
+    "#e4c596"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_mechanic#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:04.167Z"
+}

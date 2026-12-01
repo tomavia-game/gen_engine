@@ -1,0 +1,118 @@
+{
+ "job": "veh_sailboat",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_sailboat",
+   "kind": "vehicle",
+   "name": "Sailboat",
+   "tags": [
+    "sailboat",
+    "vehicle",
+    "boat",
+    "water",
+    "harbor",
+    "calm",
+    "blue",
+    "white",
+    "wooden",
+    "hull",
+    "triangular",
+    "directional"
+   ],
+   "desc": "Vehicle: small sailboat with a blue wooden hull and one white triangular sail. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_sailboat.webp",
+   "w": 1527,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 384,
+      "px": 91,
+      "py": 384
+     },
+     {
+      "x": 183,
+      "y": 10,
+      "w": 243,
+      "h": 374,
+      "px": 122,
+      "py": 374
+     },
+     {
+      "x": 428,
+      "y": 51,
+      "w": 331,
+      "h": 333,
+      "px": 166,
+      "py": 333
+     },
+     {
+      "x": 761,
+      "y": 27,
+      "w": 225,
+      "h": 357,
+      "px": 113,
+      "py": 357
+     },
+     {
+      "x": 988,
+      "y": 23,
+      "w": 188,
+      "h": 361,
+      "px": 94,
+      "py": 361
+     }
+    ],
+    "top": [
+     {
+      "x": 1178,
+      "y": 185,
+      "w": 349,
+      "h": 199,
+      "px": 175,
+      "py": 100
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 384,
+      "px": 91,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.734,
+   "colors": [
+    "#76482b",
+    "#f9e5c9",
+    "#e9a569",
+    "#476886",
+    "#472a1b"
+   ],
+   "roles": [
+    "boat",
+    "vehicle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_sailboat#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:30:36.383Z"
+}

@@ -1,0 +1,309 @@
+{
+ "job": "ow_held_axes",
+ "group": "ow_items",
+ "attempt": 2,
+ "problems": [
+  "cutoff #4 right"
+ ],
+ "assets": [
+  {
+   "id": "wpn_held_wooden_axe",
+   "kind": "weapon",
+   "name": "Held Wooden Axe",
+   "tags": [
+    "held",
+    "wooden",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier1",
+    "carved",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a wooden axe with a carved wooden head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_wooden_axe.webp",
+   "w": 118,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 118,
+      "h": 384,
+      "px": 59,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#c87838",
+    "#3a1c0b",
+    "#995527",
+    "#763c19",
+    "#e29c55"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier1",
+    "wooden",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_stone_axe",
+   "kind": "weapon",
+   "name": "Held Stone Axe",
+   "tags": [
+    "held",
+    "stone",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier2",
+    "grey",
+    "chipped"
+   ],
+   "desc": "Held weapon sprite: a stone axe with a chipped grey stone head lashed with cord, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_stone_axe.webp",
+   "w": 117,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 117,
+      "h": 384,
+      "px": 59,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.773,
+   "colors": [
+    "#864928",
+    "#462615",
+    "#b66a35",
+    "#7a7677",
+    "#d48948"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier2",
+    "stone",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_iron_axe",
+   "kind": "weapon",
+   "name": "Held Iron Axe",
+   "tags": [
+    "held",
+    "iron",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier3",
+    "plain",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a iron axe with a plain iron head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_iron_axe.webp",
+   "w": 108,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 108,
+      "h": 384,
+      "px": 54,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.706,
+   "colors": [
+    "#776965",
+    "#864a28",
+    "#472514",
+    "#c5783c",
+    "#b7a59a"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier3",
+    "iron",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_crystal_axe",
+   "kind": "weapon",
+   "name": "Held Crystal Axe",
+   "tags": [
+    "held",
+    "crystal",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier4",
+    "blue",
+    "pale"
+   ],
+   "desc": "Held weapon sprite: a crystal axe with a pale blue crystal head, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_crystal_axe.webp",
+   "w": 116,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 116,
+      "h": 384,
+      "px": 58,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.63,
+   "colors": [
+    "#864928",
+    "#462514",
+    "#b56b36",
+    "#d48948",
+    "#67a7c9"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier4",
+    "crystal",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "wpn_held_sunsteel_axe",
+   "kind": "weapon",
+   "name": "Held Sunsteel Axe",
+   "tags": [
+    "held",
+    "sunsteel",
+    "axe",
+    "weapon",
+    "melee",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "golden",
+    "head"
+   ],
+   "desc": "Held weapon sprite: a sunsteel axe with a golden sunsteel head glowing faintly orange, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_held_sunsteel_axe.webp",
+   "w": 120,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 384,
+      "px": 60,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.946,
+   "colors": [
+    "#874827",
+    "#391c0d",
+    "#f9b568",
+    "#c57839",
+    "#f8b937"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "tool",
+    "axe",
+    "tier5",
+    "sunsteel",
+    "melee_swing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_held_axes#2",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:47:00.475Z"
+}

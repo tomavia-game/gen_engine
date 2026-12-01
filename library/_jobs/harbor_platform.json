@@ -1,0 +1,68 @@
+{
+ "job": "harbor_platform",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_harbor",
+   "kind": "texture",
+   "name": "Harbor Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "wooden",
+    "dock",
+    "thick",
+    "pilings",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for harbor: a wooden dock platform with thick pilings and rope bindings.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/plat_harbor.webp",
+   "w": 1024,
+   "h": 149,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 149,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.923,
+   "colors": [
+    "#995529",
+    "#562a19",
+    "#37160a",
+    "#c98549",
+    "#e7a759"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_platform#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:53:51.881Z"
+}

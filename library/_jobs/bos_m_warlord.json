@@ -1,0 +1,105 @@
+{
+ "job": "bos_m_warlord",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_m_warlord",
+   "kind": "boss",
+   "name": "Gang Warlord",
+   "tags": [
+    "gang",
+    "warlord",
+    "boss",
+    "modern",
+    "humanoid",
+    "giant",
+    "slam",
+    "charge",
+    "enrage",
+    "hulking",
+    "adult"
+   ],
+   "desc": "A modern boss, a hulking adult gang warlord in an armoured vest with spiked shoulder pads and a sledgehammer; suits slam, charge, enrage attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_m_warlord.webp",
+   "w": 1743,
+   "h": 987,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 404,
+      "h": 500,
+      "px": 212,
+      "py": 500
+     }
+    ],
+    "tell": [
+     {
+      "x": 406,
+      "y": 0,
+      "w": 613,
+      "h": 509,
+      "px": 381,
+      "py": 509
+     }
+    ],
+    "attack": [
+     {
+      "x": 1021,
+      "y": 75,
+      "w": 722,
+      "h": 434,
+      "px": 356,
+      "py": 434
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 511,
+      "w": 493,
+      "h": 476,
+      "px": 254,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.966,
+   "colors": [
+    "#664837",
+    "#392b24",
+    "#88643a",
+    "#f6a66a",
+    "#a74838"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "giant",
+    "modern",
+    "gang",
+    "slam",
+    "charge",
+    "enrage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_warlord#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:43:23.212Z"
+}

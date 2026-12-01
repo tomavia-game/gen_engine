@@ -1,0 +1,71 @@
+{
+ "job": "ow_block_root_seal_stone",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_root_seal_stone",
+   "kind": "texture",
+   "name": "Root Seal Stone Block",
+   "tags": [
+    "root",
+    "seal",
+    "stone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "rock",
+    "roots",
+    "ancient",
+    "grey",
+    "carved",
+    "blocks",
+    "laced"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey carved stone blocks laced with thick old roots.",
+   "biomes": [],
+   "file": "texture/tex_blk_root_seal_stone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 44,
+   "hueShare": 0.909,
+   "colors": [
+    "#776847",
+    "#958769",
+    "#564b35",
+    "#b5a688",
+    "#94893a"
+   ],
+   "roles": [
+    "block",
+    "seal",
+    "rock",
+    "roots",
+    "ancient"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_root_seal_stone#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:37:16.331Z"
+}

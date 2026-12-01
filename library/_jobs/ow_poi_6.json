@@ -1,0 +1,128 @@
+{
+ "job": "ow_poi_6",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_tent_camp",
+   "kind": "prop",
+   "name": "Tent Camp",
+   "tags": [
+    "tent",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "canvas",
+    "tents",
+    "around",
+    "stone"
+   ],
+   "desc": "A camp of canvas tents around a stone fire ring.",
+   "biomes": [],
+   "file": "prop/prop_tent_camp.webp",
+   "w": 512,
+   "h": 420,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 420,
+      "px": 256,
+      "py": 420
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.857,
+   "colors": [
+    "#58351a",
+    "#371b09",
+    "#e5bb85",
+    "#885429",
+    "#c79968"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_6#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_cave_mouth",
+   "kind": "prop",
+   "name": "Cave Mouth",
+   "tags": [
+    "cave",
+    "mouth",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "dark",
+    "rock",
+    "face"
+   ],
+   "desc": "A dark cave mouth in a rock face shored up with old timbers.",
+   "biomes": [],
+   "file": "prop/prop_cave_mouth.webp",
+   "w": 512,
+   "h": 454,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 454,
+      "px": 256,
+      "py": 454
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.665,
+   "colors": [
+    "#171715",
+    "#574639",
+    "#362c25",
+    "#a76a36",
+    "#786557"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "cave"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_6#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:56:21.329Z"
+}

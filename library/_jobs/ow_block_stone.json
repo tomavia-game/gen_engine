@@ -1,0 +1,65 @@
+{
+ "job": "ow_block_stone",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_stone",
+   "kind": "texture",
+   "name": "Stone Block",
+   "tags": [
+    "stone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "rock",
+    "grey",
+    "solid",
+    "fine",
+    "cracks"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: solid grey stone with fine cracks.",
+   "biomes": [],
+   "file": "texture/tex_blk_stone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#878585",
+    "#69686a",
+    "#a19d9a",
+    "#4a494c",
+    "#c3bdb6"
+   ],
+   "roles": [
+    "block",
+    "rock",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_stone#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:16.807Z"
+}

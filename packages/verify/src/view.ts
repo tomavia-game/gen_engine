@@ -62,7 +62,7 @@ export function fixView(ctx: Ctx): void {
   });
 
   // Objects of a type the view lacks: drop them unless something names them.
-  const referenced = new Set(refSites(spec).filter((s) => s.kind === "object" || s.kind === "npc_or_object" || s.kind === "place" || s.kind === "object_or_tag").map((s) => s.value));
+  const referenced = new Set(refSites(spec).filter((s) => s.kind === "object" || s.kind === "npc_or_object" || s.kind === "place" || s.kind === "object_or_tag" || s.kind === "destroy_target").map((s) => s.value));
   const badObjects: number[] = [];
   spec.objects.forEach((o, oi) => {
     if (inView(OBJECT_TYPES, o.type, view) && enabled(OBJECT_TYPES, o.type)) return;
@@ -136,7 +136,11 @@ type ActionList = { do: string; ref: string }[];
 /** Visit every action list in the spec with its path. */
 export function forEachActionList(spec: import("@gen/spec").GameSpec, fn: (arr: ActionList, path: string) => void): void {
   spec.quests.forEach((q, qi) => {
-    q.stages.forEach((s, si) => fn(s.then, `quests[${qi}].stages[${si}].then`));
+    q.stages.forEach((s, si) => {
+      // Open-world stages run `begin` when they start (absent in every other game).
+      if (s.begin) fn(s.begin, `quests[${qi}].stages[${si}].begin`);
+      fn(s.then, `quests[${qi}].stages[${si}].then`);
+    });
     fn(q.rewards, `quests[${qi}].rewards`);
   });
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => {

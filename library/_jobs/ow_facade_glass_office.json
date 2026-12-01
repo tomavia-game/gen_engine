@@ -1,0 +1,74 @@
+{
+ "job": "ow_facade_glass_office",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_facade_glass_office",
+   "kind": "texture",
+   "name": "Glass Office Facade",
+   "tags": [
+    "glass",
+    "office",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "downtown",
+    "wall",
+    "building",
+    "modern",
+    "teal",
+    "tower",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for downtown: a glass office tower wall: one storey of wide teal glass panels in thin steel frames with a steel ledge along the bottom.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_facade_glass_office.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 177,
+   "hueShare": 0.961,
+   "colors": [
+    "#55aca7",
+    "#76c3b9",
+    "#37898b",
+    "#94a9ac",
+    "#286b74"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "office",
+    "glass",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_glass_office#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:46.439Z"
+}

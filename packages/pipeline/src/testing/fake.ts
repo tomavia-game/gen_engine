@@ -95,6 +95,7 @@ export class FakeModels implements Models {
         return { goal: `Win: ${t.goalNames.join(", ")}`, firstStep: t.firstStep, where: t.firstPlace || t.startRegion, confusing: "" };
       })(),
       text_repair: { lines: [] },
+      content_review: { violations: [] },
     };
     if (!(req.label in byLabel)) throw new Error(`fake: no answer for ${req.label}`);
     return JSON.parse(JSON.stringify(byLabel[req.label])) as T;

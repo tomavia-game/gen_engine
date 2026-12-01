@@ -1,0 +1,351 @@
+/**
+ * Open-world mutation suite: break the open fixtures in targeted ways and assert the
+ * right code fires at the path the repair stage edits, with a message that says what
+ * to change. Runs with the open vocabulary enabled (see testkit.ts).
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Region, type GameSpec, type Issue } from "@gen/spec";
+import { CODES } from "../codes";
+import { staticCheck } from "../static";
+import { describeIssues, findIssue, fixture, type Want } from "../testkit";
+import { enableOpenVocab, openFixture, type OpenFixtureName } from "./testkit";
+
+interface Case {
+  name: string;
+  fixture: OpenFixtureName | "top_lanternfox";
+  mutate(s: GameSpec): void;
+  want: (Want & { message?: RegExp })[];
+  after?(spec: GameSpec, issues: Issue[]): void;
+}
+
+const S: OpenFixtureName = "open_saltmarrow";
+const V: OpenFixtureName = "open_sundered_vale";
+const quest = (s: GameSpec, id: string) => s.quests.find((q) => q.id === id)!;
+const region = (s: GameSpec, id: string) => s.regions.find((r) => r.id === id)!;
+const recipe = (s: GameSpec, id: string) => s.recipes!.find((r) => r.id === id)!;
+
+const cases: Case[] = [
+  /* ------------------------------------------------------------ settings */
+  {
+    name: "districts without open settings", fixture: V,
+    mutate: (s) => { delete s.open; },
+    want: [{ code: "open.settings_missing", path: "regions[0].layout" }, { code: "open.outside_open", path: "blocks" }],
+  },
+  {
+    name: "open settings without districts", fixture: S,
+    mutate: (s) => { for (const r of s.regions) if (r.layout === "top_open") { r.layout = "top_town"; delete r.district; } },
+    want: [{ code: "open.settings_missing", path: "regions" }],
+  },
+  {
+    name: "open-world data in a regular game", fixture: "top_lanternfox",
+    mutate: (s) => {
+      s.quests[0]!.stages[0]!.objective.type = "gather";
+      s.regions[0]!.connections.push({ to: s.regions[1]!.id, gate: { kind: "tool", ref: "pick", n: 1 } });
+    },
+    want: [
+      { code: "open.outside_open", path: "quests[0].stages[0].objective.type", message: /only works in an open world/ },
+      { code: "open.outside_open", path: /^regions\[0\]\.connections\[\d+\]\.gate\.kind$/ },
+    ],
+  },
+  {
+    name: "start outside the districts", fixture: S,
+    mutate: (s) => { s.start = "nightjar_tower"; },
+    want: [{ code: "open.start_not_district", path: "start", message: /old_quarter/ }],
+  },
+  {
+    name: "district without settings", fixture: S,
+    mutate: (s) => { delete region(s, "palm_heights").district; },
+    want: [{ code: "open.district_missing", path: "regions[3].district", message: /style/ }],
+  },
+  {
+    name: "district settings on a dungeon", fixture: S,
+    mutate: (s) => { region(s, "nightjar_tower").district = { style: "downtown", density: 3, traffic: 0, peds: 0, water: "none", safe: false, turf: "" }; },
+    want: [{ code: "open.district_not_open", severity: "warn", path: "regions[5].district" }],
+  },
+  {
+    name: "home inside a dungeon", fixture: S,
+    mutate: (s) => { s.open!.home = "queen_office"; },
+    want: [{ code: "open.home", path: "open.home", message: /not a district/ }],
+  },
+  {
+    name: "home that is not a home", fixture: V,
+    mutate: (s) => { s.open!.home = "old_well"; },
+    want: [{ code: "open.home", severity: "warn", path: "regions[0].landmarks[1].poi", message: /"home"/ }],
+  },
+  {
+    name: "a vault reachable only from another special region", fixture: V,
+    mutate: (s) => {
+      s.regions.push(Region.parse({ id: "deep_vault", name: "Deep Vault", biome: "volcano", layout: "top_dungeon", palette: "lava_core", difficulty: 8, beats: [{ beat: "treasure" }], connections: [{ to: "ember_spire" }] }));
+      region(s, "ember_spire").connections.push({ to: "deep_vault" });
+    },
+    want: [{ code: "open.special_unanchored", severity: "warn", path: "regions[6].connections" }],
+  },
+
+  /* ---------------------------------------------------------------- seals */
+  {
+    name: "an items gate between districts", fixture: V,
+    mutate: (s) => { region(s, "stonebarrow").connections[1]!.gate = { kind: "items", ref: "stone", n: 5 }; },
+    want: [{ code: "open.seal_kind", path: "regions[2].connections[1].gate.kind", message: /cannot be built/ }],
+  },
+  {
+    name: "a vehicle seal for cars", fixture: S,
+    mutate: (s) => { region(s, "old_quarter").connections[2]!.gate = { kind: "vehicle", ref: "car", n: 1 }; },
+    want: [{ code: "open.seal_kind", path: "regions[0].connections[2].gate.ref", message: /boat or hover/ }],
+  },
+  {
+    name: "a back door into a sealed district", fixture: V,
+    mutate: (s) => { region(s, "greenhollow").connections.push({ to: "deepdelve" }); },
+    want: [{ code: "open.seal_leak", path: "regions[0].connections[2]", message: /deepdelve is sealed/ }],
+  },
+  {
+    name: "a district sealed from two sides", fixture: V,
+    mutate: (s) => { region(s, "ashfields").connections.push({ to: "deepdelve", gate: { kind: "tool", ref: "pick", n: 2 } }); },
+    want: [{ code: "open.seal_multiple", path: "regions[4].connections[2].gate", message: /exactly one crossing/ }],
+  },
+
+  /* ------------------------------------------------------------- missions */
+  {
+    name: "a mission with no giver or place", fixture: S,
+    mutate: (s) => { quest(s, "a_harbor_sprint").mission!.at = ""; },
+    want: [{ code: "open.mission_place", severity: "warn", path: "quests[6].mission.giver" }],
+  },
+  {
+    name: "missions that require each other", fixture: S,
+    mutate: (s) => { quest(s, "m1_wheels").mission!.requires.push({ kind: "quest", ref: "m6_finale", n: 1 }); },
+    want: [{ code: "open.mission_cycle", path: /^quests\[\d\]\.mission\.requires\[\d\]$/, message: /loop/ }],
+  },
+  {
+    name: "two finales", fixture: S,
+    mutate: (s) => { quest(s, "m5_relays").mission!.kind = "finale"; },
+    want: [{ code: "open.finale", path: /^quests\[[45]\]\.mission\.kind$/ }],
+  },
+  {
+    name: "a mission waiting on a flag nothing sets", fixture: S,
+    mutate: (s) => { quest(s, "m4_witness").mission!.requires.push({ kind: "flag", ref: "gulls_trust", n: 1 }); },
+    want: [{ code: "open.mission_locked", path: "quests[3].mission.requires", message: /gulls_trust/ }],
+  },
+  {
+    name: "a giver who waits behind the door their own mission opens", fixture: S,
+    mutate: (s) => {
+      const marrow = s.npcs.find((n) => n.id === "captain_marrow")!;
+      marrow.region = "nightjar_tower";
+      marrow.at = "queen_office";
+    },
+    want: [
+      { code: "open.giver_unreachable", path: "quests[4].mission.giver", message: /captain_marrow.*nightjar_tower.*tower_open/ },
+    ],
+  },
+  {
+    name: "a chase whose target never spawns", fixture: S,
+    mutate: (s) => { quest(s, "m3_runner").stages[0]!.begin = []; },
+    want: [{ code: "open.stage_invalid", path: "quests[2].stages[0].begin", message: /spawn_vehicle/ }],
+  },
+  {
+    name: "gathering something no block drops", fixture: V,
+    mutate: (s) => { quest(s, "q1_first_light").stages[0]!.objective.ref = "plank"; },
+    want: [{ code: "open.stage_invalid", path: "quests[0].stages[0].objective.ref", message: /no natural block drops it/ }],
+  },
+  {
+    name: "a timer on a crafting stage", fixture: V,
+    mutate: (s) => { quest(s, "q1_first_light").stages[1]!.timer = 2; },
+    want: [{ code: "open.timer_not_route", severity: "warn", path: "quests[0].stages[1].timer" }],
+  },
+  {
+    name: "time_out with no timer", fixture: S,
+    mutate: (s) => { quest(s, "a_courier_rounds").stages[0]!.timer = 0; },
+    want: [{ code: "open.fail_invalid", path: "quests[7].stages[0].fail[0].kind", message: /no timer/ }],
+  },
+  {
+    name: "npc_dies on someone who is not the escort", fixture: S,
+    mutate: (s) => { quest(s, "m4_witness").stages[1]!.fail = [{ kind: "npc_dies", ref: "benny_quill", n: 0 }]; },
+    want: [{ code: "open.fail_invalid", path: "quests[3].stages[1].fail[0].ref", message: /ines_larkspur/ }],
+  },
+
+  /* ------------------------------------------------------------- survival */
+  {
+    name: "no recipe makes planks any more", fixture: V,
+    mutate: (s) => { s.recipes!.splice(s.recipes!.findIndex((r) => r.id === "r_planks"), 1); },
+    want: [
+      { code: "open.recipe_input", path: "recipes[0].inputs[0].item", message: /nothing gives plank/ },
+      { code: "open.stage_invalid", path: "quests[0].stages[1].objective.ref" },
+    ],
+  },
+  {
+    name: "the coal seam is gone", fixture: V,
+    mutate: (s) => { s.blocks!.splice(s.blocks!.findIndex((b) => b.id === "coal_rock"), 1); },
+    want: [{ code: "open.recipe_input", path: "recipes[11].inputs[1].item", message: /coal/ }],
+  },
+  {
+    name: "smelting at a tree", fixture: V,
+    mutate: (s) => { recipe(s, "r_ingot").station = "oak_tree"; },
+    want: [{ code: "open.station_invalid", path: "recipes[11].station", message: /not a station/ }],
+  },
+  {
+    name: "a seal that needs a tool tier nobody can make", fixture: V,
+    mutate: (s) => { region(s, "stonebarrow").connections[2]!.gate = { kind: "tool", ref: "pick", n: 4 }; },
+    want: [
+      { code: "open.tool_uncraftable", path: "regions[2].connections[2].gate.n", message: /no tool item is a pick of tier 4/ },
+      { code: "progress.region_unreachable", path: "regions[4]", message: /pick of tier 4/ },
+    ],
+  },
+  {
+    name: "a stone pick that needs iron", fixture: V,
+    mutate: (s) => {
+      recipe(s, "r_stone_pick").inputs = [{ item: "iron_ingot", n: 2 }];
+      s.enemies.find((e) => e.id === "delve_crawler")!.drops = [];
+    },
+    want: [{ code: "open.tool_uncraftable", path: "regions[2].connections[1].gate.n", message: /iron_rock, which itself needs a pick of tier 2/ }],
+  },
+  {
+    name: "iron too scarce", fixture: V,
+    mutate: (s) => { s.blocks!.find((b) => b.id === "iron_rock")!.abundance = 1; },
+    want: [{ code: "open.supply_short", severity: "warn", path: "blocks[6].abundance", message: /iron_ore/ }],
+  },
+
+  /* ---------------------------------------------------- economy and wanted */
+  {
+    name: "the crate is sold for more than the story pays", fixture: S,
+    mutate: (s) => {
+      quest(s, "m2_hot_cargo").stages[0]!.begin = [];
+      s.npcs.find((n) => n.id === "dix_halloran")!.shop.push({ item: "gull_crate", price: 500 });
+    },
+    want: [{ code: "open.unaffordable", path: "npcs[1].shop[6].price", message: /pays 90/ }],
+  },
+  {
+    name: "the law sends nobody at one star", fixture: S,
+    mutate: (s) => { s.factions![0]!.ranks.shift(); },
+    want: [{ code: "open.wanted_ranks", path: "factions[0].ranks", message: /1 star/ }],
+  },
+  {
+    name: "a gang as the law", fixture: S,
+    mutate: (s) => { s.open!.wanted.faction = "brass_gulls"; },
+    want: [
+      { code: "open.wanted_ranks", path: "open.wanted.faction" },
+      { code: "open.stage_invalid", path: "quests[1].stages[1].objective", message: /no wanted system/ },
+    ],
+  },
+
+  /* ------------------------------------------------------------ references */
+  {
+    name: "dangling references in the open tables", fixture: S,
+    mutate: (s) => {
+      s.vehicles![0]!.regions.push("nowhere");
+      s.factions![0]!.ranks[0]!.enemy = "ghost_officer";
+      quest(s, "m1_wheels").mission!.giver = "nobody";
+    },
+    want: [
+      { code: "ref.missing", fixed: true, path: "vehicles[0].regions[0]" },
+      { code: "ref.missing", fixed: false, path: "factions[0].ranks[0].enemy" },
+      { code: "ref.missing", fixed: false, path: "quests[0].mission.giver" },
+    ],
+    after: (s) => expect(s.vehicles![0]!.regions).toEqual([]),
+  },
+  {
+    name: "dangling recipe and block references", fixture: V,
+    mutate: (s) => {
+      recipe(s, "r_ingot").inputs[0]!.item = "tin_ore";
+      region(s, "stonebarrow").connections[1]!.gate!.ref = "drill";
+      quest(s, "s_lanterns").rewards[0]!.ref = "r_lantern";
+    },
+    want: [
+      { code: "ref.missing", path: "recipes[11].inputs[0].item" },
+      { code: "ref.missing", path: "regions[2].connections[1].gate.ref", message: /tool kind/ },
+      { code: "ref.missing", fixed: true, path: "quests[6].rewards[0].ref" },
+    ],
+  },
+
+  /* ---------------------------------------------------------- content limits */
+  {
+    name: "sexual content in a line", fixture: S,
+    mutate: (s) => { s.dialogues[0]!.nodes[0]!.text = "Welcome back. The brothel upstairs is closed tonight."; },
+    want: [{ code: "text.limit", path: "dialogues[0].nodes[0].text", message: /content limit 1/ }],
+  },
+  {
+    name: "a working recipe in an item description", fixture: S,
+    mutate: (s) => { s.items[9]!.desc = "Mix 200 ml of fuel oil with ammonium nitrate, then pack it tight."; },
+    want: [{ code: "text.limit", path: "items[9].desc", message: /content limit 4.*No real-world harm instructions/ }],
+  },
+];
+
+/* --------------------------------------------------------- solver mutations */
+
+const solverCases: Case[] = [
+  {
+    name: "a reputation gate the story rewards reach", fixture: S,
+    mutate: (s) => { region(s, "harbor_row").connections[1]!.gate = { kind: "rep", ref: "brass_gulls", n: 15 }; },
+    want: [],
+    after: (_s, issues) => expect(issues.filter((i) => i.severity === "error"), describeIssues(issues)).toEqual([]),
+  },
+  {
+    name: "a reputation gate the story rewards never reach", fixture: S,
+    mutate: (s) => { region(s, "harbor_row").connections[1]!.gate = { kind: "rep", ref: "brass_gulls", n: 60 }; },
+    want: [{ code: "progress.region_unreachable", path: "regions[4]", message: /reputation with brass_gulls must reach 60, but .* at most \d+/ }],
+  },
+  {
+    name: "a district only a boat reaches, and no boat to be had", fixture: S,
+    mutate: (s) => { region(s, "old_quarter").connections[2]!.gate = { kind: "vehicle", ref: "boat", n: 1 }; },
+    want: [{ code: "progress.region_unreachable", path: "regions[3]", message: /no boat \(harbor_skiff\) can be had/ }],
+  },
+  {
+    name: "a boat bought at the garage opens it", fixture: S,
+    mutate: (s) => {
+      region(s, "old_quarter").connections[2]!.gate = { kind: "vehicle", ref: "boat", n: 1 };
+      s.items.push({ ...s.items.find((i) => i.id === "racer_title")!, id: "skiff_title", name: "Skiff Keys", ref: "harbor_skiff" });
+      s.npcs[0]!.shop.push({ item: "skiff_title", price: 60 });
+    },
+    want: [],
+    after: (_s, issues) => expect(issues.filter((i) => i.path === "regions[3]")).toEqual([]),
+  },
+  {
+    name: "an unknown recipe nothing teaches", fixture: V,
+    mutate: (s) => { recipe(s, "r_iron_pick").known = false; },
+    want: [{ code: "win.unreachable", path: "win", message: /recipe r_iron_pick is not known and nothing teaches it/ }],
+  },
+  {
+    name: "a station recipe whose station is never made", fixture: V,
+    mutate: (s) => { recipe(s, "r_anvil").station = "anvil"; },
+    want: [
+      { code: "open.tool_uncraftable", path: "regions[2].connections[2].gate.n", message: /anvil_item is needed to make itself/ },
+      { code: "progress.circular", path: "regions[2].connections[2].gate", message: /recipe r_anvil needs the station anvil nearby/ },
+    ],
+  },
+];
+
+describe("open-world mutations", () => {
+  let restore: () => void;
+  beforeAll(() => { restore = enableOpenVocab(); });
+  afterAll(() => restore());
+
+  for (const c of [...cases, ...solverCases]) {
+    it(c.name, () => {
+      const spec = c.fixture === "top_lanternfox" ? fixture(c.fixture) : openFixture(c.fixture);
+      c.mutate(spec);
+      const { spec: out, issues } = staticCheck(spec);
+      for (const w of c.want) {
+        const hit = findIssue(issues, w);
+        expect(hit, `expected ${JSON.stringify({ ...w, path: String(w.path ?? ""), message: String(w.message ?? "") })}\n${describeIssues(issues)}`).toBeDefined();
+        if (w.message) {
+          const matching = issues.filter((i) => i.code === w.code && (w.path === undefined || (typeof w.path === "string" ? i.path === w.path : w.path.test(i.path))));
+          expect(matching.some((i) => w.message!.test(`${i.message} ${i.hint ?? ""}`)), describeIssues(matching)).toBe(true);
+        }
+        // Every open-world finding says what to change.
+        if (w.code.startsWith("open.") || w.code === "text.limit") expect(hit!.hint, hit!.message).toBeTruthy();
+      }
+      c.after?.(out, issues);
+    });
+  }
+
+  it("exercises every open-world code", () => {
+    const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
+    const missing = Object.keys(CODES).filter((k) => (k.startsWith("open.") || k === "text.limit") && !wanted.has(k));
+    expect(missing).toEqual([]);
+  });
+
+  it("never mutates its input", () => {
+    const spec = openFixture(S);
+    quest(spec, "m3_runner").stages[0]!.begin = [];
+    const before = JSON.stringify(spec);
+    staticCheck(spec);
+    expect(JSON.stringify(spec)).toBe(before);
+  });
+});

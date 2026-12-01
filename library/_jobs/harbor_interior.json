@@ -1,0 +1,362 @@
+{
+ "job": "harbor_interior",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_harbor_porthole_window",
+   "kind": "prop",
+   "name": "Porthole Window",
+   "tags": [
+    "porthole",
+    "window",
+    "harbor",
+    "wall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "brass",
+    "salty",
+    "wall decoration",
+    "interior",
+    "round"
+   ],
+   "desc": "A round brass porthole window, a wall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_porthole_window.webp",
+   "w": 409,
+   "h": 410,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 409,
+      "h": 410,
+      "px": 205,
+      "py": 410
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.591,
+   "colors": [
+    "#789b93",
+    "#b98437",
+    "#95b6a9",
+    "#996628",
+    "#47270a"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_rope_rack",
+   "kind": "prop",
+   "name": "Rope Rack",
+   "tags": [
+    "rope",
+    "rack",
+    "harbor",
+    "wall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "wall decoration",
+    "interior",
+    "coiled",
+    "ropes"
+   ],
+   "desc": "A wall rack with coiled ropes and a life ring, a wall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_rope_rack.webp",
+   "w": 448,
+   "h": 352,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 352,
+      "px": 224,
+      "py": 352
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.835,
+   "colors": [
+    "#a77848",
+    "#47260b",
+    "#e66837",
+    "#c79559",
+    "#865c35"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_dock_bench",
+   "kind": "prop",
+   "name": "Dock Bench",
+   "tags": [
+    "dock",
+    "bench",
+    "harbor",
+    "furniture",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "interior",
+    "weathered",
+    "wooden"
+   ],
+   "desc": "A weathered wooden dock bench, a furniture prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_dock_bench.webp",
+   "w": 448,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 319,
+      "px": 224,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.883,
+   "colors": [
+    "#b68958",
+    "#887658",
+    "#341c09",
+    "#775737",
+    "#553c26"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_net_table",
+   "kind": "prop",
+   "name": "Net Table",
+   "tags": [
+    "net",
+    "table",
+    "harbor",
+    "furniture",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "interior",
+    "work",
+    "folded",
+    "fishing"
+   ],
+   "desc": "A work table with a folded fishing net and a tackle box, a furniture prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_net_table.webp",
+   "w": 448,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 339,
+      "px": 224,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.844,
+   "colors": [
+    "#9a744a",
+    "#775738",
+    "#d9b786",
+    "#351c09",
+    "#b99667"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_floating_buoy",
+   "kind": "prop",
+   "name": "Floating Buoy",
+   "tags": [
+    "floating",
+    "buoy",
+    "harbor",
+    "water",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "white",
+    "salty",
+    "shore"
+   ],
+   "desc": "A floating red and white buoy, a water prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_floating_buoy.webp",
+   "w": 327,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 327,
+      "h": 448,
+      "px": 164,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.889,
+   "colors": [
+    "#e8673a",
+    "#f4dbb6",
+    "#a84628",
+    "#381a07",
+    "#f78954"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_pier_pilings",
+   "kind": "prop",
+   "name": "Pier Pilings",
+   "tags": [
+    "pier",
+    "pilings",
+    "harbor",
+    "water",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "shore",
+    "wooden",
+    "barnacles"
+   ],
+   "desc": "Three wooden pier pilings with barnacles, a water prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_pier_pilings.webp",
+   "w": 448,
+   "h": 438,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 438,
+      "px": 224,
+      "py": 438
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.854,
+   "colors": [
+    "#a87848",
+    "#775838",
+    "#c8955a",
+    "#494727",
+    "#38240c"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_interior#0",
+    "batch": "biome:harbor"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:53:12.035Z"
+}

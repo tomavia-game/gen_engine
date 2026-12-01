@@ -1,0 +1,77 @@
+{
+ "job": "ow_facade_warehouse_metal",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_facade_warehouse_metal",
+   "kind": "texture",
+   "name": "Warehouse Metal Facade",
+   "tags": [
+    "warehouse",
+    "metal",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "harbor",
+    "factory",
+    "wall",
+    "building",
+    "industrial",
+    "green",
+    "grey",
+    "corrugated",
+    "front view"
+   ],
+   "desc": "Seamless facade texture: a grey-green corrugated metal warehouse wall: one storey with a high strip of small windows and a concrete plinth along the bottom.",
+   "biomes": [
+    "harbor",
+    "factory"
+   ],
+   "file": "texture/tex_facade_warehouse_metal.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 46,
+   "hueShare": 0.031,
+   "colors": [
+    "#858a79",
+    "#5b6458",
+    "#a6a796",
+    "#363b35",
+    "#c4bba7"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "warehouse",
+    "industrial",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_warehouse_metal#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:05.339Z"
+}

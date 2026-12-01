@@ -13,7 +13,7 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 
 ## Entry points
 
-`@gen/verify` (`src/index.ts`): `verify`, `createVerify`, `defaultStages`, `staticCheck`, `runStatic`, `DYNAMIC_STAGES`, `registerDynamicStage`, `CODES` (every issue code with severity and description), `checkText`, `evaluateChecklist`, `refSites`, `buildModel`, `search`.
+`@gen/verify` (`src/index.ts`): `verify`, `createVerify`, `defaultStages`, `staticCheck`, `runStatic`, `DYNAMIC_STAGES`, `registerDynamicStage`, `CODES` (every issue code with severity and description), `checkText`, `evaluateChecklist`, `refSites`, `buildModel`, `search`. Open worlds: `missionPlan`, `supplyEstimate`, `contentLimitHits`, `checkOpen` (see below).
 
 | Folder or file | Holds |
 |---|---|
@@ -21,6 +21,24 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 | `src/solver/` | Abstract progression model and search |
 | `src/dynamic/` | Bot (`bot.ts`, `brain.ts`, `combat.ts`, `nav-side.ts`, `nav-top.ts`), the playtest, inject and balance stages |
 | `src/codes.ts` | Issue codes |
+
+## Open worlds (V1)
+
+`src/open/` holds the open-world static checks (docs/OPENWORLD.md, "Static checks" and "Progression solver"). Every path is behind `spec.open`; a game without it gets exactly the issues it got before, plus `open.outside_open` if it carries open-world data.
+
+| File | Holds |
+|---|---|
+| `open/index.ts` | The passes `checkOpen` (before the search), `checkOpenProgress` (after it) and the re-exports |
+| `open/districts.ts` | Districts, start, home, special regions, seals (`open.seal_*`: only gates the generator can build) |
+| `open/missions.ts` | Givers, requirement loops, the finale, stage refs per objective type, timers, fail conditions |
+| `open/survival.ts` | Recipe inputs, stations, the tool ladder (`ladderItems`) |
+| `open/supply.ts` | `supplyEstimate(spec)`: pure, world-free abundance x free tiles x density against demand (W1 calls or mirrors it) |
+| `open/economy.ts` | Main-chain purchases against story money |
+| `open/plan.ts` | `missionPlan(spec)`: for each mission on the winning path, the state at its start and a ready `Injection` (V2) |
+| `open/limits.ts` | `contentLimitHits(text)` and the `text.limit` pass (every game) |
+| `open/model.ts`, `open/refs.ts`, `open/presence.ts` | The open part of the solver model, reference sites, enemies and sources the older checks count |
+
+Solver assumptions are documented at the top of `open/model.ts`. The open fixtures use vocabulary that is still `enabled: false`; tests switch it on with `enableOpenVocab()` (`open/testkit.ts`).
 
 ## Commands
 

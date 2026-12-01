@@ -12,7 +12,9 @@
  * also turns images on and writes the bundle and its generated assets to
  * examples/<dir name>/. A line "@env KEY=VALUE" sets an env
  * override for the prompts after it (e.g. "@env MODEL_TOP=anthropic:claude-opus-5-5"),
- * and "@out <name>" writes the results of the prompts after it to <results dir>/<name>/
+ * and "@out <name>" writes the results of the prompts after it to <results dir>/<name>/.
+ * "[mature] <prompt>" runs the prompt as if the creator ticked the 18+ box (it
+ * counts only when intake finds mature themes) and records meta.mature and themes.
  *
  * Every prompt also emits a GitHub annotation (notice or error) with its
  * headline numbers, so a run can be read from the check-run annotations.
@@ -36,6 +38,8 @@ interface Job {
   example?: string;
   /** Run intake only (genre and axis inference checks). */
   intakeOnly?: boolean;
+  /** "[mature]": the creator ticked the 18+ box. */
+  mature?: boolean;
   env: Record<string, string>;
   /** Sub-folder of the results dir ("@out <name>" line), so before-and-after batches do not overwrite each other. */
   out?: string;
@@ -61,6 +65,10 @@ function parseRequest(text: string): Job[] {
     const ex = /^\[example\]\s*([a-z0-9_]+):\s*(.+)$/.exec(line);
     if (ex) {
       jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env }, out });
+      continue;
+    }
+    if (line.startsWith("[mature]")) {
+      jobs.push({ prompt: line.slice(8).trim(), images: false, mature: true, env: { ...env }, out });
       continue;
     }
     if (line.startsWith("[intake]")) {
@@ -113,7 +121,7 @@ async function runOne(job: Job, outDir: string) {
   const result: Record<string, unknown> = { prompt: job.prompt, images: job.images, env: job.env, startedAt: new Date(t0).toISOString() };
   try {
     const intake = await runIntakeWith(job.prompt, host, { meter: intakeMeter });
-    result.intake = { ok: intake.ok, refusal: intake.refusal, summary: intake.summary, questions: intake.questions, cost: intake.cost };
+    result.intake = { ok: intake.ok, refusal: intake.refusal, summary: intake.summary, questions: intake.questions, cost: intake.cost, ...(intake.mature ? { mature: intake.mature } : {}) };
     const st = intake.state as { axes?: Record<string, unknown>; choice?: Record<string, string> } | null;
     if (st?.axes) result.axes = { genre: st.axes.genre, view: st.axes.view, combat: st.axes.combat, choice: st.choice };
     if (job.intakeOnly) {
@@ -123,7 +131,7 @@ async function runOne(job: Job, outDir: string) {
       result.error = `refused: ${intake.refusal}`;
     } else {
       const { output, debug } = await runPipelineDetailed(
-        { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: {}, intake: intake.state, seed: 1234 },
+        { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: {}, intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) },
         host,
         { meter, log: (l) => console.log(`[${slug(job.prompt).slice(0, 24)}] ${l}`) },
       );
@@ -131,6 +139,7 @@ async function runOne(job: Job, outDir: string) {
       const errors = r.issues.filter((i) => i.severity === "error" && !i.fixed);
       const s = output.bundle.spec;
       result.ok = true;
+      if (job.mature) result.mature = { confirmed: !!(intake.mature?.length), meta: s.meta.mature ?? false, themes: s.meta.themes ?? [], gore: s.look.gore ?? false };
       result.headline = {
         title: s.meta.title, view: s.meta.view, regions: s.regions.length, enemies: s.enemies.length, bosses: s.bosses.length, npcs: s.npcs.length,
         quests: s.quests.length, dialogueNodes: s.dialogues.reduce((n, d) => n + d.nodes.length, 0), rules: s.rules.length,

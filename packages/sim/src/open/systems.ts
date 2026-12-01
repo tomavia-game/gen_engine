@@ -23,6 +23,13 @@ export interface OpenSystem {
   /** After an area is loaded, including after Sim.load() (fromSave true). */
   load?(g: Game, fromSave: boolean): void;
   /**
+   * Every step, before the core mode handler (title, dialogue, dead...) and the world
+   * tick, whatever the mode. For open-world modes the core does not run (sleep, menu,
+   * offer, failed) and for reacting to a mode before the core does (a death before the
+   * respawn). The input of the step is in g.input.
+   */
+  modes?(g: Game): void;
+  /**
    * Before the on-foot player controller. Return true to skip the controller and the
    * interact pass this tick (the player is driving; the vehicle system moves them).
    */
@@ -58,6 +65,11 @@ export function owData<T extends object>(g: Game, id: string, init: () => T): T 
 export function openLoad(g: Game, fromSave: boolean): void {
   if (!g.spec.open) return;
   for (const s of OPEN_SYSTEMS) s.load?.(g, fromSave);
+}
+
+export function openModes(g: Game): void {
+  if (!g.spec.open) return;
+  for (const s of OPEN_SYSTEMS) s.modes?.(g);
 }
 
 export function openPrePlayer(g: Game): boolean {

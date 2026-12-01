@@ -1,0 +1,71 @@
+{
+ "job": "harbor_tex_wall",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_harbor_wall",
+   "kind": "texture",
+   "name": "Harbor Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "weathered",
+    "brick",
+    "dock",
+    "side view",
+    "salty"
+   ],
+   "desc": "Seamless wall texture for harbor: weathered red brick dock wall with iron rings.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.98,
+   "colors": [
+    "#a85739",
+    "#784936",
+    "#977757",
+    "#c77856",
+    "#b79876"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_wall#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:53:26.787Z"
+}
