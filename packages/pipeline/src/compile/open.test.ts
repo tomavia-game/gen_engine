@@ -4,6 +4,7 @@ import { ECONOMY, parseSpec, type Block, type GameSpec } from "@gen/spec";
 import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
+import { settleRecipeInputs } from "./open/missions";
 import { decompile } from "./decompile";
 import { collectRefs, refExists } from "./refs";
 import { arbitrary, schemaSize } from "../schema/builder";
@@ -252,6 +253,30 @@ describe("open-world compile fills what the design says code owns", () => {
     const n = spec.objects.filter((o) => o.id === st.ref || o.id.startsWith(`${st.ref}_`)).length;
     expect(n).toBeGreaterThanOrEqual(st.n);
     expect(repairs.some((r) => /added 2 more/.test(r))).toBe(true);
+  });
+
+  it("a recipe input nothing gives is dropped by the enemy named after it, or leaves the recipe", () => {
+    const base = { player: { items: [] }, npcs: [], quests: [], objects: [], bosses: [], regions: [] } as unknown as Parameters<typeof settleRecipeInputs>[0];
+    const s = {
+      ...base,
+      enemies: [{ id: "snow_wolf", name: "Snow Wolf", drops: [{ item: "ice_shards", chance: 0.4 }] }],
+      blocks: [{ id: "pine", abundance: 3, drops: [{ item: "pine_log", n: 1 }] }],
+      recipes: [
+        { id: "r_fur_coat", item: "fur_coat", n: 1, inputs: [{ item: "wolf_fur", n: 4 }, { item: "pine_log", n: 3 }], station: "", known: true },
+        { id: "r_charm", item: "charm", n: 1, inputs: [{ item: "moon_dust", n: 2 }, { item: "pine_log", n: 1 }], station: "", known: true },
+        { id: "r_idol", item: "idol", n: 1, inputs: [{ item: "star_glass", n: 2 }], station: "", known: true },
+      ],
+    } as unknown as Parameters<typeof settleRecipeInputs>[0];
+    const fixes: string[] = [];
+    settleRecipeInputs(s, (m) => fixes.push(m));
+    expect(s.enemies[0]!.drops).toContainEqual({ item: "wolf_fur", chance: 1 });
+    expect(s.recipes[0]!.inputs.map((x) => x.item)).toEqual(["wolf_fur", "pine_log"]);
+    expect(s.recipes[1]!.inputs.map((x) => x.item)).toEqual(["pine_log"]);
+    expect(s.recipes[2]!.inputs).toEqual([{ item: "pine_log", n: 2 }]);
+    expect(fixes).toHaveLength(3);
+    // Nothing to do when every input has a source.
+    settleRecipeInputs(s, (m) => fixes.push(m));
+    expect(fixes).toHaveLength(3);
   });
 
   it("what the main chain must have can be had: put down what nothing gives, price low what only shops sell", () => {

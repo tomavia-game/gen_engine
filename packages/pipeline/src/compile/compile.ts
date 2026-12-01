@@ -27,7 +27,7 @@ import type { OpenSections } from "../authoring/open";
 import { openContext, registerOpen, type OpenCtx } from "./open/context";
 import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, openItemFields } from "./open/tables";
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
-import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, stageExtras } from "./open/missions";
+import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { fixSeals, raiseSupply } from "./open/seals";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
@@ -710,6 +710,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
     fixSeals(regions, start, items, quests, fix);
     // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
+    settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix);
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix);
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.

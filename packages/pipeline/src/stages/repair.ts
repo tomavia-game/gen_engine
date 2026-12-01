@@ -401,6 +401,10 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     let step = "";
     // Static errors a step left behind (or the first build had): remove what they point at.
     if (blocking(v.report).some((i) => !i.code.startsWith("playtest.") && i.code !== "checklist.fail")) {
+      // World-stage errors (an optional switch asking for an item the player cannot hold yet) are not in the
+      // static re-check below, so nothing else would ever act on them: remove what they point at first.
+      const w = degrade(next, { ...v.report, issues: v.report.issues.filter((i) => i.code.startsWith("world.")) });
+      if (w.removed.length) (next = w.spec), changes.push(...w.removed), (step = "clean");
       const c = await cleanStatic(run, next);
       if (c.removed.length) (next = c.spec), changes.push(...c.removed), (step = "clean");
     }

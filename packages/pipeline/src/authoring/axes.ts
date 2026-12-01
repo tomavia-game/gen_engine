@@ -70,6 +70,28 @@ export function choiceFromIntake(o: Partial<IntakeOut>): { known: Partial<AxisCh
   return { known, choice };
 }
 
+/** A prompt that asks for an open world in so many words. */
+export const OPEN_WORLD_WORDS = /\bopen[- ]?world\b|\bsandbox\b|\bfree[- ]?roam(ing)?\b/i;
+const CITY_WORDS = /\b(city|cities|cars?|driv(e|er|ing)|getaway|gangs?|police|cops?|sheriff|heists?|crime|criminal|cartel|smuggl\w+|mob|mafia|syndicate)\b/i;
+const SURVIVAL_WORDS = /\b(surviv\w+|craft\w*|mining|mine (ore|rock|stone|iron)|gather\w*|chop\w*|build (a|an|your|my) (shelter|camp|base|home|house|fort|cabin))\b/i;
+
+/**
+ * What the prompt itself settles, for when the intake model gave no answer (a timeout or an
+ * error): without this every such prompt falls back to the same side-view platformer, and a
+ * request for an open world silently becomes one. Only plain words are read; the model's own
+ * reading is better and is used whenever it arrives.
+ */
+export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  if (!OPEN_WORLD_WORDS.test(prompt)) return read;
+  const city = CITY_WORDS.test(prompt);
+  const genre = city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure";
+  const set: Partial<AxisChoice> = {};
+  for (const [axis, value] of [["structure", "open_world"], ["genre", genre], ["view", "top"]] as const) {
+    if (optionIds(axis).includes(value)) set[axis] = value;
+  }
+  return { known: { ...read.known, ...set }, choice: { ...read.choice, ...set } };
+}
+
 function recipeView(genre: GenreId): View | undefined {
   const v = recipeFor(genre)?.view;
   return v === "side" || v === "top" ? v : undefined;

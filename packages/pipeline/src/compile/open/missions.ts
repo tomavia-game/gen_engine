@@ -332,6 +332,38 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
 }
 
 /**
+ * Every recipe input can be had (V1's `open.recipe_input`, an error no ladder step can act on). An input
+ * nothing gives is usually an animal part written without its source ("wolf_fur" in a game with a Snow
+ * Wolf): the enemy whose name shares a word with the item drops it, always. With no such enemy the input
+ * is taken out of the recipe; when it is the recipe's only input, the first natural material stands in.
+ */
+export function settleRecipeInputs(s: SourceSpec & { recipes: GameSpec["recipes"]; blocks: GameSpec["blocks"] }, fix: (m: string) => void): void {
+  const src = itemSources(s);
+  const words = (id: string) => id.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
+  const natural = () => s.blocks.find((b) => b.abundance > 0 && b.drops.length)?.drops[0]!.item ?? "";
+  const missing = new Set(s.recipes.flatMap((r) => r.inputs.map((x) => x.item)).filter((item) => item && !src.has(item)));
+  for (const item of missing) {
+    const w = new Set(words(item));
+    const from = s.enemies.find((e) => [...words(e.id), ...words(e.name)].some((x) => w.has(x)));
+    if (from) {
+      from.drops = [...from.drops, { item, chance: 1 }];
+      src.set(item, new Set(["other"]));
+      fix(`recipes: nothing gave ${item}; ${from.id} drops it`);
+      continue;
+    }
+    for (const r of s.recipes) {
+      if (!r.inputs.some((x) => x.item === item)) continue;
+      const rest = r.inputs.filter((x) => x.item !== item);
+      const stand = natural();
+      if (rest.length) r.inputs = rest;
+      else if (stand && stand !== r.item) r.inputs = [{ item: stand, n: r.inputs[0]!.n }];
+      else continue;
+      fix(`recipe ${r.id}: nothing gave ${item}; ${rest.length ? "the recipe no longer asks for it" : `it asks for ${stand} instead`}`);
+    }
+  }
+}
+
+/**
  * A mission's choice stage waits on a flag a dialogue choice sets; when no dialogue offers that choice the
  * stage could never finish (`quest.choice_flag_unset`). Compile makes it a talk with the mission's giver (the
  * person the choice is put to), which the static phase's code fix also does but only when time allows.

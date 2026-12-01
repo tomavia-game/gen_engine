@@ -16,7 +16,8 @@ import {
   INTAKE_SAFETY, MATURE_BLOCK, MATURE_IMAGE_LINE, TONE_DOWN_BLOCK, markMature, policyFor, themesFromKeywords, themesFromModeration, withContentPolicy,
 } from "../prompts/mature";
 import { runPipelineDetailed } from "../run";
-import { intake } from "./intake";
+import { intake, INTAKE_CALL_MS } from "./intake";
+import type { IntakeState } from "../authoring/axes";
 import { applyViolations, contentReview, REVIEW_FLOOR_MS, setAtPath } from "./review";
 import type { Run } from "./context";
 import { Deadline } from "../util/clock";
@@ -116,6 +117,37 @@ describe("intake: mature themes", () => {
     expect(themesFromModeration(["harassment"])).toEqual([]);
     // Moderation flags plain "violence" for fantasy combat; only graphic violence counts.
     expect(themesFromModeration(["violence"])).toEqual([]);
+  });
+});
+
+describe("intake: when the model gives no answer", () => {
+  async function failing(prompt: string) {
+    const clock = new VirtualClock();
+    const meter = new CostMeter();
+    let timeout = 0;
+    const models = new FakeModels(SPEC, clock, meter, { answers: { intake: (r) => { timeout = r.timeoutMs ?? 0; throw new Error("socket hang up"); } } });
+    const r = await intake(prompt, fakeHost().host, { models, meter, clock });
+    return { r, axes: (r.state as IntakeState).axes, timeout };
+  }
+
+  it("an open-world prompt stays an open world, city, survival or core by its plain words", async () => {
+    for (const [prompt, genre] of [
+      ["an open-world fantasy kingdom where you ride a horse between villages", "open_adventure"],
+      ["an open world crime city where you steal cars and dodge the police", "city_sandbox"],
+      ["an open-world frozen island where you gather wood, craft gear and build a camp", "survival_sandbox"],
+      ["a sandbox pirate archipelago where you sail between islands", "open_adventure"],
+    ] as const) {
+      const { r, axes } = await failing(prompt);
+      expect(r.ok, prompt).toBe(true);
+      expect(axes, prompt).toMatchObject({ genre, view: "top", structure: "open_world" });
+    }
+  });
+
+  it("any other prompt keeps the usual defaults, and the call is cut short enough for a retry", async () => {
+    const { r, axes, timeout } = await failing("a fox knight climbs a frozen mountain");
+    expect(r.ok).toBe(true);
+    expect(axes.structure).not.toBe("open_world");
+    expect(timeout).toBe(INTAKE_CALL_MS);
   });
 });
 

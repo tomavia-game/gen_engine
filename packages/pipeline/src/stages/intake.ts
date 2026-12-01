@@ -12,7 +12,7 @@
  * backup) so the creator can confirm 18+, and never refuse on their own.
  */
 import type { IntakeOutput, MatureTheme, PipelineHost } from "@gen/spec";
-import { axesFromChoice, choiceFromIntake, engagingDefaults, questionsFromIntake, type IntakeState } from "../authoring/axes";
+import { axesFromChoice, choiceFromIntake, choiceFromPrompt, engagingDefaults, questionsFromIntake, type IntakeState } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
@@ -24,6 +24,9 @@ import { clip } from "../util/text";
 import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
 const REFUSAL = "That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?";
+
+/** Cap on one intake model call; with the retry (deadline.has(12 s)) the two attempts stay under about 27 s. */
+export const INTAKE_CALL_MS = 12_000;
 
 export interface IntakeDeps {
   models?: Models;
@@ -41,13 +44,17 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   const moderation: Promise<Moderation | null> = models.moderate(prompt).catch(() => null);
   let out: Partial<IntakeOut> = {};
   let modelRefused = false;
+  let modelFailed = false;
   try {
     out = await models.json<IntakeOut>({
       role: "small", label: "intake", system: INTAKE_SYSTEM, user: intakeUser(prompt),
-      schema: intakeSchema().json, schemaName: "intake", effort: "low", maxTokens: 8000, timeoutMs: deadline.callTimeout(30_000),
+      // Intake normally answers in 3 to 6 s. A call that hangs is cut at INTAKE_CALL_MS so the model
+      // layer's one retry still fits inside the API request that waits for this (30 s on AWS).
+      schema: intakeSchema().json, schemaName: "intake", effort: "low", maxTokens: 8000, timeoutMs: deadline.callTimeout(INTAKE_CALL_MS),
     });
   } catch (err) {
     if (err instanceof RefusalError) modelRefused = true;
+    else modelFailed = true;
     // Any other failure: continue with defaults so the player is never blocked by intake.
   }
   const mod = await moderation;
@@ -58,7 +65,8 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     await host.progress({ stage: "intake", status: "failed", pct: 100, note: "declined", cost }).catch(() => {});
     return { ok: false, refusal: clip(out.refusal || REFUSAL, 300), summary: "", questions: [], state: null, cost };
   }
-  const read = choiceFromIntake(out);
+  // With no answer from the model, the prompt's own plain words decide what they can (an open world stays one).
+  const read = modelFailed ? choiceFromPrompt(prompt, choiceFromIntake(out)) : choiceFromIntake(out);
   const known = read.known;
   const choice = engagingDefaults(read.choice, known, prompt);
   const axes = axesFromChoice(choice, out);
