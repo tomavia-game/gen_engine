@@ -12,6 +12,7 @@ import { MusicEngine } from "./music/engine";
 import { mixSeed } from "./rng";
 import { SfxEngine } from "./sfx/engine";
 import { EventMapper, type SfxCall } from "./sfx/mapping";
+import { OpenLoops } from "./open/loops";
 import type { SoundName } from "./sfx/sounds";
 
 export interface AudioOptions {
@@ -55,6 +56,9 @@ export class WebAudioEngine implements AudioEngine {
   private lowHealth = false;
   private nextBeat = 0;
   private destroyed = false;
+  /** Open world: engine, siren and night loops (null for every other game). */
+  private loops: OpenLoops | null = null;
+  private vehicleKinds = new Map<string, string>();
 
   constructor(private spec: GameSpec, opts: AudioOptions = {}) {
     const ctx = opts.context ?? new AudioContext({ latencyHint: "interactive" });
@@ -81,6 +85,10 @@ export class WebAudioEngine implements AudioEngine {
 
     this.director = new MoodDirector(spec);
     this.mapper = new EventMapper(spec);
+    if (spec.open) {
+      this.loops = new OpenLoops(ctx, this.noise, this.sfxVol);
+      for (const v of spec.vehicles ?? []) this.vehicleKinds.set(v.id, v.kind);
+    }
 
     if ((opts.timer ?? !opts.context) && typeof setInterval === "function") {
       // Keeps music flowing between frames and when the shell renders slowly.
@@ -117,6 +125,7 @@ export class WebAudioEngine implements AudioEngine {
 
     this.updateDuck(state, now);
     this.updateHealth(state, now);
+    this.loops?.update(state, now, (ref) => this.vehicleKinds.get(ref) ?? "car");
     this.pump();
   }
 
@@ -143,6 +152,7 @@ export class WebAudioEngine implements AudioEngine {
     const now = this.clock();
     if (paused) this.music.pause(now);
     else this.music.resume(now);
+    this.loops?.setMuted(paused, now);
   }
 
   destroy(): void {
@@ -153,6 +163,7 @@ export class WebAudioEngine implements AudioEngine {
     const now = this.clock();
     this.music.stop(now);
     this.sfx.stopAll(now);
+    this.loops?.stop(now);
     const ctx = this.ctx as AudioContext;
     if (typeof ctx.close === "function" && ctx.state !== "closed") void ctx.close().catch(() => {});
   }
