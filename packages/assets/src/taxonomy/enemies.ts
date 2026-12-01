@@ -140,7 +140,7 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_sentry_turret | Sentry Turret | a sentry gun turret on a tripod | machine | turret,sniper | robot",
   "enm_roller_bot | Roller Bot | a round rolling robot with spikes | machine | charger,chaser | robot",
   "enm_spider_bot | Spider Bot | a spider-legged robot | machine | chaser,ambusher | robot",
-  "enm_bomb_bot | Bomb Bot | a small walking bomb robot | machine | exploder | robot",
+  "enm_bomb_bot | Fuse Bot | a squat copper robot on tank treads with a glowing red reactor dome on its back and a blinking antenna | machine | exploder | robot",
   "enm_shield_bot | Shield Bot | a robot with a large riot shield | machine | shielded,guard | robot",
   "enm_repair_bot | Repair Bot | a small floating repair bot with a wrench arm | machine | healer | robot,flying",
   "enm_factory_mech | Heavy Mech | a heavy mech walker | machine | brute | robot",

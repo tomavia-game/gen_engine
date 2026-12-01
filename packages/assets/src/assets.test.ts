@@ -6,7 +6,7 @@ import { BIOMES, DECOR_CATEGORIES, ENEMY_ARCHETYPES, ITEM_KINDS, OBJECT_TYPES } 
 import { packAtlas } from "./atlas";
 import { measureColors } from "./color";
 import { contactSheet } from "./contact";
-import { buildManifest, validateManifest } from "./manifest";
+import { buildManifest, loadManifest, validateManifest } from "./manifest";
 import { processSprite } from "./process";
 import { blank, decode } from "./raster";
 import { searchLibrary } from "./search";
@@ -121,6 +121,27 @@ describe("manifest and search", () => {
     expect(searchLibrary(m, { text: "glowing lanterns" }, 1)[0].asset.id).toBe("prop_forest_lantern");
     expect(searchLibrary(m, { text: "tree", kinds: ["enemy"] }, 5).every((r) => r.asset.kind === "enemy")).toBe(true);
     expect(searchLibrary(m, { text: "", biome: "forest", role: "light" }, 1)[0].asset.id).toBe("prop_forest_lantern");
+  });
+});
+
+describe("the generated library", () => {
+  const root = join(__dirname, "../../../library");
+  const m = loadManifest(join(root, "manifest.json"));
+
+  it("validates with every file present", () => {
+    expect(validateManifest(m, root)).toEqual([]);
+    expect(m.assets.length).toBeGreaterThan(1000);
+  });
+
+  it("answers typical asset-stage queries", () => {
+    const tree = searchLibrary(m, { text: "tree", biome: "forest", role: "tall" }, 3);
+    expect(tree.every((r) => r.asset.biomes.includes("forest") && r.asset.roles.includes("tall"))).toBe(true);
+    expect(searchLibrary(m, { text: "frost-covered boar with tusks", kinds: ["enemy"] }, 1)[0].asset.id).toBe("enm_rime_boar");
+    expect(searchLibrary(m, { text: "small armored knight with a red plume", kinds: ["character"] }, 1)[0].asset.id).toBe("chr_knight_pim");
+    expect(searchLibrary(m, { text: "small fireball", kinds: ["projectile"] }, 1)[0].asset.id).toBe("prj_fireball");
+    const chest = m.assets.find((a) => a.id === "obj_chest_wood")!;
+    expect(chest.frames.closed).toHaveLength(1);
+    expect(chest.frames.open).toHaveLength(1);
   });
 });
 
