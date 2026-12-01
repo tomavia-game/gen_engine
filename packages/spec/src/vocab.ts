@@ -278,7 +278,7 @@ export const OBJECT_TYPES = v({
   /** S1 open core. */
   safehouse: { desc: "Saves the game, heals, and becomes the respawn point. Open worlds place one at every safehouse or home point of interest.", views: ["top"], enabled: false },
   /** S4 survival. */
-  bed: { desc: "Sleep through the night when no enemy is near; sets the respawn point and saves.", views: ["top"], enabled: false },
+  bed: { desc: "Sleep through the night when no enemy is near; sets the respawn point and saves.", views: ["top"] },
   /** S4 survival. */
   storage: { desc: "A box that keeps items the player puts in and takes out on interact.", views: ["top"], enabled: false },
   /** S3 economy and crime. */
@@ -447,7 +447,7 @@ export const ITEM_KINDS = v({
   heal: { desc: "Restores health immediately on pickup." },
   /** S4 */ tool: { desc: "A tool. ref = tool kind (axe, pick, shovel), n = tier 1-5. The best tool held is used automatically when mining.", views: ["top"], enabled: false },
   /** S4 */ block: { desc: "A placeable block. ref = block id. Placing one uses it up; mining the block gives its drops.", views: ["top"], enabled: false },
-  /** S4 */ material: { desc: "A crafting material (wood, ore, cloth). No direct effect.", views: ["top"], enabled: false },
+  /** S4 */ material: { desc: "A crafting material (wood, ore, cloth). No direct effect.", views: ["top"] },
   /** S3 */ ammo: { desc: "Ammunition. ref = weapon id it loads (empty = every weapon that uses this item), n = rounds per pickup as a tier 1-5.", views: ["top"], enabled: false },
   /** S2 */ vehicle: { desc: "Ownership of vehicle ref: picking it up parks that vehicle, owned by the player, at the nearest road.", views: ["top"], enabled: false },
   /** S4 */ blueprint: { desc: "Teaches recipe ref when picked up.", views: ["top"], enabled: false },
