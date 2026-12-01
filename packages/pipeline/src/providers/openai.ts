@@ -6,6 +6,7 @@ import type { Effort, ImageInput, ImageRequest, ImageResult, JsonRequest, Modera
 export interface TextResult {
   value: unknown;
   usage: Usage;
+  stop: string;
 }
 
 /** OpenAI Responses API with strict json_schema output, plus moderation and images. */
@@ -49,14 +50,18 @@ export class OpenAIProvider {
       };
       for (const item of r.output ?? []) {
         if (item.type === "message") {
-          for (const c of item.content) if (c.type === "refusal") throw new RefusalError(c.refusal || "declined");
+          for (const c of item.content) if (c.type === "refusal") throw Object.assign(new RefusalError(c.refusal || "declined"), { usage, stop: "refusal" });
         }
       }
       if (r.status === "incomplete") {
         const why = r.incomplete_details?.reason ?? "incomplete";
-        throw Object.assign(new Error(`${req.label}: response incomplete (${why})`), { usage });
+        throw Object.assign(new Error(`${req.label}: response incomplete (${why})`), { usage, stop: `incomplete:${why}`, raw: r.output_text?.slice(0, 6000) });
       }
-      return { value: parseJsonText(r.output_text), usage };
+      try {
+        return { value: parseJsonText(r.output_text), usage, stop: String(r.status ?? "") };
+      } catch {
+        throw Object.assign(new Error(`${req.label}: reply was not valid JSON`), { usage, stop: String(r.status ?? ""), raw: r.output_text?.slice(0, 6000) });
+      }
     } catch (err) {
       if (!opts.instructed && looksLikeSchemaRejection(err)) throw new SchemaRejectedError(String((err as Error).message));
       throw err;

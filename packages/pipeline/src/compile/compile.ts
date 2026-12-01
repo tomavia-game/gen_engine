@@ -174,6 +174,13 @@ export function compile(a: Authoring): CompileResult {
     }
     primary = weapons[0]!.id;
   }
+  // A peaceful game states it with a weapon of kind none (the engine's "no attack"), which checklists can test for.
+  if (!primary && !combatOn && !weapons.some((w) => w.kind !== "none")) {
+    const existing = weapons.find((w) => w.kind === "none");
+    const id = existing?.id ?? t.weapon.add("no_attack", "No Attack");
+    if (!existing) weapons.push({ id, name: "No Attack", kind: "none", damage: 1, speed: 3, range: 1, knockback: 1, element: "none", count: 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false });
+    primary = id;
+  }
   const secondary = t.weapon.resolve(rp.secondary);
   const special = t.weapon.resolve(rp.special);
   const player: GameSpec["player"] = {

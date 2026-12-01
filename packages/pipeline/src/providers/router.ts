@@ -91,11 +91,17 @@ export function createModels(opts: RouterOptions): Models {
         ref.provider === "anthropic"
           ? await an().json(ref.model, req, { instructed, images })
           : { ...(await oa().json(ref.model, req, { instructed, images })), model: ref.model };
-      meter.record({ label: req.label, model: `${ref.provider}:${r.model}`, kind: images ? "vision" : "text", usage: r.usage, ms: clock.now() - t0, ok: true }, req.role);
+      const fallback = r.model !== ref.model ? `served by ${r.model} after a refusal fallback` : undefined;
+      meter.record({ label: req.label, model: `${ref.provider}:${r.model}`, kind: images ? "vision" : "text", usage: r.usage, ms: clock.now() - t0, ok: true, stop: r.stop, ...(instructed ? { instructed } : {}), ...(fallback ? { note: fallback } : {}) }, req.role);
       return r.value;
     } catch (err) {
-      const usage = (err as { usage?: Usage }).usage ?? { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 };
-      meter.record({ label: req.label, model: refString(ref), kind: images ? "vision" : "text", usage, ms: clock.now() - t0, ok: false, note: String((err as Error).message).slice(0, 200) }, req.role);
+      const e = err as { usage?: Usage; stop?: string; raw?: string; message?: string; status?: number };
+      const usage = e.usage ?? { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 };
+      meter.record({
+        label: req.label, model: refString(ref), kind: images ? "vision" : "text", usage, ms: clock.now() - t0, ok: false,
+        note: `${e.status ? `HTTP ${e.status}: ` : ""}${String(e.message ?? err).slice(0, 300)}`,
+        ...(e.stop ? { stop: e.stop } : {}), ...(e.raw ? { raw: e.raw } : {}), ...(instructed ? { instructed } : {}),
+      }, req.role);
       throw err;
     }
   }
@@ -109,6 +115,7 @@ export function createModels(opts: RouterOptions): Models {
       } catch (err) {
         if (!(err instanceof SchemaRejectedError)) throw err;
         log(`[models] ${req.label}: strict schema rejected by ${refString(ref)}, using instructed JSON`);
+        meter.note(`strict schema "${req.schemaName}" rejected by ${refString(ref)}; instructed JSON used (${String((err as Error).message).slice(0, 160)})`);
         instructedOnly.add(key);
       }
     }
