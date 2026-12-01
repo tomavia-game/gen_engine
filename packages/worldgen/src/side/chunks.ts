@@ -342,8 +342,8 @@ const gauntlet: Chunk = (c) => {
   L.wp();
   while (L.x - x0 < len) {
     const roll = L.rng.next();
-    if (roll < 0.25) L.step(-L.rng.int(1, L.rise));
-    else if (roll < 0.5) L.step(L.rng.int(1, 2));
+    if (roll < 0.25) L.step(L.lean() * L.rng.int(1, L.rise));
+    else if (roll < 0.5) L.step(-L.lean() * L.rng.int(1, 2));
     else if (roll < 0.62 && L.diff >= 3) L.gap(Math.min(2, L.maxGap(0)), 0);
     else if (roll < 0.75) {
       // A short raised ledge a shooter can hold.
@@ -641,7 +641,7 @@ export const SIDE_CHUNKS: Record<string, Chunk[]> = {
 export function connector(L: Lin, tense: boolean) {
   const n = Math.max(1, Math.round((tense ? L.rng.int(3, 5) : L.rng.int(2, 3)) * Math.min(1, L.scale + 0.2)));
   L.run(n);
-  if (L.rng.chance(0.35)) L.step(L.rng.pick([-1, 1]));
+  if (L.rng.chance(0.5)) L.step(L.lean() * L.rng.int(1, Math.min(2, L.rise)));
 }
 
 /** Filler traversal used to grow L-size stages. */

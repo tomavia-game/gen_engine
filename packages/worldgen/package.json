@@ -11,7 +11,9 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "preview": "tsx scripts/preview.ts"
+    "preview": "tsx scripts/preview.ts",
+    "stress": "tsx scripts/stress.ts",
+    "test": "vitest run --root ../.. packages/worldgen"
   },
   "dependencies": {
     "@gen/spec": "workspace:*"

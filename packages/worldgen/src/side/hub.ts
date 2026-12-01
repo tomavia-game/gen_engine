@@ -180,7 +180,6 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   const keepClear: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const sideOpen = (cell: Cell, d: number) => edges.some((e) => (e.a === cell.id || e.b === cell.id) && cells[e.a === cell.id ? e.b : e.a]!.j === cell.j && cells[e.a === cell.id ? e.b : e.a]!.i === cell.i + d) || (cell === entry && (cell.i === 0 ? -1 : 1) === d) || (cell === goal && (goal.i === 0 ? -1 : goal.i === C - 1 ? 1 : 0) === d);
   for (const e of edges) carveEdge(kit, cells[e.a]!, cells[e.b]!, e, box, keepClear, spec, sideOpen);
-  if (process.env.HUB_DEBUG) for (const e of edges) console.log(`${cells[e.a]!.i},${cells[e.a]!.j} -> ${cells[e.b]!.i},${cells[e.b]!.j} ${e.kind} ${e.ability ?? ""} ${e.gate?.kind ?? ""}`);
 
   // Entry and exits.
   const eb = box(entry);
@@ -190,6 +189,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   if (plan.from) b.anchor(`from:${plan.from}`, ax, eb.floor);
   for (const from of plan.incoming) if ((ctx.world.regions.get(from)?.order ?? 0) < plan.order) b.anchor(`from:${from}`, ax, eb.floor);
   kit.safe.push({ x: ax, y: eb.floor, r: 9 });
+  keepClear.push({ x0: entrySide === "L" ? eb.x0 - 1 : eb.x1 - 7, x1: entrySide === "L" ? eb.x0 + 7 : eb.x1 + 1, y0: eb.floor - 6, y1: eb.floor });
   for (const e of plan.exits.filter((e) => e.back)) {
     const wx = entrySide === "L" ? 0 : W - 1;
     b.fill(entrySide === "L" ? 0 : eb.x1, eb.floor - 4, 1 + (entrySide === "L" ? eb.x0 - 1 : 0), 4, Tile.Empty, 0);
@@ -217,6 +217,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       b.fill(goalSide === "L" ? 0 : gb.x1, ey, goalSide === "L" ? gb.x0 : W - gb.x1, 4, Tile.Empty, 0);
       rect = { x: wx, y: ey, w: 1, h: 4 };
       anchor = { x: goalSide === "L" ? gb.x0 + 0.5 : gb.x1 - 0.5, y: gb.floor };
+      keepClear.push({ x0: goalSide === "L" ? gb.x0 - 1 : gb.x1 - 8, x1: goalSide === "L" ? gb.x0 + 8 : gb.x1 + 1, y0: gb.floor - 8, y1: gb.floor });
     }
     const g = gateSpec(e.gate);
     if (g && !placedDoors.some((p) => sameGate(p, g))) {
@@ -383,7 +384,36 @@ function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; 
     const y2 = y - rise;
     if (y2 > r.top + 3 && x2 > r.x0 + 1 && x2 + w < r.x1 - 1 && !blocked(x2 - 1, x2 + w + 1, y2) && rng.chance(0.6)) b.fill(x2, y2, w, 1, Tile.OneWay);
   }
-  if (rng.chance(0.5)) {
+  // One architectural feature per chamber so no two rooms read the same.
+  const feature = rng.int(0, 3);
+  if (feature === 0) {
+    // A terrace: a raised shelf against one wall, one step up, with a ledge over it.
+    const w = rng.int(5, 7);
+    const left = rng.chance(0.5);
+    const x = left ? r.x0 + 1 : r.x1 - 1 - w;
+    if (!blocked(x - 1, x + w + 1, r.floor - 1)) {
+      b.fill(x, r.floor - Math.min(rise, 1), w, Math.min(rise, 1), Tile.Solid);
+      const ly = r.floor - 1 - rise;
+      if (ly > r.top + 3 && !blocked(x, x + w, ly)) b.fill(x + 1, ly, w - 2, 1, Tile.OneWay);
+    }
+  } else if (feature === 1) {
+    // Hanging pillars from the ceiling, leaving head room to walk under.
+    for (let k = 0; k < 2; k++) {
+      const x = rng.int(r.x0 + 3, r.x1 - 4);
+      if (!blocked(x - 1, x + 2, r.floor - 4)) b.fill(x, r.top, 2, Math.max(1, r.floor - 4 - r.top), Tile.Solid);
+    }
+  } else if (feature === 2) {
+    // A long bridge across the middle of the room.
+    const x = r.x0 + 4, w = r.x1 - r.x0 - 8;
+    const y = r.floor - 2 * rise - 1;
+    if (y > r.top + 3 && !blocked(x, x + w, y)) {
+      b.fill(x, y, w, 1, Tile.OneWay);
+      // Steps up to it at both ends.
+      if (!blocked(x - 1, x + 2, r.floor - rise)) b.fill(x - 1, r.floor - rise, 3, 1, Tile.OneWay);
+      if (!blocked(x + w - 2, x + w + 1, r.floor - rise)) b.fill(x + w - 2, r.floor - rise, 3, 1, Tile.OneWay);
+    }
+  } else {
+    // A low block or two to vault.
     const x = rng.int(r.x0 + 3, r.x1 - 6);
     if (!blocked(x - 1, x + 4, r.floor - 1)) b.fill(x, r.floor - 1, 3, 1, Tile.Solid);
   }
@@ -444,7 +474,11 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
       // Spikes only where solid floor runs at least three tiles either side, so they never hug a hole or ladder.
       const x0 = Math.floor(slotX) - 1;
       let sound = true;
-      for (let x = x0 - 3; x < x0 + gapW + 3; x++) if (b.get(x, r.floor) !== Tile.Solid || b.get(x, r.floor - 1) !== Tile.Empty) sound = false;
+      for (let x = x0 - 3; x < x0 + gapW + 3; x++) {
+        if (b.get(x, r.floor) !== Tile.Solid) sound = false;
+        // Full jump headroom over the strip.
+        for (let y = r.floor - 6; y < r.floor; y++) if (b.get(x, y) === Tile.Solid || b.get(x, y) === Tile.Ladder) sound = false;
+      }
       if (sound) for (let x = x0; x < x0 + gapW; x++) b.set(x, r.floor, Tile.Hazard);
     }
       break;

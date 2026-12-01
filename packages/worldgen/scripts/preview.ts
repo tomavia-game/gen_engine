@@ -4,18 +4,19 @@
  *   pnpm --filter @gen/worldgen preview [fixture|synthetic:<layout>] [seed] [outDir]
  *
  * Writes <outDir>/<spec>_<area>.png (via ImageMagick `convert`) and prints
- * the check report. outDir defaults to ./preview-out (git-ignored by you).
+ * the check report. outDir defaults to <os tmpdir>/worldgen-preview.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { tmpdir } from "node:os";
 import type { GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld, renderAscii, renderPpm } from "../src/index";
 import { syntheticSpec } from "../src/synthetic";
 
 const [which = "all", seedArg, outArg] = process.argv.slice(2);
-const out = outArg ?? "preview-out";
+const out = outArg ?? join(tmpdir(), "worldgen-preview");
 mkdirSync(out, { recursive: true });
 
 const specs: [string, GameSpec][] = [];

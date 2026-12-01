@@ -42,6 +42,14 @@ export class Lin {
     this.j = this.kit.jumper(a);
   }
 
+  /** Rows to step by preference: back toward the stage's middle band, so long stages roll rather than climb forever. */
+  lean(): number {
+    const mid = (this.minGy + this.maxGy) / 2 + 3;
+    if (this.gy < mid - 4) return 1;
+    if (this.gy > mid + 4) return -1;
+    return this.rng.chance(0.5) ? 1 : -1;
+  }
+
   /** Whole-tile climb the player can always make from a standstill next to the step. */
   get rise(): number {
     return Math.max(1, Math.min(4, maxRise(this.j, 1)));

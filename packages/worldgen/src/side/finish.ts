@@ -79,7 +79,9 @@ export function settleSpawns(kit: SideKit): void {
     let y = Math.round(p.y);
     if (!blocked(x, y - 1)) return;
     for (let k = 0; k < 6 && blocked(x, y - 1); k++) y--;
-    if (!blocked(x, y - 1) && !blocked(x, y - 2)) p.y = y;
+    if (!blocked(x, y - 1) && !blocked(x, y - 2)) { p.y = y; return; }
+    // Nothing above: try below (a hovering spawn inside a hanging block).
+    for (let yy = Math.round(p.y) + 1; yy < Math.round(p.y) + 8; yy++) if (!blocked(x, yy - 1) && !blocked(x, yy - 2)) { p.y = yy; return; }
   };
   for (const s of b.spawns) if (!s.props?.path && s.kind !== "boss" || s.kind === "boss") lift(s);
   for (const k of Object.keys(b.anchors)) lift(b.anchors[k]!);
