@@ -1,0 +1,36 @@
+{
+ "ok": true,
+ "issues": [
+  {
+   "code": "verify.playtests_skipped",
+   "severity": "info",
+   "path": "",
+   "message": "No playtest stage ran, so ok reflects static checks only."
+  }
+ ],
+ "playtests": [],
+ "balance": {},
+ "checklist": [
+  {
+   "id": "c_dash",
+   "pass": true,
+   "note": "dash is available"
+  },
+  {
+   "id": "c_regions",
+   "pass": true,
+   "note": "3 regions (need 3)"
+  },
+  {
+   "id": "c_boss",
+   "pass": true,
+   "note": "2 phases (need 2)"
+  },
+  {
+   "id": "c_npc",
+   "pass": true,
+   "note": "1 dialogue node with a choice (need 1)"
+  }
+ ],
+ "ms": 22.767588000000046
+}

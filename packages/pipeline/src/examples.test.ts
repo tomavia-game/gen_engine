@@ -13,8 +13,13 @@ describe("committed example bundles", () => {
       const bundle = JSON.parse(readFileSync(path.join(dir, name, "bundle.json"), "utf8")) as GameBundle;
       const spec = parseSpec(bundle.spec);
       expect(staticCheck(spec).issues.filter((i) => i.severity === "error" && !i.fixed)).toEqual([]);
-      expect(bundle.assets.slots.titlecard?.url).toBe("assets/titlecard.jpg");
-      expect(spec.look.titleCard).toBe("gen:titlecard");
+      // Generated games carry their title card; fixture samples have none.
+      if (!name.startsWith("fixture_")) {
+        expect(bundle.assets.slots.titlecard?.url).toBe("assets/titlecard.jpg");
+        expect(spec.look.titleCard).toBe("gen:titlecard");
+      }
+      // Every slot points at an asset the bundle carries.
+      for (const s of Object.values(bundle.assets.slots)) expect(bundle.assets.assets[s.asset], s.asset).toBeTruthy();
     });
   }
 });
