@@ -42,6 +42,9 @@ export function gateOpen(g: Gate | undefined, s: Pick<SolveState, "items" | "abi
       return s.bosses.has(g.ref);
     case "clear":
       return true;
+    // Open-world gate kinds (tool, rep, vehicle): treated as open until P1 orders them (docs/OPENWORLD.md).
+    default:
+      return true;
   }
 }
 

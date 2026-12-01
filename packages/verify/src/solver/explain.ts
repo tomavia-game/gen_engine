@@ -89,6 +89,8 @@ export class Explainer {
         case "quest": return this.chain(`${label} quest ${gate.ref} done`, this.quest(gate.ref));
         case "boss": return this.chain(`${label} boss ${gate.ref} defeated`, this.boss(gate.ref));
         case "clear": return { steps: [`${label} the area cleared, and the player cannot deal damage`], cycle: false };
+        // Open-world gate kinds: V1 (docs/OPENWORLD.md) explains them.
+        default: return { steps: [`${label} ${gate.kind} ${gate.ref}, which the solver does not model yet`], cycle: false };
       }
     });
   }

@@ -40,8 +40,23 @@ export const slot = {
   objectType: (type: string, biome: string) => `objtype:${type}:${biome}`,
   prop: (biome: string, category: DecorCategory) => `prop:${biome}:${category}`,
   landmark: (id: string) => `landmark:${id}`,
-  /** Side view: fill texture for solid ground. Top view: wall texture. */
-  terrain: (biome: string, part: "ground" | "wall" | "floor" | "path" | "platform") => `terrain:${biome}:${part}`,
+  /**
+   * Side view: fill texture for solid ground. Top view: wall texture. Open worlds add
+   * road (asphalt or packed dirt), marking (lane lines, tiled along a road), sidewalk,
+   * facade (building wall, tiles horizontally per floor) and roof.
+   */
+  terrain: (biome: string, part: "ground" | "wall" | "floor" | "path" | "platform" | "road" | "marking" | "sidewalk" | "facade" | "roof") => `terrain:${biome}:${part}`,
+  /** Open world: a vehicle or mount (directional sprite set, see Asset.dirs). */
+  vehicle: (id: string) => `vehicle:${id}`,
+  /** Open world: an ambient pedestrian look. */
+  ped: (id: string) => `ped:${id}`,
+  /**
+   * Open world: a block. Trees, plants, lights and stations resolve to upright props;
+   * rock, ore, soil, built and seal blocks resolve to seamless textures drawn on cubes.
+   */
+  block: (id: string) => `block:${id}`,
+  /** Open world: the building or set piece of a generated point of interest (garage, clinic, camp). */
+  poi: (kind: string, biome: string) => `poi:${kind}:${biome}`,
   cap: (biome: string) => `cap:${biome}`,
   backdrop: (biome: string, depth: "far" | "mid" | "near") => `backdrop:${biome}:${depth}`,
   portrait: (id: string) => `portrait:${id}`,

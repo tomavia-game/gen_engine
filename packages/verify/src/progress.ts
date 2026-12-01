@@ -147,6 +147,8 @@ function everMet(m: Model, u: Union, id: string): boolean {
     case "quest": { const q = m.ix.quests.get(g.ref); return !!q && u.quests.get(g.ref) === q.stages.length; }
     case "boss": return u.bosses.has(g.ref);
     case "clear": return u.enemies.size > 0 || m.startCanDamage;
+    // Open-world gate kinds: V1 (docs/OPENWORLD.md).
+    default: return false;
   }
 }
 

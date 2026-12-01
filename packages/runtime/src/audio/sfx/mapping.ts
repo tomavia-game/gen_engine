@@ -55,6 +55,8 @@ const WEAPON_SOUNDS: Record<string, SoundName | null> = {
 const PICKUP_SOUNDS: Record<ItemKind, SoundName> = {
   key: "pickup_key", consumable: "pickup_item", quest: "pickup_quest", currency: "pickup_currency",
   ability: "pickup_ability", upgrade: "pickup_upgrade", weapon: "pickup_weapon", collectible: "pickup_collectible", heal: "pickup_heal",
+  // Open-world item kinds: placeholders until R2 (docs/OPENWORLD.md) gives them their own sounds.
+  tool: "pickup_weapon", block: "pickup_item", material: "pickup_item", ammo: "pickup_item", vehicle: "pickup_key", blueprint: "pickup_upgrade",
 };
 
 const OBJECT_SOUNDS = { open: "obj_open", close: "obj_close", on: "obj_on", off: "obj_off", break: "obj_break", use: "obj_use" } as const;
@@ -126,6 +128,21 @@ export const EVENT_SOUNDS: EventSounds = {
   hitstop: () => [],
   flash: () => [],
   ambience: () => [],
+  // Open-world events: silent stubs until work package R2 (docs/OPENWORLD.md) gives them sounds.
+  vehicle: () => [],
+  crash: () => [],
+  wanted: () => [],
+  crime: () => [],
+  weapon: () => [],
+  money: () => [],
+  rep: () => [],
+  mission: () => [],
+  race: () => [],
+  clock: () => [],
+  discover: () => [],
+  save: () => [],
+  block: () => [],
+  craft: () => [],
 };
 
 /** Seconds between currency pickups that keep a streak going. */

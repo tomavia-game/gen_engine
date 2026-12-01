@@ -116,3 +116,7 @@ Take a new enemy archetype, `burrower`, as the example. Other kinds of id follow
 8. **Design knowledge.** Add the id to the genre recipes and pattern cards in `packages/design/src/` where it belongs, wrapped in backticks in a card's `apply` text so the tests validate it, and run `pnpm vitest run packages/design`.
 9. **Art.** If it needs sprites the library lacks (for example a new object type), add jobs to the taxonomy in `packages/assets/src/taxonomy/` and generate them (see [ASSETS.md](ASSETS.md)).
 10. **Prove it.** Put it in a fixture or a test spec and play it headless with the bot. A mechanic is not done until a test or a playtest exercises it.
+
+## Open worlds
+
+A game with `open` set is an open world: its `top_open` regions are districts of one seamless map, quests with `mission` are offered by givers on the map, and the tables `vehicles`, `factions`, `peds`, `blocks` and `recipes` drive the city and survival systems. Fields added to existing schemas for this (`Region.district`, enemy mix `when`, `Landmark.poi` and `interior`, `QuestStage.begin`, `timer` and `fail`, `Weapon.ammo` and `mag`, `Enemy.faction`, `Npc.faction`, `Look.gore`, `meta.mature` and `themes`) are optional, so every other game is unchanged; `openTables(spec)` reads the new tables with empty defaults. The vocabulary for all of it starts disabled. Design, systems and the work plan: [OPENWORLD.md](OPENWORLD.md). Examples: `fixtures/open_saltmarrow.ts` and `fixtures/open_sundered_vale.ts`.
