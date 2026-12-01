@@ -19,6 +19,8 @@ import { chaseShare } from "./objectives";
 import { survivalData } from "../survival/api";
 import { landmarkPoint } from "./places";
 import { sharedName } from "./describe";
+import { offerFirst } from "./offers";
+import { spawnVehicle } from "../vehicles";
 
 /* ------------------------------------------------------------- fakes */
 
@@ -171,6 +173,18 @@ describe("steal", () => {
     expect(mev(ev).find((e) => e.state === "passed")).toMatchObject({ reward: ECONOMY.reward[1], text: `Mission passed. You earned ${ECONOMY.reward[1]} Chits.` });
     expect(g.state.player.inventory.chits).toBe(money + ECONOMY.reward[1]!);
     expect(ev.some((e) => e.t === "save")).toBe(true);
+  });
+
+  it("the offer's first step names where the stage puts the vehicle, not a parked one of the same kind nearer the player", () => {
+    const g = game(CITY, [steal()]);
+    // A courier van parked by the player, far from Pier Four (a generated city parks some in its streets).
+    const parked = spawnVehicle(g, "courier_van", g.player.x + 3, g.player.y)!;
+    expect(parked).toBeTruthy();
+    const first = offerFirst(g, g.spec.quests[0]!);
+    expect(first).toBe("Steal the Courier Van at Pier Four in Harbor Row.");
+    start(g, "m");
+    expect(view(g, "m").instruction).toBe(first);
+    expect(view(g, "m").target?.entity).not.toBe(parked.id);
   });
 
   it("wrecking it fails the stage; retry puts everything back where the stage began", () => {
