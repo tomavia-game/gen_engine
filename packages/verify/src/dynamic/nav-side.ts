@@ -1,0 +1,749 @@
+/**
+ * Side-view navigation with real physics.
+ *
+ * A platform graph is built from the live collision: a segment is a run of
+ * cells a body can stand on at one height; moving platforms are extra nodes.
+ * Edges between segments are optimistic estimates from the player's jump
+ * envelope. A* picks a route of segments; each hop is then executed by
+ * searching short macro-actions (run to a take-off point, jump with some hold,
+ * steer, dash, double jump, wall-jump, drop through) with the simulation
+ * itself as the forward model: a trial is kept when the player lands where the
+ * route wants, and rolled back otherwise. A hop no candidate achieves removes
+ * its edge, and the route is planned again; when no route remains the target
+ * is reported unreachable with what was tried.
+ */
+import { Button, Flag, NO_INPUT, SIDE, Tile, sideEnvelope, type EntityView, type InputFrame } from "@gen/spec";
+import type { Bot } from "./bot";
+import { AStar, LiveGrid } from "./grid";
+import type { GateRef } from "./knowledge";
+import type { Drive } from "./types";
+
+interface Seg {
+  id: number;
+  y: number;
+  x0: number;
+  x1: number;
+  /** Support is a falling platform: do not linger. */
+  transient: boolean;
+  oneway: boolean;
+}
+
+interface Plat {
+  id: number;
+  /** Live entity ref. */
+  ref: string;
+  /** Top-centre path points. */
+  path: { x: number; y: number }[];
+  w: number;
+}
+
+interface Macro {
+  takeoff: number;
+  jump: boolean;
+  hold: number;
+  /** Air steering: "toward" the landing point, or hold `dir`. */
+  steer: "toward" | "hold";
+  dir: number;
+  delay: number;
+  dashAt: number;
+  doubleAt: number;
+  wall: boolean;
+  drop: boolean;
+  wait: number;
+  ladder: number;
+  /** Ride a platform: hop toward the live platform. */
+  plat: string;
+}
+
+const BASE: Macro = { takeoff: NaN, jump: true, hold: 40, steer: "toward", dir: 0, delay: 0, dashAt: -1, doubleAt: -1, wall: false, drop: false, wait: 0, ladder: -1, plat: "" };
+const HW = SIDE.bodyW / 2;
+
+export class SideNav {
+  grid!: LiveGrid;
+  private segs: Seg[] = [];
+  private plats: Plat[] = [];
+  private segAt!: Int32Array;
+  private byRow = new Map<number, Seg[]>();
+  private edgeCache = new Map<number, { to: number; cost: number }[]>();
+  private failedEdges = new Set<string>();
+  private astar!: AStar;
+  private sig = "";
+  private abil = "";
+  private route: number[] = [];
+  private routeGoal = "";
+  private routeT = -999;
+  private hopFail = new Map<string, number>();
+  private airT = 0;
+  lastNote = "";
+
+  constructor(readonly bot: Bot) {
+    this.refresh(true);
+  }
+
+  private get env() {
+    return sideEnvelope(this.bot.spec.player, this.bot.state.player.abilities);
+  }
+
+  refresh(force = false): void {
+    const sig = this.bot.doorSignature();
+    const abil = this.bot.state.player.abilities.join(",");
+    if (!force && sig === this.sig && abil === this.abil) return;
+    if (abil !== this.abil) this.failedEdges.clear();
+    this.sig = sig;
+    this.abil = abil;
+    this.build();
+    this.routeT = -999;
+  }
+
+  /* --------------------------------------------------------------- graph */
+
+  private build(gatesOpen = false): void {
+    const bot = this.bot;
+    const a = bot.area;
+    this.grid = new LiveGrid(a, bot.sim);
+    const g = this.grid;
+    // Doors the player can open by walking up to them count as open.
+    for (const [cell, d] of bot.doorCells()) {
+      if (g.t[cell] !== Tile.Solid) continue;
+      if (d.gate && (gatesOpen || bot.canPassGate(d.gate)) && d.gate.kind !== "clear") g.t[cell] = Tile.Empty;
+    }
+    const w = a.w;
+    const h = a.h;
+    const swim = bot.hasAbility("swim");
+    const support = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const t = g.t[i]!;
+      if (t === Tile.Solid || t === Tile.Breakable) support[i] = 1;
+      else if (t === Tile.OneWay) support[i] = 2;
+      else if (t === Tile.Ladder && (i < w || g.t[i - w] !== Tile.Ladder)) support[i] = 2;
+    }
+    const transient = new Uint8Array(w * h);
+    this.plats = [];
+    for (const s of a.spawns) {
+      if (s.kind !== "object") continue;
+      const type = bot.know.typeOf(s);
+      const pw = s.props?.w ?? 3;
+      if (type === "falling_platform") {
+        const y = Math.round(s.y);
+        for (let x = Math.floor(s.x - pw / 2 + 0.01); x <= Math.floor(s.x + pw / 2 - 0.01); x++) if (x >= 0 && x < w && y >= 0 && y < h && !support[y * w + x]) {
+          support[y * w + x] = 2;
+          transient[y * w + x] = 1;
+        }
+      } else if (type === "moving_platform") {
+        const path = s.props?.path?.length ? s.props.path : [{ x: s.x, y: s.y }];
+        this.plats.push({ id: -1, ref: s.ref, path: path.map((p) => ({ x: p.x, y: p.y })), w: pw });
+      }
+    }
+    const free = (x: number, y: number) => {
+      if (y < 0) return true;
+      const t = g.at(x, y);
+      return t !== Tile.Solid && t !== Tile.Breakable && t !== Tile.Hazard && (t !== Tile.Water || swim);
+    };
+    this.segs = [];
+    this.byRow.clear();
+    this.segAt = new Int32Array(w * h).fill(-1);
+    for (let y = 2; y < h; y++) {
+      let x = 0;
+      while (x < w) {
+        const ok = (xx: number) => support[y * w + xx]! > 0 && free(xx, y - 1) && free(xx, y - 2);
+        if (!ok(x)) {
+          x++;
+          continue;
+        }
+        const s: Seg = { id: this.segs.length, y, x0: x, x1: x, transient: false, oneway: true };
+        while (x < w && ok(x)) {
+          this.segAt[y * w + x] = s.id;
+          s.x1 = x;
+          if (transient[y * w + x]) s.transient = true;
+          if (support[y * w + x] === 1) s.oneway = false;
+          x++;
+        }
+        this.segs.push(s);
+        const row = this.byRow.get(y) ?? [];
+        row.push(s);
+        this.byRow.set(y, row);
+      }
+    }
+    this.plats.forEach((p, i) => (p.id = this.segs.length + i));
+    this.astar = new AStar(this.segs.length + this.plats.length + 1);
+    this.edgeCache.clear();
+  }
+
+  private node(id: number): Seg | Plat {
+    return id < this.segs.length ? this.segs[id]! : this.plats[id - this.segs.length]!;
+  }
+  private isPlat(id: number): boolean {
+    return id >= this.segs.length;
+  }
+
+  /** Rough reachability from the jump envelope; trials prove or refute it. */
+  private canHop(rise: number, gap: number): boolean {
+    const env = this.env;
+    const wall = this.bot.hasAbility("wall_jump");
+    const maxRise = env.maxClimb + 0.4 + (wall ? 8 : 0);
+    if (rise > maxRise) return false;
+    const reach = rise <= 0 ? env.maxGap + 1.2 + Math.sqrt(-rise) * 1.5 : env.maxGap * Math.max(0.35, 1 - 0.45 * (rise / Math.max(1, env.maxClimb))) + 1.2;
+    return gap <= reach;
+  }
+
+  private edges(id: number): { to: number; cost: number }[] {
+    const cached = this.edgeCache.get(id);
+    if (cached) return cached;
+    const out: { to: number; cost: number }[] = [];
+    const add = (to: number, cost: number) => {
+      if (to !== id && !this.failedEdges.has(`${id}>${to}`)) out.push({ to, cost });
+    };
+    const env = this.env;
+    if (!this.isPlat(id)) {
+      const A = this.segs[id]!;
+      for (let y = A.y - 14; y <= A.y + 16; y++) {
+        for (const B of this.byRow.get(y) ?? []) {
+          if (B.id === A.id) continue;
+          const gap = Math.max(0, B.x0 - (A.x1 + 1), A.x0 - (B.x1 + 1));
+          const rise = A.y - B.y;
+          if (gap > 16) continue;
+          if (!this.canHop(rise, gap)) continue;
+          add(B.id, gap + Math.abs(rise) * 1.5 + (rise > 0 ? 3 : 1.5) + Math.abs((B.x0 + B.x1) / 2 - (A.x0 + A.x1) / 2) * 0.2);
+        }
+      }
+      for (const P of this.plats) {
+        const near = P.path.some((p) => {
+          const gap = Math.max(0, p.x - P.w / 2 - (A.x1 + 1), A.x0 - (p.x + P.w / 2));
+          return this.canHop(A.y - p.y, gap) && Math.abs(A.y - p.y) < env.maxClimb + 1;
+        });
+        if (near) add(P.id, 6);
+      }
+    } else {
+      const P = this.node(id) as Plat;
+      for (const p of P.path) {
+        for (let y = Math.round(p.y) - 8; y <= Math.round(p.y) + 10; y++) {
+          for (const B of this.byRow.get(y) ?? []) {
+            const gap = Math.max(0, B.x0 - (p.x + P.w / 2), p.x - P.w / 2 - (B.x1 + 1));
+            if (this.canHop(p.y - B.y, gap) && !out.some((e) => e.to === B.id)) add(B.id, 4 + gap);
+          }
+        }
+      }
+    }
+    this.edgeCache.set(id, out);
+    return out;
+  }
+
+  /* -------------------------------------------------------------- where */
+
+  /** The node the player stands on, or -1 in the air. */
+  current(): number {
+    const me = this.bot.me();
+    if (!(me.flags & Flag.Grounded)) return -1;
+    for (const P of this.plats) {
+      const e = this.platEntity(P);
+      if (e && Math.abs(me.y - (e.y - e.h)) < 0.06 && Math.abs(me.x - e.x) < e.w / 2 + HW) return P.id;
+    }
+    const y = Math.round(me.y);
+    if (Math.abs(me.y - y) > 0.06) return -1;
+    const w = this.grid.w;
+    for (const dx of [0, -HW + 0.02, HW - 0.02]) {
+      const x = Math.floor(me.x + dx);
+      const s = this.segAt[y * w + x];
+      if (s !== undefined && s >= 0) return s;
+    }
+    return -1;
+  }
+
+  private platEntity(P: Plat): EntityView | undefined {
+    return this.bot.state.entities.find((e) => e.kind === "object" && e.ref === P.ref);
+  }
+
+  private isGoal(id: number, tx: number, ty: number, r: number, exit: boolean): boolean {
+    if (this.isPlat(id)) return false;
+    const s = this.segs[id]!;
+    if (exit) {
+      const ex = this.bot.area.exits.find((e) => tx >= e.rect.x && tx <= e.rect.x + e.rect.w && ty >= e.rect.y && ty <= e.rect.y + e.rect.h);
+      if (ex) {
+        const cy = s.y - SIDE.bodyH / 2;
+        return cy >= ex.rect.y - 0.01 && cy <= ex.rect.y + ex.rect.h + 0.01 && s.x1 + 1 > ex.rect.x && s.x0 < ex.rect.x + ex.rect.w;
+      }
+    }
+    const nx = Math.max(s.x0 + HW, Math.min(s.x1 + 1 - HW, tx));
+    const dy = Math.abs(s.y - SIDE.bodyH / 2 - (ty - 0.5));
+    return Math.abs(nx - tx) <= Math.max(r, 0.6) && dy <= Math.max(r, 0.6) + 1.1;
+  }
+
+  private plan(from: number, tx: number, ty: number, r: number, exit: boolean): number[] | null {
+    const n = this.segs.length + this.plats.length;
+    void n;
+    return this.astar.search(from, (i) => this.isGoal(i, tx, ty, r, exit), (i, push) => {
+      for (const e of this.edges(i)) push(e.to, e.cost);
+    }, (i) => {
+      const s = this.node(i);
+      const cx = "path" in s ? s.path[0]!.x : (s.x0 + s.x1 + 1) / 2;
+      const cy = "path" in s ? s.path[0]!.y : s.y;
+      return Math.max(0, Math.abs(cx - tx) - 3) * 0.5 + Math.max(0, Math.abs(cy - ty) - 3) * 0.5;
+    }, 20_000);
+  }
+
+  /** Gates of closed doors standing in the way, found by planning as if every door were open. */
+  private blockers(from: number, tx: number, ty: number, r: number, exit: boolean): GateRef[] {
+    const bot = this.bot;
+    const doors = [...bot.doorCells().entries()].filter(([c, d]) => d.gate && !bot.canPassGate(d.gate) && this.grid.t[c] === Tile.Solid);
+    if (!doors.length) return [];
+    const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
+    this.build(true);
+    const path = this.plan(Math.min(from, this.segs.length - 1), tx, ty, r, exit);
+    const out: GateRef[] = [];
+    if (path) {
+      for (let i = 0; i + 1 < path.length; i++) {
+        const A = this.node(path[i]!);
+        const B = this.node(path[i + 1]!);
+        if ("path" in A || "path" in B) continue;
+        const xa = Math.min(A.x0, B.x0) - 1;
+        const xb = Math.max(A.x1, B.x1) + 1;
+        const ya = Math.min(A.y, B.y) - 4;
+        const yb = Math.max(A.y, B.y);
+        for (const [c, d] of doors) {
+          const x = c % this.grid.w;
+          const y = Math.floor(c / this.grid.w);
+          if (x >= xa && x <= xb && y >= ya && y <= yb && !out.some((g) => g.kind === d.gate!.kind && g.ref === d.gate!.ref)) out.push(d.gate!);
+        }
+      }
+      // A door the route walks through without hopping (inside one segment span) also blocks.
+      for (const id of path) {
+        const s = this.node(id);
+        if ("path" in s) continue;
+        for (const [c, d] of doors) {
+          const x = c % this.grid.w;
+          const y = Math.floor(c / this.grid.w);
+          if (y < s.y && y >= s.y - 3 && x >= s.x0 && x <= s.x1 && !out.some((g) => g.kind === d.gate!.kind && g.ref === d.gate!.ref)) out.push(d.gate!);
+        }
+      }
+    }
+    Object.assign(this, saved);
+    this.edgeCache.clear();
+    return out;
+  }
+
+  /** Is it safe to take a step in this direction (ground ahead, or a short drop)? */
+  safeStep(dir: number): boolean {
+    const me = this.bot.me();
+    if (!(me.flags & Flag.Grounded)) return true;
+    const x = Math.floor(me.x + dir * (HW + 0.3));
+    const y = Math.round(me.y);
+    for (let dy = 0; dy <= 3; dy++) {
+      const t = this.grid.at(x, y + dy);
+      if (t === Tile.Hazard) return false;
+      if (t === Tile.Solid || t === Tile.Breakable || t === Tile.OneWay) return dy <= 3;
+    }
+    return false;
+  }
+
+  /* -------------------------------------------------------------- drive */
+
+  drive(tx: number, ty: number, r: number, exit = false): Drive {
+    this.refresh();
+    const bot = this.bot;
+    const me = bot.me();
+    if (!exit && Math.hypot(me.x - tx, me.y - ty) <= r && me.flags & Flag.Grounded) return { kind: "arrived" };
+    const cur = this.current();
+    if (cur < 0) {
+      // Airborne or on something unmapped: let physics settle, steering gently toward the target.
+      this.airT++;
+      if (this.airT > 240) {
+        this.airT = 0;
+        return { kind: "move", input: { ...NO_INPUT, moveX: Math.sign(tx - me.x), buttons: Button.Jump } };
+      }
+      return { kind: "move", input: { ...NO_INPUT, moveX: me.flags & Flag.Grounded ? Math.sign(tx - me.x) : 0 } };
+    }
+    this.airT = 0;
+    const goalKey = `${Math.round(tx * 2)},${Math.round(ty * 2)},${r},${exit}`;
+    if (goalKey !== this.routeGoal || bot.tick - this.routeT > 120 || this.route[0] !== cur) {
+      this.routeGoal = goalKey;
+      this.routeT = bot.tick;
+      const path = this.plan(cur, tx, ty, r, exit);
+      if (!path) {
+        const gates = this.blockers(cur, tx, ty, r, exit);
+        bot.reportBlockers(gates);
+        const s = this.node(cur);
+        const where = "path" in s ? `a moving platform` : `the ledge at x ${s.x0}-${s.x1 + 1}, y ${s.y}`;
+        this.lastNote = gates.length
+          ? `blocked by ${gates.map((g) => `${g.kind} ${g.ref}`).join(", ")}`
+          : `no jump route from ${where} to ${tx.toFixed(1)},${ty.toFixed(1)} within the jump envelope (max climb ${this.env.maxClimb.toFixed(1)}, max gap ${this.env.maxGap.toFixed(1)})${this.failedEdges.size ? `; ${this.failedEdges.size} tested hops failed` : ""}`;
+        this.route = [];
+        return { kind: "unreachable", note: this.lastNote };
+      }
+      this.route = path;
+    }
+    if (this.route.length <= 1) return this.walkOn(cur, tx, exit);
+    const next = this.route[1]!;
+    return this.hop(cur, next, tx, ty);
+  }
+
+  /** On the goal segment: walk to the target x (or into the exit). */
+  private walkOn(cur: number, tx: number, exit: boolean): Drive {
+    const me = this.bot.me();
+    if (this.isPlat(cur)) return { kind: "move", input: NO_INPUT };
+    const s = this.segs[cur]!;
+    const x = exit ? tx : Math.max(s.x0 + HW + 0.05, Math.min(s.x1 + 1 - HW - 0.05, tx));
+    const dx = x - me.x;
+    if (!exit && Math.abs(dx) < 0.2) return { kind: "arrived" };
+    return { kind: "move", input: { ...NO_INPUT, moveX: Math.abs(dx) < 0.6 ? Math.sign(dx) * 0.5 : Math.sign(dx) } };
+  }
+
+  /** Execute one hop of the route: walk near the take-off, then test macros until one lands. */
+  private hop(from: number, to: number, tx: number, ty: number): Drive {
+    const bot = this.bot;
+    const me = bot.me();
+    const key = `${from}>${to}`;
+    if (this.isPlat(from) && !this.isPlat(to)) return this.ride(from, to, key);
+    const A = this.segs[from]!;
+    const goalX = this.isPlat(to) ? this.platPoint(this.node(to) as Plat, A).x : this.landX(this.segs[to]!, me.x, tx);
+    const goalY = this.isPlat(to) ? this.platPoint(this.node(to) as Plat, A).y : this.segs[to]!.y;
+    const take = this.takeoffs(A, to, goalX, goalY);
+    // Walk (no trials) until close to the first take-off point.
+    const t0 = take[0]!;
+    if (Math.abs(me.x - t0) > 3 && !A.transient) {
+      const dir = Math.sign(t0 - me.x);
+      return { kind: "move", input: { ...NO_INPUT, moveX: dir } };
+    }
+    if (bot.trialsLeft <= 0) {
+      this.lastNote = "out of tested-jump budget";
+      return { kind: "unreachable", note: this.lastNote };
+    }
+    const cands = this.candidates(A, to, goalX, goalY, take);
+    const later = new Set(this.route.slice(1));
+    for (const m of cands) {
+      if (bot.trialsLeft <= 0) break;
+      const ok = bot.trial(() => this.runMacro(m, from, to, goalX, later));
+      if (ok) {
+        this.routeT = -999;
+        this.hopFail.delete(key);
+        return { kind: "acted" };
+      }
+    }
+    // Nothing worked: drop the edge and plan again.
+    this.failedEdges.add(key);
+    this.edgeCache.delete(from);
+    this.routeT = -999;
+    const B = this.node(to);
+    this.lastNote = `tested ${cands.length} jumps from x ${A.x0}-${A.x1 + 1}, y ${A.y} to ${"path" in B ? "a moving platform" : `x ${B.x0}-${B.x1 + 1}, y ${B.y}`} and none landed`;
+    bot.say(this.lastNote);
+    return { kind: "move", input: NO_INPUT };
+  }
+
+  private platPoint(P: Plat, A: Seg): { x: number; y: number } {
+    let best = P.path[0]!;
+    let bd = Infinity;
+    const ax = (A.x0 + A.x1 + 1) / 2;
+    for (const p of P.path) {
+      const d = Math.abs(p.x - ax) + Math.abs(p.y - A.y) * 2;
+      if (d < bd) {
+        bd = d;
+        best = p;
+      }
+    }
+    return best;
+  }
+
+  /** Where to aim to land on B: the point of B nearest the player, a little inside. */
+  private landX(B: Seg, fromX: number, tx: number): number {
+    const inside = (x: number) => Math.max(B.x0 + 0.6, Math.min(B.x1 + 1 - 0.6, x));
+    if (B.x1 - B.x0 < 1) return (B.x0 + B.x1 + 1) / 2;
+    const near = inside(fromX);
+    return Math.abs(near - fromX) < 0.01 ? inside(tx) : near;
+  }
+
+  private takeoffs(A: Seg, to: number, gx: number, gy: number): number[] {
+    const lo = A.x0 + 0.05;
+    const hi = A.x1 + 1 - 0.05;
+    const me = this.bot.me();
+    const out: number[] = [];
+    const add = (x: number) => {
+      const c = Math.max(lo, Math.min(hi, x));
+      if (!out.some((o) => Math.abs(o - c) < 0.3)) out.push(c);
+    };
+    if (gx > hi) add(hi - 0.1);
+    else if (gx < lo) add(lo + 0.1);
+    else {
+      add(gx);
+      // Jumping up through a ceiling needs a gap: try under each end of the target as well.
+      const B = this.isPlat(to) ? null : this.segs[to]!;
+      if (B && gy < A.y) {
+        add(B.x0 - 0.4);
+        add(B.x1 + 1.4);
+        add(B.x0 + 0.5);
+        add(B.x1 + 0.5);
+      }
+    }
+    add(me.x);
+    if (gx > hi) add(hi - 2.5);
+    else if (gx < lo) add(lo + 2.5);
+    return out;
+  }
+
+  private candidates(A: Seg, to: number, gx: number, gy: number, take: number[]): Macro[] {
+    const bot = this.bot;
+    const rise = A.y - gy;
+    const dir = Math.sign(gx - take[0]!) || Math.sign(gx - bot.me().x) || 1;
+    const out: Macro[] = [];
+    const add = (m: Partial<Macro>) => out.push({ ...BASE, takeoff: take[0]!, dir, ...m });
+    const has = (a: string) => bot.hasAbility(a);
+    const isPlat = this.isPlat(to);
+    const plat = isPlat ? (this.node(to) as Plat).ref : "";
+    if (isPlat) {
+      for (const wait of [0, 15, 30, 45, 60, 90, 120, 150, 180, 240]) {
+        add({ wait, plat, jump: rise > -0.5 });
+        if (rise < 0.5) add({ wait, plat, jump: false });
+      }
+      return out;
+    }
+    const B = this.segs[to]!;
+    if (rise <= 0.01) {
+      // Same height or lower: walking off or a small hop first.
+      if (rise < -0.5) add({ jump: false });
+      if (A.oneway && B.x0 <= A.x1 && B.x1 >= A.x0) add({ drop: true, takeoff: Math.max(A.x0 + 0.5, Math.min(A.x1 + 0.5, gx)) });
+      add({});
+      add({ hold: 10 });
+      add({ hold: 4 });
+      add({ steer: "hold" });
+    } else {
+      add({});
+      add({ steer: "hold" });
+      for (const t of take.slice(1)) add({ takeoff: t });
+      add({ delay: 10 });
+    }
+    if (has("double_jump")) {
+      add({ doubleAt: 22 });
+      add({ doubleAt: 14 });
+      for (const t of take.slice(1)) add({ takeoff: t, doubleAt: 20 });
+    }
+    if (has("dash")) {
+      add({ dashAt: 18 });
+      add({ dashAt: 8 });
+      add({ dashAt: 26 });
+      if (has("double_jump")) add({ doubleAt: 22, dashAt: 36 });
+    }
+    if (has("wall_jump")) {
+      add({ wall: true });
+      add({ wall: true, steer: "hold", dir: -dir });
+      for (const t of take.slice(1)) add({ wall: true, takeoff: t });
+    }
+    // A ladder column between the two.
+    const lc = this.ladderBetween(A, B);
+    if (lc >= 0) add({ ladder: lc, takeoff: lc + 0.5, jump: false });
+    // Timed obstacles (crushers, saws, moving gaps): wait a little and try the basics again.
+    for (const wait of [20, 50, 90]) {
+      add({ wait });
+      if (has("dash")) add({ wait, dashAt: 18 });
+    }
+    for (const t of take.slice(1)) add({ takeoff: t, hold: 12 });
+    return out.slice(0, 40);
+  }
+
+  private ladderBetween(A: Seg, B: Seg): number {
+    const g = this.grid;
+    const x0 = Math.max(A.x0, B.x0 - 1);
+    const x1 = Math.min(A.x1, B.x1 + 1);
+    for (let x = x0; x <= x1; x++) {
+      const ya = Math.min(A.y, B.y) - 1;
+      const yb = Math.max(A.y, B.y);
+      for (let y = ya; y <= yb; y++) if (g.at(x, y) === Tile.Ladder) return x;
+    }
+    return -1;
+  }
+
+  /**
+   * Play one macro on the live sim (inside a trial). True when the player
+   * lands on the target or on a node further along the route, unhurt by hazards.
+   */
+  private runMacro(m: Macro, from: number, to: number, gx: number, later: Set<number>): boolean {
+    const bot = this.bot;
+    let phase: "wait" | "approach" | "air" | "ladder" = m.wait > 0 ? "wait" : m.ladder >= 0 ? "ladder" : "approach";
+    let t = 0;
+    let airT = 0;
+    let waited = 0;
+    let lastX = bot.me().x;
+    let lastY = bot.me().y;
+    let wallLock = 0;
+    let held = 0;
+    const startDeaths = bot.state.stats.deaths;
+    const startY = bot.me().y;
+    for (let step = 0; step < 420; step++) {
+      const me = bot.me();
+      if (bot.state.mode !== "playing") {
+        if (bot.state.mode === "transition") return later.size > 0 && to === this.route[this.route.length - 1];
+        return false;
+      }
+      // Teleported back by a hazard.
+      if (Math.abs(me.x - lastX) > 1.6 || Math.abs(me.y - lastY) > 1.6) return false;
+      lastX = me.x;
+      lastY = me.y;
+      const grounded = (me.flags & Flag.Grounded) !== 0;
+      let input: InputFrame = { ...NO_INPUT };
+      if (phase === "wait") {
+        if (++waited >= m.wait) phase = m.ladder >= 0 ? "ladder" : "approach";
+        if (m.plat) {
+          // Stand at the take-off point while waiting.
+          const dx = m.takeoff - me.x;
+          if (Math.abs(dx) > 0.2) input.moveX = Math.sign(dx) * (Math.abs(dx) < 0.6 ? 0.5 : 1);
+        }
+      } else if (phase === "ladder") {
+        const dx = m.ladder + 0.5 - me.x;
+        const goingUp = this.nodeY(to) < this.segs[from]!.y;
+        if (Math.abs(dx) > 0.15 && me.anim !== "climb") input.moveX = Math.sign(dx) * 0.6;
+        else input.moveY = goingUp ? -1 : 1;
+        if (me.anim !== "climb" && t > 30 && grounded && me.y !== startY) return this.landedOk(to, later);
+        if (t > 30 && grounded && me.anim !== "climb" && Math.abs(me.y - startY) > 0.5) return this.landedOk(to, later);
+        if (t > 300) return false;
+      } else if (phase === "approach") {
+        let target = m.takeoff;
+        if (m.plat) {
+          const pe = bot.state.entities.find((e) => e.ref === m.plat);
+          if (pe) target = m.takeoff;
+        }
+        const dx = target - me.x;
+        const reached = Math.abs(dx) < 0.12 || (m.dir > 0 ? me.x >= target : me.x <= target) && Math.abs(me.vx) > 1 && Math.sign(me.vx) === m.dir;
+        if (!grounded && t > 2) {
+          phase = "air";
+        } else if (reached || t > 200) {
+          if (m.drop) {
+            input.moveY = 1;
+            input.buttons |= Button.Jump;
+            phase = "air";
+          } else if (m.jump) {
+            if (bot.held & Button.Jump) {
+              input.moveX = m.dir;
+            } else {
+              input.buttons |= Button.Jump;
+              input.moveX = m.delay > 0 ? 0 : m.dir;
+              phase = "air";
+              held = 1;
+            }
+          } else {
+            input.moveX = m.dir;
+            if (!grounded) phase = "air";
+          }
+        } else input.moveX = Math.abs(dx) < 0.5 && m.jump ? Math.sign(dx) * 0.5 : Math.sign(dx);
+        if (m.plat && phase === "air") {
+          const pe = bot.state.entities.find((e) => e.ref === m.plat);
+          if (pe) input.moveX = Math.sign(pe.x - me.x) || m.dir;
+        }
+      } else {
+        airT++;
+        // Jump held for `hold` ticks.
+        if (m.jump && held > 0 && held < m.hold) {
+          input.buttons |= Button.Jump;
+          held++;
+        }
+        let steerX = gx;
+        if (m.plat) {
+          const pe = bot.state.entities.find((e) => e.ref === m.plat);
+          if (pe) steerX = pe.x;
+        }
+        if (airT < m.delay) input.moveX = 0;
+        else if (m.steer === "hold") input.moveX = m.dir;
+        else {
+          const dx = steerX - me.x;
+          input.moveX = Math.abs(dx) < 0.25 ? 0 : Math.sign(dx);
+        }
+        if (m.doubleAt >= 0 && airT === m.doubleAt) {
+          input.buttons |= Button.Jump;
+          held = 1;
+        }
+        if (m.doubleAt >= 0 && airT === m.doubleAt - 1) input.buttons &= ~Button.Jump;
+        if (m.dashAt >= 0 && airT === m.dashAt) {
+          input.buttons |= Button.Dash;
+          input.moveX = Math.sign(steerX - me.x) || m.dir;
+        }
+        if (m.wall && !grounded) {
+          const side = this.wallSide(me);
+          if (wallLock > 0) {
+            wallLock--;
+            input.moveX = wallLock > 4 ? -this.lastWall : this.lastWall * 0.0;
+          } else if (side !== 0 && me.vy > -3) {
+            // Kick off: release then press jump.
+            if (bot.held & Button.Jump) input.buttons &= ~Button.Jump;
+            else {
+              input.buttons |= Button.Jump;
+              input.moveX = -side;
+              this.lastWall = side;
+              wallLock = 10;
+              held = 1;
+            }
+          } else if (side === 0 && airT > 4) {
+            // Drift back toward the wall we left, or toward the goal.
+            input.moveX = this.lastWall !== 0 && Math.abs(gx - me.x) > 1.5 ? this.lastWall : Math.sign(gx - me.x);
+          }
+        }
+        if (grounded && airT > 2) {
+          const node = this.current();
+          if (node === to || later.has(node)) return bot.state.stats.deaths === startDeaths;
+          if (node === from && airT < 6) {
+            phase = "approach";
+            airT = 0;
+          } else return false;
+        }
+        if (airT > 260) return false;
+      }
+      bot.step(input);
+      t++;
+    }
+    void this.platRider;
+    return false;
+  }
+
+  private lastWall = 0;
+  private platRider = 0;
+
+  private landedOk(to: number, later: Set<number>): boolean {
+    const n = this.current();
+    return n === to || later.has(n);
+  }
+
+  private nodeY(id: number): number {
+    const s = this.node(id);
+    return "path" in s ? s.path[0]!.y : s.y;
+  }
+
+  private wallSide(me: EntityView): number {
+    const y0 = me.y - SIDE.bodyH * 0.8;
+    const y1 = me.y - SIDE.bodyH * 0.25;
+    for (const s of [-1, 1]) {
+      const x = me.x + s * (HW + 0.08);
+      if (this.bot.sim.solidAt(x, y0) || this.bot.sim.solidAt(x, y1)) return s;
+    }
+    return 0;
+  }
+
+  /** On a moving platform: stay on it, and test hops off toward the next node now and then. */
+  private ride(from: number, to: number, key: string): Drive {
+    const bot = this.bot;
+    const P = this.node(from) as Plat;
+    const pe = this.platEntity(P);
+    const me = bot.me();
+    const B = this.segs[to]!;
+    const n = (this.hopFail.get(key) ?? 0) + 1;
+    this.hopFail.set(key, n);
+    if (n > 60 * 12) {
+      this.failedEdges.add(key);
+      this.edgeCache.delete(from);
+      this.hopFail.delete(key);
+      this.routeT = -999;
+      return { kind: "move", input: NO_INPUT };
+    }
+    // Close enough to try?
+    const near = Math.max(0, B.x0 - me.x, me.x - (B.x1 + 1)) < this.env.maxGap + 1 && me.y - B.y > -this.env.maxClimb - 0.5 && me.y - B.y < 8;
+    if (near && n % 8 === 0 && bot.trialsLeft > 0) {
+      const later = new Set(this.route.slice(1));
+      const gx = this.landX(B, me.x, B.x0);
+      const dir = Math.sign(gx - me.x) || 1;
+      for (const m of [{ ...BASE, takeoff: me.x, dir }, { ...BASE, takeoff: me.x, dir, jump: false }, { ...BASE, takeoff: me.x, dir, steer: "hold" as const }]) {
+        if (bot.trial(() => this.runMacro(m, from, to, gx, later))) {
+          this.hopFail.delete(key);
+          this.routeT = -999;
+          return { kind: "acted" };
+        }
+      }
+    }
+    // Stay centred on the platform.
+    const dx = pe ? pe.x - me.x : 0;
+    return { kind: "move", input: { ...NO_INPUT, moveX: Math.abs(dx) > 0.5 ? Math.sign(dx) * 0.4 : 0 } };
+  }
+}

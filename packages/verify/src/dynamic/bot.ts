@@ -1,0 +1,750 @@
+/**
+ * A playtest bot: plays a whole game through the public Sim interface (inputs
+ * in, state and events out, `solidAt`, and `save`/`load` as a forward model for
+ * testing jumps). It follows the live quest state (see brain.ts), navigates
+ * with real physics (nav-top.ts, nav-side.ts), fights (combat.ts) and records
+ * an honest PlaytestResult, including where and on what it got stuck.
+ */
+import {
+  Button, Flag, MELEE_REACH, NO_INPUT, RANGED_RANGE, t5, type Area, type BuiltWorld, type EntityView, type GameSpec,
+  type InputFrame, type PlaytestResult, type Sim, type SimEvent,
+} from "@gen/spec";
+import { createSim } from "@gen/sim";
+import { Brain, taskKey, type PlanHints } from "./brain";
+import { Combat } from "./combat";
+import type { GateRef } from "./knowledge";
+import { WorldKnowledge } from "./knowledge";
+import { TopNav, type DoorCell } from "./nav-top";
+import { SideNav } from "./nav-side";
+import { BotRng, SKILLS, type Skill, type SkillLevel } from "./skill";
+import type { Drive, RegionStats, Task, TracePoint } from "./types";
+
+export interface BotOptions {
+  seed: number;
+  skill?: SkillLevel;
+  /** Cap on simulated seconds. */
+  maxSeconds?: number;
+  /** Simulated seconds without progress before the run counts as a softlock. */
+  softlockSeconds?: number;
+  hints?: PlanHints;
+  /** Record a position trace (every half second). */
+  trace?: boolean;
+  /** Cap on tested jumps (save/load trials) per run, to bound wall-clock time. */
+  maxTrials?: number;
+  /** Log a decision line every second of play (debugging). */
+  debug?: boolean;
+  /** Failed attempts at one boss before the bot gives up (outcome "lost"). */
+  maxBossAttempts?: number;
+}
+
+export interface PlaytestRun {
+  result: PlaytestResult;
+  regions: Record<string, RegionStats>;
+  trace: TracePoint[];
+  log: string[];
+  /** Tested jumps (forward-model trials) used. */
+  trials: number;
+  ms: number;
+}
+
+interface Fight {
+  start: number;
+  hp0: number;
+  dmg0: number;
+  attempts: number;
+  won: boolean;
+  seconds: number;
+  hpLostPct: number;
+}
+
+export class Bot {
+  readonly know: WorldKnowledge;
+  readonly skill: Skill;
+  readonly rng: BotRng;
+  readonly brain: Brain;
+  readonly combat: Combat;
+  readonly side: boolean;
+  readonly opts: Required<Omit<BotOptions, "hints">> & { hints?: PlanHints };
+
+  /* live bookkeeping (only ever advanced by committed ticks) */
+  readonly bossesDown = new Set<string>();
+  readonly consumed = new Set<string>();
+  readonly blockers = new Map<string, GateRef[]>();
+  readonly failed = new Map<string, number>();
+  readonly hostileShots = new Set<number>();
+  readonly regions: Record<string, RegionStats> = {};
+  readonly fights: Record<string, Fight> = {};
+  readonly trace: TracePoint[] = [];
+  readonly log: string[] = [];
+  readonly regionsVisited: string[] = [];
+  questsDone: string[] = [];
+
+  area!: Area;
+  nav: TopNav | SideNav | null = null;
+  task: Task = { kind: "stuck", why: "start", note: "" };
+  taskLabel = "";
+  trials = 0;
+  /** Set by the navigator when the last route failed, for stuck reports. */
+  navNote = "";
+
+  private prevButtons = 0;
+  private trialDepth = 0;
+  private trialEvents: SimEvent[] = [];
+  private meCache: EntityView | null = null;
+  private meTick = -1;
+  private lastAcc = { tick: 0, dmg: 0, deaths: 0 };
+  private dirty = true;
+  private taskT = -999;
+  private progressT = 0;
+  private best = { key: "", d: Infinity };
+  private stuckSince = -1;
+  private unreachableSince = -1;
+  private pressT = new Map<number, number>();
+  private doorCache: { area: string; cells: Map<number, DoorCell>; list: number[] } | null = null;
+
+  constructor(readonly sim: Sim, readonly spec: GameSpec, opts: BotOptions) {
+    this.opts = {
+      seed: opts.seed, skill: opts.skill ?? "mid", maxSeconds: opts.maxSeconds ?? 1800, softlockSeconds: opts.softlockSeconds ?? 90,
+      trace: opts.trace ?? false, maxTrials: opts.maxTrials ?? 6000, hints: opts.hints, debug: opts.debug ?? false, maxBossAttempts: opts.maxBossAttempts ?? 6,
+    };
+    this.know = new WorldKnowledge(spec, sim.world);
+    this.skill = SKILLS[this.opts.skill];
+    this.rng = new BotRng(opts.seed * 7919 + this.opts.skill.length);
+    this.side = spec.meta.view === "side";
+    this.brain = new Brain(spec, this, opts.hints ?? { flags: new Set(), steps: [] });
+    this.combat = new Combat(this);
+    this.lastAcc = { tick: sim.state.tick, dmg: sim.state.stats.damageTaken, deaths: sim.state.stats.deaths };
+  }
+
+  /* -------------------------------------------------------------- queries */
+
+  get state() {
+    return this.sim.state;
+  }
+  get tick(): number {
+    return this.sim.state.tick;
+  }
+  me(): EntityView {
+    const st = this.sim.state;
+    if (this.meTick !== st.tick || !this.meCache) {
+      this.meCache = st.entities.find((e) => e.id === st.player.entity) ?? this.meCache!;
+      this.meTick = st.tick;
+    }
+    return this.meCache;
+  }
+  hasAbility(a: string): boolean {
+    return this.sim.state.player.abilities.includes(a);
+  }
+  hasSecondary(): boolean {
+    const id = this.sim.state.player.weapons.secondary;
+    return !!id && this.spec.weapons.some((w) => w.id === id);
+  }
+  meleeReach(): number {
+    const w = this.spec.weapons.find((x) => x.id === this.sim.state.player.weapons.primary);
+    if (!w) return 1;
+    if (w.kind.startsWith("melee")) return t5(MELEE_REACH, w.range);
+    return t5(RANGED_RANGE, w.range) * 0.8;
+  }
+  shotRange(): number {
+    const w = this.spec.weapons.find((x) => x.id === this.sim.state.player.weapons.secondary);
+    return w ? t5(RANGED_RANGE, w.range) * 0.85 : 0;
+  }
+  canPassGate(g: GateRef): boolean {
+    return this.brain.gateOpen(g);
+  }
+
+  /** Door spawns of the current area by covered cell. */
+  doorCells(): Map<number, DoorCell> {
+    return this.doorInfo().cells;
+  }
+  private doorInfo(): { cells: Map<number, DoorCell>; list: number[] } {
+    const a = this.area;
+    if (this.doorCache?.area === a.id) return this.doorCache;
+    const cells = new Map<number, DoorCell>();
+    const list: number[] = [];
+    for (const s of a.spawns) {
+      if (s.kind !== "object" || this.know.typeOf(s) !== "door") continue;
+      const w = s.props?.w ?? 1;
+      const h = s.props?.h ?? (this.side ? 3 : 1);
+      const y0 = this.side ? s.y - h : s.y - h / 2;
+      const gate = this.know.gateOf(s);
+      for (let y = Math.floor(y0 + 0.01); y <= Math.floor(y0 + h - 0.01); y++)
+        for (let x = Math.floor(s.x - w / 2 + 0.01); x <= Math.floor(s.x + w / 2 - 0.01); x++) {
+          if (x < 0 || y < 0 || x >= a.w || y >= a.h) continue;
+          cells.set(y * a.w + x, { gate, ref: s.ref });
+          list.push(y * a.w + x);
+        }
+    }
+    for (let i = 0; i < a.tiles.length; i++) if (a.tiles[i] === 7) list.push(i);
+    this.doorCache = { area: a.id, cells, list };
+    return this.doorCache;
+  }
+  /** Changes whenever a door opens or closes, a wall breaks or a block moves. */
+  doorSignature(): string {
+    const info = this.doorInfo();
+    let s = "";
+    for (const c of info.list) s += this.sim.solidAt((c % this.area.w) + 0.5, Math.floor(c / this.area.w) + 0.5) ? "1" : "0";
+    for (const e of this.sim.state.entities) if (e.variant === "push_block") s += `|${Math.floor(e.x)},${Math.floor(e.y)}`;
+    return s;
+  }
+
+  reportBlockers(gates: GateRef[]): void {
+    const k = taskKey(this.task);
+    if (gates.length) {
+      const prev = this.blockers.get(k) ?? [];
+      for (const g of gates) if (!prev.some((p) => p.kind === g.kind && p.ref === g.ref)) prev.push(g);
+      this.blockers.set(k, prev);
+      this.dirty = true;
+    }
+  }
+
+  say(msg: string): void {
+    if (this.log.length < 400) this.log.push(`[${(this.tick / 60).toFixed(1)}s ${this.sim.state.areaId}] ${msg}`);
+  }
+
+  /* ------------------------------------------------------------- stepping */
+
+  /** Advance the sim one tick with this input. Presses are edges: a held button presses once. */
+  step(input: InputFrame): void {
+    this.sim.step(input);
+    this.prevButtons = input.buttons;
+    const ev = this.sim.drainEvents();
+    if (this.trialDepth > 0) {
+      for (const e of ev) this.trialEvents.push(e);
+    } else {
+      this.process(ev);
+      this.account();
+    }
+  }
+
+  /** Buttons to hold for a press this tick: a button held last tick is released first. */
+  press(buttons: number): number {
+    return buttons & ~this.prevButtons;
+  }
+  get held(): number {
+    return this.prevButtons;
+  }
+
+  /**
+   * Run `fn` on the live sim as an experiment. If it returns true the result is
+   * kept (its events are processed); otherwise the sim is restored exactly.
+   */
+  trial(fn: () => boolean): boolean {
+    this.trials++;
+    const saved = this.sim.save();
+    const prevButtons = this.prevButtons;
+    const rng = this.rng.state;
+    this.trialDepth++;
+    this.trialEvents = [];
+    let ok = false;
+    try {
+      ok = fn();
+    } finally {
+      this.trialDepth--;
+    }
+    if (ok) {
+      const ev = this.trialEvents;
+      this.trialEvents = [];
+      this.process(ev);
+      this.account();
+    } else {
+      this.sim.load(saved);
+      this.prevButtons = prevButtons;
+      this.rng.state = rng;
+      this.trialEvents = [];
+      this.meCache = null;
+    }
+    return ok;
+  }
+
+  get trialsLeft(): number {
+    return this.opts.maxTrials - this.trials;
+  }
+
+  private process(events: SimEvent[]): void {
+    const me = this.meCache;
+    for (const e of events) {
+      switch (e.t) {
+        case "shoot": {
+          const p = this.me();
+          const py = this.side ? p.y - p.h / 2 : p.y;
+          if (Math.hypot(e.x - p.x, e.y - py) > 1.3) this.hostileShots.add(e.id);
+          break;
+        }
+        case "boss":
+          if (e.state === "intro") {
+            this.dirty = true;
+            const f = (this.fights[e.ref] ??= { start: this.tick, hp0: 0, dmg0: 0, attempts: 0, won: false, seconds: 0, hpLostPct: 0 });
+            f.start = this.tick;
+            f.dmg0 = this.sim.state.stats.damageTaken;
+            f.hp0 = this.sim.state.player.maxHp;
+            f.attempts++;
+            this.say(`boss ${e.ref} fight starts (attempt ${f.attempts})`);
+          } else if (e.state === "defeated") {
+            this.bossesDown.add(e.ref);
+            const f = this.fights[e.ref];
+            if (f) {
+              f.won = true;
+              f.seconds = (this.tick - f.start) / 60;
+              f.hpLostPct = (100 * (this.sim.state.stats.damageTaken - f.dmg0)) / Math.max(1, f.hp0);
+            }
+            this.say(`boss ${e.ref} defeated`);
+            this.progress();
+          } else if (e.state === "phase") this.progress();
+          break;
+        case "player_hurt":
+          if (this.opts.debug) {
+            const p = this.me();
+            let near = "";
+            let nd = 4;
+            for (const x of this.sim.state.entities) {
+              if (x.id === p.id || x.kind === "object" || x.kind === "npc" || x.kind === "pickup") continue;
+              const d = Math.hypot(x.x - p.x, x.y - p.y);
+              if (d < nd) {
+                nd = d;
+                near = `${x.kind}:${x.ref}:${x.variant}:${x.anim}`;
+              }
+            }
+            this.log.push(`  hurt ${e.dmg} by ${near || "?"} tells=${this.sim.state.entities.filter((x) => x.telegraphs.length).map((x) => x.telegraphs.map((t) => `${t.shape}@${t.x.toFixed(1)},${t.y.toFixed(1)} r${t.r.toFixed(1)} w${t.w.toFixed(1)} t${t.t.toFixed(2)}`).join(";")).join("|")}`);
+          }
+          break;
+        case "quest":
+          this.say(`quest ${e.quest} ${e.state}: ${e.text}`);
+          if (e.state === "done" && !this.questsDone.includes(e.quest)) this.questsDone.push(e.quest);
+          this.progress();
+          break;
+        case "area":
+          this.say(`area ${e.from} -> ${e.to}`);
+          this.progress();
+          break;
+        case "pickup":
+        case "ability":
+        case "upgrade":
+        case "levelup":
+          this.progress();
+          break;
+        case "object":
+          if (e.state === "open" || e.state === "use" || e.state === "on" || e.state === "break") this.dirty = true;
+          if (e.state === "open" || e.state === "use" || e.state === "break") this.progress();
+          break;
+        case "death":
+          if (e.kind === "player") this.say(`player died`);
+          else if (e.kind === "enemy") this.dirty = true;
+          break;
+        case "dialogue":
+          if (e.state === "close") this.dirty = true;
+          break;
+        default:
+          break;
+      }
+    }
+    void me;
+  }
+
+  private progress(): void {
+    this.progressT = this.tick;
+    this.dirty = true;
+  }
+
+  /** Attribute time, damage and deaths since the last committed tick to the current region. */
+  private account(): void {
+    const st = this.sim.state;
+    const region = this.know.regionOf(st.areaId);
+    const r = (this.regions[region] ??= { seconds: 0, damage: 0, deaths: 0, maxHp: st.player.maxHp, entered: 0 });
+    if (!this.regionsVisited.includes(region)) {
+      this.regionsVisited.push(region);
+      r.entered++;
+    }
+    const dt = st.tick - this.lastAcc.tick;
+    if (st.mode === "playing" || st.mode === "dead" || st.mode === "transition") r.seconds += dt / 60;
+    r.damage += st.stats.damageTaken - this.lastAcc.dmg;
+    const deaths = st.stats.deaths - this.lastAcc.deaths;
+    if (deaths > 0) {
+      r.deaths += deaths;
+      for (const f of Object.values(this.fights)) if (!f.won && this.sim.state.boss) f.hpLostPct = 0;
+    }
+    r.maxHp = Math.max(r.maxHp, st.player.maxHp);
+    this.lastAcc = { tick: st.tick, dmg: st.stats.damageTaken, deaths: st.stats.deaths };
+    if (this.opts.trace && st.tick % 30 === 0 && st.mode === "playing") {
+      const p = this.me();
+      this.trace.push({ t: st.tick / 60, area: st.areaId, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, hp: st.player.hp, task: this.task.kind === "stuck" ? "stuck" : `${this.task.kind} ${this.task.why}` });
+    }
+  }
+
+  /* ----------------------------------------------------------------- run */
+
+  /** Play until won, lost, stuck or out of time. */
+  run(): PlaytestRun {
+    const t0 = performance.now();
+    let outcome: PlaytestResult["outcome"] = "timeout";
+    let error: string | undefined;
+    let stuck: PlaytestResult["stuck"];
+    try {
+      for (;;) {
+        const st = this.sim.state;
+        if (st.mode === "won") {
+          outcome = "won";
+          break;
+        }
+        if (st.mode === "lost") {
+          outcome = "lost";
+          break;
+        }
+        if (st.tick / 60 >= this.opts.maxSeconds) {
+          outcome = "timeout";
+          stuck = this.stuckInfo("time limit reached");
+          break;
+        }
+        if ((this.tick - this.progressT) / 60 > this.opts.softlockSeconds) {
+          outcome = "softlock";
+          stuck = this.stuckInfo(`no progress for ${this.opts.softlockSeconds}s`);
+          break;
+        }
+        const lostFight = Object.entries(this.fights).find(([, f]) => !f.won && f.attempts > this.opts.maxBossAttempts);
+        if (lostFight) {
+          outcome = "lost";
+          stuck = this.stuckInfo(`gave up on boss ${lostFight[0]} after ${lostFight[1].attempts - 1} failed attempts`);
+          break;
+        }
+        const giveUp = this.decideAndStep();
+        if (giveUp) {
+          outcome = "softlock";
+          stuck = this.stuckInfo(giveUp);
+          break;
+        }
+      }
+    } catch (err) {
+      outcome = "error";
+      error = err instanceof Error ? `${err.message}\n${(err.stack ?? "").split("\n").slice(1, 4).join("\n")}` : String(err);
+      stuck = this.stuckInfo("bot error");
+    }
+    const st = this.sim.state;
+    const bossFights: PlaytestResult["bossFights"] = {};
+    for (const [ref, f] of Object.entries(this.fights)) bossFights[ref] = { won: f.won, seconds: round1(f.seconds || (this.tick - f.start) / 60), hpLostPct: round1(f.hpLostPct), attempts: f.attempts };
+    const result: PlaytestResult = {
+      seed: this.opts.seed,
+      skill: this.opts.skill,
+      outcome,
+      seconds: round1(st.tick / 60),
+      deaths: st.stats.deaths,
+      kills: st.stats.kills,
+      damageTaken: Math.round(st.stats.damageTaken),
+      questsDone: [...new Set([...this.questsDone, ...st.quests.filter((q) => q.state === "done").map((q) => q.id)])],
+      regionsVisited: [...this.regionsVisited],
+      bossFights,
+    };
+    if (stuck && outcome !== "won") result.stuck = stuck;
+    if (error) result.error = error;
+    return { result, regions: this.regions, trace: this.trace, log: this.log, trials: this.trials, ms: performance.now() - t0 };
+  }
+
+  private stuckInfo(note: string): NonNullable<PlaytestResult["stuck"]> {
+    const p = this.me();
+    const t = this.task;
+    const objective = t.kind === "stuck" ? `${this.taskLabel}: ${t.why}` : `${this.taskLabel}: ${t.why}`;
+    const extra = t.kind === "stuck" ? t.note : this.navNote;
+    return { area: this.sim.state.areaId, x: round1(p.x), y: round1(p.y), objective, note: extra ? `${note}; ${extra}` : note };
+  }
+
+  /** One decision and at least one tick. Returns a reason when the bot gives up. */
+  decideAndStep(): string | null {
+    const st = this.sim.state;
+    switch (st.mode) {
+      case "title":
+      case "intro":
+        this.step({ ...NO_INPUT, ui: { type: "start" } });
+        return null;
+      case "dialogue": {
+        const d = st.dialogue;
+        if (d && d.choices.length) {
+          const i = this.brain.choose(d.id, d.choices);
+          this.step({ ...NO_INPUT, ui: { type: "dialogue_choice", index: i } });
+        } else this.step({ ...NO_INPUT, ui: { type: "dialogue_advance" } });
+        return null;
+      }
+      case "levelup":
+        this.step({ ...NO_INPUT, ui: { type: "pick_upgrade", index: 0 } });
+        return null;
+      case "shop": {
+        const want = this.brain.wantBuy;
+        const offer = st.shop?.items.find((i) => i.item === want);
+        if (want && offer?.affordable) {
+          this.brain.wantBuy = "";
+          this.step({ ...NO_INPUT, ui: { type: "shop_buy", item: want } });
+        } else this.step({ ...NO_INPUT, ui: { type: "close" } });
+        return null;
+      }
+      case "dead":
+        this.step({ ...NO_INPUT, ui: { type: "respawn" } });
+        return null;
+      case "playing":
+        return this.play();
+      default:
+        this.step(NO_INPUT);
+        return null;
+    }
+  }
+
+  private enterArea(): void {
+    this.area = this.know.area(this.sim.state.areaId);
+    this.doorCache = null;
+    this.nav = this.side ? new SideNav(this) : new TopNav(this);
+    this.hostileShots.clear();
+    this.dirty = true;
+  }
+
+  /** Mark spawns of the current area the bot can see are used up. */
+  private observe(): void {
+    const st = this.sim.state;
+    const a = this.area;
+    for (const s of a.spawns) {
+      const key = `${a.id}:${s.uid}`;
+      if (this.consumed.has(key)) continue;
+      if (s.kind === "pickup") {
+        if (!st.entities.some((e) => e.kind === "pickup" && e.ref === s.ref && Math.abs(e.x - s.x) < 1.5 && Math.abs(e.y - s.y) < 1.5)) this.consumed.add(key);
+      } else if (s.kind === "object") {
+        const e = st.entities.find((x) => x.kind === "object" && x.ref === s.ref);
+        const type = this.know.typeOf(s);
+        if ((type === "chest" && e?.anim === "open") || (type === "altar" && e?.anim === "on")) this.consumed.add(key);
+        if (type === "pickup" && !st.entities.some((x) => x.kind === "pickup" && Math.abs(x.x - s.x) < 1.5 && Math.abs(x.y - s.y) < 1.5)) this.consumed.add(key);
+      }
+    }
+  }
+
+  private play(): string | null {
+    const st = this.sim.state;
+    if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
+    if ((st.tick & 7) === 0) this.observe();
+    if (this.dirty || st.tick - this.taskT > 30) {
+      const prevKey = taskKey(this.task);
+      const n = this.brain.next();
+      this.task = n.task;
+      this.taskLabel = n.label;
+      this.dirty = false;
+      this.taskT = st.tick;
+      const k = taskKey(this.task);
+      if (k !== prevKey) {
+        this.say(`task ${this.task.kind}: ${this.task.why}${this.task.kind === "stuck" ? ` (${this.task.note})` : ""}`);
+        this.best = { key: k, d: Infinity };
+      }
+    }
+    const task = this.task;
+    if (task.kind === "stuck") {
+      if (this.stuckSince < 0) this.stuckSince = st.tick;
+      // Still fight and wait a little: something may change (a door, a drop).
+      if (st.tick - this.stuckSince > 5 * 60) return task.note || task.why;
+      this.fightOrIdle();
+      return null;
+    }
+    this.stuckSince = -1;
+    const target = this.resolve(task);
+    if (!target) {
+      this.fightOrIdle();
+      return null;
+    }
+    // Progress by getting closer to the target.
+    const me = this.me();
+    const d = target.area === st.areaId ? Math.hypot(me.x - target.x, me.y - target.y) : Infinity;
+    const key = `${taskKey(task)}@${target.area}:${Math.round(target.x)},${Math.round(target.y)}`;
+    if (this.best.key !== key) this.best = { key, d };
+    else if (d < this.best.d - 1.5) {
+      this.best.d = d;
+      this.progressT = Math.max(this.progressT, st.tick - 1);
+      this.progressT = st.tick;
+    }
+    if (this.opts.debug && st.tick % 60 === 0) {
+      const tg = this.combat.target;
+      this.log.push(`  dbg t=${(st.tick / 60).toFixed(0)} me=${me.x.toFixed(1)},${me.y.toFixed(1)} target=${target.area}:${target.x.toFixed(1)},${target.y.toFixed(1)} r=${target.r} foe=${tg ? `${tg.ref}@${tg.x.toFixed(1)},${tg.y.toFixed(1)} hp${tg.hp}` : "-"} nav=${this.nav?.lastNote ?? ""}`);
+    }
+    const fight = this.combat.update(target, {
+      boss: task.kind === "boss" ? task.ref : undefined,
+      huntRefs: task.kind === "hunt" ? task.refs : undefined,
+      holdGround: false,
+    });
+    if (fight.engaged && (fight.dodging || fight.dist < 3.2)) {
+      this.unreachableSince = -1;
+      this.stepFight(fight);
+      return null;
+    }
+    // A foe the task wants dead but out of reach: walk the route to it, swinging as we go.
+    const foe = this.combat.target;
+    if (fight.engaged && foe && foe.hp > 0) {
+      const dr = this.nav!.drive(foe.x, foe.y, 1.0, false);
+      if (dr.kind === "move") {
+        this.step(Combat.merge(this.withPresses(dr.input), { ...fight, aim: fight.aim }, this.side));
+        return null;
+      }
+      if (dr.kind === "acted") return null;
+    }
+    // Interaction tasks: press interact when the target is in reach and offered.
+    if (target.interact && st.areaId === target.area) {
+      const ent = this.findInteract(task);
+      if (ent && (ent.flags & Flag.Interactable) && Math.hypot(ent.x - me.x, (this.side ? ent.y - ent.h / 2 : ent.y) - (this.side ? me.y - me.h / 2 : me.y)) < 2.2) {
+        const t0 = this.pressT.get(ent.id) ?? -999;
+        if (st.tick - t0 > 20) {
+          this.pressT.set(ent.id, st.tick);
+          this.step({ ...NO_INPUT, buttons: this.press(Button.Interact) });
+          if (task.kind === "use") this.failed.set(taskKey(task), st.tick);
+          return null;
+        }
+      }
+      if (ent) {
+        target.x = ent.x;
+        target.y = ent.y;
+      }
+    }
+    const nav = this.nav!;
+    const r = target.r;
+    const drive: Drive = nav.drive(target.x, target.y, r, target.exit);
+    this.navNote = nav.lastNote;
+    switch (drive.kind) {
+      case "move":
+        this.unreachableSince = -1;
+        this.step(Combat.merge(this.withPresses(drive.input), fight, this.side));
+        return null;
+      case "acted":
+        this.unreachableSince = -1;
+        return null;
+      case "arrived":
+        this.unreachableSince = -1;
+        this.onArrived(task, target);
+        return null;
+      case "unreachable": {
+        if (this.unreachableSince < 0) this.unreachableSince = st.tick;
+        this.navNote = drive.note;
+        // Give the brain a chance to route around (blockers) before declaring it unreachable.
+        if (st.tick - this.unreachableSince > 8 * 60) {
+          this.failed.set(taskKey(task), st.tick);
+          this.dirty = true;
+          if (st.tick - this.unreachableSince > 20 * 60) return `cannot reach ${target.area} ${target.x.toFixed(1)},${target.y.toFixed(1)}: ${drive.note}`;
+        }
+        this.fightOrIdle();
+        return null;
+      }
+    }
+  }
+
+  private withPresses(input: InputFrame): InputFrame {
+    return { ...input, buttons: this.pressMask(input.buttons) };
+  }
+  /** Jump stays held as given (jumps need holding); other buttons are edge-triggered. */
+  private pressMask(b: number): number {
+    const edge = Button.Attack | Button.Secondary | Button.Special | Button.Dash | Button.Interact | Button.Item;
+    return (b & ~edge) | (b & edge & ~this.prevButtons);
+  }
+
+  private stepFight(f: ReturnType<Combat["update"]>): void {
+    const me = this.me();
+    let input: InputFrame = { ...NO_INPUT };
+    if (f.move) {
+      if (this.side) input.moveX = Math.max(-1, Math.min(1, f.move.x));
+      else {
+        const n = Math.hypot(f.move.x, f.move.y);
+        if (n > 0.05) {
+          input.moveX = f.move.x / Math.max(1, n);
+          input.moveY = f.move.y / Math.max(1, n);
+        }
+      }
+    }
+    // Keep the route walls in mind in side view: do not walk off a ledge into a pit while fighting.
+    if (this.side && this.nav instanceof SideNav && input.moveX !== 0 && !this.nav.safeStep(Math.sign(input.moveX))) input.moveX = 0;
+    if (f.jump && this.side && me.flags & Flag.Grounded) input.buttons |= Button.Jump;
+    input = Combat.merge(input, f, this.side);
+    if (this.side && f.move && Math.abs(input.moveX) < 0.2 && f.aim) input.moveX = Math.sign(f.aim.x) * 0.25;
+    this.step(this.withPresses(input));
+  }
+
+  private fightOrIdle(): void {
+    const f = this.combat.update(null, {});
+    if (f.engaged) this.stepFight(f);
+    else this.step(NO_INPUT);
+  }
+
+  private findInteract(task: Task): EntityView | undefined {
+    const st = this.sim.state;
+    if (task.kind === "talk" || task.kind === "buy") return st.entities.find((e) => e.kind === "npc" && e.ref === task.npc);
+    if (task.kind === "use") return st.entities.find((e) => e.kind === "object" && e.ref === task.ref);
+    return undefined;
+  }
+
+  /** Where to go for a task: its own spot, or the next exit toward its area. */
+  private resolve(task: Exclude<Task, { kind: "stuck" }>): { area: string; x: number; y: number; r: number; interact: boolean; exit: boolean } | null {
+    const st = this.sim.state;
+    if (task.area !== st.areaId) {
+      const route = this.know.route(st.areaId, task.area, (e) => !e.gate || this.brain.gateOpen(e.gate));
+      const ex = route?.[0];
+      if (!ex) return null;
+      return { area: st.areaId, x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2, r: 0, interact: false, exit: true };
+    }
+    switch (task.kind) {
+      case "go":
+        return { area: task.area, x: task.x, y: task.y, r: task.r, interact: false, exit: false };
+      case "talk":
+      case "buy":
+      case "use":
+        return { area: task.area, x: task.x, y: task.y, r: 0.9, interact: true, exit: false };
+      case "boss": {
+        const b = st.entities.find((e) => e.kind === "boss" && e.ref === task.ref && e.hp > 0);
+        if (b) return { area: task.area, x: b.x, y: b.y, r: 1.2, interact: false, exit: false };
+        return { area: task.area, x: task.x, y: task.y, r: 1.5, interact: false, exit: false };
+      }
+      case "hunt": {
+        const me = this.me();
+        let best: EntityView | undefined;
+        let bd = Infinity;
+        for (const e of st.entities) {
+          if (e.kind !== "enemy" || e.hp <= 0 || !(e.flags & Flag.Hostile)) continue;
+          if (task.refs.length && !task.refs.includes(e.ref)) continue;
+          const d = Math.hypot(e.x - me.x, e.y - me.y);
+          if (d < bd) {
+            bd = d;
+            best = e;
+          }
+        }
+        if (best) return { area: task.area, x: best.x, y: best.y, r: 0.8, interact: false, exit: false };
+        // Walk the enemy spawn points not yet visited.
+        const sp = this.area.spawns.find((s) => s.kind === "enemy" && (!task.refs.length || task.refs.includes(s.ref)) && !this.consumed.has(`${this.area.id}:${s.uid}:seen`));
+        if (sp) {
+          if (Math.hypot(sp.x - me.x, sp.y - me.y) < 3) this.consumed.add(`${this.area.id}:${sp.uid}:seen`);
+          return { area: task.area, x: sp.x, y: sp.y, r: 2, interact: false, exit: false };
+        }
+        return null;
+      }
+      case "hold":
+        return { area: task.area, x: task.x, y: task.y, r: 0.5, interact: false, exit: false };
+      case "push":
+        return { area: task.area, x: task.block.x, y: task.block.y, r: 1.2, interact: false, exit: false };
+    }
+  }
+
+  private onArrived(task: Task, target: { x: number; y: number }): void {
+    if (task.kind === "push" && this.nav instanceof TopNav) {
+      if (!this.solvePush(task)) {
+        this.failed.set(taskKey(task), this.tick);
+        this.navNote = "push block puzzle has no solution the bot can find";
+      }
+      return;
+    }
+    if (task.kind === "go" && task.r < 1) this.failed.set(taskKey(task), this.tick);
+    this.dirty = true;
+    void target;
+    this.fightOrIdle();
+  }
+
+  /** Push-block puzzle: plan block pushes with a small BFS, then execute one push. */
+  private solvePush(task: Extract<Task, { kind: "push" }>): boolean {
+    return pushStep(this, task);
+  }
+}
+
+// Late import to keep the module graph acyclic for type-only users.
+import { pushStep } from "./push";
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Build the world, start a sim and play one full game. */
+export function playGame(spec: GameSpec, world: BuiltWorld, opts: BotOptions & { balance?: Record<string, number> }): PlaytestRun {
+  const sim = createSim({ spec, world, seed: opts.seed, balance: opts.balance });
+  const bot = new Bot(sim, spec, opts);
+  return bot.run();
+}
