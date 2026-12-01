@@ -1,0 +1,67 @@
+{
+ "job": "castle_cap",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_castle",
+   "kind": "cap",
+   "name": "Castle Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "castle",
+    "medieval",
+    "stone",
+    "royal",
+    "grey",
+    "ledge",
+    "trim",
+    "moss"
+   ],
+   "desc": "Top-edge strip for castle terrain: a grey stone ledge trim with moss, its bottom edge straight.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "cap/castle/cap_castle.webp",
+   "w": 1024,
+   "h": 89,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 89,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 44,
+   "hueShare": 0.612,
+   "colors": [
+    "#958a79",
+    "#483417",
+    "#746c65",
+    "#b6a487",
+    "#787729"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_cap#0",
+    "batch": "biome:castle"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:32.938Z"
+}

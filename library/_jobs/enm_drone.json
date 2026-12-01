@@ -1,0 +1,120 @@
+{
+ "job": "enm_drone",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_drone",
+   "kind": "enemy",
+   "name": "Drone",
+   "tags": [
+    "drone",
+    "enemy",
+    "machine",
+    "flyer",
+    "shooter",
+    "robot",
+    "flying",
+    "red",
+    "hovering",
+    "eye",
+    "monster"
+   ],
+   "desc": "A machine enemy, a small hovering drone with a red eye; suits the flyer, shooter archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_drone.webp",
+   "w": 1722,
+   "h": 529,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 23,
+      "w": 335,
+      "h": 259,
+      "px": 179,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 337,
+      "y": 59,
+      "w": 405,
+      "h": 223,
+      "px": 219,
+      "py": 223
+     },
+     {
+      "x": 744,
+      "y": 44,
+      "w": 326,
+      "h": 238,
+      "px": 179,
+      "py": 238
+     }
+    ],
+    "tell": [
+     {
+      "x": 1072,
+      "y": 0,
+      "w": 289,
+      "h": 282,
+      "px": 209,
+      "py": 282
+     }
+    ],
+    "attack": [
+     {
+      "x": 1363,
+      "y": 51,
+      "w": 359,
+      "h": 231,
+      "px": 285,
+      "py": 231
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 284,
+      "w": 329,
+      "h": 245,
+      "px": 232,
+      "py": 245
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.778,
+   "colors": [
+    "#dab688",
+    "#27160b",
+    "#483628",
+    "#77563a",
+    "#b9946a"
+   ],
+   "roles": [
+    "robot",
+    "flying",
+    "flyer",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_drone#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:34.929Z"
+}

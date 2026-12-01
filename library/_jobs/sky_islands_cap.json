@@ -1,0 +1,70 @@
+{
+ "job": "sky_islands_cap",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_sky_islands",
+   "kind": "cap",
+   "name": "Sky Islands Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "green",
+    "white",
+    "fresh",
+    "light",
+    "grass",
+    "fringe"
+   ],
+   "desc": "Top-edge strip for sky islands terrain: fresh light green grass fringe with tiny white flowers, its bottom edge straight.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "cap/sky_islands/cap_sky_islands.webp",
+   "w": 1024,
+   "h": 71,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 71,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 77,
+   "hueShare": 0.83,
+   "colors": [
+    "#689824",
+    "#4a7719",
+    "#96b927",
+    "#4a3808",
+    "#c6da38"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_cap#0",
+    "batch": "biome:sky_islands"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:00.572Z"
+}

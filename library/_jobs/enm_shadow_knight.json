@@ -1,0 +1,118 @@
+{
+ "job": "enm_shadow_knight",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_shadow_knight",
+   "kind": "enemy",
+   "name": "Shade Knight",
+   "tags": [
+    "shade",
+    "knight",
+    "enemy",
+    "shadow",
+    "guard",
+    "shielded",
+    "humanoid",
+    "black",
+    "smoke",
+    "monster"
+   ],
+   "desc": "A shadow enemy, a knight of black smoke; suits the guard, shielded archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_shadow_knight.webp",
+   "w": 1762,
+   "h": 286,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 27,
+      "w": 278,
+      "h": 259,
+      "px": 114,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 280,
+      "y": 31,
+      "w": 291,
+      "h": 255,
+      "px": 130,
+      "py": 255
+     },
+     {
+      "x": 573,
+      "y": 24,
+      "w": 296,
+      "h": 262,
+      "px": 131,
+      "py": 262
+     }
+    ],
+    "tell": [
+     {
+      "x": 871,
+      "y": 0,
+      "w": 259,
+      "h": 286,
+      "px": 126,
+      "py": 286
+     }
+    ],
+    "attack": [
+     {
+      "x": 1132,
+      "y": 25,
+      "w": 363,
+      "h": 261,
+      "px": 122,
+      "py": 261
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1497,
+      "y": 38,
+      "w": 265,
+      "h": 248,
+      "px": 161,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 5,
+   "hueShare": 0.496,
+   "colors": [
+    "#473639",
+    "#675658",
+    "#281918",
+    "#89736a",
+    "#95544a"
+   ],
+   "roles": [
+    "humanoid",
+    "guard",
+    "shielded"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_shadow_knight#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:50.427Z"
+}

@@ -1,0 +1,526 @@
+{
+ "job": "beach_clutter",
+ "group": "biome:beach",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_beach_tiki_torch",
+   "kind": "prop",
+   "name": "Tiki Torch",
+   "tags": [
+    "tiki",
+    "torch",
+    "beach",
+    "light",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "glowing",
+    "bamboo"
+   ],
+   "desc": "A bamboo tiki torch, a light prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_tiki_torch.webp",
+   "w": 103,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 103,
+      "h": 337,
+      "px": 52,
+      "py": 337
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.977,
+   "colors": [
+    "#57290a",
+    "#a76828",
+    "#c88638",
+    "#774519",
+    "#e8a649"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe09a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_beach_lantern",
+   "kind": "prop",
+   "name": "Beach Lantern",
+   "tags": [
+    "beach",
+    "lantern",
+    "light",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "glowing",
+    "rope",
+    "pole"
+   ],
+   "desc": "A rope lantern on a pole, a light prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_beach_lantern.webp",
+   "w": 213,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 335,
+      "px": 107,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.973,
+   "colors": [
+    "#886548",
+    "#c79867",
+    "#663917",
+    "#b77937",
+    "#e9b668"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe09a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_glass_float_lamp",
+   "kind": "prop",
+   "name": "Glass Float Lamp",
+   "tags": [
+    "glass",
+    "float",
+    "lamp",
+    "beach",
+    "light",
+    "coast",
+    "sand",
+    "sunny",
+    "glowing",
+    "breezy",
+    "fishing"
+   ],
+   "desc": "A glowing glass fishing float, a light prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_glass_float_lamp.webp",
+   "w": 222,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 330,
+      "px": 111,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.499,
+   "colors": [
+    "#578976",
+    "#78a788",
+    "#c58a47",
+    "#56290a",
+    "#87c6a8"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe09a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_treasure_chest",
+   "kind": "prop",
+   "name": "Treasure Chest",
+   "tags": [
+    "treasure",
+    "chest",
+    "beach",
+    "container",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "breakable",
+    "sandy"
+   ],
+   "desc": "A sandy treasure chest, a container prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_treasure_chest.webp",
+   "w": 310,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 256,
+      "px": 155,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.993,
+   "colors": [
+    "#985739",
+    "#f6c679",
+    "#da9438",
+    "#673817",
+    "#b67937"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_barrel",
+   "kind": "prop",
+   "name": "Barrel",
+   "tags": [
+    "barrel",
+    "beach",
+    "container",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "breakable",
+    "weathered"
+   ],
+   "desc": "A weathered barrel, a container prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_barrel.webp",
+   "w": 255,
+   "h": 308,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 255,
+      "h": 308,
+      "px": 128,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.891,
+   "colors": [
+    "#775947",
+    "#987558",
+    "#583927",
+    "#c89668",
+    "#e7b887"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_crate",
+   "kind": "prop",
+   "name": "Crate",
+   "tags": [
+    "crate",
+    "beach",
+    "container",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "breakable",
+    "rope",
+    "wrapped"
+   ],
+   "desc": "A rope-wrapped crate, a container prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_crate.webp",
+   "w": 279,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 279,
+      "h": 278,
+      "px": 140,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.962,
+   "colors": [
+    "#c79867",
+    "#987657",
+    "#765b47",
+    "#eac697",
+    "#482917"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_beach_sign",
+   "kind": "prop",
+   "name": "Beach Sign",
+   "tags": [
+    "beach",
+    "sign",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "marker",
+    "wooden",
+    "shell"
+   ],
+   "desc": "A wooden sign with a shell, a sign prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_beach_sign.webp",
+   "w": 299,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 299,
+      "h": 332,
+      "px": 150,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.928,
+   "colors": [
+    "#c89766",
+    "#a87649",
+    "#865a38",
+    "#fad8a7",
+    "#663819"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_buoy_marker",
+   "kind": "prop",
+   "name": "Buoy Marker",
+   "tags": [
+    "buoy",
+    "marker",
+    "beach",
+    "sign",
+    "coast",
+    "sand",
+    "sunny",
+    "red",
+    "breezy"
+   ],
+   "desc": "A red buoy, a sign prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_buoy_marker.webp",
+   "w": 242,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 242,
+      "h": 322,
+      "px": 121,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.976,
+   "colors": [
+    "#d85639",
+    "#a84935",
+    "#f8d7a7",
+    "#f8744a",
+    "#592913"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_shell_chimes",
+   "kind": "prop",
+   "name": "Shell Chimes",
+   "tags": [
+    "shell",
+    "chimes",
+    "beach",
+    "hanging",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "ceiling",
+    "wind"
+   ],
+   "desc": "Hanging shell wind chimes, a hanging prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_shell_chimes.webp",
+   "w": 270,
+   "h": 341,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 341,
+      "px": 135,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.9,
+   "colors": [
+    "#f9d8a7",
+    "#663718",
+    "#e6b988",
+    "#c89768",
+    "#481c07"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_clutter#2",
+    "batch": "biome:beach"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:12.171Z"
+}

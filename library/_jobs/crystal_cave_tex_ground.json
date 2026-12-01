@@ -1,0 +1,70 @@
+{
+ "job": "crystal_cave_tex_ground",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_crystal_cave_ground",
+   "kind": "texture",
+   "name": "Crystal Cave Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "dark",
+    "rock",
+    "flecks",
+    "side view",
+    "wondrous"
+   ],
+   "desc": "Seamless ground texture for crystal cave: dark rock with small crystal flecks.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "texture/crystal_cave/tex_crystal_cave_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 215,
+   "hueShare": 0.019,
+   "colors": [
+    "#38353b",
+    "#59535a",
+    "#756b76",
+    "#888995",
+    "#a6a5aa"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "crystal_cave_tex_ground#0",
+    "batch": "biome:crystal_cave"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:19.341Z"
+}

@@ -1,0 +1,124 @@
+{
+ "job": "enm_bomb_bot",
+ "group": "enemies",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bomb_bot",
+   "kind": "enemy",
+   "name": "Fuse Bot",
+   "tags": [
+    "fuse",
+    "bot",
+    "enemy",
+    "machine",
+    "exploder",
+    "robot",
+    "red",
+    "copper",
+    "glowing",
+    "squat",
+    "tank",
+    "treads",
+    "monster"
+   ],
+   "desc": "A machine enemy, a squat copper robot on tank treads with a glowing red reactor dome on its back and a blinking antenna; suits the exploder archetype.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_bomb_bot.webp",
+   "w": 1489,
+   "h": 267,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 196,
+      "h": 259,
+      "px": 89,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 198,
+      "y": 9,
+      "w": 220,
+      "h": 258,
+      "px": 87,
+      "py": 258
+     },
+     {
+      "x": 420,
+      "y": 12,
+      "w": 265,
+      "h": 255,
+      "px": 110,
+      "py": 255
+     }
+    ],
+    "tell": [
+     {
+      "x": 687,
+      "y": 1,
+      "w": 242,
+      "h": 266,
+      "px": 125,
+      "py": 266
+     }
+    ],
+    "attack": [
+     {
+      "x": 931,
+      "y": 19,
+      "w": 308,
+      "h": 248,
+      "px": 80,
+      "py": 248
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1241,
+      "y": 0,
+      "w": 248,
+      "h": 267,
+      "px": 103,
+      "py": 267
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.902,
+   "colors": [
+    "#281a15",
+    "#784727",
+    "#47342a",
+    "#a76935",
+    "#c78946"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "robot",
+    "exploder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_bomb_bot#2",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:37:02.406Z"
+}

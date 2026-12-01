@@ -1,0 +1,70 @@
+{
+ "job": "factory_tex_floor",
+ "group": "biome:factory",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_factory_floor",
+   "kind": "texture",
+   "name": "Factory Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "grey",
+    "riveted",
+    "steel",
+    "plates",
+    "top view",
+    "clanking"
+   ],
+   "desc": "Seamless floor texture for factory: riveted grey steel floor plates.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_factory_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0,
+   "colors": [
+    "#868788",
+    "#66686a",
+    "#45484b",
+    "#a8a7a4",
+    "#d5c8ba"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "factory_tex_floor#1",
+    "batch": "biome:factory"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:46.530Z"
+}

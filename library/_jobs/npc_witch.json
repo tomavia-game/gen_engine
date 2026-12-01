@@ -1,0 +1,121 @@
+{
+ "job": "npc_witch",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_witch",
+   "kind": "character",
+   "name": "Swamp Witch",
+   "tags": [
+    "swamp",
+    "witch",
+    "npc",
+    "villager",
+    "magic",
+    "humanoid",
+    "caster",
+    "merchant",
+    "old",
+    "warty",
+    "nose",
+    "ladle",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an old swamp witch with a warty nose and a ladle.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "character/npc_witch.webp",
+   "w": 1543,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 244,
+      "h": 320,
+      "px": 117,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 246,
+      "y": 4,
+      "w": 242,
+      "h": 318,
+      "px": 112,
+      "py": 318
+     },
+     {
+      "x": 490,
+      "y": 3,
+      "w": 241,
+      "h": 319,
+      "px": 117,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 733,
+      "y": 22,
+      "w": 282,
+      "h": 300,
+      "px": 127,
+      "py": 300
+     }
+    ],
+    "cast": [
+     {
+      "x": 1017,
+      "y": 0,
+      "w": 268,
+      "h": 322,
+      "px": 120,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1287,
+      "y": 4,
+      "w": 256,
+      "h": 318,
+      "px": 173,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.913,
+   "colors": [
+    "#392617",
+    "#574728",
+    "#796737",
+    "#e8ba84",
+    "#998547"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "caster",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_witch#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:51.901Z"
+}

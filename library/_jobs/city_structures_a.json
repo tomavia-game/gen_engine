@@ -1,0 +1,134 @@
+{
+ "job": "city_structures_a",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_city_shopfront",
+   "kind": "prop",
+   "name": "Shopfront",
+   "tags": [
+    "shopfront",
+    "city",
+    "structure",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "narrow",
+    "shop",
+    "awning"
+   ],
+   "desc": "A narrow shop with an awning, a structure prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_shopfront.webp",
+   "w": 497,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 497,
+      "h": 640,
+      "px": 249,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.79,
+   "colors": [
+    "#ebb786",
+    "#c95737",
+    "#784529",
+    "#e77746",
+    "#482716"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_structures_a#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_townhouse",
+   "kind": "prop",
+   "name": "Townhouse",
+   "tags": [
+    "townhouse",
+    "city",
+    "structure",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "tall",
+    "narrow"
+   ],
+   "desc": "A tall narrow townhouse, a structure prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_townhouse.webp",
+   "w": 365,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 365,
+      "h": 640,
+      "px": 183,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.755,
+   "colors": [
+    "#e7b789",
+    "#a77857",
+    "#c8946a",
+    "#583927",
+    "#86583a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_structures_a#0",
+    "batch": "biome:city"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:40.663Z"
+}

@@ -1,0 +1,352 @@
+{
+ "job": "jungle_interior",
+ "group": "biome:jungle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jungle_stone_glyph_panel",
+   "kind": "prop",
+   "name": "Stone Glyph Panel",
+   "tags": [
+    "stone",
+    "glyph",
+    "panel",
+    "jungle",
+    "wall",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "wall decoration",
+    "interior",
+    "carved",
+    "sun"
+   ],
+   "desc": "A carved stone panel with a sun glyph, a wall prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_stone_glyph_panel.webp",
+   "w": 448,
+   "h": 376,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 376,
+      "px": 224,
+      "py": 376
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.819,
+   "colors": [
+    "#483717",
+    "#685836",
+    "#977947",
+    "#b89558",
+    "#d99738"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_interior#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_woven_mat",
+   "kind": "prop",
+   "name": "Woven Mat",
+   "tags": [
+    "woven",
+    "mat",
+    "jungle",
+    "wall",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "wall decoration",
+    "interior",
+    "hanging",
+    "palm"
+   ],
+   "desc": "A hanging woven palm mat, a wall prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_woven_mat.webp",
+   "w": 448,
+   "h": 422,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 422,
+      "px": 224,
+      "py": 422
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.843,
+   "colors": [
+    "#d8a53a",
+    "#b78828",
+    "#684715",
+    "#886718",
+    "#472b09"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_interior#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_bamboo_table",
+   "kind": "prop",
+   "name": "Bamboo Table",
+   "tags": [
+    "bamboo",
+    "table",
+    "jungle",
+    "furniture",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "interior"
+   ],
+   "desc": "A small bamboo table, a furniture prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_bamboo_table.webp",
+   "w": 448,
+   "h": 374,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 374,
+      "px": 224,
+      "py": 374
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.888,
+   "colors": [
+    "#f6c867",
+    "#482b0a",
+    "#885818",
+    "#e4a73a",
+    "#c78828"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_interior#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_hammock",
+   "kind": "prop",
+   "name": "Hammock",
+   "tags": [
+    "hammock",
+    "jungle",
+    "furniture",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "interior",
+    "rope",
+    "between",
+    "short"
+   ],
+   "desc": "A rope hammock between two short posts, a furniture prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_hammock.webp",
+   "w": 448,
+   "h": 299,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 299,
+      "px": 224,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.739,
+   "colors": [
+    "#764a18",
+    "#986627",
+    "#48380a",
+    "#576818",
+    "#b98438"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_interior#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_water_lilies",
+   "kind": "prop",
+   "name": "Water Lilies",
+   "tags": [
+    "water",
+    "lilies",
+    "jungle",
+    "tropical",
+    "lush",
+    "green",
+    "white",
+    "wild",
+    "shore",
+    "flower"
+   ],
+   "desc": "Big water lilies with a white flower, a water prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_water_lilies.webp",
+   "w": 442,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 333,
+      "px": 221,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 74,
+   "hueShare": 0.704,
+   "colors": [
+    "#587828",
+    "#879927",
+    "#48370a",
+    "#f9e9c7",
+    "#375926"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_interior#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_mangrove_roots",
+   "kind": "prop",
+   "name": "Mangrove Roots",
+   "tags": [
+    "mangrove",
+    "roots",
+    "jungle",
+    "water",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "shore",
+    "tangle"
+   ],
+   "desc": "A tangle of mangrove roots, a water prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_mangrove_roots.webp",
+   "w": 448,
+   "h": 352,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 352,
+      "px": 224,
+      "py": 352
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 39,
+   "hueShare": 0.735,
+   "colors": [
+    "#483616",
+    "#785528",
+    "#677718",
+    "#a87537",
+    "#889726"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_interior#0",
+    "batch": "biome:jungle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:05.918Z"
+}

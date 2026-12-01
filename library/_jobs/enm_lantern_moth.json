@@ -1,0 +1,125 @@
+{
+ "job": "enm_lantern_moth",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_lantern_moth",
+   "kind": "enemy",
+   "name": "Lantern Moth",
+   "tags": [
+    "lantern",
+    "moth",
+    "enemy",
+    "forest",
+    "flyer",
+    "orbiter",
+    "flying",
+    "insect",
+    "glowing",
+    "fluffy",
+    "abdomen",
+    "monster"
+   ],
+   "desc": "A forest enemy, a fluffy moth with a glowing lantern abdomen; suits the flyer, orbiter archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_lantern_moth.webp",
+   "w": 1440,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 259,
+      "px": 87,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 202,
+      "y": 78,
+      "w": 292,
+      "h": 181,
+      "px": 120,
+      "py": 181
+     },
+     {
+      "x": 496,
+      "y": 54,
+      "w": 211,
+      "h": 205,
+      "px": 110,
+      "py": 205
+     }
+    ],
+    "tell": [
+     {
+      "x": 709,
+      "y": 17,
+      "w": 221,
+      "h": 242,
+      "px": 95,
+      "py": 242
+     }
+    ],
+    "attack": [
+     {
+      "x": 932,
+      "y": 67,
+      "w": 270,
+      "h": 192,
+      "px": 198,
+      "py": 192
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1204,
+      "y": 38,
+      "w": 236,
+      "h": 221,
+      "px": 142,
+      "py": 221
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.985,
+   "colors": [
+    "#e5ba85",
+    "#472a16",
+    "#675939",
+    "#ca9765",
+    "#877546"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "flying",
+    "insect",
+    "flyer",
+    "orbiter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_lantern_moth#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:57.232Z"
+}

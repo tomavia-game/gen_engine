@@ -1,0 +1,68 @@
+{
+ "job": "sky_islands_bg_near",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_sky_islands_near",
+   "kind": "backdrop",
+   "name": "Sky Islands Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "low",
+    "fluffy",
+    "silhouette",
+    "uplifting"
+   ],
+   "desc": "Near parallax layer for sky islands: low fluffy clouds.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "backdrop/sky_islands/bg_sky_islands_near.webp",
+   "w": 1536,
+   "h": 901,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 901,
+      "px": 768,
+      "py": 901
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 186,
+   "hueShare": 0.574,
+   "colors": [
+    "#679689",
+    "#265966",
+    "#46787a",
+    "#a7bb93",
+    "#d8d49a"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_bg_near#0",
+    "batch": "biome:sky_islands"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:02.679Z"
+}

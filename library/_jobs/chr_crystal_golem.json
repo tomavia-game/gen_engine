@@ -1,0 +1,118 @@
+{
+ "job": "chr_crystal_golem",
+ "group": "heroes",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_crystal_golem",
+   "kind": "character",
+   "name": "Crystal Golem",
+   "tags": [
+    "crystal",
+    "golem",
+    "hero",
+    "player",
+    "cave",
+    "construct",
+    "melee",
+    "purple",
+    "friendly",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a small friendly golem made of purple crystal.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/chr_crystal_golem.webp",
+   "w": 1701,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 233,
+      "h": 320,
+      "px": 149,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 235,
+      "y": 5,
+      "w": 247,
+      "h": 315,
+      "px": 138,
+      "py": 315
+     },
+     {
+      "x": 484,
+      "y": 5,
+      "w": 246,
+      "h": 315,
+      "px": 152,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 732,
+      "y": 46,
+      "w": 257,
+      "h": 274,
+      "px": 158,
+      "py": 274
+     }
+    ],
+    "attack": [
+     {
+      "x": 991,
+      "y": 33,
+      "w": 434,
+      "h": 287,
+      "px": 148,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1427,
+      "y": 34,
+      "w": 274,
+      "h": 286,
+      "px": 177,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 305,
+   "hueShare": 0.583,
+   "colors": [
+    "#975898",
+    "#b876aa",
+    "#784579",
+    "#eab7d5",
+    "#472319"
+   ],
+   "roles": [
+    "hero",
+    "construct",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_crystal_golem#1",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:36.638Z"
+}

@@ -1,0 +1,70 @@
+{
+ "job": "sewer_tex_wall",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sewer_wall",
+   "kind": "texture",
+   "name": "Sewer Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "green",
+    "brown",
+    "mossy",
+    "bricks",
+    "side view",
+    "grimy"
+   ],
+   "desc": "Seamless wall texture for sewer: mossy green-brown sewer bricks.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "texture/sewer/tex_sewer_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 54,
+   "hueShare": 0.999,
+   "colors": [
+    "#595628",
+    "#3a381c",
+    "#797437",
+    "#978a54",
+    "#b5a765"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "sewer_tex_wall#0",
+    "batch": "biome:sewer"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:43.775Z"
+}

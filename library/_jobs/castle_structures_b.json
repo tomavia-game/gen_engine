@@ -1,0 +1,135 @@
+{
+ "job": "castle_structures_b",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_castle_drawbridge",
+   "kind": "prop",
+   "name": "Drawbridge",
+   "tags": [
+    "drawbridge",
+    "castle",
+    "structure",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "building",
+    "landmark",
+    "large",
+    "lowered",
+    "wooden",
+    "chains"
+   ],
+   "desc": "A lowered wooden drawbridge with chains, a structure prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_drawbridge.webp",
+   "w": 524,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 524,
+      "h": 640,
+      "px": 262,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.917,
+   "colors": [
+    "#d8a678",
+    "#b78a67",
+    "#684638",
+    "#371709",
+    "#876758"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_structures_b#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_battlement_wall",
+   "kind": "prop",
+   "name": "Battlement Wall",
+   "tags": [
+    "battlement",
+    "wall",
+    "castle",
+    "structure",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "building",
+    "landmark",
+    "large",
+    "section",
+    "crenellated"
+   ],
+   "desc": "A section of crenellated castle wall, a structure prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_battlement_wall.webp",
+   "w": 640,
+   "h": 628,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 628,
+      "px": 320,
+      "py": 628
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.847,
+   "colors": [
+    "#a78a76",
+    "#876958",
+    "#584848",
+    "#b63b23",
+    "#c8a587"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_structures_b#0",
+    "batch": "biome:castle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:32.828Z"
+}

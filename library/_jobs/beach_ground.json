@@ -1,0 +1,526 @@
+{
+ "job": "beach_ground",
+ "group": "biome:beach",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_beach_beach_grass",
+   "kind": "prop",
+   "name": "Beach Grass",
+   "tags": [
+    "beach",
+    "grass",
+    "bush",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "foliage",
+    "clump",
+    "dune"
+   ],
+   "desc": "A clump of dune grass, a bush prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_beach_grass.webp",
+   "w": 307,
+   "h": 283,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 307,
+      "h": 283,
+      "px": 154,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.881,
+   "colors": [
+    "#695618",
+    "#787729",
+    "#a79836",
+    "#c89658",
+    "#f5ca87"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_sea_grape_bush",
+   "kind": "prop",
+   "name": "Sea Grape Bush",
+   "tags": [
+    "sea",
+    "grape",
+    "bush",
+    "beach",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "foliage",
+    "round",
+    "shrub"
+   ],
+   "desc": "A round sea grape shrub, a bush prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_sea_grape_bush.webp",
+   "w": 329,
+   "h": 279,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 329,
+      "h": 279,
+      "px": 165,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 57,
+   "hueShare": 0.764,
+   "colors": [
+    "#798629",
+    "#586727",
+    "#a8a52b",
+    "#473816",
+    "#754827"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_tropical_bush",
+   "kind": "prop",
+   "name": "Tropical Bush",
+   "tags": [
+    "tropical",
+    "bush",
+    "beach",
+    "coast",
+    "sand",
+    "sunny",
+    "red",
+    "breezy",
+    "foliage",
+    "flowers"
+   ],
+   "desc": "A bush with red flowers, a bush prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_tropical_bush.webp",
+   "w": 321,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 271,
+      "px": 161,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 8,
+   "hueShare": 0.356,
+   "colors": [
+    "#384825",
+    "#576827",
+    "#e63a28",
+    "#78852a",
+    "#f86746"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_tide_rock",
+   "kind": "prop",
+   "name": "Tide Rock",
+   "tags": [
+    "tide",
+    "rock",
+    "beach",
+    "coast",
+    "sand",
+    "sunny",
+    "dark",
+    "breezy",
+    "obstacle",
+    "solid",
+    "barnacles"
+   ],
+   "desc": "A dark rock with barnacles, a rock prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_tide_rock.webp",
+   "w": 312,
+   "h": 245,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 245,
+      "px": 156,
+      "py": 245
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.676,
+   "colors": [
+    "#574838",
+    "#766967",
+    "#382919",
+    "#988579",
+    "#c8a787"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_driftwood",
+   "kind": "prop",
+   "name": "Driftwood",
+   "tags": [
+    "driftwood",
+    "beach",
+    "rock",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "obstacle",
+    "solid",
+    "large",
+    "piece",
+    "bleached"
+   ],
+   "desc": "A large piece of bleached driftwood, a rock prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_driftwood.webp",
+   "w": 345,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 345,
+      "h": 277,
+      "px": 173,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.965,
+   "colors": [
+    "#e8c9a7",
+    "#977b66",
+    "#f9e5c7",
+    "#593519",
+    "#b89678"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_sandcastle",
+   "kind": "prop",
+   "name": "Sandcastle",
+   "tags": [
+    "sandcastle",
+    "beach",
+    "rock",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "obstacle",
+    "solid",
+    "flag"
+   ],
+   "desc": "A small sandcastle with a flag, a rock prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_sandcastle.webp",
+   "w": 320,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 293,
+      "px": 160,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.968,
+   "colors": [
+    "#f7c579",
+    "#e6a859",
+    "#c78948",
+    "#fadba5",
+    "#895627"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_seashells",
+   "kind": "prop",
+   "name": "Seashells",
+   "tags": [
+    "seashells",
+    "beach",
+    "small",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "detail",
+    "ground",
+    "starfish"
+   ],
+   "desc": "A few seashells and a starfish, a small prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_seashells.webp",
+   "w": 297,
+   "h": 276,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 297,
+      "h": 276,
+      "px": 149,
+      "py": 276
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.982,
+   "colors": [
+    "#f5c799",
+    "#e7a878",
+    "#e97639",
+    "#a87966",
+    "#fbe6c7"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_crab",
+   "kind": "prop",
+   "name": "Crab",
+   "tags": [
+    "crab",
+    "beach",
+    "small",
+    "coast",
+    "sand",
+    "sunny",
+    "red",
+    "breezy",
+    "detail",
+    "ground"
+   ],
+   "desc": "A small red crab, a small prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_crab.webp",
+   "w": 320,
+   "h": 213,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 213,
+      "px": 160,
+      "py": 213
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.987,
+   "colors": [
+    "#d75938",
+    "#582914",
+    "#a84736",
+    "#783926",
+    "#c68957"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_pebbles",
+   "kind": "prop",
+   "name": "Pebbles",
+   "tags": [
+    "pebbles",
+    "beach",
+    "small",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "detail",
+    "ground",
+    "smooth"
+   ],
+   "desc": "Smooth beach pebbles, a small prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_pebbles.webp",
+   "w": 314,
+   "h": 232,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 232,
+      "px": 157,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.555,
+   "colors": [
+    "#787679",
+    "#dab896",
+    "#b97a64",
+    "#575858",
+    "#a89689"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_ground#0",
+    "batch": "biome:beach"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:11.954Z"
+}

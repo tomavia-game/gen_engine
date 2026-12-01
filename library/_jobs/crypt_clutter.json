@@ -1,0 +1,534 @@
+{
+ "job": "crypt_clutter",
+ "group": "biome:crypt",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crypt_green_flame_candle",
+   "kind": "prop",
+   "name": "Green Flame Candle",
+   "tags": [
+    "green",
+    "flame",
+    "candle",
+    "crypt",
+    "light",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "glowing",
+    "candles",
+    "flames"
+   ],
+   "desc": "Candles with green flames, a light prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_green_flame_candle.webp",
+   "w": 259,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 259,
+      "h": 316,
+      "px": 130,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.835,
+   "colors": [
+    "#684529",
+    "#c8a579",
+    "#a78867",
+    "#462b17",
+    "#e8c689"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#7dffb0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_skull_lantern",
+   "kind": "prop",
+   "name": "Skull Lantern",
+   "tags": [
+    "skull",
+    "lantern",
+    "crypt",
+    "light",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "glowing"
+   ],
+   "desc": "A skull lantern, a light prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_skull_lantern.webp",
+   "w": 192,
+   "h": 318,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 318,
+      "px": 96,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.901,
+   "colors": [
+    "#493727",
+    "#775538",
+    "#e8c797",
+    "#a77748",
+    "#351c0c"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#b0ffd0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_ghost_lamp",
+   "kind": "prop",
+   "name": "Ghost Lamp",
+   "tags": [
+    "ghost",
+    "lamp",
+    "crypt",
+    "light",
+    "tomb",
+    "undead",
+    "spooky",
+    "blue",
+    "pale",
+    "eerie",
+    "glowing",
+    "hanging"
+   ],
+   "desc": "A hanging lamp with a pale blue flame, a light prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_ghost_lamp.webp",
+   "w": 226,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 226,
+      "h": 333,
+      "px": 113,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.749,
+   "colors": [
+    "#584637",
+    "#392617",
+    "#865b37",
+    "#6799a7",
+    "#fafdfd"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_burial_urn",
+   "kind": "prop",
+   "name": "Burial Urn",
+   "tags": [
+    "burial",
+    "urn",
+    "crypt",
+    "container",
+    "tomb",
+    "undead",
+    "spooky",
+    "dark",
+    "eerie",
+    "breakable",
+    "lid"
+   ],
+   "desc": "A dark burial urn with a lid, a container prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_burial_urn.webp",
+   "w": 229,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 229,
+      "h": 304,
+      "px": 115,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.833,
+   "colors": [
+    "#675649",
+    "#463c36",
+    "#957b66",
+    "#b79777",
+    "#281c15"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_bone_box",
+   "kind": "prop",
+   "name": "Bone Box",
+   "tags": [
+    "bone",
+    "box",
+    "crypt",
+    "container",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "breakable",
+    "bones"
+   ],
+   "desc": "A small box made of bones, a container prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_bone_box.webp",
+   "w": 280,
+   "h": 233,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 233,
+      "px": 140,
+      "py": 233
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.996,
+   "colors": [
+    "#d7a878",
+    "#a67b57",
+    "#79543b",
+    "#ebc498",
+    "#573a28"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_dusty_chest",
+   "kind": "prop",
+   "name": "Dusty Chest",
+   "tags": [
+    "dusty",
+    "chest",
+    "crypt",
+    "container",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "breakable",
+    "cobwebs"
+   ],
+   "desc": "A dusty chest with cobwebs, a container prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_dusty_chest.webp",
+   "w": 306,
+   "h": 243,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 243,
+      "px": 153,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.993,
+   "colors": [
+    "#774937",
+    "#976748",
+    "#493529",
+    "#a78b76",
+    "#c6ab95"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_gravestone",
+   "kind": "prop",
+   "name": "Gravestone",
+   "tags": [
+    "gravestone",
+    "crypt",
+    "sign",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "marker",
+    "rounded",
+    "carved",
+    "wreath"
+   ],
+   "desc": "A rounded gravestone with a carved wreath, a sign prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_gravestone.webp",
+   "w": 286,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 286,
+      "h": 295,
+      "px": 143,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.982,
+   "colors": [
+    "#957c65",
+    "#b89876",
+    "#675826",
+    "#7a634a",
+    "#d7b48a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_memorial_stone",
+   "kind": "prop",
+   "name": "Memorial Stone",
+   "tags": [
+    "memorial",
+    "stone",
+    "crypt",
+    "sign",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "marker",
+    "tall",
+    "angel"
+   ],
+   "desc": "A tall memorial stone with an angel wing carving, a sign prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_memorial_stone.webp",
+   "w": 271,
+   "h": 348,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 348,
+      "px": 136,
+      "py": 348
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.996,
+   "colors": [
+    "#a68869",
+    "#866c55",
+    "#c8a885",
+    "#675827",
+    "#483619"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_hanging_censer",
+   "kind": "prop",
+   "name": "Hanging Censer",
+   "tags": [
+    "hanging",
+    "censer",
+    "crypt",
+    "tomb",
+    "undead",
+    "spooky",
+    "green",
+    "eerie",
+    "ceiling",
+    "iron"
+   ],
+   "desc": "A hanging iron censer with green smoke, a hanging prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_hanging_censer.webp",
+   "w": 197,
+   "h": 351,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 197,
+      "h": 351,
+      "px": 99,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.642,
+   "colors": [
+    "#a6b877",
+    "#493627",
+    "#775638",
+    "#a77748",
+    "#c9d578"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_clutter#2",
+    "batch": "biome:crypt"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:34.766Z"
+}

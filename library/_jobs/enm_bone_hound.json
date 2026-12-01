@@ -1,0 +1,118 @@
+{
+ "job": "enm_bone_hound",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bone_hound",
+   "kind": "enemy",
+   "name": "Bone Hound",
+   "tags": [
+    "bone",
+    "hound",
+    "enemy",
+    "undead",
+    "chaser",
+    "charger",
+    "quadruped",
+    "skeletal",
+    "dog",
+    "monster"
+   ],
+   "desc": "A undead enemy, a skeletal dog; suits the chaser, charger archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_bone_hound.webp",
+   "w": 2002,
+   "h": 305,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 46,
+      "w": 321,
+      "h": 259,
+      "px": 123,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 323,
+      "y": 48,
+      "w": 325,
+      "h": 257,
+      "px": 116,
+      "py": 257
+     },
+     {
+      "x": 650,
+      "y": 46,
+      "w": 335,
+      "h": 259,
+      "px": 158,
+      "py": 259
+     }
+    ],
+    "tell": [
+     {
+      "x": 987,
+      "y": 44,
+      "w": 335,
+      "h": 261,
+      "px": 150,
+      "py": 261
+     }
+    ],
+    "attack": [
+     {
+      "x": 1324,
+      "y": 52,
+      "w": 379,
+      "h": 253,
+      "px": 179,
+      "py": 253
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1705,
+      "y": 0,
+      "w": 297,
+      "h": 305,
+      "px": 139,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.968,
+   "colors": [
+    "#472717",
+    "#e9c699",
+    "#a67859",
+    "#d5a879",
+    "#694538"
+   ],
+   "roles": [
+    "undead",
+    "quadruped",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_bone_hound#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:12.384Z"
+}

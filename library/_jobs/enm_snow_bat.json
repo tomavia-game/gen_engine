@@ -1,0 +1,114 @@
+{
+ "job": "enm_snow_bat",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_snow_bat",
+   "kind": "enemy",
+   "name": "Snow Bat",
+   "tags": [
+    "snow",
+    "bat",
+    "enemy",
+    "ice",
+    "flyer",
+    "flying",
+    "white",
+    "icy",
+    "wings",
+    "monster"
+   ],
+   "desc": "A ice enemy, a white bat with icy wings; suits the flyer archetype.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_snow_bat.webp",
+   "w": 1715,
+   "h": 493,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 354,
+      "h": 259,
+      "px": 173,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 356,
+      "y": 78,
+      "w": 402,
+      "h": 181,
+      "px": 185,
+      "py": 181
+     },
+     {
+      "x": 760,
+      "y": 16,
+      "w": 306,
+      "h": 243,
+      "px": 213,
+      "py": 243
+     }
+    ],
+    "tell": [
+     {
+      "x": 1068,
+      "y": 53,
+      "w": 319,
+      "h": 206,
+      "px": 159,
+      "py": 206
+     }
+    ],
+    "attack": [
+     {
+      "x": 1389,
+      "y": 18,
+      "w": 326,
+      "h": 241,
+      "px": 258,
+      "py": 241
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 261,
+      "w": 369,
+      "h": 232,
+      "px": 205,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 212,
+   "hueShare": 0.215,
+   "colors": [
+    "#e9dcd4",
+    "#a6bac6",
+    "#9799a9",
+    "#6987a7",
+    "#472c24"
+   ],
+   "roles": [
+    "flying",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_snow_bat#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:50.389Z"
+}

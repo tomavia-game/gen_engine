@@ -1,0 +1,529 @@
+{
+ "job": "jungle_clutter",
+ "group": "biome:jungle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jungle_glow_vine",
+   "kind": "prop",
+   "name": "Glow Vine",
+   "tags": [
+    "glow",
+    "vine",
+    "jungle",
+    "light",
+    "tropical",
+    "lush",
+    "green",
+    "glowing",
+    "wild",
+    "coiled",
+    "seed"
+   ],
+   "desc": "A coiled vine with glowing seed pods, a light prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_glow_vine.webp",
+   "w": 238,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 238,
+      "h": 324,
+      "px": 119,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 45,
+   "hueShare": 0.882,
+   "colors": [
+    "#979728",
+    "#674718",
+    "#777926",
+    "#965927",
+    "#c7b52a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#c8ff8a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_tiki_torch",
+   "kind": "prop",
+   "name": "Tiki Torch",
+   "tags": [
+    "tiki",
+    "torch",
+    "jungle",
+    "light",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "glowing",
+    "bamboo",
+    "flame"
+   ],
+   "desc": "A bamboo tiki torch with a flame, a light prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_tiki_torch.webp",
+   "w": 133,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 133,
+      "h": 330,
+      "px": 67,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.807,
+   "colors": [
+    "#985627",
+    "#683616",
+    "#eb6614",
+    "#a8872a",
+    "#fdb719"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#c8ff8a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_glowing_flower",
+   "kind": "prop",
+   "name": "Glowing Flower",
+   "tags": [
+    "glowing",
+    "flower",
+    "jungle",
+    "light",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "tall"
+   ],
+   "desc": "A tall glowing tropical flower, a light prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_glowing_flower.webp",
+   "w": 276,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 276,
+      "h": 317,
+      "px": 138,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 56,
+   "hueShare": 0.58,
+   "colors": [
+    "#989637",
+    "#58662a",
+    "#483a13",
+    "#c84638",
+    "#fba729"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb0e0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_bamboo_crate",
+   "kind": "prop",
+   "name": "Bamboo Crate",
+   "tags": [
+    "bamboo",
+    "crate",
+    "jungle",
+    "container",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "breakable",
+    "lashed",
+    "together"
+   ],
+   "desc": "A crate lashed together from bamboo, a container prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_bamboo_crate.webp",
+   "w": 264,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 271,
+      "px": 132,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.916,
+   "colors": [
+    "#975828",
+    "#b87636",
+    "#673817",
+    "#d99746",
+    "#898738"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_clay_jar",
+   "kind": "prop",
+   "name": "Clay Jar",
+   "tags": [
+    "clay",
+    "jar",
+    "jungle",
+    "container",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "breakable",
+    "painted"
+   ],
+   "desc": "A painted clay jar, a container prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_clay_jar.webp",
+   "w": 240,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 264,
+      "px": 120,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.782,
+   "colors": [
+    "#58663b",
+    "#d75839",
+    "#f4b969",
+    "#98472a",
+    "#c98647"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_fruit_basket",
+   "kind": "prop",
+   "name": "Fruit Basket",
+   "tags": [
+    "fruit",
+    "basket",
+    "jungle",
+    "container",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "breakable"
+   ],
+   "desc": "A basket of tropical fruit, a container prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_fruit_basket.webp",
+   "w": 302,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 280,
+      "px": 151,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.694,
+   "colors": [
+    "#a86628",
+    "#683917",
+    "#889536",
+    "#586729",
+    "#f9b827"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_totem_marker",
+   "kind": "prop",
+   "name": "Totem Marker",
+   "tags": [
+    "totem",
+    "marker",
+    "jungle",
+    "sign",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "carved",
+    "wooden"
+   ],
+   "desc": "A small carved wooden totem, a sign prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_totem_marker.webp",
+   "w": 253,
+   "h": 356,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 356,
+      "px": 127,
+      "py": 356
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.809,
+   "colors": [
+    "#c77838",
+    "#985529",
+    "#67361a",
+    "#e49849",
+    "#57662a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_bamboo_sign",
+   "kind": "prop",
+   "name": "Bamboo Sign",
+   "tags": [
+    "bamboo",
+    "sign",
+    "jungle",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "marker",
+    "signpost",
+    "leaf"
+   ],
+   "desc": "A bamboo signpost with a leaf, a sign prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_bamboo_sign.webp",
+   "w": 281,
+   "h": 357,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 281,
+      "h": 357,
+      "px": 141,
+      "py": 357
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.732,
+   "colors": [
+    "#d8953b",
+    "#975926",
+    "#673817",
+    "#b97734",
+    "#a6a927"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_hanging_orchids",
+   "kind": "prop",
+   "name": "Hanging Orchids",
+   "tags": [
+    "hanging",
+    "orchids",
+    "jungle",
+    "tropical",
+    "lush",
+    "green",
+    "pink",
+    "wild",
+    "ceiling",
+    "vines"
+   ],
+   "desc": "Hanging vines with pink orchids, a hanging prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_hanging_orchids.webp",
+   "w": 315,
+   "h": 352,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 352,
+      "px": 158,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.602,
+   "colors": [
+    "#879636",
+    "#494617",
+    "#f6a6aa",
+    "#687729",
+    "#e6788a"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_clutter#0",
+    "batch": "biome:jungle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:05.294Z"
+}

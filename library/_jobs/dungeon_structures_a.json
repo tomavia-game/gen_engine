@@ -1,0 +1,135 @@
+{
+ "job": "dungeon_structures_a",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_dungeon_cell_bars",
+   "kind": "prop",
+   "name": "Cell Bars",
+   "tags": [
+    "cell",
+    "bars",
+    "dungeon",
+    "structure",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "building",
+    "landmark",
+    "large",
+    "wall",
+    "section",
+    "iron"
+   ],
+   "desc": "A wall section of iron prison bars, a structure prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_cell_bars.webp",
+   "w": 553,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 553,
+      "h": 640,
+      "px": 277,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.863,
+   "colors": [
+    "#48332b",
+    "#866958",
+    "#281b16",
+    "#a98467",
+    "#654c45"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_structures_a#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_iron_gate",
+   "kind": "prop",
+   "name": "Iron Gate",
+   "tags": [
+    "iron",
+    "gate",
+    "dungeon",
+    "structure",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "building",
+    "landmark",
+    "large",
+    "heavy"
+   ],
+   "desc": "A heavy iron dungeon gate, a structure prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_iron_gate.webp",
+   "w": 533,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 533,
+      "h": 640,
+      "px": 267,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.682,
+   "colors": [
+    "#241b18",
+    "#876858",
+    "#664c46",
+    "#49332a",
+    "#a88368"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_structures_a#0",
+    "batch": "biome:dungeon"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:31.657Z"
+}

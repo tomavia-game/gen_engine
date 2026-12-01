@@ -1,0 +1,866 @@
+{
+ "job": "items_13",
+ "group": "items",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_spirit_flame",
+   "kind": "item",
+   "name": "Spirit Flame",
+   "tags": [
+    "spirit",
+    "flame",
+    "item",
+    "icon",
+    "upgrade",
+    "blue",
+    "dish",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A blue flame in a dish, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_spirit_flame.webp",
+   "w": 162,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 162,
+      "h": 192,
+      "px": 81,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 224,
+   "hueShare": 0.397,
+   "colors": [
+    "#4788e6",
+    "#774936",
+    "#67c7f6",
+    "#4666ca",
+    "#98e7f9"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_snowflake_crystal",
+   "kind": "item",
+   "name": "Snowflake Crystal",
+   "tags": [
+    "snowflake",
+    "crystal",
+    "item",
+    "icon",
+    "collectible",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A snowflake crystal, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_snowflake_crystal.webp",
+   "w": 176,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 192,
+      "px": 88,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 216,
+   "hueShare": 0.454,
+   "colors": [
+    "#8898c7",
+    "#564966",
+    "#f8fbf8",
+    "#98c8e6",
+    "#c7c8d8"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_mushroom_tonic",
+   "kind": "item",
+   "name": "Mushroom Tonic",
+   "tags": [
+    "mushroom",
+    "tonic",
+    "item",
+    "icon",
+    "consumable",
+    "vial",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A vial with a little mushroom, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_mushroom_tonic.webp",
+   "w": 142,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 192,
+      "px": 71,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.459,
+   "colors": [
+    "#b8c6ca",
+    "#979899",
+    "#874924",
+    "#573828",
+    "#e8a857"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_pie",
+   "kind": "item",
+   "name": "Pie",
+   "tags": [
+    "pie",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "whole",
+    "cherry",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A whole cherry pie, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_pie.webp",
+   "w": 192,
+   "h": 145,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 145,
+      "px": 96,
+      "py": 73
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.874,
+   "colors": [
+    "#e68829",
+    "#f4aa45",
+    "#c86725",
+    "#f9c767",
+    "#671918"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_shell_horn",
+   "kind": "item",
+   "name": "Shell Horn",
+   "tags": [
+    "shell",
+    "horn",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "conch",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A conch shell horn, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_shell_horn.webp",
+   "w": 192,
+   "h": 188,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 188,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.93,
+   "colors": [
+    "#582919",
+    "#f7d9b6",
+    "#864927",
+    "#e8a887",
+    "#b76848"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_golden_acorn",
+   "kind": "item",
+   "name": "Golden Acorn",
+   "tags": [
+    "golden",
+    "acorn",
+    "item",
+    "icon",
+    "upgrade",
+    "gold",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden acorn, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_golden_acorn.webp",
+   "w": 183,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.974,
+   "colors": [
+    "#b9651a",
+    "#683618",
+    "#964a19",
+    "#da8519",
+    "#f3aa26"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_candy_wrapper",
+   "kind": "item",
+   "name": "Candy Wrapper",
+   "tags": [
+    "candy",
+    "wrapper",
+    "item",
+    "icon",
+    "collectible",
+    "shiny",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A shiny candy, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_candy_wrapper.webp",
+   "w": 192,
+   "h": 175,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 175,
+      "px": 96,
+      "py": 88
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 3,
+   "hueShare": 0.667,
+   "colors": [
+    "#d69897",
+    "#863838",
+    "#f8d7a9",
+    "#fbfcf7",
+    "#a84658"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_revive_charm",
+   "kind": "item",
+   "name": "Revive Charm",
+   "tags": [
+    "revive",
+    "charm",
+    "item",
+    "icon",
+    "consumable",
+    "gold",
+    "golden",
+    "feather",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden feather charm, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_revive_charm.webp",
+   "w": 192,
+   "h": 188,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 188,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.964,
+   "colors": [
+    "#eaa638",
+    "#f7c658",
+    "#763a16",
+    "#c87826",
+    "#985825"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_tea_cup",
+   "kind": "item",
+   "name": "Tea Cup",
+   "tags": [
+    "tea",
+    "cup",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "steaming",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A steaming cup of tea, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_tea_cup.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.913,
+   "colors": [
+    "#e7c5a9",
+    "#d7a888",
+    "#b88977",
+    "#f8e4cb",
+    "#794429"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_lantern_relic",
+   "kind": "item",
+   "name": "Lantern Relic",
+   "tags": [
+    "lantern",
+    "relic",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "brass",
+    "old",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An old brass lantern, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_lantern_relic.webp",
+   "w": 124,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 124,
+      "h": 192,
+      "px": 62,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.964,
+   "colors": [
+    "#774628",
+    "#a76835",
+    "#552c1a",
+    "#c98439",
+    "#e8a648"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_level_up_star",
+   "kind": "item",
+   "name": "Level Up Star",
+   "tags": [
+    "level",
+    "star",
+    "item",
+    "icon",
+    "upgrade",
+    "gold",
+    "golden",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A big golden star, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_level_up_star.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.983,
+   "colors": [
+    "#d8780b",
+    "#faca47",
+    "#fce587",
+    "#b9580a",
+    "#783913"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_cog_collectible",
+   "kind": "item",
+   "name": "Cog Collectible",
+   "tags": [
+    "cog",
+    "collectible",
+    "item",
+    "icon",
+    "shiny",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A shiny small cog, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_cog_collectible.webp",
+   "w": 192,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 183,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.989,
+   "colors": [
+    "#ca8538",
+    "#e8a747",
+    "#68351a",
+    "#985727",
+    "#f7c866"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_ice_cream",
+   "kind": "item",
+   "name": "Ice Cream",
+   "tags": [
+    "ice",
+    "cream",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "cone",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An ice cream cone, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_ice_cream.webp",
+   "w": 136,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 136,
+      "h": 192,
+      "px": 68,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.81,
+   "colors": [
+    "#f9d9b7",
+    "#98471b",
+    "#e8a887",
+    "#662b18",
+    "#d47a27"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_royal_seal",
+   "kind": "item",
+   "name": "Royal Seal",
+   "tags": [
+    "royal",
+    "seal",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "gold",
+    "golden",
+    "stamp",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden royal seal stamp, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_royal_seal.webp",
+   "w": 192,
+   "h": 180,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 180,
+      "px": 96,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.971,
+   "colors": [
+    "#874a26",
+    "#c67927",
+    "#582a18",
+    "#e5972a",
+    "#f5b846"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_comet_shard",
+   "kind": "item",
+   "name": "Comet Shard",
+   "tags": [
+    "comet",
+    "shard",
+    "item",
+    "icon",
+    "collectible",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing comet shard, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_comet_shard.webp",
+   "w": 191,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 191,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.419,
+   "colors": [
+    "#fbd869",
+    "#f8b748",
+    "#d69888",
+    "#474896",
+    "#fce997"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_peach",
+   "kind": "item",
+   "name": "Peach",
+   "tags": [
+    "peach",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "fuzzy",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A fuzzy peach, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_peach.webp",
+   "w": 192,
+   "h": 186,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 186,
+      "px": 96,
+      "py": 93
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 13,
+   "hueShare": 0.789,
+   "colors": [
+    "#f8b768",
+    "#c74846",
+    "#c76967",
+    "#f58867",
+    "#f8c896"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_13#1",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:26.797Z"
+}

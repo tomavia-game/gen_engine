@@ -1,0 +1,112 @@
+{
+ "job": "npc_sheep_farmer",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_sheep_farmer",
+   "kind": "character",
+   "name": "Sheep Villager",
+   "tags": [
+    "sheep",
+    "villager",
+    "npc",
+    "animal",
+    "farm",
+    "fluffy",
+    "shawl",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a fluffy sheep villager with a shawl.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "character/npc_sheep_farmer.webp",
+   "w": 1338,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 320,
+      "px": 106,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 204,
+      "y": 1,
+      "w": 202,
+      "h": 319,
+      "px": 106,
+      "py": 319
+     },
+     {
+      "x": 408,
+      "y": 1,
+      "w": 201,
+      "h": 319,
+      "px": 106,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 611,
+      "y": 19,
+      "w": 235,
+      "h": 301,
+      "px": 97,
+      "py": 301
+     }
+    ],
+    "cast": [
+     {
+      "x": 848,
+      "y": 1,
+      "w": 241,
+      "h": 319,
+      "px": 107,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1091,
+      "y": 10,
+      "w": 247,
+      "h": 310,
+      "px": 179,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.996,
+   "colors": [
+    "#f9d6a7",
+    "#4a2613",
+    "#d6a47a",
+    "#a9442b",
+    "#ca8645"
+   ],
+   "roles": [
+    "npc",
+    "animal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_sheep_farmer#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:00.189Z"
+}

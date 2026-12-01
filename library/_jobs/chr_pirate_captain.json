@@ -1,0 +1,120 @@
+{
+ "job": "chr_pirate_captain",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_pirate_captain",
+   "kind": "character",
+   "name": "Pirate Girl",
+   "tags": [
+    "pirate",
+    "girl",
+    "hero",
+    "player",
+    "sea",
+    "beach",
+    "adventure",
+    "humanoid",
+    "melee",
+    "red",
+    "captain",
+    "curly",
+    "hair",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a girl pirate captain with curly red hair, a tricorn hat and a cutlass.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "character/chr_pirate_captain.webp",
+   "w": 1642,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 320,
+      "px": 120,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 242,
+      "y": 6,
+      "w": 240,
+      "h": 314,
+      "px": 122,
+      "py": 314
+     },
+     {
+      "x": 484,
+      "y": 4,
+      "w": 240,
+      "h": 316,
+      "px": 123,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 726,
+      "y": 41,
+      "w": 256,
+      "h": 279,
+      "px": 117,
+      "py": 279
+     }
+    ],
+    "attack": [
+     {
+      "x": 984,
+      "y": 16,
+      "w": 352,
+      "h": 304,
+      "px": 105,
+      "py": 304
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1338,
+      "y": 1,
+      "w": 304,
+      "h": 319,
+      "px": 190,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.954,
+   "colors": [
+    "#673a27",
+    "#973b25",
+    "#f7ba87",
+    "#c6562d",
+    "#37160c"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_pirate_captain#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:24.781Z"
+}

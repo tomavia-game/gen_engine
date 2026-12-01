@@ -1,0 +1,254 @@
+{
+ "job": "meadow_tall",
+ "group": "biome:meadow",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_meadow_blossom_tree",
+   "kind": "prop",
+   "name": "Blossom Tree",
+   "tags": [
+    "blossom",
+    "tree",
+    "meadow",
+    "tall",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "pink",
+    "cheerful",
+    "scenery",
+    "round",
+    "apple"
+   ],
+   "desc": "A round apple-blossom tree with pink flowers, a tall prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_blossom_tree.webp",
+   "w": 239,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 239,
+      "h": 448,
+      "px": 120,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 58,
+   "hueShare": 0.474,
+   "colors": [
+    "#565926",
+    "#767829",
+    "#e9a897",
+    "#f6c9b6",
+    "#979836"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_tall#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_sunflower_stalks",
+   "kind": "prop",
+   "name": "Sunflower Stalks",
+   "tags": [
+    "sunflower",
+    "stalks",
+    "meadow",
+    "tall",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "yellow",
+    "cheerful",
+    "scenery",
+    "sunflowers",
+    "heads"
+   ],
+   "desc": "Three very tall sunflowers with big yellow heads, a tall prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_sunflower_stalks.webp",
+   "w": 185,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 448,
+      "px": 93,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 56,
+   "hueShare": 0.774,
+   "colors": [
+    "#596629",
+    "#474816",
+    "#87882a",
+    "#f5b718",
+    "#a7a638"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_tall#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_lone_elm",
+   "kind": "prop",
+   "name": "Lone Elm",
+   "tags": [
+    "lone",
+    "elm",
+    "meadow",
+    "tall",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "scenery",
+    "tree",
+    "airy"
+   ],
+   "desc": "A tall elm tree with an airy green crown, a tall prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_lone_elm.webp",
+   "w": 215,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 448,
+      "px": 108,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.725,
+   "colors": [
+    "#586836",
+    "#878829",
+    "#48491a",
+    "#a9a636",
+    "#d7c847"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_tall#1",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_flower_garland",
+   "kind": "prop",
+   "name": "Flower Garland",
+   "tags": [
+    "flower",
+    "garland",
+    "meadow",
+    "hanging",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "ceiling",
+    "daisies",
+    "ribbons"
+   ],
+   "desc": "A hanging garland of daisies and ribbons, a hanging prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_flower_garland.webp",
+   "w": 213,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 448,
+      "px": 107,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.604,
+   "colors": [
+    "#564819",
+    "#777729",
+    "#f5e4c9",
+    "#ea9677",
+    "#b86659"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_tall#1",
+    "batch": "biome:meadow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:00.932Z"
+}

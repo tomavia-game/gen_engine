@@ -1,0 +1,356 @@
+{
+ "job": "crypt_interior",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crypt_skull_niche",
+   "kind": "prop",
+   "name": "Skull Niche",
+   "tags": [
+    "skull",
+    "niche",
+    "crypt",
+    "wall",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "wall decoration",
+    "interior",
+    "stone",
+    "holding"
+   ],
+   "desc": "A stone wall niche holding three skulls, a wall prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_skull_niche.webp",
+   "w": 442,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 448,
+      "px": 221,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.959,
+   "colors": [
+    "#463829",
+    "#685737",
+    "#897559",
+    "#b89469",
+    "#281d14"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_interior#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_crypt_plaque",
+   "kind": "prop",
+   "name": "Crypt Plaque",
+   "tags": [
+    "crypt",
+    "plaque",
+    "wall",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "wall decoration",
+    "interior",
+    "carved",
+    "stone"
+   ],
+   "desc": "A carved stone crypt plaque with a wreath, a wall prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_crypt_plaque.webp",
+   "w": 448,
+   "h": 442,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 442,
+      "px": 224,
+      "py": 442
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.995,
+   "colors": [
+    "#88755a",
+    "#695a44",
+    "#372917",
+    "#aa9376",
+    "#a78847"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_interior#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_stone_bier",
+   "kind": "prop",
+   "name": "Stone Bier",
+   "tags": [
+    "stone",
+    "bier",
+    "crypt",
+    "furniture",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "interior",
+    "folded",
+    "shroud"
+   ],
+   "desc": "A stone bier with a folded shroud, a furniture prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_stone_bier.webp",
+   "w": 448,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 290,
+      "px": 224,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.987,
+   "colors": [
+    "#87745a",
+    "#685b45",
+    "#a99477",
+    "#453a29",
+    "#d5bb97"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_interior#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_offering_table",
+   "kind": "prop",
+   "name": "Offering Table",
+   "tags": [
+    "offering",
+    "table",
+    "crypt",
+    "furniture",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "interior",
+    "stone",
+    "candles",
+    "bowl"
+   ],
+   "desc": "A small stone table with candles and a bowl, a furniture prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_offering_table.webp",
+   "w": 448,
+   "h": 424,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 424,
+      "px": 224,
+      "py": 424
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.962,
+   "colors": [
+    "#68392a",
+    "#675946",
+    "#867559",
+    "#372617",
+    "#97553b"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_interior#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_murky_pool",
+   "kind": "prop",
+   "name": "Murky Pool",
+   "tags": [
+    "murky",
+    "pool",
+    "crypt",
+    "water",
+    "tomb",
+    "undead",
+    "spooky",
+    "green",
+    "eerie",
+    "shore",
+    "rocks",
+    "around"
+   ],
+   "desc": "Rocks around a murky green pool, a water prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_murky_pool.webp",
+   "w": 448,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 333,
+      "px": 224,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 43,
+   "hueShare": 0.745,
+   "colors": [
+    "#393826",
+    "#585737",
+    "#877559",
+    "#b69a76",
+    "#79732c"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_interior#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_drip_stones",
+   "kind": "prop",
+   "name": "Drip Stones",
+   "tags": [
+    "drip",
+    "stones",
+    "crypt",
+    "water",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "shore",
+    "wet",
+    "puddle"
+   ],
+   "desc": "Wet stones with a puddle, a water prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_drip_stones.webp",
+   "w": 448,
+   "h": 298,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 298,
+      "px": 224,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.734,
+   "colors": [
+    "#766a58",
+    "#494637",
+    "#362918",
+    "#898377",
+    "#a7845a"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_interior#0",
+    "batch": "biome:crypt"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:35.031Z"
+}

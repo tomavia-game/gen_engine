@@ -1,0 +1,114 @@
+{
+ "job": "enm_gummy_bear",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_gummy_bear",
+   "kind": "enemy",
+   "name": "Gummy Brute",
+   "tags": [
+    "gummy",
+    "brute",
+    "enemy",
+    "sweet",
+    "walker",
+    "blob",
+    "red",
+    "angry",
+    "bear",
+    "monster"
+   ],
+   "desc": "A sweet enemy, a big angry red gummy bear; suits the brute, walker archetypes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "enemy/enm_gummy_bear.webp",
+   "w": 1600,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 214,
+      "h": 320,
+      "px": 98,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 216,
+      "y": 4,
+      "w": 248,
+      "h": 318,
+      "px": 107,
+      "py": 318
+     },
+     {
+      "x": 466,
+      "y": 6,
+      "w": 243,
+      "h": 316,
+      "px": 107,
+      "py": 316
+     }
+    ],
+    "tell": [
+     {
+      "x": 711,
+      "y": 0,
+      "w": 266,
+      "h": 322,
+      "px": 125,
+      "py": 322
+     }
+    ],
+    "attack": [
+     {
+      "x": 979,
+      "y": 13,
+      "w": 321,
+      "h": 309,
+      "px": 110,
+      "py": 309
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1302,
+      "y": 2,
+      "w": 298,
+      "h": 320,
+      "px": 171,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 8,
+   "hueShare": 0.968,
+   "colors": [
+    "#c7352c",
+    "#e65845",
+    "#772713",
+    "#f6b898",
+    "#fad7b8"
+   ],
+   "roles": [
+    "blob",
+    "brute",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_gummy_bear#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:45.718Z"
+}

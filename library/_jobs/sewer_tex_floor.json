@@ -1,0 +1,71 @@
+{
+ "job": "sewer_tex_floor",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sewer_floor",
+   "kind": "texture",
+   "name": "Sewer Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "grey",
+    "wet",
+    "concrete",
+    "faint",
+    "stains",
+    "top view",
+    "grimy"
+   ],
+   "desc": "Seamless floor texture for sewer: wet grey concrete with faint stains.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "texture/sewer/tex_sewer_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0,
+   "colors": [
+    "#8a8985",
+    "#a3a29d",
+    "#6b6a68",
+    "#c4c2bb",
+    "#55524d"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "sewer_tex_floor#0",
+    "batch": "biome:sewer"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:44.014Z"
+}

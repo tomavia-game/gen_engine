@@ -1,0 +1,67 @@
+{
+ "job": "swamp_platform",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_swamp",
+   "kind": "texture",
+   "name": "Swamp Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "swamp",
+    "murky",
+    "bog",
+    "green",
+    "grey",
+    "rickety",
+    "plank",
+    "moss",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for swamp: a rickety grey plank platform with moss.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "texture/swamp/plat_swamp.webp",
+   "w": 1024,
+   "h": 90,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 90,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 42,
+   "hueShare": 0.496,
+   "colors": [
+    "#85776a",
+    "#291607",
+    "#665c54",
+    "#b9a996",
+    "#3b3734"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_platform#0",
+    "batch": "biome:swamp"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:09.121Z"
+}

@@ -1,0 +1,113 @@
+{
+ "job": "enm_scarab_swarm",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_scarab_swarm",
+   "kind": "enemy",
+   "name": "Scarab",
+   "tags": [
+    "scarab",
+    "enemy",
+    "desert",
+    "swarm",
+    "insect",
+    "blue",
+    "beetle",
+    "monster"
+   ],
+   "desc": "A desert enemy, a blue scarab beetle; suits the swarm archetype.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_scarab_swarm.webp",
+   "w": 1570,
+   "h": 246,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 23,
+      "w": 245,
+      "h": 223,
+      "px": 95,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 247,
+      "y": 23,
+      "w": 242,
+      "h": 223,
+      "px": 91,
+      "py": 223
+     },
+     {
+      "x": 491,
+      "y": 23,
+      "w": 261,
+      "h": 223,
+      "px": 110,
+      "py": 223
+     }
+    ],
+    "tell": [
+     {
+      "x": 754,
+      "y": 72,
+      "w": 276,
+      "h": 174,
+      "px": 133,
+      "py": 174
+     }
+    ],
+    "attack": [
+     {
+      "x": 1032,
+      "y": 80,
+      "w": 322,
+      "h": 166,
+      "px": 92,
+      "py": 166
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1356,
+      "y": 0,
+      "w": 214,
+      "h": 246,
+      "px": 101,
+      "py": 246
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.49,
+   "colors": [
+    "#3a1909",
+    "#576699",
+    "#da9847",
+    "#454c77",
+    "#463a47"
+   ],
+   "roles": [
+    "insect",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_scarab_swarm#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:27.056Z"
+}

@@ -1,0 +1,308 @@
+/**
+ * Runs generation jobs: request the image, slice and process it, check it,
+ * regenerate on failure (up to twice), and write library files plus a
+ * per-job record. A job with a record is finished, so reruns skip it. Raw
+ * downloads are cached in a work directory, so reprocessing costs nothing;
+ * attempts rejected by checks or by review are remembered and never reused.
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import type { Asset, AssetManifest } from "@gen/spec";
+import { packAtlas } from "./atlas";
+import { BudgetExceeded, type ImageClient } from "./client";
+import { buildManifest, validateManifest } from "./manifest";
+import { assetFrom, pivotOf, processRaster } from "./process";
+import { type Raster, alphaBox, crop, decode, encodeWebp, fit, resize } from "./raster";
+import { calm, checkSeams, repairAxis } from "./seams";
+import { describeProblems, sliceSheet } from "./slice";
+import type { Entry, Job } from "./taxonomy/jobs";
+
+export interface RunPaths {
+  /** Library root (contains manifest.json). */
+  library: string;
+  /** Scratch directory for raw downloads and contact sheets. */
+  work: string;
+}
+
+export interface JobRecord {
+  job: string;
+  group: string;
+  attempt: number;
+  problems: string[];
+  assets: Asset[];
+  finishedAt: string;
+}
+
+export const recordPath = (p: RunPaths, jobId: string) => join(p.library, "_jobs", `${jobId}.json`);
+
+export function loadRecords(p: RunPaths): JobRecord[] {
+  const dir = join(p.library, "_jobs");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as JobRecord);
+}
+
+interface Output {
+  asset: Asset;
+  file: Uint8Array;
+}
+
+export interface Processed {
+  outputs: Output[];
+  /** Problems that justify regenerating. */
+  hard: string[];
+  /** Problems worth noting but not worth paying for again. */
+  soft: string[];
+}
+
+const source = (job: Job, attempt: number): Asset["source"] => ({ model: job.model, sheet: `${job.id}#${attempt}`, batch: job.group });
+
+export function fileFor(e: Entry): string {
+  const sub = e.roles.includes("object") ? "objects" : e.biomes.length === 1 && ["prop", "texture", "cap", "backdrop"].includes(e.kind) ? e.biomes[0] : "";
+  return [e.kind, sub, `${e.id}.webp`].filter(Boolean).join("/");
+}
+
+const meta = (e: Entry, job: Job, attempt: number) => ({ ...e, file: fileFor(e), source: source(job, attempt) });
+
+async function processSheet(img: Raster, job: Job, attempt: number): Promise<Processed> {
+  const { sprites, problems } = sliceSheet(img, { count: job.entries.length, cols: job.cols, rows: job.rows });
+  const hard = problems.filter((p) => p.kind !== "rows").map((p) => describeProblems([p]));
+  const soft = problems.filter((p) => p.kind === "rows").map((p) => describeProblems([p]));
+  if (sprites.length !== job.entries.length) return { outputs: [], hard, soft };
+  const outputs = await Promise.all(
+    sprites.map(async (s, i) => {
+      const r = await processRaster(s.img, meta(job.entries[i], job, attempt));
+      return { asset: r.asset, file: r.file };
+    }),
+  );
+  return { outputs, hard, soft };
+}
+
+async function processPoses(img: Raster, job: Job, attempt: number): Promise<Processed> {
+  const anims = job.anims!;
+  const { sprites, problems } = sliceSheet(img, { count: anims.length, cols: job.cols, rows: job.rows });
+  const hard = problems.filter((p) => p.kind !== "rows").map((p) => describeProblems([p]));
+  const soft = problems.filter((p) => p.kind === "rows").map((p) => describeProblems([p]));
+  if (sprites.length !== anims.length) return { outputs: [], hard, soft };
+  // Walk frames at a very different size from idle mean the model drew inconsistent poses.
+  const hs = sprites.map((s) => s.box.h);
+  const walk = anims.map((a, i) => (a === "walk" ? hs[i] : 0)).filter(Boolean);
+  // Flyers legitimately change height as their wings move.
+  if (!job.entries[0].roles.includes("flying") && walk.some((h) => h < hs[0] * 0.7 || h > hs[0] * 1.4)) hard.push(`walk heights ${walk.join("/")} vs idle ${hs[0]}`);
+  const { img: atlas, frames } = await packAtlas(sprites.map((s, i) => ({ anim: anims[i], img: s.img })), { height: job.height ?? 320 });
+  const asset = assetFrom(meta(job.entries[0], job, attempt), atlas, frames);
+  return { outputs: [{ asset, file: await encodeWebp(atlas, 70) }], hard, soft };
+}
+
+async function processStates(img: Raster, job: Job, attempt: number): Promise<Processed> {
+  const n = job.entries.length;
+  const { sprites, problems } = sliceSheet(img, { count: n * 2, cols: n, rows: 2 });
+  const hard = problems.filter((p) => p.kind !== "rows").map((p) => describeProblems([p]));
+  const soft = problems.filter((p) => p.kind === "rows").map((p) => describeProblems([p]));
+  if (sprites.length !== n * 2) return { outputs: [], hard, soft };
+  const outputs: Output[] = [];
+  for (let i = 0; i < n; i++) {
+    const e = job.entries[i];
+    const [a, b] = e.states!;
+    const top = sprites[i], bottom = sprites[n + i];
+    const dx = Math.abs(top.box.x + top.box.w / 2 - (bottom.box.x + bottom.box.w / 2));
+    if (dx > img.w / n / 2) hard.push(`column ${i} misaligned`);
+    const height = Math.min(e.tiles >= 2 ? 448 : 320, top.img.h);
+    const { img: atlas, frames } = await packAtlas([{ anim: a, img: top.img }, { anim: b, img: bottom.img }], { height, pivot: "bottom" });
+    frames.idle = frames[a];
+    outputs.push({ asset: assetFrom(meta(e, job, attempt), atlas, frames), file: await encodeWebp(atlas, 70) });
+  }
+  return { outputs, hard, soft };
+}
+
+async function processTexture(img: Raster, job: Job, attempt: number): Promise<Processed> {
+  const hard: string[] = [], soft: string[] = [];
+  let clear = 0;
+  for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 250) clear++;
+  if (clear > img.w * img.h * 0.02) hard.push("texture has transparent areas");
+  for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
+  // Calm it down, then repair seams at full size before downscaling.
+  const { img: calmed, std } = calm(img, 0.11);
+  if (std > 0.2) soft.push(`busy texture (std ${std.toFixed(2)})`);
+  // Always repair: a texture can pass at full size and still show a seam after downscaling.
+  const fixed = repairAxis(repairAxis(calmed, "x", 0.35), "y", 0.35);
+  const small = await resize(fixed, 512, 512);
+  const after = checkSeams(small, "xy", 1.6);
+  if (!after.ok) hard.push(`seams x ${after.x.toFixed(2)} y ${after.y?.toFixed(2)}`);
+  const asset = assetFrom(meta(job.entries[0], job, attempt), small, { idle: [{ x: 0, y: 0, w: 512, h: 512, px: 0, py: 0 }] }, { tile: "xy" });
+  return { outputs: [{ asset, file: await encodeWebp(small, 74) }], hard, soft };
+}
+
+async function processStrip(img: Raster, job: Job, attempt: number): Promise<Processed> {
+  const hard: string[] = [], soft: string[] = [];
+  const box = alphaBox(img, 24);
+  if (!box) return { outputs: [], hard: ["empty"], soft };
+  if (box.w < img.w * 0.7) hard.push(`strip spans only ${Math.round((box.w / img.w) * 100)}%`);
+  if (box.h > img.h * 0.6) hard.push(`strip too tall (${Math.round((box.h / img.h) * 100)}%)`);
+  // Keep the uniform middle; the model tends to round off the ends.
+  const inset = Math.round(box.w * 0.06);
+  const strip = repairAxis(crop(img, { x: box.x + inset, y: box.y, w: box.w - inset * 2, h: box.h }), "x", 0.3);
+  const { img: out } = await fit(strip, 1024, "max");
+  const sc = checkSeams(out, "x", 1.8);
+  if (!sc.ok) hard.push(`seam x ${sc.x.toFixed(2)}`);
+  const asset = assetFrom(meta(job.entries[0], job, attempt), out, { idle: [{ x: 0, y: 0, w: out.w, h: out.h, ...pivotOf(out, "top") }] }, { tile: "x" });
+  return { outputs: [{ asset, file: await encodeWebp(out, 72) }], hard, soft };
+}
+
+async function processBackdrop(img: Raster, job: Job, attempt: number): Promise<Processed> {
+  const hard: string[] = [], soft: string[] = [];
+  const rowShare = (y: number) => {
+    let n = 0;
+    for (let x = 0; x < img.w; x++) if (img.data[(y * img.w + x) * 4 + 3] > 128) n++;
+    return n / img.w;
+  };
+  const colShare = (x: number) => {
+    let n = 0;
+    for (let y = 0; y < img.h; y++) if (img.data[(y * img.w + x) * 4 + 3] > 128) n++;
+    return n / img.h;
+  };
+  const bottom = rowShare(img.h - 3), top = rowShare(Math.round(img.h * 0.04));
+  if (bottom < 0.8) hard.push(`bottom not filled (${Math.round(bottom * 100)}%)`);
+  if (top > 0.25) hard.push(`sky not transparent (${Math.round(top * 100)}%)`);
+  if (colShare(2) < 0.05 || colShare(img.w - 3) < 0.05) hard.push("layer does not reach the side edges");
+  let out = repairAxis(img, "x", 0.3);
+  const box = alphaBox(out, 16);
+  if (box && box.y > 0) out = crop(out, { x: 0, y: box.y, w: out.w, h: out.h - box.y });
+  const sc = checkSeams(out, "x", 1.8);
+  if (!sc.ok) hard.push(`seam x ${sc.x.toFixed(2)}`);
+  const asset = assetFrom(meta(job.entries[0], job, attempt), out, { idle: [{ x: 0, y: 0, w: out.w, h: out.h, px: Math.round(out.w / 2), py: out.h }] }, { tile: "x" });
+  return { outputs: [{ asset, file: await encodeWebp(out, 72) }], hard, soft };
+}
+
+export async function processJobImage(png: Uint8Array, job: Job, attempt: number): Promise<Processed> {
+  const img = await decode(png);
+  switch (job.type) {
+    case "sheet": return processSheet(img, job, attempt);
+    case "poses": return processPoses(img, job, attempt);
+    case "states": return processStates(img, job, attempt);
+    case "texture": return processTexture(img, job, attempt);
+    case "strip": return processStrip(img, job, attempt);
+    case "backdrop": return processBackdrop(img, job, attempt);
+  }
+}
+
+export interface RunOptions {
+  maxAttempts?: number;
+  /** Extra prompt text, for regenerations requested by review. */
+  note?: string;
+  log?: (m: string) => void;
+}
+
+const rawDir = (p: RunPaths) => join(p.work, "raw");
+const rawPath = (p: RunPaths, jobId: string, attempt: number) => join(rawDir(p), `${jobId}__${attempt}.png`);
+const rejectedPath = (p: RunPaths) => join(p.work, "rejected.json");
+
+function readRejectedAll(p: RunPaths): Record<string, number[]> {
+  return existsSync(rejectedPath(p)) ? JSON.parse(readFileSync(rejectedPath(p), "utf8")) : {};
+}
+
+function addRejected(p: RunPaths, jobId: string, attempts: number[]) {
+  const all = readRejectedAll(p);
+  all[jobId] = [...new Set([...(all[jobId] ?? []), ...attempts])];
+  mkdirSync(p.work, { recursive: true });
+  writeFileSync(rejectedPath(p), JSON.stringify(all));
+}
+
+function cachedAttempts(p: RunPaths, jobId: string): number[] {
+  if (!existsSync(rawDir(p))) return [];
+  const pre = `${jobId}__`;
+  return readdirSync(rawDir(p))
+    .filter((f) => f.startsWith(pre) && /^\d+\.png$/.test(f.slice(pre.length)))
+    .map((f) => Number(f.slice(pre.length, -4)));
+}
+
+/** Lowest cached attempt not yet rejected, else a fresh attempt number. */
+function nextAttempt(p: RunPaths, jobId: string): number {
+  const rejected = new Set(readRejectedAll(p)[jobId] ?? []);
+  const done = cachedAttempts(p, jobId);
+  const usable = done.filter((n) => !rejected.has(n)).sort((a, b) => a - b);
+  if (usable.length) return usable[0];
+  const all = [...done, ...rejected];
+  return all.length ? Math.max(...all) + 1 : 0;
+}
+
+/** Runs one job and writes its files and record. Returns null when every attempt failed. */
+export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opts: RunOptions = {}): Promise<JobRecord | null> {
+  const log = opts.log ?? (() => {});
+  const max = opts.maxAttempts ?? 3;
+  let best: { res: Processed; attempt: number } | null = null;
+  for (let tries = 0; tries < max; tries++) {
+    const attempt = nextAttempt(paths, job.id);
+    const rp = rawPath(paths, job.id, attempt);
+    let png: Uint8Array;
+    if (existsSync(rp)) png = new Uint8Array(readFileSync(rp));
+    else {
+      try {
+        const prompt = opts.note ? `${job.prompt} ${opts.note}` : job.prompt;
+        png = (await client.generate({ model: job.model, prompt, size: job.size, quality: job.quality, transparent: job.type !== "texture" }, `${job.id}#${attempt}`)).png;
+      } catch (e) {
+        if (e instanceof BudgetExceeded) throw e;
+        log(`${job.id}: generation failed: ${(e as Error).message}`);
+        addRejected(paths, job.id, [attempt]);
+        continue;
+      }
+      mkdirSync(dirname(rp), { recursive: true });
+      writeFileSync(rp, png);
+    }
+    let res: Processed;
+    try {
+      res = await processJobImage(png, job, attempt);
+    } catch (e) {
+      res = { outputs: [], hard: [`processing error: ${(e as Error).message}`], soft: [] };
+    }
+    if (!res.hard.length && res.outputs.length) {
+      best = { res, attempt };
+      break;
+    }
+    log(`${job.id}#${attempt}: rejected: ${res.hard.join("; ")}`);
+    addRejected(paths, job.id, [attempt]);
+    // Keep the least bad usable attempt in case every attempt has some problem.
+    if (res.outputs.length && (!best || res.hard.length < best.res.hard.length)) best = { res, attempt };
+  }
+  if (!best) {
+    log(`${job.id}: FAILED after ${max} attempts`);
+    return null;
+  }
+  for (const o of best.res.outputs) {
+    const f = join(paths.library, o.asset.file);
+    mkdirSync(dirname(f), { recursive: true });
+    writeFileSync(f, o.file);
+  }
+  const rec: JobRecord = {
+    job: job.id,
+    group: job.group,
+    attempt: best.attempt,
+    problems: [...best.res.hard, ...best.res.soft],
+    assets: best.res.outputs.map((o) => o.asset),
+    finishedAt: new Date().toISOString(),
+  };
+  mkdirSync(join(paths.library, "_jobs"), { recursive: true });
+  writeFileSync(recordPath(paths, job.id), JSON.stringify(rec, null, 1));
+  log(`${job.id}: ok #${best.attempt}${rec.problems.length ? ` (notes: ${rec.problems.join("; ")})` : ""}`);
+  return rec;
+}
+
+/** Removes a finished job's record and files. With `reject`, its accepted image is never reused, so the next run regenerates it. */
+export function resetJob(p: RunPaths, jobId: string, reject: boolean): void {
+  const rp = recordPath(p, jobId);
+  if (existsSync(rp)) {
+    const rec = JSON.parse(readFileSync(rp, "utf8")) as JobRecord;
+    for (const a of rec.assets) rmSync(join(p.library, a.file), { force: true });
+    rmSync(rp);
+    if (reject) addRejected(p, jobId, [rec.attempt]);
+  } else if (reject) addRejected(p, jobId, cachedAttempts(p, jobId));
+}
+
+export function writeManifest(p: RunPaths): { manifest: AssetManifest; issues: ReturnType<typeof validateManifest> } {
+  const manifest = buildManifest(loadRecords(p).flatMap((r) => r.assets));
+  const issues = validateManifest(manifest, p.library);
+  writeFileSync(join(p.library, "manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
+  return { manifest, issues };
+}

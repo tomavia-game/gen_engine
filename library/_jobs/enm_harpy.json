@@ -1,0 +1,113 @@
+{
+ "job": "enm_harpy",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_harpy",
+   "kind": "enemy",
+   "name": "Harpy",
+   "tags": [
+    "harpy",
+    "enemy",
+    "sky",
+    "flyer",
+    "flying",
+    "feathery",
+    "wings",
+    "monster"
+   ],
+   "desc": "A sky enemy, a harpy with feathery wings; suits the flyer archetype.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "enemy/enm_harpy.webp",
+   "w": 1527,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 226,
+      "h": 259,
+      "px": 113,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 228,
+      "y": 76,
+      "w": 312,
+      "h": 187,
+      "px": 126,
+      "py": 187
+     },
+     {
+      "x": 542,
+      "y": 43,
+      "w": 229,
+      "h": 220,
+      "px": 131,
+      "py": 220
+     }
+    ],
+    "tell": [
+     {
+      "x": 773,
+      "y": 0,
+      "w": 203,
+      "h": 263,
+      "px": 106,
+      "py": 263
+     }
+    ],
+    "attack": [
+     {
+      "x": 978,
+      "y": 40,
+      "w": 280,
+      "h": 223,
+      "px": 219,
+      "py": 223
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1260,
+      "y": 45,
+      "w": 267,
+      "h": 218,
+      "px": 142,
+      "py": 218
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.406,
+   "colors": [
+    "#5b6587",
+    "#e8c7a8",
+    "#f9e3c9",
+    "#2a2835",
+    "#474a67"
+   ],
+   "roles": [
+    "flying",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_harpy#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:53.088Z"
+}

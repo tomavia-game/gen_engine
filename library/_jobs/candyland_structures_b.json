@@ -1,0 +1,135 @@
+{
+ "job": "candyland_structures_b",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_candyland_ice_cream_stand",
+   "kind": "prop",
+   "name": "Ice Cream Stand",
+   "tags": [
+    "ice",
+    "cream",
+    "stand",
+    "candyland",
+    "structure",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "An ice cream stand, a structure prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_ice_cream_stand.webp",
+   "w": 474,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 474,
+      "h": 640,
+      "px": 237,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.737,
+   "colors": [
+    "#fbd6a9",
+    "#f57678",
+    "#6a3518",
+    "#f5ba87",
+    "#d87717"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_structures_b#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_cupcake_house",
+   "kind": "prop",
+   "name": "Cupcake House",
+   "tags": [
+    "cupcake",
+    "house",
+    "candyland",
+    "structure",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "building",
+    "landmark",
+    "large",
+    "giant"
+   ],
+   "desc": "A giant cupcake house, a structure prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_cupcake_house.webp",
+   "w": 500,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 500,
+      "h": 640,
+      "px": 250,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.595,
+   "colors": [
+    "#fbdbb7",
+    "#f47679",
+    "#f4b888",
+    "#772805",
+    "#fbb937"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_structures_b#0",
+    "batch": "biome:candyland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:09.953Z"
+}

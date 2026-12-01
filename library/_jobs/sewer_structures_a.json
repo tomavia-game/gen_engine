@@ -1,0 +1,134 @@
+{
+ "job": "sewer_structures_a",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sewer_sewer_gate",
+   "kind": "prop",
+   "name": "Sewer Gate",
+   "tags": [
+    "sewer",
+    "gate",
+    "structure",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "building",
+    "landmark",
+    "large",
+    "heavy",
+    "barred"
+   ],
+   "desc": "A heavy barred sewer gate in a brick arch, a structure prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_sewer_gate.webp",
+   "w": 561,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 561,
+      "h": 640,
+      "px": 281,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.781,
+   "colors": [
+    "#27180a",
+    "#684936",
+    "#a76837",
+    "#572b16",
+    "#e59957"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_structures_a#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_pump_machine",
+   "kind": "prop",
+   "name": "Pump Machine",
+   "tags": [
+    "pump",
+    "machine",
+    "sewer",
+    "structure",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "building",
+    "landmark",
+    "large",
+    "riveted",
+    "pistons"
+   ],
+   "desc": "A big riveted pump machine with pistons, a structure prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_pump_machine.webp",
+   "w": 540,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 540,
+      "h": 640,
+      "px": 270,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.92,
+   "colors": [
+    "#483725",
+    "#371908",
+    "#685836",
+    "#965829",
+    "#978747"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_structures_a#0",
+    "batch": "biome:sewer"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:43.609Z"
+}

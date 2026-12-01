@@ -1,0 +1,120 @@
+{
+ "job": "chr_diver",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_diver",
+   "kind": "character",
+   "name": "Deep Diver",
+   "tags": [
+    "deep",
+    "diver",
+    "hero",
+    "player",
+    "underwater",
+    "sea",
+    "humanoid",
+    "ranged",
+    "brass",
+    "diving",
+    "helmet",
+    "suit",
+    "harpoon",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a diver in a brass diving helmet and suit with a harpoon.",
+   "biomes": [
+    "underwater",
+    "beach"
+   ],
+   "file": "character/chr_diver.webp",
+   "w": 1708,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 257,
+      "h": 320,
+      "px": 104,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 259,
+      "y": 5,
+      "w": 255,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     },
+     {
+      "x": 516,
+      "y": 5,
+      "w": 253,
+      "h": 315,
+      "px": 103,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 771,
+      "y": 28,
+      "w": 256,
+      "h": 292,
+      "px": 97,
+      "py": 292
+     }
+    ],
+    "attack": [
+     {
+      "x": 1029,
+      "y": 34,
+      "w": 375,
+      "h": 286,
+      "px": 110,
+      "py": 286
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1406,
+      "y": 19,
+      "w": 302,
+      "h": 301,
+      "px": 155,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.893,
+   "colors": [
+    "#37190a",
+    "#573927",
+    "#885527",
+    "#d89737",
+    "#b87727"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_diver#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:34.614Z"
+}

@@ -1,0 +1,133 @@
+{
+ "job": "dungeon_structures_b",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_dungeon_stone_stairway",
+   "kind": "prop",
+   "name": "Stone Stairway",
+   "tags": [
+    "stone",
+    "stairway",
+    "dungeon",
+    "structure",
+    "prison",
+    "dark",
+    "grim",
+    "building",
+    "landmark",
+    "large",
+    "short"
+   ],
+   "desc": "A short stone stairway, a structure prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_stone_stairway.webp",
+   "w": 513,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 513,
+      "h": 640,
+      "px": 257,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.835,
+   "colors": [
+    "#775849",
+    "#493937",
+    "#977866",
+    "#291a16",
+    "#88342a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_structures_b#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_guard_post",
+   "kind": "prop",
+   "name": "Guard Post",
+   "tags": [
+    "guard",
+    "post",
+    "dungeon",
+    "structure",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "building",
+    "landmark",
+    "large",
+    "stool",
+    "lantern"
+   ],
+   "desc": "A guard post with a stool and a lantern, a structure prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_guard_post.webp",
+   "w": 527,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 527,
+      "h": 640,
+      "px": 264,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.918,
+   "colors": [
+    "#673927",
+    "#281a16",
+    "#a75929",
+    "#875847",
+    "#c97537"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_structures_b#0",
+    "batch": "biome:dungeon"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:31.841Z"
+}

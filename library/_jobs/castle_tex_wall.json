@@ -1,0 +1,68 @@
+{
+ "job": "castle_tex_wall",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_castle_wall",
+   "kind": "texture",
+   "name": "Castle Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "castle",
+    "medieval",
+    "stone",
+    "royal",
+    "grey",
+    "blocks",
+    "side view",
+    "stately"
+   ],
+   "desc": "Seamless wall texture for castle: grey castle stone blocks.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "texture/castle/tex_castle_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 216,
+   "hueShare": 0,
+   "colors": [
+    "#898787",
+    "#696867",
+    "#a9a6a4",
+    "#4b4a4a",
+    "#c5c2bc"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "castle_tex_wall#0",
+    "batch": "biome:castle"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:32.940Z"
+}

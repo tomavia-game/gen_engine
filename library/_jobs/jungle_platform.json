@@ -1,0 +1,66 @@
+{
+ "job": "jungle_platform",
+ "group": "biome:jungle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_jungle",
+   "kind": "texture",
+   "name": "Jungle Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "jungle",
+    "tropical",
+    "lush",
+    "green",
+    "bamboo",
+    "rope",
+    "leaves",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for jungle: a bamboo and rope platform with leaves.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "texture/jungle/plat_jungle.webp",
+   "w": 1024,
+   "h": 99,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 99,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 45,
+   "hueShare": 0.737,
+   "colors": [
+    "#374815",
+    "#766a16",
+    "#a79827",
+    "#66390b",
+    "#d6b83a"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_platform#0",
+    "batch": "biome:jungle"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:06.701Z"
+}

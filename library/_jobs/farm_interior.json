@@ -1,0 +1,351 @@
+{
+ "job": "farm_interior",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_farm_horseshoe",
+   "kind": "prop",
+   "name": "Horseshoe",
+   "tags": [
+    "horseshoe",
+    "farm",
+    "wall",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "wall decoration",
+    "interior",
+    "lucky",
+    "wooden",
+    "plaque"
+   ],
+   "desc": "A lucky horseshoe on a wooden plaque, a wall prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_horseshoe.webp",
+   "w": 423,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 423,
+      "h": 448,
+      "px": 212,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.921,
+   "colors": [
+    "#b66b33",
+    "#784528",
+    "#e79b35",
+    "#49230b",
+    "#f6b956"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_interior#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_tool_rack",
+   "kind": "prop",
+   "name": "Tool Rack",
+   "tags": [
+    "tool",
+    "rack",
+    "farm",
+    "wall",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "wall decoration",
+    "interior",
+    "rake",
+    "hoe",
+    "shovel"
+   ],
+   "desc": "A rack with a rake, hoe and shovel, a wall prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_tool_rack.webp",
+   "w": 422,
+   "h": 433,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 433,
+      "px": 211,
+      "py": 433
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.981,
+   "colors": [
+    "#c57a37",
+    "#49230c",
+    "#985626",
+    "#a78868",
+    "#685847"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_interior#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_milking_stool",
+   "kind": "prop",
+   "name": "Milking Stool",
+   "tags": [
+    "milking",
+    "stool",
+    "farm",
+    "furniture",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "interior",
+    "legged",
+    "pail"
+   ],
+   "desc": "A three-legged milking stool and pail, a furniture prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_milking_stool.webp",
+   "w": 448,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 324,
+      "px": 224,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.901,
+   "colors": [
+    "#e8a659",
+    "#c67936",
+    "#985525",
+    "#49230b",
+    "#877967"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_interior#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_picnic_table",
+   "kind": "prop",
+   "name": "Picnic Table",
+   "tags": [
+    "picnic",
+    "table",
+    "farm",
+    "furniture",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "interior",
+    "wooden"
+   ],
+   "desc": "A wooden picnic table, a furniture prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_picnic_table.webp",
+   "w": 448,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 312,
+      "px": 224,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 1,
+   "colors": [
+    "#e7ab65",
+    "#bb7338",
+    "#985728",
+    "#67381b",
+    "#f5c686"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_interior#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_pond_reeds",
+   "kind": "prop",
+   "name": "Pond Reeds",
+   "tags": [
+    "pond",
+    "reeds",
+    "farm",
+    "water",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "shore"
+   ],
+   "desc": "Reeds at a farm pond, a water prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_pond_reeds.webp",
+   "w": 448,
+   "h": 378,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 378,
+      "px": 224,
+      "py": 378
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 58,
+   "hueShare": 0.465,
+   "colors": [
+    "#48480b",
+    "#777818",
+    "#77a8a6",
+    "#d6b788",
+    "#b89768"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_interior#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_white_duck",
+   "kind": "prop",
+   "name": "White Duck",
+   "tags": [
+    "white",
+    "duck",
+    "farm",
+    "water",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "shore"
+   ],
+   "desc": "A white farm duck, a water prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_white_duck.webp",
+   "w": 380,
+   "h": 431,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 380,
+      "h": 431,
+      "px": 190,
+      "py": 431
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.847,
+   "colors": [
+    "#fae7c7",
+    "#e8cba5",
+    "#c8a888",
+    "#572809",
+    "#d7781a"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_interior#0",
+    "batch": "biome:farm"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:19.222Z"
+}

@@ -1,0 +1,68 @@
+{
+ "job": "candyland_cap",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_candyland",
+   "kind": "cap",
+   "name": "Candyland Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "candyland",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "pink",
+    "frosting",
+    "drip",
+    "sprinkles"
+   ],
+   "desc": "Top-edge strip for candyland terrain: pink frosting drip edge with sprinkles, its bottom edge straight.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "cap/candyland/cap_candyland.webp",
+   "w": 1024,
+   "h": 79,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 79,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 358,
+   "hueShare": 0.844,
+   "colors": [
+    "#f8a8a7",
+    "#ea7786",
+    "#fbcac4",
+    "#c84a67",
+    "#662c13"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_cap#0",
+    "batch": "biome:candyland"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:10.554Z"
+}

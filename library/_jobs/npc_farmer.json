@@ -1,0 +1,117 @@
+{
+ "job": "npc_farmer",
+ "group": "npcs",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_farmer",
+   "kind": "character",
+   "name": "Farmer",
+   "tags": [
+    "farmer",
+    "npc",
+    "villager",
+    "farm",
+    "village",
+    "rural",
+    "humanoid",
+    "old",
+    "straw",
+    "hat",
+    "pitchfork",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an old farmer with a straw hat and a pitchfork.",
+   "biomes": [
+    "farm",
+    "village"
+   ],
+   "file": "character/npc_farmer.webp",
+   "w": 1478,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 240,
+      "h": 320,
+      "px": 122,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 242,
+      "y": 9,
+      "w": 232,
+      "h": 316,
+      "px": 113,
+      "py": 316
+     },
+     {
+      "x": 476,
+      "y": 7,
+      "w": 244,
+      "h": 318,
+      "px": 108,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 722,
+      "y": 21,
+      "w": 242,
+      "h": 304,
+      "px": 109,
+      "py": 304
+     }
+    ],
+    "cast": [
+     {
+      "x": 966,
+      "y": 0,
+      "w": 250,
+      "h": 325,
+      "px": 131,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1218,
+      "y": 12,
+      "w": 260,
+      "h": 313,
+      "px": 152,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.841,
+   "colors": [
+    "#f6bb85",
+    "#2a160a",
+    "#666b76",
+    "#774828",
+    "#e8caa8"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_farmer#1",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:44.428Z"
+}

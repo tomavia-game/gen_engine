@@ -1,0 +1,123 @@
+{
+ "job": "npc_ghost_sailor",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_ghost_sailor",
+   "kind": "character",
+   "name": "Ghost Sailor",
+   "tags": [
+    "ghost",
+    "sailor",
+    "npc",
+    "villager",
+    "sea",
+    "haunted",
+    "spirit",
+    "floating",
+    "translucent",
+    "pipe",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a translucent ghost sailor with a pipe.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "haunted"
+   ],
+   "file": "character/npc_ghost_sailor.webp",
+   "w": 1314,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 207,
+      "h": 320,
+      "px": 85,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 209,
+      "y": 7,
+      "w": 203,
+      "h": 317,
+      "px": 99,
+      "py": 317
+     },
+     {
+      "x": 414,
+      "y": 7,
+      "w": 201,
+      "h": 317,
+      "px": 103,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 617,
+      "y": 24,
+      "w": 217,
+      "h": 300,
+      "px": 82,
+      "py": 300
+     }
+    ],
+    "cast": [
+     {
+      "x": 836,
+      "y": 0,
+      "w": 228,
+      "h": 324,
+      "px": 70,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1066,
+      "y": 7,
+      "w": 248,
+      "h": 317,
+      "px": 139,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.301,
+   "colors": [
+    "#d6dbc6",
+    "#a9c3b8",
+    "#596575",
+    "#88a9a5",
+    "#454b59"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#bfe6ff"
+   },
+   "roles": [
+    "npc",
+    "spirit",
+    "floating",
+    "ghost"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_ghost_sailor#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:51.849Z"
+}

@@ -1,0 +1,116 @@
+{
+ "job": "npc_twins",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_twins",
+   "kind": "character",
+   "name": "Twin Children",
+   "tags": [
+    "twin",
+    "children",
+    "npc",
+    "villager",
+    "village",
+    "playful",
+    "humanoid",
+    "child",
+    "holding",
+    "hands",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: two small twin children holding hands.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_twins.webp",
+   "w": 1791,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 261,
+      "h": 320,
+      "px": 130,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 263,
+      "y": 7,
+      "w": 282,
+      "h": 315,
+      "px": 140,
+      "py": 315
+     },
+     {
+      "x": 547,
+      "y": 10,
+      "w": 278,
+      "h": 312,
+      "px": 136,
+      "py": 312
+     }
+    ],
+    "jump": [
+     {
+      "x": 827,
+      "y": 11,
+      "w": 312,
+      "h": 311,
+      "px": 146,
+      "py": 311
+     }
+    ],
+    "cast": [
+     {
+      "x": 1141,
+      "y": 0,
+      "w": 317,
+      "h": 322,
+      "px": 161,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1460,
+      "y": 13,
+      "w": 331,
+      "h": 309,
+      "px": 191,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.904,
+   "colors": [
+    "#f5c697",
+    "#a7683a",
+    "#572a15",
+    "#794527",
+    "#566869"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "child"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_twins#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:04.090Z"
+}

@@ -1,0 +1,118 @@
+{
+ "job": "chr_android",
+ "group": "heroes",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_android",
+   "kind": "character",
+   "name": "Android",
+   "tags": [
+    "android",
+    "hero",
+    "player",
+    "scifi",
+    "future",
+    "robot",
+    "humanoid",
+    "melee",
+    "teal",
+    "glowing",
+    "sleek",
+    "girl",
+    "lines",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a sleek teal android girl with glowing lines and an energy blade.",
+   "biomes": [],
+   "file": "character/chr_android.webp",
+   "w": 1820,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 320,
+      "px": 158,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 295,
+      "y": 5,
+      "w": 243,
+      "h": 315,
+      "px": 152,
+      "py": 315
+     },
+     {
+      "x": 540,
+      "y": 4,
+      "w": 249,
+      "h": 316,
+      "px": 150,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 791,
+      "y": 43,
+      "w": 253,
+      "h": 277,
+      "px": 120,
+      "py": 277
+     }
+    ],
+    "attack": [
+     {
+      "x": 1046,
+      "y": 32,
+      "w": 420,
+      "h": 288,
+      "px": 115,
+      "py": 288
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1468,
+      "y": 20,
+      "w": 352,
+      "h": 300,
+      "px": 226,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 37,
+   "hueShare": 0.334,
+   "colors": [
+    "#67a48c",
+    "#3a250b",
+    "#3a6865",
+    "#394539",
+    "#f7d8a5"
+   ],
+   "roles": [
+    "hero",
+    "robot",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_android#2",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:32.788Z"
+}

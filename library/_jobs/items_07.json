@@ -1,0 +1,864 @@
+{
+ "job": "items_07",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_regen_token",
+   "kind": "item",
+   "name": "Regen Token",
+   "tags": [
+    "regen",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "green",
+    "leaf",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A green token with a leaf, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_regen_token.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 65,
+   "hueShare": 0.912,
+   "colors": [
+    "#667a38",
+    "#879946",
+    "#495629",
+    "#b6a749",
+    "#d5c967"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_magic_wand",
+   "kind": "item",
+   "name": "Magic Wand",
+   "tags": [
+    "magic",
+    "wand",
+    "item",
+    "icon",
+    "weapon",
+    "slim",
+    "star",
+    "tip",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A slim wand with a star tip, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_magic_wand.webp",
+   "w": 169,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.961,
+   "colors": [
+    "#5a3517",
+    "#c88727",
+    "#774535",
+    "#e6a836",
+    "#aa6745"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_stamp",
+   "kind": "item",
+   "name": "Stamp",
+   "tags": [
+    "stamp",
+    "item",
+    "icon",
+    "collectible",
+    "postage",
+    "mountain",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A postage stamp with a mountain, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_stamp.webp",
+   "w": 192,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.412,
+   "colors": [
+    "#f3dbb7",
+    "#89b4c6",
+    "#475948",
+    "#67452a",
+    "#677887"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_keycard_red",
+   "kind": "item",
+   "name": "Keycard Red",
+   "tags": [
+    "keycard",
+    "red",
+    "item",
+    "icon",
+    "key",
+    "plastic",
+    "chip",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A red plastic keycard with a chip, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_keycard_red.webp",
+   "w": 192,
+   "h": 172,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 172,
+      "px": 96,
+      "py": 86
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 0.921,
+   "colors": [
+    "#c84c3a",
+    "#e6664b",
+    "#e3bca6",
+    "#582719",
+    "#f3ba49"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_teleport_feather",
+   "kind": "item",
+   "name": "Teleport Feather",
+   "tags": [
+    "teleport",
+    "feather",
+    "item",
+    "icon",
+    "consumable",
+    "blue",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing blue feather, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_teleport_feather.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 216,
+   "hueShare": 0.772,
+   "colors": [
+    "#4766c9",
+    "#5898e7",
+    "#373a57",
+    "#77c7f3",
+    "#a7d6e9"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_carrot",
+   "kind": "item",
+   "name": "Carrot",
+   "tags": [
+    "carrot",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "leaves",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A carrot with leaves, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_carrot.webp",
+   "w": 181,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 192,
+      "px": 91,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.54,
+   "colors": [
+    "#e77816",
+    "#7a8528",
+    "#564916",
+    "#a5aa38",
+    "#c65a15"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_pearl",
+   "kind": "item",
+   "name": "Pearl",
+   "tags": [
+    "pearl",
+    "item",
+    "icon",
+    "currency",
+    "white",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A white pearl, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_pearl.webp",
+   "w": 162,
+   "h": 162,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 162,
+      "h": 162,
+      "px": 81,
+      "py": 81
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.398,
+   "colors": [
+    "#d8b699",
+    "#e7d6c9",
+    "#fefdfb",
+    "#593a25",
+    "#aaa3a7"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_teddy_bear",
+   "kind": "item",
+   "name": "Teddy Bear",
+   "tags": [
+    "teddy",
+    "bear",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "worn",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A worn teddy bear, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_teddy_bear.webp",
+   "w": 167,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 192,
+      "px": 84,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.976,
+   "colors": [
+    "#b67a46",
+    "#dba469",
+    "#895936",
+    "#58341b",
+    "#f3ca96"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_magnet_charm",
+   "kind": "item",
+   "name": "Magnet Charm",
+   "tags": [
+    "magnet",
+    "charm",
+    "item",
+    "icon",
+    "ability",
+    "red",
+    "horseshoe",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A red horseshoe magnet, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_magnet_charm.webp",
+   "w": 192,
+   "h": 185,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 185,
+      "px": 96,
+      "py": 93
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 0.771,
+   "colors": [
+    "#e4664b",
+    "#e8d6c5",
+    "#893a35",
+    "#897775",
+    "#562719"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_armor_token",
+   "kind": "item",
+   "name": "Armor Token",
+   "tags": [
+    "armor",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "grey",
+    "helmet",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A grey token with a helmet, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_armor_token.webp",
+   "w": 191,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 191,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.316,
+   "colors": [
+    "#b7a798",
+    "#756c67",
+    "#988678",
+    "#574638",
+    "#d7c7b7"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_boomerang",
+   "kind": "item",
+   "name": "Boomerang",
+   "tags": [
+    "boomerang",
+    "item",
+    "icon",
+    "weapon",
+    "wooden",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A wooden boomerang, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_boomerang.webp",
+   "w": 192,
+   "h": 160,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 160,
+      "px": 96,
+      "py": 80
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.997,
+   "colors": [
+    "#d38b46",
+    "#482916",
+    "#784828",
+    "#eac798",
+    "#b65937"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_marble",
+   "kind": "item",
+   "name": "Marble",
+   "tags": [
+    "marble",
+    "item",
+    "icon",
+    "collectible",
+    "glass",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A glass marble, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_marble.webp",
+   "w": 192,
+   "h": 190,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 190,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 205,
+   "hueShare": 0.429,
+   "colors": [
+    "#f8f8f5",
+    "#97abb5",
+    "#55493b",
+    "#4777a7",
+    "#f5c846"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_keycard_blue",
+   "kind": "item",
+   "name": "Keycard Blue",
+   "tags": [
+    "keycard",
+    "blue",
+    "item",
+    "icon",
+    "key",
+    "plastic",
+    "chip",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A blue plastic keycard with a chip, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_keycard_blue.webp",
+   "w": 192,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 170,
+      "px": 96,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 217,
+   "hueShare": 0.741,
+   "colors": [
+    "#4778c6",
+    "#b5bcc4",
+    "#453936",
+    "#3a5da4",
+    "#e4ac46"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_magic_dust",
+   "kind": "item",
+   "name": "Magic Dust",
+   "tags": [
+    "magic",
+    "dust",
+    "item",
+    "icon",
+    "consumable",
+    "pouch",
+    "sparkling",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small pouch of sparkling dust, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_magic_dust.webp",
+   "w": 160,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 192,
+      "px": 80,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.888,
+   "colors": [
+    "#c59a69",
+    "#ebc897",
+    "#a67b56",
+    "#684627",
+    "#fae7c6"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_honey_jar",
+   "kind": "item",
+   "name": "Honey Jar",
+   "tags": [
+    "honey",
+    "jar",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A jar of honey, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_honey_jar.webp",
+   "w": 170,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.986,
+   "colors": [
+    "#f4dab5",
+    "#d97806",
+    "#5a3518",
+    "#f3a718",
+    "#b75807"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_seashell_coin",
+   "kind": "item",
+   "name": "Seashell Coin",
+   "tags": [
+    "seashell",
+    "coin",
+    "item",
+    "icon",
+    "currency",
+    "shell",
+    "money",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A shell used as money, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_seashell_coin.webp",
+   "w": 192,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 183,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.977,
+   "colors": [
+    "#f4c799",
+    "#e5a879",
+    "#c88866",
+    "#fbe7c7",
+    "#774728"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_07#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:25.086Z"
+}

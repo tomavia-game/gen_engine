@@ -1,0 +1,65 @@
+{
+ "job": "castle_platform",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_castle",
+   "kind": "texture",
+   "name": "Castle Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "castle",
+    "medieval",
+    "stone",
+    "royal",
+    "grey",
+    "battlement",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for castle: a grey stone battlement ledge platform.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "texture/castle/plat_castle.webp",
+   "w": 1024,
+   "h": 98,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 98,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.273,
+   "colors": [
+    "#8a837a",
+    "#585757",
+    "#e6d5b9",
+    "#48290b",
+    "#393939"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_platform#0",
+    "batch": "biome:castle"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:33.978Z"
+}

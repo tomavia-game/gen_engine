@@ -1,0 +1,105 @@
+{
+ "job": "bos_clockwork_dragon",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_clockwork_dragon",
+   "kind": "boss",
+   "name": "Clockwork Dragon",
+   "tags": [
+    "clockwork",
+    "dragon",
+    "boss",
+    "machine",
+    "robot",
+    "flying",
+    "fan",
+    "laser sweep",
+    "charge",
+    "brass",
+    "giant",
+    "monster"
+   ],
+   "desc": "A machine boss, a brass clockwork dragon; suits fan, laser_sweep, charge attack patterns.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "boss/bos_clockwork_dragon.webp",
+   "w": 1366,
+   "h": 981,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 27,
+      "w": 643,
+      "h": 452,
+      "px": 355,
+      "py": 452
+     }
+    ],
+    "tell": [
+     {
+      "x": 645,
+      "y": 0,
+      "w": 641,
+      "h": 479,
+      "px": 283,
+      "py": 479
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 537,
+      "w": 767,
+      "h": 444,
+      "px": 390,
+      "py": 444
+     }
+    ],
+    "hurt": [
+     {
+      "x": 769,
+      "y": 481,
+      "w": 597,
+      "h": 500,
+      "px": 319,
+      "py": 500
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.99,
+   "colors": [
+    "#573628",
+    "#b75948",
+    "#d89748",
+    "#884539",
+    "#ecb467"
+   ],
+   "roles": [
+    "boss",
+    "robot",
+    "flying",
+    "fan",
+    "laser_sweep",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_clockwork_dragon#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:19.064Z"
+}

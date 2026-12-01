@@ -1,0 +1,68 @@
+{
+ "job": "library_bg_far",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_library_far",
+   "kind": "backdrop",
+   "name": "Library Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "library",
+    "books",
+    "study",
+    "scholarly",
+    "distant",
+    "towering",
+    "bookshelves",
+    "silhouette",
+    "quiet"
+   ],
+   "desc": "Far parallax layer for library: distant towering bookshelves.",
+   "biomes": [
+    "library"
+   ],
+   "file": "backdrop/library/bg_library_far.webp",
+   "w": 1536,
+   "h": 460,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 460,
+      "px": 768,
+      "py": 460
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 55,
+   "hueShare": 0.227,
+   "colors": [
+    "#969679",
+    "#b9b9a8",
+    "#d6d4c6",
+    "#c2ad7b",
+    "#7b7e66"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_bg_far#0",
+    "batch": "biome:library"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:15.217Z"
+}

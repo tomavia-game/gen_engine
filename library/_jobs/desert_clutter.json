@@ -1,0 +1,531 @@
+{
+ "job": "desert_clutter",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_desert_brass_lamp",
+   "kind": "prop",
+   "name": "Brass Lamp",
+   "tags": [
+    "brass",
+    "lamp",
+    "desert",
+    "light",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "glowing",
+    "hanging",
+    "lantern",
+    "post"
+   ],
+   "desc": "A hanging brass lantern on a post, a light prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_brass_lamp.webp",
+   "w": 239,
+   "h": 318,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 239,
+      "h": 318,
+      "px": 120,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.981,
+   "colors": [
+    "#461b06",
+    "#683718",
+    "#975728",
+    "#b97439",
+    "#da9755"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffc060"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_fire_bowl",
+   "kind": "prop",
+   "name": "Fire Bowl",
+   "tags": [
+    "fire",
+    "bowl",
+    "desert",
+    "light",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "glowing",
+    "stone"
+   ],
+   "desc": "A stone fire bowl, a light prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_fire_bowl.webp",
+   "w": 271,
+   "h": 303,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 303,
+      "px": 136,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.922,
+   "colors": [
+    "#da9656",
+    "#a86637",
+    "#fb770b",
+    "#874927",
+    "#fda817"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffc060"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_oil_lamp",
+   "kind": "prop",
+   "name": "Oil Lamp",
+   "tags": [
+    "oil",
+    "lamp",
+    "desert",
+    "light",
+    "sand",
+    "dry",
+    "hot",
+    "glowing",
+    "sunbaked",
+    "magic"
+   ],
+   "desc": "A magic oil lamp glowing, a light prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_oil_lamp.webp",
+   "w": 321,
+   "h": 292,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 292,
+      "px": 161,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.89,
+   "colors": [
+    "#f9cc86",
+    "#884709",
+    "#c77816",
+    "#572806",
+    "#f9b847"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffc060"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_clay_urn",
+   "kind": "prop",
+   "name": "Clay Urn",
+   "tags": [
+    "clay",
+    "urn",
+    "desert",
+    "container",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "breakable",
+    "tall",
+    "painted"
+   ],
+   "desc": "A tall painted clay urn, a container prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_clay_urn.webp",
+   "w": 223,
+   "h": 299,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 299,
+      "px": 112,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.935,
+   "colors": [
+    "#fac579",
+    "#a84729",
+    "#b56a38",
+    "#e9a55a",
+    "#572a13"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_spice_sacks",
+   "kind": "prop",
+   "name": "Spice Sacks",
+   "tags": [
+    "spice",
+    "sacks",
+    "desert",
+    "container",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "breakable",
+    "colourful",
+    "spices"
+   ],
+   "desc": "Sacks of colourful spices, a container prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_spice_sacks.webp",
+   "w": 325,
+   "h": 272,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 272,
+      "px": 163,
+      "py": 272
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.893,
+   "colors": [
+    "#e8a966",
+    "#c78749",
+    "#a76939",
+    "#f8c886",
+    "#673719"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_wooden_chest",
+   "kind": "prop",
+   "name": "Wooden Chest",
+   "tags": [
+    "wooden",
+    "chest",
+    "desert",
+    "container",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "breakable",
+    "sandy"
+   ],
+   "desc": "A sandy wooden chest, a container prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_wooden_chest.webp",
+   "w": 298,
+   "h": 242,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 298,
+      "h": 242,
+      "px": 149,
+      "py": 242
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.987,
+   "colors": [
+    "#985537",
+    "#683627",
+    "#c87925",
+    "#f8c589",
+    "#451c09"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_desert_signpost",
+   "kind": "prop",
+   "name": "Desert Signpost",
+   "tags": [
+    "desert",
+    "signpost",
+    "sign",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "marker",
+    "weathered"
+   ],
+   "desc": "A weathered signpost, a sign prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_desert_signpost.webp",
+   "w": 272,
+   "h": 354,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 354,
+      "px": 136,
+      "py": 354
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.978,
+   "colors": [
+    "#e9a966",
+    "#673619",
+    "#f8c686",
+    "#a86737",
+    "#c98549"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_stone_marker",
+   "kind": "prop",
+   "name": "Stone Marker",
+   "tags": [
+    "stone",
+    "marker",
+    "desert",
+    "sign",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "carved",
+    "obelisk"
+   ],
+   "desc": "A carved obelisk marker, a sign prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_stone_marker.webp",
+   "w": 248,
+   "h": 355,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 248,
+      "h": 355,
+      "px": 124,
+      "py": 355
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.972,
+   "colors": [
+    "#f5b76a",
+    "#da9756",
+    "#a66739",
+    "#fbd697",
+    "#673819"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_hanging_chimes",
+   "kind": "prop",
+   "name": "Hanging Chimes",
+   "tags": [
+    "hanging",
+    "chimes",
+    "desert",
+    "sand",
+    "dry",
+    "hot",
+    "brass",
+    "sunbaked",
+    "ceiling",
+    "beads"
+   ],
+   "desc": "Hanging brass chimes and beads, a hanging prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_hanging_chimes.webp",
+   "w": 300,
+   "h": 342,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 342,
+      "px": 150,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.921,
+   "colors": [
+    "#572808",
+    "#975716",
+    "#c67819",
+    "#e69828",
+    "#f7b847"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_clutter#0",
+    "batch": "biome:desert"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:09.722Z"
+}

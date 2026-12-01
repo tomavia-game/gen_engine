@@ -1,0 +1,137 @@
+{
+ "job": "jungle_structures_b",
+ "group": "biome:jungle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jungle_rope_bridge_post",
+   "kind": "prop",
+   "name": "Rope Bridge Post",
+   "tags": [
+    "rope",
+    "bridge",
+    "post",
+    "jungle",
+    "structure",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "building",
+    "landmark",
+    "large",
+    "pair",
+    "posts"
+   ],
+   "desc": "A pair of posts with a rope bridge start, a structure prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_rope_bridge_post.webp",
+   "w": 519,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 519,
+      "h": 640,
+      "px": 260,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.646,
+   "colors": [
+    "#472809",
+    "#875629",
+    "#586719",
+    "#979819",
+    "#da9447"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_structures_b#0",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_giant_stone_head",
+   "kind": "prop",
+   "name": "Giant Stone Head",
+   "tags": [
+    "giant",
+    "stone",
+    "head",
+    "jungle",
+    "structure",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "building",
+    "landmark",
+    "large",
+    "mossy",
+    "carved"
+   ],
+   "desc": "A mossy giant carved stone head, a structure prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_giant_stone_head.webp",
+   "w": 502,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 502,
+      "h": 640,
+      "px": 251,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.744,
+   "colors": [
+    "#584926",
+    "#372809",
+    "#b89758",
+    "#786538",
+    "#788719"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_structures_b#0",
+    "batch": "biome:jungle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:06.225Z"
+}

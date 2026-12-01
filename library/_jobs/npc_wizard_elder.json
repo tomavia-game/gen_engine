@@ -1,0 +1,118 @@
+{
+ "job": "npc_wizard_elder",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_wizard_elder",
+   "kind": "character",
+   "name": "Old Wizard",
+   "tags": [
+    "old",
+    "wizard",
+    "npc",
+    "villager",
+    "magic",
+    "wise",
+    "humanoid",
+    "elder",
+    "caster",
+    "purple",
+    "grey",
+    "long",
+    "beard",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an old wizard with a long grey beard, purple robe and a crooked staff.",
+   "biomes": [],
+   "file": "character/npc_wizard_elder.webp",
+   "w": 1552,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 244,
+      "h": 320,
+      "px": 122,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 246,
+      "y": 10,
+      "w": 245,
+      "h": 316,
+      "px": 114,
+      "py": 316
+     },
+     {
+      "x": 493,
+      "y": 9,
+      "w": 243,
+      "h": 317,
+      "px": 111,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 738,
+      "y": 30,
+      "w": 263,
+      "h": 296,
+      "px": 126,
+      "py": 296
+     }
+    ],
+    "cast": [
+     {
+      "x": 1003,
+      "y": 0,
+      "w": 259,
+      "h": 326,
+      "px": 131,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1264,
+      "y": 12,
+      "w": 288,
+      "h": 314,
+      "px": 199,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.705,
+   "colors": [
+    "#472519",
+    "#673a27",
+    "#754a5a",
+    "#f5b986",
+    "#885537"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_wizard_elder#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:46.110Z"
+}

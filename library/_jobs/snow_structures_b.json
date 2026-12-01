@@ -1,0 +1,133 @@
+{
+ "job": "snow_structures_b",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_snow_watchtower",
+   "kind": "prop",
+   "name": "Watchtower",
+   "tags": [
+    "watchtower",
+    "snow",
+    "structure",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "building",
+    "landmark",
+    "large",
+    "wooden"
+   ],
+   "desc": "A wooden watchtower with snow, a structure prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_watchtower.webp",
+   "w": 400,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 400,
+      "h": 640,
+      "px": 200,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.638,
+   "colors": [
+    "#684637",
+    "#fcf4e6",
+    "#3a2319",
+    "#c78858",
+    "#986647"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_structures_b#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_frozen_shrine",
+   "kind": "prop",
+   "name": "Frozen Shrine",
+   "tags": [
+    "frozen",
+    "shrine",
+    "snow",
+    "structure",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "building",
+    "landmark",
+    "large",
+    "stone",
+    "icicles"
+   ],
+   "desc": "A stone shrine with icicles, a structure prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_frozen_shrine.webp",
+   "w": 523,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 523,
+      "h": 640,
+      "px": 262,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.186,
+   "colors": [
+    "#fcf4e8",
+    "#a79688",
+    "#867b77",
+    "#585a66",
+    "#c8c8d7"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_structures_b#0",
+    "batch": "biome:snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:23.138Z"
+}

@@ -1,0 +1,119 @@
+{
+ "job": "enm_armored_jailer",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_armored_jailer",
+   "kind": "enemy",
+   "name": "Armored Jailer",
+   "tags": [
+    "armored",
+    "jailer",
+    "enemy",
+    "undead",
+    "brute",
+    "guard",
+    "humanoid",
+    "hulking",
+    "iron",
+    "armour",
+    "key",
+    "monster"
+   ],
+   "desc": "A undead enemy, a hulking jailer in iron armour with a key ring and a mace; suits the brute, guard archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_armored_jailer.webp",
+   "w": 2034,
+   "h": 362,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 42,
+      "w": 308,
+      "h": 320,
+      "px": 138,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 310,
+      "y": 44,
+      "w": 319,
+      "h": 318,
+      "px": 131,
+      "py": 318
+     },
+     {
+      "x": 631,
+      "y": 47,
+      "w": 325,
+      "h": 315,
+      "px": 143,
+      "py": 315
+     }
+    ],
+    "tell": [
+     {
+      "x": 958,
+      "y": 0,
+      "w": 325,
+      "h": 362,
+      "px": 159,
+      "py": 362
+     }
+    ],
+    "attack": [
+     {
+      "x": 1285,
+      "y": 56,
+      "w": 413,
+      "h": 306,
+      "px": 136,
+      "py": 306
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1700,
+      "y": 34,
+      "w": 334,
+      "h": 328,
+      "px": 155,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.942,
+   "colors": [
+    "#472518",
+    "#59423b",
+    "#79635a",
+    "#984637",
+    "#998378"
+   ],
+   "roles": [
+    "humanoid",
+    "brute",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_armored_jailer#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:50.625Z"
+}

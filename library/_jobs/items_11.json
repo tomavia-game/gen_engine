@@ -1,0 +1,865 @@
+{
+ "job": "items_11",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_trident",
+   "kind": "item",
+   "name": "Trident",
+   "tags": [
+    "trident",
+    "item",
+    "icon",
+    "weapon",
+    "gold",
+    "golden",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden trident, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_trident.webp",
+   "w": 174,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.931,
+   "colors": [
+    "#4a2409",
+    "#99560a",
+    "#b87519",
+    "#e9a826",
+    "#f8c649"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_lost_kitten",
+   "kind": "item",
+   "name": "Lost Kitten",
+   "tags": [
+    "lost",
+    "kitten",
+    "item",
+    "icon",
+    "collectible",
+    "grey",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small grey kitten, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_lost_kitten.webp",
+   "w": 182,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 192,
+      "px": 91,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.717,
+   "colors": [
+    "#aa9586",
+    "#88746b",
+    "#f5e4c8",
+    "#6a5856",
+    "#472717"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_gear_key",
+   "kind": "item",
+   "name": "Gear Key",
+   "tags": [
+    "gear",
+    "key",
+    "item",
+    "icon",
+    "brass",
+    "bow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A brass key with a gear bow, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_gear_key.webp",
+   "w": 183,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.98,
+   "colors": [
+    "#56280b",
+    "#794419",
+    "#d58b26",
+    "#e9a946",
+    "#a76827"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_battery_cell",
+   "kind": "item",
+   "name": "Battery Cell",
+   "tags": [
+    "battery",
+    "cell",
+    "item",
+    "icon",
+    "consumable",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing battery cell, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_battery_cell.webp",
+   "w": 166,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.886,
+   "colors": [
+    "#fdc705",
+    "#391809",
+    "#fbc758",
+    "#f6990b",
+    "#593827"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_milk_bottle",
+   "kind": "item",
+   "name": "Milk Bottle",
+   "tags": [
+    "milk",
+    "bottle",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "glass",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glass bottle of milk, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_milk_bottle.webp",
+   "w": 112,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 112,
+      "h": 192,
+      "px": 56,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.712,
+   "colors": [
+    "#f9e5b9",
+    "#fcf7e6",
+    "#b8a687",
+    "#472815",
+    "#f5c688"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_ticket",
+   "kind": "item",
+   "name": "Ticket",
+   "tags": [
+    "ticket",
+    "item",
+    "icon",
+    "currency",
+    "paper",
+    "stub",
+    "star",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A paper ticket stub with a star, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_ticket.webp",
+   "w": 192,
+   "h": 140,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 140,
+      "px": 96,
+      "py": 70
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.995,
+   "colors": [
+    "#f7c986",
+    "#e7aa68",
+    "#ca5734",
+    "#461b09",
+    "#d88958"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_seed_pouch",
+   "kind": "item",
+   "name": "Seed Pouch",
+   "tags": [
+    "seed",
+    "pouch",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "magic",
+    "seeds",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A pouch of magic seeds, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_seed_pouch.webp",
+   "w": 192,
+   "h": 191,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 191,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.759,
+   "colors": [
+    "#885757",
+    "#ab7465",
+    "#39160a",
+    "#e6a969",
+    "#f7c686"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_wall_claws",
+   "kind": "item",
+   "name": "Wall Claws",
+   "tags": [
+    "wall",
+    "claws",
+    "item",
+    "icon",
+    "ability",
+    "pair",
+    "metal",
+    "climbing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A pair of metal climbing claws, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_wall_claws.webp",
+   "w": 192,
+   "h": 169,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 169,
+      "px": 96,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.935,
+   "colors": [
+    "#482716",
+    "#864828",
+    "#675649",
+    "#b56b39",
+    "#c7aa87"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_stat_scroll",
+   "kind": "item",
+   "name": "Stat Scroll",
+   "tags": [
+    "stat",
+    "scroll",
+    "item",
+    "icon",
+    "upgrade",
+    "gold",
+    "golden",
+    "arrow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden scroll with an up arrow, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_stat_scroll.webp",
+   "w": 179,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 179,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.994,
+   "colors": [
+    "#fbd589",
+    "#c88848",
+    "#ecb668",
+    "#56290a",
+    "#fcecb6"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_pickaxe",
+   "kind": "item",
+   "name": "Pickaxe",
+   "tags": [
+    "pickaxe",
+    "item",
+    "icon",
+    "weapon",
+    "pickup",
+    "inventory",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A pickaxe, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_pickaxe.webp",
+   "w": 185,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.788,
+   "colors": [
+    "#482716",
+    "#685a56",
+    "#784627",
+    "#b7a597",
+    "#c88648"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_bug_jar",
+   "kind": "item",
+   "name": "Bug Jar",
+   "tags": [
+    "bug",
+    "jar",
+    "item",
+    "icon",
+    "collectible",
+    "beetle",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A jar with a beetle, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_bug_jar.webp",
+   "w": 149,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 192,
+      "px": 75,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.368,
+   "colors": [
+    "#c7c7b6",
+    "#a7a898",
+    "#483726",
+    "#888778",
+    "#f6ba66"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_heart_key",
+   "kind": "item",
+   "name": "Heart Key",
+   "tags": [
+    "heart",
+    "key",
+    "item",
+    "icon",
+    "pink",
+    "bow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A pink key with a heart bow, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_heart_key.webp",
+   "w": 165,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 13,
+   "hueShare": 0.887,
+   "colors": [
+    "#f5a888",
+    "#572519",
+    "#fac8a6",
+    "#a75549",
+    "#fdfaf7"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_repair_kit",
+   "kind": "item",
+   "name": "Repair Kit",
+   "tags": [
+    "repair",
+    "kit",
+    "item",
+    "icon",
+    "consumable",
+    "metal",
+    "box",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small metal repair kit box, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_repair_kit.webp",
+   "w": 192,
+   "h": 188,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 188,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.844,
+   "colors": [
+    "#87665a",
+    "#594846",
+    "#462818",
+    "#a88776",
+    "#d7b698"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_pear",
+   "kind": "item",
+   "name": "Pear",
+   "tags": [
+    "pear",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "ripe",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A ripe pear, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_pear.webp",
+   "w": 153,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 153,
+      "h": 192,
+      "px": 77,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.778,
+   "colors": [
+    "#e7b80a",
+    "#fad858",
+    "#c78719",
+    "#b75827",
+    "#798526"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_acorn_coin",
+   "kind": "item",
+   "name": "Acorn Coin",
+   "tags": [
+    "acorn",
+    "coin",
+    "item",
+    "icon",
+    "currency",
+    "gold",
+    "painted",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An acorn painted gold, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_acorn_coin.webp",
+   "w": 154,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 154,
+      "h": 192,
+      "px": 77,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.976,
+   "colors": [
+    "#c87816",
+    "#e69717",
+    "#a65a16",
+    "#451c08",
+    "#f8b826"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_moon_stone",
+   "kind": "item",
+   "name": "Moon Stone",
+   "tags": [
+    "moon",
+    "stone",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "pale",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A pale glowing moon stone, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_moon_stone.webp",
+   "w": 192,
+   "h": 175,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 175,
+      "px": 96,
+      "py": 88
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.099,
+   "colors": [
+    "#d8d9e5",
+    "#fcf6d7",
+    "#b7b9d7",
+    "#462619",
+    "#b8a5aa"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_11#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:26.380Z"
+}

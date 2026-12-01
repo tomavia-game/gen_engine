@@ -1,0 +1,133 @@
+{
+ "job": "castle_structures_a",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_castle_castle_gate",
+   "kind": "prop",
+   "name": "Castle Gate",
+   "tags": [
+    "castle",
+    "gate",
+    "structure",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "building",
+    "landmark",
+    "large",
+    "gatehouse",
+    "portcullis"
+   ],
+   "desc": "A castle gatehouse with portcullis, a structure prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_castle_gate.webp",
+   "w": 601,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 601,
+      "h": 640,
+      "px": 301,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.897,
+   "colors": [
+    "#b99478",
+    "#765848",
+    "#987967",
+    "#e6b889",
+    "#48342a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_structures_a#0",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_round_tower",
+   "kind": "prop",
+   "name": "Round Tower",
+   "tags": [
+    "round",
+    "tower",
+    "castle",
+    "structure",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "building",
+    "landmark",
+    "large",
+    "cone"
+   ],
+   "desc": "A round castle tower with a cone roof, a structure prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_round_tower.webp",
+   "w": 303,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 640,
+      "px": 152,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.844,
+   "colors": [
+    "#685758",
+    "#a88569",
+    "#e6b989",
+    "#993529",
+    "#f7d5a7"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_structures_a#0",
+    "batch": "biome:castle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:32.591Z"
+}

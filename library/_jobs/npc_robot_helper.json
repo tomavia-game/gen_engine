@@ -1,0 +1,112 @@
+{
+ "job": "npc_robot_helper",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_robot_helper",
+   "kind": "character",
+   "name": "Helper Robot",
+   "tags": [
+    "helper",
+    "robot",
+    "npc",
+    "villager",
+    "scifi",
+    "boxy",
+    "friendly",
+    "screen",
+    "face",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a boxy friendly helper robot with a screen face.",
+   "biomes": [],
+   "file": "character/npc_robot_helper.webp",
+   "w": 1348,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 203,
+      "h": 320,
+      "px": 117,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 205,
+      "y": 4,
+      "w": 211,
+      "h": 316,
+      "px": 114,
+      "py": 316
+     },
+     {
+      "x": 418,
+      "y": 7,
+      "w": 200,
+      "h": 313,
+      "px": 100,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 620,
+      "y": 33,
+      "w": 245,
+      "h": 287,
+      "px": 125,
+      "py": 287
+     }
+    ],
+    "cast": [
+     {
+      "x": 867,
+      "y": 17,
+      "w": 238,
+      "h": 303,
+      "px": 113,
+      "py": 303
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1107,
+      "y": 18,
+      "w": 241,
+      "h": 302,
+      "px": 175,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.706,
+   "colors": [
+    "#55655b",
+    "#e6c898",
+    "#372816",
+    "#f7e6b9",
+    "#e8a927"
+   ],
+   "roles": [
+    "npc",
+    "robot"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_robot_helper#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:54.650Z"
+}

@@ -1,0 +1,113 @@
+{
+ "job": "enm_leech",
+ "group": "enemies",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_leech",
+   "kind": "enemy",
+   "name": "Giant Leech",
+   "tags": [
+    "giant",
+    "leech",
+    "enemy",
+    "swamp",
+    "chaser",
+    "serpent",
+    "slimy",
+    "monster"
+   ],
+   "desc": "A swamp enemy, a slimy giant leech; suits the chaser archetype.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_leech.webp",
+   "w": 1667,
+   "h": 584,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 61,
+      "w": 400,
+      "h": 250,
+      "px": 154,
+      "py": 250
+     }
+    ],
+    "walk": [
+     {
+      "x": 402,
+      "y": 66,
+      "w": 435,
+      "h": 245,
+      "px": 141,
+      "py": 245
+     },
+     {
+      "x": 839,
+      "y": 55,
+      "w": 436,
+      "h": 256,
+      "px": 147,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 1277,
+      "y": 0,
+      "w": 390,
+      "h": 311,
+      "px": 132,
+      "py": 311
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 332,
+      "w": 601,
+      "h": 252,
+      "px": 137,
+      "py": 252
+     }
+    ],
+    "hurt": [
+     {
+      "x": 603,
+      "y": 313,
+      "w": 428,
+      "h": 271,
+      "px": 130,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.753,
+   "colors": [
+    "#774739",
+    "#462717",
+    "#966848",
+    "#988728",
+    "#76681c"
+   ],
+   "roles": [
+    "serpent",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_leech#2",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:29.891Z"
+}

@@ -1,0 +1,119 @@
+{
+ "job": "npc_knight_captain",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_knight_captain",
+   "kind": "character",
+   "name": "Knight Captain",
+   "tags": [
+    "knight",
+    "captain",
+    "npc",
+    "villager",
+    "castle",
+    "guard",
+    "humanoid",
+    "blue",
+    "moustache",
+    "cape",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a knight captain with a moustache and a blue cape.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_knight_captain.webp",
+   "w": 1461,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 194,
+      "h": 320,
+      "px": 118,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 196,
+      "y": 10,
+      "w": 233,
+      "h": 314,
+      "px": 138,
+      "py": 314
+     },
+     {
+      "x": 431,
+      "y": 9,
+      "w": 225,
+      "h": 315,
+      "px": 126,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 658,
+      "y": 28,
+      "w": 261,
+      "h": 296,
+      "px": 146,
+      "py": 296
+     }
+    ],
+    "cast": [
+     {
+      "x": 921,
+      "y": 2,
+      "w": 270,
+      "h": 322,
+      "px": 125,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1193,
+      "y": 0,
+      "w": 268,
+      "h": 324,
+      "px": 149,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.753,
+   "colors": [
+    "#37180a",
+    "#f9c798",
+    "#583628",
+    "#975a37",
+    "#575c87"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_knight_captain#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:50.435Z"
+}

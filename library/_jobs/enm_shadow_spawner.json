@@ -1,0 +1,115 @@
+{
+ "job": "enm_shadow_spawner",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_shadow_spawner",
+   "kind": "enemy",
+   "name": "Dark Portal",
+   "tags": [
+    "dark",
+    "portal",
+    "enemy",
+    "shadow",
+    "spawner",
+    "construct",
+    "swirling",
+    "monster"
+   ],
+   "desc": "A shadow enemy, a swirling dark portal; suits the spawner archetype.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_shadow_spawner.webp",
+   "w": 1723,
+   "h": 592,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 309,
+      "h": 295,
+      "px": 153,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 311,
+      "y": 15,
+      "w": 322,
+      "h": 289,
+      "px": 155,
+      "py": 289
+     },
+     {
+      "x": 635,
+      "y": 12,
+      "w": 328,
+      "h": 292,
+      "px": 175,
+      "py": 292
+     }
+    ],
+    "tell": [
+     {
+      "x": 965,
+      "y": 0,
+      "w": 333,
+      "h": 304,
+      "px": 154,
+      "py": 304
+     }
+    ],
+    "attack": [
+     {
+      "x": 1300,
+      "y": 13,
+      "w": 423,
+      "h": 291,
+      "px": 180,
+      "py": 291
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 306,
+      "w": 326,
+      "h": 286,
+      "px": 181,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 325,
+   "hueShare": 0.615,
+   "colors": [
+    "#2a1727",
+    "#492946",
+    "#884974",
+    "#b6677b",
+    "#6c4156"
+   ],
+   "roles": [
+    "construct",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_shadow_spawner#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:53.170Z"
+}

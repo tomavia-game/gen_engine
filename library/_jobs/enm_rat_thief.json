@@ -1,0 +1,116 @@
+{
+ "job": "enm_rat_thief",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_rat_thief",
+   "kind": "enemy",
+   "name": "Rat Thief",
+   "tags": [
+    "rat",
+    "thief",
+    "enemy",
+    "castle",
+    "chaser",
+    "teleporter",
+    "animal",
+    "bag",
+    "monster"
+   ],
+   "desc": "A castle enemy, a rat thief with a bag; suits the chaser, teleporter archetypes.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_rat_thief.webp",
+   "w": 1812,
+   "h": 284,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 25,
+      "w": 277,
+      "h": 259,
+      "px": 118,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 279,
+      "y": 28,
+      "w": 284,
+      "h": 256,
+      "px": 120,
+      "py": 256
+     },
+     {
+      "x": 565,
+      "y": 26,
+      "w": 300,
+      "h": 258,
+      "px": 150,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 867,
+      "y": 0,
+      "w": 287,
+      "h": 284,
+      "px": 128,
+      "py": 284
+     }
+    ],
+    "attack": [
+     {
+      "x": 1156,
+      "y": 31,
+      "w": 361,
+      "h": 253,
+      "px": 137,
+      "py": 253
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1519,
+      "y": 10,
+      "w": 293,
+      "h": 274,
+      "px": 142,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.932,
+   "colors": [
+    "#29140b",
+    "#583627",
+    "#97472d",
+    "#9a7457",
+    "#da8a64"
+   ],
+   "roles": [
+    "animal",
+    "chaser",
+    "teleporter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_rat_thief#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:57.362Z"
+}

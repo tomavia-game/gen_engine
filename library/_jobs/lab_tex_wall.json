@@ -1,0 +1,69 @@
+{
+ "job": "lab_tex_wall",
+ "group": "biome:lab",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_lab_wall",
+   "kind": "texture",
+   "name": "Lab Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "lab",
+    "science",
+    "clean",
+    "tech",
+    "white",
+    "panels",
+    "seams",
+    "side view",
+    "sterile"
+   ],
+   "desc": "Seamless wall texture for lab: white lab wall panels with seams.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "texture/lab/tex_lab_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.003,
+   "colors": [
+    "#ebe8e2",
+    "#c9c8c7",
+    "#a7a9a9",
+    "#ecd5a7",
+    "#888d93"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "lab_tex_wall#1",
+    "batch": "biome:lab"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:34:21.267Z"
+}

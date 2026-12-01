@@ -1,0 +1,870 @@
+{
+ "job": "items_01",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_iron_key",
+   "kind": "item",
+   "name": "Iron Key",
+   "tags": [
+    "iron",
+    "key",
+    "item",
+    "icon",
+    "old",
+    "round",
+    "bow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An old iron key with a round bow, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_iron_key.webp",
+   "w": 169,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.917,
+   "colors": [
+    "#462718",
+    "#876659",
+    "#654c45",
+    "#a88677",
+    "#c7a897"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_red_potion",
+   "kind": "item",
+   "name": "Red Potion",
+   "tags": [
+    "red",
+    "potion",
+    "item",
+    "icon",
+    "consumable",
+    "round",
+    "glass",
+    "bottle",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A round glass bottle of red potion with a cork, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_red_potion.webp",
+   "w": 150,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 150,
+      "h": 192,
+      "px": 75,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 10,
+   "hueShare": 0.728,
+   "colors": [
+    "#970a06",
+    "#492616",
+    "#fcfbf6",
+    "#e94836",
+    "#c7160a"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_red_heart",
+   "kind": "item",
+   "name": "Red Heart",
+   "tags": [
+    "red",
+    "heart",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "plump",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A plump red heart, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_red_heart.webp",
+   "w": 192,
+   "h": 167,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 167,
+      "px": 96,
+      "py": 84
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 6,
+   "hueShare": 0.963,
+   "colors": [
+    "#ea4a34",
+    "#c6281a",
+    "#981915",
+    "#f77758",
+    "#57180a"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_gold_coin",
+   "kind": "item",
+   "name": "Gold Coin",
+   "tags": [
+    "gold",
+    "coin",
+    "item",
+    "icon",
+    "currency",
+    "shiny",
+    "star",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A shiny gold coin with a star, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_gold_coin.webp",
+   "w": 184,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.992,
+   "colors": [
+    "#d98818",
+    "#f8b738",
+    "#a85706",
+    "#fbd877",
+    "#572807"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_sealed_letter",
+   "kind": "item",
+   "name": "Sealed Letter",
+   "tags": [
+    "sealed",
+    "letter",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "red",
+    "wax",
+    "seal",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A letter with a red wax seal, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_sealed_letter.webp",
+   "w": 192,
+   "h": 153,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 153,
+      "px": 96,
+      "py": 77
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.888,
+   "colors": [
+    "#f8d9a6",
+    "#e8b779",
+    "#663818",
+    "#b83625",
+    "#cb9765"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_winged_boots",
+   "kind": "item",
+   "name": "Winged Boots",
+   "tags": [
+    "winged",
+    "boots",
+    "item",
+    "icon",
+    "ability",
+    "white",
+    "brown",
+    "wings",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "Brown boots with small white wings, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_winged_boots.webp",
+   "w": 192,
+   "h": 182,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 182,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.961,
+   "colors": [
+    "#763a1a",
+    "#381709",
+    "#a75929",
+    "#c7763a",
+    "#e7c7a7"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_heart_container",
+   "kind": "item",
+   "name": "Heart Container",
+   "tags": [
+    "heart",
+    "container",
+    "item",
+    "icon",
+    "upgrade",
+    "crystal",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A big crystal heart, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_heart_container.webp",
+   "w": 192,
+   "h": 175,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 175,
+      "px": 96,
+      "py": 88
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 352,
+   "hueShare": 0.887,
+   "colors": [
+    "#b92646",
+    "#582317",
+    "#e84768",
+    "#97152a",
+    "#fbe6d9"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_short_sword",
+   "kind": "item",
+   "name": "Short Sword",
+   "tags": [
+    "short",
+    "sword",
+    "item",
+    "icon",
+    "weapon",
+    "steel",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A short steel sword, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_short_sword.webp",
+   "w": 181,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 192,
+      "px": 91,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.511,
+   "colors": [
+    "#d5cac6",
+    "#472917",
+    "#797579",
+    "#a69b96",
+    "#997657"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_gold_star",
+   "kind": "item",
+   "name": "Gold Star",
+   "tags": [
+    "gold",
+    "star",
+    "item",
+    "icon",
+    "collectible",
+    "shining",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A shining gold star, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_gold_star.webp",
+   "w": 192,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 183,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.988,
+   "colors": [
+    "#e99616",
+    "#c66a05",
+    "#582804",
+    "#fce797",
+    "#f9b936"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_gold_key",
+   "kind": "item",
+   "name": "Gold Key",
+   "tags": [
+    "gold",
+    "key",
+    "item",
+    "icon",
+    "red",
+    "ornate",
+    "golden",
+    "gem",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An ornate golden key with a red gem, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_gold_key.webp",
+   "w": 176,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 192,
+      "px": 88,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.886,
+   "colors": [
+    "#562908",
+    "#f6b439",
+    "#a7580a",
+    "#d98717",
+    "#f8ca66"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_blue_potion",
+   "kind": "item",
+   "name": "Blue Potion",
+   "tags": [
+    "blue",
+    "potion",
+    "item",
+    "icon",
+    "consumable",
+    "round",
+    "glass",
+    "bottle",
+    "mana",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A round glass bottle of blue mana potion, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_blue_potion.webp",
+   "w": 154,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 154,
+      "h": 192,
+      "px": 77,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 209,
+   "hueShare": 0.549,
+   "colors": [
+    "#063689",
+    "#463528",
+    "#fcfbf6",
+    "#b7b7b9",
+    "#2767b8"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_half_heart",
+   "kind": "item",
+   "name": "Half Heart",
+   "tags": [
+    "half",
+    "heart",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "red",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A red half heart, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_half_heart.webp",
+   "w": 125,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 125,
+      "h": 192,
+      "px": 63,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 5,
+   "hueShare": 0.986,
+   "colors": [
+    "#e84936",
+    "#981a16",
+    "#c7291b",
+    "#56180b",
+    "#a83638"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_silver_coin",
+   "kind": "item",
+   "name": "Silver Coin",
+   "tags": [
+    "silver",
+    "coin",
+    "item",
+    "icon",
+    "currency",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A silver coin, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_silver_coin.webp",
+   "w": 189,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.092,
+   "colors": [
+    "#c4bbb9",
+    "#999599",
+    "#6a6667",
+    "#e5dbd5",
+    "#473628"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_old_map",
+   "kind": "item",
+   "name": "Old Map",
+   "tags": [
+    "old",
+    "map",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "rolled",
+    "treasure",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A rolled treasure map, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_old_map.webp",
+   "w": 192,
+   "h": 168,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 168,
+      "px": 96,
+      "py": 84
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.966,
+   "colors": [
+    "#f6cb86",
+    "#e5a859",
+    "#56290b",
+    "#c78947",
+    "#a86629"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_double_jump_feather",
+   "kind": "item",
+   "name": "Double Jump Feather",
+   "tags": [
+    "double",
+    "jump",
+    "feather",
+    "item",
+    "icon",
+    "ability",
+    "gold",
+    "golden",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A big golden feather, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_double_jump_feather.webp",
+   "w": 175,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 175,
+      "h": 192,
+      "px": 88,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.996,
+   "colors": [
+    "#ea9718",
+    "#f9b936",
+    "#693406",
+    "#fcd667",
+    "#c56a06"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_strength_token",
+   "kind": "item",
+   "name": "Strength Token",
+   "tags": [
+    "strength",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "red",
+    "fist",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A red token with a fist, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_strength_token.webp",
+   "w": 192,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 0.965,
+   "colors": [
+    "#b83625",
+    "#e7654a",
+    "#f4b57a",
+    "#872618",
+    "#49170b"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_01#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:55.459Z"
+}

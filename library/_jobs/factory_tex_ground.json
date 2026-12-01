@@ -1,0 +1,70 @@
+{
+ "job": "factory_tex_ground",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_factory_ground",
+   "kind": "texture",
+   "name": "Factory Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "dark",
+    "riveted",
+    "iron",
+    "plates",
+    "side view",
+    "clanking"
+   ],
+   "desc": "Seamless ground texture for factory: riveted dark iron plates.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_factory_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.109,
+   "colors": [
+    "#494644",
+    "#2a2826",
+    "#68625b",
+    "#847d74",
+    "#a5988a"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "factory_tex_ground#0",
+    "batch": "biome:factory"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:46.526Z"
+}

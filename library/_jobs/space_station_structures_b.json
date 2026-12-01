@@ -1,0 +1,132 @@
+{
+ "job": "space_station_structures_b",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_space_station_reactor",
+   "kind": "prop",
+   "name": "Reactor",
+   "tags": [
+    "reactor",
+    "space station",
+    "structure",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A reactor, a structure prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_reactor.webp",
+   "w": 512,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 640,
+      "px": 256,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.641,
+   "colors": [
+    "#a88977",
+    "#c8a588",
+    "#574948",
+    "#876859",
+    "#372927"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_structures_b#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_satellite_dish",
+   "kind": "prop",
+   "name": "Satellite Dish",
+   "tags": [
+    "satellite",
+    "dish",
+    "space station",
+    "structure",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A big satellite dish, a structure prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_satellite_dish.webp",
+   "w": 490,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 490,
+      "h": 640,
+      "px": 245,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.678,
+   "colors": [
+    "#e9c9a6",
+    "#786867",
+    "#c8a589",
+    "#a78978",
+    "#584848"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_structures_b#0",
+    "batch": "biome:space_station"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:52.597Z"
+}

@@ -1,0 +1,67 @@
+{
+ "job": "forest_cap",
+ "group": "biome:forest",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_forest",
+   "kind": "cap",
+   "name": "Forest Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "forest",
+    "woodland",
+    "green",
+    "nature",
+    "lush",
+    "grass",
+    "fringe",
+    "clovers"
+   ],
+   "desc": "Top-edge strip for forest terrain: lush green grass fringe with small clovers and tiny flowers, its bottom edge straight.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "cap/forest/cap_forest.webp",
+   "w": 1024,
+   "h": 85,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 85,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 75,
+   "hueShare": 0.846,
+   "colors": [
+    "#385719",
+    "#96aa28",
+    "#567924",
+    "#b8c537",
+    "#472b03"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_cap#0",
+    "batch": "biome:forest"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:19.527Z"
+}

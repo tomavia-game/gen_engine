@@ -1,0 +1,119 @@
+{
+ "job": "chr_farm_girl",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_farm_girl",
+   "kind": "character",
+   "name": "Farm Girl",
+   "tags": [
+    "farm",
+    "girl",
+    "hero",
+    "player",
+    "rural",
+    "village",
+    "humanoid",
+    "melee",
+    "freckles",
+    "straw",
+    "hat",
+    "overalls",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a farm girl with freckles, straw hat and overalls holding a pitchfork.",
+   "biomes": [
+    "farm",
+    "village"
+   ],
+   "file": "character/chr_farm_girl.webp",
+   "w": 1630,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 241,
+      "h": 320,
+      "px": 111,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 243,
+      "y": 3,
+      "w": 247,
+      "h": 317,
+      "px": 106,
+      "py": 317
+     },
+     {
+      "x": 492,
+      "y": 3,
+      "w": 246,
+      "h": 317,
+      "px": 114,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 740,
+      "y": 33,
+      "w": 263,
+      "h": 287,
+      "px": 121,
+      "py": 287
+     }
+    ],
+    "attack": [
+     {
+      "x": 1005,
+      "y": 27,
+      "w": 348,
+      "h": 293,
+      "px": 97,
+      "py": 293
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1355,
+      "y": 15,
+      "w": 275,
+      "h": 305,
+      "px": 168,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.856,
+   "colors": [
+    "#36190b",
+    "#f4b769",
+    "#682a18",
+    "#56667a",
+    "#984525"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_farm_girl#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:37.739Z"
+}

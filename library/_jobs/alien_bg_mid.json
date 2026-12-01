@@ -1,0 +1,67 @@
+{
+ "job": "alien_bg_mid",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_alien_mid",
+   "kind": "backdrop",
+   "name": "Alien Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "trees",
+    "spires",
+    "silhouette",
+    "uncanny"
+   ],
+   "desc": "Mid parallax layer for alien: strange alien trees and spires.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "backdrop/alien/bg_alien_mid.webp",
+   "w": 1536,
+   "h": 660,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 660,
+      "px": 768,
+      "py": 660
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 174,
+   "hueShare": 0.717,
+   "colors": [
+    "#446b67",
+    "#648c87",
+    "#879867",
+    "#b8b775",
+    "#86a494"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_bg_mid#0",
+    "batch": "biome:alien"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:57.816Z"
+}

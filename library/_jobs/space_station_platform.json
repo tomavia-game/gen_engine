@@ -1,0 +1,66 @@
+{
+ "job": "space_station_platform",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_space_station",
+   "kind": "texture",
+   "name": "Space Station Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "space station",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "gantry",
+    "railings",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for space station: a metal gantry platform with railings.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "texture/space_station/plat_space_station.webp",
+   "w": 1024,
+   "h": 153,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 153,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.619,
+   "colors": [
+    "#b84c2b",
+    "#5a6666",
+    "#572705",
+    "#985902",
+    "#35393b"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_platform#0",
+    "batch": "biome:space_station"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:53.914Z"
+}

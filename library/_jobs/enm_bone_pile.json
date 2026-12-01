@@ -1,0 +1,117 @@
+{
+ "job": "enm_bone_pile",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bone_pile",
+   "kind": "enemy",
+   "name": "Bone Pile",
+   "tags": [
+    "bone",
+    "pile",
+    "enemy",
+    "undead",
+    "spawner",
+    "heap",
+    "bones",
+    "spits",
+    "skeleton",
+    "minions",
+    "monster"
+   ],
+   "desc": "A undead enemy, a heap of bones that spits skeleton minions; suits the spawner archetype.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_bone_pile.webp",
+   "w": 1864,
+   "h": 625,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 36,
+      "w": 349,
+      "h": 295,
+      "px": 174,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 351,
+      "y": 36,
+      "w": 349,
+      "h": 295,
+      "px": 138,
+      "py": 295
+     },
+     {
+      "x": 702,
+      "y": 37,
+      "w": 364,
+      "h": 294,
+      "px": 202,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 1068,
+      "y": 0,
+      "w": 343,
+      "h": 331,
+      "px": 171,
+      "py": 331
+     }
+    ],
+    "attack": [
+     {
+      "x": 1413,
+      "y": 1,
+      "w": 451,
+      "h": 330,
+      "px": 174,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 333,
+      "w": 345,
+      "h": 292,
+      "px": 155,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.967,
+   "colors": [
+    "#482a17",
+    "#c89967",
+    "#e5bb85",
+    "#f4d5a5",
+    "#a67b55"
+   ],
+   "roles": [
+    "undead",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_bone_pile#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:14.795Z"
+}

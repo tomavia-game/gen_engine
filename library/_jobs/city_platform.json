@@ -1,0 +1,66 @@
+{
+ "job": "city_platform",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_city",
+   "kind": "texture",
+   "name": "City Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "city",
+    "urban",
+    "street",
+    "town",
+    "metal",
+    "fire",
+    "escape",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for city: a metal fire escape platform.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/plat_city.webp",
+   "w": 1024,
+   "h": 141,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 141,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 0.953,
+   "colors": [
+    "#b84835",
+    "#381408",
+    "#87362a",
+    "#5a2a23",
+    "#f9a778"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_platform#0",
+    "batch": "biome:city"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:41.804Z"
+}

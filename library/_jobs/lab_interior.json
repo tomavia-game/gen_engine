@@ -1,0 +1,345 @@
+{
+ "job": "lab_interior",
+ "group": "biome:lab",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_lab_whiteboard",
+   "kind": "prop",
+   "name": "Whiteboard",
+   "tags": [
+    "whiteboard",
+    "lab",
+    "wall",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "wall decoration",
+    "interior",
+    "diagrams",
+    "letters"
+   ],
+   "desc": "A whiteboard with diagrams and no letters, a wall prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_whiteboard.webp",
+   "w": 448,
+   "h": 411,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 411,
+      "px": 224,
+      "py": 411
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.45,
+   "colors": [
+    "#f7e4ca",
+    "#aa9687",
+    "#482b15",
+    "#766b66",
+    "#d6b89b"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_interior#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_wall_screen",
+   "kind": "prop",
+   "name": "Wall Screen",
+   "tags": [
+    "wall",
+    "screen",
+    "lab",
+    "science",
+    "clean",
+    "tech",
+    "glowing",
+    "sterile",
+    "wall decoration",
+    "interior",
+    "showing"
+   ],
+   "desc": "A wall screen showing a glowing graph, a wall prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_wall_screen.webp",
+   "w": 435,
+   "h": 397,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 435,
+      "h": 397,
+      "px": 218,
+      "py": 397
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 185,
+   "hueShare": 0.489,
+   "colors": [
+    "#29545c",
+    "#347978",
+    "#978b84",
+    "#b9a595",
+    "#472a15"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_interior#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_lab_desk",
+   "kind": "prop",
+   "name": "Lab Desk",
+   "tags": [
+    "lab",
+    "desk",
+    "furniture",
+    "science",
+    "clean",
+    "tech",
+    "white",
+    "sterile",
+    "interior",
+    "computer"
+   ],
+   "desc": "A white lab desk with a computer, a furniture prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_lab_desk.webp",
+   "w": 448,
+   "h": 373,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 373,
+      "px": 224,
+      "py": 373
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.439,
+   "colors": [
+    "#dcc3a9",
+    "#6a6667",
+    "#f8e9d4",
+    "#978984",
+    "#35696b"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_interior#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_lab_stool",
+   "kind": "prop",
+   "name": "Lab Stool",
+   "tags": [
+    "lab",
+    "stool",
+    "furniture",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "interior",
+    "round"
+   ],
+   "desc": "A round lab stool, a furniture prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_lab_stool.webp",
+   "w": 329,
+   "h": 417,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 329,
+      "h": 417,
+      "px": 165,
+      "py": 417
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.363,
+   "colors": [
+    "#8699b7",
+    "#566986",
+    "#482b14",
+    "#988579",
+    "#394b73"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_interior#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_water_cooler",
+   "kind": "prop",
+   "name": "Water Cooler",
+   "tags": [
+    "water",
+    "cooler",
+    "lab",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "shore"
+   ],
+   "desc": "A water cooler, a water prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_water_cooler.webp",
+   "w": 192,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 448,
+      "px": 96,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.498,
+   "colors": [
+    "#e6c9ab",
+    "#baa696",
+    "#68a7c6",
+    "#98847a",
+    "#796a66"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_interior#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_lab_sink",
+   "kind": "prop",
+   "name": "Lab Sink",
+   "tags": [
+    "lab",
+    "sink",
+    "water",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "shore",
+    "steel"
+   ],
+   "desc": "A steel lab sink, a water prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_lab_sink.webp",
+   "w": 410,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 410,
+      "h": 448,
+      "px": 205,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.242,
+   "colors": [
+    "#a7958a",
+    "#867b77",
+    "#c7b7a9",
+    "#48260b",
+    "#564b46"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_interior#0",
+    "batch": "biome:lab"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:49.295Z"
+}

@@ -1,0 +1,107 @@
+{
+ "job": "bos_elder_treant",
+ "group": "bosses",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_elder_treant",
+   "kind": "boss",
+   "name": "Elder Treant",
+   "tags": [
+    "elder",
+    "treant",
+    "boss",
+    "forest",
+    "plant",
+    "giant",
+    "slam",
+    "summon",
+    "spikes",
+    "glowing",
+    "huge",
+    "ancient",
+    "tree",
+    "monster"
+   ],
+   "desc": "A forest boss, a huge ancient tree giant with glowing eyes and root legs; suits slam, summon, spikes attack patterns.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "boss/bos_elder_treant.webp",
+   "w": 1901,
+   "h": 978,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 509,
+      "h": 488,
+      "px": 303,
+      "py": 488
+     }
+    ],
+    "tell": [
+     {
+      "x": 511,
+      "y": 4,
+      "w": 639,
+      "h": 486,
+      "px": 315,
+      "py": 486
+     }
+    ],
+    "attack": [
+     {
+      "x": 1152,
+      "y": 0,
+      "w": 749,
+      "h": 490,
+      "px": 304,
+      "py": 490
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 492,
+      "w": 635,
+      "h": 486,
+      "px": 344,
+      "py": 486
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.781,
+   "colors": [
+    "#785539",
+    "#493726",
+    "#a97449",
+    "#d7965b",
+    "#b8a637"
+   ],
+   "roles": [
+    "boss",
+    "plant",
+    "giant",
+    "slam",
+    "summon",
+    "spikes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_elder_treant#1",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:53.232Z"
+}

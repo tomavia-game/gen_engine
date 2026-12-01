@@ -1,0 +1,353 @@
+{
+ "job": "space_station_interior",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_space_station_viewport",
+   "kind": "prop",
+   "name": "Viewport",
+   "tags": [
+    "viewport",
+    "space station",
+    "wall",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "wall decoration",
+    "interior",
+    "round",
+    "showing",
+    "stars"
+   ],
+   "desc": "A round viewport showing stars, a wall prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_viewport.webp",
+   "w": 447,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 447,
+      "h": 448,
+      "px": 224,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 235,
+   "hueShare": 0.43,
+   "colors": [
+    "#353858",
+    "#d6b998",
+    "#ab9486",
+    "#766869",
+    "#39261a"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_interior#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_control_panel",
+   "kind": "prop",
+   "name": "Control Panel",
+   "tags": [
+    "control",
+    "panel",
+    "space station",
+    "wall",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "wall decoration",
+    "interior",
+    "buttons"
+   ],
+   "desc": "A wall control panel with buttons, a wall prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_control_panel.webp",
+   "w": 397,
+   "h": 392,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 397,
+      "h": 392,
+      "px": 199,
+      "py": 392
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.687,
+   "colors": [
+    "#c8a788",
+    "#99847a",
+    "#786966",
+    "#395863",
+    "#483528"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_interior#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_console",
+   "kind": "prop",
+   "name": "Console",
+   "tags": [
+    "console",
+    "space station",
+    "furniture",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "interior",
+    "pilot"
+   ],
+   "desc": "A pilot console, a furniture prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_console.webp",
+   "w": 448,
+   "h": 351,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 351,
+      "px": 224,
+      "py": 351
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.531,
+   "colors": [
+    "#365a64",
+    "#796866",
+    "#a58b78",
+    "#d8b997",
+    "#37261a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_interior#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_bunk",
+   "kind": "prop",
+   "name": "Bunk",
+   "tags": [
+    "bunk",
+    "space station",
+    "furniture",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "interior",
+    "bed"
+   ],
+   "desc": "A metal bunk bed, a furniture prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_bunk.webp",
+   "w": 448,
+   "h": 401,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 401,
+      "px": 224,
+      "py": 401
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.6,
+   "colors": [
+    "#b69a85",
+    "#665a5a",
+    "#473528",
+    "#e7c9a7",
+    "#88746a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_interior#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_water_tank",
+   "kind": "prop",
+   "name": "Water Tank",
+   "tags": [
+    "water",
+    "tank",
+    "space station",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "shore",
+    "clear"
+   ],
+   "desc": "A clear water tank, a water prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_water_tank.webp",
+   "w": 356,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 356,
+      "h": 448,
+      "px": 178,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 186,
+   "hueShare": 0.408,
+   "colors": [
+    "#47a9b5",
+    "#776868",
+    "#a68b79",
+    "#c6a688",
+    "#98cac7"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_interior#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_coolant_pipe",
+   "kind": "prop",
+   "name": "Coolant Pipe",
+   "tags": [
+    "coolant",
+    "pipe",
+    "space station",
+    "water",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "shore",
+    "loop"
+   ],
+   "desc": "A coolant pipe loop, a water prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_coolant_pipe.webp",
+   "w": 448,
+   "h": 390,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 390,
+      "px": 224,
+      "py": 390
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 192,
+   "hueShare": 0.345,
+   "colors": [
+    "#776867",
+    "#a68b78",
+    "#36271b",
+    "#c7a787",
+    "#377996"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_interior#0",
+    "batch": "biome:space_station"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:52.294Z"
+}

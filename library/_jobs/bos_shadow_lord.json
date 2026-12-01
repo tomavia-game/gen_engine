@@ -1,0 +1,106 @@
+{
+ "job": "bos_shadow_lord",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_shadow_lord",
+   "kind": "boss",
+   "name": "Shadow Lord",
+   "tags": [
+    "shadow",
+    "lord",
+    "boss",
+    "spirit",
+    "humanoid",
+    "teleport strike",
+    "wall",
+    "spiral",
+    "glowing",
+    "towering",
+    "crown",
+    "giant",
+    "monster"
+   ],
+   "desc": "A shadow boss, a towering shadow lord with a crown of horns and glowing eyes; suits teleport_strike, wall, spiral attack patterns.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "boss/bos_shadow_lord.webp",
+   "w": 1415,
+   "h": 951,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 598,
+      "h": 481,
+      "px": 308,
+      "py": 481
+     }
+    ],
+    "tell": [
+     {
+      "x": 600,
+      "y": 9,
+      "w": 674,
+      "h": 472,
+      "px": 397,
+      "py": 472
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 505,
+      "w": 816,
+      "h": 446,
+      "px": 380,
+      "py": 446
+     }
+    ],
+    "hurt": [
+     {
+      "x": 818,
+      "y": 483,
+      "w": 597,
+      "h": 468,
+      "px": 344,
+      "py": 468
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 347,
+   "hueShare": 0.849,
+   "colors": [
+    "#392429",
+    "#5a3a45",
+    "#79535a",
+    "#a74c53",
+    "#b87856"
+   ],
+   "roles": [
+    "boss",
+    "spirit",
+    "humanoid",
+    "teleport_strike",
+    "wall",
+    "spiral"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_shadow_lord#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:10.794Z"
+}

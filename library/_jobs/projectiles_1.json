@@ -1,0 +1,888 @@
+{
+ "job": "projectiles_1",
+ "group": "fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prj_wooden_arrow",
+   "kind": "projectile",
+   "name": "Wooden Arrow",
+   "tags": [
+    "wooden",
+    "arrow",
+    "projectile",
+    "physical",
+    "red",
+    "fletching",
+    "flying",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A wooden arrow with red fletching flying right.",
+   "biomes": [],
+   "file": "projectile/prj_wooden_arrow.webp",
+   "w": 160,
+   "h": 50,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 50,
+      "px": 80,
+      "py": 25
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.829,
+   "colors": [
+    "#361709",
+    "#c74836",
+    "#794724",
+    "#e9a75a",
+    "#a76835"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_fire_arrow",
+   "kind": "projectile",
+   "name": "Fire Arrow",
+   "tags": [
+    "fire",
+    "arrow",
+    "projectile",
+    "physical",
+    "burning",
+    "tip",
+    "flying",
+    "right",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "An arrow with a burning tip flying right.",
+   "biomes": [],
+   "file": "projectile/prj_fire_arrow.webp",
+   "w": 160,
+   "h": 79,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 79,
+      "px": 80,
+      "py": 40
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.891,
+   "colors": [
+    "#e96804",
+    "#c84605",
+    "#371609",
+    "#f79706",
+    "#c84737"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_ice_arrow",
+   "kind": "projectile",
+   "name": "Ice Arrow",
+   "tags": [
+    "ice",
+    "arrow",
+    "projectile",
+    "flying",
+    "right",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "An ice arrow flying right.",
+   "biomes": [],
+   "file": "projectile/prj_ice_arrow.webp",
+   "w": 160,
+   "h": 65,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 65,
+      "px": 80,
+      "py": 33
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 203,
+   "hueShare": 0.545,
+   "colors": [
+    "#362618",
+    "#c6d5d9",
+    "#286588",
+    "#4897c7",
+    "#a6bbc8"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#a0e0ff"
+   },
+   "roles": [
+    "projectile",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_crossbow_bolt",
+   "kind": "projectile",
+   "name": "Crossbow Bolt",
+   "tags": [
+    "crossbow",
+    "bolt",
+    "projectile",
+    "physical",
+    "short",
+    "flying",
+    "right",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A short crossbow bolt flying right.",
+   "biomes": [],
+   "file": "projectile/prj_crossbow_bolt.webp",
+   "w": 160,
+   "h": 52,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 52,
+      "px": 80,
+      "py": 26
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.462,
+   "colors": [
+    "#29160a",
+    "#645c58",
+    "#463c38",
+    "#764727",
+    "#857b74"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_bullet",
+   "kind": "projectile",
+   "name": "Bullet",
+   "tags": [
+    "bullet",
+    "projectile",
+    "physical",
+    "brass",
+    "flying",
+    "right",
+    "shot",
+    "attack"
+   ],
+   "desc": "A small brass bullet flying right.",
+   "biomes": [],
+   "file": "projectile/prj_bullet.webp",
+   "w": 160,
+   "h": 45,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 45,
+      "px": 80,
+      "py": 23
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.983,
+   "colors": [
+    "#d4ac7a",
+    "#391906",
+    "#955b14",
+    "#d49a35",
+    "#c76938"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_laser_bolt",
+   "kind": "projectile",
+   "name": "Laser Bolt",
+   "tags": [
+    "laser",
+    "bolt",
+    "projectile",
+    "physical",
+    "red",
+    "glowing",
+    "flying",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A glowing red laser bolt flying right.",
+   "biomes": [],
+   "file": "projectile/prj_laser_bolt.webp",
+   "w": 160,
+   "h": 47,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 47,
+      "px": 80,
+      "py": 24
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 3,
+   "hueShare": 0.879,
+   "colors": [
+    "#e84b45",
+    "#fdfaf5",
+    "#e41917",
+    "#fa9688",
+    "#fad6c9"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_plasma_shot",
+   "kind": "projectile",
+   "name": "Plasma Shot",
+   "tags": [
+    "plasma",
+    "shot",
+    "projectile",
+    "physical",
+    "green",
+    "glowing",
+    "ball",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A glowing green plasma ball.",
+   "biomes": [],
+   "file": "projectile/prj_plasma_shot.webp",
+   "w": 160,
+   "h": 99,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 99,
+      "px": 80,
+      "py": 50
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 85,
+   "hueShare": 0.843,
+   "colors": [
+    "#488919",
+    "#c6d739",
+    "#87b727",
+    "#58a637",
+    "#fbf8e5"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_fireball",
+   "kind": "projectile",
+   "name": "Fireball",
+   "tags": [
+    "fireball",
+    "projectile",
+    "fire",
+    "trail",
+    "flying",
+    "right",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A fireball with a trail flying right.",
+   "biomes": [],
+   "file": "projectile/prj_fireball.webp",
+   "w": 160,
+   "h": 80,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 80,
+      "px": 80,
+      "py": 40
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.781,
+   "colors": [
+    "#b93703",
+    "#e96806",
+    "#f99806",
+    "#fcc617",
+    "#fcea67"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "projectile",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_ice_shard",
+   "kind": "projectile",
+   "name": "Ice Shard",
+   "tags": [
+    "ice",
+    "shard",
+    "projectile",
+    "sharp",
+    "flying",
+    "right",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A sharp ice shard flying right.",
+   "biomes": [],
+   "file": "projectile/prj_ice_shard.webp",
+   "w": 160,
+   "h": 68,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 68,
+      "px": 80,
+      "py": 34
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 201,
+   "hueShare": 0.836,
+   "colors": [
+    "#a8d9e7",
+    "#28658a",
+    "#76b8d9",
+    "#5699c9",
+    "#d6eaea"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#a0e0ff"
+   },
+   "roles": [
+    "projectile",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_poison_glob",
+   "kind": "projectile",
+   "name": "Poison Glob",
+   "tags": [
+    "poison",
+    "glob",
+    "projectile",
+    "green",
+    "shot",
+    "bullet",
+    "attack",
+    "storybook"
+   ],
+   "desc": "A glob of green poison.",
+   "biomes": [],
+   "file": "projectile/prj_poison_glob.webp",
+   "w": 160,
+   "h": 79,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 79,
+      "px": 80,
+      "py": 40
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 71,
+   "hueShare": 0.996,
+   "colors": [
+    "#455807",
+    "#657a09",
+    "#879915",
+    "#a8b619",
+    "#c6cc37"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#90ff70"
+   },
+   "roles": [
+    "projectile",
+    "poison"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_lightning_orb",
+   "kind": "projectile",
+   "name": "Lightning Orb",
+   "tags": [
+    "lightning",
+    "orb",
+    "projectile",
+    "electric",
+    "yellow",
+    "crackling",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A crackling yellow electric orb.",
+   "biomes": [],
+   "file": "projectile/prj_lightning_orb.webp",
+   "w": 160,
+   "h": 102,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 102,
+      "px": 80,
+      "py": 51
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 47,
+   "hueShare": 0.962,
+   "colors": [
+    "#d69807",
+    "#fbe987",
+    "#fcf5b7",
+    "#f8c826",
+    "#f8d758"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff070"
+   },
+   "roles": [
+    "projectile",
+    "electric"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_arcane_orb",
+   "kind": "projectile",
+   "name": "Arcane Orb",
+   "tags": [
+    "arcane",
+    "orb",
+    "projectile",
+    "purple",
+    "swirling",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A swirling purple arcane orb.",
+   "biomes": [],
+   "file": "projectile/prj_arcane_orb.webp",
+   "w": 160,
+   "h": 91,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 91,
+      "px": 80,
+      "py": 46
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 278,
+   "hueShare": 0.86,
+   "colors": [
+    "#7738a8",
+    "#9956c6",
+    "#5a2389",
+    "#c876d7",
+    "#e998d8"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "projectile",
+    "arcane"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_water_bubble",
+   "kind": "projectile",
+   "name": "Water Bubble",
+   "tags": [
+    "water",
+    "bubble",
+    "projectile",
+    "physical",
+    "shot",
+    "bullet",
+    "attack",
+    "storybook"
+   ],
+   "desc": "A water bubble.",
+   "biomes": [],
+   "file": "projectile/prj_water_bubble.webp",
+   "w": 160,
+   "h": 92,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 92,
+      "px": 80,
+      "py": 46
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 204,
+   "hueShare": 0.697,
+   "colors": [
+    "#b7d8e6",
+    "#29648b",
+    "#77a8d9",
+    "#fbf7e7",
+    "#99bbe5"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_rock",
+   "kind": "projectile",
+   "name": "Rock",
+   "tags": [
+    "rock",
+    "projectile",
+    "physical",
+    "thrown",
+    "shot",
+    "bullet",
+    "attack",
+    "storybook"
+   ],
+   "desc": "A thrown rock.",
+   "biomes": [],
+   "file": "projectile/prj_rock.webp",
+   "w": 160,
+   "h": 82,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 82,
+      "px": 80,
+      "py": 41
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.987,
+   "colors": [
+    "#6a5845",
+    "#392615",
+    "#a68a67",
+    "#c6a57b",
+    "#4b3d32"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_black_bomb",
+   "kind": "projectile",
+   "name": "Black Bomb",
+   "tags": [
+    "black",
+    "bomb",
+    "projectile",
+    "physical",
+    "round",
+    "lit",
+    "fuse",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A round black bomb with a lit fuse.",
+   "biomes": [],
+   "file": "projectile/prj_black_bomb.webp",
+   "w": 160,
+   "h": 142,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 142,
+      "px": 80,
+      "py": 71
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.408,
+   "colors": [
+    "#3a3534",
+    "#655a55",
+    "#291c13",
+    "#887567",
+    "#c95606"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_seed_bullet",
+   "kind": "projectile",
+   "name": "Seed Bullet",
+   "tags": [
+    "seed",
+    "bullet",
+    "projectile",
+    "physical",
+    "shot",
+    "attack",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A seed projectile.",
+   "biomes": [],
+   "file": "projectile/prj_seed_bullet.webp",
+   "w": 160,
+   "h": 62,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 62,
+      "px": 80,
+      "py": 31
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.588,
+   "colors": [
+    "#393603",
+    "#975728",
+    "#778716",
+    "#693617",
+    "#575c08"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_1#0",
+    "batch": "fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:57.333Z"
+}

@@ -1,0 +1,863 @@
+{
+ "job": "items_12",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_stomp_boots",
+   "kind": "item",
+   "name": "Stomp Boots",
+   "tags": [
+    "stomp",
+    "boots",
+    "item",
+    "icon",
+    "ability",
+    "heavy",
+    "stomping",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "Big heavy stomping boots, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_stomp_boots.webp",
+   "w": 192,
+   "h": 188,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 188,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.979,
+   "colors": [
+    "#673729",
+    "#b76839",
+    "#381b15",
+    "#87553a",
+    "#d78748"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_upgrade_chip",
+   "kind": "item",
+   "name": "Upgrade Chip",
+   "tags": [
+    "upgrade",
+    "chip",
+    "item",
+    "icon",
+    "glowing",
+    "tech",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing tech chip, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_upgrade_chip.webp",
+   "w": 192,
+   "h": 159,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 159,
+      "px": 96,
+      "py": 80
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.347,
+   "colors": [
+    "#676769",
+    "#36363a",
+    "#572809",
+    "#4a7985",
+    "#985818"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_frying_pan",
+   "kind": "item",
+   "name": "Frying Pan",
+   "tags": [
+    "frying",
+    "pan",
+    "item",
+    "icon",
+    "weapon",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A frying pan, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_frying_pan.webp",
+   "w": 192,
+   "h": 175,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 175,
+      "px": 96,
+      "py": 88
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.756,
+   "colors": [
+    "#463a38",
+    "#866a58",
+    "#a88568",
+    "#3a190b",
+    "#e58838"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_fossil_tooth",
+   "kind": "item",
+   "name": "Fossil Tooth",
+   "tags": [
+    "fossil",
+    "tooth",
+    "item",
+    "icon",
+    "collectible",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A fossil tooth, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_fossil_tooth.webp",
+   "w": 165,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.978,
+   "colors": [
+    "#b88558",
+    "#d7a977",
+    "#976847",
+    "#e9c598",
+    "#684536"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_key_ring",
+   "kind": "item",
+   "name": "Key Ring",
+   "tags": [
+    "key",
+    "ring",
+    "item",
+    "icon",
+    "keys",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A ring with three small keys, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_key_ring.webp",
+   "w": 184,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.922,
+   "colors": [
+    "#57270a",
+    "#995518",
+    "#c76938",
+    "#c6a789",
+    "#77655a"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_energy_drink",
+   "kind": "item",
+   "name": "Energy Drink",
+   "tags": [
+    "energy",
+    "drink",
+    "item",
+    "icon",
+    "consumable",
+    "can",
+    "fizzy",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A can of fizzy energy drink, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_energy_drink.webp",
+   "w": 126,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 126,
+      "h": 192,
+      "px": 63,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 225,
+   "hueShare": 0.539,
+   "colors": [
+    "#353687",
+    "#4848a7",
+    "#989697",
+    "#f9b717",
+    "#3867c8"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_cookie",
+   "kind": "item",
+   "name": "Cookie",
+   "tags": [
+    "cookie",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "chocolate",
+    "chip",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A chocolate chip cookie, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_cookie.webp",
+   "w": 192,
+   "h": 163,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 163,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 1,
+   "colors": [
+    "#e99737",
+    "#f8b956",
+    "#a8561a",
+    "#ca7527",
+    "#582816"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_treasure_pile",
+   "kind": "item",
+   "name": "Treasure Pile",
+   "tags": [
+    "treasure",
+    "pile",
+    "item",
+    "icon",
+    "currency",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A small pile of treasure, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_treasure_pile.webp",
+   "w": 192,
+   "h": 145,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 145,
+      "px": 96,
+      "py": 73
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.819,
+   "colors": [
+    "#b76708",
+    "#683728",
+    "#d78718",
+    "#964a07",
+    "#985639"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_sun_medallion",
+   "kind": "item",
+   "name": "Sun Medallion",
+   "tags": [
+    "sun",
+    "medallion",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "gold",
+    "golden",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden sun medallion, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_sun_medallion.webp",
+   "w": 170,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.992,
+   "colors": [
+    "#b86714",
+    "#f7b826",
+    "#974909",
+    "#d88716",
+    "#fcd648"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_sprint_anklet",
+   "kind": "item",
+   "name": "Sprint Anklet",
+   "tags": [
+    "sprint",
+    "anklet",
+    "item",
+    "icon",
+    "ability",
+    "gold",
+    "golden",
+    "wings",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden anklet with wings, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_sprint_anklet.webp",
+   "w": 192,
+   "h": 134,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 134,
+      "px": 96,
+      "py": 67
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.916,
+   "colors": [
+    "#592606",
+    "#e9c9a7",
+    "#d5ac86",
+    "#f8e4c9",
+    "#784417"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_mana_crystal",
+   "kind": "item",
+   "name": "Mana Crystal",
+   "tags": [
+    "mana",
+    "crystal",
+    "item",
+    "icon",
+    "upgrade",
+    "blue",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A big blue mana crystal, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_mana_crystal.webp",
+   "w": 128,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 192,
+      "px": 64,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 216,
+   "hueShare": 0.81,
+   "colors": [
+    "#4777e9",
+    "#b8e6f8",
+    "#283668",
+    "#68b8f6",
+    "#37a7f7"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_laser_sword",
+   "kind": "item",
+   "name": "Laser Sword",
+   "tags": [
+    "laser",
+    "sword",
+    "item",
+    "icon",
+    "weapon",
+    "glowing",
+    "hilt",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing laser sword hilt, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_laser_sword.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 183,
+   "hueShare": 0.261,
+   "colors": [
+    "#fbfdfd",
+    "#675957",
+    "#09b5c7",
+    "#19e3eb",
+    "#463937"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_golden_leaf",
+   "kind": "item",
+   "name": "Golden Leaf",
+   "tags": [
+    "golden",
+    "leaf",
+    "item",
+    "icon",
+    "collectible",
+    "gold",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden leaf, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_golden_leaf.webp",
+   "w": 174,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.997,
+   "colors": [
+    "#e79816",
+    "#fbc837",
+    "#cb7509",
+    "#5a2504",
+    "#fbda66"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_star_candy",
+   "kind": "item",
+   "name": "Star Candy",
+   "tags": [
+    "star",
+    "candy",
+    "item",
+    "icon",
+    "consumable",
+    "sparkling",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A sparkling star-shaped candy, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_star_candy.webp",
+   "w": 192,
+   "h": 180,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 180,
+      "px": 96,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.614,
+   "colors": [
+    "#e98788",
+    "#f4a8a7",
+    "#fab757",
+    "#fbc787",
+    "#e76769"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_watermelon_slice",
+   "kind": "item",
+   "name": "Watermelon Slice",
+   "tags": [
+    "watermelon",
+    "slice",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A slice of watermelon, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_watermelon_slice.webp",
+   "w": 192,
+   "h": 178,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 178,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 8,
+   "hueShare": 0.654,
+   "colors": [
+    "#f95a45",
+    "#fb8668",
+    "#f9e8b7",
+    "#c72927",
+    "#3b5526"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_relic_sword_hilt",
+   "kind": "item",
+   "name": "Relic Sword Hilt",
+   "tags": [
+    "relic",
+    "sword",
+    "hilt",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "broken",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A broken sword hilt, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_relic_sword_hilt.webp",
+   "w": 179,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 179,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.926,
+   "colors": [
+    "#673727",
+    "#461b09",
+    "#985727",
+    "#967a67",
+    "#ca8537"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_12#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:27.057Z"
+}

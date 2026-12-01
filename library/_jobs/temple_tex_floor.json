@@ -1,0 +1,68 @@
+{
+ "job": "temple_tex_floor",
+ "group": "biome:temple",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_temple_floor",
+   "kind": "texture",
+   "name": "Temple Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "temple",
+    "sacred",
+    "golden",
+    "stone",
+    "polished",
+    "warm",
+    "top view",
+    "solemn"
+   ],
+   "desc": "Seamless floor texture for temple: polished warm stone temple floor tiles.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "texture/temple/tex_temple_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 1,
+   "colors": [
+    "#e3ac67",
+    "#c88948",
+    "#97663c",
+    "#f2c586",
+    "#7a4d2e"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "temple_tex_floor#1",
+    "batch": "biome:temple"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:30.581Z"
+}

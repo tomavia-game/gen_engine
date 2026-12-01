@@ -1,0 +1,116 @@
+{
+ "job": "enm_dust_devil",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_dust_devil",
+   "kind": "enemy",
+   "name": "Dust Devil",
+   "tags": [
+    "dust",
+    "devil",
+    "enemy",
+    "desert",
+    "chaser",
+    "teleporter",
+    "spirit",
+    "whirlwind",
+    "eyes",
+    "monster"
+   ],
+   "desc": "A desert enemy, a small whirlwind with eyes; suits the chaser, teleporter archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_dust_devil.webp",
+   "w": 1912,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 268,
+      "h": 259,
+      "px": 146,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 270,
+      "y": 18,
+      "w": 293,
+      "h": 259,
+      "px": 119,
+      "py": 259
+     },
+     {
+      "x": 565,
+      "y": 17,
+      "w": 315,
+      "h": 260,
+      "px": 114,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 882,
+      "y": 6,
+      "w": 285,
+      "h": 271,
+      "px": 149,
+      "py": 271
+     }
+    ],
+    "attack": [
+     {
+      "x": 1169,
+      "y": 0,
+      "w": 413,
+      "h": 277,
+      "px": 178,
+      "py": 277
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1584,
+      "y": 8,
+      "w": 328,
+      "h": 269,
+      "px": 186,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.985,
+   "colors": [
+    "#d69958",
+    "#c85936",
+    "#eab876",
+    "#552a15",
+    "#f8d597"
+   ],
+   "roles": [
+    "spirit",
+    "chaser",
+    "teleporter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_dust_devil#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:24.629Z"
+}

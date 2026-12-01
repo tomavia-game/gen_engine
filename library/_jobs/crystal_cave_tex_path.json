@@ -1,0 +1,69 @@
+{
+ "job": "crystal_cave_tex_path",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_crystal_cave_path",
+   "kind": "texture",
+   "name": "Crystal Cave Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "polished",
+    "stone",
+    "top view",
+    "wondrous"
+   ],
+   "desc": "Seamless path texture for crystal cave: polished stone path.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "texture/crystal_cave/tex_crystal_cave_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.504,
+   "colors": [
+    "#a69988",
+    "#887757",
+    "#c7b499",
+    "#675c47",
+    "#a7a65a"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "crystal_cave_tex_path#0",
+    "batch": "biome:crystal_cave"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:20.076Z"
+}

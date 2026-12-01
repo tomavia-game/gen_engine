@@ -1,0 +1,115 @@
+{
+ "job": "npc_gravekeeper",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_gravekeeper",
+   "kind": "character",
+   "name": "Gravekeeper",
+   "tags": [
+    "gravekeeper",
+    "npc",
+    "villager",
+    "crypt",
+    "graveyard",
+    "spooky",
+    "humanoid",
+    "hunched",
+    "shovel",
+    "lantern",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a hunched gravekeeper with a shovel and a lantern.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "character/npc_gravekeeper.webp",
+   "w": 1523,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 320,
+      "px": 108,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 255,
+      "y": 5,
+      "w": 251,
+      "h": 315,
+      "px": 108,
+      "py": 315
+     },
+     {
+      "x": 508,
+      "y": 5,
+      "w": 248,
+      "h": 315,
+      "px": 110,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 758,
+      "y": 31,
+      "w": 244,
+      "h": 289,
+      "px": 106,
+      "py": 289
+     }
+    ],
+    "cast": [
+     {
+      "x": 1004,
+      "y": 1,
+      "w": 262,
+      "h": 319,
+      "px": 123,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1268,
+      "y": 7,
+      "w": 255,
+      "h": 313,
+      "px": 171,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.953,
+   "colors": [
+    "#36160b",
+    "#583627",
+    "#775838",
+    "#95695a",
+    "#e7b587"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_gravekeeper#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:51.847Z"
+}

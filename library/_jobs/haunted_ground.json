@@ -1,0 +1,527 @@
+{
+ "job": "haunted_ground",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_thorn_bush",
+   "kind": "prop",
+   "name": "Thorn Bush",
+   "tags": [
+    "thorn",
+    "bush",
+    "haunted",
+    "spooky",
+    "ghost",
+    "night",
+    "black",
+    "creepy",
+    "foliage",
+    "thorny"
+   ],
+   "desc": "A black thorny bush, a bush prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_thorn_bush.webp",
+   "w": 310,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 275,
+      "px": 155,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.695,
+   "colors": [
+    "#473739",
+    "#381a0c",
+    "#765958",
+    "#996646",
+    "#77462a"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_withered_hedge",
+   "kind": "prop",
+   "name": "Withered Hedge",
+   "tags": [
+    "withered",
+    "hedge",
+    "haunted",
+    "bush",
+    "spooky",
+    "ghost",
+    "night",
+    "grey",
+    "creepy",
+    "foliage"
+   ],
+   "desc": "A withered grey hedge, a bush prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_withered_hedge.webp",
+   "w": 327,
+   "h": 234,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 327,
+      "h": 234,
+      "px": 164,
+      "py": 234
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.913,
+   "colors": [
+    "#482a18",
+    "#584439",
+    "#866a57",
+    "#998477",
+    "#c5a788"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_pumpkin_patch",
+   "kind": "prop",
+   "name": "Pumpkin Patch",
+   "tags": [
+    "pumpkin",
+    "patch",
+    "haunted",
+    "bush",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "foliage",
+    "vines"
+   ],
+   "desc": "A small pumpkin patch with vines, a bush prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_pumpkin_patch.webp",
+   "w": 325,
+   "h": 231,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 231,
+      "px": 163,
+      "py": 231
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.984,
+   "colors": [
+    "#563717",
+    "#e77926",
+    "#776738",
+    "#c75a19",
+    "#98451a"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_tilted_graves",
+   "kind": "prop",
+   "name": "Tilted Graves",
+   "tags": [
+    "tilted",
+    "graves",
+    "haunted",
+    "rock",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "obstacle",
+    "solid",
+    "gravestones"
+   ],
+   "desc": "Two tilted gravestones, a rock prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_tilted_graves.webp",
+   "w": 309,
+   "h": 272,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 309,
+      "h": 272,
+      "px": 155,
+      "py": 272
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.746,
+   "colors": [
+    "#796867",
+    "#574838",
+    "#482916",
+    "#a68779",
+    "#786439"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_broken_fence",
+   "kind": "prop",
+   "name": "Broken Fence",
+   "tags": [
+    "broken",
+    "fence",
+    "haunted",
+    "rock",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "obstacle",
+    "solid",
+    "picket",
+    "section"
+   ],
+   "desc": "A broken picket fence section, a rock prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_broken_fence.webp",
+   "w": 330,
+   "h": 249,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 330,
+      "h": 249,
+      "px": 165,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.989,
+   "colors": [
+    "#987767",
+    "#492815",
+    "#594539",
+    "#866838",
+    "#b99478"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_big_pumpkin",
+   "kind": "prop",
+   "name": "Big Pumpkin",
+   "tags": [
+    "pumpkin",
+    "haunted",
+    "rock",
+    "spooky",
+    "ghost",
+    "night",
+    "orange",
+    "creepy",
+    "obstacle",
+    "solid",
+    "lumpy"
+   ],
+   "desc": "A big lumpy orange pumpkin, a rock prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_big_pumpkin.webp",
+   "w": 316,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 278,
+      "px": 158,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.994,
+   "colors": [
+    "#e87727",
+    "#a7481b",
+    "#49230c",
+    "#f9a747",
+    "#783619"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_black_crow",
+   "kind": "prop",
+   "name": "Black Crow",
+   "tags": [
+    "black",
+    "crow",
+    "haunted",
+    "small",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "detail",
+    "ground"
+   ],
+   "desc": "A black crow, a small prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_black_crow.webp",
+   "w": 286,
+   "h": 292,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 286,
+      "h": 292,
+      "px": 143,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.25,
+   "colors": [
+    "#45363a",
+    "#675867",
+    "#381a0c",
+    "#88737a",
+    "#fbf6f5"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_scattered_bones",
+   "kind": "prop",
+   "name": "Scattered Bones",
+   "tags": [
+    "scattered",
+    "bones",
+    "haunted",
+    "small",
+    "spooky",
+    "ghost",
+    "night",
+    "creepy",
+    "detail",
+    "ground"
+   ],
+   "desc": "A few scattered bones, a small prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_scattered_bones.webp",
+   "w": 325,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 223,
+      "px": 163,
+      "py": 223
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.994,
+   "colors": [
+    "#e3ba99",
+    "#492715",
+    "#9a7665",
+    "#c69979",
+    "#f5d5b7"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  },
+  {
+   "id": "prop_haunted_purple_mushrooms",
+   "kind": "prop",
+   "name": "Purple Mushrooms",
+   "tags": [
+    "purple",
+    "mushrooms",
+    "haunted",
+    "small",
+    "spooky",
+    "ghost",
+    "night",
+    "glowing",
+    "creepy",
+    "detail",
+    "ground"
+   ],
+   "desc": "Glowing purple mushrooms, a small prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_purple_mushrooms.webp",
+   "w": 281,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 281,
+      "h": 288,
+      "px": 141,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 294,
+   "hueShare": 0.598,
+   "colors": [
+    "#492717",
+    "#783a87",
+    "#b75ab6",
+    "#f897fa",
+    "#564938"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_ground#0",
+    "batch": "biome:haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:37.016Z"
+}

@@ -1,0 +1,654 @@
+{
+ "job": "projectiles_2",
+ "group": "fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prj_magic_star",
+   "kind": "projectile",
+   "name": "Magic Star",
+   "tags": [
+    "magic",
+    "star",
+    "projectile",
+    "arcane",
+    "spinning",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A spinning magic star.",
+   "biomes": [],
+   "file": "projectile/prj_magic_star.webp",
+   "w": 160,
+   "h": 134,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 134,
+      "px": 80,
+      "py": 67
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 36,
+   "hueShare": 0.99,
+   "colors": [
+    "#562905",
+    "#f4a916",
+    "#c98628",
+    "#fce697",
+    "#fbc937"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "projectile",
+    "arcane"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_shuriken",
+   "kind": "projectile",
+   "name": "Shuriken",
+   "tags": [
+    "shuriken",
+    "projectile",
+    "physical",
+    "spinning",
+    "shot",
+    "bullet",
+    "attack",
+    "storybook"
+   ],
+   "desc": "A spinning shuriken.",
+   "biomes": [],
+   "file": "projectile/prj_shuriken.webp",
+   "w": 160,
+   "h": 133,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 133,
+      "px": 80,
+      "py": 67
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.242,
+   "colors": [
+    "#472815",
+    "#8a8389",
+    "#69646b",
+    "#494858",
+    "#dac9b6"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_boomerang",
+   "kind": "projectile",
+   "name": "Boomerang",
+   "tags": [
+    "boomerang",
+    "projectile",
+    "physical",
+    "spinning",
+    "shot",
+    "bullet",
+    "attack",
+    "storybook"
+   ],
+   "desc": "A spinning boomerang.",
+   "biomes": [],
+   "file": "projectile/prj_boomerang.webp",
+   "w": 160,
+   "h": 156,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 156,
+      "px": 80,
+      "py": 78
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.973,
+   "colors": [
+    "#d68938",
+    "#55270b",
+    "#d95933",
+    "#a76936",
+    "#daab75"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_snowball",
+   "kind": "projectile",
+   "name": "Snowball",
+   "tags": [
+    "snowball",
+    "projectile",
+    "ice",
+    "shot",
+    "bullet",
+    "attack",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A snowball.",
+   "biomes": [],
+   "file": "projectile/prj_snowball.webp",
+   "w": 160,
+   "h": 100,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 100,
+      "px": 80,
+      "py": 50
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.144,
+   "colors": [
+    "#e9e4d9",
+    "#7898b8",
+    "#482916",
+    "#a7b7c8",
+    "#654b38"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#a0e0ff"
+   },
+   "roles": [
+    "projectile",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_ink_blob",
+   "kind": "projectile",
+   "name": "Ink Blob",
+   "tags": [
+    "ink",
+    "blob",
+    "projectile",
+    "physical",
+    "black",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A blob of black ink.",
+   "biomes": [],
+   "file": "projectile/prj_ink_blob.webp",
+   "w": 160,
+   "h": 97,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 97,
+      "px": 80,
+      "py": 49
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.217,
+   "colors": [
+    "#2b2634",
+    "#371b0c",
+    "#564658",
+    "#735c73",
+    "#ddc4b4"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_bone",
+   "kind": "projectile",
+   "name": "Bone",
+   "tags": [
+    "bone",
+    "projectile",
+    "physical",
+    "spinning",
+    "shot",
+    "bullet",
+    "attack",
+    "storybook"
+   ],
+   "desc": "A spinning bone.",
+   "biomes": [],
+   "file": "projectile/prj_bone.webp",
+   "w": 160,
+   "h": 132,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 132,
+      "px": 80,
+      "py": 66
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.919,
+   "colors": [
+    "#492913",
+    "#f2dcb5",
+    "#b99775",
+    "#976c45",
+    "#d7b68a"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_coconut",
+   "kind": "projectile",
+   "name": "Coconut",
+   "tags": [
+    "coconut",
+    "projectile",
+    "physical",
+    "shot",
+    "bullet",
+    "attack",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A coconut.",
+   "biomes": [],
+   "file": "projectile/prj_coconut.webp",
+   "w": 160,
+   "h": 118,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 118,
+      "px": 80,
+      "py": 59
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 1,
+   "colors": [
+    "#68371a",
+    "#b6692a",
+    "#48230b",
+    "#d48b44",
+    "#97521e"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_energy_wave",
+   "kind": "projectile",
+   "name": "Energy Wave",
+   "tags": [
+    "energy",
+    "wave",
+    "projectile",
+    "physical",
+    "crescent",
+    "flying",
+    "right",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A crescent energy wave flying right.",
+   "biomes": [],
+   "file": "projectile/prj_energy_wave.webp",
+   "w": 160,
+   "h": 109,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 109,
+      "px": 80,
+      "py": 55
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 187,
+   "hueShare": 0.763,
+   "colors": [
+    "#086a88",
+    "#f9f5da",
+    "#46aab5",
+    "#2889a5",
+    "#77d8cc"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_dark_orb",
+   "kind": "projectile",
+   "name": "Dark Orb",
+   "tags": [
+    "dark",
+    "orb",
+    "projectile",
+    "arcane",
+    "purple",
+    "shadow",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A dark purple shadow orb.",
+   "biomes": [],
+   "file": "projectile/prj_dark_orb.webp",
+   "w": 160,
+   "h": 107,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 107,
+      "px": 80,
+      "py": 54
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 284,
+   "hueShare": 0.855,
+   "colors": [
+    "#5a3566",
+    "#774788",
+    "#3a2546",
+    "#371b1a",
+    "#a45aba"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "projectile",
+    "arcane"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_spore_cloud_ball",
+   "kind": "projectile",
+   "name": "Spore Cloud Ball",
+   "tags": [
+    "spore",
+    "cloud",
+    "ball",
+    "projectile",
+    "poison",
+    "puff",
+    "spores",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A puff of spores.",
+   "biomes": [],
+   "file": "projectile/prj_spore_cloud_ball.webp",
+   "w": 160,
+   "h": 111,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 111,
+      "px": 80,
+      "py": 56
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 57,
+   "hueShare": 1,
+   "colors": [
+    "#d9c757",
+    "#989846",
+    "#56581c",
+    "#767a38",
+    "#f5e28a"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#90ff70"
+   },
+   "roles": [
+    "projectile",
+    "poison"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_candy_shot",
+   "kind": "projectile",
+   "name": "Candy Shot",
+   "tags": [
+    "candy",
+    "shot",
+    "projectile",
+    "physical",
+    "round",
+    "bullet",
+    "attack",
+    "storybook"
+   ],
+   "desc": "A round candy projectile.",
+   "biomes": [],
+   "file": "projectile/prj_candy_shot.webp",
+   "w": 160,
+   "h": 82,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 82,
+      "px": 80,
+      "py": 41
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.893,
+   "colors": [
+    "#f7d8a7",
+    "#d85638",
+    "#451c08",
+    "#c78769",
+    "#b83829"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "prj_missile",
+   "kind": "projectile",
+   "name": "Missile",
+   "tags": [
+    "missile",
+    "projectile",
+    "physical",
+    "flying",
+    "right",
+    "shot",
+    "bullet",
+    "attack"
+   ],
+   "desc": "A small missile flying right.",
+   "biomes": [],
+   "file": "projectile/prj_missile.webp",
+   "w": 160,
+   "h": 77,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 77,
+      "px": 80,
+      "py": 39
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.891,
+   "colors": [
+    "#451c09",
+    "#d75717",
+    "#b73929",
+    "#6a554b",
+    "#947b68"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "projectiles_2#0",
+    "batch": "fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:27.786Z"
+}

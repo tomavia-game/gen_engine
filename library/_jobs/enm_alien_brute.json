@@ -1,0 +1,113 @@
+{
+ "job": "enm_alien_brute",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_alien_brute",
+   "kind": "enemy",
+   "name": "Void Brute",
+   "tags": [
+    "void",
+    "brute",
+    "enemy",
+    "alien",
+    "humanoid",
+    "huge",
+    "armour",
+    "plates",
+    "monster"
+   ],
+   "desc": "A alien enemy, a huge alien brute with armour plates; suits the brute archetype.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "enemy/enm_alien_brute.webp",
+   "w": 1983,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 19,
+      "w": 258,
+      "h": 320,
+      "px": 112,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 260,
+      "y": 22,
+      "w": 319,
+      "h": 317,
+      "px": 127,
+      "py": 317
+     },
+     {
+      "x": 581,
+      "y": 28,
+      "w": 311,
+      "h": 311,
+      "px": 170,
+      "py": 311
+     }
+    ],
+    "tell": [
+     {
+      "x": 894,
+      "y": 0,
+      "w": 342,
+      "h": 339,
+      "px": 130,
+      "py": 339
+     }
+    ],
+    "attack": [
+     {
+      "x": 1238,
+      "y": 27,
+      "w": 407,
+      "h": 312,
+      "px": 135,
+      "py": 312
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1647,
+      "y": 11,
+      "w": 336,
+      "h": 328,
+      "px": 185,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.663,
+   "colors": [
+    "#69434a",
+    "#895965",
+    "#d6ab85",
+    "#a67858",
+    "#351c15"
+   ],
+   "roles": [
+    "humanoid",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_alien_brute#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:44.377Z"
+}

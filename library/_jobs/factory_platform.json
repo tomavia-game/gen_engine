@@ -1,0 +1,66 @@
+{
+ "job": "factory_platform",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_factory",
+   "kind": "texture",
+   "name": "Factory Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "riveted",
+    "steel",
+    "girder",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for factory: a riveted steel girder platform.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/plat_factory.webp",
+   "w": 1024,
+   "h": 127,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 127,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.297,
+   "colors": [
+    "#293946",
+    "#777868",
+    "#485658",
+    "#281608",
+    "#97927a"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_platform#0",
+    "batch": "biome:factory"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:47.258Z"
+}

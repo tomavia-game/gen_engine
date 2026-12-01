@@ -1,0 +1,119 @@
+{
+ "job": "npc_jester",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_jester",
+   "kind": "character",
+   "name": "Jester",
+   "tags": [
+    "jester",
+    "npc",
+    "villager",
+    "castle",
+    "funny",
+    "performer",
+    "humanoid",
+    "bell",
+    "hat",
+    "juggling",
+    "balls",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a jester with a bell hat juggling balls.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_jester.webp",
+   "w": 1534,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 248,
+      "h": 320,
+      "px": 140,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 250,
+      "y": 13,
+      "w": 248,
+      "h": 317,
+      "px": 130,
+      "py": 317
+     },
+     {
+      "x": 500,
+      "y": 12,
+      "w": 247,
+      "h": 318,
+      "px": 136,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 749,
+      "y": 18,
+      "w": 249,
+      "h": 312,
+      "px": 118,
+      "py": 312
+     }
+    ],
+    "cast": [
+     {
+      "x": 1000,
+      "y": 0,
+      "w": 261,
+      "h": 330,
+      "px": 128,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1263,
+      "y": 6,
+      "w": 271,
+      "h": 324,
+      "px": 189,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.776,
+   "colors": [
+    "#d95a47",
+    "#371609",
+    "#f6ba88",
+    "#673626",
+    "#b84637"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_jester#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:51.571Z"
+}

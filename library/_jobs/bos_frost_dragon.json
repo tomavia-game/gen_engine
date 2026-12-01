@@ -1,0 +1,102 @@
+{
+ "job": "bos_frost_dragon",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_frost_dragon",
+   "kind": "boss",
+   "name": "Frost Dragon",
+   "tags": [
+    "frost",
+    "dragon",
+    "boss",
+    "ice",
+    "flying",
+    "giant",
+    "fan",
+    "wall",
+    "leap",
+    "blue",
+    "pale",
+    "monster"
+   ],
+   "desc": "A ice boss, a pale blue frost dragon; suits fan, wall, leap attack patterns.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "boss/bos_frost_dragon.webp",
+   "w": 1409,
+   "h": 954,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 646,
+      "h": 462,
+      "px": 346,
+      "py": 462
+     }
+    ],
+    "tell": [
+     {
+      "x": 648,
+      "y": 0,
+      "w": 690,
+      "h": 470,
+      "px": 294,
+      "py": 470
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 498,
+      "w": 789,
+      "h": 456,
+      "px": 324,
+      "py": 456
+     }
+    ],
+    "hurt": [
+     {
+      "x": 791,
+      "y": 472,
+      "w": 618,
+      "h": 482,
+      "px": 342,
+      "py": 482
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 218,
+   "hueShare": 0.467,
+   "colors": [
+    "#b8c6da",
+    "#97a7c9",
+    "#7889b6",
+    "#e6e8e8",
+    "#596997"
+   ],
+   "roles": [
+    "boss",
+    "flying",
+    "giant",
+    "fan",
+    "wall",
+    "leap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_frost_dragon#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:13.383Z"
+}

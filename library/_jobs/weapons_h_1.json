@@ -1,0 +1,491 @@
+{
+ "job": "weapons_h_1",
+ "group": "weapons",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_ray_gun",
+   "kind": "weapon",
+   "name": "Ray Gun",
+   "tags": [
+    "ray",
+    "gun",
+    "weapon",
+    "held",
+    "ranged",
+    "red",
+    "silver",
+    "retro",
+    "equipment",
+    "shooter"
+   ],
+   "desc": "Held ranged weapon sprite: a retro silver ray gun with a red fin, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_ray_gun.webp",
+   "w": 384,
+   "h": 261,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 261,
+      "px": 108,
+      "py": 162
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 12,
+   "hueShare": 0.482,
+   "colors": [
+    "#c84737",
+    "#776967",
+    "#463629",
+    "#978a84",
+    "#b5a69a"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_blaster",
+   "kind": "weapon",
+   "name": "Blaster",
+   "tags": [
+    "blaster",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "white",
+    "chunky",
+    "sci",
+    "equipment",
+    "shooter"
+   ],
+   "desc": "Held ranged weapon sprite: a chunky white sci-fi blaster, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_blaster.webp",
+   "w": 384,
+   "h": 239,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 239,
+      "px": 108,
+      "py": 148
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.353,
+   "colors": [
+    "#e6d4ba",
+    "#655b57",
+    "#faf4e8",
+    "#463729",
+    "#978679"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_flintlock_pistol",
+   "kind": "weapon",
+   "name": "Flintlock Pistol",
+   "tags": [
+    "flintlock",
+    "pistol",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "equipment",
+    "shooter"
+   ],
+   "desc": "Held ranged weapon sprite: a flintlock pistol, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_flintlock_pistol.webp",
+   "w": 384,
+   "h": 194,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 194,
+      "px": 108,
+      "py": 120
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.786,
+   "colors": [
+    "#593626",
+    "#955839",
+    "#a79688",
+    "#86756a",
+    "#675549"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_musket",
+   "kind": "weapon",
+   "name": "Musket",
+   "tags": [
+    "musket",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "long",
+    "equipment",
+    "shooter"
+   ],
+   "desc": "Held ranged weapon sprite: a long musket, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_musket.webp",
+   "w": 384,
+   "h": 137,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 137,
+      "px": 108,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.847,
+   "colors": [
+    "#673b27",
+    "#985934",
+    "#3a2618",
+    "#86766a",
+    "#a5968a"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_crossbow",
+   "kind": "weapon",
+   "name": "Crossbow",
+   "tags": [
+    "crossbow",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "wooden",
+    "equipment",
+    "shooter"
+   ],
+   "desc": "Held ranged weapon sprite: a wooden crossbow, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_crossbow.webp",
+   "w": 384,
+   "h": 215,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 215,
+      "px": 108,
+      "py": 133
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.868,
+   "colors": [
+    "#985933",
+    "#76452a",
+    "#3a2718",
+    "#685a55",
+    "#998779"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_bubble_gun",
+   "kind": "weapon",
+   "name": "Bubble Gun",
+   "tags": [
+    "bubble",
+    "gun",
+    "weapon",
+    "held",
+    "ranged",
+    "toy",
+    "equipment",
+    "shooter"
+   ],
+   "desc": "Held ranged weapon sprite: a toy bubble gun, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_bubble_gun.webp",
+   "w": 384,
+   "h": 210,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 210,
+      "px": 108,
+      "py": 130
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 359,
+   "hueShare": 0.484,
+   "colors": [
+    "#f8a7a8",
+    "#e97887",
+    "#d35b68",
+    "#68b7d8",
+    "#f4a926"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_water_pistol",
+   "kind": "weapon",
+   "name": "Water Pistol",
+   "tags": [
+    "water",
+    "pistol",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "equipment",
+    "shooter"
+   ],
+   "desc": "Held ranged weapon sprite: a water pistol, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_water_pistol.webp",
+   "w": 384,
+   "h": 215,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 215,
+      "px": 108,
+      "py": 133
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 209,
+   "hueShare": 0.463,
+   "colors": [
+    "#2466b8",
+    "#98ca57",
+    "#4698e9",
+    "#f7bb35",
+    "#87cae5"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_cannon_arm",
+   "kind": "weapon",
+   "name": "Cannon Arm",
+   "tags": [
+    "cannon",
+    "arm",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "hand",
+    "equipment",
+    "shooter"
+   ],
+   "desc": "Held ranged weapon sprite: a small hand cannon, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_cannon_arm.webp",
+   "w": 384,
+   "h": 231,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 231,
+      "px": 108,
+      "py": 143
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.763,
+   "colors": [
+    "#392718",
+    "#975838",
+    "#663b29",
+    "#675957",
+    "#a7958a"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_slingshot",
+   "kind": "weapon",
+   "name": "Slingshot",
+   "tags": [
+    "slingshot",
+    "weapon",
+    "held",
+    "ranged",
+    "gun",
+    "equipment",
+    "shooter",
+    "storybook"
+   ],
+   "desc": "Held ranged weapon sprite: a slingshot, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_slingshot.webp",
+   "w": 384,
+   "h": 240,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 240,
+      "px": 108,
+      "py": 149
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.999,
+   "colors": [
+    "#cb8546",
+    "#482916",
+    "#975a35",
+    "#743c28",
+    "#c65936"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_h_1#0",
+    "batch": "weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:57.330Z"
+}

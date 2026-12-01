@@ -1,0 +1,114 @@
+{
+ "job": "enm_sand_worm",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_sand_worm",
+   "kind": "enemy",
+   "name": "Sand Worm",
+   "tags": [
+    "sand",
+    "worm",
+    "enemy",
+    "desert",
+    "ambusher",
+    "serpent",
+    "burrowing",
+    "mouth",
+    "monster"
+   ],
+   "desc": "A desert enemy, a burrowing worm with a big mouth; suits the ambusher archetype.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_sand_worm.webp",
+   "w": 1538,
+   "h": 622,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 75,
+      "w": 388,
+      "h": 259,
+      "px": 179,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 390,
+      "y": 64,
+      "w": 398,
+      "h": 270,
+      "px": 123,
+      "py": 270
+     },
+     {
+      "x": 790,
+      "y": 84,
+      "w": 424,
+      "h": 250,
+      "px": 223,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 1216,
+      "y": 0,
+      "w": 322,
+      "h": 334,
+      "px": 108,
+      "py": 334
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 367,
+      "w": 527,
+      "h": 255,
+      "px": 212,
+      "py": 255
+     }
+    ],
+    "hurt": [
+     {
+      "x": 529,
+      "y": 336,
+      "w": 339,
+      "h": 286,
+      "px": 145,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.996,
+   "colors": [
+    "#482616",
+    "#773624",
+    "#a86538",
+    "#e4a65a",
+    "#ca8547"
+   ],
+   "roles": [
+    "serpent",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_sand_worm#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:24.688Z"
+}

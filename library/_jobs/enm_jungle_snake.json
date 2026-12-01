@@ -1,0 +1,113 @@
+{
+ "job": "enm_jungle_snake",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_jungle_snake",
+   "kind": "enemy",
+   "name": "Jungle Python",
+   "tags": [
+    "jungle",
+    "python",
+    "enemy",
+    "chaser",
+    "ambusher",
+    "serpent",
+    "green",
+    "monster"
+   ],
+   "desc": "A jungle enemy, a green python; suits the chaser, ambusher archetypes.",
+   "biomes": [
+    "jungle",
+    "ruins"
+   ],
+   "file": "enemy/enm_jungle_snake.webp",
+   "w": 1858,
+   "h": 292,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 239,
+      "h": 259,
+      "px": 104,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 241,
+      "y": 47,
+      "w": 308,
+      "h": 245,
+      "px": 115,
+      "py": 245
+     },
+     {
+      "x": 551,
+      "y": 43,
+      "w": 336,
+      "h": 249,
+      "px": 115,
+      "py": 249
+     }
+    ],
+    "tell": [
+     {
+      "x": 889,
+      "y": 0,
+      "w": 279,
+      "h": 292,
+      "px": 126,
+      "py": 292
+     }
+    ],
+    "attack": [
+     {
+      "x": 1170,
+      "y": 61,
+      "w": 442,
+      "h": 231,
+      "px": 102,
+      "py": 231
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1614,
+      "y": 16,
+      "w": 244,
+      "h": 276,
+      "px": 119,
+      "py": 276
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 54,
+   "hueShare": 0.718,
+   "colors": [
+    "#485619",
+    "#362809",
+    "#69751b",
+    "#a78945",
+    "#e9c768"
+   ],
+   "roles": [
+    "serpent",
+    "chaser",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_jungle_snake#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:31.017Z"
+}

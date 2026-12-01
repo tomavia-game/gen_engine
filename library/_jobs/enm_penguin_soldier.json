@@ -1,0 +1,118 @@
+{
+ "job": "enm_penguin_soldier",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_penguin_soldier",
+   "kind": "enemy",
+   "name": "Penguin Grunt",
+   "tags": [
+    "penguin",
+    "grunt",
+    "enemy",
+    "ice",
+    "guard",
+    "walker",
+    "animal",
+    "humanoid",
+    "angry",
+    "helmet",
+    "spear",
+    "monster"
+   ],
+   "desc": "A ice enemy, an angry penguin with a helmet and an ice spear; suits the guard, walker archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_penguin_soldier.webp",
+   "w": 1690,
+   "h": 265,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 279,
+      "h": 259,
+      "px": 119,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 281,
+      "y": 8,
+      "w": 279,
+      "h": 257,
+      "px": 110,
+      "py": 257
+     },
+     {
+      "x": 562,
+      "y": 8,
+      "w": 278,
+      "h": 257,
+      "px": 131,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 842,
+      "y": 0,
+      "w": 236,
+      "h": 265,
+      "px": 131,
+      "py": 265
+     }
+    ],
+    "attack": [
+     {
+      "x": 1080,
+      "y": 28,
+      "w": 341,
+      "h": 237,
+      "px": 101,
+      "py": 237
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1423,
+      "y": 31,
+      "w": 267,
+      "h": 234,
+      "px": 167,
+      "py": 234
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.307,
+   "colors": [
+    "#f1ddc4",
+    "#462917",
+    "#68647b",
+    "#4b4559",
+    "#c9b6a7"
+   ],
+   "roles": [
+    "animal",
+    "humanoid",
+    "guard",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_penguin_soldier#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:17.042Z"
+}

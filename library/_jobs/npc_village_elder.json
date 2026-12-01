@@ -1,0 +1,117 @@
+{
+ "job": "npc_village_elder",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_village_elder",
+   "kind": "character",
+   "name": "Village Elder",
+   "tags": [
+    "village",
+    "elder",
+    "npc",
+    "villager",
+    "wise",
+    "humanoid",
+    "green",
+    "white",
+    "old",
+    "long",
+    "beard",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an old village elder with a long white beard, a walking stick and a green robe.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_village_elder.webp",
+   "w": 1469,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 225,
+      "h": 320,
+      "px": 105,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 227,
+      "y": 7,
+      "w": 228,
+      "h": 314,
+      "px": 108,
+      "py": 314
+     },
+     {
+      "x": 457,
+      "y": 7,
+      "w": 223,
+      "h": 314,
+      "px": 99,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 682,
+      "y": 16,
+      "w": 238,
+      "h": 305,
+      "px": 94,
+      "py": 305
+     }
+    ],
+    "cast": [
+     {
+      "x": 922,
+      "y": 0,
+      "w": 262,
+      "h": 321,
+      "px": 108,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1186,
+      "y": 0,
+      "w": 283,
+      "h": 321,
+      "px": 170,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.81,
+   "colors": [
+    "#484727",
+    "#392712",
+    "#777639",
+    "#f9c48a",
+    "#f2dbb9"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_village_elder#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:43.594Z"
+}

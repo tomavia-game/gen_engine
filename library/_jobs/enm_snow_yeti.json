@@ -1,0 +1,114 @@
+{
+ "job": "enm_snow_yeti",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_snow_yeti",
+   "kind": "enemy",
+   "name": "Little Yeti",
+   "tags": [
+    "yeti",
+    "enemy",
+    "ice",
+    "brute",
+    "chaser",
+    "humanoid",
+    "white",
+    "furry",
+    "monster"
+   ],
+   "desc": "A ice enemy, a small furry white yeti; suits the brute, chaser archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_snow_yeti.webp",
+   "w": 1966,
+   "h": 343,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 23,
+      "w": 273,
+      "h": 320,
+      "px": 128,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 275,
+      "y": 32,
+      "w": 338,
+      "h": 311,
+      "px": 140,
+      "py": 311
+     },
+     {
+      "x": 615,
+      "y": 28,
+      "w": 326,
+      "h": 315,
+      "px": 178,
+      "py": 315
+     }
+    ],
+    "tell": [
+     {
+      "x": 943,
+      "y": 0,
+      "w": 308,
+      "h": 343,
+      "px": 155,
+      "py": 343
+     }
+    ],
+    "attack": [
+     {
+      "x": 1253,
+      "y": 39,
+      "w": 376,
+      "h": 304,
+      "px": 119,
+      "py": 304
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1631,
+      "y": 14,
+      "w": 335,
+      "h": 329,
+      "px": 139,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.131,
+   "colors": [
+    "#ead7ca",
+    "#c8b7b9",
+    "#9995a9",
+    "#4b332a",
+    "#646c86"
+   ],
+   "roles": [
+    "humanoid",
+    "brute",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_snow_yeti#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:14.737Z"
+}

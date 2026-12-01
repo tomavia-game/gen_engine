@@ -1,0 +1,68 @@
+{
+ "job": "desert_tex_wall",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_desert_wall",
+   "kind": "texture",
+   "name": "Desert Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "desert",
+    "sand",
+    "dry",
+    "hot",
+    "sandstone",
+    "brick",
+    "side view",
+    "sunbaked"
+   ],
+   "desc": "Seamless wall texture for desert: sandstone brick wall.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "texture/desert/tex_desert_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 1,
+   "colors": [
+    "#da9549",
+    "#b67c44",
+    "#ecb367",
+    "#8a5b33",
+    "#6a4628"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "desert_tex_wall#0",
+    "batch": "biome:desert"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:10.563Z"
+}

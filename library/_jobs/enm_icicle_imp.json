@@ -1,0 +1,116 @@
+{
+ "job": "enm_icicle_imp",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_icicle_imp",
+   "kind": "enemy",
+   "name": "Icicle Imp",
+   "tags": [
+    "icicle",
+    "imp",
+    "enemy",
+    "ice",
+    "shooter",
+    "lobber",
+    "humanoid",
+    "blue",
+    "throwing",
+    "icicles",
+    "monster"
+   ],
+   "desc": "A ice enemy, a blue imp throwing icicles; suits the shooter, lobber archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_icicle_imp.webp",
+   "w": 1546,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 217,
+      "h": 259,
+      "px": 117,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 219,
+      "y": 4,
+      "w": 223,
+      "h": 255,
+      "px": 117,
+      "py": 255
+     },
+     {
+      "x": 444,
+      "y": 4,
+      "w": 240,
+      "h": 255,
+      "px": 134,
+      "py": 255
+     }
+    ],
+    "tell": [
+     {
+      "x": 686,
+      "y": 7,
+      "w": 244,
+      "h": 252,
+      "px": 114,
+      "py": 252
+     }
+    ],
+    "attack": [
+     {
+      "x": 932,
+      "y": 11,
+      "w": 373,
+      "h": 248,
+      "px": 115,
+      "py": 248
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1307,
+      "y": 22,
+      "w": 239,
+      "h": 237,
+      "px": 108,
+      "py": 237
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 224,
+   "hueShare": 0.344,
+   "colors": [
+    "#595677",
+    "#372926",
+    "#97a8c8",
+    "#d9e5e7",
+    "#777798"
+   ],
+   "roles": [
+    "humanoid",
+    "shooter",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_icicle_imp#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:53.215Z"
+}

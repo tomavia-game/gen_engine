@@ -1,0 +1,102 @@
+{
+ "job": "bos_haunted_mansion",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_haunted_mansion",
+   "kind": "boss",
+   "name": "Haunted Wardrobe",
+   "tags": [
+    "haunted",
+    "wardrobe",
+    "boss",
+    "undead",
+    "construct",
+    "ring",
+    "summon",
+    "wall",
+    "giant",
+    "face",
+    "monster"
+   ],
+   "desc": "A undead boss, a giant haunted wardrobe with a face and flying furniture; suits ring, summon, wall attack patterns.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "boss/bos_haunted_mansion.webp",
+   "w": 1965,
+   "h": 932,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 580,
+      "h": 456,
+      "px": 270,
+      "py": 456
+     }
+    ],
+    "tell": [
+     {
+      "x": 582,
+      "y": 0,
+      "w": 670,
+      "h": 473,
+      "px": 296,
+      "py": 473
+     }
+    ],
+    "attack": [
+     {
+      "x": 1254,
+      "y": 15,
+      "w": 711,
+      "h": 458,
+      "px": 262,
+      "py": 458
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 475,
+      "w": 631,
+      "h": 457,
+      "px": 265,
+      "py": 457
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.621,
+   "colors": [
+    "#975a56",
+    "#593836",
+    "#d79858",
+    "#b77848",
+    "#a9c7b5"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "ring",
+    "summon",
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_haunted_mansion#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:18.565Z"
+}

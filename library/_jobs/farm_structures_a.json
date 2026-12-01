@@ -1,0 +1,135 @@
+{
+ "job": "farm_structures_a",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_farm_red_barn",
+   "kind": "prop",
+   "name": "Red Barn",
+   "tags": [
+    "red",
+    "barn",
+    "farm",
+    "structure",
+    "rural",
+    "fields",
+    "harvest",
+    "white",
+    "friendly",
+    "building",
+    "landmark",
+    "large",
+    "trim"
+   ],
+   "desc": "A big red barn with white trim, a structure prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_red_barn.webp",
+   "w": 564,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 564,
+      "h": 640,
+      "px": 282,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.947,
+   "colors": [
+    "#c8452a",
+    "#f2cca6",
+    "#872a1a",
+    "#564a48",
+    "#b78966"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_structures_a#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_grain_silo",
+   "kind": "prop",
+   "name": "Grain Silo",
+   "tags": [
+    "grain",
+    "silo",
+    "farm",
+    "structure",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "building",
+    "landmark",
+    "large",
+    "tall",
+    "metal"
+   ],
+   "desc": "A tall metal grain silo, a structure prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_grain_silo.webp",
+   "w": 346,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 346,
+      "h": 640,
+      "px": 173,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.466,
+   "colors": [
+    "#b7a897",
+    "#696667",
+    "#4a4646",
+    "#978779",
+    "#462a18"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_structures_a#0",
+    "batch": "biome:farm"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:19.966Z"
+}

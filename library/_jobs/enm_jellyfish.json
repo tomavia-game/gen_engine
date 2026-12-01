@@ -1,0 +1,120 @@
+{
+ "job": "enm_jellyfish",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_jellyfish",
+   "kind": "enemy",
+   "name": "Jellyfish",
+   "tags": [
+    "jellyfish",
+    "enemy",
+    "sea",
+    "flyer",
+    "swarm",
+    "aquatic",
+    "flying",
+    "pink",
+    "glowing",
+    "monster"
+   ],
+   "desc": "A sea enemy, a glowing pink jellyfish; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_jellyfish.webp",
+   "w": 1310,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 199,
+      "h": 223,
+      "px": 94,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 201,
+      "y": 60,
+      "w": 251,
+      "h": 163,
+      "px": 90,
+      "py": 163
+     },
+     {
+      "x": 454,
+      "y": 61,
+      "w": 209,
+      "h": 162,
+      "px": 65,
+      "py": 162
+     }
+    ],
+    "tell": [
+     {
+      "x": 665,
+      "y": 18,
+      "w": 186,
+      "h": 205,
+      "px": 85,
+      "py": 205
+     }
+    ],
+    "attack": [
+     {
+      "x": 853,
+      "y": 81,
+      "w": 231,
+      "h": 142,
+      "px": 163,
+      "py": 142
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1086,
+      "y": 51,
+      "w": 224,
+      "h": 172,
+      "px": 131,
+      "py": 172
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 3,
+   "hueShare": 0.877,
+   "colors": [
+    "#ea7884",
+    "#f7a897",
+    "#65281a",
+    "#a84765",
+    "#c86678"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "aquatic",
+    "flying",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_jellyfish#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:32.277Z"
+}

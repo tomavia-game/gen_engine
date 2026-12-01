@@ -1,0 +1,135 @@
+{
+ "job": "cave_structures_b",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_cave_rock_arch",
+   "kind": "prop",
+   "name": "Rock Arch",
+   "tags": [
+    "rock",
+    "arch",
+    "cave",
+    "structure",
+    "underground",
+    "dark",
+    "dim",
+    "building",
+    "landmark",
+    "large",
+    "natural"
+   ],
+   "desc": "A natural rock arch, a structure prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_rock_arch.webp",
+   "w": 640,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 640,
+      "px": 320,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.459,
+   "colors": [
+    "#584657",
+    "#372838",
+    "#886967",
+    "#281517",
+    "#b78668"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_structures_b#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_minecart_track_end",
+   "kind": "prop",
+   "name": "Minecart Track End",
+   "tags": [
+    "minecart",
+    "track",
+    "end",
+    "cave",
+    "structure",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "building",
+    "landmark",
+    "large",
+    "buffer",
+    "stop",
+    "cart"
+   ],
+   "desc": "A buffer stop with a cart, a structure prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_minecart_track_end.webp",
+   "w": 613,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 613,
+      "h": 640,
+      "px": 307,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.547,
+   "colors": [
+    "#251b29",
+    "#674748",
+    "#975737",
+    "#552d25",
+    "#a77966"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_structures_b#0",
+    "batch": "biome:cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:27.338Z"
+}

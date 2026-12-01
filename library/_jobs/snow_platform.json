@@ -1,0 +1,65 @@
+{
+ "job": "snow_platform",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_snow",
+   "kind": "texture",
+   "name": "Snow Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "snow",
+    "winter",
+    "ice",
+    "cold",
+    "crusted",
+    "wooden",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for snow: an ice-crusted wooden platform with snow on top.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "texture/snow/plat_snow.webp",
+   "w": 1024,
+   "h": 103,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 103,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.591,
+   "colors": [
+    "#774936",
+    "#faf4e5",
+    "#d8dad6",
+    "#b66a35",
+    "#87a6b9"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_platform#0",
+    "batch": "biome:snow"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:24.764Z"
+}

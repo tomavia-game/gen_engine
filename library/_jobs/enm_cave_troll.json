@@ -1,0 +1,117 @@
+{
+ "job": "enm_cave_troll",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cave_troll",
+   "kind": "enemy",
+   "name": "Cave Troll",
+   "tags": [
+    "cave",
+    "troll",
+    "enemy",
+    "brute",
+    "guard",
+    "humanoid",
+    "grey",
+    "stone",
+    "club",
+    "monster"
+   ],
+   "desc": "A cave enemy, a big grey cave troll with a stone club; suits the brute, guard archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_cave_troll.webp",
+   "w": 1912,
+   "h": 717,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 71,
+      "w": 364,
+      "h": 320,
+      "px": 123,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 366,
+      "y": 71,
+      "w": 370,
+      "h": 320,
+      "px": 138,
+      "py": 320
+     },
+     {
+      "x": 738,
+      "y": 74,
+      "w": 368,
+      "h": 317,
+      "px": 142,
+      "py": 317
+     }
+    ],
+    "tell": [
+     {
+      "x": 1108,
+      "y": 0,
+      "w": 366,
+      "h": 391,
+      "px": 153,
+      "py": 391
+     }
+    ],
+    "attack": [
+     {
+      "x": 1476,
+      "y": 83,
+      "w": 436,
+      "h": 308,
+      "px": 210,
+      "py": 308
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 393,
+      "w": 359,
+      "h": 324,
+      "px": 190,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.888,
+   "colors": [
+    "#866958",
+    "#584946",
+    "#462a16",
+    "#a68b76",
+    "#76472b"
+   ],
+   "roles": [
+    "humanoid",
+    "brute",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cave_troll#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:49.138Z"
+}

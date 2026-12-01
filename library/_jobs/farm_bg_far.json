@@ -1,0 +1,65 @@
+{
+ "job": "farm_bg_far",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_farm_far",
+   "kind": "backdrop",
+   "name": "Farm Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "distant",
+    "silhouette",
+    "friendly"
+   ],
+   "desc": "Far parallax layer for farm: distant farm fields.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "backdrop/farm/bg_farm_far.webp",
+   "w": 1536,
+   "h": 338,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 338,
+      "px": 768,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 76,
+   "hueShare": 0.888,
+   "colors": [
+    "#859967",
+    "#a9b37b",
+    "#c6c997",
+    "#dce0bc"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_bg_far#0",
+    "batch": "biome:farm"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:21.129Z"
+}

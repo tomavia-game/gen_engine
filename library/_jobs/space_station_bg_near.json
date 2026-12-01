@@ -1,0 +1,68 @@
+{
+ "job": "space_station_bg_near",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_space_station_near",
+   "kind": "backdrop",
+   "name": "Space Station Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "space station",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "struts",
+    "pipes",
+    "silhouette",
+    "lonely"
+   ],
+   "desc": "Near parallax layer for space station: metal struts and pipes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "backdrop/space_station/bg_space_station_near.webp",
+   "w": 1536,
+   "h": 1007,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1007,
+      "px": 768,
+      "py": 1007
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 186,
+   "hueShare": 0.484,
+   "colors": [
+    "#2a4446",
+    "#576855",
+    "#15282c",
+    "#878b63",
+    "#b5aa76"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_bg_near#0",
+    "batch": "biome:space_station"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:54.755Z"
+}

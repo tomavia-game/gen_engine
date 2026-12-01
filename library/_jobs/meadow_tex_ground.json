@@ -1,0 +1,71 @@
+{
+ "job": "meadow_tex_ground",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_meadow_ground",
+   "kind": "texture",
+   "name": "Meadow Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "brown",
+    "warm",
+    "earth",
+    "fine",
+    "roots",
+    "side view"
+   ],
+   "desc": "Seamless ground texture for meadow: warm brown earth with fine roots under grass.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "texture/meadow/tex_meadow_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#683a1a",
+    "#965828",
+    "#b6753a",
+    "#d69756",
+    "#3a1c0c"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "meadow_tex_ground#0",
+    "batch": "biome:meadow"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:01.596Z"
+}

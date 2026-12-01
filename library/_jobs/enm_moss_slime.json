@@ -1,0 +1,120 @@
+{
+ "job": "enm_moss_slime",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_moss_slime",
+   "kind": "enemy",
+   "name": "Moss Slime",
+   "tags": [
+    "moss",
+    "slime",
+    "enemy",
+    "forest",
+    "walker",
+    "splitter",
+    "hopper",
+    "green",
+    "round",
+    "tiny",
+    "monster"
+   ],
+   "desc": "A forest enemy, a round green slime with moss and a tiny sprout on top; suits the walker, splitter, hopper archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_moss_slime.webp",
+   "w": 1765,
+   "h": 269,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 260,
+      "h": 259,
+      "px": 130,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 262,
+      "y": 6,
+      "w": 281,
+      "h": 263,
+      "px": 129,
+      "py": 263
+     },
+     {
+      "x": 545,
+      "y": 4,
+      "w": 254,
+      "h": 265,
+      "px": 128,
+      "py": 265
+     }
+    ],
+    "tell": [
+     {
+      "x": 801,
+      "y": 36,
+      "w": 286,
+      "h": 233,
+      "px": 144,
+      "py": 233
+     }
+    ],
+    "attack": [
+     {
+      "x": 1089,
+      "y": 33,
+      "w": 367,
+      "h": 236,
+      "px": 141,
+      "py": 236
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1458,
+      "y": 0,
+      "w": 307,
+      "h": 269,
+      "px": 107,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 67,
+   "hueShare": 0.729,
+   "colors": [
+    "#96ab46",
+    "#392905",
+    "#97971a",
+    "#6a9446",
+    "#687627"
+   ],
+   "roles": [
+    "slime",
+    "walker",
+    "splitter",
+    "hopper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_moss_slime#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:45.149Z"
+}

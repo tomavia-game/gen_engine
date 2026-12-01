@@ -1,0 +1,114 @@
+{
+ "job": "enm_rime_boar",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_rime_boar",
+   "kind": "enemy",
+   "name": "Rime Boar",
+   "tags": [
+    "rime",
+    "boar",
+    "enemy",
+    "ice",
+    "charger",
+    "quadruped",
+    "frost",
+    "covered",
+    "tusks",
+    "monster"
+   ],
+   "desc": "A ice enemy, a frost-covered boar with tusks; suits the charger archetype.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_rime_boar.webp",
+   "w": 1810,
+   "h": 558,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 349,
+      "h": 259,
+      "px": 144,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 351,
+      "y": 4,
+      "w": 348,
+      "h": 258,
+      "px": 135,
+      "py": 258
+     },
+     {
+      "x": 701,
+      "y": 0,
+      "w": 351,
+      "h": 262,
+      "px": 163,
+      "py": 262
+     }
+    ],
+    "tell": [
+     {
+      "x": 1054,
+      "y": 3,
+      "w": 340,
+      "h": 259,
+      "px": 171,
+      "py": 259
+     }
+    ],
+    "attack": [
+     {
+      "x": 1396,
+      "y": 8,
+      "w": 414,
+      "h": 254,
+      "px": 51,
+      "py": 254
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 264,
+      "w": 310,
+      "h": 294,
+      "px": 122,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.22,
+   "colors": [
+    "#d9c7b8",
+    "#a8a7b7",
+    "#88849a",
+    "#462a18",
+    "#eae7e4"
+   ],
+   "roles": [
+    "quadruped",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_rime_boar#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:53.230Z"
+}

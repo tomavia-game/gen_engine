@@ -1,0 +1,69 @@
+{
+ "job": "space_station_bg_far",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_space_station_far",
+   "kind": "backdrop",
+   "name": "Space Station Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "space station",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "distant",
+    "planets",
+    "moons",
+    "silhouette",
+    "lonely"
+   ],
+   "desc": "Far parallax layer for space station: distant planets and moons.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "backdrop/space_station/bg_space_station_far.webp",
+   "w": 1536,
+   "h": 458,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 458,
+      "px": 768,
+      "py": 458
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 167,
+   "hueShare": 0.23,
+   "colors": [
+    "#b6c8bb",
+    "#779b93",
+    "#98b4a8",
+    "#ebe2c3",
+    "#5d817e"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_bg_far#0",
+    "batch": "biome:space_station"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:54.339Z"
+}

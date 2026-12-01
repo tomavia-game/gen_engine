@@ -1,0 +1,116 @@
+{
+ "job": "enm_parrot_bomber",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_parrot_bomber",
+   "kind": "enemy",
+   "name": "Parrot Bomber",
+   "tags": [
+    "parrot",
+    "bomber",
+    "enemy",
+    "jungle",
+    "flyer",
+    "lobber",
+    "flying",
+    "colourful",
+    "dropping",
+    "bombs",
+    "monster"
+   ],
+   "desc": "A jungle enemy, a colourful parrot dropping bombs; suits the flyer, lobber archetypes.",
+   "biomes": [
+    "jungle",
+    "ruins"
+   ],
+   "file": "enemy/enm_parrot_bomber.webp",
+   "w": 1565,
+   "h": 273,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 235,
+      "h": 259,
+      "px": 127,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 237,
+      "y": 36,
+      "w": 308,
+      "h": 237,
+      "px": 162,
+      "py": 237
+     },
+     {
+      "x": 547,
+      "y": 42,
+      "w": 226,
+      "h": 231,
+      "px": 124,
+      "py": 231
+     }
+    ],
+    "tell": [
+     {
+      "x": 775,
+      "y": 16,
+      "w": 260,
+      "h": 257,
+      "px": 104,
+      "py": 257
+     }
+    ],
+    "attack": [
+     {
+      "x": 1037,
+      "y": 33,
+      "w": 252,
+      "h": 240,
+      "px": 85,
+      "py": 240
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1291,
+      "y": 0,
+      "w": 274,
+      "h": 273,
+      "px": 141,
+      "py": 273
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.621,
+   "colors": [
+    "#c9462a",
+    "#566a97",
+    "#f7b738",
+    "#36180a",
+    "#e5643b"
+   ],
+   "roles": [
+    "flying",
+    "flyer",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_parrot_bomber#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:31.073Z"
+}

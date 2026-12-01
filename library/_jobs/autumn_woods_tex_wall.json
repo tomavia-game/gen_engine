@@ -1,0 +1,71 @@
+{
+ "job": "autumn_woods_tex_wall",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_autumn_woods_wall",
+   "kind": "texture",
+   "name": "Autumn Woods Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "autumn woods",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "brown",
+    "warm",
+    "stone",
+    "side view",
+    "wistful"
+   ],
+   "desc": "Seamless wall texture for autumn woods: warm brown stone wall with red ivy patches.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "texture/autumn_woods/tex_autumn_woods_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 1,
+   "colors": [
+    "#864a25",
+    "#a86637",
+    "#582c15",
+    "#b53a27",
+    "#c78448"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "autumn_woods_tex_wall#0",
+    "batch": "biome:autumn_woods"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:03.835Z"
+}

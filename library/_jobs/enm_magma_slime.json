@@ -1,0 +1,114 @@
+{
+ "job": "enm_magma_slime",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_magma_slime",
+   "kind": "enemy",
+   "name": "Magma Slime",
+   "tags": [
+    "magma",
+    "slime",
+    "enemy",
+    "fire",
+    "hopper",
+    "splitter",
+    "molten",
+    "rock",
+    "monster"
+   ],
+   "desc": "A fire enemy, a slime of molten rock; suits the hopper, splitter archetypes.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_magma_slime.webp",
+   "w": 1842,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 15,
+      "w": 273,
+      "h": 259,
+      "px": 139,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 275,
+      "y": 17,
+      "w": 295,
+      "h": 257,
+      "px": 139,
+      "py": 257
+     },
+     {
+      "x": 572,
+      "y": 22,
+      "w": 302,
+      "h": 252,
+      "px": 163,
+      "py": 252
+     }
+    ],
+    "tell": [
+     {
+      "x": 876,
+      "y": 0,
+      "w": 289,
+      "h": 274,
+      "px": 149,
+      "py": 274
+     }
+    ],
+    "attack": [
+     {
+      "x": 1167,
+      "y": 0,
+      "w": 365,
+      "h": 274,
+      "px": 136,
+      "py": 274
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1534,
+      "y": 16,
+      "w": 308,
+      "h": 258,
+      "px": 126,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.912,
+   "colors": [
+    "#e8571a",
+    "#783528",
+    "#c73b17",
+    "#f5871a",
+    "#581a09"
+   ],
+   "roles": [
+    "slime",
+    "hopper",
+    "splitter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_magma_slime#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:20.130Z"
+}

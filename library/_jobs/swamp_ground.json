@@ -1,0 +1,524 @@
+{
+ "job": "swamp_ground",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_swamp_swamp_shrub",
+   "kind": "prop",
+   "name": "Swamp Shrub",
+   "tags": [
+    "swamp",
+    "shrub",
+    "bush",
+    "murky",
+    "bog",
+    "green",
+    "dark",
+    "gloomy",
+    "foliage",
+    "scraggly"
+   ],
+   "desc": "A scraggly dark green shrub, a bush prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_swamp_shrub.webp",
+   "w": 320,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 264,
+      "px": 160,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 45,
+   "hueShare": 0.99,
+   "colors": [
+    "#493617",
+    "#655a26",
+    "#867928",
+    "#a8952b",
+    "#cab339"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_bog_ferns",
+   "kind": "prop",
+   "name": "Bog Ferns",
+   "tags": [
+    "bog",
+    "ferns",
+    "swamp",
+    "bush",
+    "murky",
+    "green",
+    "gloomy",
+    "foliage",
+    "clump",
+    "drooping"
+   ],
+   "desc": "A clump of drooping ferns, a bush prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_bog_ferns.webp",
+   "w": 314,
+   "h": 249,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 249,
+      "px": 157,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.991,
+   "colors": [
+    "#676726",
+    "#463a16",
+    "#898528",
+    "#b7a836",
+    "#d7c547"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_thorny_bramble",
+   "kind": "prop",
+   "name": "Thorny Bramble",
+   "tags": [
+    "thorny",
+    "bramble",
+    "swamp",
+    "bush",
+    "murky",
+    "bog",
+    "green",
+    "dark",
+    "gloomy",
+    "foliage"
+   ],
+   "desc": "A dark thorny bramble, a bush prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_thorny_bramble.webp",
+   "w": 319,
+   "h": 246,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 246,
+      "px": 160,
+      "py": 246
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.841,
+   "colors": [
+    "#472a18",
+    "#664937",
+    "#867935",
+    "#a6963a",
+    "#c99861"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_mossy_stump",
+   "kind": "prop",
+   "name": "Mossy Stump",
+   "tags": [
+    "mossy",
+    "stump",
+    "swamp",
+    "rock",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "obstacle",
+    "solid",
+    "rotting",
+    "water"
+   ],
+   "desc": "A rotting stump in murky water, a rock prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_mossy_stump.webp",
+   "w": 319,
+   "h": 286,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 286,
+      "px": 160,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.902,
+   "colors": [
+    "#574728",
+    "#362a19",
+    "#767a57",
+    "#766927",
+    "#978728"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_bog_rock",
+   "kind": "prop",
+   "name": "Bog Rock",
+   "tags": [
+    "bog",
+    "rock",
+    "swamp",
+    "murky",
+    "green",
+    "gloomy",
+    "obstacle",
+    "solid",
+    "slimy"
+   ],
+   "desc": "A slimy green rock, a rock prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_bog_rock.webp",
+   "w": 320,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 223,
+      "px": 160,
+      "py": 223
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 52,
+   "hueShare": 0.976,
+   "colors": [
+    "#686627",
+    "#473817",
+    "#968a28",
+    "#a89a66",
+    "#b7a638"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_sunken_log",
+   "kind": "prop",
+   "name": "Sunken Log",
+   "tags": [
+    "sunken",
+    "log",
+    "swamp",
+    "rock",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "obstacle",
+    "solid",
+    "half"
+   ],
+   "desc": "A half sunken log, a rock prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_sunken_log.webp",
+   "w": 331,
+   "h": 255,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 331,
+      "h": 255,
+      "px": 166,
+      "py": 255
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.925,
+   "colors": [
+    "#574729",
+    "#372a1a",
+    "#696a46",
+    "#867928",
+    "#a69935"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_swamp_mushrooms",
+   "kind": "prop",
+   "name": "Swamp Mushrooms",
+   "tags": [
+    "swamp",
+    "mushrooms",
+    "small",
+    "murky",
+    "bog",
+    "green",
+    "pale",
+    "gloomy",
+    "detail",
+    "ground"
+   ],
+   "desc": "Pale swamp mushrooms, a small prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_swamp_mushrooms.webp",
+   "w": 281,
+   "h": 273,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 281,
+      "h": 273,
+      "px": 141,
+      "py": 273
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.976,
+   "colors": [
+    "#57381a",
+    "#e8ca96",
+    "#6a6526",
+    "#b79867",
+    "#f7e3b9"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_frog_on_a_stone",
+   "kind": "prop",
+   "name": "Frog On A Stone",
+   "tags": [
+    "frog",
+    "stone",
+    "swamp",
+    "small",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "detail",
+    "ground"
+   ],
+   "desc": "A small green frog on a stone, a small prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_frog_on_a_stone.webp",
+   "w": 307,
+   "h": 230,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 307,
+      "h": 230,
+      "px": 154,
+      "py": 230
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 47,
+   "hueShare": 0.991,
+   "colors": [
+    "#483717",
+    "#696627",
+    "#867958",
+    "#968828",
+    "#a79976"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_bog_flowers",
+   "kind": "prop",
+   "name": "Bog Flowers",
+   "tags": [
+    "bog",
+    "flowers",
+    "swamp",
+    "small",
+    "murky",
+    "green",
+    "purple",
+    "gloomy",
+    "detail",
+    "ground"
+   ],
+   "desc": "Little purple bog flowers, a small prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_bog_flowers.webp",
+   "w": 313,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 268,
+      "px": 157,
+      "py": 268
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 47,
+   "hueShare": 0.662,
+   "colors": [
+    "#68662a",
+    "#493619",
+    "#a579a9",
+    "#888637",
+    "#865b87"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_ground#0",
+    "batch": "biome:swamp"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:07.433Z"
+}

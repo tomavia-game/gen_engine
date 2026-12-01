@@ -1,0 +1,67 @@
+{
+ "job": "castle_bg_mid",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_castle_mid",
+   "kind": "backdrop",
+   "name": "Castle Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "castle",
+    "medieval",
+    "stone",
+    "royal",
+    "walls",
+    "towers",
+    "silhouette",
+    "stately"
+   ],
+   "desc": "Mid parallax layer for castle: castle walls and towers.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "backdrop/castle/bg_castle_mid.webp",
+   "w": 1536,
+   "h": 736,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 736,
+      "px": 768,
+      "py": 736
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 163,
+   "hueShare": 0.132,
+   "colors": [
+    "#767b7a",
+    "#475a55",
+    "#999387",
+    "#c9b495",
+    "#e6cca3"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_bg_mid#0",
+    "batch": "biome:castle"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:34.039Z"
+}

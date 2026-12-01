@@ -1,0 +1,331 @@
+{
+ "job": "weapons_v_5",
+ "group": "weapons",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_star_wand",
+   "kind": "weapon",
+   "name": "Star Wand",
+   "tags": [
+    "star",
+    "wand",
+    "weapon",
+    "held",
+    "vertical",
+    "gold",
+    "slim",
+    "golden",
+    "tip",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a slim wand with a golden star tip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_star_wand.webp",
+   "w": 95,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 95,
+      "h": 384,
+      "px": 48,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.98,
+   "colors": [
+    "#58290b",
+    "#d88728",
+    "#974727",
+    "#f5b548",
+    "#c5683c"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_5#2",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_bone_wand",
+   "kind": "weapon",
+   "name": "Bone Wand",
+   "tags": [
+    "bone",
+    "wand",
+    "weapon",
+    "held",
+    "vertical",
+    "equipment",
+    "melee",
+    "storybook"
+   ],
+   "desc": "Held weapon sprite: a bone wand, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_bone_wand.webp",
+   "w": 68,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 68,
+      "h": 384,
+      "px": 34,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.936,
+   "colors": [
+    "#673716",
+    "#f4d5a9",
+    "#d7a978",
+    "#b78c65",
+    "#884925"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_5#2",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_candy_cane_staff",
+   "kind": "weapon",
+   "name": "Candy Cane Staff",
+   "tags": [
+    "candy",
+    "cane",
+    "staff",
+    "weapon",
+    "held",
+    "vertical",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a candy cane staff, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_candy_cane_staff.webp",
+   "w": 109,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 109,
+      "h": 384,
+      "px": 55,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.87,
+   "colors": [
+    "#58280b",
+    "#da5636",
+    "#a83b25",
+    "#fae7c7",
+    "#c69b78"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_5#2",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_lantern_on_pole",
+   "kind": "weapon",
+   "name": "Lantern On Pole",
+   "tags": [
+    "lantern",
+    "pole",
+    "weapon",
+    "held",
+    "vertical",
+    "hanging",
+    "short",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a lantern hanging from a short pole, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_lantern_on_pole.webp",
+   "w": 119,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 119,
+      "h": 384,
+      "px": 60,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.897,
+   "colors": [
+    "#562a0c",
+    "#985628",
+    "#ba743a",
+    "#d99658",
+    "#494848"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_5#2",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_shovel",
+   "kind": "weapon",
+   "name": "Shovel",
+   "tags": [
+    "shovel",
+    "weapon",
+    "held",
+    "vertical",
+    "equipment",
+    "melee",
+    "storybook",
+    "painted"
+   ],
+   "desc": "Held weapon sprite: a shovel, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_shovel.webp",
+   "w": 93,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 93,
+      "h": 384,
+      "px": 47,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.827,
+   "colors": [
+    "#887668",
+    "#4a240b",
+    "#c6773b",
+    "#a89685",
+    "#975528"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_5#2",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_pickaxe",
+   "kind": "weapon",
+   "name": "Pickaxe",
+   "tags": [
+    "pickaxe",
+    "weapon",
+    "held",
+    "vertical",
+    "miners",
+    "equipment",
+    "melee",
+    "storybook"
+   ],
+   "desc": "Held weapon sprite: a miner's pickaxe, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_pickaxe.webp",
+   "w": 163,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 163,
+      "h": 384,
+      "px": 82,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.852,
+   "colors": [
+    "#562a0b",
+    "#c6773a",
+    "#86451c",
+    "#574a46",
+    "#a65b27"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_5#2",
+    "batch": "weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:27.505Z"
+}

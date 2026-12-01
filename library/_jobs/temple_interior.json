@@ -1,0 +1,353 @@
+{
+ "job": "temple_interior",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_temple_sun_tapestry",
+   "kind": "prop",
+   "name": "Sun Tapestry",
+   "tags": [
+    "sun",
+    "tapestry",
+    "temple",
+    "wall",
+    "sacred",
+    "golden",
+    "stone",
+    "gold",
+    "solemn",
+    "wall decoration",
+    "interior",
+    "hanging"
+   ],
+   "desc": "A hanging tapestry with a golden sun, a wall prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_sun_tapestry.webp",
+   "w": 418,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 418,
+      "h": 448,
+      "px": 209,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 1,
+   "colors": [
+    "#a8442c",
+    "#d78935",
+    "#663915",
+    "#f4a946",
+    "#e6b579"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_interior#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_carved_mural",
+   "kind": "prop",
+   "name": "Carved Mural",
+   "tags": [
+    "carved",
+    "mural",
+    "temple",
+    "wall",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "wall decoration",
+    "interior",
+    "panel"
+   ],
+   "desc": "A carved stone mural panel of dancing figures, a wall prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_carved_mural.webp",
+   "w": 448,
+   "h": 395,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 395,
+      "px": 224,
+      "py": 395
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 1,
+   "colors": [
+    "#b9946a",
+    "#a86745",
+    "#e6a867",
+    "#77573a",
+    "#553c26"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_interior#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_prayer_cushions",
+   "kind": "prop",
+   "name": "Prayer Cushions",
+   "tags": [
+    "prayer",
+    "cushions",
+    "temple",
+    "furniture",
+    "sacred",
+    "golden",
+    "stone",
+    "red",
+    "solemn",
+    "interior",
+    "low"
+   ],
+   "desc": "Two red prayer cushions with a low table, a furniture prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_prayer_cushions.webp",
+   "w": 446,
+   "h": 394,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 446,
+      "h": 394,
+      "px": 223,
+      "py": 394
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.986,
+   "colors": [
+    "#c75939",
+    "#894824",
+    "#582a14",
+    "#d78837",
+    "#f4a957"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_interior#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_scroll_altar",
+   "kind": "prop",
+   "name": "Scroll Altar",
+   "tags": [
+    "scroll",
+    "altar",
+    "temple",
+    "furniture",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "interior",
+    "low",
+    "wooden",
+    "table"
+   ],
+   "desc": "A low wooden altar table with a scroll and candles, a furniture prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_scroll_altar.webp",
+   "w": 443,
+   "h": 382,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 443,
+      "h": 382,
+      "px": 222,
+      "py": 382
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.981,
+   "colors": [
+    "#884926",
+    "#c57837",
+    "#fad599",
+    "#562c14",
+    "#e9b778"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_interior#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_lotus_pond",
+   "kind": "prop",
+   "name": "Lotus Pond",
+   "tags": [
+    "lotus",
+    "pond",
+    "temple",
+    "water",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "shore",
+    "edged"
+   ],
+   "desc": "A stone-edged little pond with lotus, a water prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_lotus_pond.webp",
+   "w": 448,
+   "h": 301,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 301,
+      "px": 224,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 39,
+   "hueShare": 0.586,
+   "colors": [
+    "#897457",
+    "#d6b489",
+    "#475649",
+    "#969836",
+    "#676728"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_interior#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_purification_basin",
+   "kind": "prop",
+   "name": "Purification Basin",
+   "tags": [
+    "purification",
+    "basin",
+    "temple",
+    "water",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "shore",
+    "bamboo"
+   ],
+   "desc": "A stone water basin with a bamboo ladle, a water prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_purification_basin.webp",
+   "w": 413,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 413,
+      "h": 335,
+      "px": 207,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.866,
+   "colors": [
+    "#796547",
+    "#a78965",
+    "#d7b58a",
+    "#574829",
+    "#667968"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_interior#0",
+    "batch": "biome:temple"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:30.337Z"
+}

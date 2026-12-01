@@ -1,0 +1,119 @@
+{
+ "job": "chr_alien_kid",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_alien_kid",
+   "kind": "character",
+   "name": "Alien Kid",
+   "tags": [
+    "alien",
+    "kid",
+    "hero",
+    "player",
+    "scifi",
+    "cute",
+    "humanoid",
+    "ranged",
+    "green",
+    "silver",
+    "antennae",
+    "suit",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a small green alien kid with antennae in a silver suit with a ray gun.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "character/chr_alien_kid.webp",
+   "w": 1450,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 320,
+      "px": 81,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 202,
+      "y": 3,
+      "w": 204,
+      "h": 317,
+      "px": 91,
+      "py": 317
+     },
+     {
+      "x": 408,
+      "y": 4,
+      "w": 211,
+      "h": 316,
+      "px": 91,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 621,
+      "y": 49,
+      "w": 228,
+      "h": 271,
+      "px": 85,
+      "py": 271
+     }
+    ],
+    "attack": [
+     {
+      "x": 851,
+      "y": 20,
+      "w": 339,
+      "h": 300,
+      "px": 90,
+      "py": 300
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1192,
+      "y": 16,
+      "w": 258,
+      "h": 304,
+      "px": 139,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.493,
+   "colors": [
+    "#482714",
+    "#b9c34c",
+    "#dbd664",
+    "#97a846",
+    "#e5cbb7"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_alien_kid#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:41.122Z"
+}

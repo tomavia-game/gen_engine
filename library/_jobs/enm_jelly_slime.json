@@ -1,0 +1,113 @@
+{
+ "job": "enm_jelly_slime",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_jelly_slime",
+   "kind": "enemy",
+   "name": "Jelly Slime",
+   "tags": [
+    "jelly",
+    "slime",
+    "enemy",
+    "sweet",
+    "hopper",
+    "splitter",
+    "green",
+    "wobbly",
+    "monster"
+   ],
+   "desc": "A sweet enemy, a wobbly green jelly slime; suits the hopper, splitter archetypes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "enemy/enm_jelly_slime.webp",
+   "w": 1666,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 19,
+      "w": 239,
+      "h": 259,
+      "px": 121,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 241,
+      "y": 18,
+      "w": 260,
+      "h": 260,
+      "px": 135,
+      "py": 260
+     },
+     {
+      "x": 503,
+      "y": 18,
+      "w": 267,
+      "h": 260,
+      "px": 153,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 772,
+      "y": 0,
+      "w": 249,
+      "h": 278,
+      "px": 127,
+      "py": 278
+     }
+    ],
+    "attack": [
+     {
+      "x": 1023,
+      "y": 21,
+      "w": 361,
+      "h": 257,
+      "px": 147,
+      "py": 257
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1386,
+      "y": 16,
+      "w": 280,
+      "h": 262,
+      "px": 130,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 73,
+   "hueShare": 0.573,
+   "colors": [
+    "#a7b93a",
+    "#475816",
+    "#76371b",
+    "#7aa334",
+    "#59892b"
+   ],
+   "roles": [
+    "slime",
+    "hopper",
+    "splitter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_jelly_slime#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:45.722Z"
+}

@@ -1,0 +1,138 @@
+{
+ "job": "autumn_woods_structures_a",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_autumn_woods_mill_house",
+   "kind": "prop",
+   "name": "Mill House",
+   "tags": [
+    "mill",
+    "house",
+    "autumn woods",
+    "structure",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "building",
+    "landmark",
+    "large",
+    "water",
+    "wheel"
+   ],
+   "desc": "A small water mill house with a wheel, a structure prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_mill_house.webp",
+   "w": 536,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 536,
+      "h": 640,
+      "px": 268,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.898,
+   "colors": [
+    "#874728",
+    "#572a18",
+    "#b86636",
+    "#d5b6a9",
+    "#d54b35"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_structures_a#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_covered_bridge",
+   "kind": "prop",
+   "name": "Covered Bridge",
+   "tags": [
+    "covered",
+    "bridge",
+    "autumn woods",
+    "structure",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "wistful",
+    "building",
+    "landmark",
+    "large",
+    "short",
+    "wooden"
+   ],
+   "desc": "A short red covered wooden bridge, a structure prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_covered_bridge.webp",
+   "w": 568,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 568,
+      "h": 640,
+      "px": 284,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.909,
+   "colors": [
+    "#572819",
+    "#d54b34",
+    "#a83628",
+    "#ca7645",
+    "#774736"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_structures_a#0",
+    "batch": "biome:autumn_woods"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:03.643Z"
+}

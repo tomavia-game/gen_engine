@@ -1,0 +1,120 @@
+{
+ "job": "npc_king",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_king",
+   "kind": "character",
+   "name": "Old King",
+   "tags": [
+    "old",
+    "king",
+    "npc",
+    "villager",
+    "castle",
+    "royal",
+    "humanoid",
+    "red",
+    "round",
+    "crown",
+    "cape",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a small round king with a crown and a red cape.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_king.webp",
+   "w": 1399,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 203,
+      "h": 320,
+      "px": 109,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 205,
+      "y": 5,
+      "w": 222,
+      "h": 316,
+      "px": 122,
+      "py": 316
+     },
+     {
+      "x": 429,
+      "y": 5,
+      "w": 211,
+      "h": 316,
+      "px": 111,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 642,
+      "y": 17,
+      "w": 255,
+      "h": 304,
+      "px": 136,
+      "py": 304
+     }
+    ],
+    "cast": [
+     {
+      "x": 899,
+      "y": 0,
+      "w": 254,
+      "h": 321,
+      "px": 107,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1155,
+      "y": 4,
+      "w": 244,
+      "h": 317,
+      "px": 150,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.95,
+   "colors": [
+    "#e6c69a",
+    "#391509",
+    "#b94a33",
+    "#c59a76",
+    "#784628"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "royal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_king#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:48.229Z"
+}

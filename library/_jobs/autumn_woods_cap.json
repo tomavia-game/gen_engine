@@ -1,0 +1,69 @@
+{
+ "job": "autumn_woods_cap",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_autumn_woods",
+   "kind": "cap",
+   "name": "Autumn Woods Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "autumn woods",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "brown",
+    "grass",
+    "fringe",
+    "covered"
+   ],
+   "desc": "Top-edge strip for autumn woods terrain: brown grass fringe covered in red and orange fallen leaves, its bottom edge straight.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "cap/autumn_woods/cap_autumn_woods.webp",
+   "w": 1024,
+   "h": 81,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 81,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 1,
+   "colors": [
+    "#985825",
+    "#582715",
+    "#c98635",
+    "#c75636",
+    "#e4a547"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_cap#0",
+    "batch": "biome:autumn_woods"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:04.071Z"
+}

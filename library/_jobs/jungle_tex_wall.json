@@ -1,0 +1,70 @@
+{
+ "job": "jungle_tex_wall",
+ "group": "biome:jungle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_jungle_wall",
+   "kind": "texture",
+   "name": "Jungle Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "jungle",
+    "tropical",
+    "lush",
+    "green",
+    "mossy",
+    "carved",
+    "stone",
+    "blocks",
+    "side view",
+    "wild"
+   ],
+   "desc": "Seamless wall texture for jungle: mossy carved jungle stone blocks.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "texture/jungle/tex_jungle_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 64,
+   "hueShare": 0.972,
+   "colors": [
+    "#777748",
+    "#474927",
+    "#999565",
+    "#93993a",
+    "#b9b27a"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "jungle_tex_wall#0",
+    "batch": "biome:jungle"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:06.199Z"
+}

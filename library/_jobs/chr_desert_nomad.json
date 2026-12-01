@@ -1,0 +1,118 @@
+{
+ "job": "chr_desert_nomad",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_desert_nomad",
+   "kind": "character",
+   "name": "Desert Nomad",
+   "tags": [
+    "desert",
+    "nomad",
+    "hero",
+    "player",
+    "sand",
+    "humanoid",
+    "melee",
+    "coloured",
+    "wraps",
+    "curved",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a desert nomad in sand-coloured wraps with a curved scimitar.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "character/chr_desert_nomad.webp",
+   "w": 1827,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 257,
+      "h": 320,
+      "px": 135,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 259,
+      "y": 2,
+      "w": 279,
+      "h": 318,
+      "px": 157,
+      "py": 318
+     },
+     {
+      "x": 540,
+      "y": 2,
+      "w": 277,
+      "h": 318,
+      "px": 156,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 819,
+      "y": 42,
+      "w": 288,
+      "h": 278,
+      "px": 144,
+      "py": 278
+     }
+    ],
+    "attack": [
+     {
+      "x": 1109,
+      "y": 24,
+      "w": 408,
+      "h": 296,
+      "px": 140,
+      "py": 296
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1519,
+      "y": 22,
+      "w": 308,
+      "h": 298,
+      "px": 161,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.934,
+   "colors": [
+    "#e8b877",
+    "#371909",
+    "#59331a",
+    "#d59958",
+    "#b77a44"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_desert_nomad#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:28.984Z"
+}

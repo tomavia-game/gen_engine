@@ -1,0 +1,105 @@
+{
+ "job": "bos_pharaoh",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_pharaoh",
+   "kind": "boss",
+   "name": "Mummy Pharaoh",
+   "tags": [
+    "mummy",
+    "pharaoh",
+    "boss",
+    "desert",
+    "undead",
+    "humanoid",
+    "rain",
+    "summon",
+    "laser sweep",
+    "gold",
+    "huge",
+    "golden",
+    "giant",
+    "monster"
+   ],
+   "desc": "A desert boss, a huge mummy pharaoh with a golden mask; suits rain, summon, laser_sweep attack patterns.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "boss/bos_pharaoh.webp",
+   "w": 1781,
+   "h": 984,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 444,
+      "h": 494,
+      "px": 234,
+      "py": 494
+     }
+    ],
+    "tell": [
+     {
+      "x": 446,
+      "y": 7,
+      "w": 564,
+      "h": 487,
+      "px": 297,
+      "py": 487
+     }
+    ],
+    "attack": [
+     {
+      "x": 1012,
+      "y": 38,
+      "w": 769,
+      "h": 456,
+      "px": 301,
+      "py": 456
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 496,
+      "w": 585,
+      "h": 488,
+      "px": 368,
+      "py": 488
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.91,
+   "colors": [
+    "#b88767",
+    "#e5b68a",
+    "#472619",
+    "#875b46",
+    "#e49a38"
+   ],
+   "roles": [
+    "boss",
+    "undead",
+    "humanoid",
+    "rain",
+    "summon",
+    "laser_sweep"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_pharaoh#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:04.722Z"
+}

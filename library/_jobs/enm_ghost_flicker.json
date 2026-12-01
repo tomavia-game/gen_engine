@@ -1,0 +1,120 @@
+{
+ "job": "enm_ghost_flicker",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ghost_flicker",
+   "kind": "enemy",
+   "name": "Flicker Ghost",
+   "tags": [
+    "flicker",
+    "ghost",
+    "enemy",
+    "undead",
+    "teleporter",
+    "flyer",
+    "spirit",
+    "flying",
+    "sheet",
+    "fading",
+    "tail",
+    "monster"
+   ],
+   "desc": "A undead enemy, a small sheet ghost with a fading tail; suits the teleporter, flyer archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_ghost_flicker.webp",
+   "w": 1662,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 259,
+      "px": 107,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 258,
+      "y": 62,
+      "w": 322,
+      "h": 197,
+      "px": 120,
+      "py": 197
+     },
+     {
+      "x": 582,
+      "y": 59,
+      "w": 252,
+      "h": 200,
+      "px": 99,
+      "py": 200
+     }
+    ],
+    "tell": [
+     {
+      "x": 836,
+      "y": 0,
+      "w": 233,
+      "h": 259,
+      "px": 62,
+      "py": 259
+     }
+    ],
+    "attack": [
+     {
+      "x": 1071,
+      "y": 77,
+      "w": 319,
+      "h": 182,
+      "px": 123,
+      "py": 182
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1392,
+      "y": 27,
+      "w": 270,
+      "h": 232,
+      "px": 138,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.675,
+   "colors": [
+    "#46281a",
+    "#987678",
+    "#f4d8b9",
+    "#b69a97",
+    "#d7b9a7"
+   ],
+   "roles": [
+    "spirit",
+    "flying",
+    "teleporter",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_ghost_flicker#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:50.619Z"
+}

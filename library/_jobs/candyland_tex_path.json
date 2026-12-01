@@ -1,0 +1,70 @@
+{
+ "job": "candyland_tex_path",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_candyland_path",
+   "kind": "texture",
+   "name": "Candyland Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "candyland",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "chocolate",
+    "bar",
+    "tiles",
+    "top view",
+    "playful"
+   ],
+   "desc": "Seamless path texture for candyland: chocolate bar tiles.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "texture/candyland/tex_candyland_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 1,
+   "colors": [
+    "#874428",
+    "#592b19",
+    "#a55939",
+    "#bb7555",
+    "#d49676"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "candyland_tex_path#0",
+    "batch": "biome:candyland"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:10.522Z"
+}

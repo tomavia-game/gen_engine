@@ -1,0 +1,525 @@
+{
+ "job": "volcano_clutter",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_volcano_lava_pool_lamp",
+   "kind": "prop",
+   "name": "Lava Pool Lamp",
+   "tags": [
+    "lava",
+    "pool",
+    "lamp",
+    "volcano",
+    "light",
+    "fire",
+    "ash",
+    "dangerous",
+    "glowing",
+    "stone",
+    "bowl"
+   ],
+   "desc": "A stone bowl of lava, a light prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_lava_pool_lamp.webp",
+   "w": 310,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 263,
+      "px": 155,
+      "py": 263
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 13,
+   "hueShare": 0.965,
+   "colors": [
+    "#492a25",
+    "#a77967",
+    "#68433a",
+    "#762b17",
+    "#c83817"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff7030"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_fire_brazier",
+   "kind": "prop",
+   "name": "Fire Brazier",
+   "tags": [
+    "fire",
+    "brazier",
+    "volcano",
+    "light",
+    "lava",
+    "ash",
+    "dangerous",
+    "glowing",
+    "iron"
+   ],
+   "desc": "An iron brazier, a light prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_fire_brazier.webp",
+   "w": 290,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 309,
+      "px": 145,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.957,
+   "colors": [
+    "#683628",
+    "#39160a",
+    "#975946",
+    "#e74807",
+    "#a82808"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff7030"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_magma_crystal",
+   "kind": "prop",
+   "name": "Magma Crystal",
+   "tags": [
+    "magma",
+    "crystal",
+    "volcano",
+    "light",
+    "lava",
+    "fire",
+    "ash",
+    "glowing",
+    "dangerous"
+   ],
+   "desc": "A glowing magma crystal, a light prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_magma_crystal.webp",
+   "w": 285,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 285,
+      "h": 312,
+      "px": 143,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 11,
+   "hueShare": 0.925,
+   "colors": [
+    "#583935",
+    "#c83518",
+    "#681a09",
+    "#972619",
+    "#f5580a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff5020"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_iron_crate",
+   "kind": "prop",
+   "name": "Iron Crate",
+   "tags": [
+    "iron",
+    "crate",
+    "volcano",
+    "container",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "breakable"
+   ],
+   "desc": "An iron crate, a container prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_iron_crate.webp",
+   "w": 277,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 277,
+      "h": 271,
+      "px": 139,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 13,
+   "hueShare": 0.991,
+   "colors": [
+    "#784639",
+    "#562718",
+    "#976657",
+    "#b67b66",
+    "#2c120b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_coal_cart",
+   "kind": "prop",
+   "name": "Coal Cart",
+   "tags": [
+    "coal",
+    "cart",
+    "volcano",
+    "container",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "breakable"
+   ],
+   "desc": "A cart of coal, a container prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_coal_cart.webp",
+   "w": 313,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 289,
+      "px": 157,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.977,
+   "colors": [
+    "#784539",
+    "#482319",
+    "#772a17",
+    "#a76a56",
+    "#a73817"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_clay_pot",
+   "kind": "prop",
+   "name": "Clay Pot",
+   "tags": [
+    "clay",
+    "pot",
+    "volcano",
+    "container",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "breakable",
+    "scorched"
+   ],
+   "desc": "A scorched clay pot, a container prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_clay_pot.webp",
+   "w": 288,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 280,
+      "px": 144,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.996,
+   "colors": [
+    "#582816",
+    "#87371c",
+    "#d77947",
+    "#b75935",
+    "#674439"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_danger_sign",
+   "kind": "prop",
+   "name": "Danger Sign",
+   "tags": [
+    "danger",
+    "sign",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "marker",
+    "scorched",
+    "warning"
+   ],
+   "desc": "A scorched warning sign, a sign prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_danger_sign.webp",
+   "w": 308,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 304,
+      "px": 154,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.992,
+   "colors": [
+    "#773a27",
+    "#471a0a",
+    "#a65836",
+    "#f68827",
+    "#d54a36"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_obsidian_marker",
+   "kind": "prop",
+   "name": "Obsidian Marker",
+   "tags": [
+    "obsidian",
+    "marker",
+    "volcano",
+    "sign",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous"
+   ],
+   "desc": "An obsidian marker, a sign prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_obsidian_marker.webp",
+   "w": 294,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 323,
+      "px": 147,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.85,
+   "colors": [
+    "#482727",
+    "#773428",
+    "#966b67",
+    "#fa7807",
+    "#78524c"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_smoke_vents",
+   "kind": "prop",
+   "name": "Smoke Vents",
+   "tags": [
+    "smoke",
+    "vents",
+    "volcano",
+    "hanging",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "ceiling",
+    "dripping",
+    "rock",
+    "embers"
+   ],
+   "desc": "A dripping rock with hanging embers, a hanging prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_smoke_vents.webp",
+   "w": 343,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 343,
+      "h": 320,
+      "px": 172,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 13,
+   "hueShare": 0.973,
+   "colors": [
+    "#573a36",
+    "#48190a",
+    "#772b16",
+    "#78544b",
+    "#9a7468"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_clutter#0",
+    "batch": "biome:volcano"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:21.947Z"
+}

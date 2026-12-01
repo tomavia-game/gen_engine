@@ -1,0 +1,104 @@
+{
+ "job": "bos_rime_warden",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_rime_warden",
+   "kind": "boss",
+   "name": "Rime Warden",
+   "tags": [
+    "rime",
+    "warden",
+    "boss",
+    "ice",
+    "construct",
+    "humanoid",
+    "sweep melee",
+    "fan",
+    "charge",
+    "towering",
+    "golem",
+    "knight",
+    "giant",
+    "monster"
+   ],
+   "desc": "A ice boss, a towering ice golem knight with a frozen crown and a great sword; suits sweep_melee, fan, charge attack patterns.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "boss/bos_rime_warden.webp",
+   "w": 1369,
+   "h": 915,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 699,
+      "h": 472,
+      "px": 319,
+      "py": 472
+     }
+    ],
+    "tell": [
+     {
+      "x": 701,
+      "y": 0,
+      "w": 650,
+      "h": 472,
+      "px": 364,
+      "py": 472
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 526,
+      "w": 829,
+      "h": 389,
+      "px": 259,
+      "py": 389
+     }
+    ],
+    "hurt": [
+     {
+      "x": 831,
+      "y": 474,
+      "w": 538,
+      "h": 441,
+      "px": 301,
+      "py": 441
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 211,
+   "hueShare": 0.342,
+   "colors": [
+    "#494866",
+    "#6788a7",
+    "#98b6c8",
+    "#4b6587",
+    "#e7eae7"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "humanoid",
+    "sweep_melee",
+    "fan",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_rime_warden#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:55.271Z"
+}

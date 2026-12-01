@@ -1,0 +1,874 @@
+{
+ "job": "items_06",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_trading_card",
+   "kind": "item",
+   "name": "Trading Card",
+   "tags": [
+    "trading",
+    "card",
+    "item",
+    "icon",
+    "collectible",
+    "dragon",
+    "picture",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A card with a dragon picture, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_trading_card.webp",
+   "w": 183,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.807,
+   "colors": [
+    "#ebc797",
+    "#a74834",
+    "#572914",
+    "#783628",
+    "#667a98"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_leaf_key",
+   "kind": "item",
+   "name": "Leaf Key",
+   "tags": [
+    "leaf",
+    "key",
+    "item",
+    "icon",
+    "green",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A green key shaped like a leaf, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_leaf_key.webp",
+   "w": 169,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 70,
+   "hueShare": 0.842,
+   "colors": [
+    "#879936",
+    "#566828",
+    "#473813",
+    "#aab338",
+    "#c8cb56"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_ice_scroll",
+   "kind": "item",
+   "name": "Ice Scroll",
+   "tags": [
+    "ice",
+    "scroll",
+    "item",
+    "icon",
+    "consumable",
+    "rolled",
+    "snowflake",
+    "seal",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A rolled scroll with a snowflake seal, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_ice_scroll.webp",
+   "w": 192,
+   "h": 177,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 177,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.672,
+   "colors": [
+    "#f4dab7",
+    "#c99867",
+    "#aa754a",
+    "#48648a",
+    "#572a14"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_soup_bowl",
+   "kind": "item",
+   "name": "Soup Bowl",
+   "tags": [
+    "soup",
+    "bowl",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "steaming",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A steaming bowl of soup, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_soup_bowl.webp",
+   "w": 180,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.863,
+   "colors": [
+    "#d7b897",
+    "#a88568",
+    "#b75a16",
+    "#796559",
+    "#562a17"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_diamond",
+   "kind": "item",
+   "name": "Diamond",
+   "tags": [
+    "diamond",
+    "item",
+    "icon",
+    "currency",
+    "white",
+    "sparkling",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A sparkling white diamond, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_diamond.webp",
+   "w": 192,
+   "h": 178,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 178,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 226,
+   "hueShare": 0.156,
+   "colors": [
+    "#e7e8e7",
+    "#c7c8d9",
+    "#a6a9c8",
+    "#5b434a",
+    "#868bb6"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_magic_tome",
+   "kind": "item",
+   "name": "Magic Tome",
+   "tags": [
+    "magic",
+    "tome",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "thick",
+    "spellbook",
+    "clasp",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A thick spellbook with a clasp, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_magic_tome.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.486,
+   "colors": [
+    "#895a73",
+    "#653a48",
+    "#4a2319",
+    "#ba8558",
+    "#d6a875"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_diving_mask",
+   "kind": "item",
+   "name": "Diving Mask",
+   "tags": [
+    "diving",
+    "mask",
+    "item",
+    "icon",
+    "ability",
+    "snorkel",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A diving mask with a snorkel, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_diving_mask.webp",
+   "w": 185,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.419,
+   "colors": [
+    "#a6bac6",
+    "#494956",
+    "#472618",
+    "#6885a8",
+    "#eaa637"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_magnet_token",
+   "kind": "item",
+   "name": "Magnet Token",
+   "tags": [
+    "magnet",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A token with a magnet, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_magnet_token.webp",
+   "w": 192,
+   "h": 190,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 190,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.862,
+   "colors": [
+    "#e9cba6",
+    "#975828",
+    "#e8aa45",
+    "#eb7656",
+    "#56250c"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_magic_staff",
+   "kind": "item",
+   "name": "Magic Staff",
+   "tags": [
+    "magic",
+    "staff",
+    "item",
+    "icon",
+    "weapon",
+    "blue",
+    "wooden",
+    "orb",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A wooden staff with a blue orb, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_magic_staff.webp",
+   "w": 166,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.753,
+   "colors": [
+    "#572a15",
+    "#784527",
+    "#a86737",
+    "#c78548",
+    "#98d7e6"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_figurine",
+   "kind": "item",
+   "name": "Figurine",
+   "tags": [
+    "figurine",
+    "item",
+    "icon",
+    "collectible",
+    "knight",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A small knight figurine, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_figurine.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.708,
+   "colors": [
+    "#562718",
+    "#897775",
+    "#986747",
+    "#b9a499",
+    "#d8c5b8"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_star_key",
+   "kind": "item",
+   "name": "Star Key",
+   "tags": [
+    "star",
+    "key",
+    "item",
+    "icon",
+    "gold",
+    "golden",
+    "bow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A key with a golden star bow, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_star_key.webp",
+   "w": 160,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 192,
+      "px": 80,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.976,
+   "colors": [
+    "#e59927",
+    "#57260b",
+    "#f4b846",
+    "#c8771a",
+    "#99541b"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_lightning_scroll",
+   "kind": "item",
+   "name": "Lightning Scroll",
+   "tags": [
+    "lightning",
+    "scroll",
+    "item",
+    "icon",
+    "consumable",
+    "rolled",
+    "seal",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A rolled scroll with a lightning seal, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_lightning_scroll.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.96,
+   "colors": [
+    "#f4dab7",
+    "#b98559",
+    "#5a2714",
+    "#b74736",
+    "#d7a877"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_berries",
+   "kind": "item",
+   "name": "Berries",
+   "tags": [
+    "berries",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "handful",
+    "blueberries",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A handful of blueberries, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_berries.webp",
+   "w": 192,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 170,
+      "px": 96,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 240,
+   "hueShare": 0.668,
+   "colors": [
+    "#575887",
+    "#393758",
+    "#7577aa",
+    "#969ac8",
+    "#586729"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_soul_orb",
+   "kind": "item",
+   "name": "Soul Orb",
+   "tags": [
+    "soul",
+    "orb",
+    "item",
+    "icon",
+    "currency",
+    "blue",
+    "pale",
+    "glowing",
+    "wisp",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing pale blue soul wisp, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_soul_orb.webp",
+   "w": 162,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 162,
+      "h": 192,
+      "px": 81,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 199,
+   "hueShare": 0.633,
+   "colors": [
+    "#f6faf7",
+    "#5597bb",
+    "#c7e7ec",
+    "#7ab8d4",
+    "#9cd2e2"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_feather_quill",
+   "kind": "item",
+   "name": "Feather Quill",
+   "tags": [
+    "feather",
+    "quill",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "ink",
+    "pot",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A feather quill in an ink pot, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_feather_quill.webp",
+   "w": 170,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.538,
+   "colors": [
+    "#f3d9b8",
+    "#482519",
+    "#393548",
+    "#dbb38a",
+    "#565669"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_lantern_charm",
+   "kind": "item",
+   "name": "Lantern Charm",
+   "tags": [
+    "lantern",
+    "charm",
+    "item",
+    "icon",
+    "ability",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing lantern charm, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_lantern_charm.webp",
+   "w": 126,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 126,
+      "h": 192,
+      "px": 63,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.835,
+   "colors": [
+    "#572815",
+    "#975a37",
+    "#fab738",
+    "#fcd668",
+    "#c57927"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_06#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:24.843Z"
+}

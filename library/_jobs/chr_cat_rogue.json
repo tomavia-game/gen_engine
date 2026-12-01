@@ -1,0 +1,118 @@
+{
+ "job": "chr_cat_rogue",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_cat_rogue",
+   "kind": "character",
+   "name": "Cat Rogue",
+   "tags": [
+    "cat",
+    "rogue",
+    "hero",
+    "player",
+    "animal",
+    "stealth",
+    "night",
+    "humanoid",
+    "melee",
+    "purple",
+    "black",
+    "hood",
+    "daggers",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a black cat rogue in a purple hood with two small daggers.",
+   "biomes": [],
+   "file": "character/chr_cat_rogue.webp",
+   "w": 1728,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 235,
+      "h": 320,
+      "px": 124,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 237,
+      "y": 1,
+      "w": 264,
+      "h": 319,
+      "px": 147,
+      "py": 319
+     },
+     {
+      "x": 503,
+      "y": 1,
+      "w": 261,
+      "h": 319,
+      "px": 144,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 766,
+      "y": 46,
+      "w": 289,
+      "h": 274,
+      "px": 127,
+      "py": 274
+     }
+    ],
+    "attack": [
+     {
+      "x": 1057,
+      "y": 33,
+      "w": 377,
+      "h": 287,
+      "px": 150,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1436,
+      "y": 9,
+      "w": 292,
+      "h": 311,
+      "px": 169,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.568,
+   "colors": [
+    "#483736",
+    "#27150c",
+    "#86546b",
+    "#663c55",
+    "#c68879"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_cat_rogue#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:42.266Z"
+}

@@ -1,0 +1,70 @@
+{
+ "job": "crystal_cave_tex_wall",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_crystal_cave_wall",
+   "kind": "texture",
+   "name": "Crystal Cave Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "violet",
+    "rock",
+    "veins",
+    "side view",
+    "wondrous"
+   ],
+   "desc": "Seamless wall texture for crystal cave: violet rock wall with crystal veins.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "texture/crystal_cave/tex_crystal_cave_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 272,
+   "hueShare": 0.999,
+   "colors": [
+    "#674589",
+    "#865aa5",
+    "#9966c7",
+    "#472d68",
+    "#b985d8"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "crystal_cave_tex_wall#0",
+    "batch": "biome:crystal_cave"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:19.547Z"
+}

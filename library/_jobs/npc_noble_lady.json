@@ -1,0 +1,113 @@
+{
+ "job": "npc_noble_lady",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_noble_lady",
+   "kind": "character",
+   "name": "Noble Lady",
+   "tags": [
+    "noble",
+    "lady",
+    "npc",
+    "villager",
+    "city",
+    "rich",
+    "humanoid",
+    "parasol",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a noble lady with a parasol.",
+   "biomes": [
+    "city"
+   ],
+   "file": "character/npc_noble_lady.webp",
+   "w": 1261,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 181,
+      "h": 320,
+      "px": 109,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 183,
+      "y": 9,
+      "w": 197,
+      "h": 317,
+      "px": 111,
+      "py": 317
+     },
+     {
+      "x": 382,
+      "y": 11,
+      "w": 202,
+      "h": 315,
+      "px": 116,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 586,
+      "y": 20,
+      "w": 201,
+      "h": 306,
+      "px": 114,
+      "py": 306
+     }
+    ],
+    "cast": [
+     {
+      "x": 789,
+      "y": 3,
+      "w": 226,
+      "h": 323,
+      "px": 120,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1017,
+      "y": 0,
+      "w": 244,
+      "h": 326,
+      "px": 161,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.995,
+   "colors": [
+    "#492713",
+    "#f6dab7",
+    "#974739",
+    "#c88746",
+    "#d8a678"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_noble_lady#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:02.501Z"
+}

@@ -1,0 +1,68 @@
+{
+ "job": "dungeon_tex_floor",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_dungeon_floor",
+   "kind": "texture",
+   "name": "Dungeon Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "dungeon",
+    "prison",
+    "dark",
+    "stone",
+    "worn",
+    "flagstone",
+    "top view",
+    "grim"
+   ],
+   "desc": "Seamless floor texture for dungeon: worn dark flagstone floor.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "texture/dungeon/tex_dungeon_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 42,
+   "hueShare": 0.085,
+   "colors": [
+    "#484947",
+    "#66645b",
+    "#2b2b29",
+    "#888377",
+    "#a59c8b"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "dungeon_tex_floor#0",
+    "batch": "biome:dungeon"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:32.093Z"
+}

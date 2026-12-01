@@ -1,0 +1,535 @@
+{
+ "job": "sewer_clutter",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sewer_caged_work_light",
+   "kind": "prop",
+   "name": "Caged Work Light",
+   "tags": [
+    "caged",
+    "work",
+    "light",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "yellow",
+    "grimy",
+    "glowing"
+   ],
+   "desc": "A caged yellow work light on a short pole, a light prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_caged_work_light.webp",
+   "w": 209,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 332,
+      "px": 105,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.928,
+   "colors": [
+    "#684728",
+    "#361a08",
+    "#fbc758",
+    "#886539",
+    "#fce988"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#c0ff80"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_glowing_slime_puddle",
+   "kind": "prop",
+   "name": "Glowing Slime Puddle",
+   "tags": [
+    "glowing",
+    "slime",
+    "puddle",
+    "sewer",
+    "light",
+    "pipes",
+    "underground",
+    "green",
+    "grimy"
+   ],
+   "desc": "A puddle of glowing green slime, a light prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_glowing_slime_puddle.webp",
+   "w": 310,
+   "h": 167,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 167,
+      "px": 155,
+      "py": 167
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 75,
+   "hueShare": 0.971,
+   "colors": [
+    "#678809",
+    "#474606",
+    "#85a907",
+    "#a9d507",
+    "#789737"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a0ff60"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_oil_lantern",
+   "kind": "prop",
+   "name": "Oil Lantern",
+   "tags": [
+    "oil",
+    "lantern",
+    "sewer",
+    "light",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "glowing",
+    "sooty",
+    "hook"
+   ],
+   "desc": "A sooty oil lantern on a hook, a light prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_oil_lantern.webp",
+   "w": 238,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 238,
+      "h": 317,
+      "px": 119,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.909,
+   "colors": [
+    "#2a1607",
+    "#59442a",
+    "#876846",
+    "#b68958",
+    "#d8a668"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#c0ff80"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_toxic_drum",
+   "kind": "prop",
+   "name": "Toxic Drum",
+   "tags": [
+    "toxic",
+    "drum",
+    "sewer",
+    "container",
+    "pipes",
+    "slime",
+    "underground",
+    "yellow",
+    "grimy",
+    "breakable",
+    "hazard",
+    "stripe"
+   ],
+   "desc": "A yellow drum with a hazard stripe, a container prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_toxic_drum.webp",
+   "w": 211,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 211,
+      "h": 295,
+      "px": 106,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.988,
+   "colors": [
+    "#eaa528",
+    "#774926",
+    "#473928",
+    "#a86717",
+    "#361a07"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_damp_crate",
+   "kind": "prop",
+   "name": "Damp Crate",
+   "tags": [
+    "damp",
+    "crate",
+    "sewer",
+    "container",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "breakable",
+    "wooden",
+    "mould"
+   ],
+   "desc": "A damp wooden crate with mould, a container prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_damp_crate.webp",
+   "w": 289,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 275,
+      "px": 145,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.964,
+   "colors": [
+    "#684727",
+    "#a67748",
+    "#472b15",
+    "#c69966",
+    "#85672c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_tin_bucket",
+   "kind": "prop",
+   "name": "Tin Bucket",
+   "tags": [
+    "tin",
+    "bucket",
+    "sewer",
+    "container",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "breakable",
+    "dented",
+    "mop"
+   ],
+   "desc": "A dented tin bucket with a mop, a container prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_tin_bucket.webp",
+   "w": 289,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 339,
+      "px": 145,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.907,
+   "colors": [
+    "#685947",
+    "#887967",
+    "#a79986",
+    "#2a1607",
+    "#d7b887"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_tunnel_sign",
+   "kind": "prop",
+   "name": "Tunnel Sign",
+   "tags": [
+    "tunnel",
+    "sign",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "marker",
+    "rusty",
+    "metal"
+   ],
+   "desc": "A rusty metal tunnel sign with an arrow, a sign prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_tunnel_sign.webp",
+   "w": 312,
+   "h": 234,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 234,
+      "px": 156,
+      "py": 234
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.943,
+   "colors": [
+    "#784828",
+    "#e5c599",
+    "#a76737",
+    "#d6aa78",
+    "#361a08"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_pipe_marker",
+   "kind": "prop",
+   "name": "Pipe Marker",
+   "tags": [
+    "pipe",
+    "marker",
+    "sewer",
+    "sign",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "stencilled",
+    "metal",
+    "tag",
+    "post"
+   ],
+   "desc": "A small stencilled metal tag on a post, a sign prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_pipe_marker.webp",
+   "w": 156,
+   "h": 351,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 351,
+      "px": 78,
+      "py": 351
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.955,
+   "colors": [
+    "#564838",
+    "#c5aa88",
+    "#d9c4a6",
+    "#291608",
+    "#986539"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_hanging_cables",
+   "kind": "prop",
+   "name": "Hanging Cables",
+   "tags": [
+    "hanging",
+    "cables",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "black",
+    "grimy",
+    "ceiling",
+    "loops",
+    "old"
+   ],
+   "desc": "Loops of old black cables with a dangling work lamp, a hanging prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_hanging_cables.webp",
+   "w": 384,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 280,
+      "px": 192,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.877,
+   "colors": [
+    "#473729",
+    "#28170a",
+    "#695745",
+    "#967857",
+    "#f9c867"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_clutter#0",
+    "batch": "biome:sewer"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:42.345Z"
+}

@@ -1,0 +1,118 @@
+{
+ "job": "chr_bard",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_bard",
+   "kind": "character",
+   "name": "Bard",
+   "tags": [
+    "bard",
+    "hero",
+    "player",
+    "music",
+    "fantasy",
+    "village",
+    "humanoid",
+    "caster",
+    "cheerful",
+    "feathered",
+    "cap",
+    "lute",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a cheerful bard with a feathered cap and a lute.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/chr_bard.webp",
+   "w": 1676,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 320,
+      "px": 150,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 255,
+      "y": 4,
+      "w": 253,
+      "h": 316,
+      "px": 155,
+      "py": 316
+     },
+     {
+      "x": 510,
+      "y": 7,
+      "w": 254,
+      "h": 313,
+      "px": 157,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 766,
+      "y": 38,
+      "w": 252,
+      "h": 282,
+      "px": 140,
+      "py": 282
+     }
+    ],
+    "attack": [
+     {
+      "x": 1020,
+      "y": 28,
+      "w": 359,
+      "h": 292,
+      "px": 120,
+      "py": 292
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1381,
+      "y": 18,
+      "w": 295,
+      "h": 302,
+      "px": 213,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.807,
+   "colors": [
+    "#29140a",
+    "#faca96",
+    "#562919",
+    "#87472a",
+    "#57552c"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_bard#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:30.235Z"
+}

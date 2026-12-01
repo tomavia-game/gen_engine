@@ -1,0 +1,119 @@
+{
+ "job": "chr_steam_mechanic",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_steam_mechanic",
+   "kind": "character",
+   "name": "Steam Mechanic",
+   "tags": [
+    "steam",
+    "mechanic",
+    "hero",
+    "player",
+    "steampunk",
+    "factory",
+    "tech",
+    "humanoid",
+    "melee",
+    "girl",
+    "goggles",
+    "overalls",
+    "giant",
+    "wrench",
+    "chibi"
+   ],
+   "desc": "Playable hero: a girl mechanic with goggles, overalls and a giant wrench.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "character/chr_steam_mechanic.webp",
+   "w": 1522,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 201,
+      "h": 320,
+      "px": 131,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 203,
+      "y": 2,
+      "w": 216,
+      "h": 318,
+      "px": 127,
+      "py": 318
+     },
+     {
+      "x": 421,
+      "y": 2,
+      "w": 221,
+      "h": 318,
+      "px": 132,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 644,
+      "y": 42,
+      "w": 221,
+      "h": 278,
+      "px": 113,
+      "py": 278
+     }
+    ],
+    "attack": [
+     {
+      "x": 867,
+      "y": 15,
+      "w": 345,
+      "h": 305,
+      "px": 116,
+      "py": 305
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1214,
+      "y": 19,
+      "w": 308,
+      "h": 301,
+      "px": 213,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.848,
+   "colors": [
+    "#482718",
+    "#b8583a",
+    "#77462a",
+    "#f8cca3",
+    "#f6b84a"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_steam_mechanic#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:28.971Z"
+}

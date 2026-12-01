@@ -1,0 +1,132 @@
+{
+ "job": "beach_structures_a",
+ "group": "biome:beach",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_beach_beach_hut",
+   "kind": "prop",
+   "name": "Beach Hut",
+   "tags": [
+    "beach",
+    "hut",
+    "structure",
+    "coast",
+    "sand",
+    "sunny",
+    "breezy",
+    "building",
+    "landmark",
+    "large",
+    "striped"
+   ],
+   "desc": "A small striped beach hut, a structure prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_beach_hut.webp",
+   "w": 502,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 502,
+      "h": 640,
+      "px": 251,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.667,
+   "colors": [
+    "#f8d6a8",
+    "#e7ba87",
+    "#c88747",
+    "#48260b",
+    "#374858"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_structures_a#0",
+    "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_beach_lighthouse",
+   "kind": "prop",
+   "name": "Lighthouse",
+   "tags": [
+    "lighthouse",
+    "beach",
+    "structure",
+    "coast",
+    "sand",
+    "sunny",
+    "red",
+    "white",
+    "breezy",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A red and white lighthouse, a structure prop for beach scenes.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_beach_lighthouse.webp",
+   "w": 458,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 458,
+      "h": 640,
+      "px": 229,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.79,
+   "colors": [
+    "#f8d5a8",
+    "#e7b988",
+    "#c84929",
+    "#e8663a",
+    "#c69769"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_structures_a#0",
+    "batch": "biome:beach"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:13.568Z"
+}

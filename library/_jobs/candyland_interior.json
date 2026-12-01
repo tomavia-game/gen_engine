@@ -1,0 +1,356 @@
+{
+ "job": "candyland_interior",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_candyland_wafer_window",
+   "kind": "prop",
+   "name": "Wafer Window",
+   "tags": [
+    "wafer",
+    "window",
+    "candyland",
+    "wall",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "wall decoration",
+    "interior",
+    "framed",
+    "wafers"
+   ],
+   "desc": "A window framed by wafers, a wall prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_wafer_window.webp",
+   "w": 408,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 408,
+      "h": 448,
+      "px": 204,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.641,
+   "colors": [
+    "#e99838",
+    "#fce6c7",
+    "#682607",
+    "#79b7cc",
+    "#f7b658"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_interior#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_icing_plaque",
+   "kind": "prop",
+   "name": "Icing Plaque",
+   "tags": [
+    "icing",
+    "plaque",
+    "candyland",
+    "wall",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "wall decoration",
+    "interior",
+    "piped"
+   ],
+   "desc": "A plaque of piped icing, a wall prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_icing_plaque.webp",
+   "w": 448,
+   "h": 362,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 362,
+      "px": 224,
+      "py": 362
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.768,
+   "colors": [
+    "#fbd9a9",
+    "#e6a878",
+    "#67260b",
+    "#e66869",
+    "#fcedd3"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_interior#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_donut_stool",
+   "kind": "prop",
+   "name": "Donut Stool",
+   "tags": [
+    "donut",
+    "stool",
+    "candyland",
+    "furniture",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "interior"
+   ],
+   "desc": "A donut stool, a furniture prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_donut_stool.webp",
+   "w": 421,
+   "h": 366,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 421,
+      "h": 366,
+      "px": 211,
+      "py": 366
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 3,
+   "hueShare": 0.69,
+   "colors": [
+    "#f88887",
+    "#ea6669",
+    "#662408",
+    "#c7671a",
+    "#c7464b"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_interior#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_cake_table",
+   "kind": "prop",
+   "name": "Cake Table",
+   "tags": [
+    "cake",
+    "table",
+    "candyland",
+    "furniture",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "interior"
+   ],
+   "desc": "A table made from a cake, a furniture prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_cake_table.webp",
+   "w": 437,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 437,
+      "h": 448,
+      "px": 219,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.823,
+   "colors": [
+    "#fbdcb6",
+    "#ecb587",
+    "#672606",
+    "#f7b44b",
+    "#c76919"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_interior#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_chocolate_river_edge",
+   "kind": "prop",
+   "name": "Chocolate River Edge",
+   "tags": [
+    "chocolate",
+    "river",
+    "edge",
+    "candyland",
+    "water",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "shore",
+    "puddle",
+    "wafer"
+   ],
+   "desc": "A chocolate puddle with a wafer, a water prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_chocolate_river_edge.webp",
+   "w": 448,
+   "h": 378,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 378,
+      "px": 224,
+      "py": 378
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 1,
+   "colors": [
+    "#9b4623",
+    "#692508",
+    "#f5b559",
+    "#e79739",
+    "#cb7425"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_interior#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_soda_bubbles",
+   "kind": "prop",
+   "name": "Soda Bubbles",
+   "tags": [
+    "soda",
+    "bubbles",
+    "candyland",
+    "water",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "shore",
+    "fizzing"
+   ],
+   "desc": "Fizzing soda bubbles, a water prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_soda_bubbles.webp",
+   "w": 371,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 371,
+      "h": 448,
+      "px": 186,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 5,
+   "hueShare": 0.95,
+   "colors": [
+    "#f8b7a8",
+    "#f57877",
+    "#b5383a",
+    "#fbd7c4",
+    "#faa57a"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_interior#0",
+    "batch": "biome:candyland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:09.949Z"
+}

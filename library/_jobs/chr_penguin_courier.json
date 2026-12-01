@@ -1,0 +1,117 @@
+{
+ "job": "chr_penguin_courier",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_penguin_courier",
+   "kind": "character",
+   "name": "Penguin Courier",
+   "tags": [
+    "penguin",
+    "courier",
+    "hero",
+    "player",
+    "animal",
+    "snow",
+    "humanoid",
+    "red",
+    "scarf",
+    "mail",
+    "bag",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a penguin courier with a red scarf and a mail bag.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "character/chr_penguin_courier.webp",
+   "w": 1701,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 320,
+      "px": 159,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 258,
+      "y": 1,
+      "w": 261,
+      "h": 319,
+      "px": 153,
+      "py": 319
+     },
+     {
+      "x": 521,
+      "y": 2,
+      "w": 254,
+      "h": 318,
+      "px": 144,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 777,
+      "y": 47,
+      "w": 259,
+      "h": 273,
+      "px": 147,
+      "py": 273
+     }
+    ],
+    "attack": [
+     {
+      "x": 1038,
+      "y": 51,
+      "w": 379,
+      "h": 269,
+      "px": 138,
+      "py": 269
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1419,
+      "y": 38,
+      "w": 282,
+      "h": 282,
+      "px": 177,
+      "py": 282
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.575,
+   "colors": [
+    "#f8dcb7",
+    "#dc6449",
+    "#5b5763",
+    "#453b47",
+    "#7b9399"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_penguin_courier#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:41.124Z"
+}

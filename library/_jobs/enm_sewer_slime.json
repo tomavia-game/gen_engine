@@ -1,0 +1,117 @@
+{
+ "job": "enm_sewer_slime",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_sewer_slime",
+   "kind": "enemy",
+   "name": "Sewer Sludge",
+   "tags": [
+    "sewer",
+    "sludge",
+    "enemy",
+    "swamp",
+    "walker",
+    "splitter",
+    "slime",
+    "green",
+    "grimy",
+    "bottle",
+    "monster"
+   ],
+   "desc": "A swamp enemy, a grimy green sludge slime with a bottle cap stuck in it; suits the walker, splitter archetypes.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_sewer_slime.webp",
+   "w": 1969,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 15,
+      "w": 282,
+      "h": 259,
+      "px": 139,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 284,
+      "y": 17,
+      "w": 311,
+      "h": 257,
+      "px": 132,
+      "py": 257
+     },
+     {
+      "x": 597,
+      "y": 13,
+      "w": 296,
+      "h": 261,
+      "px": 179,
+      "py": 261
+     }
+    ],
+    "tell": [
+     {
+      "x": 895,
+      "y": 0,
+      "w": 328,
+      "h": 274,
+      "px": 118,
+      "py": 274
+     }
+    ],
+    "attack": [
+     {
+      "x": 1225,
+      "y": 13,
+      "w": 424,
+      "h": 261,
+      "px": 128,
+      "py": 261
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1651,
+      "y": 30,
+      "w": 318,
+      "h": 244,
+      "px": 131,
+      "py": 244
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 59,
+   "hueShare": 0.822,
+   "colors": [
+    "#37270a",
+    "#676928",
+    "#88862b",
+    "#a9a437",
+    "#454b24"
+   ],
+   "roles": [
+    "slime",
+    "walker",
+    "splitter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_sewer_slime#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:00.047Z"
+}

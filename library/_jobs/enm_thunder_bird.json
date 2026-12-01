@@ -1,0 +1,117 @@
+{
+ "job": "enm_thunder_bird",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_thunder_bird",
+   "kind": "enemy",
+   "name": "Storm Bird",
+   "tags": [
+    "storm",
+    "bird",
+    "enemy",
+    "sky",
+    "flyer",
+    "charger",
+    "flying",
+    "blue",
+    "lightning",
+    "feathers",
+    "monster"
+   ],
+   "desc": "A sky enemy, a blue bird with lightning feathers; suits the flyer, charger archetypes.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "enemy/enm_thunder_bird.webp",
+   "w": 1562,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 259,
+      "px": 102,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 251,
+      "y": 69,
+      "w": 286,
+      "h": 190,
+      "px": 122,
+      "py": 190
+     },
+     {
+      "x": 539,
+      "y": 30,
+      "w": 262,
+      "h": 229,
+      "px": 150,
+      "py": 229
+     }
+    ],
+    "tell": [
+     {
+      "x": 803,
+      "y": 11,
+      "w": 232,
+      "h": 248,
+      "px": 130,
+      "py": 248
+     }
+    ],
+    "attack": [
+     {
+      "x": 1037,
+      "y": 45,
+      "w": 254,
+      "h": 214,
+      "px": 189,
+      "py": 214
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1293,
+      "y": 19,
+      "w": 269,
+      "h": 240,
+      "px": 152,
+      "py": 240
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 221,
+   "hueShare": 0.44,
+   "colors": [
+    "#98a8c8",
+    "#38190a",
+    "#f9c957",
+    "#7688b9",
+    "#e9d8c5"
+   ],
+   "roles": [
+    "flying",
+    "flyer",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_thunder_bird#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:54.813Z"
+}

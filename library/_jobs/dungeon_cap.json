@@ -1,0 +1,66 @@
+{
+ "job": "dungeon_cap",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_dungeon",
+   "kind": "cap",
+   "name": "Dungeon Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "dungeon",
+    "prison",
+    "dark",
+    "stone",
+    "ledge",
+    "trim",
+    "moss"
+   ],
+   "desc": "Top-edge strip for dungeon terrain: a dark stone ledge trim with moss, its bottom edge straight.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "cap/dungeon/cap_dungeon.webp",
+   "w": 1024,
+   "h": 83,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 83,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 62,
+   "hueShare": 0.265,
+   "colors": [
+    "#484649",
+    "#331c08",
+    "#696359",
+    "#767828",
+    "#989636"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_cap#0",
+    "batch": "biome:dungeon"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:33.690Z"
+}

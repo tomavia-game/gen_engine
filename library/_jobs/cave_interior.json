@@ -1,0 +1,350 @@
+{
+ "job": "cave_interior",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_cave_cave_painting",
+   "kind": "prop",
+   "name": "Cave Painting",
+   "tags": [
+    "cave",
+    "painting",
+    "wall",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "wall decoration",
+    "interior",
+    "simple",
+    "animals"
+   ],
+   "desc": "A simple cave painting of animals, a wall prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_cave_painting.webp",
+   "w": 448,
+   "h": 417,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 417,
+      "px": 224,
+      "py": 417
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.947,
+   "colors": [
+    "#d89867",
+    "#893917",
+    "#b77b56",
+    "#664a47",
+    "#896459"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_interior#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_wall_torch_bracket",
+   "kind": "prop",
+   "name": "Wall Torch Bracket",
+   "tags": [
+    "wall",
+    "torch",
+    "bracket",
+    "cave",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "wall decoration",
+    "interior",
+    "iron"
+   ],
+   "desc": "An iron torch bracket, a wall prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_wall_torch_bracket.webp",
+   "w": 301,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 448,
+      "px": 151,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.879,
+   "colors": [
+    "#573b36",
+    "#975838",
+    "#462618",
+    "#fa9817",
+    "#eb660b"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_interior#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_miner_bench",
+   "kind": "prop",
+   "name": "Miner Bench",
+   "tags": [
+    "miner",
+    "bench",
+    "cave",
+    "furniture",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "interior",
+    "rough"
+   ],
+   "desc": "A rough bench, a furniture prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_miner_bench.webp",
+   "w": 448,
+   "h": 225,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 225,
+      "px": 224,
+      "py": 225
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.907,
+   "colors": [
+    "#784a35",
+    "#c88756",
+    "#a66b47",
+    "#473a36",
+    "#382416"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_interior#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_workbench",
+   "kind": "prop",
+   "name": "Workbench",
+   "tags": [
+    "workbench",
+    "cave",
+    "furniture",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "interior",
+    "miners"
+   ],
+   "desc": "A miner's workbench, a furniture prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_workbench.webp",
+   "w": 448,
+   "h": 372,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 372,
+      "px": 224,
+      "py": 372
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.939,
+   "colors": [
+    "#975a36",
+    "#462818",
+    "#b87646",
+    "#d99658",
+    "#6b422a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_interior#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_cave_pool_edge",
+   "kind": "prop",
+   "name": "Cave Pool Edge",
+   "tags": [
+    "cave",
+    "pool",
+    "edge",
+    "water",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "shore",
+    "rocks",
+    "around"
+   ],
+   "desc": "Rocks around a cave pool, a water prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_cave_pool_edge.webp",
+   "w": 448,
+   "h": 380,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 380,
+      "px": 224,
+      "py": 380
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.527,
+   "colors": [
+    "#584847",
+    "#786559",
+    "#382618",
+    "#284746",
+    "#a88777"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_interior#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_dripping_stones",
+   "kind": "prop",
+   "name": "Dripping Stones",
+   "tags": [
+    "dripping",
+    "stones",
+    "cave",
+    "water",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "shore",
+    "wet",
+    "drips"
+   ],
+   "desc": "Wet stones with drips, a water prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_dripping_stones.webp",
+   "w": 448,
+   "h": 394,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 394,
+      "px": 224,
+      "py": 394
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.731,
+   "colors": [
+    "#574637",
+    "#362c25",
+    "#776658",
+    "#978579",
+    "#b8a698"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_interior#0",
+    "batch": "biome:cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:26.547Z"
+}

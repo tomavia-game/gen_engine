@@ -1,0 +1,70 @@
+{
+ "job": "alien_tex_wall",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_alien_wall",
+   "kind": "texture",
+   "name": "Alien Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "purple",
+    "smooth",
+    "organic",
+    "rock",
+    "side view",
+    "uncanny"
+   ],
+   "desc": "Seamless wall texture for alien: smooth organic purple rock.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "texture/alien/tex_alien_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 292,
+   "hueShare": 0.999,
+   "colors": [
+    "#845b87",
+    "#65446d",
+    "#a3749c",
+    "#472f56",
+    "#bd8cb2"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "alien_tex_wall#0",
+    "batch": "biome:alien"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:56.077Z"
+}

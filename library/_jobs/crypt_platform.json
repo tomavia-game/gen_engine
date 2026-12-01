@@ -1,0 +1,65 @@
+{
+ "job": "crypt_platform",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_crypt",
+   "kind": "texture",
+   "name": "Crypt Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "crypt",
+    "tomb",
+    "undead",
+    "spooky",
+    "carved",
+    "slab",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for crypt: a carved tomb slab platform.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "texture/crypt/plat_crypt.webp",
+   "w": 1024,
+   "h": 130,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 130,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.99,
+   "colors": [
+    "#b78a57",
+    "#876a47",
+    "#f9d797",
+    "#674828",
+    "#d6a568"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_platform#0",
+    "batch": "biome:crypt"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:35.902Z"
+}

@@ -1,0 +1,101 @@
+{
+ "job": "bos_coral_serpent",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_coral_serpent",
+   "kind": "boss",
+   "name": "Coral Serpent",
+   "tags": [
+    "coral",
+    "serpent",
+    "boss",
+    "sea",
+    "aquatic",
+    "spiral",
+    "charge",
+    "wall",
+    "giant",
+    "covered",
+    "monster"
+   ],
+   "desc": "A sea boss, a giant sea serpent covered in coral; suits spiral, charge, wall attack patterns.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "boss/bos_coral_serpent.webp",
+   "w": 1432,
+   "h": 943,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 30,
+      "w": 709,
+      "h": 449,
+      "px": 375,
+      "py": 449
+     }
+    ],
+    "tell": [
+     {
+      "x": 711,
+      "y": 0,
+      "w": 710,
+      "h": 479,
+      "px": 313,
+      "py": 479
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 567,
+      "w": 776,
+      "h": 376,
+      "px": 343,
+      "py": 376
+     }
+    ],
+    "hurt": [
+     {
+      "x": 778,
+      "y": 481,
+      "w": 654,
+      "h": 462,
+      "px": 329,
+      "py": 462
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.487,
+   "colors": [
+    "#475759",
+    "#e7c59a",
+    "#587677",
+    "#c7a888",
+    "#998777"
+   ],
+   "roles": [
+    "boss",
+    "serpent",
+    "aquatic",
+    "spiral",
+    "charge",
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_coral_serpent#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:24.845Z"
+}

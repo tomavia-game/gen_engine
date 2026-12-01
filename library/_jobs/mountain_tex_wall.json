@@ -1,0 +1,70 @@
+{
+ "job": "mountain_tex_wall",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_mountain_wall",
+   "kind": "texture",
+   "name": "Mountain Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "mountain",
+    "alpine",
+    "rocky",
+    "windy",
+    "grey",
+    "rough",
+    "cliff",
+    "face",
+    "side view",
+    "lofty"
+   ],
+   "desc": "Seamless wall texture for mountain: rough grey cliff face.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "texture/mountain/tex_mountain_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#797777",
+    "#9a9693",
+    "#5a5959",
+    "#b8b2ac",
+    "#3e3e42"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "mountain_tex_wall#0",
+    "batch": "biome:mountain"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:16.964Z"
+}

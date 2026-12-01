@@ -1,0 +1,117 @@
+{
+ "job": "npc_city_vendor",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_city_vendor",
+   "kind": "character",
+   "name": "Street Vendor",
+   "tags": [
+    "street",
+    "vendor",
+    "npc",
+    "villager",
+    "city",
+    "food",
+    "humanoid",
+    "merchant",
+    "hot",
+    "cart",
+    "apron",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a street vendor with a hot food cart apron.",
+   "biomes": [
+    "city"
+   ],
+   "file": "character/npc_city_vendor.webp",
+   "w": 1752,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 269,
+      "h": 320,
+      "px": 160,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 271,
+      "y": 8,
+      "w": 274,
+      "h": 314,
+      "px": 158,
+      "py": 314
+     },
+     {
+      "x": 547,
+      "y": 7,
+      "w": 282,
+      "h": 315,
+      "px": 161,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 831,
+      "y": 6,
+      "w": 287,
+      "h": 316,
+      "px": 189,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 1120,
+      "y": 0,
+      "w": 292,
+      "h": 322,
+      "px": 180,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1414,
+      "y": 3,
+      "w": 338,
+      "h": 319,
+      "px": 218,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.986,
+   "colors": [
+    "#482914",
+    "#69452b",
+    "#f6c897",
+    "#c86a43",
+    "#9a6438"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_city_vendor#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:02.425Z"
+}

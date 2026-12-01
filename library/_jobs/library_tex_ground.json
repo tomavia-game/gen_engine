@@ -1,0 +1,70 @@
+{
+ "job": "library_tex_ground",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_library_ground",
+   "kind": "texture",
+   "name": "Library Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "library",
+    "books",
+    "study",
+    "scholarly",
+    "dark",
+    "wood",
+    "beams",
+    "stone",
+    "side view",
+    "quiet"
+   ],
+   "desc": "Seamless ground texture for library: dark wood beams and stone.",
+   "biomes": [
+    "library"
+   ],
+   "file": "texture/library/tex_library_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.999,
+   "colors": [
+    "#563a28",
+    "#785438",
+    "#2e211a",
+    "#8b725a",
+    "#a18c74"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "library_tex_ground#0",
+    "batch": "biome:library"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:14.490Z"
+}

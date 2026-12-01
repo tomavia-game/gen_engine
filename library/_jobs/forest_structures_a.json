@@ -1,0 +1,136 @@
+{
+ "job": "forest_structures_a",
+ "group": "biome:forest",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_forest_woodcutter_cabin",
+   "kind": "prop",
+   "name": "Woodcutter Cabin",
+   "tags": [
+    "woodcutter",
+    "cabin",
+    "forest",
+    "structure",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "building",
+    "landmark",
+    "large",
+    "log",
+    "mossy",
+    "roof"
+   ],
+   "desc": "A small log cabin with a mossy roof and a round door, a structure prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_woodcutter_cabin.webp",
+   "w": 606,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 606,
+      "h": 640,
+      "px": 303,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.792,
+   "colors": [
+    "#472915",
+    "#ba7438",
+    "#975829",
+    "#676825",
+    "#773819"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_structures_a#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_treehouse",
+   "kind": "prop",
+   "name": "Treehouse",
+   "tags": [
+    "treehouse",
+    "forest",
+    "structure",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "building",
+    "landmark",
+    "large",
+    "cosy",
+    "thick",
+    "trunk"
+   ],
+   "desc": "A cosy treehouse on a thick trunk with a rope ladder, a structure prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_treehouse.webp",
+   "w": 533,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 533,
+      "h": 640,
+      "px": 267,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.67,
+   "colors": [
+    "#462b16",
+    "#684526",
+    "#a89926",
+    "#777726",
+    "#a76934"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_structures_a#0",
+    "batch": "biome:forest"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:18.520Z"
+}

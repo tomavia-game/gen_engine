@@ -1,0 +1,120 @@
+{
+ "job": "enm_lava_salamander",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_lava_salamander",
+   "kind": "enemy",
+   "name": "Lava Salamander",
+   "tags": [
+    "lava",
+    "salamander",
+    "enemy",
+    "fire",
+    "chaser",
+    "walker",
+    "quadruped",
+    "orange",
+    "glowing",
+    "spots",
+    "monster"
+   ],
+   "desc": "A fire enemy, an orange salamander with glowing spots; suits the chaser, walker archetypes.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_lava_salamander.webp",
+   "w": 1627,
+   "h": 568,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 405,
+      "h": 257,
+      "px": 183,
+      "py": 257
+     }
+    ],
+    "walk": [
+     {
+      "x": 407,
+      "y": 10,
+      "w": 415,
+      "h": 256,
+      "px": 157,
+      "py": 256
+     },
+     {
+      "x": 824,
+      "y": 13,
+      "w": 428,
+      "h": 253,
+      "px": 229,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 1254,
+      "y": 0,
+      "w": 373,
+      "h": 266,
+      "px": 179,
+      "py": 266
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 329,
+      "w": 540,
+      "h": 239,
+      "px": 146,
+      "py": 239
+     }
+    ],
+    "hurt": [
+     {
+      "x": 542,
+      "y": 268,
+      "w": 390,
+      "h": 300,
+      "px": 172,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.897,
+   "colors": [
+    "#e96629",
+    "#b84727",
+    "#36180b",
+    "#f98717",
+    "#b97446"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "quadruped",
+    "chaser",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_lava_salamander#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:20.187Z"
+}

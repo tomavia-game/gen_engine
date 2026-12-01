@@ -1,0 +1,68 @@
+{
+ "job": "factory_bg_mid",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_factory_mid",
+   "kind": "backdrop",
+   "name": "Factory Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "pipes",
+    "tanks",
+    "gears",
+    "silhouette",
+    "clanking"
+   ],
+   "desc": "Mid parallax layer for factory: pipes, tanks and big gears.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "backdrop/factory/bg_factory_mid.webp",
+   "w": 1536,
+   "h": 626,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 626,
+      "px": 768,
+      "py": 626
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 171,
+   "hueShare": 0.561,
+   "colors": [
+    "#395857",
+    "#668478",
+    "#888459",
+    "#636e53",
+    "#b8a467"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_bg_mid#0",
+    "batch": "biome:factory"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:47.356Z"
+}

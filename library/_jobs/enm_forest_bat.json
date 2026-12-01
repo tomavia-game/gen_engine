@@ -1,0 +1,118 @@
+{
+ "job": "enm_forest_bat",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_forest_bat",
+   "kind": "enemy",
+   "name": "Leaf Bat",
+   "tags": [
+    "leaf",
+    "bat",
+    "enemy",
+    "forest",
+    "flyer",
+    "swarm",
+    "flying",
+    "brown",
+    "wings",
+    "monster"
+   ],
+   "desc": "A forest enemy, a small brown bat with leaf-shaped wings; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_forest_bat.webp",
+   "w": 1457,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 223,
+      "px": 124,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 220,
+      "y": 66,
+      "w": 302,
+      "h": 157,
+      "px": 136,
+      "py": 157
+     },
+     {
+      "x": 524,
+      "y": 22,
+      "w": 222,
+      "h": 201,
+      "px": 104,
+      "py": 201
+     }
+    ],
+    "tell": [
+     {
+      "x": 748,
+      "y": 1,
+      "w": 197,
+      "h": 222,
+      "px": 98,
+      "py": 222
+     }
+    ],
+    "attack": [
+     {
+      "x": 947,
+      "y": 38,
+      "w": 261,
+      "h": 185,
+      "px": 217,
+      "py": 185
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1210,
+      "y": 52,
+      "w": 247,
+      "h": 171,
+      "px": 120,
+      "py": 171
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 35,
+   "hueShare": 0.946,
+   "colors": [
+    "#351c07",
+    "#57371a",
+    "#b89638",
+    "#967926",
+    "#755a1b"
+   ],
+   "roles": [
+    "flying",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_forest_bat#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:46.335Z"
+}

@@ -1,0 +1,119 @@
+{
+ "job": "enm_living_book",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_living_book",
+   "kind": "enemy",
+   "name": "Living Book",
+   "tags": [
+    "living",
+    "book",
+    "enemy",
+    "shadow",
+    "flyer",
+    "swarm",
+    "flying",
+    "construct",
+    "teeth",
+    "monster"
+   ],
+   "desc": "A shadow enemy, a flying book with teeth; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_living_book.webp",
+   "w": 1636,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 252,
+      "h": 223,
+      "px": 101,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 254,
+      "y": 52,
+      "w": 312,
+      "h": 171,
+      "px": 118,
+      "py": 171
+     },
+     {
+      "x": 568,
+      "y": 46,
+      "w": 266,
+      "h": 177,
+      "px": 109,
+      "py": 177
+     }
+    ],
+    "tell": [
+     {
+      "x": 836,
+      "y": 4,
+      "w": 247,
+      "h": 219,
+      "px": 106,
+      "py": 219
+     }
+    ],
+    "attack": [
+     {
+      "x": 1085,
+      "y": 2,
+      "w": 269,
+      "h": 221,
+      "px": 187,
+      "py": 221
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1356,
+      "y": 21,
+      "w": 280,
+      "h": 202,
+      "px": 150,
+      "py": 202
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 354,
+   "hueShare": 0.782,
+   "colors": [
+    "#78464a",
+    "#482727",
+    "#96646b",
+    "#a84745",
+    "#c8864a"
+   ],
+   "roles": [
+    "flying",
+    "construct",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_living_book#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:50.382Z"
+}

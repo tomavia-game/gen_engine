@@ -1,0 +1,105 @@
+{
+ "job": "bos_mushroom_king",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_mushroom_king",
+   "kind": "boss",
+   "name": "Mushroom King",
+   "tags": [
+    "mushroom",
+    "king",
+    "boss",
+    "forest",
+    "plant",
+    "royal",
+    "bomb lob",
+    "summon",
+    "ring",
+    "giant",
+    "spore",
+    "monster"
+   ],
+   "desc": "A forest boss, a giant mushroom king with spore clouds; suits bomb_lob, summon, ring attack patterns.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "boss/bos_mushroom_king.webp",
+   "w": 2006,
+   "h": 964,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 566,
+      "h": 493,
+      "px": 276,
+      "py": 493
+     }
+    ],
+    "tell": [
+     {
+      "x": 568,
+      "y": 0,
+      "w": 631,
+      "h": 496,
+      "px": 295,
+      "py": 496
+     }
+    ],
+    "attack": [
+     {
+      "x": 1201,
+      "y": 32,
+      "w": 805,
+      "h": 464,
+      "px": 332,
+      "py": 464
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 498,
+      "w": 586,
+      "h": 466,
+      "px": 267,
+      "py": 466
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.903,
+   "colors": [
+    "#f5c996",
+    "#e4ab77",
+    "#47271b",
+    "#c68859",
+    "#a66a47"
+   ],
+   "roles": [
+    "boss",
+    "plant",
+    "royal",
+    "bomb_lob",
+    "summon",
+    "ring"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_mushroom_king#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:20.189Z"
+}

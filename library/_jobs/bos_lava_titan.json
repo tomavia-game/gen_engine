@@ -1,0 +1,102 @@
+{
+ "job": "bos_lava_titan",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_lava_titan",
+   "kind": "boss",
+   "name": "Lava Titan",
+   "tags": [
+    "lava",
+    "titan",
+    "boss",
+    "fire",
+    "construct",
+    "giant",
+    "slam",
+    "rain",
+    "bomb lob",
+    "molten",
+    "rock",
+    "monster"
+   ],
+   "desc": "A fire boss, a giant titan of molten rock; suits slam, rain, bomb_lob attack patterns.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "boss/bos_lava_titan.webp",
+   "w": 1709,
+   "h": 968,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 499,
+      "h": 496,
+      "px": 256,
+      "py": 496
+     }
+    ],
+    "tell": [
+     {
+      "x": 501,
+      "y": 16,
+      "w": 509,
+      "h": 480,
+      "px": 273,
+      "py": 480
+     }
+    ],
+    "attack": [
+     {
+      "x": 1012,
+      "y": 36,
+      "w": 697,
+      "h": 460,
+      "px": 264,
+      "py": 460
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 498,
+      "w": 567,
+      "h": 470,
+      "px": 338,
+      "py": 470
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 12,
+   "hueShare": 0.953,
+   "colors": [
+    "#884439",
+    "#e85827",
+    "#582b25",
+    "#b65945",
+    "#fb8728"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "giant",
+    "slam",
+    "rain",
+    "bomb_lob"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_lava_titan#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:05.656Z"
+}
