@@ -162,6 +162,15 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(shop.some((s) => s.item === "shells")).toBe(true);
   });
 
+  it("a heal sold in a shop is the carried kind (used when hurt), not used up on purchase", () => {
+    const a = city();
+    const med = a.skeleton!.items!.find((i) => i.id === "medkit")!;
+    med.kind = "heal";
+    const { spec, repairs } = compile(a);
+    expect(spec.items.find((i) => i.id === "medkit")!.kind).toBe("consumable");
+    expect(repairs.some((r) => /medkit: a heal sold in a shop/.test(r))).toBe(true);
+  });
+
   it("fills law ranks from members by toughness", () => {
     const a = city();
     a.open!.sandbox!.factions.find((f) => f.kind === "law")!.ranks = [];

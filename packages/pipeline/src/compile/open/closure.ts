@@ -117,6 +117,20 @@ export function closeSandbox(oc: OpenCtx, ctx: Ctx, s: Spec, fix: (m: string) =>
   }
 }
 
+/**
+ * Heals sold in an open world's shops are carried (kind consumable, used with the item
+ * button), not used up on purchase (kind heal): a player buys them before a fight, at
+ * full health, and a heal that vanishes at the counter is a trap.
+ */
+export function carryShopHeals(s: Pick<GameSpec, "items" | "npcs">, fix: (m: string) => void): void {
+  const sold = new Set(s.npcs.flatMap((n) => n.shop.map((x) => x.item)));
+  for (const it of s.items) {
+    if (it.kind !== "heal" || !sold.has(it.id)) continue;
+    it.kind = "consumable";
+    fix(`item ${it.id}: a heal sold in a shop is carried and used when hurt (consumable)`);
+  }
+}
+
 /* -------------------------------------------------------------- survival */
 
 export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: string, kind: Item["kind"], ref: string, tags: string) => string, fix: (m: string) => void): void {

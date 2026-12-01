@@ -28,7 +28,7 @@ import { openContext, registerOpen, type OpenCtx } from "./open/context";
 import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, openItemFields } from "./open/tables";
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
 import { closeMissions, missionMeta, missionQuests, openStageText, stageExtras } from "./open/missions";
-import { closeSandbox, closeSurvival, tierPrice } from "./open/closure";
+import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { fixSeals, raiseSupply } from "./open/seals";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
@@ -701,6 +701,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const recipes = buildRecipes(c, ctx, fix, blocks);
     const s = { weapons, items, enemies, npcs, regions, objects, quests, player, start, vehicles, factions, blocks, recipes };
     if (c.family !== "survival") closeSandbox(c, ctx, s, fix);
+    carryShopHeals(s, fix);
     if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
