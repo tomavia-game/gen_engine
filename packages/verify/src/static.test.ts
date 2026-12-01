@@ -15,12 +15,10 @@ import { describeIssues, errors, fixture } from "./testkit";
  */
 const KNOWN_WARNINGS: Record<string, string[]> = {
   side_emberwake: [
-    "text.goal_missing text.goal",
     "text.no_verb quests[1].title",
     "text.quest_giver_vague dialogues[0]",
   ],
   top_lanternfox: [
-    "text.goal_missing text.goal",
     "text.no_verb quests[0].title",
     "text.no_verb quests[0].stages[3].text",
     "text.no_verb quests[0].stages[5].text",

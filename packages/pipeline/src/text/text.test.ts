@@ -50,7 +50,8 @@ describe("templates", () => {
       expect(rewrites.length).toBeGreaterThan(0);
       expect(plainTextIssues(s).map((i) => `${i.code} ${i.path}`)).toEqual([]);
       expect(() => parseSpec(s)).not.toThrow();
-      expect(s.text.goal).toMatch(/^Defeat|^Bring|^Find|^Reach/);
+      // The fixtures state their own goal; a goal that names what winning needs is kept as written.
+      expect(s.text.goal).toBe(FIXTURES[name]!.text.goal);
       // Idempotent once clean.
       expect(enforcePlainText(s).rewrites).toEqual([]);
     }
