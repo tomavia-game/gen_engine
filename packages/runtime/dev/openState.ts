@@ -237,7 +237,7 @@ export class MockOpenSim {
     } else {
       // On foot: an easy stroll around the start.
       const a = this.tick / 60 * 0.25;
-      const x = this.home.x + Math.cos(a) * 3, y = this.home.y + Math.sin(a) * 2 + 1;
+      const x = this.home.x + Math.cos(a) * 1.5, y = this.home.y + Math.sin(a) * 0.6;
       this.player.vx = (x - this.player.x) * 60;
       this.player.vy = (y - this.player.y) * 60;
       this.player.x = x;

@@ -15,7 +15,7 @@ import { Tile, type Area } from "@gen/spec";
 export const TC = { Ground: 0, Water: 1, Rock: 2, Building: 3, Block: 4 } as const;
 
 /** Depth of a water bed below the surface, and the surface below the bank, in tiles. */
-export const WATER_BED = 0.9;
+export const WATER_BED = 0.6;
 export const WATER_DROP = 0.18;
 
 export class OpenHeights {

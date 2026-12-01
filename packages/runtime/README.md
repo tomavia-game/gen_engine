@@ -64,6 +64,10 @@ The HUD dev page (`node packages/runtime/dev-ui/build.mjs`, then open `packages/
 | `orbitCam.ts` | Orbit camera: pitch 50 on foot, 40 driving, trails the vehicle heading, pulls back with speed; `Renderer.view().yaw` reports it, `Renderer3D.turnCamera(rad)` turns it |
 | `build.ts` | Ghost block at `BuildView` (green or red) and crack shells on mined blocks |
 
+Art (docs/ASSETS.md, "Open-world art"): directional sheets are scaled by their shared frame scale with `tiles` as the vehicle's length; wrecks draw from `vehicle:_wreck_car|heavy|bike`; square facade art (one storey per tile) is repeated every two tiles of wall and lights its windows by bay on dark, cool pixels; `marking` strips tile along the centre lines; stations are cubes until their prop loads, then cards. `OpenWorld3D.artReady` resolves when that art has loaded.
+
+On-screen extent of the orbit camera at 16:9 (ground at the focus height): on foot about 17 tiles ahead, 6 behind and 21 to each side at the far edge; driving at speed up to 45 ahead and 49 to each side. It turns with the camera, so anything that must happen off screen should use a radius (about 28 tiles on foot, 66 driving), not a fixed box.
+
 The renderer choice lives in `player/deps.ts` (`chooseRenderer`): open worlds draw in 3D unless WebGL2 is missing or the device reports under 2 GB; `SlowFrameWatch` is the 120-frame, 30 ms rule for the shell's fallback to 2D.
 
 Dev harness for open worlds (mocked world and state until the generator and the sim's open core land):

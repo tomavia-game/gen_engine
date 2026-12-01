@@ -64,8 +64,9 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   // Library facades (alpha marked below 1) are one tile per window bay: light by bay, on the glass (dark pixels).
   bool art = texel.a < 0.995;
   if (art) {
-    cell = vec3(floor(vUvw.x * ${f(FACADE_W)}), floor(s), vMeta.y);
-    inWin = smoothstep(0.42, 0.22, dot(texel.rgb, vec3(0.299, 0.587, 0.114))) * step(0.12, fv) * step(fv, 0.92);
+    cell = vec3(floor(vUvw.x * ${f(FACADE_W / 2)}), floor(s), vMeta.y);
+    // Glass reads as dark and cool; dark warm pixels (mortar, timber, shadow) stay unlit.
+    inWin = smoothstep(0.36, 0.16, dot(texel.rgb, vec3(0.299, 0.587, 0.114))) * step(texel.r, texel.b + 0.02) * step(0.12, fv) * step(fv, 0.92);
   }
   float r = hh(cell + 0.37);
   float lit = step(r, floor(s) < 0.5 ? min(0.9, uLit + 0.35) : uLit);

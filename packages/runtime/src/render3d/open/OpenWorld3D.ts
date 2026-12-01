@@ -33,7 +33,7 @@ import type { TexBridge } from "../textures";
 import { BuildFx } from "./build";
 import { buildChunk, CUBE_KINDS, facadeVariant, roadDecals, type ChunkEnv, type Decal } from "./chunk";
 import { dayLight, type DayLight } from "./daynight";
-import { FACADE_W, asphaltCanvas, blockCanvas, facadeCanvas, groundCanvas, markingCanvas, openLook, roofCanvas, trimCanvas, zebraCanvas } from "./fallbackArt";
+import { FACADE_W, blockCanvas, facadeCanvas, groundCanvas, markingCanvas, openLook, roofCanvas, trimCanvas, zebraCanvas } from "./fallbackArt";
 import { GlowBatch } from "./glows";
 import { OpenHeights } from "./heights";
 import { LayerSet, type LayerSpec } from "./layers";
@@ -66,6 +66,12 @@ interface ChunkEntry {
   cards: Map<THREE.Texture, CardSpec[]>;
   tris: number;
 }
+
+/**
+ * Library facades are square, one storey per tile; a storey is FLOOR_H (about 2) tiles tall, so
+ * each copy spans two tiles of wall to keep windows in proportion.
+ */
+const FACADE_REPEAT = FACADE_W / 2;
 
 /** Draw radius in tiles by quality (docs/OPENWORLD.md "Streaming in the renderers"). */
 export const DRAW_RADIUS = { high: 96, low: 64 } as const;
@@ -106,6 +112,8 @@ export class OpenWorld3D {
   private cardsDirty = false;
   private cardAge = 0;
   readonly radius: number;
+  /** Resolves when the art for surfaces, vehicles, peds and blocks has loaded (or failed). */
+  readonly artReady: Promise<void>;
   /** Counters for the perf readout. */
   stats = { chunks: 0, built: 0, buildMs: 0, chunkTris: 0, layers: 0, layerArt: 0, texBytes: 0, cardBatches: 0 };
 
@@ -164,7 +172,7 @@ export class OpenWorld3D {
     this.group.add(this.sky.group, this.vehicles.group, this.glows.mesh, this.build.group);
     this.buildSkirt();
     // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
-    void o.lib.preload([...this.layers.slots(), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`)]);
+    this.artReady = o.lib.preload([...this.layers.slots(), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`), "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike"]);
     this.light = dayLight(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
     this.stats.layers = this.layers.specs.length;
   }
@@ -222,7 +230,6 @@ export class OpenWorld3D {
       add({ id: m.key, slot: m.key, roles: [p], make: (n) => groundCanvas(p, biome(m.key), n) });
     }
     for (const d of area.open!.districts) add({ id: `terrain:${d.biome}:wall`, slot: `terrain:${d.biome}:wall`, roles: ["wall"], make: (n) => groundCanvas("wall", d.biome, n) });
-    add({ id: "waterbed", make: (n) => asphaltCanvas(n, "bed", 0x4a5a4a) });
     add({ id: "trim", make: (n) => trimCanvas(n) });
     // Lane dashes: the first district biome with a marking strip in the library, else painted here.
     const markSlot = area.open!.districts.map((d) => `terrain:${d.biome}:marking`).find((k) => this.o.lib.has(k));
@@ -232,7 +239,7 @@ export class OpenWorld3D {
     for (const b of area.open!.buildings) {
       const v = facadeVariant(b);
       const fb = biome(b.facade);
-      add({ id: `facade:${b.facade}:${v}`, slot: b.facade, roles: ["facade"], repeatX: FACADE_W, make: (n) => facadeCanvas(n, n, fb, v, b.facade) });
+      add({ id: `facade:${b.facade}:${v}`, slot: b.facade, roles: ["facade"], repeatX: FACADE_REPEAT, make: (n) => facadeCanvas(n, n, fb, v, b.facade) });
       add({ id: b.roof, slot: b.roof, roles: ["roof"], make: (n) => roofCanvas(n, b.roof, fb === "downtown" ? 0x55565a : fb === "harbor" ? 0x6a5a52 : 0x5e5450) });
     }
     for (const id of world.blocks ?? []) {
@@ -305,8 +312,10 @@ export class OpenWorld3D {
       const biome = district?.biome ?? area.biome;
       const look = openLook(biome);
       const cat = categoryOf(d.key);
-      const v = lib.visual(d.key, `prop:${biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), d.x, d.y);
-      const f = tex.frames(v, d.key, d.x, d.y).idle?.[0];
+      // Low quality draws one look per decor slot (no positional alternates): fewer textures, fewer draw calls.
+      const hx = this.o.quality === "high" ? d.x : undefined, hy = this.o.quality === "high" ? d.y : undefined;
+      const v = lib.visual(d.key, `prop:${biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), hx, hy);
+      const f = tex.frames(v, d.key, hx, hy).idle?.[0];
       if (!f) return;
       const h = v.tiles * v.scale * (d.scale || 1);
       const z = this.heights.at(d.x, d.y);
@@ -327,13 +336,13 @@ export class OpenWorld3D {
       let v;
       if (def.kind === "tree") {
         const alt = lib.has(key) ? key : `prop:${biome}:tall`;
-        v = lib.visual(alt, `tree:${biome}:${hashStr(def.id + c.i) % 4}`, () => propArt("tall", look, `${def.id}:${c.i % 7}`), c.x, c.y);
+        v = lib.visual(alt, `tree:${biome}:${hashStr(def.id + c.i) % 4}`, () => propArt("tall", look, `${def.id}:${c.i % 7}`), this.o.quality === "high" ? c.x : undefined, c.y);
       } else if (def.kind === "light") v = lib.visual(key, `ph:torch:${biome}`, () => objectArt("torch", look, 0xffb060));
       else {
         const alt = lib.has(key) ? key : `prop:${biome}:${def.kind === "plant" ? "bush" : "furniture"}`;
         v = lib.visual(alt, `plant:${biome}:${def.id}`, () => propArt(def.kind === "plant" ? "bush" : "furniture", look, def.id), c.x, c.y);
       }
-      const fr = tex.frames(v, key, c.x, c.y);
+      const fr = tex.frames(v, key, this.o.quality === "high" ? c.x : undefined, c.y);
       const f = (def.kind === "light" || def.light ? fr.on?.[0] : undefined) ?? fr.idle?.[0];
       if (!f) continue;
       const base = def.kind === "tree" ? 3.2 : def.kind === "light" ? 1.3 : 1.0;

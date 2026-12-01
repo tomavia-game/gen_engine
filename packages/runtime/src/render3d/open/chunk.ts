@@ -217,7 +217,8 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
         continue;
       }
       // Ground (or a water bed): smooth normals from the corner heights.
-      const L = c === TC.Water ? env.layer("waterbed") : floorLayer(i);
+      // Water beds take the tile's own floor, so banks slope down as grass or sand rather than a dark wall.
+      const L = floorLayer(i);
       const n00 = cornerN(x, y), n10 = cornerN(x + 1, y), n01 = cornerN(x, y + 1), n11 = cornerN(x + 1, y + 1);
       g.quadSmooth(
         [x, h00, y, x / REP, y / REP, ...n00],

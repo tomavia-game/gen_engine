@@ -65,6 +65,8 @@ async function main(): Promise<void> {
     drain = () => mock.drainEvents();
   }
   if (q.has("yaw")) r.turnCamera((num("yaw", 0) * Math.PI) / 180);
+  // The pre-roll below never yields, so let the open world's art load first (as it would during play).
+  if (r.open) await Promise.race([r.open.artReady, new Promise((res) => setTimeout(res, 20000))]);
 
   const t = num("t", 2);
   for (let i = Math.round(t * 60); i > 0; i--) step();
