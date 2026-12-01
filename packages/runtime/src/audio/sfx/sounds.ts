@@ -7,7 +7,8 @@
  * (jingles, chimes) are built from `key`, the tonic of the music playing, so
  * they sit in tune with the score.
  */
-import { midiToFreq } from "../theory";
+import { arp, bells, env, fm, hz, noise, tone } from "./layers";
+import { OPEN_RECIPES, OPEN_SOUND_NAMES } from "./openSounds";
 
 export type Wave = "main" | "soft" | OscillatorType;
 
@@ -65,6 +66,8 @@ export interface SoundParams {
   streak?: number;
   /** Tonic MIDI note of the current music, for jingles. */
   key?: number;
+  /** Open world: what a block is made of ("wood", "stone", "metal", "soft"), for mining and placing. */
+  material?: string;
 }
 
 export interface SoundDef {
@@ -86,30 +89,9 @@ export const SOUND_NAMES = [
   "boss_intro", "boss_phase", "boss_defeat", "wave_start", "wave_clear", "ability", "levelup", "upgrade",
   "area", "respawn", "win", "lose", "heartbeat",
   "ui_move", "ui_select", "ui_back", "pause", "blip",
+  ...OPEN_SOUND_NAMES,
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
-
-/* ------------------------------------------------------------------ helpers */
-
-const tone = (wave: Wave, f: number, d: number, vol: number, o: Partial<ToneLayer> = {}): ToneLayer =>
-  ({ k: "tone", wave, f, vol, env: { a: 0.002, d }, ...o });
-const noise = (filter: BiquadFilterType, f: number, d: number, vol: number, o: Partial<NoiseLayer> = {}): NoiseLayer =>
-  ({ k: "noise", filter, f, vol, env: { a: 0.001, d }, ...o });
-const fm = (f: number, ratio: number, index: number, d: number, vol: number, o: Partial<FmLayer> = {}): FmLayer =>
-  ({ k: "fm", f, ratio, index, vol, env: { a: 0.002, d }, ...o });
-const env = (a: number, d: number, h = 0): Env => ({ a, d, h });
-
-/** Jingle register: the music's tonic placed in octave 5. */
-const keyBase = (p: SoundParams) => 72 + (((p.key ?? 60) % 12) + 12) % 12;
-const hz = (p: SoundParams, semis: number) => midiToFreq(keyBase(p) + semis);
-
-/** An arpeggio of notes from the key, as tone layers. */
-function arp(p: SoundParams, semis: number[], spacing: number, wave: Wave, d: number, vol: number, o: Partial<ToneLayer> = {}, at = 0): ToneLayer[] {
-  return semis.map((s, i) => tone(wave, hz(p, s), d, vol, { at: at + i * spacing, lp: 4000, ...o }));
-}
-function bells(p: SoundParams, semis: number[], spacing: number, d: number, vol: number, at = 0): FmLayer[] {
-  return semis.map((s, i) => fm(hz(p, s), 2, 1.2, d, vol, { at: at + i * spacing }));
-}
 
 const STREAK_STEPS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24];
 
@@ -129,6 +111,7 @@ function elementLayers(element: string | undefined, s: number): Layer[] {
 type Recipe = (p: SoundParams) => SoundDef;
 
 const RECIPES: Record<SoundName, Recipe> = {
+  ...OPEN_RECIPES,
   hit: (p) => {
     const s = 0.7 + 0.3 * (p.strength ?? 0.5);
     return { layers: [

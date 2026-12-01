@@ -5,6 +5,7 @@
  */
 import type { GameSpec, ItemKind, SimEvent, SimState } from "@gen/spec";
 import type { SoundName, SoundParams } from "./sounds";
+import { blockMaterial } from "./materials";
 
 export interface SfxCall {
   sound: SoundName;
@@ -32,6 +33,12 @@ export interface MapContext {
   /** Events in the same batch, for de-duplication. */
   batch: readonly SimEvent[];
   streak(): number;
+  /** Open world: guns (weapons with ammo) bang instead of the fantasy shot. */
+  isGun(weaponId: string): boolean;
+  /** Open world: an arsenal game, whose enemies shoot guns too. */
+  guns: boolean;
+  /** Open world: what a block is made of, for mining and placing sounds. */
+  material(blockId: string): string;
 }
 
 /** Tiles from the camera centre to full left or right. */
@@ -50,14 +57,28 @@ const WEAPON_SOUNDS: Record<string, SoundName | null> = {
   melee_swing: "swing", melee_thrust: "thrust", melee_spin: "spin", ranged_shot: "shot", ranged_charge: "charge_shot",
   thrown_bomb: "bomb_throw", boomerang: "boomerang", orbit: "orbit", aura: "aura", auto_shot: "auto_shot",
   heal_pulse: "heal_pulse", none: null,
+  // Open world (R2): automatic guns and sprayers (flamethrowers, hoses).
+  ranged_auto: "gun_auto", ranged_spray: "gun_spray",
 };
 
 const PICKUP_SOUNDS: Record<ItemKind, SoundName> = {
   key: "pickup_key", consumable: "pickup_item", quest: "pickup_quest", currency: "pickup_currency",
   ability: "pickup_ability", upgrade: "pickup_upgrade", weapon: "pickup_weapon", collectible: "pickup_collectible", heal: "pickup_heal",
-  // Open-world item kinds: placeholders until R2 (docs/OPENWORLD.md) gives them their own sounds.
-  tool: "pickup_weapon", block: "pickup_item", material: "pickup_item", ammo: "pickup_item", vehicle: "pickup_key", blueprint: "pickup_upgrade",
+  // Open-world item kinds (R2).
+  tool: "pickup_tool", block: "pickup_block", material: "pickup_material", ammo: "pickup_ammo", vehicle: "pickup_vehicle", blueprint: "pickup_blueprint",
 };
+
+const VEHICLE_SOUNDS = {
+  enter: "veh_enter", exit: "veh_exit", wreck: "veh_wreck", horn: "horn", siren_on: "siren_on", siren_off: "siren_off", skid: "skid",
+} as const;
+const WEAPON_STATE_SOUNDS = {
+  switch: "weapon_switch", reload: "reload", reloaded: "reloaded", empty: "gun_empty", pickup: "pickup_weapon",
+} as const;
+const MISSION_SOUNDS = {
+  offered: "mission_offer", started: "mission_start", passed: "mission_pass", failed: "mission_fail", retry: "mission_retry", abandoned: "ui_back",
+} as const;
+const MISSION_PRIORITY = { offered: 7, started: 8, passed: 10, failed: 10, retry: 7, abandoned: 5 } as const;
+const BLOCK_SOUNDS = { hit: "block_hit", mined: "block_break", placed: "block_place" } as const;
 
 const OBJECT_SOUNDS = { open: "obj_open", close: "obj_close", on: "obj_on", off: "obj_off", break: "obj_break", use: "obj_use" } as const;
 
@@ -87,6 +108,8 @@ export const EVENT_SOUNDS: EventSounds = {
   },
   attack: (e, c) => {
     if (e.id !== c.playerId) return [placed(c, e.x, e.y, "enemy_attack", 3, { vol: 0.8 })];
+    // A gun with single shots bangs; automatic and spray guns keep their own kind sounds.
+    if (e.kind === "ranged_shot" && c.isGun(e.weapon)) return [placed(c, e.x, e.y, "gunshot", 6)];
     const sound = e.kind in WEAPON_SOUNDS ? WEAPON_SOUNDS[e.kind] : "swing";
     return sound ? [placed(c, e.x, e.y, sound, 5, { params: { combo: e.combo } })] : [];
   },
@@ -96,6 +119,7 @@ export const EVENT_SOUNDS: EventSounds = {
       if (c.batch.some((b) => b.t === "attack" && b.id === c.playerId)) return [];
       return [placed(c, e.x, e.y, "shot", 4)];
     }
+    if (c.guns) return [placed(c, e.x, e.y, "gunshot", 4, { vol: 0.6, params: { strength: 0.3 } })];
     return [placed(c, e.x, e.y, "enemy_shot", 3, { vol: 0.8 })];
   },
   tell: (e, c) => {
@@ -110,7 +134,11 @@ export const EVENT_SOUNDS: EventSounds = {
   },
   object: (e, c) => [placed(c, e.x, e.y, OBJECT_SOUNDS[e.state], 5)],
   checkpoint: (e, c) => [placed(c, e.x, e.y, "checkpoint", 7)],
-  quest: (e) => [call(e.state === "started" ? "quest_start" : e.state === "advanced" ? "quest_advance" : "quest_done", 8)],
+  quest: (e, c) => {
+    // A mission's own start and result jingles already voice its quest.
+    if (e.state !== "advanced" && c.batch.some((b) => b.t === "mission" && b.quest === e.quest)) return [];
+    return [call(e.state === "started" ? "quest_start" : e.state === "advanced" ? "quest_advance" : "quest_done", 8)];
+  },
   toast: () => [call("toast", 4)],
   banner: () => [call("banner", 7)],
   hint: () => [call("hint", 4)],
@@ -128,21 +156,33 @@ export const EVENT_SOUNDS: EventSounds = {
   hitstop: () => [],
   flash: () => [],
   ambience: () => [],
-  // Open-world events: silent stubs until work package R2 (docs/OPENWORLD.md) gives them sounds.
-  vehicle: () => [],
-  crash: () => [],
-  wanted: () => [],
-  crime: () => [],
-  weapon: () => [],
-  money: () => [],
-  rep: () => [],
-  mission: () => [],
-  race: () => [],
-  clock: () => [],
-  discover: () => [],
-  save: () => [],
-  block: () => [],
-  craft: () => [],
+  // Open-world events (R2). Continuous sounds (engine, sirens, night) follow state: audio/open/loops.ts.
+  vehicle: (e, c) => [placed(c, e.x, e.y, VEHICLE_SOUNDS[e.state], e.state === "wreck" ? 8 : e.state === "skid" ? 4 : 6, {
+    vol: e.state === "siren_on" || e.state === "siren_off" ? 0.6 : 1,
+  })],
+  crash: (e, c) => [placed(c, e.x, e.y, "crash", 7, { params: { strength: Math.min(1, e.speed / 20) } })],
+  wanted: (e) => {
+    if (e.level === e.from) return [];
+    return [call(e.level > e.from ? "wanted_up" : "wanted_down", 9)];
+  },
+  crime: (e, c) => [placed(c, e.x, e.y, "crime", 6, { vol: 0.8 })],
+  weapon: (e) => [call(WEAPON_STATE_SOUNDS[e.state], e.state === "empty" ? 6 : 5)],
+  money: (e, c) => {
+    if (e.n === 0) return [];
+    // A pickup of the currency already chimed for the same coins.
+    if (e.n > 0 && c.batch.some((b) => b.t === "pickup" && c.itemKind(b.item) === "currency")) return [];
+    return [call(e.n > 0 ? "cash_in" : "cash_out", 6)];
+  },
+  rep: (e) => [call(e.value >= 0 && e.attitude !== "hostile" ? "rep_up" : "rep_down", 5, { vol: 0.8 })],
+  mission: (e) => [call(MISSION_SOUNDS[e.state], MISSION_PRIORITY[e.state])],
+  race: (e, c) => [placed(c, e.x, e.y, e.i >= e.of ? "race_finish" : "race_gate", 8, { params: { strength: e.of > 0 ? e.i / e.of : 0 } })],
+  clock: (e) => [call(`clock_${e.phase}`, 4, { vol: 0.8 })],
+  discover: () => [call("discover", 7)],
+  save: () => [call("save", 3, { vol: 0.7 })],
+  block: (e, c) => [placed(c, e.x, e.y, BLOCK_SOUNDS[e.state], e.state === "hit" ? 4 : 6, {
+    params: { material: c.material(e.block), strength: e.progress },
+  })],
+  craft: () => [call("craft", 7)],
 };
 
 /** Seconds between currency pickups that keep a streak going. */
@@ -152,9 +192,15 @@ export class EventMapper {
   private lastCoin = -Infinity;
   private streakN = 0;
   private items = new Map<string, ItemKind>();
+  private gunIds = new Set<string>();
+  private materials = new Map<string, string>();
+  private guns: boolean;
 
   constructor(spec: GameSpec) {
     for (const it of spec.items) this.items.set(it.id, it.kind);
+    this.guns = !!spec.open?.arsenal;
+    if (spec.open) for (const w of spec.weapons) if (w.ammo) this.gunIds.add(w.id);
+    for (const b of spec.blocks ?? []) this.materials.set(b.id, blockMaterial(b));
   }
 
   map(events: readonly SimEvent[], state: SimState, now: number): SfxCall[] {
@@ -165,6 +211,9 @@ export class EventMapper {
       playerId: state.player.entity,
       batch: events,
       itemKind: (id) => this.items.get(id),
+      isGun: (id) => this.gunIds.has(id),
+      guns: this.guns,
+      material: (id) => this.materials.get(id) ?? "stone",
       at: (x, y) => {
         const dx = x - cam.x;
         const dy = y - cam.y;

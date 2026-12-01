@@ -64,11 +64,63 @@ Games with `spec.open` (docs/OPENWORLD.md) get an extra layer, all in `src/ui/op
 
 Pure helpers have tests in `open/open.test.ts`: `geo.ts` (which map to show, the explored bitset, the road route by A*, chunk pixels), `markers.ts` (icon, colour and legend name per marker), `missions.ts`, `crafting.ts`, `status.ts`. The map ground is drawn from one cached canvas per 32-tile chunk (`mapdraw.ts`), rebuilt only for chunks the player's edits touch.
 
-Menus open with M (map), C or I (items and crafting), B (build mode), V (weapon wheel) and the right stick click (map) through `open/keys.tsx`, a HUD-local listener like the "What now?" key, until the input layer (R2) binds them.
+Controls come from the input layer ("Open worlds" below): it turns the map, crafting, bag and build keys into UI commands, and the HUD names them with `controlLabel(action, kind, view, input.profile)` (glyphs, hint tokens such as `{map}`, `{reload}`, `{build}` in open-world games, and the What now? list from `openControlGroups`). The HUD itself only opens the weapon wheel when Next is held (V or RB, `open/keys.tsx`). On touch it draws the input layer's `touchLayout` (`open/OpenTouch.tsx`: the foot layout's extras, the drive layout with Brake, Drift, Get out and Horn, the build layout with Place, Mine and tap-to-target) and its top row beside the minimap.
 
 **Saves** (`player/saves.ts`): on the sim's `save` event the shell writes a `SaveGame` to local storage under `gen:save:<game id>` (`GamePlayerProps.gameId`, else a slug of the title), keeping the previous one as `:backup`, and adds a "Saved" toast when the write worked. A save whose `specHash` or `seed` differs from the running game is never loaded. Storage that is missing, blocked or full only means no saves. `HudProps.saves` gives the title screen Continue.
 
-Dev page scenarios (`?state=ow_city`, `ow_offer`, `ow_drive`, `ow_race`, `ow_failed`, `ow_wheel`, `ow_map`, `ow_passed`, `ow_interior`, `ow_dusk`, `ow_craft`, `ow_items`, `ow_build`, `ow_sleep`, `ow_title`; `&game=city|survival`) run on hand-built worlds (`dev-ui/openWorld.ts`) and mock states (`dev-ui/openMocks.ts`) until the world generator and the open-world sim land. `dev-ui/flows.cjs` drives them.
+Dev page scenarios (`?state=ow_city`, `ow_offer`, `ow_drive`, `ow_race`, `ow_failed`, `ow_wheel`, `ow_map`, `ow_passed`, `ow_interior`, `ow_dusk`, `ow_craft`, `ow_items`, `ow_build`, `ow_sleep`, `ow_title`; `&game=city|survival`) run on hand-built worlds (`dev-ui/openWorld.ts`) and mock states (`dev-ui/openMocks.ts`), reading input through `readFrame` as the shell does. `node packages/runtime/dev-ui/flows-open.cjs` drives them by keyboard, gamepad and touch. `open/live.test.ts` runs the HUD on the real sim core (S1) and its test world.
+## Open worlds (docs/OPENWORLD.md, work package R2)
+
+Everything here applies only to games with `spec.open`; every other game keeps its bindings, sounds and renderer exactly.
+
+### Input
+
+The shell calls `readFrame` (`src/input/camera.ts`) once per sim tick instead of `input.read`. For open worlds it switches the input to the **open binding profile** (`src/input/openBindings.ts`: every classic key keeps its meaning, the open world adds keys), rotates movement and stick aim from camera space into world space by `renderer.view().yaw` (clockwise from north, so "up" always walks away from the camera), sets `InputFrame.cursor` to the world point under the mouse (or the cell tapped in build mode), aims the mouse at that point, resolves menu keys into UI commands against the state (`resolveIntent`), and hands the camera-turn input to `renderer.turnCamera` when the renderer has one.
+
+**Driving.** The vehicle model steers toward the world direction of `moveX/moveY`, length as throttle, more than 135 degrees behind meaning reverse. A stick (pad or touch) already says that after the camera rotation: point where to go. Keys and the pad triggers are an optional extra mode (`src/input/drive.ts`): W/RT accelerate along the heading, S/LT brake and then reverse, A/D or the stick steer up to 60 degrees off the nose (tail swings toward the steer side in reverse), steering with no pedal coasts a rolling vehicle. Both produce the same kind of world vector, so they mean the same in the north-up 2D view and behind the 3D chase camera. While driving, RT and LT are pedals and never fire.
+
+| Action | Keyboard and mouse | Gamepad | Touch |
+|---|---|---|---|
+| Move (on foot) | WASD or arrows, camera-relative | Left stick (d-pad does not walk) | Left stick |
+| Aim | Mouse (world point under it) | Right stick (twin-stick games) | Right stick (twin-stick games) |
+| Fire / attack | LMB, J | X, RT | Attack button |
+| Secondary, mine | RMB, K | LT | Secondary button; Mine in build layout |
+| Special (thrown) | L, Q, middle mouse | Y | Special button |
+| Sprint, dodge | Shift, Space | B | Dash button |
+| Talk, use, get in and out | E | A | Context button; Get out while driving |
+| Quick item | F | D-pad down | Item button |
+| Reload | R | D-pad left | Reload button |
+| Next / previous weapon (or block in build mode) | Wheel down / up, V | RB / LB | Swap (foot), Next / Prev (build) |
+| Weapon wheel | Hold V | Hold RB | |
+| Pick weapon or block | 1 to 9 | | |
+| Map | M | Back (View) | Map (top row) |
+| Crafting, or bag without recipes | C | D-pad up | Craft / Bag (top row) |
+| Bag | I | | |
+| Build mode on and off | B | D-pad right | Build / Done |
+| Build target | Mouse | Cell in front | Tap the cell |
+| Accelerate | W | RT (or push the stick) | Push the steering stick |
+| Brake, reverse | S | LT | Brake button (hold) |
+| Steer | A, D | Left stick | Steering stick (point where to go) |
+| Handbrake | Space | B | Drift button |
+| Horn | G | Right stick click | Horn button |
+| Turn the 3D camera | Z, X | Right stick (when it does not aim) | |
+| Pause | Esc, P | Start | Pause |
+| What now? | H (Tab stays with the HUD) | Left stick click | ? |
+
+The horn rides on the `Jump` bit, which the top-view sim does not otherwise use; on foot `readFrame` clears it. Touch layouts are data (`src/input/touch.ts`: foot, drive and build, with slot positions, bits, drive controls and intents); the HUD draws them through `GameInput.touch` (`tap`, `drive`, `intent` are new). The controls list for "What now?" is `openControlGroups` (`src/input/reference.ts`), grouped On foot, Driving, Building, Menus, current situation first; glyphs and hint tokens for the new actions come from `controlLabel(action, kind, view, input.profile)`.
+
+### Audio
+
+Every open-world event has a sound (`src/audio/sfx/openSounds.ts`, mapping in `sfx/mapping.ts`): vehicle enter, exit, wreck, horn, siren on and off, skid; crashes by speed; wanted up and down; crimes; gunshots for guns with ammo (enemy guns too in arsenal games), automatic and spray guns, weapon switch, reload, reloaded, empty; cash in and out; reputation; mission offer, start, pass, fail, retry; race gates and finish; dawn, day, dusk and night; discoveries; saves; mining hits, breaks and placing by block material (`sfx/materials.ts`); crafting; pickups of tools, blocks, materials, ammo, keys and blueprints. Continuous sounds follow state (`src/audio/open/loops.ts`): the engine of the vehicle driven (through the gears, voiced per vehicle kind), the nearest siren panned and faded by distance, crickets outdoors at night.
+
+### 2D renderer
+
+`src/render2d/open/` draws an area with `open`: chunk render textures (32 px per tile, 20 on low quality, at most 16 or 9 resident) for ground, roads with markings, sidewalks, water, cliffs, flat blocks and buildings (roof, south facade strip, cast shadow); trees, plants, stations, lamps and decor streamed per chunk as sorted sprites; vehicles from the `top` frame rotated by heading or a drawn top-down fallback in the look's paint; night from `clock.sun` with lamps, lit windows and headlights. Library textures are used when a slot resolves (`terrain:<biome>:road|sidewalk|facade|roof`, `block:<id>`, `vehicle:<id>`); otherwise flat deliberate fallbacks. `open/mock.ts` is a hand-built world and state for tests and the harness:
+
+```bash
+pnpm --filter @gen/runtime exec tsx scripts/open2d-assets.ts      # resolve library art for the open fixtures
+scripts/heavy.sh --browser node packages/runtime/scripts/open2d-shots.mjs --out /tmp/open2d
+```
 
 ## Gotchas
 
