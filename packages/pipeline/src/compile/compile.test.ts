@@ -108,6 +108,18 @@ describe("compile repairs", () => {
     expect(spec.bosses[0]!.phases.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("makes a repeated boss phase learn a new move", () => {
+    const a = base();
+    const atk = { pattern: "charge" as const, power: 2, speed: 2, element: "none" as const, minion: "" };
+    a.encounters!.bosses![0]!.phases = [
+      { untilHpPct: 50, bark: "", attacks: [atk, { ...atk, pattern: "slam" }] },
+      { untilHpPct: 0, bark: "", attacks: [{ ...atk, speed: 4 }, { ...atk, pattern: "slam", speed: 4 }] },
+    ];
+    const { spec } = compile(a);
+    const ph = spec.bosses[0]!.phases;
+    expect(ph[1]!.attacks.map((x) => x.pattern)).toEqual(["charge", "slam", "leap"]);
+  });
+
   it("repairs dialogue graphs", () => {
     const a = base();
     const d = a.narrative!.dialogues![0]!;

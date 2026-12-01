@@ -47,6 +47,8 @@ export interface ImageRequest {
   quality: "low" | "medium" | "high";
   transparent: boolean;
   format: "png" | "webp";
+  /** 0-100 for webp output; lower is smaller. */
+  compression?: number;
   timeoutMs: number;
 }
 

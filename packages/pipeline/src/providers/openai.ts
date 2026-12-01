@@ -83,6 +83,7 @@ export class OpenAIProvider {
         size: req.size,
         quality: req.quality,
         output_format: req.format,
+        ...(req.compression !== undefined && req.format === "webp" ? { output_compression: req.compression } : {}),
         ...(req.transparent ? { background: "transparent" } : {}),
         n: 1,
       } as unknown as OpenAI.Images.ImageGenerateParamsNonStreaming;

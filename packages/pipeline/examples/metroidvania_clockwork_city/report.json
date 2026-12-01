@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "issues": [
+    {
+      "code": "pipeline.note",
+      "severity": "info",
+      "path": "",
+      "message": "verified with static checks only (@gen/verify not available)"
+    },
+    {
+      "code": "pipeline.note",
+      "severity": "info",
+      "path": "",
+      "message": "visual check skipped: no screenshots"
+    }
+  ],
+  "playtests": [],
+  "balance": {},
+  "checklist": [
+    {
+      "id": "c_min_regions_4",
+      "pass": true,
+      "note": "4 regions"
+    },
+    {
+      "id": "c_manual_1",
+      "pass": true,
+      "note": "not machine-checked"
+    },
+    {
+      "id": "c_has_ability_swim",
+      "pass": true,
+      "note": "swim is obtainable"
+    },
+    {
+      "id": "c_has_ability_dash",
+      "pass": true,
+      "note": "dash is obtainable"
+    },
+    {
+      "id": "c_has_item_kind_collectible",
+      "pass": true,
+      "note": "item kind collectible"
+    },
+    {
+      "id": "c_has_choice_5",
+      "pass": true,
+      "note": "1 choices with consequences"
+    },
+    {
+      "id": "c_boss_min_phases_last_minute",
+      "pass": true,
+      "note": "last_minute has 3 phases"
+    }
+  ],
+  "ms": 3
+}

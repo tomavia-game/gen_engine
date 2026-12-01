@@ -896,6 +896,18 @@ function normPhases(raw: Rec[], ctx: Ctx, fallbackMinion: string): Boss["phases"
     p.untilHpPct = v;
     prev = v;
   });
+  // A phase that repeats the previous one's patterns learns one new, telegraphed move, so every phase change is felt.
+  const ESCALATE: BossAttack["pattern"][] = ["leap", "ring", "dash_combo", "rain", "spikes", "aimed_burst", "slam", "fan"];
+  for (let i = 1; i < phases.length; i++) {
+    const prev = new Set(phases[i - 1]!.attacks.map((x) => x.pattern));
+    const cur = phases[i]!.attacks;
+    if (cur.every((x) => prev.has(x.pattern)) && cur.length < 6) {
+      const used = new Set(phases.flatMap((p) => p.attacks.map((x) => x.pattern)));
+      const pattern = ESCALATE.find((x) => !used.has(x)) ?? ESCALATE.find((x) => !prev.has(x))!;
+      cur.push({ pattern, power: Math.min(5, 2 + i), speed: Math.min(5, 2 + i), element: "none", minion: "" });
+      ctx.repairs.push(`boss phase ${i + 1} repeated the previous phase; added ${pattern}`);
+    }
+  }
   // Every phase keeps at least one real attack (enrage alone cannot hurt anyone).
   for (const p of phases) if (p.attacks.every((x) => x.pattern === "enrage" || x.pattern === "shield_phase")) p.attacks.push({ pattern: "fan", power: 2, speed: 2, element: "none", minion: "" });
   return phases;

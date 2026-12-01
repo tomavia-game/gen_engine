@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "issues": [
+    {
+      "code": "pipeline.note",
+      "severity": "info",
+      "path": "",
+      "message": "verified with static checks only (@gen/verify not available)"
+    },
+    {
+      "code": "pipeline.note",
+      "severity": "info",
+      "path": "",
+      "message": "visual check skipped: no screenshots"
+    }
+  ],
+  "playtests": [],
+  "balance": {},
+  "checklist": [
+    {
+      "id": "c_manual_0",
+      "pass": true,
+      "note": "not machine-checked"
+    },
+    {
+      "id": "c_manual_1",
+      "pass": true,
+      "note": "not machine-checked"
+    },
+    {
+      "id": "c_uses_weapon_kind_melee_swing",
+      "pass": true,
+      "note": "weapon kind melee_swing"
+    },
+    {
+      "id": "c_uses_weapon_kind_ranged_shot",
+      "pass": true,
+      "note": "weapon kind ranged_shot"
+    },
+    {
+      "id": "c_has_ability_swim",
+      "pass": true,
+      "note": "swim is obtainable"
+    },
+    {
+      "id": "c_has_upgrades_5",
+      "pass": true,
+      "note": "8 upgrades"
+    },
+    {
+      "id": "c_boss_min_phases_underwool",
+      "pass": true,
+      "note": "underwool has 4 phases"
+    }
+  ],
+  "ms": 3
+}

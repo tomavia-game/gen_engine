@@ -1,0 +1,2142 @@
+{
+  "spec": {
+    "version": 1,
+    "meta": {
+      "title": "The Turning Furrow",
+      "tagline": "One field, four seasons, and a seed that needs them all.",
+      "synopsis": "Pip, the smallest hand at harvest, carries the only kernel saved for next year. Win four seasonal blessings with a pruning hook, a seed sling, and a well-timed roll—then plant where every furrow meets.",
+      "seed": 4242,
+      "view": "top",
+      "render": "2d",
+      "tone": "Painted orchard myth, from green exuberance through white stillness to the",
+      "minutes": 24,
+      "difficulty": "standard"
+    },
+    "brief": {
+      "loop": "Sling seeds while circling, roll through the tell, then hook twice during recovery; learn each new furrow before pressing closer.",
+      "fantasy": "You are the year's last field hand, winning each season's blessing with a pruning hook and a sling.",
+      "twist": "Every season claims the same cross-shaped field, but the path that sheltered you last season now invites a hit.",
+      "checklist": [
+        {
+          "id": "c_manual_0",
+          "text": "Duel Calyx, High Noon, Glean and Underwool in order, one season per field.",
+          "check": "manual",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "id": "c_manual_1",
+          "text": "Each season reshapes the same crossed furrows, opening a safe detour before the next attack.",
+          "check": "manual",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "id": "c_uses_weapon_kind_melee_swing",
+          "text": "Punish a missed landing or stalled sweep with the Briar Hook.",
+          "check": "uses_weapon_kind",
+          "ref": "melee_swing",
+          "n": 0
+        },
+        {
+          "id": "c_uses_weapon_kind_ranged_shot",
+          "text": "Keep fighting across a blocked furrow with the Seed Sling.",
+          "check": "uses_weapon_kind",
+          "ref": "ranged_shot",
+          "n": 0
+        },
+        {
+          "id": "c_has_ability_swim",
+          "text": "Try Spring’s Reed Cuffs in the practice pool before swimming past the flooded summer stile.",
+          "check": "has_ability",
+          "ref": "swim",
+          "n": 0
+        },
+        {
+          "id": "c_has_upgrades_5",
+          "text": "Spend victory experience on upgrades during campfire breathers.",
+          "check": "has_upgrades",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "id": "c_boss_min_phases_underwool",
+          "text": "Read four phases of Underwool’s changing fleece before planting the Last Kernel.",
+          "check": "boss_min_phases",
+          "ref": "underwool",
+          "n": 4
+        }
+      ]
+    },
+    "look": {
+      "treatment": "painted",
+      "uiTheme": "parchment",
+      "sfxKit": "soft",
+      "health": "hearts",
+      "music": {
+        "title": "adventurous",
+        "explore": "cozy",
+        "combat": "tense",
+        "boss": "epic"
+      },
+      "titleCard": "gen:titlecard"
+    },
+    "player": {
+      "name": "Pip",
+      "look": {
+        "tags": "Small brown hare, indigo field smock, red neckerchief, brass pruning hook and seed sling",
+        "asset": "gen:player"
+      },
+      "hp": 3,
+      "speed": 4,
+      "jump": 3,
+      "aim": "twin_stick",
+      "abilities": [
+        "dash"
+      ],
+      "primary": "briar_hook",
+      "secondary": "seed_sling",
+      "special": "",
+      "items": []
+    },
+    "weapons": [
+      {
+        "id": "briar_hook",
+        "name": "Briar Hook",
+        "kind": "melee_swing",
+        "look": {
+          "tags": "Crescent brass pruning blade, ash handle, indigo cord wrap"
+        },
+        "damage": 4,
+        "speed": 4,
+        "range": 2,
+        "knockback": 2,
+        "element": "none",
+        "count": 2,
+        "spread": 0,
+        "pierce": 0,
+        "bounce": 0,
+        "homing": false,
+        "arc": false
+      },
+      {
+        "id": "seed_sling",
+        "name": "Seed Sling",
+        "kind": "ranged_shot",
+        "look": {
+          "tags": "Braided flax sling, red leather cradle, pale seed pellets"
+        },
+        "damage": 2,
+        "speed": 3,
+        "range": 4,
+        "knockback": 1,
+        "element": "none",
+        "count": 1,
+        "spread": 0,
+        "pierce": 0,
+        "bounce": 0,
+        "homing": false,
+        "arc": false
+      }
+    ],
+    "enemies": [
+      {
+        "id": "burr_lamb",
+        "name": "Burr Lamb",
+        "archetype": "chaser",
+        "look": {
+          "tags": "Round green burr on four cream woolly legs, folded leaf ears"
+        },
+        "toughness": 1,
+        "speed": 2,
+        "power": 1,
+        "aggression": 3,
+        "element": "none",
+        "flying": false,
+        "minion": "",
+        "drops": [
+          {
+            "item": "orchard_berry",
+            "chance": 0.2
+          }
+        ],
+        "behavior": ""
+      },
+      {
+        "id": "kiln_cricket",
+        "name": "Kiln Cricket",
+        "archetype": "shooter",
+        "look": {
+          "tags": "Brass cricket with long angular legs, black wing seams and an ember-red throat"
+        },
+        "toughness": 2,
+        "speed": 3,
+        "power": 2,
+        "aggression": 3,
+        "element": "fire",
+        "flying": false,
+        "minion": "",
+        "drops": [
+          {
+            "item": "orchard_berry",
+            "chance": 0.25
+          }
+        ],
+        "behavior": ""
+      },
+      {
+        "id": "husk_hen",
+        "name": "Husk Hen",
+        "archetype": "lobber",
+        "look": {
+          "tags": "Plump hen folded from golden corn husks, russet comb, windfall tucked under one wing"
+        },
+        "toughness": 3,
+        "speed": 2,
+        "power": 3,
+        "aggression": 4,
+        "element": "none",
+        "flying": false,
+        "minion": "",
+        "drops": [
+          {
+            "item": "orchard_berry",
+            "chance": 0.3
+          }
+        ],
+        "behavior": ""
+      },
+      {
+        "id": "rime_ram",
+        "name": "Rime Ram",
+        "archetype": "charger",
+        "look": {
+          "tags": "Low square ram with jagged hoarfrost fleece, blue slate horns and dark hooves"
+        },
+        "toughness": 4,
+        "speed": 4,
+        "power": 3,
+        "aggression": 4,
+        "element": "ice",
+        "flying": false,
+        "minion": "",
+        "drops": [
+          {
+            "item": "orchard_berry",
+            "chance": 0.35
+          }
+        ],
+        "behavior": ""
+      }
+    ],
+    "bosses": [
+      {
+        "id": "calyx",
+        "name": "Calyx",
+        "title": "Spring on Four Hooves",
+        "look": {
+          "tags": "Long-legged blossom calf, wet pink ears, pale green coat, branching thorn antlers",
+          "scale": 1.3,
+          "asset": "gen:boss:calyx"
+        },
+        "toughness": 2,
+        "movement": "stalk",
+        "flying": false,
+        "phases": [
+          {
+            "untilHpPct": 55,
+            "attacks": [
+              {
+                "pattern": "leap",
+                "power": 2,
+                "speed": 1,
+                "element": "none",
+                "minion": ""
+              },
+              {
+                "pattern": "aimed_burst",
+                "power": 1,
+                "speed": 2,
+                "element": "none",
+                "minion": ""
+              }
+            ],
+            "bark": "Look how far I reach!"
+          },
+          {
+            "untilHpPct": 0,
+            "attacks": [
+              {
+                "pattern": "spikes",
+                "power": 2,
+                "speed": 1,
+                "element": "none",
+                "minion": ""
+              },
+              {
+                "pattern": "leap",
+                "power": 2,
+                "speed": 2,
+                "element": "none",
+                "minion": ""
+              },
+              {
+                "pattern": "aimed_burst",
+                "power": 1,
+                "speed": 3,
+                "element": "none",
+                "minion": ""
+              }
+            ],
+            "bark": "Was that your path? Take the gate around my thorns."
+          }
+        ],
+        "intro": "Stand back, little hand. I've been folded in a bud all winter.",
+        "defeat": "A little pruning, then. Take my reed cuffs. The pool is shallow at the edge.",
+        "drops": [
+          {
+            "item": "reed_cuffs",
+            "chance": 1
+          }
+        ]
+      },
+      {
+        "id": "high_noon",
+        "name": "High Noon",
+        "title": "Summer at the Bellows",
+        "look": {
+          "tags": "Copper heron on black stilt legs, broad kiln-door wings, long ember-tipped beak",
+          "scale": 1.5
+        },
+        "toughness": 3,
+        "movement": "patrol",
+        "flying": false,
+        "phases": [
+          {
+            "untilHpPct": 68,
+            "attacks": [
+              {
+                "pattern": "laser_sweep",
+                "power": 3,
+                "speed": 1,
+                "element": "fire",
+                "minion": ""
+              },
+              {
+                "pattern": "fan",
+                "power": 1,
+                "speed": 2,
+                "element": "fire",
+                "minion": ""
+              }
+            ],
+            "bark": "Every ear shall ripen."
+          },
+          {
+            "untilHpPct": 34,
+            "attacks": [
+              {
+                "pattern": "bomb_lob",
+                "power": 2,
+                "speed": 2,
+                "element": "fire",
+                "minion": ""
+              },
+              {
+                "pattern": "aimed_burst",
+                "power": 2,
+                "speed": 3,
+                "element": "fire",
+                "minion": ""
+              }
+            ],
+            "bark": "Even the ditch runs warm."
+          },
+          {
+            "untilHpPct": 0,
+            "attacks": [
+              {
+                "pattern": "laser_sweep",
+                "power": 3,
+                "speed": 2,
+                "element": "fire",
+                "minion": ""
+              },
+              {
+                "pattern": "fan",
+                "power": 2,
+                "speed": 3,
+                "element": "fire",
+                "minion": ""
+              },
+              {
+                "pattern": "bomb_lob",
+                "power": 3,
+                "speed": 2,
+                "element": "fire",
+                "minion": ""
+              }
+            ],
+            "bark": "The crossing's alight. Quick, into the water!"
+          }
+        ],
+        "intro": "I heard you splashing at the stile. Let's see how well those reeds hold.",
+        "defeat": "Enough heat. Come close, Pip. Even the ditch smells of warm grain.",
+        "drops": []
+      },
+      {
+        "id": "glean",
+        "name": "Glean",
+        "title": "Autumn with Empty Sleeves",
+        "look": {
+          "tags": "Tall straw scarecrow, rust-red coat with trailing empty sleeves, crooked wooden scythe",
+          "scale": 1.6
+        },
+        "toughness": 4,
+        "movement": "orbit",
+        "flying": false,
+        "phases": [
+          {
+            "untilHpPct": 66,
+            "attacks": [
+              {
+                "pattern": "sweep_melee",
+                "power": 3,
+                "speed": 2,
+                "element": "none",
+                "minion": ""
+              },
+              {
+                "pattern": "fan",
+                "power": 2,
+                "speed": 3,
+                "element": "none",
+                "minion": ""
+              }
+            ],
+            "bark": "Take what you can carry."
+          },
+          {
+            "untilHpPct": 33,
+            "attacks": [
+              {
+                "pattern": "wall",
+                "power": 3,
+                "speed": 2,
+                "element": "none",
+                "minion": ""
+              },
+              {
+                "pattern": "aimed_burst",
+                "power": 2,
+                "speed": 3,
+                "element": "none",
+                "minion": ""
+              }
+            ],
+            "bark": "Leave a lane for the gleaners."
+          },
+          {
+            "untilHpPct": 0,
+            "attacks": [
+              {
+                "pattern": "wall",
+                "power": 3,
+                "speed": 3,
+                "element": "none",
+                "minion": ""
+              },
+              {
+                "pattern": "sweep_melee",
+                "power": 4,
+                "speed": 2,
+                "element": "none",
+                "minion": ""
+              },
+              {
+                "pattern": "fan",
+                "power": 2,
+                "speed": 4,
+                "element": "none",
+                "minion": ""
+              }
+            ],
+            "bark": "Even my coat goes back. Mind the gap by the fence!"
+          }
+        ],
+        "intro": "Pick up what's fallen, Pip. I'll not have a single grain go to waste.",
+        "defeat": "Lay my coat by the fire. There's enough straw in it to keep your paws warm.",
+        "drops": []
+      },
+      {
+        "id": "underwool",
+        "name": "Underwool",
+        "title": "Winter Over the Seed",
+        "look": {
+          "tags": "Massive white ewe with a blanket of snow-heavy fleece, blue-grey knees and a bare black muzzle",
+          "scale": 1.9,
+          "asset": "gen:boss:underwool"
+        },
+        "toughness": 5,
+        "movement": "stationary",
+        "flying": false,
+        "phases": [
+          {
+            "untilHpPct": 75,
+            "attacks": [
+              {
+                "pattern": "slam",
+                "power": 3,
+                "speed": 2,
+                "element": "ice",
+                "minion": ""
+              },
+              {
+                "pattern": "aimed_burst",
+                "power": 2,
+                "speed": 3,
+                "element": "ice",
+                "minion": ""
+              }
+            ],
+            "bark": "Nothing stirs under me."
+          },
+          {
+            "untilHpPct": 50,
+            "attacks": [
+              {
+                "pattern": "laser_sweep",
+                "power": 3,
+                "speed": 2,
+                "element": "fire",
+                "minion": ""
+              },
+              {
+                "pattern": "fan",
+                "power": 2,
+                "speed": 3,
+                "element": "fire",
+                "minion": ""
+              }
+            ],
+            "bark": "I remember the heat."
+          },
+          {
+            "untilHpPct": 25,
+            "attacks": [
+              {
+                "pattern": "wall",
+                "power": 3,
+                "speed": 3,
+                "element": "ice",
+                "minion": ""
+              },
+              {
+                "pattern": "leap",
+                "power": 4,
+                "speed": 2,
+                "element": "ice",
+                "minion": ""
+              }
+            ],
+            "bark": "I remember the reaping. Watch for the gap in the rime."
+          },
+          {
+            "untilHpPct": 0,
+            "attacks": [
+              {
+                "pattern": "wall",
+                "power": 4,
+                "speed": 3,
+                "element": "ice",
+                "minion": ""
+              },
+              {
+                "pattern": "slam",
+                "power": 4,
+                "speed": 3,
+                "element": "ice",
+                "minion": ""
+              },
+              {
+                "pattern": "aimed_burst",
+                "power": 2,
+                "speed": 4,
+                "element": "ice",
+                "minion": ""
+              }
+            ],
+            "bark": "Through the last gate, Pip. I kept the earth soft for you."
+          }
+        ],
+        "intro": "Hush, field hand. The earth is sleeping. Show me why I should wake it.",
+        "defeat": "Plant it here. Then hush a little longer. You'll hear the shell split.",
+        "drops": []
+      }
+    ],
+    "npcs": [
+      {
+        "id": "hem",
+        "name": "Hem",
+        "role": "mentor",
+        "look": {
+          "tags": "Grey hare tailor, patched ochre vest, brass thimble, red thread looped around one wrist"
+        },
+        "bible": {
+          "personality": "Careful and dryly funny. He fusses over seams when he's worried.",
+          "voice": "Short instructions with a pause for Pip to try them. Calls Pip little stitch.",
+          "wants": "To see Pip come home safely in the red neckerchief he cut from his first harvest coat."
+        },
+        "dialogue": "hem_talk",
+        "shop": [],
+        "region": "seed_porch",
+        "at": "flooded_stile"
+      },
+      {
+        "id": "tassel",
+        "name": "Tassel",
+        "role": "quest giver",
+        "look": {
+          "tags": "Broad tawny field mouse, oat-coloured apron, polished granary keys and an almost empty grain sack"
+        },
+        "bible": {
+          "personality": "Practical and quietly generous. Makes light of how little grain is left.",
+          "voice": "Plain, measured sentences. Counts on her claws when thinking and calls Pip field hand.",
+          "wants": "To see another harvest. She saved the planting kernel from her own supper and wants Pip to put it in the ground."
+        },
+        "dialogue": "tassel_talk",
+        "shop": [],
+        "region": "seed_porch",
+        "at": "granary_step"
+      }
+    ],
+    "items": [
+      {
+        "id": "last_kernel",
+        "name": "Last Kernel",
+        "kind": "quest",
+        "look": {
+          "tags": "Single amber grain with a pale seam, nestled in a square of worn blue cloth"
+        },
+        "desc": "The one seed saved for next year. Plant it where four furrows meet.",
+        "ref": "",
+        "n": 0
+      },
+      {
+        "id": "reed_cuffs",
+        "name": "Reed Cuffs",
+        "kind": "ability",
+        "look": {
+          "tags": "Pair of braided green reed cuffs tied with pale rush fibre"
+        },
+        "desc": "Braided reeds keep Pip afloat through irrigation channels.",
+        "ref": "swim",
+        "n": 0
+      },
+      {
+        "id": "whetstone",
+        "name": "Whetstone",
+        "kind": "upgrade",
+        "look": {
+          "tags": "Flat grey sharpening stone in a red leather sleeve, streaked with brass"
+        },
+        "desc": "A smooth stone sharpens both harvest tools.",
+        "ref": "whetstone",
+        "n": 0
+      },
+      {
+        "id": "hare_stitch",
+        "name": "Hare Stitch",
+        "kind": "upgrade",
+        "look": {
+          "tags": "Red double stitch on a small square of indigo cloth"
+        },
+        "desc": "A neat patch helps Pip roll again sooner.",
+        "ref": "hare_stitch",
+        "n": 0
+      },
+      {
+        "id": "orchard_berry",
+        "name": "Orchard Berry",
+        "kind": "heal",
+        "look": {
+          "tags": "Glossy red berry with a pale yellow star at the stem"
+        },
+        "desc": "",
+        "ref": "",
+        "n": 15
+      }
+    ],
+    "upgrades": [
+      {
+        "id": "whetstone",
+        "name": "Whetstone",
+        "desc": "Deal more damage with both harvest tools.",
+        "stat": "damage",
+        "amount": 15,
+        "maxStacks": 1
+      },
+      {
+        "id": "hare_stitch",
+        "name": "Hare Stitch",
+        "desc": "Roll again sooner.",
+        "stat": "dash_cooldown",
+        "amount": 18,
+        "maxStacks": 1
+      },
+      {
+        "id": "hearty_supper",
+        "name": "Hearty Supper",
+        "desc": "Gain more maximum health.",
+        "stat": "max_hp",
+        "amount": 18,
+        "maxStacks": 2
+      },
+      {
+        "id": "light_heel",
+        "name": "Light Heel",
+        "desc": "Move faster between furrows.",
+        "stat": "move_speed",
+        "amount": 8,
+        "maxStacks": 2
+      },
+      {
+        "id": "quick_wrist",
+        "name": "Quick Wrist",
+        "desc": "Swing and sling faster.",
+        "stat": "attack_speed",
+        "amount": 12,
+        "maxStacks": 2
+      },
+      {
+        "id": "double_seed",
+        "name": "Double Seed",
+        "desc": "Sling one extra seed per shot.",
+        "stat": "projectile_count",
+        "amount": 1,
+        "maxStacks": 1
+      },
+      {
+        "id": "quilted_smock",
+        "name": "Quilted Smock",
+        "desc": "Take less damage from hits.",
+        "stat": "armor",
+        "amount": 10,
+        "maxStacks": 2
+      },
+      {
+        "id": "wide_cut",
+        "name": "Wide Cut",
+        "desc": "Cut a wider arc with the hook.",
+        "stat": "area",
+        "amount": 20,
+        "maxStacks": 1
+      }
+    ],
+    "objects": [
+      {
+        "id": "stile_sign",
+        "type": "sign",
+        "name": "Summer Stile",
+        "look": {
+          "tags": "Blue plank on a crooked post, four carved furrows, waterline stains"
+        },
+        "region": "seed_porch",
+        "at": "flooded_stile",
+        "item": "",
+        "flag": "",
+        "text": "Summer lies past the flooded stile. Spring's reed cuffs will get you across.",
+        "hidden": false
+      },
+      {
+        "id": "spring_thorns",
+        "type": "spikes",
+        "name": "Briar Furrow",
+        "look": {
+          "tags": "Straight row of hooked green thorns with pink tips"
+        },
+        "region": "milkbud_field",
+        "at": "blossom_cross",
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": true
+      },
+      {
+        "id": "spring_fence",
+        "type": "door",
+        "name": "Meadow Wicket",
+        "look": {
+          "tags": "Low white wicker gate with a green reed latch"
+        },
+        "region": "milkbud_field",
+        "at": "practice_pool",
+        "gate": {
+          "kind": "flag",
+          "ref": "spring_detour",
+          "n": 1
+        },
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": false
+      },
+      {
+        "id": "summer_jets",
+        "type": "flame_jet",
+        "name": "Kiln Vents",
+        "look": {
+          "tags": "Copper mouths in cracked clay, each rim glowing before it flares"
+        },
+        "region": "brass_acre",
+        "at": "kiln_cross",
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": true
+      },
+      {
+        "id": "summer_fence",
+        "type": "door",
+        "name": "Ditch Wicket",
+        "look": {
+          "tags": "Scorched slat gate with a turquoise tile on its latch"
+        },
+        "region": "brass_acre",
+        "at": "cool_ditch",
+        "gate": {
+          "kind": "flag",
+          "ref": "summer_detour",
+          "n": 1
+        },
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": false
+      },
+      {
+        "id": "autumn_saws",
+        "type": "saw",
+        "name": "Reaping Teeth",
+        "look": {
+          "tags": "Toothed bronze discs on rails along the inner return lane"
+        },
+        "region": "russet_fold",
+        "at": "reaping_cross",
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": true
+      },
+      {
+        "id": "autumn_fence",
+        "type": "door",
+        "name": "Outer Wicket",
+        "look": {
+          "tags": "Broad hazel gate with copper leaves caught in the hinges"
+        },
+        "region": "russet_fold",
+        "at": "reaping_cross",
+        "gate": {
+          "kind": "flag",
+          "ref": "autumn_detour",
+          "n": 1
+        },
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": false
+      },
+      {
+        "id": "stubble_campfire",
+        "type": "campfire",
+        "name": "Stubble Fire",
+        "look": {
+          "tags": "Low amber flame in a stone ring, a folded wool seat beside it"
+        },
+        "region": "russet_fold",
+        "at": "stubble_fire",
+        "gate": {
+          "kind": "boss",
+          "ref": "glean",
+          "n": 1
+        },
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": false
+      },
+      {
+        "id": "winter_rime",
+        "type": "spikes",
+        "name": "Rime Teeth",
+        "look": {
+          "tags": "Broken lines of blue ice needles with earth showing in the gaps"
+        },
+        "region": "hush_plot",
+        "at": "rime_cross",
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": true
+      },
+      {
+        "id": "planting_altar",
+        "type": "altar",
+        "name": "Planting Bed",
+        "look": {
+          "tags": "Hand-sized hollow of dark soil where four white furrows meet"
+        },
+        "region": "hush_plot",
+        "at": "seed_bed",
+        "gate": {
+          "kind": "boss",
+          "ref": "underwool",
+          "n": 1
+        },
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": false
+      }
+    ],
+    "regions": [
+      {
+        "id": "seed_porch",
+        "name": "Seed Porch",
+        "biome": "farm",
+        "layout": "top_town",
+        "size": "S",
+        "difficulty": 1,
+        "palette": "verdant_dawn",
+        "lighting": "day",
+        "weather": "none",
+        "beats": [
+          {
+            "beat": "intro",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "granary_step"
+          },
+          {
+            "beat": "npc",
+            "ref": "tassel"
+          },
+          {
+            "beat": "npc",
+            "ref": "hem"
+          },
+          {
+            "beat": "choice",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "flooded_stile"
+          },
+          {
+            "beat": "exit",
+            "ref": ""
+          }
+        ],
+        "enemies": [],
+        "boss": "",
+        "landmarks": [
+          {
+            "id": "granary_step",
+            "name": "Granary Step",
+            "tags": "Worn oak step beneath a red granary door, with an empty grain sack on the rail"
+          },
+          {
+            "id": "flooded_stile",
+            "name": "Flooded Stile",
+            "tags": "White fence steps sunk in blue irrigation water, with four cross-shaped fields visible beyond"
+          }
+        ],
+        "connections": [
+          {
+            "to": "milkbud_field"
+          }
+        ],
+        "intro": "One kernel left in the granary."
+      },
+      {
+        "id": "milkbud_field",
+        "name": "Milkbud Field",
+        "biome": "meadow",
+        "layout": "top_arena",
+        "size": "M",
+        "difficulty": 2,
+        "palette": "sunny_meadow",
+        "lighting": "day",
+        "weather": "petals",
+        "beats": [
+          {
+            "beat": "intro",
+            "ref": ""
+          },
+          {
+            "beat": "teach",
+            "ref": "dash"
+          },
+          {
+            "beat": "landmark",
+            "ref": "blossom_cross"
+          },
+          {
+            "beat": "combat_room",
+            "ref": ""
+          },
+          {
+            "beat": "rest",
+            "ref": ""
+          },
+          {
+            "beat": "boss",
+            "ref": "calyx"
+          },
+          {
+            "beat": "treasure",
+            "ref": "reed_cuffs"
+          },
+          {
+            "beat": "teach",
+            "ref": "swim"
+          },
+          {
+            "beat": "landmark",
+            "ref": "practice_pool"
+          },
+          {
+            "beat": "exit",
+            "ref": ""
+          }
+        ],
+        "enemies": [
+          {
+            "enemy": "burr_lamb",
+            "weight": 5
+          },
+          {
+            "enemy": "kiln_cricket",
+            "weight": 0.5
+          }
+        ],
+        "boss": "calyx",
+        "landmarks": [
+          {
+            "id": "blossom_cross",
+            "name": "Blossom Cross",
+            "tags": "Pink petals on four soft-earth furrows, with pale thorn buds and a low wicker side gate"
+          },
+          {
+            "id": "practice_pool",
+            "name": "Practice Pool",
+            "tags": "Clear reed-ringed pool with gentle banks, just inside the flooded summer stile"
+          }
+        ],
+        "connections": [
+          {
+            "to": "brass_acre",
+            "gate": {
+              "kind": "ability",
+              "ref": "swim",
+              "n": 1
+            }
+          },
+          {
+            "to": "seed_porch"
+          }
+        ],
+        "intro": "Spring wants room to grow."
+      },
+      {
+        "id": "brass_acre",
+        "name": "Brass Acre",
+        "biome": "farm",
+        "layout": "top_arena",
+        "size": "M",
+        "difficulty": 4,
+        "palette": "golden_hour",
+        "lighting": "day",
+        "weather": "embers",
+        "beats": [
+          {
+            "beat": "intro",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "cool_ditch"
+          },
+          {
+            "beat": "teach",
+            "ref": "swim"
+          },
+          {
+            "beat": "landmark",
+            "ref": "kiln_cross"
+          },
+          {
+            "beat": "hazards",
+            "ref": ""
+          },
+          {
+            "beat": "combat_room",
+            "ref": ""
+          },
+          {
+            "beat": "rest",
+            "ref": ""
+          },
+          {
+            "beat": "boss",
+            "ref": "high_noon"
+          },
+          {
+            "beat": "exit",
+            "ref": ""
+          }
+        ],
+        "enemies": [
+          {
+            "enemy": "kiln_cricket",
+            "weight": 4
+          },
+          {
+            "enemy": "burr_lamb",
+            "weight": 2
+          }
+        ],
+        "boss": "high_noon",
+        "landmarks": [
+          {
+            "id": "kiln_cross",
+            "name": "Kiln Cross",
+            "tags": "Four brick-lined furrows meeting at a scorched crossing, with copper vents and charred fence gates"
+          },
+          {
+            "id": "cool_ditch",
+            "name": "Cool Ditch",
+            "tags": "Blue irrigation channel under drooping barley, with low banks on either side"
+          }
+        ],
+        "connections": [
+          {
+            "to": "russet_fold",
+            "gate": {
+              "kind": "boss",
+              "ref": "high_noon",
+              "n": 1
+            }
+          },
+          {
+            "to": "milkbud_field"
+          }
+        ],
+        "intro": "The grain crackles in the heat."
+      },
+      {
+        "id": "russet_fold",
+        "name": "Russet Fold",
+        "biome": "autumn_woods",
+        "layout": "top_arena",
+        "size": "M",
+        "difficulty": 6,
+        "palette": "autumn_rust",
+        "lighting": "dusk",
+        "weather": "leaves",
+        "beats": [
+          {
+            "beat": "intro",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "reaping_cross"
+          },
+          {
+            "beat": "hazards",
+            "ref": ""
+          },
+          {
+            "beat": "ambush",
+            "ref": ""
+          },
+          {
+            "beat": "rest",
+            "ref": ""
+          },
+          {
+            "beat": "boss",
+            "ref": "glean"
+          },
+          {
+            "beat": "landmark",
+            "ref": "stubble_fire"
+          },
+          {
+            "beat": "rest",
+            "ref": ""
+          },
+          {
+            "beat": "exit",
+            "ref": ""
+          }
+        ],
+        "enemies": [
+          {
+            "enemy": "husk_hen",
+            "weight": 4
+          },
+          {
+            "enemy": "burr_lamb",
+            "weight": 2
+          },
+          {
+            "enemy": "kiln_cricket",
+            "weight": 1
+          }
+        ],
+        "boss": "glean",
+        "landmarks": [
+          {
+            "id": "reaping_cross",
+            "name": "Reaping Cross",
+            "tags": "Four rust-red furrows with iron saw tracks under loose straw and a hinged outer fence"
+          },
+          {
+            "id": "stubble_fire",
+            "name": "Stubble Fire",
+            "tags": "Small amber campfire in a ring of flat stones, its smoke rising straight above cut stalks"
+          }
+        ],
+        "connections": [
+          {
+            "to": "hush_plot",
+            "gate": {
+              "kind": "boss",
+              "ref": "glean",
+              "n": 1
+            }
+          },
+          {
+            "to": "brass_acre"
+          }
+        ],
+        "intro": "Autumn leaves one row uncut."
+      },
+      {
+        "id": "hush_plot",
+        "name": "Hush Plot",
+        "biome": "snow",
+        "layout": "top_arena",
+        "size": "M",
+        "difficulty": 8,
+        "palette": "frost_moon",
+        "lighting": "night",
+        "weather": "snow",
+        "beats": [
+          {
+            "beat": "intro",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "rime_cross"
+          },
+          {
+            "beat": "hazards",
+            "ref": ""
+          },
+          {
+            "beat": "combat_room",
+            "ref": ""
+          },
+          {
+            "beat": "rest",
+            "ref": ""
+          },
+          {
+            "beat": "boss",
+            "ref": "underwool"
+          },
+          {
+            "beat": "landmark",
+            "ref": "seed_bed"
+          }
+        ],
+        "enemies": [
+          {
+            "enemy": "rime_ram",
+            "weight": 4
+          },
+          {
+            "enemy": "husk_hen",
+            "weight": 2
+          },
+          {
+            "enemy": "kiln_cricket",
+            "weight": 1
+          }
+        ],
+        "boss": "underwool",
+        "landmarks": [
+          {
+            "id": "rime_cross",
+            "name": "Rime Cross",
+            "tags": "Four blue-white furrows broken by rows of frost spikes, with clear gaps and snow-crusted side gates"
+          },
+          {
+            "id": "seed_bed",
+            "name": "Seed Bed",
+            "tags": "A handspan of dark, bare earth at the crossing behind the last frost-white fence"
+          }
+        ],
+        "connections": [
+          {
+            "to": "russet_fold"
+          }
+        ],
+        "intro": "Under the snow, the earth is soft."
+      }
+    ],
+    "start": "seed_porch",
+    "quests": [
+      {
+        "id": "the_turning_furrow",
+        "title": "The Turning Furrow",
+        "desc": "Carry the last kernel through four seasons and plant it in the thaw.",
+        "main": true,
+        "auto": true,
+        "stages": [
+          {
+            "text": "Speak with Tassel at the Granary Step.",
+            "objective": {
+              "type": "talk",
+              "ref": "tassel",
+              "to": "",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "give_item",
+                "ref": "last_kernel",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "hint",
+                "ref": "",
+                "n": 0,
+                "at": "",
+                "text": "See Hem before you leave. The flooded stile is the way to Summer, not Spring."
+              }
+            ]
+          },
+          {
+            "text": "Win Calyx's blessing in Milkbud Field.",
+            "objective": {
+              "type": "defeat",
+              "ref": "calyx",
+              "to": "",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "spawn_item",
+                "ref": "reed_cuffs",
+                "n": 1,
+                "at": "practice_pool",
+                "text": ""
+              },
+              {
+                "do": "heal",
+                "ref": "",
+                "n": 100,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "text": "Take the Reed Cuffs beside the Practice Pool.",
+            "objective": {
+              "type": "collect",
+              "ref": "reed_cuffs",
+              "to": "",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "hint",
+                "ref": "",
+                "n": 0,
+                "at": "",
+                "text": "Walk straight into the pool to swim. Then cross the flooded stile to Brass Acre."
+              }
+            ]
+          },
+          {
+            "text": "Win High Noon's blessing in Brass Acre.",
+            "objective": {
+              "type": "defeat",
+              "ref": "high_noon",
+              "to": "",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "heal",
+                "ref": "",
+                "n": 100,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "text": "Win Glean's blessing in Russet Fold.",
+            "objective": {
+              "type": "defeat",
+              "ref": "glean",
+              "to": "",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "hint",
+                "ref": "",
+                "n": 0,
+                "at": "",
+                "text": "Rest by the Stubble Fire and spend your earned experience before Winter."
+              }
+            ]
+          },
+          {
+            "text": "Win Underwool's blessing in Hush Plot.",
+            "objective": {
+              "type": "defeat",
+              "ref": "underwool",
+              "to": "",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "set_weather",
+                "ref": "none",
+                "n": 0,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "set_music",
+                "ref": "serene",
+                "n": 0,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "text": "Plant the Last Kernel in the Seed Bed.",
+            "objective": {
+              "type": "deliver",
+              "ref": "last_kernel",
+              "to": "planting_altar",
+              "n": 1
+            },
+            "then": []
+          }
+        ],
+        "rewards": [
+          {
+            "do": "win",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "In the hush, the kernel splits."
+          }
+        ],
+        "next": ""
+      }
+    ],
+    "dialogues": [
+      {
+        "id": "tassel_talk",
+        "starts": [
+          {
+            "node": "first_green",
+            "if": [
+              {
+                "test": "quest",
+                "ref": "the_turning_furrow",
+                "op": "done",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "summer_stile",
+            "if": [
+              {
+                "test": "has_ability",
+                "ref": "swim",
+                "op": "is",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "kernel_kept",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "last_kernel",
+                "op": "ge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "node": "last_grain",
+            "if": []
+          }
+        ],
+        "nodes": [
+          {
+            "id": "last_grain",
+            "who": "tassel",
+            "text": "Hold out your paw, field hand. I kept one kernel out of my supper. The broth hardly noticed.",
+            "emote": "neutral",
+            "next": "four_seasons",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "four_seasons",
+            "who": "tassel",
+            "text": "Spring first. Then Summer, Autumn, Winter. When the ewe stands aside, plant it where the four furrows meet.",
+            "emote": "thinking",
+            "next": "end",
+            "choices": [],
+            "do": [
+              {
+                "do": "give_item",
+                "ref": "last_kernel",
+                "n": 1,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "id": "kernel_kept",
+            "who": "tassel",
+            "text": "Keep it in the dry pocket, field hand. The flooded stile can wait. Calyx has the first say.",
+            "emote": "neutral",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "summer_stile",
+            "who": "tassel",
+            "text": "Reed cuffs. Good. Try them in the practice pool before you take the stile. No sense learning to swim in a hurry.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "first_green",
+            "who": "tassel",
+            "text": "I heard the shell split. Such a little tick, field hand. I set out the big sack anyway.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": []
+          }
+        ]
+      },
+      {
+        "id": "hem_talk",
+        "starts": [
+          {
+            "node": "porch_return",
+            "if": [
+              {
+                "test": "quest",
+                "ref": "the_turning_furrow",
+                "op": "done",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "reed_return",
+            "if": [
+              {
+                "test": "has_ability",
+                "ref": "swim",
+                "op": "is",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "edge_ready",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "whetstone",
+                "op": "ge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "node": "footing_ready",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "hare_stitch",
+                "op": "ge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "node": "coat_scrap",
+            "if": []
+          }
+        ],
+        "nodes": [
+          {
+            "id": "coat_scrap",
+            "who": "hem",
+            "text": "Chin up, little stitch. That red kerchief came off my first harvest coat. Hold still while I tuck the end.",
+            "emote": "worried",
+            "next": "one_favor",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "one_favor",
+            "who": "hem",
+            "text": "I've time for a whetstone or a stitch. Which will get you home with fewer holes?",
+            "emote": "thinking",
+            "next": "end",
+            "choices": [
+              {
+                "text": "Sharpen my hook.",
+                "next": "edge_ready",
+                "if": [],
+                "do": [
+                  {
+                    "do": "give_item",
+                    "ref": "whetstone",
+                    "n": 1,
+                    "at": "",
+                    "text": ""
+                  },
+                  {
+                    "do": "grant_upgrade",
+                    "ref": "whetstone",
+                    "n": 0,
+                    "at": "",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "text": "Mind my footing.",
+                "next": "footing_ready",
+                "if": [],
+                "do": [
+                  {
+                    "do": "give_item",
+                    "ref": "hare_stitch",
+                    "n": 1,
+                    "at": "",
+                    "text": ""
+                  },
+                  {
+                    "do": "grant_upgrade",
+                    "ref": "hare_stitch",
+                    "n": 0,
+                    "at": "",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            "do": []
+          },
+          {
+            "id": "edge_ready",
+            "who": "hem",
+            "text": "Sling from the edge. Roll when the calf comes down. Antlers stuck? Two cuts, little stitch. Don't stay for a third.",
+            "emote": "neutral",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "footing_ready",
+            "who": "hem",
+            "text": "There. Try two quick rolls. Feel the difference? When those antlers branch, watch the fence, not the furrow.",
+            "emote": "neutral",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "reed_return",
+            "who": "hem",
+            "text": "Wet to the elbows, little stitch. Good. When the crossing flares, take the ditch. Let the heron cool its beak before you go in.",
+            "emote": "thinking",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "porch_return",
+            "who": "hem",
+            "text": "Mud on the kerchief. My old coat wore it in just that spot. Leave it, little stitch.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": []
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "id": "spring_turn",
+        "on": "boss_phase",
+        "ref": "calyx",
+        "n": 2,
+        "if": [],
+        "do": [
+          {
+            "do": "set_flag",
+            "ref": "spring_detour",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "open",
+            "ref": "spring_fence",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "reveal",
+            "ref": "spring_thorns",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "toast",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "Thorns fill the straight furrow. Go around by the pool."
+          }
+        ],
+        "once": false
+      },
+      {
+        "id": "summer_turn",
+        "on": "boss_phase",
+        "ref": "high_noon",
+        "n": 3,
+        "if": [],
+        "do": [
+          {
+            "do": "set_flag",
+            "ref": "summer_detour",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "open",
+            "ref": "summer_fence",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "reveal",
+            "ref": "summer_jets",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "toast",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "The crossing flares. The ditch is open."
+          }
+        ],
+        "once": false
+      },
+      {
+        "id": "autumn_turn",
+        "on": "boss_phase",
+        "ref": "glean",
+        "n": 3,
+        "if": [],
+        "do": [
+          {
+            "do": "set_flag",
+            "ref": "autumn_detour",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "open",
+            "ref": "autumn_fence",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "reveal",
+            "ref": "autumn_saws",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "toast",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "Saws take the inside lane. Run the outer fence."
+          }
+        ],
+        "once": false
+      },
+      {
+        "id": "winter_turn",
+        "on": "boss_phase",
+        "ref": "underwool",
+        "n": 4,
+        "if": [],
+        "do": [
+          {
+            "do": "reveal",
+            "ref": "winter_rime",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "toast",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "Cross where dark soil breaks the frost."
+          }
+        ],
+        "once": false
+      },
+      {
+        "id": "winter_yields",
+        "on": "boss_defeated",
+        "ref": "underwool",
+        "n": 0,
+        "if": [],
+        "do": [
+          {
+            "do": "open",
+            "ref": "planting_altar",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "banner",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "The earth is ready."
+          }
+        ],
+        "once": true
+      }
+    ],
+    "behaviors": [],
+    "progression": {
+      "currency": "",
+      "xp": true,
+      "draft": [
+        "hearty_supper",
+        "light_heel",
+        "quick_wrist",
+        "double_seed",
+        "quilted_smock",
+        "wide_cut"
+      ]
+    },
+    "win": {
+      "kind": "quest",
+      "ref": "the_turning_furrow",
+      "n": 0,
+      "text": "The kernel splits with a small sound. Four furrows turn green beneath Pip’s paws."
+    },
+    "lose": {
+      "death": "respawn",
+      "timeLimit": 0,
+      "text": "The field can wait. Rest, mend your tools, and try the furrow again."
+    },
+    "text": {
+      "intro": [
+        "Tassel tips the granary sack. One kernel rolls into Pip’s palm.",
+        "“The fields have forgotten how to turn,” says Hem. “Bring the seasons round again.”",
+        "Take the Last Kernel through four changing fields. Win each blessing, then plant it at the center.",
+        "“Sharpen my hook” or “Mind my footing”? Hem will prepare one gift before you set out."
+      ],
+      "hints": [
+        {
+          "about": "move",
+          "text": "Circle the furrows. A straight path is easy to read."
+        },
+        {
+          "about": "jump",
+          "text": "Hop the narrow ditches; save your roll for a clear warning."
+        },
+        {
+          "about": "attack",
+          "text": "Sling seeds as you circle. Hook twice when a foe is caught recovering."
+        },
+        {
+          "about": "dash",
+          "text": "Roll through the tell, not into it. The old safe furrow may turn against you."
+        },
+        {
+          "about": "interact",
+          "text": "Speak with Hem and Tassel, and mind what the field leaves behind."
+        },
+        {
+          "about": "swim",
+          "text": "Reed Cuffs carry you through water. Cool Ditch is a safer crossing than flame."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "base": "file:///home/user/gen_engine/.claude/worktrees/agent-aba07d8b21cfee596/library",
+    "slots": {
+      "player": {
+        "asset": "gen:player",
+        "url": "assets/player.webp"
+      },
+      "boss:calyx": {
+        "asset": "gen:boss:calyx",
+        "url": "assets/boss_calyx.webp"
+      },
+      "boss:underwool": {
+        "asset": "gen:boss:underwool",
+        "url": "assets/boss_underwool.webp"
+      },
+      "titlecard": {
+        "asset": "gen:titlecard",
+        "url": "assets/titlecard.webp"
+      }
+    },
+    "assets": {
+      "gen:player": {
+        "id": "gen:player",
+        "kind": "character",
+        "name": "Small brown hare, indigo field smock, red neckerchief, brass",
+        "tags": [
+          "small",
+          "brown",
+          "hare",
+          "indigo",
+          "field",
+          "smock",
+          "red",
+          "neckerchief",
+          "brass",
+          "pruning",
+          "hook",
+          "and"
+        ],
+        "desc": "Small brown hare, indigo field smock, red neckerchief, brass",
+        "biomes": [],
+        "file": "assets/player.webp",
+        "w": 1024,
+        "h": 1024,
+        "frames": {
+          "idle": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 1024,
+              "h": 1024,
+              "px": 512,
+              "py": 1024
+            }
+          ]
+        },
+        "tiles": 1.6,
+        "facing": "right",
+        "hue": 0,
+        "hueShare": 0,
+        "colors": [],
+        "roles": [],
+        "source": {
+          "model": "generated",
+          "sheet": "",
+          "batch": ""
+        }
+      },
+      "gen:boss:calyx": {
+        "id": "gen:boss:calyx",
+        "kind": "boss",
+        "name": "Long-legged blossom calf, wet pink ears, pale green coat, br",
+        "tags": [
+          "long",
+          "legged",
+          "blossom",
+          "calf",
+          "wet",
+          "pink",
+          "ears",
+          "pale",
+          "green",
+          "coat",
+          "branching",
+          "thorn"
+        ],
+        "desc": "Long-legged blossom calf, wet pink ears, pale green coat, br",
+        "biomes": [],
+        "file": "assets/boss_calyx.webp",
+        "w": 1024,
+        "h": 1024,
+        "frames": {
+          "idle": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 1024,
+              "h": 1024,
+              "px": 512,
+              "py": 1024
+            }
+          ]
+        },
+        "tiles": 3,
+        "facing": "right",
+        "hue": 0,
+        "hueShare": 0,
+        "colors": [],
+        "roles": [],
+        "source": {
+          "model": "generated",
+          "sheet": "",
+          "batch": ""
+        }
+      },
+      "gen:boss:underwool": {
+        "id": "gen:boss:underwool",
+        "kind": "boss",
+        "name": "Massive white ewe with a blanket of snow-heavy fleece, blue-",
+        "tags": [
+          "massive",
+          "white",
+          "ewe",
+          "with",
+          "a",
+          "blanket",
+          "of",
+          "snow",
+          "heavy",
+          "fleece",
+          "blue",
+          "grey"
+        ],
+        "desc": "Massive white ewe with a blanket of snow-heavy fleece, blue-",
+        "biomes": [],
+        "file": "assets/boss_underwool.webp",
+        "w": 1024,
+        "h": 1024,
+        "frames": {
+          "idle": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 1024,
+              "h": 1024,
+              "px": 512,
+              "py": 1024
+            }
+          ]
+        },
+        "tiles": 3,
+        "facing": "right",
+        "hue": 0,
+        "hueShare": 0,
+        "colors": [],
+        "roles": [],
+        "source": {
+          "model": "generated",
+          "sheet": "",
+          "batch": ""
+        }
+      },
+      "gen:titlecard": {
+        "id": "gen:titlecard",
+        "kind": "titlecard",
+        "name": "Title card",
+        "tags": [
+          "titlecard"
+        ],
+        "desc": "Generated title card",
+        "biomes": [],
+        "file": "assets/titlecard.webp",
+        "w": 1536,
+        "h": 1024,
+        "frames": {
+          "idle": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 1536,
+              "h": 1024,
+              "px": 768,
+              "py": 512
+            }
+          ]
+        },
+        "tiles": 0,
+        "facing": "none",
+        "hue": 0,
+        "hueShare": 0,
+        "colors": [],
+        "roles": [],
+        "source": {
+          "model": "generated",
+          "sheet": "",
+          "batch": ""
+        }
+      }
+    }
+  },
+  "balance": {}
+}
