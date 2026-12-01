@@ -1,0 +1,67 @@
+{
+ "job": "ow_block_iron_plate",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_iron_plate",
+   "kind": "texture",
+   "name": "Iron Plate Block",
+   "tags": [
+    "iron",
+    "plate",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "metal",
+    "grey",
+    "riveted",
+    "plates"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: riveted grey iron plates.",
+   "biomes": [],
+   "file": "texture/tex_blk_iron_plate.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.003,
+   "colors": [
+    "#76787a",
+    "#969695",
+    "#575858",
+    "#38393b",
+    "#b8b7b6"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "iron",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_iron_plate#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:50.551Z"
+}

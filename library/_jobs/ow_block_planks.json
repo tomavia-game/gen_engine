@@ -1,0 +1,66 @@
+{
+ "job": "ow_block_planks",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_planks",
+   "kind": "texture",
+   "name": "Planks Block",
+   "tags": [
+    "planks",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "wood",
+    "wooden",
+    "laid",
+    "side"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: wooden planks laid side by side with nail heads.",
+   "biomes": [],
+   "file": "texture/tex_blk_planks.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.996,
+   "colors": [
+    "#b97547",
+    "#885639",
+    "#d89457",
+    "#593829",
+    "#847c76"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "wood",
+    "planks"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_planks#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:32.886Z"
+}

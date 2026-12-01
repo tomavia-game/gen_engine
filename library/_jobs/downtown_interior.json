@@ -1,0 +1,354 @@
+{
+ "job": "downtown_interior",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_downtown_shop_window",
+   "kind": "prop",
+   "name": "Shop Window",
+   "tags": [
+    "shop",
+    "window",
+    "downtown",
+    "wall",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "wall decoration",
+    "interior",
+    "goods",
+    "display"
+   ],
+   "desc": "A shop window with goods on display and no lettering, a wall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_shop_window.webp",
+   "w": 448,
+   "h": 444,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 444,
+      "px": 224,
+      "py": 444
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.778,
+   "colors": [
+    "#c96559",
+    "#988479",
+    "#984846",
+    "#6a533b",
+    "#b79a87"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_blank_billboard",
+   "kind": "prop",
+   "name": "Blank Billboard",
+   "tags": [
+    "blank",
+    "billboard",
+    "downtown",
+    "wall",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "wall decoration",
+    "interior",
+    "framed",
+    "panel",
+    "painted"
+   ],
+   "desc": "A framed billboard panel with a painted sunset scene and no words, a wall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_blank_billboard.webp",
+   "w": 448,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 448,
+      "px": 224,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.526,
+   "colors": [
+    "#766a69",
+    "#f69867",
+    "#474847",
+    "#d88a87",
+    "#3a2418"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_cafe_table",
+   "kind": "prop",
+   "name": "Cafe Table",
+   "tags": [
+    "cafe",
+    "table",
+    "downtown",
+    "furniture",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "interior",
+    "round",
+    "metal"
+   ],
+   "desc": "A round cafe table with two metal chairs and an umbrella, a furniture prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_cafe_table.webp",
+   "w": 392,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 392,
+      "h": 448,
+      "px": 196,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.872,
+   "colors": [
+    "#371a0a",
+    "#f9dbb5",
+    "#86392b",
+    "#564b46",
+    "#b9845a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_city_bench",
+   "kind": "prop",
+   "name": "City Bench",
+   "tags": [
+    "city",
+    "bench",
+    "downtown",
+    "furniture",
+    "urban",
+    "modern",
+    "bustling",
+    "interior",
+    "slatted"
+   ],
+   "desc": "A modern slatted city bench, a furniture prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_city_bench.webp",
+   "w": 448,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 268,
+      "px": 224,
+      "py": 268
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.81,
+   "colors": [
+    "#975936",
+    "#c67945",
+    "#361808",
+    "#e59757",
+    "#6a6665"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_plaza_fountain",
+   "kind": "prop",
+   "name": "Plaza Fountain",
+   "tags": [
+    "plaza",
+    "fountain",
+    "downtown",
+    "water",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "shore",
+    "round",
+    "jet"
+   ],
+   "desc": "A small round plaza fountain with a jet of water, a water prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_plaza_fountain.webp",
+   "w": 448,
+   "h": 373,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 373,
+      "px": 224,
+      "py": 373
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.463,
+   "colors": [
+    "#766b67",
+    "#c9a586",
+    "#a78a77",
+    "#e8c8a7",
+    "#779797"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_storm_drain",
+   "kind": "prop",
+   "name": "Storm Drain",
+   "tags": [
+    "storm",
+    "drain",
+    "downtown",
+    "water",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "shore",
+    "puddle",
+    "kerbside"
+   ],
+   "desc": "A puddle by a kerbside storm drain, a water prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_storm_drain.webp",
+   "w": 448,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 274,
+      "px": 224,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.621,
+   "colors": [
+    "#887468",
+    "#d8b697",
+    "#695549",
+    "#b79b86",
+    "#687785"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_interior#0",
+    "batch": "biome:downtown"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:06.238Z"
+}

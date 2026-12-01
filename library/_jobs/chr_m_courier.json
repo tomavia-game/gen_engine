@@ -1,0 +1,121 @@
+{
+ "job": "chr_m_courier",
+ "group": "modern",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_courier",
+   "kind": "character",
+   "name": "Courier",
+   "tags": [
+    "courier",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "humanoid",
+    "melee",
+    "red",
+    "brown",
+    "young",
+    "woman",
+    "skin",
+    "character"
+   ],
+   "desc": "Playable hero: a young adult woman courier with brown skin, a red bomber jacket, a cap and a messenger bag.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_courier.webp",
+   "w": 1337,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 123,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 125,
+      "y": 9,
+      "w": 194,
+      "h": 311,
+      "px": 99,
+      "py": 311
+     },
+     {
+      "x": 321,
+      "y": 7,
+      "w": 204,
+      "h": 313,
+      "px": 102,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 527,
+      "y": 87,
+      "w": 224,
+      "h": 233,
+      "px": 103,
+      "py": 233
+     }
+    ],
+    "attack": [
+     {
+      "x": 753,
+      "y": 38,
+      "w": 321,
+      "h": 282,
+      "px": 115,
+      "py": 282
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1076,
+      "y": 34,
+      "w": 261,
+      "h": 286,
+      "px": 90,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.947,
+   "colors": [
+    "#685836",
+    "#291809",
+    "#583619",
+    "#984529",
+    "#86734b"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_courier#2",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:49:13.901Z"
+}

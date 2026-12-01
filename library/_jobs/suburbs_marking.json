@@ -1,0 +1,66 @@
+{
+ "job": "suburbs_marking",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_suburbs_marking",
+   "kind": "texture",
+   "name": "Suburbs Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "suburbs",
+    "yellow",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for suburbs roads, tiles along the road: a single row of evenly spaced short yellow painted road dashes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_marking.webp",
+   "w": 1024,
+   "h": 18,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 18,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 1,
+   "colors": [
+    "#f2bc17",
+    "#5a350c",
+    "#ca9718",
+    "#85560d",
+    "#a77714"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_marking#0",
+    "batch": "ow_textures"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:43.857Z"
+}

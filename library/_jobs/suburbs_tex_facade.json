@@ -1,0 +1,71 @@
+{
+ "job": "suburbs_tex_facade",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_suburbs_facade",
+   "kind": "texture",
+   "name": "Suburbs Facade",
+   "tags": [
+    "suburbs",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "blue",
+    "white",
+    "pastel",
+    "wooden",
+    "clapboard",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for suburbs: a pastel blue wooden clapboard house wall: one storey with two white-framed windows and a white trim board along the bottom.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 204,
+   "hueShare": 0.72,
+   "colors": [
+    "#99bad2",
+    "#d9d9d7",
+    "#789598",
+    "#587589",
+    "#f4f2eb"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_facade#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:18.503Z"
+}

@@ -1,0 +1,680 @@
+{
+ "job": "ow_icons_materials_1",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_log",
+   "kind": "item",
+   "name": "Log",
+   "tags": [
+    "log",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "wood",
+    "short",
+    "round",
+    "bark"
+   ],
+   "desc": "A short round log with bark, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_log.webp",
+   "w": 192,
+   "h": 177,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 177,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.939,
+   "colors": [
+    "#583618",
+    "#885628",
+    "#e9aa66",
+    "#361a08",
+    "#b67a45"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "wood",
+    "log"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_plank",
+   "kind": "item",
+   "name": "Plank",
+   "tags": [
+    "plank",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "wood",
+    "block",
+    "stack",
+    "wooden",
+    "planks"
+   ],
+   "desc": "A stack of three wooden planks, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_plank.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.946,
+   "colors": [
+    "#d99756",
+    "#86491b",
+    "#371705",
+    "#c57a3a",
+    "#ebb576"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "wood",
+    "plank",
+    "block"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stick",
+   "kind": "item",
+   "name": "Stick",
+   "tags": [
+    "stick",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "wood",
+    "thin",
+    "wooden",
+    "sticks"
+   ],
+   "desc": "Two thin wooden sticks, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stick.webp",
+   "w": 169,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.9,
+   "colors": [
+    "#663a1b",
+    "#371907",
+    "#a66839",
+    "#c68a55",
+    "#e6a968"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "wood",
+    "stick"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_fibre_bundle",
+   "kind": "item",
+   "name": "Fibre Bundle",
+   "tags": [
+    "fibre",
+    "bundle",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "fiber",
+    "grass",
+    "pale",
+    "tied"
+   ],
+   "desc": "A bundle of pale grass fibre tied with a twist, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_fibre_bundle.webp",
+   "w": 170,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 41,
+   "hueShare": 0.98,
+   "colors": [
+    "#3a2508",
+    "#866927",
+    "#664917",
+    "#f5d888",
+    "#a78836"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "fibre",
+    "fiber",
+    "grass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_chunk",
+   "kind": "item",
+   "name": "Stone Chunk",
+   "tags": [
+    "stone",
+    "chunk",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "rock",
+    "grey",
+    "rough"
+   ],
+   "desc": "A rough grey stone chunk, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_chunk.webp",
+   "w": 192,
+   "h": 178,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 178,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.37,
+   "colors": [
+    "#665849",
+    "#a79788",
+    "#c7b7a6",
+    "#867769",
+    "#24160d"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "stone",
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_coal",
+   "kind": "item",
+   "name": "Coal",
+   "tags": [
+    "coal",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "fuel",
+    "black",
+    "lump"
+   ],
+   "desc": "A lump of black coal, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_coal.webp",
+   "w": 189,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.137,
+   "colors": [
+    "#2a2625",
+    "#140b06",
+    "#4a4546",
+    "#6a6566",
+    "#958b88"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "coal",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_iron_ore",
+   "kind": "item",
+   "name": "Iron Ore",
+   "tags": [
+    "iron",
+    "ore",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "red",
+    "grey",
+    "rust",
+    "chunk"
+   ],
+   "desc": "A rust-red ore chunk with grey flecks, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_ore.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.854,
+   "colors": [
+    "#683826",
+    "#974828",
+    "#260c03",
+    "#887469",
+    "#c7663a"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "ore",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_iron_ingot",
+   "kind": "item",
+   "name": "Iron Ingot",
+   "tags": [
+    "iron",
+    "ingot",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "metal",
+    "grey",
+    "bar"
+   ],
+   "desc": "A grey iron ingot bar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_ingot.webp",
+   "w": 192,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 157,
+      "px": 96,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.112,
+   "colors": [
+    "#887a75",
+    "#554b49",
+    "#a79b94",
+    "#27150a",
+    "#c5b6aa"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "ingot",
+    "iron",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_copper_ingot",
+   "kind": "item",
+   "name": "Copper Ingot",
+   "tags": [
+    "copper",
+    "ingot",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "metal",
+    "orange",
+    "bar"
+   ],
+   "desc": "An orange copper ingot bar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_copper_ingot.webp",
+   "w": 192,
+   "h": 159,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 159,
+      "px": 96,
+      "py": 80
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.943,
+   "colors": [
+    "#984724",
+    "#d8672b",
+    "#f99748",
+    "#270a02",
+    "#fcb567"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "ingot",
+    "copper",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_gold_ingot",
+   "kind": "item",
+   "name": "Gold Ingot",
+   "tags": [
+    "gold",
+    "ingot",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "metal",
+    "shiny",
+    "bar"
+   ],
+   "desc": "A shiny gold ingot bar, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_gold_ingot.webp",
+   "w": 192,
+   "h": 163,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 163,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.963,
+   "colors": [
+    "#b66904",
+    "#d98708",
+    "#fbc738",
+    "#f3a81a",
+    "#371801"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "ingot",
+    "gold",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crystal_shard_2",
+   "kind": "item",
+   "name": "Crystal Shard",
+   "tags": [
+    "crystal",
+    "shard",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "gem",
+    "blue",
+    "pale"
+   ],
+   "desc": "A pale blue crystal shard, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_shard_2.webp",
+   "w": 133,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 133,
+      "h": 192,
+      "px": 67,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 205,
+   "hueShare": 0.792,
+   "colors": [
+    "#f9fbfb",
+    "#a8d7e8",
+    "#24364a",
+    "#6898c8",
+    "#87b9d8"
+   ],
+   "roles": [
+    "item",
+    "material",
+    "crystal",
+    "gem"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunstone",
+   "kind": "item",
+   "name": "Sunstone",
+   "tags": [
+    "sunstone",
+    "item",
+    "icon",
+    "inventory",
+    "material",
+    "crystal",
+    "glowing",
+    "orange"
+   ],
+   "desc": "A glowing orange sunstone crystal, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunstone.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.925,
+   "colors": [
+    "#f97706",
+    "#772605",
+    "#e74904",
+    "#fca717",
+    "#fbb748"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "material",
+    "sunstone",
+    "crystal",
+    "glowing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_materials_1#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:46:09.566Z"
+}

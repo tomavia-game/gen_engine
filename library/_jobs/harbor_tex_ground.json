@@ -1,0 +1,71 @@
+{
+ "job": "harbor_tex_ground",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_harbor_ground",
+   "kind": "texture",
+   "name": "Harbor Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "dark",
+    "wet",
+    "harbour",
+    "concrete",
+    "algae",
+    "side view"
+   ],
+   "desc": "Seamless ground texture for harbor: dark wet harbour concrete with algae marks.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 63,
+   "hueShare": 0.687,
+   "colors": [
+    "#474938",
+    "#686854",
+    "#868569",
+    "#292c24",
+    "#64652c"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_ground#0",
+    "batch": "biome:harbor"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:53:26.062Z"
+}

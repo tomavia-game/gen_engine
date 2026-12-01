@@ -5,6 +5,7 @@
  */
 import type { View } from "@gen/spec";
 import { PAD_TUNING, Pad, padButtons } from "./bindings";
+import { OPEN_PAD_BUTTONS, TRIGGERS, type BindingProfile } from "./openBindings";
 import { radialDeadZone, type Vec } from "./stick";
 
 export interface PadButtonLike {
@@ -32,10 +33,16 @@ export interface PadState {
   navY: number;
   /** True when the player is clearly using the pad right now (for device switching). */
   active: boolean;
+  /** Analog trigger values 0..1 (open world: accelerator and brake in a vehicle). */
+  lt: number;
+  rt: number;
+  /** Button bits from everything except the triggers, used while driving. */
+  driveButtons: number;
 }
 
 export const EMPTY_PAD: PadState = {
   move: { x: 0, y: 0 }, aim: { x: 0, y: 0 }, aimMag: 0, buttons: 0, raw: new Set(), navX: 0, navY: 0, active: false,
+  lt: 0, rt: 0, driveButtons: 0,
 };
 
 function held(b: PadButtonLike | undefined, index: number): boolean {
@@ -45,14 +52,17 @@ function held(b: PadButtonLike | undefined, index: number): boolean {
   return b.pressed || b.value > 0.5;
 }
 
-export function readPads(pads: ReadonlyArray<PadLike | null | undefined>, view: View): PadState {
-  let mx = 0, my = 0, ax = 0, ay = 0, aimMag = 0, buttons = 0, navX = 0, navY = 0;
+export function readPads(pads: ReadonlyArray<PadLike | null | undefined>, view: View, profile: BindingProfile = "classic"): PadState {
+  let mx = 0, my = 0, ax = 0, ay = 0, aimMag = 0, buttons = 0, navX = 0, navY = 0, lt = 0, rt = 0, driveButtons = 0;
   let active = false;
   const raw = new Set<number>();
-  const map = padButtons(view);
+  const open = profile === "open";
+  const map = open ? OPEN_PAD_BUTTONS : padButtons(view);
   for (const pad of pads) {
     if (!pad || pad.connected === false) continue;
     for (let i = 0; i < pad.buttons.length; i++) if (held(pad.buttons[i], i)) raw.add(i);
+    lt = Math.max(lt, finite(pad.buttons[Pad.LT]?.value));
+    rt = Math.max(rt, finite(pad.buttons[Pad.RT]?.value));
     const ls = radialDeadZone(pad.axes[0] ?? 0, pad.axes[1] ?? 0, PAD_TUNING.stickInner, PAD_TUNING.stickOuter);
     const rs = radialDeadZone(pad.axes[2] ?? 0, pad.axes[3] ?? 0, PAD_TUNING.stickInner, PAD_TUNING.stickOuter);
     if (Math.hypot(ls.x, ls.y) > Math.hypot(mx, my)) { mx = ls.x; my = ls.y; }
@@ -64,17 +74,28 @@ export function readPads(pads: ReadonlyArray<PadLike | null | undefined>, view: 
     if (Math.abs(pad.axes[0] ?? 0) > PAD_TUNING.activity) navX = Math.sign(pad.axes[0]!);
     if (Math.abs(pad.axes[1] ?? 0) > PAD_TUNING.activity) navY = Math.sign(pad.axes[1]!);
   }
-  for (const [index, bit] of map) if (raw.has(index)) buttons |= bit;
-  // The d-pad overrides the stick: digital input is deliberate.
+  for (const [index, bit] of map) {
+    if (!raw.has(index)) continue;
+    buttons |= bit;
+    if (!TRIGGERS.has(index)) driveButtons |= bit;
+  }
+  // The d-pad overrides the stick: digital input is deliberate. In the open profile the
+  // d-pad carries reload, item, crafting and build mode, so there it only navigates menus.
   const dx = (raw.has(Pad.Right) ? 1 : 0) - (raw.has(Pad.Left) ? 1 : 0);
   const dy = (raw.has(Pad.Down) ? 1 : 0) - (raw.has(Pad.Up) ? 1 : 0);
   if (dx !== 0 || dy !== 0) {
-    const n = dx !== 0 && dy !== 0 && view === "top" ? Math.SQRT1_2 : 1;
-    mx = dx * n;
-    my = dy * n;
+    if (!open) {
+      const n = dx !== 0 && dy !== 0 && view === "top" ? Math.SQRT1_2 : 1;
+      mx = dx * n;
+      my = dy * n;
+    }
     navX = dx;
     navY = dy;
   }
   if (raw.size > 0) active = true;
-  return { move: { x: mx, y: my }, aim: { x: ax, y: ay }, aimMag, buttons, raw, navX, navY, active };
+  return { move: { x: mx, y: my }, aim: { x: ax, y: ay }, aimMag, buttons, raw, navX, navY, active, lt, rt, driveButtons };
+}
+
+function finite(v: number | undefined): number {
+  return typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
 }

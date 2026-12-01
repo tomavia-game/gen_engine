@@ -1,0 +1,119 @@
+{
+ "job": "chr_m_delivery_rider",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_delivery_rider",
+   "kind": "character",
+   "name": "Delivery Rider",
+   "tags": [
+    "delivery",
+    "rider",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "humanoid",
+    "civilian",
+    "square",
+    "insulated",
+    "backpack",
+    "character"
+   ],
+   "desc": "NPC: an adult delivery rider with a big square insulated backpack and a bike helmet.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_delivery_rider.webp",
+   "w": 1044,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 129,
+      "h": 320,
+      "px": 85,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 131,
+      "y": 9,
+      "w": 184,
+      "h": 316,
+      "px": 95,
+      "py": 316
+     },
+     {
+      "x": 317,
+      "y": 9,
+      "w": 184,
+      "h": 316,
+      "px": 99,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 503,
+      "y": 2,
+      "w": 188,
+      "h": 323,
+      "px": 87,
+      "py": 323
+     },
+     {
+      "x": 693,
+      "y": 0,
+      "w": 174,
+      "h": 325,
+      "px": 83,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 869,
+      "y": 14,
+      "w": 175,
+      "h": 311,
+      "px": 102,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.791,
+   "colors": [
+    "#b75a38",
+    "#867a4b",
+    "#392715",
+    "#e7aa45",
+    "#66593a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_delivery_rider#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:40:46.407Z"
+}

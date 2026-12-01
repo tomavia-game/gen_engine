@@ -1,0 +1,101 @@
+{
+ "job": "bos_m_cave_worm",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_m_cave_worm",
+   "kind": "boss",
+   "name": "Giant Cave Worm",
+   "tags": [
+    "giant",
+    "cave",
+    "worm",
+    "boss",
+    "serpent",
+    "leap",
+    "spikes",
+    "charge",
+    "pale"
+   ],
+   "desc": "A cave boss, a giant pale cave worm with a ringed body and a round toothy maw; suits leap, spikes, charge attack patterns.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "boss/bos_m_cave_worm.webp",
+   "w": 1404,
+   "h": 921,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 92,
+      "w": 711,
+      "h": 384,
+      "px": 305,
+      "py": 384
+     }
+    ],
+    "tell": [
+     {
+      "x": 713,
+      "y": 0,
+      "w": 649,
+      "h": 476,
+      "px": 296,
+      "py": 476
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 550,
+      "w": 825,
+      "h": 371,
+      "px": 257,
+      "py": 371
+     }
+    ],
+    "hurt": [
+     {
+      "x": 827,
+      "y": 478,
+      "w": 577,
+      "h": 443,
+      "px": 260,
+      "py": 443
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.91,
+   "colors": [
+    "#a77977",
+    "#c79888",
+    "#e5b998",
+    "#875958",
+    "#572928"
+   ],
+   "roles": [
+    "boss",
+    "serpent",
+    "giant",
+    "leap",
+    "spikes",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_cave_worm#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:44:04.287Z"
+}

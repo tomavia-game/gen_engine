@@ -1,0 +1,119 @@
+{
+ "job": "chr_m_office_worker",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_office_worker",
+   "kind": "character",
+   "name": "Office Worker",
+   "tags": [
+    "office",
+    "worker",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "humanoid",
+    "civilian",
+    "grey",
+    "suit",
+    "carrying",
+    "character"
+   ],
+   "desc": "NPC: an adult office worker in a grey suit carrying a paper coffee cup.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_office_worker.webp",
+   "w": 919,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 95,
+      "h": 320,
+      "px": 43,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 97,
+      "y": 11,
+      "w": 185,
+      "h": 317,
+      "px": 91,
+      "py": 317
+     },
+     {
+      "x": 284,
+      "y": 11,
+      "w": 183,
+      "h": 317,
+      "px": 90,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 469,
+      "y": 5,
+      "w": 156,
+      "h": 323,
+      "px": 49,
+      "py": 323
+     },
+     {
+      "x": 627,
+      "y": 0,
+      "w": 136,
+      "h": 328,
+      "px": 51,
+      "py": 328
+     }
+    ],
+    "hurt": [
+     {
+      "x": 765,
+      "y": 4,
+      "w": 154,
+      "h": 324,
+      "px": 84,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.943,
+   "colors": [
+    "#78655a",
+    "#5a4b44",
+    "#382417",
+    "#e9b985",
+    "#885735"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_office_worker#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:48.735Z"
+}

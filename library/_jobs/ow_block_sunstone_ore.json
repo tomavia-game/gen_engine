@@ -1,0 +1,72 @@
+{
+ "job": "ow_block_sunstone_ore",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_sunstone_ore",
+   "kind": "texture",
+   "name": "Sunstone Ore Block",
+   "tags": [
+    "sunstone",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "glowing",
+    "basalt",
+    "orange",
+    "black",
+    "crystal"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: black basalt with glowing orange crystal veins.",
+   "biomes": [],
+   "file": "texture/tex_blk_sunstone_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 15,
+   "hueShare": 0.669,
+   "colors": [
+    "#463937",
+    "#67534a",
+    "#874628",
+    "#b75726",
+    "#241e1d"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "block",
+    "ore",
+    "sunstone",
+    "glowing",
+    "basalt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_sunstone_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:37:13.880Z"
+}

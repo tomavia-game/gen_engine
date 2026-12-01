@@ -1,0 +1,120 @@
+{
+ "job": "veh_city_bus",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 426/412/234/438/457 differ by more than 30%"
+ ],
+ "assets": [
+  {
+   "id": "veh_city_bus",
+   "kind": "vehicle",
+   "name": "City Bus",
+   "tags": [
+    "city",
+    "bus",
+    "vehicle",
+    "heavy",
+    "modern",
+    "transit",
+    "green",
+    "long",
+    "cream",
+    "paint",
+    "directional"
+   ],
+   "desc": "Vehicle: long city bus with green and cream paint, a row of big side windows and a flat front. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_city_bus.webp",
+   "w": 1609,
+   "h": 306,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 21,
+      "w": 158,
+      "h": 285,
+      "px": 79,
+      "py": 285
+     },
+     {
+      "x": 160,
+      "y": 30,
+      "w": 272,
+      "h": 276,
+      "px": 136,
+      "py": 276
+     },
+     {
+      "x": 434,
+      "y": 150,
+      "w": 384,
+      "h": 156,
+      "px": 192,
+      "py": 156
+     },
+     {
+      "x": 820,
+      "y": 12,
+      "w": 262,
+      "h": 294,
+      "px": 131,
+      "py": 294
+     },
+     {
+      "x": 1084,
+      "y": 0,
+      "w": 143,
+      "h": 306,
+      "px": 72,
+      "py": 306
+     }
+    ],
+    "top": [
+     {
+      "x": 1229,
+      "y": 174,
+      "w": 380,
+      "h": 132,
+      "px": 190,
+      "py": 66
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 21,
+      "w": 158,
+      "h": 285,
+      "px": 79,
+      "py": 285
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.654,
+   "colors": [
+    "#f5dcb4",
+    "#576b42",
+    "#4a5867",
+    "#d8bc94",
+    "#687576"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_city_bus#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:30:10.946Z"
+}

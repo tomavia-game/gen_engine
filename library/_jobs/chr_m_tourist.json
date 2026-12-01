@@ -1,0 +1,119 @@
+{
+ "job": "chr_m_tourist",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_tourist",
+   "kind": "character",
+   "name": "Tourist",
+   "tags": [
+    "tourist",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "humanoid",
+    "civilian",
+    "floral",
+    "shirt",
+    "shorts",
+    "camera",
+    "character"
+   ],
+   "desc": "NPC: an adult tourist in a floral shirt and shorts with a camera on a strap.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_tourist.webp",
+   "w": 931,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 95,
+      "h": 320,
+      "px": 48,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 97,
+      "y": 12,
+      "w": 181,
+      "h": 315,
+      "px": 91,
+      "py": 315
+     },
+     {
+      "x": 280,
+      "y": 10,
+      "w": 189,
+      "h": 317,
+      "px": 93,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 471,
+      "y": 0,
+      "w": 149,
+      "h": 327,
+      "px": 54,
+      "py": 327
+     },
+     {
+      "x": 622,
+      "y": 0,
+      "w": 142,
+      "h": 327,
+      "px": 56,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 766,
+      "y": 6,
+      "w": 165,
+      "h": 321,
+      "px": 93,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.961,
+   "colors": [
+    "#f9b579",
+    "#38180a",
+    "#784728",
+    "#e9955b",
+    "#b7884a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_tourist#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:54.137Z"
+}

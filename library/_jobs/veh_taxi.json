@@ -1,0 +1,121 @@
+{
+ "job": "veh_taxi",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_taxi",
+   "kind": "vehicle",
+   "name": "Taxi",
+   "tags": [
+    "taxi",
+    "vehicle",
+    "car",
+    "modern",
+    "city",
+    "civilian",
+    "yellow",
+    "black",
+    "door",
+    "bright",
+    "paint",
+    "directional"
+   ],
+   "desc": "Vehicle: four-door taxi car with bright yellow paint, a black chequered band along the sides and a plain unlit box sign on the roof. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_taxi.webp",
+   "w": 1812,
+   "h": 299,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 299,
+      "px": 108,
+      "py": 299
+     },
+     {
+      "x": 218,
+      "y": 15,
+      "w": 315,
+      "h": 284,
+      "px": 158,
+      "py": 284
+     },
+     {
+      "x": 535,
+      "y": 82,
+      "w": 383,
+      "h": 217,
+      "px": 192,
+      "py": 217
+     },
+     {
+      "x": 920,
+      "y": 34,
+      "w": 306,
+      "h": 265,
+      "px": 153,
+      "py": 265
+     },
+     {
+      "x": 1228,
+      "y": 15,
+      "w": 199,
+      "h": 284,
+      "px": 100,
+      "py": 284
+     }
+    ],
+    "top": [
+     {
+      "x": 1429,
+      "y": 77,
+      "w": 383,
+      "h": 222,
+      "px": 192,
+      "py": 111
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 299,
+      "px": 108,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.817,
+   "colors": [
+    "#fab917",
+    "#e89806",
+    "#473628",
+    "#687579",
+    "#947b69"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "civilian",
+    "taxi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_taxi#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:26:47.481Z"
+}

@@ -6,8 +6,8 @@ import { STYLE_BIBLE } from "./style";
 
 export const MANIFEST_VERSION = 1;
 
-const KINDS: AssetKind[] = ["character", "enemy", "boss", "prop", "item", "weapon", "projectile", "effect", "texture", "cap", "backdrop", "portrait", "titlecard", "ui"];
-const ANIMS: AnimName[] = ["idle", "walk", "jump", "attack", "hurt", "tell", "dead", "cast", "open", "closed", "on", "off"];
+const KINDS: AssetKind[] = ["character", "enemy", "boss", "prop", "item", "weapon", "projectile", "effect", "texture", "cap", "backdrop", "portrait", "titlecard", "ui", "vehicle"];
+const ANIMS: AnimName[] = ["idle", "walk", "jump", "attack", "hurt", "tell", "dead", "cast", "open", "closed", "on", "off", "dir", "top", "wreck"];
 
 export function buildManifest(assets: Asset[], generatedAt = new Date().toISOString()): AssetManifest {
   const sorted = [...assets].sort((a, b) => (a.kind === b.kind ? a.id.localeCompare(b.id) : KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)));
@@ -57,6 +57,7 @@ export function validateManifest(m: AssetManifest, root?: string): ValidationIss
         if (f.px < 0 || f.px > f.w || f.py < 0 || f.py > f.h) bad(`pivot ${anim} outside frame`);
       }
     }
+    if (a.dirs !== undefined && (a.frames.dir?.length !== a.dirs || !a.frames.top?.length)) bad(`dirs ${a.dirs} needs that many dir frames and a top frame`);
     if (root && a.file && !existsSync(join(root, a.file))) bad(`file missing: ${a.file}`);
   }
   return issues;

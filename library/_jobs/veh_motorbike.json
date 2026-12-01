@@ -1,0 +1,119 @@
+{
+ "job": "veh_motorbike",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_motorbike",
+   "kind": "vehicle",
+   "name": "Street Motorbike",
+   "tags": [
+    "street",
+    "motorbike",
+    "vehicle",
+    "bike",
+    "modern",
+    "city",
+    "fast",
+    "blue",
+    "black",
+    "fuel",
+    "tank",
+    "directional"
+   ],
+   "desc": "Vehicle: street motorbike with a blue fuel tank, black seat and chrome exhaust, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_motorbike.webp",
+   "w": 1561,
+   "h": 333,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 170,
+      "h": 316,
+      "px": 85,
+      "py": 316
+     },
+     {
+      "x": 172,
+      "y": 49,
+      "w": 241,
+      "h": 284,
+      "px": 121,
+      "py": 284
+     },
+     {
+      "x": 415,
+      "y": 76,
+      "w": 366,
+      "h": 257,
+      "px": 183,
+      "py": 257
+     },
+     {
+      "x": 783,
+      "y": 1,
+      "w": 242,
+      "h": 332,
+      "px": 121,
+      "py": 332
+     },
+     {
+      "x": 1027,
+      "y": 0,
+      "w": 148,
+      "h": 333,
+      "px": 74,
+      "py": 333
+     }
+    ],
+    "top": [
+     {
+      "x": 1177,
+      "y": 134,
+      "w": 384,
+      "h": 199,
+      "px": 192,
+      "py": 100
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 170,
+      "h": 316,
+      "px": 85,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.685,
+   "colors": [
+    "#47352a",
+    "#695548",
+    "#27150b",
+    "#967a66",
+    "#a99687"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_motorbike#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:29:51.081Z"
+}

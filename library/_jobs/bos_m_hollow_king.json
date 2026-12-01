@@ -1,0 +1,110 @@
+{
+ "job": "bos_m_hollow_king",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_m_hollow_king",
+   "kind": "boss",
+   "name": "Hollow Bronze King",
+   "tags": [
+    "hollow",
+    "bronze",
+    "king",
+    "boss",
+    "fire",
+    "construct",
+    "giant",
+    "fantasy",
+    "slam",
+    "sweep melee",
+    "ring",
+    "orange",
+    "towering",
+    "suit",
+    "blackened"
+   ],
+   "desc": "A fire boss, a towering hollow suit of blackened bronze armour with an empty chest that glows orange; suits slam, sweep_melee, ring attack patterns.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "boss/bos_m_hollow_king.webp",
+   "w": 1727,
+   "h": 969,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 406,
+      "h": 491,
+      "px": 217,
+      "py": 491
+     }
+    ],
+    "tell": [
+     {
+      "x": 408,
+      "y": 11,
+      "w": 594,
+      "h": 480,
+      "px": 311,
+      "py": 480
+     }
+    ],
+    "attack": [
+     {
+      "x": 1004,
+      "y": 28,
+      "w": 723,
+      "h": 463,
+      "px": 284,
+      "py": 463
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 493,
+      "w": 549,
+      "h": 476,
+      "px": 286,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.939,
+   "colors": [
+    "#684637",
+    "#291915",
+    "#975938",
+    "#b87548",
+    "#56281b"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "construct",
+    "giant",
+    "fantasy",
+    "slam",
+    "sweep_melee",
+    "ring"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_hollow_king#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:43:57.771Z"
+}

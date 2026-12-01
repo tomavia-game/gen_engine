@@ -1,0 +1,541 @@
+{
+ "job": "harbor_clutter",
+ "group": "biome:harbor",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_harbor_harbor_lamp",
+   "kind": "prop",
+   "name": "Harbor Lamp",
+   "tags": [
+    "harbor",
+    "lamp",
+    "light",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "glowing",
+    "salty",
+    "dockside",
+    "caged",
+    "warm"
+   ],
+   "desc": "A dockside lamp with a caged warm glowing bulb, a light prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_harbor_lamp.webp",
+   "w": 233,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 233,
+      "h": 328,
+      "px": 117,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.891,
+   "colors": [
+    "#381808",
+    "#764a28",
+    "#58341a",
+    "#5a5448",
+    "#a76937"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd890"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_signal_buoy",
+   "kind": "prop",
+   "name": "Signal Buoy",
+   "tags": [
+    "signal",
+    "buoy",
+    "harbor",
+    "light",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "glowing",
+    "salty"
+   ],
+   "desc": "A red signal buoy with a glowing light on top, a light prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_signal_buoy.webp",
+   "w": 218,
+   "h": 336,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 336,
+      "px": 109,
+      "py": 336
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.91,
+   "colors": [
+    "#47180a",
+    "#973926",
+    "#c7482a",
+    "#e8663a",
+    "#f5c997"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff8060"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_lantern_hook",
+   "kind": "prop",
+   "name": "Lantern Hook",
+   "tags": [
+    "lantern",
+    "hook",
+    "harbor",
+    "light",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "glowing",
+    "iron",
+    "ship"
+   ],
+   "desc": "An iron ship lantern on a hook post, a light prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_lantern_hook.webp",
+   "w": 202,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 333,
+      "px": 101,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.899,
+   "colors": [
+    "#371809",
+    "#584639",
+    "#786657",
+    "#f8b858",
+    "#a88768"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd890"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_fish_crates",
+   "kind": "prop",
+   "name": "Fish Crates",
+   "tags": [
+    "fish",
+    "crates",
+    "harbor",
+    "container",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "breakable",
+    "stacked",
+    "wooden"
+   ],
+   "desc": "Stacked wooden fish crates, a container prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_fish_crates.webp",
+   "w": 295,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 264,
+      "px": 148,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.792,
+   "colors": [
+    "#b77a48",
+    "#795539",
+    "#472a17",
+    "#d49b65",
+    "#474946"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_cargo_crate",
+   "kind": "prop",
+   "name": "Cargo Crate",
+   "tags": [
+    "cargo",
+    "crate",
+    "harbor",
+    "container",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "breakable",
+    "wooden",
+    "rope"
+   ],
+   "desc": "A big wooden cargo crate with rope, a container prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_cargo_crate.webp",
+   "w": 280,
+   "h": 265,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 265,
+      "px": 140,
+      "py": 265
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.982,
+   "colors": [
+    "#c8854a",
+    "#a86938",
+    "#774929",
+    "#361909",
+    "#e6a867"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_barrels",
+   "kind": "prop",
+   "name": "Barrels",
+   "tags": [
+    "barrels",
+    "harbor",
+    "container",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "breakable",
+    "wooden",
+    "sides"
+   ],
+   "desc": "Two wooden barrels on their sides, a container prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_barrels.webp",
+   "w": 336,
+   "h": 237,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 237,
+      "px": 168,
+      "py": 237
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.895,
+   "colors": [
+    "#b87746",
+    "#583926",
+    "#885636",
+    "#37190a",
+    "#d7955a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_dock_sign",
+   "kind": "prop",
+   "name": "Dock Sign",
+   "tags": [
+    "dock",
+    "sign",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "marker",
+    "wooden",
+    "post"
+   ],
+   "desc": "A wooden dock sign on a post with blank boards, a sign prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_dock_sign.webp",
+   "w": 268,
+   "h": 347,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 268,
+      "h": 347,
+      "px": 134,
+      "py": 347
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.986,
+   "colors": [
+    "#d7a46b",
+    "#b67b47",
+    "#371908",
+    "#684528",
+    "#f5c789"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_warning_sign",
+   "kind": "prop",
+   "name": "Warning Sign",
+   "tags": [
+    "warning",
+    "sign",
+    "harbor",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "yellow",
+    "salty",
+    "marker",
+    "diamond"
+   ],
+   "desc": "A yellow diamond warning sign with a wave symbol, a sign prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_warning_sign.webp",
+   "w": 258,
+   "h": 344,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 258,
+      "h": 344,
+      "px": 129,
+      "py": 344
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.751,
+   "colors": [
+    "#f8b629",
+    "#384a57",
+    "#361809",
+    "#584837",
+    "#496574"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_crane_hook",
+   "kind": "prop",
+   "name": "Crane Hook",
+   "tags": [
+    "crane",
+    "hook",
+    "harbor",
+    "hanging",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "ceiling",
+    "steel"
+   ],
+   "desc": "A big hanging steel crane hook on a chain, a hanging prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_crane_hook.webp",
+   "w": 136,
+   "h": 364,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 136,
+      "h": 364,
+      "px": 68,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.906,
+   "colors": [
+    "#685648",
+    "#361809",
+    "#493528",
+    "#f3a929",
+    "#976847"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_clutter#1",
+    "batch": "biome:harbor"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:53:40.520Z"
+}

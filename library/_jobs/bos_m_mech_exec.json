@@ -1,0 +1,107 @@
+{
+ "job": "bos_m_mech_exec",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_m_mech_exec",
+   "kind": "boss",
+   "name": "Mech Executive",
+   "tags": [
+    "mech",
+    "executive",
+    "boss",
+    "modern",
+    "robot",
+    "giant",
+    "corporate",
+    "laser sweep",
+    "aimed burst",
+    "charge",
+    "adult",
+    "business",
+    "suit"
+   ],
+   "desc": "A modern boss, an adult executive in a business suit piloting a tall two-legged walking mech suit with cannon arms; suits laser_sweep, aimed_burst, charge attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_m_mech_exec.webp",
+   "w": 1785,
+   "h": 968,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 489,
+      "h": 481,
+      "px": 191,
+      "py": 481
+     }
+    ],
+    "tell": [
+     {
+      "x": 491,
+      "y": 10,
+      "w": 549,
+      "h": 475,
+      "px": 263,
+      "py": 475
+     }
+    ],
+    "attack": [
+     {
+      "x": 1042,
+      "y": 0,
+      "w": 743,
+      "h": 485,
+      "px": 307,
+      "py": 485
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 487,
+      "w": 555,
+      "h": 481,
+      "px": 207,
+      "py": 481
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.919,
+   "colors": [
+    "#644b46",
+    "#3a2925",
+    "#974739",
+    "#84685b",
+    "#a88877"
+   ],
+   "roles": [
+    "boss",
+    "robot",
+    "giant",
+    "modern",
+    "corporate",
+    "laser_sweep",
+    "aimed_burst",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_m_mech_exec#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:43:41.772Z"
+}

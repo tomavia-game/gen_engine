@@ -1,0 +1,122 @@
+{
+ "job": "veh_pirate_sloop",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_pirate_sloop",
+   "kind": "vehicle",
+   "name": "Sloop",
+   "tags": [
+    "sloop",
+    "vehicle",
+    "boat",
+    "water",
+    "fantasy",
+    "adventure",
+    "ship",
+    "pirate",
+    "grey",
+    "brown",
+    "dark",
+    "wooden",
+    "hull",
+    "directional"
+   ],
+   "desc": "Vehicle: small wooden sloop ship with a dark brown hull, one patched grey square sail and a little crow's nest. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_pirate_sloop.webp",
+   "w": 1600,
+   "h": 369,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 189,
+      "h": 362,
+      "px": 95,
+      "py": 362
+     },
+     {
+      "x": 191,
+      "y": 8,
+      "w": 231,
+      "h": 361,
+      "px": 116,
+      "py": 361
+     },
+     {
+      "x": 424,
+      "y": 28,
+      "w": 352,
+      "h": 341,
+      "px": 176,
+      "py": 341
+     },
+     {
+      "x": 778,
+      "y": 2,
+      "w": 249,
+      "h": 367,
+      "px": 125,
+      "py": 367
+     },
+     {
+      "x": 1029,
+      "y": 0,
+      "w": 185,
+      "h": 369,
+      "px": 93,
+      "py": 369
+     }
+    ],
+    "top": [
+     {
+      "x": 1216,
+      "y": 125,
+      "w": 384,
+      "h": 244,
+      "px": 192,
+      "py": 122
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 189,
+      "h": 362,
+      "px": 95,
+      "py": 362
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.885,
+   "colors": [
+    "#583727",
+    "#885736",
+    "#b8a697",
+    "#988578",
+    "#b67948"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "fantasy",
+    "pirate"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_pirate_sloop#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:30:53.350Z"
+}

@@ -11,6 +11,7 @@
  */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary } from "@gen/assets/search";
+import { openNeeds, refineForOpenWorld, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
 import { entitySlots, worldSlotNeeds, type SlotNeed } from "./slots";
 
 export interface Candidate {
@@ -25,8 +26,9 @@ export interface Candidate {
 export const POOR_TEXT_SCORE = 2;
 
 /** Candidates for one slot, best first. */
-export function rank(manifest: AssetManifest, need: SlotNeed, k = 8): Candidate[] {
-  let pool = manifest.assets.filter((a) => a.kind === need.kind);
+export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8): Candidate[] {
+  if ("steps" in need && need.steps) return rankPool(strictPool(manifest, need), need, k);
+  let pool = manifest.assets.filter((a) => a.kind === need.kind && (need.kind !== "vehicle" || !a.roles.includes("wreck")));
   if (need.role) {
     const withRole = pool.filter((a) => a.roles.includes(need.role!));
     if (withRole.length) pool = withRole;
@@ -35,6 +37,11 @@ export function rank(manifest: AssetManifest, need: SlotNeed, k = 8): Candidate[
     const inBiome = pool.filter((a) => a.biomes.includes(need.biome!));
     if (inBiome.length) pool = inBiome;
   }
+  return rankPool(pool, need, k);
+}
+
+/** Text relevance plus role and biome suitability over a prepared pool, best first. */
+function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
   if (!pool.length) return [];
   const textScore = new Map(searchLibrary({ assets: pool }, { text: need.text, biome: need.biome }, pool.length).map((h) => [h.asset.id, h.score]));
   const out = pool.map((asset): Candidate => {
@@ -81,8 +88,10 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     }
     // World slots vary among every equally suitable asset; entities keep a few runners-up for rematches.
     const alts = (need.world ? cands.filter((c) => c !== chosen) : cands.filter((c) => c !== chosen).slice(0, 3)).map((c) => c.asset.id);
+    const paint = (need as OpenNeed).paint;
+    const hue = paint !== undefined ? paintShift(chosen.asset, paint) : 0;
     picks.set(need.key, {
-      slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}) },
+      slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) },
       candidates: cands,
       poor: chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"),
     });
@@ -95,11 +104,44 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
   return picks;
 }
 
+/** Hue and saturation of a #rrggbb colour. */
+function hueSat(hex: string): [number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  if (!d) return [0, 0];
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, d / max];
+}
+
+const hueGap = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+/**
+ * Hue rotation that repaints an asset's dominant hue to `target`. 0 when the asset has no
+ * strong hue, or already shows the target colour among its main colours (a mint scooter
+ * whose largest hue band is its brown seat keeps its mint paint).
+ */
+export function paintShift(a: Asset, target: number): number {
+  if (a.hueShare < 0.25) return 0;
+  if (a.colors.slice(0, 4).some((c) => { const [h, s] = hueSat(c); return s > 0.15 && hueGap(h, target) < 50; })) return 0;
+  const d = ((target - a.hue + 540) % 360) - 180;
+  return Math.abs(d) < 20 ? 0 : Math.round(d);
+}
+
+/**
+ * Every slot a game needs: entity slots from the spec, open-world slots from the spec's
+ * open tables (vehicles, pedestrians, blocks, points of interest, street terrain), then
+ * world slots from the generated world. The first need for a key wins, so the open-world
+ * needs, which know the fallbacks of street terrain, take precedence over plain world ones.
+ */
 export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: string } {
   const world = worldSlotNeeds(spec);
-  const entity = entitySlots(spec);
+  const entity = refineForOpenWorld(spec, entitySlots(spec));
+  const open = openNeeds(spec);
   const keys = new Set(entity.map((n) => n.key));
-  return { needs: [...entity, ...world.needs.filter((n) => !keys.has(n.key))], ...(world.error ? { worldError: world.error } : {}) };
+  const first = [...entity, ...open.filter((n) => !keys.has(n.key))];
+  for (const n of open) keys.add(n.key);
+  return { needs: [...first, ...refineWorldNeeds(world.needs.filter((n) => !keys.has(n.key)))], ...(world.error ? { worldError: world.error } : {}) };
 }
 
 /** Collect the manifest entries a set of slots references. */

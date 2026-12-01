@@ -1,0 +1,71 @@
+{
+ "job": "downtown_tex_ground",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_downtown_ground",
+   "kind": "texture",
+   "name": "Downtown Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "concrete",
+    "foundation",
+    "rebar",
+    "marks",
+    "side view",
+    "bustling"
+   ],
+   "desc": "Seamless ground texture for downtown: grey concrete foundation with rebar marks.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.01,
+   "colors": [
+    "#8b8884",
+    "#a8a29c",
+    "#6a6867",
+    "#c3bcb4",
+    "#564d47"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_ground#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:16.116Z"
+}

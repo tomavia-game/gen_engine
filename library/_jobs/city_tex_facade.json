@@ -1,0 +1,70 @@
+{
+ "job": "city_tex_facade",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_city_facade",
+   "kind": "texture",
+   "name": "City Facade",
+   "tags": [
+    "city",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "red",
+    "white",
+    "brick",
+    "townhouse",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for city: a red brick townhouse wall: one storey with two tall white-framed windows and a stone ledge along the bottom.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.745,
+   "colors": [
+    "#c77559",
+    "#dbcab5",
+    "#c8a688",
+    "#677677",
+    "#996955"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "city_tex_facade#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:42.919Z"
+}

@@ -1,0 +1,250 @@
+{
+ "job": "harbor_tall",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_harbor_dock_crane",
+   "kind": "prop",
+   "name": "Dock Crane",
+   "tags": [
+    "dock",
+    "crane",
+    "harbor",
+    "tall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "yellow",
+    "salty",
+    "scenery"
+   ],
+   "desc": "A tall yellow dock crane with a hook, a tall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_dock_crane.webp",
+   "w": 202,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 448,
+      "px": 101,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.968,
+   "colors": [
+    "#f3ba36",
+    "#48260a",
+    "#774816",
+    "#a76917",
+    "#d68918"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_tall#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_pier_lamp",
+   "kind": "prop",
+   "name": "Pier Lamp",
+   "tags": [
+    "pier",
+    "lamp",
+    "harbor",
+    "tall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "scenery",
+    "iron"
+   ],
+   "desc": "A tall iron pier lamp post, a tall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_pier_lamp.webp",
+   "w": 151,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 151,
+      "h": 448,
+      "px": 76,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.537,
+   "colors": [
+    "#484648",
+    "#696766",
+    "#3b2317",
+    "#88837a",
+    "#875938"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_tall#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_radio_mast",
+   "kind": "prop",
+   "name": "Radio Mast",
+   "tags": [
+    "radio",
+    "mast",
+    "harbor",
+    "tall",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "salty",
+    "scenery",
+    "thin",
+    "steel"
+   ],
+   "desc": "A thin steel radio mast with a red light, a tall prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_radio_mast.webp",
+   "w": 93,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 93,
+      "h": 448,
+      "px": 47,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.878,
+   "colors": [
+    "#462819",
+    "#594339",
+    "#776559",
+    "#998677",
+    "#c7a787"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_tall#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_cargo_net",
+   "kind": "prop",
+   "name": "Cargo Net",
+   "tags": [
+    "cargo",
+    "net",
+    "harbor",
+    "hanging",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "ceiling",
+    "rope"
+   ],
+   "desc": "A hanging rope cargo net, a hanging prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_cargo_net.webp",
+   "w": 173,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 448,
+      "px": 87,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.996,
+   "colors": [
+    "#986636",
+    "#593417",
+    "#b8844a",
+    "#d7a768",
+    "#3a1c0a"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_tall#0",
+    "batch": "biome:harbor"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:52:48.892Z"
+}
