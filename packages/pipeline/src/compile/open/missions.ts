@@ -1,0 +1,250 @@
+/**
+ * Missions: the missions section becomes quests with `mission` metadata, and
+ * code fills what the design says compile owns (docs/OPENWORLD.md, "What
+ * compile fills in"): requirement chains, one finale, givers, timers only on
+ * route objectives with a time_out fail, the begin actions objectives need,
+ * and the fail conditions escorts and chases need.
+ */
+import { MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage } from "@gen/spec";
+import { BEGIN_ACTIONS } from "../../authoring/open";
+import { normActions, type Ctx } from "../logic";
+import { bool, int, slug, str } from "../../util/text";
+import { list, o, type OpenCtx, type Rec } from "./context";
+
+/** Objectives that are a route from one place to another: the only ones that may carry a stage timer. */
+export const TIMED_OBJECTIVES = new Set(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"]);
+
+/** The missions section as raw quest records (the shape skeleton quests have), each carrying its mission. */
+export function missionQuests(oc: OpenCtx): Rec[] {
+  return list(oc.missions.missions).map((m) => ({
+    id: m.id || m.title,
+    title: m.title,
+    desc: m.desc,
+    main: ["story", "finale"].includes(str(m.kind)),
+    auto: false,
+    stages: list(m.stages).map((s) => {
+      const b = o(s.begin);
+      return {
+        text: s.text,
+        objective: { type: s.type, ref: s.ref, to: s.to, n: s.n },
+        then: list(s.then),
+        begin: str(b.do) ? [b] : [],
+        timer: s.timer,
+        fail: str(s.fail) ? [{ kind: s.fail, ref: s.failRef }] : [],
+      };
+    }),
+    rewards: list(m.rewards),
+    next: "",
+    mission: { kind: m.kind, giver: m.giver, at: m.at, requires: m.requires, reward: m.reward, rep: m.rep, repeat: m.repeat },
+  }));
+}
+
+/** Begin actions, timer and fail conditions of one stage (open worlds only). */
+export function stageExtras(raw: Rec, objective: QuestStage["objective"], ctx: Ctx, winText: string): Pick<QuestStage, "begin" | "timer" | "fail"> {
+  const begin = normActions(list(raw.begin).filter((a) => (BEGIN_ACTIONS as readonly string[]).includes(slug(a.do, ""))), ctx, 2, { winText });
+  const timer = TIMED_OBJECTIVES.has(objective.type) ? int(raw.timer, 0, 0, 5) : 0;
+  const fails: string[] = ids(MISSION_FAILS);
+  const fail: MissionFailRef[] = [];
+  for (const f of list(raw.fail)) {
+    const kind = slug(f.kind, "");
+    if (!fails.includes(kind) || fail.some((x) => x.kind === kind)) continue;
+    const ref = failRef(kind, f.ref, ctx);
+    if (ref === null) continue;
+    fail.push({ kind: kind as MissionFailRef["kind"], ref, n: kind === "wanted" ? int(f.n, 3, 1, 5) : 0 });
+  }
+  return { ...(begin.length ? { begin } : {}), ...(timer ? { timer } : {}), ...(fail.length ? { fail: fail.slice(0, 3) } : {}) };
+}
+
+/** A fail condition's ref by kind; null when a required ref does not resolve. */
+function failRef(kind: string, ref: unknown, ctx: Ctx): string | null {
+  const { t } = ctx;
+  switch (kind) {
+    case "npc_dies":
+      return t.npc.resolve(ref) || null;
+    case "vehicle_wrecked":
+      return t.vehicle.resolve(ref);
+    case "target_escapes":
+      return t.vehicle.resolve(ref) || t.enemy.resolve(ref);
+    case "object_destroyed":
+      return t.object.resolve(ref) || null;
+    case "spotted":
+      return t.faction.resolve(ref) || null;
+    case "left_area":
+      return t.region.resolve(ref) || null;
+    default:
+      return "";
+  }
+}
+
+/** Mission metadata of a raw quest; undefined when it has none. Requirements are resolved later (closeMissions). */
+export function missionMeta(raw: Rec, ctx: Ctx): (Mission & { rawRequires: unknown[] }) | undefined {
+  if (!raw.mission) return undefined;
+  const m = o(raw.mission);
+  const kind = ["story", "side", "activity", "finale"].includes(str(m.kind)) ? (str(m.kind) as Mission["kind"]) : "story";
+  return {
+    kind,
+    giver: ctx.t.npc.resolve(m.giver),
+    at: ctx.t.landmark.resolve(m.at),
+    requires: [],
+    rawRequires: Array.isArray(m.requires) ? m.requires : [],
+    reward: int(m.reward, kind === "finale" ? 5 : kind === "story" ? 2 : 1, 0, 5),
+    rep: list(m.rep)
+      .map((r) => ({ faction: ctx.t.faction.resolve(r.faction), n: int(r.n, 1, -3, 3) }))
+      .filter((r) => r.faction && r.n !== 0)
+      .slice(0, 3),
+    repeat: kind === "activity" ? (m.repeat === undefined ? true : bool(m.repeat)) : false,
+  };
+}
+
+interface World {
+  spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]> };
+  home: string;
+  startVehicle: string;
+  /** Survival: items natural blocks drop, and items recipes make. */
+  drops?: Set<string>;
+  crafted?: Set<string>;
+}
+
+/**
+ * Close the mission graph: requirements (resolved, acyclic, with defaults),
+ * exactly one finale, a giver or place for every mission, timers and begin
+ * actions the objectives need.
+ */
+export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: string) => void): void {
+  const missions = quests.filter((q) => q.mission);
+  if (!missions.length) return;
+  const meta = (q: Quest) => q.mission as Mission & { rawRequires?: unknown[] };
+  // Kinds: story and finale are the main chain.
+  const finales = missions.filter((q) => q.mission!.kind === "finale");
+  if (!finales.length) {
+    const last = [...missions].reverse().find((q) => q.mission!.kind === "story") ?? missions[missions.length - 1]!;
+    last.mission!.kind = "finale";
+    fix(`mission ${last.id} became the finale (none was marked)`);
+  }
+  for (const q of finales.slice(1)) (q.mission!.kind = "story"), fix(`mission ${q.id}: only one finale; it is a story mission`);
+  const story = missions.filter((q) => q.mission!.kind === "story");
+  const finale = missions.find((q) => q.mission!.kind === "finale")!;
+  for (const q of missions) {
+    q.main = q.mission!.kind === "story" || q.mission!.kind === "finale";
+    q.auto = false;
+    if (q.mission!.kind !== "activity") q.mission!.repeat = false;
+  }
+
+  // Requirements: resolved mission ids, then defaults, then no cycles.
+  const req = new Map<string, string[]>();
+  for (const q of missions) {
+    const given = (meta(q).rawRequires ?? []).map((x) => ctx.t.quest.resolve(typeof x === "object" && x ? o(x).ref : x)).filter((x) => x && x !== q.id && missions.some((m) => m.id === x));
+    let r = [...new Set(given)];
+    if (!r.length) {
+      const k = q.mission!.kind;
+      const prev = k === "story" ? story[story.indexOf(q) - 1] : k === "finale" ? story[story.length - 1] : story[0];
+      if (prev && prev !== q) r = [prev.id];
+    }
+    req.set(q.id, r.slice(0, 3));
+  }
+  // Drop edges that close a cycle (depth-first, in list order).
+  const state = new Map<string, number>();
+  const visit = (id: string) => {
+    state.set(id, 1);
+    const keep: string[] = [];
+    for (const d of req.get(id) ?? []) {
+      if (state.get(d) === 1) {
+        fix(`mission ${id}: requirement ${d} made a cycle; dropped`);
+        continue;
+      }
+      if (!state.has(d)) visit(d);
+      keep.push(d);
+    }
+    req.set(id, keep);
+    state.set(id, 2);
+  };
+  for (const q of missions) if (!state.has(q.id)) visit(q.id);
+  for (const q of missions) {
+    q.mission!.requires = (req.get(q.id) ?? []).map((ref) => ({ kind: "quest" as const, ref, n: 1 }));
+    delete meta(q).rawRequires;
+  }
+  // The finale needs the chain before it.
+  if (story.length && !finale.mission!.requires.length) finale.mission!.requires = [{ kind: "quest", ref: story[story.length - 1]!.id, n: 1 }];
+
+  // A giver or a place for every mission.
+  const firstGiver = missions.find((q) => q.mission!.giver)?.mission!.giver || w.spec.npcs.find((n) => n.region === w.spec.start)?.id || w.spec.npcs[0]?.id || "";
+  for (const q of missions) {
+    if (q.mission!.giver || q.mission!.at) continue;
+    if (firstGiver) q.mission!.giver = firstGiver;
+    else q.mission!.at = w.home;
+    fix(`mission ${q.id}: no giver or place; offered by ${q.mission!.giver || q.mission!.at}`);
+  }
+
+  // Stages: timers only on routes (with time_out), begin actions the objective needs, the fail it needs.
+  const fastest = [...w.spec.vehicles].filter((v) => !v.siren).sort((a, b) => b.speed - a.speed)[0];
+  const startV = w.spec.vehicles.find((v) => v.id === w.startVehicle);
+  const landmarks = w.spec.regions.flatMap((r) => r.landmarks.map((l) => l.id));
+  const elsewhere = (not: string) => landmarks.find((l) => l !== not && l !== w.home) ?? landmarks[0] ?? "";
+  for (const q of missions) {
+    for (const st of q.stages) {
+      const ob = st.objective;
+      if (st.timer && !TIMED_OBJECTIVES.has(ob.type)) delete st.timer;
+      if (st.timer && !(st.fail ?? []).some((f) => f.kind === "time_out")) st.fail = [...(st.fail ?? []), { kind: "time_out" as const, ref: "", n: 0 }].slice(0, 3);
+      const begins = st.begin ?? [];
+      const has = (d: string, ref?: string) => begins.some((a) => a.do === d && (!ref || a.ref === ref));
+      const add = (a: Action) => (st.begin = [...begins, a].slice(0, 2));
+      if ((ob.type === "steal" || ob.type === "chase") && w.spec.vehicles.some((v) => v.id === ob.ref) && !has("spawn_vehicle", ob.ref)) {
+        add({ do: "spawn_vehicle", ref: ob.ref, n: 1, at: elsewhere(ob.to), text: "" });
+        fix(`mission ${q.id}: ${ob.type} stage spawns its vehicle ${ob.ref}`);
+      }
+      if (ob.type === "chase" && w.spec.enemies.some((e) => e.id === ob.ref) && !has("spawn_enemy", ob.ref)) {
+        add({ do: "spawn_enemy", ref: ob.ref, n: 1, at: elsewhere(ob.to), text: "" });
+      }
+      if (ob.type === "race" && fastest && !has("give_vehicle") && !(startV && startV.speed >= fastest.speed)) {
+        add({ do: "give_vehicle", ref: fastest.id, n: 0, at: ob.ref, text: "" });
+        fix(`mission ${q.id}: the race gives ${fastest.id} at the start line`);
+      }
+      if (ob.type === "destroy" && ob.ref) ensureTargets(ob, ctx, w, q.id, fix);
+      // Gathering counts what is mined; an item no block drops but a recipe makes is crafted (V1: open.stage_invalid).
+      if (ob.type === "gather" && w.drops && !w.drops.has(ob.ref) && w.crafted?.has(ob.ref)) {
+        ob.type = "craft";
+        fix(`mission ${q.id}: gather ${ob.ref}, which no block drops, became craft`);
+      }
+      const fails = st.fail ?? [];
+      if (ob.type === "escort" && !fails.some((f) => f.kind === "npc_dies")) st.fail = [...fails, { kind: "npc_dies" as const, ref: ob.ref, n: 0 }].slice(0, 3);
+      if (ob.type === "chase" && !fails.some((f) => f.kind === "target_escapes")) st.fail = [...(st.fail ?? []), { kind: "target_escapes" as const, ref: ob.ref, n: 0 }].slice(0, 3);
+    }
+  }
+}
+
+/**
+ * A destroy stage needs its targets: an object, a vehicle, or objects sharing
+ * the ref as a prefix. When none exist (the objects are written by another
+ * part in parallel), create n breakable objects at the stage's place.
+ */
+function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, quest: string, fix: (m: string) => void): void {
+  const objs = w.spec.objects;
+  if (objs.some((x) => x.id === ob.ref || x.id.startsWith(`${ob.ref}_`)) || w.spec.vehicles.some((v) => v.id === ob.ref)) return;
+  const region = w.spec.regions.find((r) => r.landmarks.some((l) => l.id === ob.to)) ?? w.spec.regions.find((r) => r.id !== w.spec.start && r.layout === "top_open") ?? w.spec.regions[0]!;
+  const at = ob.to && region.landmarks.some((l) => l.id === ob.to) ? ob.to : region.landmarks[0]?.id ?? "";
+  const name = ob.ref.split("_").map((x) => x[0]!.toUpperCase() + x.slice(1)).join(" ");
+  const n = Math.max(1, Math.min(6, ob.n));
+  for (let i = 0; i < n; i++) {
+    const id = ctx.t.object.add(`${ob.ref}_${String.fromCharCode(97 + i)}`, name);
+    objs.push({ id, type: "breakable", name: name.slice(0, 40), region: region.id, at, item: "", flag: "", text: "", hidden: false });
+  }
+  fix(`mission ${quest}: added ${n} ${ob.ref} targets in ${region.id}`);
+}
+
+/** A plain stage line for an open-world objective the model left without one. */
+export function openStageText(ob: { type: string; ref: string; to: string; n: number }, name: (kind: "region" | "npc" | "item" | "landmark" | "vehicle" | "block" | "object", id: string) => string): string {
+  const to = ob.to ? placeInSentence(name("landmark", ob.to)) : "";
+  switch (ob.type) {
+    case "escape": return "Lose the pursuit";
+    case "chase": return `Catch the ${name("vehicle", ob.ref) || "target"}`;
+    case "race": return `Race to ${to}`;
+    case "escort": return `Take ${name("npc", ob.ref)} to ${to}`;
+    case "steal": return `Steal the ${name("vehicle", ob.ref)}${to ? ` and drive it to ${to}` : ""}`;
+    case "destroy": return `Destroy ${ob.n > 1 ? `${ob.n} ` : "the "}${name("object", ob.ref) || "targets"}`;
+    case "gather": return `Gather ${ob.n} ${name("item", ob.ref)}`;
+    case "craft": return `Make ${ob.n > 1 ? `${ob.n} ` : "a "}${name("item", ob.ref)}`;
+    case "build": return `Place ${ob.n > 1 ? `${ob.n} ` : "a "}${name("block", ob.ref) || "block"}${to ? ` at ${to}` : " at home"}`;
+    case "drive": return `Drive to ${to}`;
+    default: return "";
+  }
+}

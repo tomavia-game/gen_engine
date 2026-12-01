@@ -5,13 +5,26 @@
  */
 import type { GameSpec, Gate } from "@gen/spec";
 import { defaultAxes, type Axes } from "../authoring/axes";
+import type { OpenSections } from "../authoring/open";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
+import { priceTier } from "./open/closure";
+import { decompileOpen } from "./open/decompile";
+
+/** The genre an open world's family is built from (decompiled specs carry no intake). */
+const OPEN_GENRE = { city: "city_sandbox", survival: "survival_sandbox", both: "city_sandbox", core: "open_adventure" } as const;
 
 const g = (x?: Gate) => (x ? { kind: x.kind, ref: x.ref, n: x.n } : { kind: "none", ref: "", n: 0 });
 
-export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skeleton: SkeletonOut; narrative: NarrativeOut; encounters: EncountersOut; tables: TablesOut } {
+export function decompile(spec: GameSpec): {
+  axes: Axes; brief: BriefOut; skeleton: SkeletonOut; narrative: NarrativeOut; encounters: EncountersOut; tables: TablesOut;
+  /** Open-world sections; absent for every other game. */
+  open?: OpenSections;
+} {
+  const open = decompileOpen(spec);
+  const genre = open ? OPEN_GENRE[open.family] : spec.meta.view === "side" ? "action_platformer" : "top_down_adventure";
   const axes: Axes = {
-    ...defaultAxes(spec.meta.view, { genre: spec.meta.view === "side" ? "action_platformer" : "top_down_adventure", combat: "mixed", difficulty: spec.meta.difficulty }),
+    ...defaultAxes(spec.meta.view, { genre, combat: "mixed", difficulty: spec.meta.difficulty, ...(open ? { structure: "open_world" } : {}) }),
+    ...(open?.family === "both" ? { secondaryGenre: "survival_sandbox" as const } : {}),
     tone: spec.meta.tone,
   };
   const brief: BriefOut = {
@@ -37,7 +50,11 @@ export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skelet
     weapons: spec.weapons.map((w) => ({ ...w, lookTags: w.look?.tags ?? "", look: undefined } as unknown as SkeletonOut["weapons"][number])),
     enemies: spec.enemies.map((e) => ({ id: e.id, name: e.name, archetype: e.archetype, lookTags: e.look.tags, toughness: e.toughness, speed: e.speed, power: e.power, aggression: e.aggression, element: e.element, flying: e.flying, minion: e.minion, drops: e.drops })),
     bosses: spec.bosses.map((b) => ({ id: b.id, name: b.name, title: b.title, lookTags: b.look.tags, toughness: b.toughness, movement: b.movement, flying: b.flying, scale: b.look.scale ?? 1.2 })),
-    npcs: spec.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, lookTags: n.look.tags, personality: n.bible.personality, voice: n.bible.voice, wants: n.bible.wants, region: n.region, at: n.at, shop: n.shop })),
+    npcs: spec.npcs.map((n) => ({
+      id: n.id, name: n.name, role: n.role, lookTags: n.look.tags, personality: n.bible.personality, voice: n.bible.voice, wants: n.bible.wants, region: n.region, at: n.at,
+      // Open worlds write shop prices as tiers.
+      shop: open ? n.shop.map((x) => ({ item: x.item, price: priceTier(x.price) })) : n.shop,
+    })),
     items: spec.items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, lookTags: i.look.tags, ref: i.ref, n: i.n })),
     upgrades: spec.upgrades.map((u) => ({ ...u })),
     objects: spec.objects.map((o) => ({ id: o.id, type: o.type, name: o.name, lookTags: o.look?.tags ?? "", region: o.region, at: o.at, gate: g(o.gate), item: o.item, flag: o.flag, text: o.text, hidden: o.hidden })),
@@ -46,7 +63,8 @@ export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skelet
       beats: r.beats, boss: r.boss, landmarks: r.landmarks, connections: r.connections.map((c) => ({ to: c.to, gate: g(c.gate) })), intro: r.intro,
     })),
     start: spec.start,
-    quests: spec.quests.map((q) => ({ ...q })),
+    // Open worlds: missions live in their own section.
+    quests: spec.quests.filter((q) => !q.mission).map((q) => ({ ...q })),
     rules: spec.rules.map((r) => ({ ...r })),
     progression: spec.progression,
     win: { kind: spec.win.kind, ref: spec.win.ref, n: spec.win.n },
@@ -57,7 +75,11 @@ export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skelet
   };
   const encounters: EncountersOut = {
     bosses: spec.bosses.map((b) => ({ boss: b.id, intro: b.intro, defeat: b.defeat, drops: b.drops, phases: b.phases })),
-    regions: spec.regions.map((r) => ({ region: r.id, enemies: r.enemies, waveCount: r.waves?.count ?? 0, waveSeconds: r.waves?.seconds ?? 0 })),
+    regions: spec.regions.map((r) => ({
+      region: r.id,
+      enemies: open ? r.enemies.map((m) => ({ enemy: m.enemy, weight: m.weight, when: m.when ?? "any" })) : r.enemies,
+      waveCount: r.waves?.count ?? 0, waveSeconds: r.waves?.seconds ?? 0,
+    })),
     behaviors: [],
   };
   const tables: TablesOut = {
@@ -66,5 +88,5 @@ export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skelet
     look: { treatment: spec.look.treatment, uiTheme: spec.look.uiTheme, sfxKit: spec.look.sfxKit, health: spec.look.health, music: spec.look.music },
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
   };
-  return { axes, brief, skeleton, narrative, encounters, tables };
+  return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}) };
 }

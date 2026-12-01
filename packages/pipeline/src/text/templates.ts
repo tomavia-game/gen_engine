@@ -9,6 +9,7 @@ import { bossInSentence, inPlace, placeInSentence, type GameSpec } from "@gen/sp
 import { PLAIN_LIMITS, TIC, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
+import { openStepPhrase } from "./open";
 
 type Spec = GameSpec;
 type Objective = Spec["quests"][number]["stages"][number]["objective"];
@@ -46,7 +47,8 @@ export function stepPhrase(spec: Spec, o: Objective): string {
     case "clear": return t.name ? `Clear the enemies ${inPlace(t.name)}` : "Clear the enemies";
     case "survive": return "Survive until the end";
     case "choice": return "Decide what to do";
-    default: return "Press on";
+    // Open-world objectives (docs/OPENWORLD.md).
+    default: return openStepPhrase(spec, o) || "Press on";
   }
 }
 

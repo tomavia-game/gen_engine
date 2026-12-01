@@ -17,9 +17,11 @@ import { CostMeter } from "./providers/cost";
 import { createModels } from "./providers/router";
 import type { Models } from "./providers/types";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
+import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
 import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
-import { verifyAndRepair, type RepairResult } from "./stages/repair";
+import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
+import { runVerify } from "./adapters/verify";
 import { visualCheck, type VisualResult } from "./stages/visual";
 import { textPass, type TextPassResult } from "./text/pass";
 import type { Run, Sections } from "./stages/context";
@@ -38,6 +40,12 @@ export interface RunDeps {
   meter?: CostMeter;
   log?: (line: string) => void;
   deadlineMs?: number;
+  /**
+   * "static": stop after the text pass with one compile and static verification (no repair
+   * ladder, playtests, art or visual check). For looking at authored output of games the
+   * engine cannot play yet, such as open worlds before their systems land (scripts/gen.ts --static).
+   */
+  stopAfter?: "static";
 }
 
 export interface PipelineDebug {
@@ -70,7 +78,18 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     if (!i.ok) throw new PipelineError(i.refusal ?? "This idea can't be made into a game.");
     state = i.state as IntakeState;
   }
-  const { axes, preferences } = applyAnswers(state, input.answers ?? {});
+  const applied = applyAnswers(state, input.answers ?? {});
+  const preferences = applied.preferences;
+  let axes = applied.axes;
+  // Open worlds (docs/OPENWORLD.md): a family from the axes, top view, unless open worlds are not switched on yet.
+  let family = openFamilyOf(axes);
+  const openNotes: string[] = [];
+  if (family && !openWorldsEnabled(host.env)) {
+    openNotes.push(`open world (${family}) requested but open worlds are not enabled in this engine build; made a regional top-view adventure`);
+    axes = regionalFallback(axes);
+    family = "";
+  }
+  if (family) axes = { ...axes, view: "top" };
   // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
   const policy = policyFor(input, state);
   const models = withContentPolicy(baseModels, policy);
@@ -80,7 +99,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     host, models, meter, clock, deadline, log, axes, preferences,
     textMode: host.env.PIPELINE_TEXT_PASS === "measure" ? "measure" : "fix",
     prompt: input.prompt, gameId: input.gameId, seed: input.seed,
-    timings: {}, notes: [],
+    timings: {}, notes: [...openNotes],
+    ...(family ? { open: family } : {}),
     async progress(stage, status, pct, extra = {}) {
       // Background work (title card, sprites) reports out of band; overall progress never goes backwards.
       pct = lastPct = Math.max(lastPct, Math.min(100, pct));
@@ -116,10 +136,14 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   /* ------------------------------------- skeleton (+ early fill alongside) */
   await run.progress("skeleton", "running", 22, { note: "Building the world" });
   const early = startEarlyFill(run, brief, idPlan(brief));
+  // Open worlds: the world's settings (top model), then sandbox, crafting and missions (mid), alongside the skeleton.
+  const openWork = run.open ? stageBriefOpen(run, brief).then((bo) => stageOpenParts(run, brief, bo)) : Promise.resolve(undefined);
   const rawSkeleton = await required(run, "skeleton", () => stageSkeleton(run, brief));
+  const rawOpen = await openWork;
   // Canonicalise: compile once, then decompile, so every later stage sees final ids.
-  const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton });
-  const skeleton: SkeletonOut = decompile(preview.spec).skeleton;
+  const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton, open: rawOpen });
+  const canonical = decompile(preview.spec);
+  const skeleton: SkeletonOut = canonical.skeleton;
   await run.progress("skeleton", "done", 45, {
     reveal: { cast: [preview.spec.player.name, ...preview.spec.npcs.map((n) => n.name)].slice(0, 6), regions: preview.spec.regions.map((r) => r.name) },
   });
@@ -137,8 +161,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await extras;
   /* ------------------------------------- text: checks, comprehension, repair */
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
-  const text = await textPass(run, { brief, skeleton, ...fill });
+  const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });
   const sections: Sections = text.sections;
+  if (deps.stopAfter === "static") return staticOnly(run, sections, text, models, meter, deadline, assets, policy);
   let rr: RepairResult;
   try {
     rr = await verifyAndRepair(run, sections);
@@ -175,6 +200,26 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
       repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs, ladder: rr.ladder }, visual,
       text: { issuesBefore: text.issuesBefore, issuesAfter: text.issuesAfter, comprehension: text.comprehension, rewritten: text.rewritten, fallback: text.fallback, ...(text.skipped ? { skipped: text.skipped } : {}) }, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
       totalMs: deadline.elapsed(),
+    },
+  };
+}
+
+/** The stopAfter "static" ending: one build and static verification, the authored game as it stands. */
+async function staticOnly(run: Run, sections: Sections, text: TextPassResult, models: Models, meter: CostMeter, deadline: Deadline, assets: AssetJob, policy: ReturnType<typeof policyFor>): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
+  const built = build(run, sections);
+  const v = await runVerify(built.spec, { staticOnly: true });
+  void assets;
+  for (const n of run.notes) v.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
+  for (const r of built.repairs) v.report.issues.push({ code: "compile.repair", severity: "info", path: "", message: r, fixed: true });
+  await run.progress("publish", "done", 100, { note: "Stopped after static checks" });
+  return {
+    output: { bundle: { spec: markMature(v.spec, policy), assets: { version: 1, slots: {} } as unknown as GameBundle["assets"], balance: {} }, report: v.report, cost: meter.total() },
+    debug: {
+      timings: run.timings, notes: run.notes, sections, routing: models.routing(), breakdown: meter.breakdown(),
+      repair: { rounds: 0, degraded: [], compileRepairs: built.repairs, ladder: { path: "unplayed", fullRuns: 0, seeds: [], fixes: [], codes: [] } },
+      visual: { skipped: "stopped after static checks" } as VisualResult,
+      text: { issuesBefore: text.issuesBefore, issuesAfter: text.issuesAfter, comprehension: text.comprehension, rewritten: text.rewritten, fallback: text.fallback },
+      worldSlots: "not resolved (stopped after static checks)", totalMs: deadline.elapsed(),
     },
   };
 }

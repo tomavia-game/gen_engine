@@ -1,0 +1,190 @@
+/**
+ * Code-filled defaults that close an open world's systems
+ * (docs/OPENWORLD.md, "What compile fills in"):
+ *
+ * - city: guns' ammo and magazines, faction membership on enemies and npcs, the
+ *   law's ranks per star, shops that sell a gun also sell its ammo, shop prices
+ *   from tiers;
+ * - survival: a station block and recipe for every station a recipe names, a
+ *   tool item (with a recipe) for every tool gate tier, a seal block for every
+ *   tool gate, abundance where a needed drop would never appear.
+ */
+import { ECONOMY, type Block, type Faction, type GameSpec, type Item, type Recipe } from "@gen/spec";
+import type { Ctx } from "../logic";
+import { clamp, int, num, slug } from "../../util/text";
+import { list, type OpenCtx } from "./context";
+import { toolKindOf, toolName } from "./tables";
+
+/** A shop price written as a tier (open worlds) in the currency; larger numbers snap to the nearest tier's price. */
+export function tierPrice(raw: unknown): number {
+  const p = Math.round(num(raw, 2));
+  const prices = ECONOMY.price;
+  if (p >= 1 && p <= 5) return prices[p]!;
+  if (p <= 0) return prices[1]!;
+  let best = 1;
+  for (let i = 1; i < prices.length; i++) if (Math.abs(prices[i]! - p) < Math.abs(prices[best]! - p)) best = i;
+  return prices[best]!;
+}
+
+/** The tier of a price (for decompile): the nearest ECONOMY.price entry. */
+export function priceTier(price: number): number {
+  let best = 1;
+  for (let i = 1; i < ECONOMY.price.length; i++) if (Math.abs(ECONOMY.price[i]! - price) < Math.abs(ECONOMY.price[best]! - price)) best = i;
+  return best;
+}
+
+type Spec = Pick<GameSpec, "weapons" | "items" | "enemies" | "npcs" | "regions" | "objects" | "quests" | "player" | "start"> & {
+  vehicles: NonNullable<GameSpec["vehicles"]>;
+  factions: Faction[];
+  blocks: Block[];
+  recipes: Recipe[];
+};
+
+/* ------------------------------------------------------------------ city */
+
+export function closeSandbox(oc: OpenCtx, ctx: Ctx, s: Spec, fix: (m: string) => void): void {
+  const { t } = ctx;
+  const itemById = new Map(s.items.map((i) => [i.id, i]));
+  // Guns and their ammo.
+  for (const g of list(oc.sandbox.guns)) {
+    const w = s.weapons.find((x) => x.id === t.weapon.resolve(g.weapon));
+    const ammo = t.item.resolve(g.ammo);
+    if (!w || !ammo || w.kind === "none" || w.kind.startsWith("melee")) continue;
+    w.ammo = ammo;
+    w.mag = int(g.mag, 2, 1, 5);
+    const it = itemById.get(ammo)!;
+    if (it.kind !== "ammo") (it.kind = "ammo"), (it.n = it.n >= 1 && it.n <= 5 ? it.n : 2);
+    if (!it.ref) it.ref = w.id;
+  }
+  // Ammo items that name a weapon load it, when the game keeps an arsenal.
+  for (const it of s.items) {
+    if (it.kind !== "ammo" || !it.ref) continue;
+    const w = s.weapons.find((x) => x.id === it.ref);
+    if (w && !w.ammo && !w.kind.startsWith("melee") && w.kind !== "none") (w.ammo = it.id), (w.mag = w.mag ?? 2);
+  }
+  // Membership: an enemy belongs to the first faction listing it; npcs to the faction that names them as allies.
+  for (const f of s.factions) for (const m of f.members) {
+    const e = s.enemies.find((x) => x.id === m);
+    if (e && !e.faction) e.faction = f.id;
+  }
+  oc.raw.factions.forEach((f, i) => {
+    const fid = t.faction.ids[i]!;
+    for (const a of Array.isArray(f.allies) ? f.allies : []) {
+      const n = s.npcs.find((x) => x.id === t.npc.resolve(a));
+      if (n && !n.faction && s.factions.some((x) => x.id === fid)) n.faction = fid;
+    }
+  });
+  // The law answers every star up to its maximum, weakest first.
+  for (const f of s.factions) {
+    if (f.kind !== "law") continue;
+    if (!f.members.length) {
+      const guess = s.enemies.filter((e) => /police|officer|guard|watch|patrol|cop|sheriff|deputy|enforcer|marshal/i.test(`${e.name} ${e.look.tags}`)).map((e) => e.id);
+      f.members = guess.slice(0, 6);
+      for (const id of f.members) {
+        const e = s.enemies.find((x) => x.id === id)!;
+        if (!e.faction) e.faction = f.id;
+      }
+    }
+    if (!f.ranks.length && f.members.length) {
+      const byTough = [...f.members].sort((a, b) => (s.enemies.find((e) => e.id === a)?.toughness ?? 0) - (s.enemies.find((e) => e.id === b)?.toughness ?? 0));
+      const sirens = f.vehicles.length ? f.vehicles : s.vehicles.filter((v) => v.siren).map((v) => v.id);
+      f.ranks = [1, 2, 3, 4, 5].map((stars) => ({
+        stars,
+        enemy: byTough[Math.min(byTough.length - 1, Math.floor(((stars - 1) * byTough.length) / 5))]!,
+        vehicle: stars >= 2 && sirens.length ? sirens[Math.min(sirens.length - 1, stars >= 4 ? sirens.length - 1 : 0)]! : "",
+      }));
+      fix(`faction ${f.id}: law ranks filled from its members by toughness`);
+    }
+    f.ranks.sort((a, b) => a.stars - b.stars);
+  }
+  // A shop that sells a gun sells its ammo.
+  for (const n of s.npcs) {
+    for (const sh of [...n.shop]) {
+      const it = itemById.get(sh.item);
+      const w = it?.kind === "weapon" ? s.weapons.find((x) => x.id === it.ref) : undefined;
+      if (w?.ammo && !n.shop.some((x) => x.item === w.ammo) && n.shop.length < 6) {
+        n.shop.push({ item: w.ammo, price: ECONOMY.price[1]! });
+        fix(`npc ${n.id}: sells ${w.id}, so also sells its ammo ${w.ammo}`);
+      }
+    }
+  }
+}
+
+/* -------------------------------------------------------------- survival */
+
+export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: string, kind: Item["kind"], ref: string, tags: string) => string, fix: (m: string) => void): void {
+  const { t } = ctx;
+  const has = (id: string) => s.items.some((i) => i.id === id);
+  const firstWood = () => s.blocks.find((b) => b.kind === "tree")?.drops[0]?.item ?? s.blocks.find((b) => b.abundance > 0)?.drops[0]?.item ?? "";
+  const newBlock = (b: Omit<Block, "id">, base: string): Block => {
+    const id = t.block.add(base, b.name);
+    const block = { id, ...b } as Block;
+    s.blocks.push(block);
+    return block;
+  };
+  const newRecipe = (item: string, inputs: { item: string; n: number }[], station: string): void => {
+    const ins = inputs.filter((x) => x.item && x.item !== item);
+    if (!ins.length) return;
+    const id = t.recipe.add(`r_${item}`);
+    s.recipes.push({ id, item, n: 1, inputs: ins, station, known: true });
+  };
+  const placer = (b: Block) => {
+    if (b.item && has(b.item)) return b.item;
+    const id = addItem(`${b.id}_item`, b.name, "block", b.id, b.look.tags);
+    b.item = id;
+    if (!b.drops.length) b.drops = [{ item: id, n: 1 }];
+    return id;
+  };
+
+  // Stations a recipe names exist, are stations, can be placed and crafted.
+  for (const r of s.recipes) {
+    if (!r.station) continue;
+    const st = s.blocks.find((b) => b.id === r.station);
+    if (st && st.kind !== "station") (st.kind = "station"), fix(`block ${st.id}: recipes craft at it, so it is a station`);
+  }
+  for (const st of s.blocks.filter((b) => b.kind === "station")) {
+    const item = placer(st);
+    if (!s.recipes.some((r) => r.item === item)) {
+      newRecipe(item, [{ item: firstWood(), n: 4 }], "");
+      fix(`station ${st.id}: added a recipe for it from ${firstWood() || "nothing"}`);
+    }
+  }
+
+  // Tool gates: a tool item of that kind and tier, a recipe or source for it, and a seal block.
+  const gates = [...s.regions.flatMap((r) => r.connections), ...s.objects].map((x) => x.gate).filter((g) => g?.kind === "tool");
+  const lastStation = () => s.blocks.filter((b) => b.kind === "station").at(-1)?.id ?? "";
+  for (const g of gates) {
+    const kind = toolKindOf(g!.ref);
+    const n = clamp(g!.n, 1, 5);
+    if (!s.items.some((i) => i.kind === "tool" && i.ref === kind && i.n >= n)) {
+      const name = toolName(kind, n);
+      addItem(slug(name), name, "tool", kind, `${name.toLowerCase()}`);
+      fix(`tool gate ${kind} ${n}: added the ${name}`);
+    }
+    if (!s.blocks.some((b) => b.kind === "seal" && b.tool === kind && b.tier === n)) {
+      newBlock({ name: `${["", "Wooden", "Stone", "Iron", "Steel", "Crystal"][n]} Seal`.trim(), kind: "seal", look: { tags: "wall of old stone laced with roots and metal bands" }, tool: kind as Block["tool"], tier: n, hardness: clamp(n + 1, 1, 5), drops: [], item: "", regions: [], abundance: 0, solid: true, light: false }, `seal_${kind}_${n}`);
+      fix(`tool gate ${kind} ${n}: added a seal block`);
+    }
+  }
+
+  // Every tool has a source; a missing one is crafted from what the tier below mines.
+  const given = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
+  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") given.add(a.ref);
+  for (const tool of s.items.filter((i) => i.kind === "tool")) {
+    if (given.has(tool.id) || s.recipes.some((r) => r.item === tool.id)) continue;
+    const below = s.blocks.filter((b) => (b.kind === "rock" || b.kind === "ore") && b.tier === tool.n - 1 && b.drops.length).map((b) => b.drops[0]!.item);
+    const mat = below[0] ?? firstWood();
+    newRecipe(tool.id, [{ item: mat, n: 3 }, ...(mat !== firstWood() && firstWood() ? [{ item: firstWood(), n: 2 }] : [])], tool.n <= 1 ? s.blocks.find((b) => b.kind === "station")?.id ?? "" : lastStation());
+    fix(`tool ${tool.id}: added a recipe from ${mat || "nothing"}`);
+  }
+
+  // Natural blocks whose drops the game needs actually grow somewhere.
+  const needed = new Set<string>([...s.recipes.flatMap((r) => r.inputs.map((x) => x.item))]);
+  for (const q of s.quests) for (const st of q.stages) if (st.objective.type === "gather" || st.objective.type === "collect") needed.add(st.objective.ref);
+  for (const b of s.blocks) {
+    const natural = b.kind === "tree" || b.kind === "plant" || b.kind === "rock" || b.kind === "ore" || b.kind === "soil";
+    if (!natural || !b.drops.some((d) => needed.has(d.item))) continue;
+    if (b.abundance < 2) (b.abundance = 2), fix(`block ${b.id}: its drop is needed, so abundance is at least 2`);
+    if (!b.regions.length) (b.regions = [s.start]), fix(`block ${b.id}: grows nowhere; it now grows in ${s.start}`);
+  }
+}

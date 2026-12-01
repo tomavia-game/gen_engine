@@ -73,7 +73,7 @@ export class FakeModels implements Models {
     if (custom) return custom(req) as T;
     const d = decompile(this.spec);
     const byLabel: Record<string, unknown> = {
-      intake: fakeIntake(this.spec.meta.view),
+      intake: fakeIntake(this.spec.meta.view, {}, d.axes.genre),
       brief: d.brief,
       brief_extras: { checklist: d.brief.checklist, designNotes: ["A note."], titleCard: "A scene." },
       skeleton_fighters: d.skeleton,
@@ -96,6 +96,19 @@ export class FakeModels implements Models {
       })(),
       text_repair: { lines: [] },
       content_review: { violations: [] },
+      // Open worlds (docs/OPENWORLD.md).
+      ...(d.open
+        ? {
+            brief_open: d.open.briefOpen,
+            sandbox: d.open.sandbox ?? { vehicles: [], factions: [], peds: [], guns: [] },
+            crafting: d.open.crafting ?? { blocks: [], recipes: [], tools: [], materials: [] },
+            missions: d.open.missions,
+            repair_briefOpen: d.open.briefOpen,
+            repair_sandbox: d.open.sandbox,
+            repair_crafting: d.open.crafting,
+            repair_missions: d.open.missions,
+          }
+        : {}),
     };
     if (!(req.label in byLabel)) throw new Error(`fake: no answer for ${req.label}`);
     return JSON.parse(JSON.stringify(byLabel[req.label])) as T;
@@ -139,8 +152,7 @@ export function fakeHost(opts: { env?: Record<string, string>; shots?: Shot[] | 
 }
 
 /** An intake answer in the current schema: view and genre known, the rest guessed. */
-export function fakeIntake(view: "side" | "top", over: Record<string, unknown> = {}) {
-  const genre = view === "side" ? "action_platformer" : "top_down_adventure";
+export function fakeIntake(view: "side" | "top", over: Record<string, unknown> = {}, genre = view === "side" ? "action_platformer" : "top_down_adventure") {
   return {
     safety: "ok", refusal: "", summary: "A test game.", references: [], secondaryGenre: "none", toneWords: "hopeful", tags: ["boss"],
     known: { view, genre, combat: "", structure: "", progression: "", narrative: "", tone: "", length: "", difficulty: "" },

@@ -3,25 +3,27 @@ import { GENRES, GENRE_RECIPES, recipeFor, recipeForPrompt, recipesForView } fro
 import { findProtectedNames } from "./names";
 import { PATTERN_TAGS, patternCardById } from "./patterns";
 import { inTable } from "./vocab_check";
+import { isOpenGenre, openFamilyFor } from "./open";
 
 const viewsOf = (v: "side" | "top" | "any") => (v === "any" ? (["side", "top"] as const) : ([v] as const));
 /** Valid in the recipe's view; for "any" recipes, valid in at least one view. */
-const okFor = (table: Parameters<typeof inTable>[0], id: string, v: "side" | "top" | "any") =>
-  viewsOf(v).some((view) => inTable(table, id, view));
+const okFor = (table: Parameters<typeof inTable>[0], id: string, v: "side" | "top" | "any", open = false) =>
+  viewsOf(v).some((view) => inTable(table, id, view, open));
 
 describe("genre recipes", () => {
-  it("one recipe per genre, in order, between twelve and fourteen", () => {
+  it("one recipe per genre, in order, between twelve and seventeen", () => {
     expect(GENRE_RECIPES.map((r) => r.id)).toEqual([...GENRES]);
     expect(GENRES.length).toBeGreaterThanOrEqual(12);
-    expect(GENRES.length).toBeLessThanOrEqual(14);
+    expect(GENRES.length).toBeLessThanOrEqual(17);
     for (const g of GENRES) expect(recipeFor(g)?.id).toBe(g);
     expect(recipeFor("not_a_genre")).toBeUndefined();
   });
 
   it("every vocabulary id exists and suits the recipe's view", () => {
     const bad: string[] = [];
+    // Open-world recipes may use open-world vocabulary that is not enabled yet (see open.ts).
     const check = (r: (typeof GENRE_RECIPES)[number], table: Parameters<typeof inTable>[0], ids: readonly string[]) => {
-      for (const id of ids) if (!okFor(table, id, r.view)) bad.push(`${r.id}: ${table} ${id}`);
+      for (const id of ids) if (!okFor(table, id, r.view, !!r.open)) bad.push(`${r.id}: ${table} ${id}`);
     };
     for (const r of GENRE_RECIPES) {
       check(r, "abilities", [...r.player.start, ...r.player.earned]);
@@ -36,8 +38,33 @@ describe("genre recipes", () => {
       check(r, "lighting", r.lighting);
       check(r, "weather", r.weather);
       check(r, "layouts", r.regions.plan.map((p) => p.layout));
+      if (r.open) {
+        check(r, "districtStyles", r.open.styles);
+        check(r, "poiKinds", r.open.pois);
+        check(r, "vehicleKinds", r.open.vehicles);
+        check(r, "factionKinds", r.open.factions);
+        check(r, "blockKinds", r.open.blocks);
+        check(r, "toolKinds", r.open.tools);
+      }
     }
     expect(bad).toEqual([]);
+  });
+
+  it("open-world recipes are exactly the open genres, plan districts and five or six story missions and a finale", () => {
+    for (const r of GENRE_RECIPES) {
+      expect(!!r.open, r.id).toBe(isOpenGenre(r.id));
+      if (!r.open) continue;
+      expect(r.open.family).toBe(openFamilyFor(r.id));
+      expect(r.view).toBe("top");
+      const districts = r.regions.plan.filter((p) => p.layout === "top_open").length;
+      expect(districts, r.id).toBeGreaterThanOrEqual(4);
+      expect(districts, r.id).toBeLessThanOrEqual(6);
+      const story = r.open.missions.filter((m) => m.kind === "story").length;
+      expect(story, r.id).toBeGreaterThanOrEqual(4);
+      expect(story, r.id).toBeLessThanOrEqual(6);
+      expect(r.open.missions.at(-1)!.kind, r.id).toBe("finale");
+      expect(recipeForPrompt(r, "top"), r.id).toContain("Missions in order:");
+    }
   });
 
   it("region plans fit the spec's limits and each beat suits its layout's view", () => {
@@ -45,7 +72,7 @@ describe("genre recipes", () => {
       expect(r.regions.count[0]).toBeLessThanOrEqual(r.regions.count[1]);
       expect(r.regions.count[1]).toBeLessThanOrEqual(8);
       for (const view of viewsOf(r.view)) {
-        const plans = r.regions.plan.filter((p) => inTable("layouts", p.layout, view));
+        const plans = r.regions.plan.filter((p) => inTable("layouts", p.layout, view, !!r.open));
         expect(plans.length, `${r.id} has a ${view} plan`).toBeGreaterThan(0);
         expect(plans.length).toBeLessThanOrEqual(8);
         for (const p of plans) {

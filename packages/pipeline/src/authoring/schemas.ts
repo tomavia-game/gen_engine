@@ -9,7 +9,7 @@ import {
   ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS, OBJECTIVES, OBJECT_TYPES, SFX_KITS,
   TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, WEATHER, WEAPON_KINDS as WEAPON_KINDS_LIST, ChecklistItem, BehaviorStep, BehaviorTransition, available, type View,
 } from "@gen/spec";
-import { PALETTE_IDS } from "@gen/design";
+import { PALETTE_IDS, vocabFor } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
 
 export const CHECK_KINDS = ChecklistItem.shape.check.options;
@@ -19,7 +19,11 @@ const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;
 
 /* ------------------------------------------------------------------- brief */
 
-export const briefSchema = (view: View) =>
+/**
+ * `open`: an open-world game (docs/OPENWORLD.md). Its enums add the open-world
+ * vocabulary; the shape is the same. Ordinary games get exactly the schema they had.
+ */
+export const briefSchema = (view: View, open = false) =>
   S.obj({
     title: S.str("Evocative, original, 1-4 words. No subtitle colon."),
     tagline: S.str("One line, under 90 characters, that says what the player does (not only the mood)."),
@@ -34,17 +38,17 @@ export const briefSchema = (view: View) =>
       name: S.str(),
       concept: S.str("Who they are, in one sentence."),
       lookTags: S.str("Visual description for art search: species/build, outfit, colours, held item. Under 140 chars."),
-      startAbilities: S.arr(S.en(available(ABILITIES, view))),
-      laterAbilities: S.arr(S.en(available(ABILITIES, view)), "Abilities earned during play, in the order they are earned. They gate progress."),
+      startAbilities: S.arr(S.en(vocabFor(ABILITIES, view, open))),
+      laterAbilities: S.arr(S.en(vocabFor(ABILITIES, view, open)), "Abilities earned during play, in the order they are earned. They gate progress."),
     }),
     weapons: S.arr(S.obj({
       name: S.str(),
-      kind: S.en(available(WEAPON_KINDS_LIST, view)),
+      kind: S.en(vocabFor(WEAPON_KINDS_LIST, view, open)),
       role: S.str("primary, secondary, special, or found later"),
     }), "The player's attacks. Empty only for a game without combat."),
     items: S.arr(S.obj({
       name: S.str(),
-      kind: S.en(available(ITEM_KINDS)),
+      kind: S.en(vocabFor(ITEM_KINDS, undefined, open)),
       purpose: S.str("What it opens, grants or means, in a few words."),
     }), "Items that matter to progression or the story: keys, ability items, quest items, the currency, healing. 3-10."),
     cast: S.arr(S.obj({
@@ -55,8 +59,8 @@ export const briefSchema = (view: View) =>
     })),
     regions: S.arr(S.obj({
       name: S.str(),
-      biome: S.en(available(BIOMES, view)),
-      layout: S.en(available(LAYOUTS, view)),
+      biome: S.en(vocabFor(BIOMES, view, open)),
+      layout: S.en(vocabFor(LAYOUTS, view, open)),
       difficulty: S.int("1 (tutorial) to 10 (finale). Rise steadily, with a breather before the finale."),
       purpose: S.str("What it teaches or tests and its signature moment, at most 20 words."),
       gateIn: S.str("What the player needs to enter (an ability, a key, a boss beaten), or \"\" for open."),
@@ -64,7 +68,7 @@ export const briefSchema = (view: View) =>
     }), "In play order, 2-6 regions."),
     enemies: S.arr(S.obj({
       name: S.str(),
-      archetype: S.en(available(ENEMY_ARCHETYPES, view)),
+      archetype: S.en(vocabFor(ENEMY_ARCHETYPES, view, open)),
       concept: S.str("Look and how it pressures the player, one line."),
       region: S.str("Region name where it first appears."),
     }), "4-8 enemies with distinct roles; introduce one new threat per region."),
@@ -94,31 +98,32 @@ export const BRIEF_EXTRA_KEYS = ["checklist", "designNotes", "titleCard"] as con
 
 /* ---------------------------------------------------------------- shared */
 
-const action = () =>
+const action = (open = false) =>
   S.obj({
-    do: S.en(available(ACTIONS)),
+    do: S.en(vocabFor(ACTIONS, undefined, open)),
     ref: S.str("id the action targets, or \"\""),
     n: S.num("amount, or 0"),
     at: S.str("landmark or object id, or \"\""),
     text: S.str("player-facing text, or \"\""),
   });
-const cond = () =>
+const cond = (open = false) =>
   S.obj({
-    test: S.en(available(CONDITIONS)),
+    test: S.en(vocabFor(CONDITIONS, undefined, open)),
     ref: S.str(),
     op: S.en(OPS),
     n: S.num(),
   });
-const gate = () =>
+const gate = (open = false) =>
   S.obj({
-    kind: S.en([...available(GATE_KINDS), "none"]),
-    ref: S.str("item, ability, flag, quest or boss id the gate needs, or \"\""),
-    n: S.int("count for items gates, else 0"),
+    kind: S.en([...vocabFor(GATE_KINDS, undefined, open), "none"]),
+    ref: S.str(open ? "item, ability, flag, quest or boss id, tool kind (tool gates), faction id (rep gates) or vehicle kind (vehicle gates) the gate needs, or \"\"" : "item, ability, flag, quest or boss id the gate needs, or \"\""),
+    n: S.int(open ? "count for items gates, tool tier for tool gates, else 0" : "count for items gates, else 0"),
   });
 
 /* ---------------------------------------------------------------- skeleton */
 
-export const skeletonSchema = (view: View) =>
+/** `open`: an open-world game (see briefSchema). Shop prices are then tiers. */
+export const skeletonSchema = (view: View, open = false) =>
   S.obj({
     player: S.obj({
       name: S.str(),
@@ -126,60 +131,60 @@ export const skeletonSchema = (view: View) =>
       hp: S.int("tier 1-5"),
       speed: S.int("tier 1-5"),
       jump: S.int("tier 1-5 (side view), else 3"),
-      aim: S.en(available(AIM_MODES, view)),
-      abilities: S.arr(S.en(available(ABILITIES, view)), "Abilities at the start only."),
+      aim: S.en(vocabFor(AIM_MODES, view, open)),
+      abilities: S.arr(S.en(vocabFor(ABILITIES, view, open)), "Abilities at the start only."),
       primary: S.str("weapon id"),
       secondary: S.str("weapon id or \"\""),
       special: S.str("weapon id or \"\""),
       startItems: S.arr(S.obj({ item: S.str(), n: S.int() })),
     }),
     weapons: S.arr(S.obj({
-      id: S.str(), name: S.str(), kind: S.en(available(WEAPON_KINDS_LIST)), lookTags: S.str(),
+      id: S.str(), name: S.str(), kind: S.en(vocabFor(WEAPON_KINDS_LIST, undefined, open)), lookTags: S.str(),
       damage: S.int("tier"), speed: S.int("tier"), range: S.int("tier"), knockback: S.int("tier"),
-      element: S.en(available(ELEMENTS)),
+      element: S.en(vocabFor(ELEMENTS, undefined, open)),
       count: S.int("melee combo hits 1-3, projectiles per shot 1-7, orbit orbs"),
       spread: S.int("degrees, 0 for none"), pierce: S.int("0-5"), bounce: S.int("0-3"), homing: S.bool(), arc: S.bool(),
     })),
     enemies: S.arr(S.obj({
-      id: S.str(), name: S.str(), archetype: S.en(available(ENEMY_ARCHETYPES, view)), lookTags: S.str(),
+      id: S.str(), name: S.str(), archetype: S.en(vocabFor(ENEMY_ARCHETYPES, view, open)), lookTags: S.str(),
       toughness: S.int("tier"), speed: S.int("tier"), power: S.int("tier"), aggression: S.int("tier"),
-      element: S.en(available(ELEMENTS)), flying: S.bool(),
+      element: S.en(vocabFor(ELEMENTS, undefined, open)), flying: S.bool(),
       minion: S.str("enemy id spawned by spawner/splitter, else \"\""),
       drops: S.arr(S.obj({ item: S.str(), chance: S.num("0-1") })),
     })),
     bosses: S.arr(S.obj({
       id: S.str(), name: S.str(), title: S.str(), lookTags: S.str(), toughness: S.int("tier"),
-      movement: S.en(available(BOSS_MOVEMENT)), flying: S.bool(), scale: S.num("1-2, size relative to a normal boss"),
+      movement: S.en(vocabFor(BOSS_MOVEMENT, undefined, open)), flying: S.bool(), scale: S.num("1-2, size relative to a normal boss"),
     })),
     npcs: S.arr(S.obj({
       id: S.str(), name: S.str(), role: S.str(), lookTags: S.str(),
       personality: S.str(), voice: S.str("How they talk: rhythm, verbal tics, what they call the player."), wants: S.str(),
       region: S.str("region id"), at: S.str("landmark id in that region, or \"\""),
-      shop: S.arr(S.obj({ item: S.str(), price: S.int() })),
+      shop: S.arr(S.obj({ item: S.str(), price: S.int(open ? "price tier 1-5" : undefined) })),
     })),
     items: S.arr(S.obj({
-      id: S.str(), name: S.str(), kind: S.en(available(ITEM_KINDS)), lookTags: S.str(),
+      id: S.str(), name: S.str(), kind: S.en(vocabFor(ITEM_KINDS, undefined, open)), lookTags: S.str(),
       ref: S.str("ability id for ability items, weapon id for weapon items, upgrade id for upgrade items, else \"\""),
       n: S.num("heal percent for heal/consumable, value for currency, else 0"),
     })),
     upgrades: S.arr(S.obj({
-      id: S.str(), name: S.str(), desc: S.str(), stat: S.en(available(UPGRADE_STATS)),
+      id: S.str(), name: S.str(), desc: S.str(), stat: S.en(vocabFor(UPGRADE_STATS, undefined, open)),
       amount: S.num("percent for multiplicative stats, flat for counts"), maxStacks: S.int(),
     })),
     objects: S.arr(S.obj({
-      id: S.str(), type: S.en(available(OBJECT_TYPES, view)), name: S.str(), lookTags: S.str("or \"\""),
-      region: S.str("region id"), at: S.str("landmark id or \"\""), gate: gate(),
+      id: S.str(), type: S.en(vocabFor(OBJECT_TYPES, view, open)), name: S.str(), lookTags: S.str("or \"\""),
+      region: S.str("region id"), at: S.str("landmark id or \"\""), gate: gate(open),
       item: S.str("item given, or \"\""), flag: S.str("flag toggled, or \"\""),
       text: S.str("sign text or portal destination region id, or \"\""), hidden: S.bool(),
     })),
     regions: S.arr(S.obj({
-      id: S.str(), name: S.str(), biome: S.en(available(BIOMES, view)), layout: S.en(available(LAYOUTS, view)),
+      id: S.str(), name: S.str(), biome: S.en(vocabFor(BIOMES, view, open)), layout: S.en(vocabFor(LAYOUTS, view, open)),
       size: S.en(["S", "M", "L"]), difficulty: S.int("1-10"),
-      lighting: S.en(available(LIGHTING)), weather: S.en(available(WEATHER)),
-      beats: S.arr(S.obj({ beat: S.en(available(BEATS, view)), ref: S.str() }), "6-12 ordered pacing beats."),
+      lighting: S.en(vocabFor(LIGHTING, undefined, open)), weather: S.en(vocabFor(WEATHER, undefined, open)),
+      beats: S.arr(S.obj({ beat: S.en(vocabFor(BEATS, view, open)), ref: S.str() }), "6-12 ordered pacing beats."),
       boss: S.str("boss id fought here, or \"\""),
       landmarks: S.arr(S.obj({ id: S.str(), name: S.str(), tags: S.str("what it looks like") })),
-      connections: S.arr(S.obj({ to: S.str("region id"), gate: gate() })),
+      connections: S.arr(S.obj({ to: S.str("region id"), gate: gate(open) })),
       intro: S.str("One plain line about what is here (an enemy, a person, an item, the boss), under 60 chars, without the region name, or \"\"."),
     })),
     start: S.str("region id"),
@@ -187,15 +192,15 @@ export const skeletonSchema = (view: View) =>
       id: S.str(), title: S.str("Imperative naming the overall task, under 40 chars: \"Relight the Great Beacon\"."), desc: S.str("One plain sentence on why."), main: S.bool(), auto: S.bool(),
       stages: S.arr(S.obj({
         text: S.str("Tracker line: a verb, the target's exact name and its place, under 60 chars: \"Find the Brass Key in the Old Well\"."),
-        objective: S.obj({ type: S.en(available(OBJECTIVES)), ref: S.str(), to: S.str(), n: S.int() }),
-        then: S.arr(action()),
+        objective: S.obj({ type: S.en(vocabFor(OBJECTIVES, undefined, open)), ref: S.str(), to: S.str(), n: S.int() }),
+        then: S.arr(action(open)),
       })),
-      rewards: S.arr(action()),
+      rewards: S.arr(action(open)),
       next: S.str("quest id started when this completes, or \"\""),
     })),
     rules: S.arr(S.obj({
-      id: S.str(), on: S.en(available(TRIGGERS)), ref: S.str(), n: S.num(),
-      if: S.arr(cond()), do: S.arr(action()), once: S.bool(),
+      id: S.str(), on: S.en(vocabFor(TRIGGERS, undefined, open)), ref: S.str(), n: S.num(),
+      if: S.arr(cond(open)), do: S.arr(action(open)), once: S.bool(),
     })),
     progression: S.obj({
       currency: S.str("currency item id or \"\""),
@@ -218,6 +223,12 @@ export const SKELETON_PARTS = {
   people: ["npcs", "items", "upgrades", "progression"],
   regions: ["regions", "start"],
   logic: ["objects", "quests", "win", "lose"],
+} as const;
+
+/** Open worlds: missions (authoring/open.ts) replace the logic part's quests. */
+export const OPEN_SKELETON_PARTS = {
+  ...SKELETON_PARTS,
+  logic: ["objects", "win", "lose"],
 } as const;
 export type ActionOut = Infer<ReturnType<typeof action>>;
 export type CondOut = Infer<ReturnType<typeof cond>>;
@@ -246,7 +257,8 @@ export type NarrativeOut = Infer<ReturnType<typeof narrativeSchema>>;
 
 /* -------------------------------------------------------------- encounters */
 
-export const encountersSchema = () =>
+/** `open`: an open world, whose enemy mixes say when they spawn (day, night or any). */
+export const encountersSchema = (open = false) =>
   S.obj({
     bosses: S.arr(S.obj({
       boss: S.str("boss id"),
@@ -264,7 +276,9 @@ export const encountersSchema = () =>
     })),
     regions: S.arr(S.obj({
       region: S.str("region id"),
-      enemies: S.arr(S.obj({ enemy: S.str(), weight: S.num("relative frequency 0.5-5") })),
+      enemies: S.arr(open
+        ? S.obj({ enemy: S.str(), weight: S.num("relative frequency 0.5-5"), when: S.en(["any", "day", "night"]) })
+        : S.obj({ enemy: S.str(), weight: S.num("relative frequency 0.5-5") })),
       waveCount: S.int("waves when the region has a waves beat, else 0"),
       waveSeconds: S.int("seconds per wave, else 0"),
     })),

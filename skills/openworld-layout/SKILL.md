@@ -1,0 +1,48 @@
+---
+name: openworld-layout
+description: Use when designing the map of an open-world game (the brief's regions, the open-world settings and the skeleton's regions): how many districts, their styles, biomes and danger, where home is, which district each act seals, how many named places each has, and the special regions for the finale.
+---
+
+# Open-world layout
+
+## Principle
+
+An open world is one seamless map made of districts. Players find their way by names: "the Lantern Quarter", "Gull Docks", "Flintback Hills". Every district must have its own look, its own danger and at least one named place worth going to, so that "go to Pier Nine in Gull Docks" is something a new player can picture and find. The map grows with the story: each act opens one more district.
+
+## What it decides
+
+- The district list: every region with layout `top_open` is a district of the one world. Other regions (`top_dungeon`, `top_arena`, `top_interior`) are separate places entered through a door from a district.
+- Each district's style (`downtown`, `oldtown`, `harbor`, `wilds`, `highlands`...), biome, difficulty, traffic and pedestrian tiers, water, safety and turf faction.
+- The home landmark and the start district.
+- Which connections are gated, and by what.
+- The named landmarks of each district and their point-of-interest kind.
+
+## Hard rules
+
+1. **Four to six districts, plus one or two special regions.** A 30 to 45 minute game has four districts for a compact story, six at most. The finale is a special region (a `top_dungeon` building, a `top_arena` lair) connected from one district.
+2. **Contrast neighbours.** No two connected districts share a style. Pair biome and style: `oldtown` with `city`, `harbor` with `harbor`, `wilds` with `forest` or `meadow`, `highlands` with `mountain`, `wasteland` with `volcano` or `desert`.
+3. **Home goes in the start district.** The start district is safe (`safe` on survival homes, a `safehouse` landmark in a city), has the home landmark, the first giver and a service. Its difficulty is 1 or 2.
+4. **Seal one district per act.** A sealed district's incoming connection has a gate the story opens: a `flag` gate set by a story mission's reward in a city or adventure, a `tool` gate (pick tier 2, then 3) in survival, a `key` gate in front of the final lair. Never seal the start district or its first neighbour.
+5. **Two to four named landmarks per district,** each with a point-of-interest kind: a service (`shop`, `armory`, `garage`, `clinic`, `workshop`), a giver's spot (`hangout`, `camp`), a sight (`tower`, `landmark`), and where it fits `dock`, `race_start`, `ruin`, `cave`. The final boss's landmark is a `lair`. Landmarks that are buildings the player enters get an interior.
+6. **Names are plain and distinct.** District names are two or three easy words ("Gull Docks", "The Cinderwaste"); landmark names say what the place is ("Tilly's Garage", "Pier Nine", "Mine Mouth"). No two places share a word that would confuse an instruction.
+7. **Difficulty climbs with distance from home:** home 1 to 2, neighbours 3 to 4, sealed districts 5 to 7, the finale region 8.
+8. **Traffic and pedestrians match the style:** busy downtown (traffic 4, peds 4), quiet suburbs (2, 2), none in the wilds. Survival worlds have no traffic.
+9. **One district holds each gang's turf at most two;** the home district is nobody's turf.
+
+## Checklist
+
+- [ ] Four to six `top_open` districts, and the finale in a special region?
+- [ ] Neighbouring districts differ in style and biome?
+- [ ] Home landmark, first giver and a service in the start district?
+- [ ] One sealed district per act, each with a gate a story mission or tool tier opens?
+- [ ] Two to four named landmarks per district, each with a point-of-interest kind?
+- [ ] Every name plain enough to read in "Go to <landmark> in <district>"?
+
+## Examples
+
+- Before: districts "North", "South", "East", "West", all `downtown`.
+  After: "Lantern Quarter" (`oldtown`, home, safehouse and garage), "Gull Docks" (`harbor`, a gang's turf, a race start), "The Mirror Mile" (`downtown`, the law's station), "Cedar Heights" (`residential`, quiet), "Slag Yards" (`industrial`, sealed by a flag gate after story mission four).
+- Before: a survival map where every district is open from the start.
+  After: "Mossdale" (`wilds`, home clearing), "Reedmarsh" (`wilds`, swamp side area), "Flintback Hills" (`highlands`, rock and coal), "The Undermine" (sealed by a pick tier 2 `tool` gate), "The Cinderwaste" (sealed by a pick tier 3 `tool` gate), and the boss arena behind a `key` gate.
+- Before: a landmark called "The Place Where It Happened".
+  After: "Beacon Point" (`tower`): the player can be told "Drive to Beacon Point in Gull Docks".
